@@ -54,7 +54,11 @@ class CHornoadSpit : public CProjectileMovement {
     void find_edge(const Collider& touched, Vector3& at) const;
 };
 
-// Such an actor flies from there, that way; and where something is right before that place, it bursts at once. In 0x00395AC4, 0x00334408
+// Such an actor, whose that is, with its movement, or null. In 0x00395AC4, 0x00334408, 0x003BD658
+CProjectileMovement* make_shot(CEntity& whose, const StringId& actor, const Vector3& at, const Vector3& way, const Vector3& angles);
+// Where something is right before that place, where it begins, it bursts at once.
+void look_before_shot(CProjectileMovement& shot, const Vector3& at);
+// Both.
 void let_spit_fly(CEntity& whose, const StringId& actor, const Vector3& at, const Vector3& way, const Vector3& angles);
 
 }  // namespace msr::game

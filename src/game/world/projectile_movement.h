@@ -111,12 +111,12 @@ class CProjectileMovement : public CWeaponMovement {
 
     // vtable +0x120, on its way to that place: it ends at what is there. @ 0x0036C374
     virtual void meet(const Vector3& to);
-    // vtable +0xF8. Its gun hears of it. Left out: the rumble, and what scripts are told ("OnCollision"). @ 0x0036C5AC
+    // vtable +0xF8. Its gun hears of it. Left out: the rumble, and what its own script is told ("OnCollision"). @ 0x0036C5AC
     HitResult strike(CEntity& whom) override;
     // vtable +0x124: the effect of a hit, `name` or, if that is empty, its own; none at all without one of its own. Then the camera shakes. @ 0x0036AD98
     virtual void show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId& name);
     virtual void did_no_harm(const Vector3& at, const Vector3& angles);   // vtable +0x128, the effect of a hit that does nothing. @ 0x0036AC98
-    virtual bool hit_entity(const Touch& touch, CEntity& whom);      // vtable +0x11C, it stands where it hit if it ends there. @ 0x0036AF6C
+    virtual bool hit_entity(const Touch& touch, CEntity& whom);      // vtable +0x11C, it stands where it hit if it ends there; who shot it hears where its way began in any case. @ 0x0036AF6C
     // vtable +0x114, +0x118. Both end it.
     virtual bool hit_blocks(const Touch& touch);                     // @ 0x0036C320
     virtual bool hit_wall(const Touch& touch);                       // it stands there from now on. @ 0x0036BA68
@@ -153,10 +153,13 @@ class CProjectileMovement : public CWeaponMovement {
     // +0x344 not kept, 4 bytes: its settings once more
 
  protected:
+    // The script of who shot it hears where: "OnProjectileEntityCollision", "OnProjectileScenarioCollision". @ 0x0036C3C0, 0x0036C43C
+    void tell_shooter(const char* function, const Vector3& at) const;
     void fly_with(float speed);                      // along its way
     uint16_t layers() const;                         // with those of whoever is on another side. @ 0x005B6DCC, and inline in 0x0036B2B0
 
  private:
+    Vector3 m_way_from{0, 0, 0};                     // ours alone: where the way that hits() looks along begins, which the original hands on
     void find_collider();
     // Of the contacts the first that ends it. `inside`: where it is, so that only what it goes into counts. @ 0x0036BC28
     bool ends_at(const NearestTouches& all, bool inside, const Vector2& along);

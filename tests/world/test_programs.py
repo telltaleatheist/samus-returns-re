@@ -201,6 +201,7 @@ program("electric_blow_in_play", target="electric_blow_in_play_probe", needs=["M
 program("armor_shocks_in_play", target="armor_shocks_in_play_probe", needs=["MSR_DUMP"])
 program("lightning_armor_in_play", target="lightning_armor_in_play_probe", needs=["MSR_DUMP"])
 program("blocking_plant_in_play", target="blocking_plant_in_play_probe", needs=["MSR_DUMP"])
+program("wallfire_balls_in_play", target="wallfire_balls_in_play_probe", needs=["MSR_DUMP"])
 program("wallfires_in_play", target="wallfires_in_play_probe", needs=["MSR_DUMP"])
 program("glowfly_in_play", target="glowfly_in_play_probe", needs=["MSR_DUMP"])
 CALLBACKS = dict(target="model_component_probe", script="tests/world/callbacks.py")
@@ -244,6 +245,7 @@ program("beam_guns", target="shots_probe", script="tests/world/beam_guns.py", ne
 program("missiles_among_shapes", **SHOTS, arguments=["missiles"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("missiles_hurt", **SHOTS, arguments=["missiles_hurt"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("spits", **SHOTS, arguments=["spits"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
+program("fire_balls", **SHOTS, arguments=["fire_balls"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("missiles_into_blocks", **SHOTS, arguments=["missiles_into_blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
 program("bombs_hurt", **SHOTS, arguments=["bombs_hurt"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("bombs_into_blocks", **SHOTS, arguments=["bombs_into_blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
@@ -309,6 +311,9 @@ program("blocking_plant", target="blocking_plant_probe", script="tests/world/blo
 program("wallfires", target="wallfires_probe", script="tests/world/wallfires.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/effects_noted.py", "tests/world/effects_noted.h"])
+program("wallfire_balls", target="wallfire_balls_probe", script="tests/world/wallfire_balls.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+               "tests/world/drivel_bomb.py", "tests/world/spit_stand_ins.h"])
 program("autrack", target="autrack_probe", script="tests/world/autrack.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/effects_noted.py", "tests/world/effects_noted.h"])

@@ -40,6 +40,9 @@
 #include "game/world/electric_mine_movement.h"
 #include "game/world/hornoad_spit.h"
 #include "game/world/bomb_movement.h"
+#include "game/world/script_component.h"
+#include "game/world/audio_component.h"
+#include "game/world/wallfire_ball.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
@@ -51,6 +54,7 @@
 
 extern "C" {
 #include "lauxlib.h"
+#include "lualib.h"
 }
 
 using namespace said_shapes;
@@ -214,6 +218,8 @@ struct Creature {
 struct Shooter {
     CEntity entity;
     CMovementComponent movement;
+    CScriptComponent script;
+    Shooter() { script.entity = &entity, script.m_name = String("Shooter"), entity.ways[size_t(Way::kScript)] = &script; }
 };
 
 std::unique_ptr<Shooter> shooter;
@@ -270,6 +276,34 @@ struct Spits : CHornoadSpit {
     void show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId&) override { said += "shows", say_vector(at), say_vector(angles), say_vector(scale), said += "\n"; }
 };
 
+struct FireBall : CWallfireFireBall {
+    void show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId&) override { said += "shows", say_vector(at), say_vector(angles), say_vector(scale), said += "\n"; }
+};
+struct Sounds : EntitySounds {
+    uint32_t play(const SoundAsked& a) override {
+        return said += std::string("sound ") + a.sound.c_str(), say(a.volume, a.nearest, a.farthest, a.pitch, a.fade_in, 0.0f, uint32_t(a.loops)), said += "\n", 1;
+    }
+    void stop(const StringId&, float, float) override {}
+    void stop_later(uint32_t, float, float) override {}
+};
+
+// The scripts of a shot and of who shot it: they say what they hear, whoever's it is, and the shooter's where.
+int hears_where(lua_State* L) {
+    said += lua_tostring(L, lua_upvalueindex(1));
+    for (int i = 2; i <= lua_gettop(L); ++i) say(float(lua_tonumber(L, i)));
+    return said += "\n", 0;
+}
+void make_scripts() {
+    lua_State* const L = lua::g_state;
+    const auto add = [L](const char* whose, const char* says, std::initializer_list<const char*> functions) {
+        lua_newtable(L);
+        for (const char* const each : functions) lua_pushstring(L, (std::string(says) + each).c_str()), lua_pushcclosure(L, hears_where, 1), lua_setfield(L, -2, each);
+        lua_setglobal(L, whose);
+    };
+    add("Shooter", "the shooter's ", {"OnProjectileEntityCollision", "OnProjectileScenarioCollision"});
+    add("Ball", "its own ", {"OnDestroy"});
+}
+
 // A missile, or the plain one that it derives from, with a collider of its own that is in no space.
 struct Flying {
     CEntity entity;
@@ -279,14 +313,18 @@ struct Flying {
     CCharClassCollisionComponent shapes_settings;
     CComponent plays;
     CItemLifeComponent life;                                         // a spit's, once it is hit
+    CScriptComponent script;
+    Sounds sounds;
     std::unique_ptr<CProjectileMovement> moves;
-    Flying(bool missile, bool mine, bool spit, const Collider* like) {
-        if (missile) moves = std::make_unique<CMissileMovement>(); else if (mine) moves = std::make_unique<CAlphaElectricMineMovement>(); else if (spit) moves = std::make_unique<Spits>(); else moves = std::make_unique<CProjectileMovement>();
+    Flying(bool missile, bool mine, bool spit, bool fire_ball, const Collider* like) {
+        if (missile) moves = std::make_unique<CMissileMovement>(); else if (mine) moves = std::make_unique<CAlphaElectricMineMovement>(); else if (spit) moves = std::make_unique<Spits>(); else if (fire_ball) moves = std::make_unique<FireBall>(); else moves = std::make_unique<CProjectileMovement>();
         moves->take_settings(&settings, false);
         moves->entity = shapes.entity = &entity;
         shapes.settings = &shapes_settings;
         entity.ways[size_t(Way::kMovement)] = moves.get(), entity.ways[size_t(Way::kFaction)] = &faction;
         entity.ways[size_t(Way::kCollision)] = &shapes, entity.ways[size_t(Way::kAnimation)] = &plays;
+        script.entity = sounds.entity = &entity, script.m_name = String("Ball");
+        entity.ways[size_t(Way::kScript)] = &script, entity.ways[size_t(Way::kAudio)] = &sounds;
         if (!like) return;
         moves->m_collider_name = StringId("missile");
         ColliderRow& row = shapes.m_rows.emplace_back();
@@ -298,6 +336,7 @@ struct Flying {
         said += "missile", say(uint32_t(entity.is_going)), say_vector(entity.place.place()), say_vector(m.m_velocity), say_vector(m.m_added_speed), say(m.m_hit.m_edge);
         say_vector(m.m_hit.m_contact.m_at), say_vector(m.m_hit.m_contact.m_toward), say_vector(m.m_hit.m_contact.m_normal), say(m.m_hit.m_contact.m_share, m.m_hit.m_contact.m_says);
         if (const auto* const missile = dynamic_cast<const CMissileMovement*>(&m)) say(uint32_t(missile->m_bounces)), say_vector(ObjectPlace(entity.place).angles());
+        if (const auto* const ball = dynamic_cast<const CWallfireFireBall*>(&m)) say(ball->m_through_walls);
         said += "\n";
     }
 };
@@ -358,7 +397,7 @@ int main() {
     g_clock = &clock;
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     g_game->m_first_fade.m_rectangle = new FadeRectangle;            // for a power bomb's flash, which asks the scripts too
-    lua::g_state = luaL_newstate();
+    lua::g_state = luaL_newstate(), make_scripts();
     std::map<uint32_t, std::unique_ptr<Creature>> creatures;
     std::vector<Billboard> pictures;
     auto& boosts = CTunableAbilityEnergyWave::s_tunable;             // 1 for each name but one, as in shots.py
@@ -510,11 +549,11 @@ int main() {
                 break;
             }
             case 'E': g_shots.end_all(); continue;
-            case 'm': {                                           // a missile leaves the gun; a: its layers; b, bits: a missile (128: an electric mine, 256: a spit), looks before, whose side it is on
+            case 'm': {                                           // a missile leaves the gun; a: its layers; b, bits: a missile (128: an electric mine, 256: a spit, 512: a ball of fire), looks before, whose side it is on
                 const Vector3 muzzle = read_one<Vector3>(), direction = read_one<Vector3>(), added = read_one<Vector3>();
                 const uint32_t kinds = read_one<uint32_t>(), breaks = read_one<uint32_t>();
                 game_entities().m_going.clear(), ++g_step_count;   // its collider is put where it is once in a step
-                flying = std::make_unique<Flying>(step.b & 1, step.b & 128, step.b & 256, c);
+                flying = std::make_unique<Flying>(step.b & 1, step.b & 128, step.b & 256, step.b & 512, c);
                 CProjectileMovement& moves = *flying->moves;
                 flying->settings.m_looks_before = step.b & 2, flying->faction.m_side = Side(step.b >> 2 & 7);
                 actions_start = step.b & 32, started_action.clear();
@@ -533,14 +572,14 @@ int main() {
                 break;
             }
             case 'j': blow = c; continue;
-            case 'J': {                                           // the spit is hit; a: it is going. Its life, the damage, which collider, and the contact
-                auto& its = dynamic_cast<CHornoadSpit&>(*flying->moves);
+            case 'J': {                                           // the spit or ball is hit; a: it is going. Its life, the damage, which collider, and the contact
                 flying->entity.is_going = step.a, flying->life.entity = &flying->entity, flying->entity.ways[size_t(Way::kLife)] = step.b ? &flying->life : nullptr;
                 flying->life.m_life = read_one<float>(), flying->life.m_most = 100;
                 Hit hit;
                 hit.m_damage = read_one<float>(), hit.m_touched = c, hit.m_by = shooter ? &shooter->entity : nullptr;
-                hit.m_contact.m_at = read_one<Vector3>();
-                const bool breaks = its.breaks(hit);
+                hit.m_contact.m_at = read_one<Vector3>(), hit.m_contact.m_normal = read_one<Vector3>(), hit.m_contact.m_says = read_one<uint32_t>();
+                auto* const ball = dynamic_cast<CWallfireFireBall*>(flying->moves.get());
+                const bool breaks = ball ? ball->breaks(hit) : dynamic_cast<CHornoadSpit&>(*flying->moves).breaks(hit);
                 said += "breaks", say(uint32_t(breaks), flying->life.m_life), said += "\n";
                 flying->entity.is_going = false, flying->entity.ways[size_t(Way::kLife)] = nullptr;
                 break;

@@ -155,6 +155,8 @@
 #include "game/world/tutorial_component.h"
 #include "game/world/usable_component.h"
 #include "game/world/wallfire_ai.h"
+#include "game/world/wallfire_ball.h"
+#include "game/world/wallfire_ball_ai.h"
 #include "game/world/return_area.h"
 #include "game/world/robot_ai.h"
 #include "game/world/persistence_component.h"
@@ -482,11 +484,17 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassTsumuriAttackComponent::s_class,
         &game::CTsumuriAIComponent::s_class,
         &game::CTsumuriAttackComponent::s_class,
+        &game::CCharClassWallfireBlackAIComponent::s_class,
         &game::CCharClassWallfireFlameBlackAIComponent::s_class,
+        &game::CWallfireBlackAIComponent::s_class,
         &game::CWallfireFlameBlackAIComponent::s_class,
+        &game::CCharClassWallfireFireBallAttack::s_class,
         &game::CCharClassWallfireFlameAttack::s_class,
+        &game::CWallfireFireBallAttack::s_class,
         &game::CWallfireFlameAttack::s_class,
+        &game::CCharClassWallfireAIComponent::s_class,
         &game::CCharClassWallfireFlameAIComponent::s_class,
+        &game::CWallfireAIComponent::s_class,
         &game::CWallfireFlameAIComponent::s_class,
         &game::CWallfireFlameAttackComponent::s_class,
         &game::CTunableCharClassZetaAIComponent::s_class,
@@ -648,6 +656,8 @@ std::span<CClass* const> all_classes() {
         &game::CProjectileMovement::s_class,
         &game::CTrailCollision::s_class,
         &game::CTsumuriAcidDroolCollision::s_class,
+        &game::CCharClassWallfireFireBall::s_class,
+        &game::CWallfireFireBall::s_class,
         &game::CWeaponMovement::s_class,
         &game::CIngameMenu::s_class,
         &game::CLowerScreenMenu::s_class,

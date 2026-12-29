@@ -427,6 +427,8 @@ add_library(msr_game STATIC
   src/game/world/tutorial_component.cpp
   src/game/world/usable_component.cpp
   src/game/world/wallfire_ai.cpp
+  src/game/world/wallfire_ball.cpp
+  src/game/world/wallfire_ball_ai.cpp
   src/game/world/blocking_plant_ai.cpp
   src/game/world/tutorial_message.cpp
   src/game/world/area_components.cpp
@@ -896,6 +898,9 @@ target_include_directories(lightning_armor_in_play_probe PRIVATE tests/graphics)
 add_executable(blocking_plant_in_play_probe EXCLUDE_FROM_ALL tests/world/blocking_plant_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(blocking_plant_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(blocking_plant_in_play_probe PRIVATE tests/graphics)
+add_executable(wallfire_balls_in_play_probe EXCLUDE_FROM_ALL tests/world/wallfire_balls_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(wallfire_balls_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(wallfire_balls_in_play_probe PRIVATE tests/graphics)
 add_executable(wallfires_in_play_probe EXCLUDE_FROM_ALL tests/world/wallfires_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(wallfires_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(wallfires_in_play_probe PRIVATE tests/graphics)
@@ -1139,6 +1144,8 @@ add_executable(lightning_armor_probe EXCLUDE_FROM_ALL tests/world/lightning_armo
 target_link_libraries(lightning_armor_probe PRIVATE msr_game)
 add_executable(blocking_plant_probe EXCLUDE_FROM_ALL tests/world/blocking_plant_probe.cpp)
 target_link_libraries(blocking_plant_probe PRIVATE msr_game)
+add_executable(wallfire_balls_probe EXCLUDE_FROM_ALL tests/world/wallfire_balls_probe.cpp)
+target_link_libraries(wallfire_balls_probe PRIVATE msr_game)
 add_executable(wallfires_probe EXCLUDE_FROM_ALL tests/world/wallfires_probe.cpp)
 target_link_libraries(wallfires_probe PRIVATE msr_game)
 add_executable(drivel_bomb_probe EXCLUDE_FROM_ALL tests/world/drivel_bomb_probe.cpp)

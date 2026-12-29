@@ -32,6 +32,7 @@
 #include "game/world/faction_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
+#include "game/world/script_component.h"
 
 namespace msr::game {
 
@@ -262,6 +263,7 @@ uint16_t CProjectileMovement::layers() const {
 
 bool CProjectileMovement::hits(const Vector3& from, const Vector3& to, bool looks, bool by_collider) {
     if (!g_level_shapes) return false;
+    m_way_from = {from.x, from.y, 0};
     Space& space = g_level_shapes->m_space;
     const Vector2 way_there{canonical(to.x - from.x), canonical(to.y - from.y)};
     Vector2 along = way_there;
@@ -329,10 +331,18 @@ bool CProjectileMovement::ends_at(const NearestTouches& all, bool inside, const 
 }
 
 bool CProjectileMovement::hit_entity(const Touch& touch, CEntity& whom) {
-    if (hit_whom(touch, whom) != Passes::kNo) return false;
-    entity->place.put_at(m_hit.m_contact.m_at);
-    entity->was_placed = true;
-    return true;
+    const bool ends = hit_whom(touch, whom) == Passes::kNo;
+    if (ends) {
+        entity->place.put_at(m_hit.m_contact.m_at);
+        entity->was_placed = true;
+    }
+    tell_shooter("OnProjectileEntityCollision", m_way_from);
+    return ends;
+}
+
+void CProjectileMovement::tell_shooter(const char* function, const Vector3& at) const {
+    const CEntity* const whose = m_shooter.get();
+    if (CScriptComponent* const script = whose ? script_of(*whose) : nullptr) script->call_own(function, {at.x, at.y, at.z});
 }
 
 HitResult CProjectileMovement::strike(CEntity& whom) {
@@ -379,7 +389,6 @@ bool CProjectileMovement::hit_blocks(const Touch& touch) {
     return hit_wall(touch);
 }
 
-// Left out: that scripts hear of it.
 bool CProjectileMovement::hit_wall(const Touch& touch) {
     m_hit.m_edge = ShapeListener::kNoEdge;
     m_hit.m_contact = wall_hit(touch, m_shooter.get());
@@ -387,6 +396,7 @@ bool CProjectileMovement::hit_wall(const Touch& touch) {
     entity->was_placed = true;
     const Vector3& normal = m_hit.m_contact.m_toward;
     show_hit(m_hit.m_contact.m_at, {0, 0, crt::f32_atan2(normal.y, normal.x)}, {1, 1, 1}, StringId());
+    tell_shooter("OnProjectileScenarioCollision", m_way_from);
     return true;
 }
 

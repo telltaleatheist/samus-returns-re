@@ -276,6 +276,17 @@ The code sets these up (0x41D714, 0x41DAC8, 0x41DCB0), not his file.
 - **Two numbers of its file do nothing:** `m_fTimeBetweenAttacks` is read by nobody, and `m_fPreparationTime` never gets to the attack, which prepares for the half second that the code gives it.
 - Her Screw Attack is no help against a flame: the hit is given the kind for that (0x4220FC).
 
+## The wallfire's ball of fire (0x78BEB8)
+
+`FIREBALL`, `src/game/world/wallfire_ball_ai.h`, of the wallfires that spit. It goes by its times as the flame does. While its tree has it on, it opens once and stays open.
+
+- **It prepares**, with smoke, for `m_fPreparationTime` (0x3BD9BC): "attackshotpreparation". Then comes "attackshot", whose event 142 makes the ball, the actor `wallfirefireballprojectile`.
+- **The ball** (0x3BD658) begins at the joint `DC_Shot` and flies the way that the joint points, by `m_fFireBallSpeed`, and doesn't fall. What it takes has its name in `m_sFireballDamageName`. Where something is right before the mouth it is gone at once.
+- **The next** comes by `CSetWallfireFrequency`: from one beginning to the next the time that the tree says, less the preparation and the action. In Area 3 that is a ball each second.
+- **One number of its file does nothing:** `m_fMaxProjectileDistance` never gets to the attack. A ball flies until it meets something.
+
+How the ball flies and bursts is told in [shots.md](shots.md#a-wallfires-ball-of-fire).
+
 ## The ramulken's rush (0x78A0F0)
 
 `ROLLING_RUSH`, `src/game/world/ramulken_ai.h`, over the moheek's ram, whose conditions hold here too. But:
@@ -378,4 +389,4 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
   boss's phase (+0x50, +0x54).
 - Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the moto's charge, the wallfire's flame, the ramulken's rush, the halzyn's stomps and the autrack's shot: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the moto's charge, the wallfire's flame and its ball of fire, the ramulken's rush, the halzyn's stomps and the autrack's shot: its list is empty, and no attack begins.

@@ -19,7 +19,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 The three Alphas, `Gamma_001` and `Gamma_002` need nothing new. `Alpha_001`, `Alpha_002`, `Alpha_003` and `Gamma_001` come and fight (tried); `Alpha_001` was beaten.
 
-**The Beam Burst can be taken and used.** **Three kinds of creature stand still:** the blob thrower, the gunzoo and the fireball wallfire. The blocks that the Grapple Beam moves work ([grapple-beam.md](grapple-beam.md)).
+**The Beam Burst can be taken and used.** **Two kinds of creature stand still:** the blob thrower and the gunzoo. The blocks that the Grapple Beam moves work ([grapple-beam.md](grapple-beam.md)).
 
 All three levels load and run, from 28 starting points and more, without a crash and with less than 0.5 GB.
 
@@ -59,7 +59,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 16 | from above: ramulkens, wallfires, three events in the background, **wallfires that spit fireballs**, bees | "The creatures" | the ramulkens work (one was tried in 3b) |
+| 16 | from above: ramulkens, wallfires, three events in the background, **wallfires that spit fireballs**, bees | "The creatures" | the ramulkens work (one was tried in 3b), and so do the wallfires (tried) |
 | 17 | **Metroid** `Gamma_006`, in its lair | [gamma.md](gamma.md), "In its lair" | it comes out and fights (tried) |
 | 18 | to the right, along swing points over lava: **Metroid** `Alpha_001`, a normal one | | it was beaten, with Samus put before its door (tried) |
 | 19 | to the left, along swing points: **Metroid** `Gamma_007`, with two caves; a door for the Wave Beam | [arenas.md](arenas.md) | it flees twice and can be beaten (tried) |
@@ -97,10 +97,9 @@ When the special plate comes off, the level's script turns two models off, takes
 | gunzoo | 1 in 3c, behind the Power Bomb door | by its settings: moves on a rail and fires a laser; armored | 0x7868C0, 0x786834, 0x78694C, 0x7867A8, 0x786708, 0x77E74C | 19.0 |
 | blob thrower | 3 in 3a | a plant with a shield that sends bees to the left and right; the level's script gives it their paths | 0x7831FC, 0x7832B4, 0x7830E4, 0x783170 | 10.8 |
 | stronger hornoad | 24 in 3a, 9 in 3c | the hornoad that also spits. Ported: [attacks.md](attacks.md), "The stronger hornoad's spit" | 0x786FDC, 0x786EC4, 0x786DAC, 0x786C94 | 7.4 |
-| fireball wallfire | 4 in 3c | sits in the wall and spits fireballs | 0x78C0E8, 0x78BFD0, 0x78BEB8, 0x78BDA0, 0x794450, 0x7943D0 | 8.5 |
 | adamant gravitt | 2 in 3a, 15 in 3b | the gravitt's stronger kind, behind a shield that only heat gets through. Ported: [ai.md](ai.md), "The adamant gravitt" | 0x78619C, 0x786110 | 1.8 |
 
-**Ported for this area:** the autrack, 10 in 3a ([ai.md](ai.md#the-machines)); the ramulken, 25 in 3b and 17 in 3c ([ai.md](ai.md#the-ramulken)); the halzyn, 13 in 3a ([ai.md](ai.md#the-halzyn)); the bees, 2 swarms in 3a and 1 in 3c ([swarms.md](swarms.md#how-bees-fly)).
+**Ported for this area:** the autrack, 10 in 3a ([ai.md](ai.md#the-machines)); the ramulken, 25 in 3b and 17 in 3c ([ai.md](ai.md#the-ramulken)); the halzyn, 13 in 3a ([ai.md](ai.md#the-halzyn)); the bees, 2 swarms in 3a and 1 in 3c ([swarms.md](swarms.md#how-bees-fly)); the wallfire that spits balls of fire, 4 in 3c ([attacks.md](attacks.md#the-wallfires-ball-of-fire-0x78beb8)).
 
 **Ported, and here again:** gullugg and its stronger kind, moheek, gravitt, drivel, tsumuri, mumbo, parabites, wallfire, blocking plant, rock icicle, glowfly.
 
@@ -119,14 +118,13 @@ When the pool is gone the level gives its rooms the setup `Hazarous_empty`. That
 
 ## What is missing, in the order for making it
 
-Each row is one hand-in. Rows 1 to 5, 7 and 8, the Gammas in their lairs, those that flee, the stronger hornoad with the adamant gravitt, the autrack, the ramulken, the halzyn, the Beam Burst's statue with its cutscene, and the bees, are done.
+Each row is one hand-in. Rows 1 to 5, 7 and 8, the Gammas in their lairs, those that flee, the stronger hornoad with the adamant gravitt, the autrack, the ramulken, the halzyn, the Beam Burst's statue with its cutscene, the bees, and the wallfires that spit fireballs, are done.
 
 | | what | KB | points | after |
 |---|---|---|---|---|
 | 9 | the blob thrower, with how its bees come out and go home | 11 | 5 | |
 | 11 | the Diggernaut's first scene, by the plate that comes off | | 3 | |
-| 12 | the wallfires that spit fireballs | 9 | 3 | |
 | 14 | the area on foot, from elevator to elevator | | 5 | |
 | 15 | the gunzoo; it can wait until there are Power Bombs | 21 | 5 | |
 
-Some 41 KB in all.
+Some 32 KB in all.

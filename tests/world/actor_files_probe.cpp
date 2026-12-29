@@ -58,6 +58,7 @@
 #include "game/world/save_station_component.h"
 #include "game/world/ship_recharge_component.h"
 #include "game/world/wallfire_ai.h"
+#include "game/world/wallfire_ball_ai.h"
 
 #include "printing_cartridge.h"
 
@@ -207,6 +208,8 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassBlockingPlantAIComponent*>(&part)) std::printf(" %08x", bits(p->m_deactivated_for));
     if (const auto* const p = dynamic_cast<const CCharClassWallfireFlameAIComponent*>(&part))
         std::printf(" %s %08x %08x %08x %08x %08x", p->m_bump_effect.c_str(), bits(p->m_between), bits(p->m_prepares_for), bits(p->m_lasts), bits(p->m_burns_after), bits(p->m_short));
+    if (const auto* const p = dynamic_cast<const CCharClassWallfireAIComponent*>(&part))
+        std::printf(" %08x %08x %08x %08x %s", bits(p->m_between), bits(p->m_prepares_for), bits(p->m_farthest), bits(p->m_speed), p->m_damage.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassAutrackAIComponent*>(&part)) {
         std::printf(" %s", p->m_bump_effect.c_str());
         for (const float each : {p->m_turns, p->m_turns_slowed, p->m_charges_for, p->m_waits_unseen, p->m_waits_off_screen, p->m_until_charging, p->m_shot_shows, p->m_shot_damage}) std::printf(" %08x", bits(each));

@@ -140,19 +140,27 @@ void CHornoadSpit::show_burst(HitResult result, const CEntity* whom, const Conta
     if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnDestroy");
 }
 
-void let_spit_fly(CEntity& whose, const StringId& actor, const Vector3& at, const Vector3& way, const Vector3& angles) {
+CProjectileMovement* make_shot(CEntity& whose, const StringId& actor, const Vector3& at, const Vector3& way, const Vector3& angles) {
     constexpr uint8_t kFlags = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;   // 0x00706AF0, set by 0x0062D000
-    constexpr float kBefore = 90.0f;                 // from 0x00395DB4, 0x00334890
     CEntity* const drop = make_entity(game_entities(), actor.c_str(), g_actor_classes ? g_actor_classes->find(actor) : nullptr, kFlags);   // 0x001C8540
-    if (!drop) return;
+    if (!drop) return nullptr;
     drop->put_at(at);
     drop->face(angles);
-    auto* const flies = dynamic_cast<CProjectileMovement*>(drop->part(StringId("MOVEMENT")));   // of a CHornoadSpit; nothing here asks for more
-    if (!flies) return;
+    auto* const flies = dynamic_cast<CProjectileMovement*>(drop->part(StringId("MOVEMENT")));   // of its own class; nothing here asks for more
+    if (!flies) return nullptr;
     flies->way = way;
     flies->set_shooter(&whose);
-    const Vector3 from{canonical(at.x - canonical(way.x * kBefore)), canonical(at.y - canonical(way.y * kBefore)), canonical(at.z - canonical(way.z * kBefore))};
-    if (flies->hits(from, at, false, true)) game_entities().delete_later(*drop);
+    return flies;
+}
+
+void look_before_shot(CProjectileMovement& shot, const Vector3& at) {
+    constexpr float kBefore = 90.0f;                 // from 0x00395DB4, 0x00334890, 0x003BD9B4
+    const Vector3 &way = shot.way, from{canonical(at.x - canonical(way.x * kBefore)), canonical(at.y - canonical(way.y * kBefore)), canonical(at.z - canonical(way.z * kBefore))};
+    if (shot.hits(from, at, false, true)) game_entities().delete_later(*shot.entity);
+}
+
+void let_spit_fly(CEntity& whose, const StringId& actor, const Vector3& at, const Vector3& way, const Vector3& angles) {
+    if (CProjectileMovement* const flies = make_shot(whose, actor, at, way, angles)) look_before_shot(*flies, at);
 }
 
 }  // namespace msr::game

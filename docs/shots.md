@@ -195,7 +195,7 @@ she stands right at.
 - **Left out:** its trail's color, and the amiibo's reserve tank, as with the missile. What it does to an Alpha and a Gamma beyond the damage is in [alpha.md](alpha.md) and [gamma.md](gamma.md).
 
 Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' and Super Missiles' guns, and how both fly. The log names each other gun of the actor files once, and there is none in
-its place. **Not ported:** those guns, the reserve tanks, a missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), the rumble, that the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), the effects, and what
+its place. **Not ported:** those guns, the reserve tanks, a missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), the rumble, that its own script hears of a hit ("OnCollision", 0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), the effects, and what
 the displays are told of a change.
 
 ### What a hornoad spits
@@ -207,6 +207,20 @@ the displays are told of a change.
 - **It can be shot:** each hit has it burst to look at, and it is gone once no life is left (0x271D5C).
 
 Nothing was found that reads the times `m_fTimeStopped`, `m_fMinTimeToExplode` and `m_fMaxTimeToExplode`.
+
+### What the shooter's script hears
+
+Whatever flies as a missile does tells the script of who shot it: "OnProjectileEntityCollision" when it met someone, hurt or not (0x36AF6C), and "OnProjectileScenarioCollision" at a wall (0x36BA68). With it goes a place. It is where the step that met it began and not where it met it. The spit tells neither.
+
+### A wallfire's ball of fire
+
+`CWallfireFireBall` (`src/game/world/wallfire_ball.h`, vtable 0x6D0FD4) flies as a missile does, and burns to hear all the way (0x324F04).
+
+- **Through walls at first:** for the first tenth of a second no wall stops it (0x324CCC), as the mouth that it comes from sits in one. Blocks do, and Samus too.
+- **It bursts** at the first of them that it meets (0x324D70). It is seen there and hurts nobody but whom it met. The burst is thrown back from a wall, and goes on along the ball's way at someone. Its script's `OnDestroy` is told, and at a wall or a block the wallfire's script where.
+- **Any hit breaks it** (0x324A58), however little it takes. But its file opens it to the electric melee alone, so that is her blow with the Lightning Armor; all else flies through it.
+
+Nothing found reads its `m_fExplosionRadius`.
 
 ## The ball's bombs
 
@@ -273,7 +287,7 @@ within blocks of every kind, covered or not, with hits locked or not and under e
 `projectiles`: drawn flights of the missile and of the plain class that it derives from: made, begun, given a shooter who walks, falls, goes or isn't there, pushed, with and without gravity, a time and a distance, and begun anew. An electric mine of a Metroid is flown among shapes too, where a step looks for Samus first. All that it keeps, its place and its angles are compared after each call.
 Stood in for: the action's tag, the hit test, the effects, and what deletes it. And whose side an entity is on, by the names that its actor file may give it.
 
-`spits`: the spit among drawn shapes, at creatures, blocks and her blow, and hit itself: what each part is told, bit by bit, and how the burst is seen. Stood in for: her shield, which is never on, and the scripts.
+`spits`: the spit among drawn shapes, at creatures, blocks and her blow, and hit itself: what each part is told, bit by bit, and how the burst is seen. Stood in for: her shield, which is never on. `fire_balls`: a wallfire's ball in the same way, with what it asks of the sound and what the scripts are told.
 
 `missiles_among_shapes`: the missile and the plain class out of the gun and through their steps among the drawn shapes of `shots`, with a collider of their own of each plain kind or without one, on every side, for a shooter who walks, falls or stands: where it ends, and what it keeps
 of the hit. `missiles_into_blocks`: into blocks of every kind, broken by drawn sets of kinds, by a line. `missiles_hurt`: at four in a row with a character's life part, a thing's or none, dead, about to go or not to be met: what each part is told, bit by bit, whether it flies on, ends or bounces, and what it keeps.

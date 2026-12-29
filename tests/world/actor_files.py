@@ -43,7 +43,9 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassSwarmAttackComponent", "CCharClassGlowflyAIComponent", "CCharClassGlowflyMovementComponent", "CCharClassGammaValveComponent",
           "CCharClassHornoadStrongerAIComponent", "CCharClassGravittAdamantAIComponent",
           "CCharClassAutrackAIComponent", "CCharClassAutrackBlackAIComponent", "CCharClassRamulkenAIComponent",
-          "CCharClassBeeSwarmControllerComponent", "CCharClassHalzynAIComponent"]
+          "CCharClassBeeSwarmControllerComponent", "CCharClassHalzynAIComponent", "CCharClassWallfireAIComponent", "CCharClassWallfireBlackAIComponent",
+          "CCharClassWallfireFireBall"]
+BALL_FIELDS = [*(("f", at) for at in range(0x128, 0x138, 4)), ("t", 0x1E0)]
 BEE_FIELDS = [*(("f", at) for at in (*range(0xD4, 0xF8, 4), 0xFC, 0x100, *range(0x104, 0x11C, 4), 0xF8, 0x120, 0x124)), ("s", 0x11C), ("s", 0x128)]
 AUTRACK_FIELDS = [("s", 0x124), *(("f", at) for at in range(0x26C, 0x28C, 4)), ("t", 0x28C)]
 WALLFIRE_FIELDS = [("s", 0x124), *(("f", at) for at in range(0x128, 0x13C, 4))]
@@ -211,7 +213,7 @@ def show_part(part):
         says += hexed(part + 0x30, 12)
     elif kind == PORTED[9]:
         says += f"{hexed(part + 0x30, 12)} {byte(part + 0x60)}{hexed(part + 0x64, 3)} {byte(part + 0x70)} {byte(part + 0x71)}"
-    elif kind in (*PORTED[13:15], PORTED[31], PORTED[36], "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusFireSplash"):
+    elif kind in (*PORTED[13:15], PORTED[31], PORTED[36], "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusFireSplash", "CCharClassWallfireFireBall"):
         says += f" {text_at(word(part + 0x34))} {text_at(word(part + 0x48))}{hexed(part + 0x5C, 4)}"
         if kind != PORTED[13]:
             says += f" {name_at(part + 0x6C)} {byte(part + 0x70)}"
@@ -262,7 +264,7 @@ def show_part(part):
     elif kind == "CCharClassGammaValveComponent":
         pass                                             # nothing of its own
     elif kind in PORTED[10:]:
-        for letter, at in MOVE_FIELDS if kind == PORTED[15] else BILLBOARD_FIELDS if kind == "CCharClassBillboardComponent" else MOVE_FIELDS + [("s", at) for at in range(0xEC, 0x108, 4)] if kind == "CCharClassGammaMovement" else MOVE_FIELDS + [("s", 0xEC)] if kind == "CCharClassGlowflyMovementComponent" else NAVIGATION_FIELDS if kind == PORTED[16] else FROZEN_FIELDS if kind == PORTED[21] else DROP_FIELDS if kind == PORTED[22] else AI_FIELDS + ([("s", 0x120)] if kind != PORTED[10] else []) + ([("f", 0x124), ("f", 0x128), ("f", 0x12C)] if kind in (PORTED[18], "CCharClassHornoadStrongerAIComponent") else [("f", 0x124)] if kind in (PORTED[32], "CCharClassGravittAdamantAIComponent", "CCharClassMotoAIComponent", "CCharClassBlockingPlantAIComponent") else [("f", at) for at in range(0x124, 0x144, 4)] if kind == "CCharClassRamulkenAIComponent" else [("f", at) for at in range(0x124, 0x134, 4)] if kind == "CCharClassHalzynAIComponent" else AUTRACK_FIELDS if kind.startswith("CCharClassAutrack") else WALLFIRE_FIELDS if kind.startswith("CCharClassWallfireFlame") else [("f", at) for at in range(0x124, 0x13C, 4)] if kind == "CCharClassTsumuriAIComponent" else [*(("f", at) for at in range(0x124, 0x140, 4)), ("t", 0x140)] if kind == "CCharClassGlowflyAIComponent" else GAMMA_FIELDS if kind == "CCharClassGammaAIComponent" else ARACHNUS_BALL_FIELDS if kind == "CCharClassArachnusBallAIComponent" else ARACHNUS_FIELDS if kind == "CCharClassArachnusAIComponent" else []):
+        for letter, at in MOVE_FIELDS if kind == PORTED[15] else BILLBOARD_FIELDS if kind == "CCharClassBillboardComponent" else MOVE_FIELDS + [("s", at) for at in range(0xEC, 0x108, 4)] if kind == "CCharClassGammaMovement" else MOVE_FIELDS + [("s", 0xEC)] if kind == "CCharClassGlowflyMovementComponent" else NAVIGATION_FIELDS if kind == PORTED[16] else FROZEN_FIELDS if kind == PORTED[21] else DROP_FIELDS if kind == PORTED[22] else AI_FIELDS + ([("s", 0x120)] if kind != PORTED[10] else []) + ([("f", 0x124), ("f", 0x128), ("f", 0x12C)] if kind in (PORTED[18], "CCharClassHornoadStrongerAIComponent") else [("f", 0x124)] if kind in (PORTED[32], "CCharClassGravittAdamantAIComponent", "CCharClassMotoAIComponent", "CCharClassBlockingPlantAIComponent") else [("f", at) for at in range(0x124, 0x144, 4)] if kind == "CCharClassRamulkenAIComponent" else [("f", at) for at in range(0x124, 0x134, 4)] if kind == "CCharClassHalzynAIComponent" else AUTRACK_FIELDS if kind.startswith("CCharClassAutrack") else WALLFIRE_FIELDS if kind.startswith("CCharClassWallfireFlame") else BALL_FIELDS if kind.startswith("CCharClassWallfire") else [("f", at) for at in range(0x124, 0x13C, 4)] if kind == "CCharClassTsumuriAIComponent" else [*(("f", at) for at in range(0x124, 0x140, 4)), ("t", 0x140)] if kind == "CCharClassGlowflyAIComponent" else GAMMA_FIELDS if kind == "CCharClassGammaAIComponent" else ARACHNUS_BALL_FIELDS if kind == "CCharClassArachnusBallAIComponent" else ARACHNUS_FIELDS if kind == "CCharClassArachnusAIComponent" else []):
             says += {"s": lambda: " " + name_at(part + at), "b": lambda: f" {byte(part + at)}", "f": lambda: hexed(part + at, 1), "v": lambda: hexed(part + at, 3), "t": lambda: " " + text_at(word(part + at))}[letter]()
     out.append(says)
     for i in range(word(part + 0x1C)):

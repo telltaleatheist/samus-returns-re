@@ -1,4 +1,4 @@
-// For the probes of what is spat (drivel_bomb_probe.cpp, hornoad_spit_probe.cpp): the file of an actor that only moves, what stands in for the game's actions, joints and screen, and what became of a shot.
+// For the probes of what is spat (drivel_bomb_probe.cpp, hornoad_spit_probe.cpp, wallfire_balls_probe.cpp): the file of an actor that only moves, what stands in for the game's actions, joints and screen, and what became of a shot.
 // Included by one file of a program alone.
 #pragma once
 #include <bit>
@@ -32,6 +32,7 @@ namespace {
 
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 std::set<std::string> tags;
+std::string started;                                 // the last action
 bool on_screen_now = false, has_joint = false;
 Vector3 joint_now{0, 0, 0};
 
@@ -44,10 +45,10 @@ struct Words {
         return {x, y, z};
     }
 };
-// Every actor file: one of that name, with the movement of a spit alone.
+// Every actor file: one of that name, with that movement alone.
 struct Actor : file::Storage {
-    std::string name;
-    explicit Actor(const char* name) : name(name) {}
+    std::string name, moves;
+    explicit Actor(const char* name, const char* moves = "CHornoadSpit") : name(name), moves(moves) {}
     std::vector<uint8_t> made() const {
         std::vector<uint8_t> data;
         MemoryStream to;
@@ -59,7 +60,7 @@ struct Actor : file::Storage {
         put(uint8_t{0}), put(int32_t{1}), put(int32_t{0});
         for (const uint8_t each : {1, 0, 0}) put(each);
         text("Enemies"), put(uint8_t{0}), put(int32_t{0}), put(int32_t{0}), put(int32_t{1});
-        text("MOVEMENT"), text("CHornoadSpit");
+        text("MOVEMENT"), text(moves.c_str());
         put(int32_t{0}), put(0.0f), put(int32_t{1});
         text("SetCollisionParams"), put(uint8_t{0}), put(uint8_t{0}), put(int32_t{1}), put(uint32_t{0xEF4FD486}), put('s'), text("GENERIC");
         put(int32_t{0});
@@ -93,18 +94,19 @@ struct Walled {
     ~Walled() { g_level_shapes = nullptr; }
 };
 
-// What an attack makes when its action says so.
+// What an attack makes when its action says so, by that event; its movement, if it made one.
 template <class Attack>
-void show_shot(Attack& attack, const CEntity& whose) {
+const CProjectileMovement* show_shot(Attack& attack, const CEntity& whose, void (Attack::*event)() = &Attack::event_148) {
     auto &waiting = game_entities().m_waiting, &going = game_entities().m_going;
     waiting.clear(), going.clear();                  // those of before are left as they are
-    attack.event_148();
+    (attack.*event)();
     const CEntity* const drop = !going.empty() ? going[0] : !waiting.empty() ? waiting[0] : nullptr;
-    if (!drop) return void(std::puts("nothing"));
-    const auto& moves = dynamic_cast<const CWeaponMovement&>(*drop->part(StringId("MOVEMENT")));
+    if (!drop) return std::puts("nothing"), nullptr;
+    const auto& moves = dynamic_cast<const CProjectileMovement&>(*drop->part(StringId("MOVEMENT")));
     const auto put = [](const Vector3& of) { std::printf(" %x %x %x", bits(of.x), bits(of.y), bits(of.z)); };
     std::printf("drop"), put(drop->place.place()), std::printf(" angles"), put(ObjectPlace(drop->place).angles()), std::printf(" way"), put(moves.way);
     std::printf(" its %d gone %d\n", moves.m_shooter.get() == &whose, drop->is_going);
+    return &moves;
 }
 
 }  // namespace
@@ -112,7 +114,7 @@ void show_shot(Attack& attack, const CEntity& whose) {
 // In place of the game's, which would need the actions of a file.
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
 bool msr::game::action_has(const CEntity&, const char* tag) { return tags.contains(tag); }
-bool msr::game::start_action(const CEntity&, const char*, uint32_t, int32_t) { return false; }
+bool msr::game::start_action(const CEntity&, const char* name, uint32_t, int32_t) { return started = name, false; }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}

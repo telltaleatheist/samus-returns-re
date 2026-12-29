@@ -1,6 +1,7 @@
 // The wallfires, machines in the walls that breathe fire while Samus is before them. docs/attacks.md, "The wallfire's flame".
 #pragma once
 #include <cstdint>
+#include <memory>
 
 #include "game/world/ai_attack_component.h"
 #include "game/world/attack.h"
@@ -10,6 +11,9 @@
 namespace msr::game {
 
 class Collider;
+
+// The one preset of their attacks: at any distance, and with no pause of its own. In 0x00442360, 0x0041EC40
+std::unique_ptr<CAttackPreset> whenever();
 
 // One whose pause its behavior tree sets. vtable 0x006CC700
 class CTimedAttack : public CAttack {

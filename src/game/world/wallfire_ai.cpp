@@ -1,6 +1,5 @@
 #include "game/world/wallfire_ai.h"
 
-#include <memory>
 
 #include "crt/arm_float.h"
 #include "game/collision/plane.h"
@@ -38,6 +37,16 @@ const StringId& short_fire() {
 }
 CCollisionComponent* colliders_of(const CEntity& entity) { return dynamic_cast<CCollisionComponent*>(entity.way(Way::kCollision)); }
 }  // namespace
+
+std::unique_ptr<CAttackPreset> whenever() {
+    auto preset = std::make_unique<CAttackPreset_Default>();
+    preset->set_defaults();
+    preset->m_looks_to_target = false;
+    preset->m_least_pause = preset->m_most_pause = preset->m_again_after = -1.0f;
+    preset->m_near = preset->m_medium = preset->m_far = 1.0f;
+    preset->m_abused_near = preset->m_abused_medium = preset->m_abused_far = 1.0f;
+    return preset;
+}
 
 void CWallfireFlameAttack::take_settings(const CCharClassAttack* its) {
     CTimedAttack::take_settings(its);
@@ -117,13 +126,7 @@ void CCharClassWallfireFlameAIComponent::add_attacks() {
     m_flame.m_on_screen = false;
     m_flame.m_lasts = m_lasts;
     m_flame.m_burns_after = m_burns_after;
-    auto preset = std::make_unique<CAttackPreset_Default>();
-    preset->set_defaults();
-    preset->m_looks_to_target = false;
-    preset->m_least_pause = preset->m_most_pause = preset->m_again_after = -1.0f;
-    preset->m_near = preset->m_medium = preset->m_far = 1.0f;
-    preset->m_abused_near = preset->m_abused_medium = preset->m_abused_far = 1.0f;
-    m_flame.add_preset(std::move(preset));
+    m_flame.add_preset(whenever());
 }
 
 void CWallfireFlameAIComponent::take_settings(CCharClassComponent* its, bool its_own) {

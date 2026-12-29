@@ -35,11 +35,6 @@ namespace {
 void tell(const CEntity& who, const char* function) {
     if (CScriptComponent* const script = script_of(who)) script->call_own(function);
 }
-// Who threw it hears where. @ 0x0036C3C0, 0x0036C43C
-void tell_shooter(const CProjectileMovement& shot, const char* function, const Vector3& at) {
-    const CEntity* const whose = shot.m_shooter.get();
-    if (CScriptComponent* const script = whose ? script_of(*whose) : nullptr) script->call_own(function, {at.x, at.y, at.z});
-}
 
 }  // namespace
 
@@ -128,7 +123,7 @@ bool CArachnusFireSplash::hit_entity(const Touch& touch, CEntity& whom) {
     const CLifeComponent* const life = m_shooter.get() == &whom ? nullptr : life_of(whom);
     if (!life || life->cannot_be_hurt()) return false;
     burst(&whom, touch);
-    tell_shooter(*this, "OnProjectileEntityCollision", touch.m_contact.m_at);
+    tell_shooter("OnProjectileEntityCollision", touch.m_contact.m_at);
     return true;
 }
 
@@ -149,7 +144,7 @@ bool CArachnusFireSplash::hit_wall(const Touch& touch) {
     m_burns = true;
     entity->show(false);
     show_hit(at, {0, 0, 0}, {1, 1, 1}, m_floor_effect);
-    tell_shooter(*this, "OnProjectileScenarioCollision", at);
+    tell_shooter("OnProjectileScenarioCollision", at);
     return false;
 }
 
