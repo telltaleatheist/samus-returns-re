@@ -156,7 +156,8 @@ Here only the kind with a flame, and the black one, which comes of it; the one t
 
 - **It guards one missile tank,** `HiddenPowerup001`, in the rock at the niche's end. The ball doesn't get past it (tried).
 - **She can't get rid of it on her first way.** Its shield lets nothing in but the Beam Burst, which is in Area 3, and Power Bombs, which come much later. By the shield's rule the Lightning Armor can't help either (read, not tried).
-- **Once it is dead** the niche is free, a bomb opens the rock, and the tank is hers (tried, with made-up hits of the Beam Burst). It never comes back.
+- **Later the Beam Burst kills it** from the ground by the Station, aimed freely up to the left (tried, with the Wave Beam and all the Aeion).
+- **Once it is dead** the niche is free, a bomb opens the rock, and the tank is hers (tried). It never comes back.
 
 ### The glowfly
 
@@ -262,7 +263,7 @@ Ported: [abilities.md](abilities.md), "The Lightning Armor", has how it works an
 | `Game.HUDAvailabilityGoOff` 0x237674, `SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C | 02c, 02b | the same screen's parts |
 | `Game.MetroidRadarForceStateOnBegin` 0x243CF8 | 02b | the sign of a Metroid nearby, before the Gamma |
 
-`area2cam01` is played. So are `introgamma01` and `variasuit01`. One is passed over: `energyshield01` (tried).
+`area2cam01` is played. So are `introgamma01` and `variasuit01`. So is `energyshield01` (tried).
 
 The cutscenes' music and sounds: [cutscenes.md](cutscenes.md#what-is-heard).
 

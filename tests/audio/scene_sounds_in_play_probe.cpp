@@ -1,9 +1,10 @@
 // The game itself, without a window, and what is heard of its cutscenes: which files the player of streams has open, and when. The arrival, the first Alpha's and the Varia Suit's are seen whole: the first two have music that
 // the level's gives way to, the third a long file of its own over it (action 67). After each nothing of its own is heard, and the level's music and surroundings are back. With "skipped" the arrival is
 // skipped in the middle, while the ship flies, and the Varia Suit's too, whose file goes on to its end, as nothing in the original ends it. With "passed over" all three are, and nothing of theirs is heard.
-// With "others" six more play, begun by their names. With MSR_TRACE each change is told.
+// With "others" eight more play, begun by their names. With MSR_TRACE each change is told.
 #define FIRST_STEP_OF_PARTS 61
 #include "../world/watched_scene.h"
+#include "../world/new_item_page.h"
 
 #include <set>
 
@@ -126,33 +127,41 @@ template <int kWhich> bool passed(uint32_t since) {
     return true;
 }
 
-// After each a piece of music and a sound of the surroundings are open, and no more. But the Scan Pulse's ends the surroundings, which nothing begins again as long as she is where they are the same.
+// After each a piece of music and a sound of the surroundings are open, and no more. But those of the statues that give an ability end the surroundings, which nothing begins again as long as she is where they are the same.
 template <int kWhich> bool another(uint32_t since) {
-    static const char* const kScenes[][2] = {{"s010_area1", "introteleporterarea01"}, {"s025_area2b", "introgamma"}, {"s028_area2c", "area2cam"}, {"s000_surface", "introdnastatue"}, {"s000_surface", "intrometroidlarvasurface"}, {"s000_surface", "scaningpulse"}};
+    static const char* const kScenes[][2] = {{"s010_area1", "introteleporterarea01"}, {"s025_area2b", "introgamma"}, {"s028_area2c", "area2cam"}, {"s028_area2c", "energyshield"}, {"s030_area3", "energywave"}, {"s000_surface", "introdnastatue"}, {"s000_surface", "intrometroidlarvasurface"}, {"s000_surface", "scaningpulse"}};
     static uint32_t came = 0, over = 0;
     const std::string level = kScenes[kWhich][0], scene = kScenes[kWhich][1];
+    const bool from_statue = scene == "scaningpulse" || scene == "energyshield" || scene == "energywave";
     if (!since && level != g_game->m_scenario.c_str()) g_game->ask_for_scenario(String("c10_samus"), String(level.c_str()), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
     if (since < 60 || level != g_game->m_scenario.c_str() || g_game->m_scenario_is_loading) return false;
     life().set_life(99, true);
     const bool waits = menu().m_state != CIngameMenu::kPlay || menu().m_message.m_is_open;
-    press(SDL_GAMEPAD_BUTTON_EAST, waits && since % 8 < 4);   // what she met is told, and all waits for the player
+    const bool page_is_read = new_page_is_read(menu());
+    press(SDL_GAMEPAD_BUTTON_EAST, waits && !page_is_read && since % 8 < 4);   // what she met is told, and all waits for the player
+    press(SDL_GAMEPAD_BUTTON_SOUTH, page_is_read && since % 8 < 4);   // out of an ability's page
     if (waits && !came) return false;
-    if (!came) came = since;
+    if (!came) {
+        came = since;
+        // Beside the statue, as when she takes the ability: a crossing into its room would begin that one's surroundings.
+        if (scene == "energyshield") put({5421, -2200, 0});
+        if (scene == "energywave") put({-16500, 8800, 0});
+    }
     if (since == came + 100) {
         asked.clear();
-        if (scene == "scaningpulse") script::call("CurrentScenario.LaunchSpecialEnergyCutscene");
+        if (from_statue) script::call("CurrentScenario.LaunchSpecialEnergyCutscene");
         else script::call("Game.LaunchCutscene", {("cutscenes/" + scene + "/takes/01/" + scene + "01.bmscu").c_str()});
     }
     if (since > came + 110 && !over && !g_cutscenes.plays()) over = since;
     if (!over || since < over + 150) return false;
     const Files now = open_now();
     const auto of = [&now](const char* folder) { return std::ranges::count_if(now, [folder](const std::string& each) { return each.starts_with(folder); }); };
-    if (scene == "scaningpulse") return check(over > came + 150 && !of("streams/maps/") && !effects_heard(), scene + ": after it nothing of its own is heard, nor the surroundings that it ended"), true;
+    if (from_statue) return check(over > came + 150 && !of("streams/maps/") && !effects_heard(), scene + ": after it nothing of its own is heard, nor the surroundings that it ended"), true;
     check(over > came + 150 && now.size() == 2 && of("streams/maps/") == 1 && of("streams/music/") == 1 && !effects_heard(), scene + ": after it only the level's music and surroundings are open");
     return true;
 }
 
-const std::vector<Part> kOthers = {{"station", 1700, another<0>}, {"gamma", 1400, another<1>}, {"view", 1200, another<2>}, {"seal", 1200, another<3>}, {"larva", 1900, another<4>}, {"pulse", 1200, another<5>}};
+const std::vector<Part> kOthers = {{"station", 1700, another<0>}, {"gamma", 1400, another<1>}, {"view", 1200, another<2>}, {"the armor", 1200, another<3>}, {"the burst", 1200, another<4>}, {"seal", 1200, another<5>}, {"larva", 1900, another<6>}, {"pulse", 1200, another<7>}};
 const std::vector<Part> kWhole = {{"arrives", 1700, arrives}, {"the Alpha", 900, alpha}, {"to the suit", 900, goes_to_suit}, {"the suit", 900, suit}};
 const std::vector<Part> kSkipped = {{"seen first", 1700, [](uint32_t since) { return since > 1600; }}, {"the arrival, skipped", 1100, arrival_skipped}, {"to the suit", 900, goes_to_suit}, {"the suit, skipped", 900, suit_skipped}};
 const std::vector<Part> kPassed = {{"the arrival", 900, passed<0>}, {"the Alpha", 900, passed<1>}, {"to the suit", 900, goes_to_suit}, {"the suit", 900, passed<2>}};
@@ -181,5 +190,5 @@ int main(int argc, char** argv) {
         size_t at = 0;
         for (const char* const each : {"cutscenes/planetarrival/", "cutscenes/introalpha/", "cutscenes/variasuit/"}) g_passed_over[at++] = each;
     }
-    return play("scene-sounds-in-play", 7500, how == "others" ? 1 + 6 : how == "skipped" ? 1 + 4 : how == "passed-over" ? 1 + 4 : 1 + 8);
+    return play("scene-sounds-in-play", how == "others" ? 9900 : 7500, how == "others" ? 1 + 8 : how == "skipped" ? 1 + 4 : how == "passed-over" ? 1 + 4 : 1 + 8);
 }

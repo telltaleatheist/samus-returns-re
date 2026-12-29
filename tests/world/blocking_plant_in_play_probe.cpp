@@ -1,17 +1,23 @@
 // The game itself, without a window, in Area 2, at the plant under the ceiling by the Teleport Station, before a missile tank in the rock. The ball doesn't get past it; beams,
 // missiles, bombs and the Screw Attack do nothing to it. Shots of the Beam Burst have it twitch, and hot through it is hurt and dies: then the ball is where it stood, a bomb
-// opens the rock, and the tank is hers. It is still dead when she comes back to the level. The hits on it are made up, as the Beam Burst isn't there yet, and Samus is put before
-// it. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
+// opens the rock, and the tank is hers. It is still dead when she comes back to the level. She fires the Beam Burst with the Wave Beam from the ground by the Station; the test gives
+// her both, and all the Aeion, and puts her there. The hits of other weapons are made up. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "used_in_play.h"
 
+#include "game/world/ability_component.h"
 #include "game/world/blocking_plant_ai.h"
 #include "game/world/enemy_shield_component.h"
+#include "game/world/gun_component.h"
+#include "game/world/player_change.h"
+#include "game/world/special_energy_component.h"
 #include "game/sound/game_sounds.h"
 
 namespace {
 
 constexpr const char *kLevel = "s020_area2", *kTank = "HiddenPowerup001", *kMost = "ITEM_WEAPON_MISSILE_MAX";
 constexpr Vector3 kBelow{-14200, -7600, 0}, kBefore{-14240, -7350, 0};
+constexpr Vector3 kByStation{-13950, -7600, 0};      // on the ground there
+constexpr Vector2 kToPlant{-0.61f, 0.79f};           // of the stick, from there
 constexpr float kEdge = -14300, kIn = -14340;        // of the rock that it stands on, and where the ball is when the plant is not in its way
 
 CEntity* plant() {
@@ -47,6 +53,19 @@ void drop_bomb(bool on) {
     SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[3][0]), on);
     SDL_UpdateJoysticks();
 }
+void hold(const char* control, bool on) {
+    const size_t which = size_t(std::find_if(kControls.begin(), kControls.end(), [&](const ControlDefault& each) { return std::string_view(each.name) == control; }) - kControls.begin());
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[which][0]), on);
+    SDL_UpdateJoysticks();
+}
+void fire(bool held) {
+    static bool is_held = false;
+    if (std::exchange(is_held, held) == held) return;
+    SDL_Event key{};
+    key.type = held ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    key.key.scancode = SDL_SCANCODE_J, key.key.down = held;
+    SDL_PushEvent(&key);
+}
 float whole = 0;
 
 const std::vector<Part> kParts = {
@@ -70,24 +89,39 @@ const std::vector<Part> kParts = {
         check(none && life_of(*it)->life() == whole && shield_of(*it)->m_heat == 0 && actions_of(*it) == "relax", "beams, missiles, bombs and the Screw Attack do nothing to it");
         return true;
     }},
-    {"the Beam Burst", 200, [](uint32_t since) {
-        static bool kept_off = false;
-        CEntity* const it = plant();
-        who().put_at({kBefore.x + 60, kBefore.y, 0});   // held there, for the camera
-        if (!it || since < 60) return false;
-        const uint32_t step = since - 60;
-        if (step == 0) kept_off = hit(*it, kWeaponBoost, 10, 1, 0.34f) == HitResult::kNoHarm && life_of(*it)->life() == whole;
-        if (step == 2) check(kept_off && actions_of(*it) == "impact", "the first of its shots is kept off, but has it twitch");
-        static uint32_t through = 0;
+    {"the Beam Burst", 400, [](uint32_t since) {
+        static uint32_t warm = 0, hurt = 0, dead = 0;
         static bool heard = false;
-        if (step > 4 && !through && step % 3 == 0 && hit(*it, kWeaponBoost, 10, 1, 0.34f) == HitResult::kHurt) through = step;
-        if (through && step == through) check(life_of(*it)->life() < whole && shield_of(*it)->m_is_through, "hot through, it is hurt"), save("plant_hot");
-        if (through && step == through + 2) hit(*it, kWeaponBoost, 1000, 1, 0.34f);
-        if (through && step == through + 4) check(life_of(*it)->is_dead() && actions_of(*it) == "death", "and dies"), save("plant_dies");
+        if (since == 0) ask_for_samus(*g_game, true, true, StandsUp::kCrouched, StringId(), false);
+        if (since < 10) return false;
+        auto& abilities = *dynamic_cast<CAbilityComponent*>(who().part(StringId("ABILITY")));
+        CSpecialEnergyComponent& aeion = *aeion_of(who());
+        aeion.set_amount(aeion.m_most);
+        if (since == 10) {
+            abilities.unlock_ability("EnergyWave", true);
+            static_cast<CInventoryComponent*>(who().way(Way::kInventory))->set(StringId("ITEM_WEAPON_WAVE_BEAM"), 1);
+            script::call("Game.OnPrimaryGunsPropertiesChanged");
+            dynamic_cast<CSamusGunComponent*>(who().way(Way::kGun))->use_strongest();
+            put(kByStation, -1);
+        }
+        if (since == 30) abilities.ability(StringId("EnergyWave"))->turn_on();
+        CEntity* const it = plant();
+        if (!it) return check(false, "it is there"), true;
+        const bool over = since >= 250;
+        hold("l", since > 35 && !over), fire(since > 60 && !over);
+        if (since > 40 && !over) push(kToPlant.x, kToPlant.y);
+        if (!warm && shield_of(*it)->m_heat > 0 && actions_of(*it) == "impact") warm = since, check(life_of(*it)->life() == whole, "the first of its shots is kept off, but has it twitch");
+        if (!hurt && life_of(*it)->life() < whole) hurt = since, save("plant_hot");
+        if (!dead && life_of(*it)->is_dead() && actions_of(*it) == "death") dead = since, save("plant_dies");
         for (const char* const each : {"props/blockingplant/bplant_boom_01.wav", "props/blockingplant/bplant_boom_02.wav"}) heard |= sounds_heard_of(StringId(each)) > 0;
-        if (step == 100) check(through && heard, "with its sound");
-        return step > 100;
+        if (since < 260) return false;
+        std::printf("  it is warm at %u, hurt at %u and dead at %u\n", warm, hurt, dead);
+        check(warm && hurt > warm + 10, "hot through, it is hurt");
+        check(dead, "and dies");
+        check(heard, "with its sound");
+        return true;
     }},
+    {"below its place", 200, [](uint32_t since) { return becomes_ball(since); }},
     {"its place is free", 200, [](uint32_t since) {
         const float to = gets_to(since);
         if (since < 79) return false;
@@ -131,4 +165,4 @@ const std::vector<Part>& parts() { return kParts; }
 
 }  // namespace
 
-int main() { return play("blocking-plant-in-play", 4000, 13); }
+int main() { return play("blocking-plant-in-play", 4400, 13); }

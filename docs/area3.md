@@ -32,7 +32,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 | 1 | the elevator from Area 2; the first **autrack** and the first **stronger hornoads** | "The creatures" | the elevator arrives (tried); both kinds fight (tried) |
 | 2 | the seal and its pool, `hazarouspool_03`; the cutscene `area3cam01`; `Door002` for a charged shot; `LE_SaveStation_001` | [seal.md](seal.md) | the cutscene is one of those that ours plays; the seal is not tried |
 | 3 | `Door004`, which opens from one side; an elevator down to `s033_area3b` | [doors.md](doors.md) | |
-| 4 | up from the save station: a tall shaft and the hall of **the Beam Burst**; under it two **blob throwers**, a black wallfire | "The Beam Burst", "The creatures" | tried: she rolls into the statue's mouth and has it; a black surface hides the place |
+| 4 | up from the save station: a tall shaft and the hall of **the Beam Burst**; under it two **blob throwers**, a black wallfire | "The Beam Burst", "The creatures" | tried: a block shot out below the hall uncovers it; she rolls into the statue's mouth, and the cutscene plays |
 
 ### `s033_area3b`, down and up again
 
@@ -81,8 +81,8 @@ Such a Gamma fights in one cave for a while, then crawls into a valve in the wal
 
 Ported: [abilities.md](abilities.md), "The Beam Burst". It is the first thing that gets through the shields of the blocking plant, the black wallfires and the adamant gravitts.
 
-- **Its cutscene**, `energywave01`, is passed over (tried).
-- **A black surface** hides the statue's mouth and Samus before it, from her coming in from the left until the camera has moved on to the right (tried, looked at). The Lightning Armor's place in Area 2 has the same statue and no such surface. The cause isn't found.
+- **Its cutscene**, `energywave01`, plays (tried): [cutscenes.md](cutscenes.md).
+- **The hall is hidden at first**, by a black sheet of the scenery over it. That is the original's: it is the shared cover of the five blocks in the ceiling below the hall, the way in from the shaft ([blocks.md](blocks.md)). The power beam breaks them, and with the first of them the sheet goes for good (tried, looked at). Whoever is put into the hall without opening that way stands behind the sheet.
 
 ## The Diggernaut's first scene
 
@@ -123,11 +123,10 @@ When the pool is gone the level gives its rooms the setup `Hazarous_empty`. That
 
 ## What is missing, in the order for making it
 
-Each row is one hand-in. Rows 1 to 5, the Gammas in their lairs, those that flee, the stronger hornoad with the adamant gravitt, the autrack and the ramulken, are done.
+Each row is one hand-in. Rows 1 to 5 and 7, the Gammas in their lairs, those that flee, the stronger hornoad with the adamant gravitt, the autrack, the ramulken, and the Beam Burst's statue with its cutscene, are done.
 
 | | what | KB | points | after |
 |---|---|---|---|---|
-| 7 | the black surface at the Beam Burst's statue, and its cutscene | | 3 | |
 | 8 | the bees | 28 | 8 | |
 | 9 | the blob thrower | 11 | 5 | 8 |
 | 10 | the halzyn, with the ways back to its path | 12 | 5 | |

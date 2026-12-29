@@ -58,6 +58,7 @@ program("gamma_in_its_lair", target="gamma_lairs_in_play_probe", arguments=["6"]
 program("gamma_004_flees", target="gammas_flee_in_play_probe", arguments=["4"], needs=["MSR_DUMP"])
 program("gamma_005_flees", target="gammas_flee_in_play_probe", arguments=["5"], needs=["MSR_DUMP"])
 program("beam_burst_in_play", target="beam_burst_in_play_probe", needs=["MSR_DUMP"])
+program("ability_statues_in_play", target="ability_statues_in_play_probe", needs=["MSR_DUMP"])
 program("stronger_in_play", target="stronger_in_play_probe", needs=["MSR_DUMP"])
 program("gamma_007_flees", target="gammas_flee_in_play_probe", arguments=["7"], needs=["MSR_DUMP"])
 program("alpha_grip", target="alpha_grip_probe", needs=["MSR_DUMP"])
