@@ -136,7 +136,7 @@ class EntityPointer : public EntityHandle {
     EntityPointer(CEntity* to) : EntityHandle(to, to ? &to->m_life : nullptr) {}
 };
 
-// How fast time goes for all but the player: below 1 while Phase Drift slows it. Nothing ported sets it. @ 0x0070EBF8
+// How fast time goes for all but the player: below 1 while Phase Drift slows it. @ 0x0070EBF8
 extern float g_time_speed;
 
 // Of 0x1A8290's flags; docs/entities.md has the others.

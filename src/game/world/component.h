@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 
+#include "game/base/string.h"
 #include "game/math/matrix.h"
 #include "game/reflection/class.h"
 #include "game/world/actor_class.h"
@@ -48,6 +49,7 @@ class CComponent : public CTypedObject {
     virtual void step(float delta) { m20 = delta, m25 = false; }     // vtable +0x54. @ 0x002499C8
     virtual void turned_on() {}                                      // vtable +0x58. @ 0x00249A0C
     virtual void turned_off() {}                                     // vtable +0x5C. @ 0x00249824
+    virtual void mode_changed(const String& /*previous*/, const String& /*next*/) {}   // vtable +0x68, of the player's: the game's mode. @ 0x0024991C
     // vtable +0x6C: a call by name that is none of the class's functions. 0: a number to read isn't there, 1: done,
     // 2: no such call. @ 0x00249A14
     virtual int32_t call(FunctionCall& given);

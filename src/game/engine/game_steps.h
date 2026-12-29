@@ -29,7 +29,7 @@ void drop_effects();                           // 0x001149F0
 bool cutscene_is_loading();                    // the byte +0x44 of the object at 0x00113CE8
 void step_cutscenes(float delta);              // 0x00120140
 void load_cutscenes_asked_for();               // 0x001496D4 for each text in +0x18AC, then the list is emptied
-void tell_renderer_of_pause(bool paused);      // the renderer's +0x23D; its +0x20C gets the 1 at 0x0070EBF8
+void tell_renderer_of_pause(bool paused);      // the renderer's +0x23D; its +0x20C, the scene's speed, gets the one at 0x0070EBF8
 bool cutscene_is_playing();                    // the object at 0x0076F320: one with +0xF4 set, or a text at +0x04
 void step_played_cutscene(float delta);        // 0x002EDC8C, once in the world's step, while one plays
 void count_time_played();                      // by the clock's time since the last step, a second at most. In 0x002513FC, 0x002729B4 and 0x002A68DC
@@ -78,7 +78,7 @@ void tell_player_of_transition(float seconds);   // 0x00592FB4 with 0, on the pl
 bool transition_camera_is_there();             // 0x00144CE8, 0x001826E8: the camera's controller is of the class of 0x00185948
 
 // The change of mode, and the modes.
-void tell_player_mode_changed(const String& previous, const String& next);   // 0x00156B64, on the player at +0xFC
+void tell_player_mode_changed(const String& previous, const String& next);   // 0x00156B64, each part of the player at +0xFC
 void choose_mode_sounds(int32_t number);       // the sound manager's +0x34, then 0x00159934
 bool menus_pause_game();                       // 0x0044A2FC, the same
 void skip_cutscene();                          // 0x002ED658

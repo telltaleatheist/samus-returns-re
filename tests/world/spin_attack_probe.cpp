@@ -169,6 +169,7 @@ uint32_t sounds_heard_of(const StringId&) { return 0; }
 void stop_sound(sound::SoundId) {}
 void fade_sound_out(sound::SoundId, float, float) {}
 void set_sound_pitch(sound::SoundId, float to) { sounds_at = to, std::printf("pitch %x\n", bits(to)); }
+void set_pitch_of_sounds(float) {}
 void keep_sound_pitch(sound::SoundId) {}
 void set_sound_loudness(sound::SoundId, float) {}
 void place_sound(sound::SoundId, const Vector3&) {}

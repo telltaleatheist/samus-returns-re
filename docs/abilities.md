@@ -1,7 +1,7 @@
 # Samus's Aeion abilities
 
 There are four: the Scan Pulse, the Lightning Armor, the Beam Burst and the Phase Drift, in the code `ScanningPulse`, `EnergyShield`, `EnergyWave` and `PhaseDisplacement`. Each is a class of its own on `CAbility` (record 0x77A5CC, vtable 0x6E07D8, 0x13C bytes),
-and her part "ABILITY" holds them (`CAbilityComponent`; its other half is [melee.md](melee.md)). In ours: `ability`, `scanning_pulse`, `energy_shield`, `energy_wave` and `ability_component` in `src/game/world/`. **All but the Phase Drift are ported.** Her Aeion itself is in [drops.md](drops.md), "Aeion: what Samus has".
+and her part "ABILITY" holds them (`CAbilityComponent`; its other half is [melee.md](melee.md)). In ours: `ability`, `scanning_pulse`, `energy_shield`, `energy_wave`, `phase_drift` and `ability_component` in `src/game/world/`. Her Aeion itself is in [drops.md](drops.md), "Aeion: what Samus has".
 
 A script gives the part each ability by name ("AddAbility", 0x3004B8), with arguments that the ability reads itself (its +0x30). She has it once its item is hers.
 
@@ -20,7 +20,7 @@ A script gives the part each ability by name ("AddAbility", 0x3004B8), with argu
 
 Which it should be is found anew (0x5946A4) when she gets or loses the item, and when that changes whether she can use any. Her Aeion moves it between 3 and 4, and turns off one that is on and needs more (0x59458C).
 
-**She can use none** (0x308514) while her action has the tag "Ignore Ability Activation", while the input is ignored (but for a smooth crossing between two sub-areas), while a level loads or one is asked for, and in a cutscene (0x3054FC, 0x305BB0).
+**She can use none** (0x308514) while her action has the tag "Ignore Ability Activation", while the input is ignored (but not while the way to another room is black: what is on stays on), while a level loads or one is asked for, and in a cutscene (0x3054FC, 0x305BB0).
 
 **A blow can take them from her for some seconds** (0x305940), as the autoad's shock wave does. Those that are on go off at once. A second blow begins the time anew. The scripts hear when it begins, at each new blow, and when it is over.
 
@@ -86,8 +86,27 @@ The same one can't hit her again within a tenth of a second (0x5B7620). She isn'
 
 `CEnergyWaveMovement` (0x7935A0) has nothing to do with it as far as read: nothing of the ability asks for it.
 
+## The Phase Drift
+
+`CAbilityPhaseDisplacement` (record 0x77B060, vtable 0x6D9BD0) is the button and the price; her part "PHASEDISPLACEMENT", a `CPhaseDisplacementComponent` (0x77B344, vtable 0x6DC7F8), slows time. All it does to the world is two numbers: how fast time goes for all but her (0x70EBF8, 1 or below), and the pitch of all effects that are heard (0x51D2DC).
+
+- **On:** the script `OnAbilityPDBegin` sounds at once (0x3CBC24), and 0.04 seconds later time goes at the part's factor, a fifth, without a passage, while the pitch goes from 1 to 0.7 in 0.2 seconds (0x403E14, 0x403474). A sound of its own begins that goes on until it is off; if the last one still fades, that one stays instead (0x3CB958).
+- **Off** (0x3CB8A4, 0x403DB4): both numbers are 1 at once, its sound fades in a second, and `OnAbilityPDEnd` sounds. It goes off by its button, without Aeion, and when she can use none (0x3CBC78).
+- **The price** is Aeion by the second, 100 of it, and taken in each step once time is as slow as it gets; none while the way to another room is black. In a fight with a Metroid, the queen, Ridley or the Diggernaut it is another, for each of them 250 (0x5BFBC4). From one to the other it goes by 3 in a step (0x3CC3A0).
+- **In a menu** all sounds have their usual pitch again (0x403D14), until the next step of the ability.
+
+**What goes slowly:**
+
+- the entities, but the player and the camera's, and those with a factor of their own ([entities.md](entities.md)). A boss has its own from the same tunables: a half for each of the seven kinds;
+- their shots, and the effects and models that they leave, or that go by the scene's speed ([effects.md](effects.md)). Samus's beams aren't entities ([shots.md](shots.md)), and fly as fast as ever;
+- the blocks: how long they stay away, and those that give way under her hold for a time ([blocks.md](blocks.md));
+- how fast an autrack turns its head ([attacks.md](attacks.md)).
+
+Both this and the Beam Burst can be on at once: a shot of the burst then has another price (the four beams' functions 0x5A4F18, 0x5A8748, 0x5A9AA0 and 0x5AA5B8 only choose between the two).
+
 ## Left out
 
+- **What is seen of the Phase Drift.** The number of the pass over the finished picture is set to 2 (0x12B8B4, "PP_ENABLED" and "PP_TYPE", 0x13D944; the world's drawer hears of it at 0x590788). That pass (0x590140) makes the picture smaller, blurs it, and mixes both through a moving mask, by the shader "pp_maskedmixer"; type 1 is the bloom (0x58FEF8). And a model over the whole screen, "fsclock", which her part makes (0x4035CC) and fades from white in 0.2 seconds (0x403E9C); it goes away while the menu is open (0x271724).
 - **Of the Lightning Armor:** a reserve of Aeion that would count too (0x5BD534).
 
 - **A Metroid's scream** in the distance, now and then while the blocks are shown (0x4A48E0). It draws a random number, which ours doesn't.
@@ -95,13 +114,14 @@ The same one can't hit her again within a tenth of a second (0x5B7620). She isn'
 - What a refusal looks and sounds like (0x309044, 0x4F7804).
 - That a hold ends her abilities (0x3084C0, 0x308480, 0x306054, 0x307340), and that her guns and her aim hear of a choice (0x2BE470, 0x33DD6C, 0x2BFD5C, 0x2BFD6C, 0x2BF110).
 - What is seen while a blow has taken them from her: the effect "sedebuf", a part of her guns' models, and the lower screen (0x4F8900, 0x4F6ED8, 0x4FC730).
-- The Phase Drift.
 
 ## How it was compared
 
 - **`abilities`:** her part with the Scan Pulse and a plain ability, given drawn buttons, Aeion, items, interruptions and blows that take them from her for a time, against the original's whole step: which is chosen, each one's state and time, the refusals, her Aeion, and how long the pulse and its blocks last. Without effects, pictures, a map or blocks.
 - **`beam_burst`:** the Beam Burst with her gun part, in drawn steps, presses, beams, amounts of Aeion, choices, cutscenes and changes to the ball and back: its state, her Aeion, what the gun is asked to fire, sounds, scripts, and all that is told to the three effects. The shots themselves are in `beam_guns`.
 - **`beam_burst_in_play`:** Area 3, by a gamepad and the keyboard: it is chosen, goes on and off and costs Aeion, kills an adamant gravitt, whose shield the same beam alone only warms, and a ramulken.
+- **`phase_drift`:** the Phase Drift beside the Scan Pulse in her part's whole step, with drawn buttons, Aeion, interruptions, bosses, crossings, modes of the game and steps of four lengths: its state and price, how fast time goes and the pitch, bit by bit, the sounds that are asked for, and the scripts.
+- **`phase_drift_in_play`:** Area 6, by a gamepad: a ramulken, a hornoad's spit in the air and an effect go slowly, the voices' pitches are lower, blocks that give way hold her for 20 steps, and all her Aeion lasts for 10 seconds. A picture was looked at of each but the sounds.
 - **`minimap_wave`:** the wave on made-up maps, square by square.
 - **`shot_picture_boxes`:** the corners of the boxes, bit by bit.
 - **`pulse_in_first_level`:** she takes the pulse from its statue in the first level and uses it: squares light up, hidden blocks are shown and then no more.

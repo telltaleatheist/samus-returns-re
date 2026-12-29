@@ -109,6 +109,7 @@
 #include "game/world/fx_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/model_component.h"
+#include "game/world/phase_drift.h"
 #include "game/world/pickable_component.h"
 #include "game/world/placed_sound.h"
 #include "game/world/player_info.h"
@@ -199,6 +200,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableAbilityPhaseDisplacement::s_class,
         &game::CTunableAbilityScanningPulse::s_class,
         &game::CCharClassAbilityComponent::s_class,
+        &game::CPhaseDisplacementComponent::s_class,
         &game::CADNCameraCtrl::s_class,
         &game::CADNMovementComponent::s_class,
         &game::CTunableADNComponent::s_class,

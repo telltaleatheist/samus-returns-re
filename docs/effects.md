@@ -166,7 +166,7 @@ first level: in the order among a shot's pictures, another effect and the level,
 bombs, as many as she can lay. Each is off until it is taken, and taken from its beginning (0x1D7510). When all of a file's are taken, or for any other file, one more is made on the spot (0x1A058C). **An effect that is over** is found at the end of the
 game's step (0x11483C): one made ahead is switched off and is free again, any other is deleted.
 
-It gets a place, angles, a scale, and a speed that it goes by when the scene's changes: what Phase Drift leaves of Samus's own. Sub-areas that change end all that fly (0x14322C).
+It gets a place, angles, a scale, and a speed that it goes by when the scene's changes: what Phase Drift leaves of the speed of the one who left it. Samus's own is 1. Sub-areas that change end all that fly (0x14322C).
 
 **Who fires what:**
 

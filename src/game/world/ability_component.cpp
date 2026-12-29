@@ -96,6 +96,7 @@ void CAbilityComponent::prepare() {
     if (CInputComponent* const heard = m_hears.m_part ? input_of(m_hears.m_part->entity) : nullptr) heard->remove(m_hears);
     if (CInputComponent* const heard = input_of(entity)) heard->add(m_hears);
     m_hears.m_part = this;
+    for (const auto& each : m_abilities) each->prepare();
 }
 
 void CAbilityComponent::stops_playing(CEntity* next) {
@@ -292,7 +293,7 @@ void CAbilityComponent::see_whether_allowed(float delta) {
     const CEntity* const player = game_entities().m_player.get();
     if (!player) return allow(false);                        // FIX (A): the original reads through null
     const CInputComponent* const input = input_of(player);
-    const bool is_deaf = input && input->is_input_ignored() && !(g_sub_areas && g_sub_areas->crossing() == SubAreas::Crossing::kSmooth);
+    const bool is_deaf = input && input->is_input_ignored() && !(g_sub_areas && g_sub_areas->crossing() == SubAreas::Crossing::kFaded);
     allow(!action_has(*player, "Ignore Ability Activation") && !is_deaf && !scenario_is_loading() && !g_game->m_request.m_asked);
 }
 

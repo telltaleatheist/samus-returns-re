@@ -449,6 +449,7 @@ add_library(msr_game STATIC
   src/game/world/scanning_pulse.cpp
   src/game/world/energy_shield.cpp
   src/game/world/energy_wave.cpp
+  src/game/world/phase_drift.cpp
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp
   src/game/world/scenery_file.cpp
@@ -1011,6 +1012,9 @@ target_include_directories(gamma_lairs_in_play_probe PRIVATE tests/graphics)
 add_executable(beam_burst_in_play_probe EXCLUDE_FROM_ALL tests/world/beam_burst_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(beam_burst_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(beam_burst_in_play_probe PRIVATE tests/graphics)
+add_executable(phase_drift_in_play_probe EXCLUDE_FROM_ALL tests/world/phase_drift_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(phase_drift_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(phase_drift_in_play_probe PRIVATE tests/graphics)
 add_executable(ability_statues_in_play_probe EXCLUDE_FROM_ALL tests/world/ability_statues_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ability_statues_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ability_statues_in_play_probe PRIVATE tests/graphics)
@@ -1271,6 +1275,8 @@ add_executable(damage_probe EXCLUDE_FROM_ALL tests/world/damage_probe.cpp)
 target_link_libraries(damage_probe PRIVATE msr_game)
 add_executable(enemy_life_probe EXCLUDE_FROM_ALL tests/world/enemy_life_probe.cpp)
 target_link_libraries(enemy_life_probe PRIVATE msr_game)
+add_executable(phase_drift_probe EXCLUDE_FROM_ALL tests/world/phase_drift_probe.cpp)
+target_link_libraries(phase_drift_probe PRIVATE msr_game)
 add_executable(abilities_probe EXCLUDE_FROM_ALL tests/world/abilities_probe.cpp)
 target_link_libraries(abilities_probe PRIVATE msr_game)
 add_executable(melee_probe EXCLUDE_FROM_ALL tests/world/melee_probe.cpp)

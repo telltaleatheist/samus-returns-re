@@ -13,7 +13,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 **Nothing was found that stops her.** All seven Metroids come, fight and can be beaten (tried), the seal takes their seven DNA and its pool drains (tried), and the elevator below asks whether she wants to go on to Area 7 (tried).
 
-**All four abilities can be taken** (tried): the Plasma Beam, the Screw Attack and the Gravity Suit work; **the Phase Drift does nothing.** Whether the way needs it isn't known: the map shows which places are joined, but not whether she can jump there, or has to stand on blocks that give way under her.
+**All four abilities can be taken** (tried): the Plasma Beam, the Screw Attack and the Gravity Suit work, and since then the Phase Drift too ([abilities.md](abilities.md)). Whether the way needs it isn't known: the map shows which places are joined, but not whether she can jump there, or has to stand on blocks that give way under her.
 
 **Two kinds of creatures stand still:** the stronger drivel and the gunzoo.
 
@@ -31,7 +31,7 @@ All three levels load and run from all their 45 starting points without a crash 
 | 2 | to the left and down: ramulkens, a wallfire, a fleech swarm, water; the first Teleport Station | nothing | loads there and is right to look at (tried) |
 | 3 | **Metroid** `Alpha_001`, Evolved, between `Door021` and `Door020` | [alpha.md](alpha.md) | beaten (tried) |
 | 4 | shafts with meboids, moheeks and chute leeches; through `Door019` to `LE_SaveStation_001` | nothing | the save station's place is right (tried) |
-| 5 | below that, through blocks that give way under her: **the Phase Drift**, at a statue | "The Phase Drift" | as a ball she goes in at the statue's back, has it, and the message comes (tried). It can't be used |
+| 5 | below that, through blocks that give way under her: **the Phase Drift**, at a statue | [abilities.md](abilities.md) | as a ball she goes in at the statue's back, has it, and the message comes (tried) |
 | 6 | through `Door016`: a shaft with four **black wallfires**, and the first elevator up | [ai.md](ai.md) | the ride goes, seen from the other end (tried) |
 | 7 | far to the left, behind blocks for bombs: the second Teleport Station and **Metroid** `Gamma_004`, Evolved | [gamma.md](gamma.md) | beaten (tried) |
 
@@ -75,9 +75,9 @@ There is a shorter way from `s067_area6c` to the far left of `s060_area6`: the l
 
 `CAbilityPhaseDisplacement` (record 0x77B060, vtable 0x6D9BD0; 0x3CB8A4 to 0x3CC418, 3.1 KB with 0x5BFB78 and 0x5BFBC4) and her part `CPhaseDisplacementComponent` (0x77B344; 0x40352C to 0x403FE0, 3.6 KB with its initializer), which has the picture. All it does to the world is one number, at 0x70EBF8: how fast time goes for all but the player.
 
-**Much of what reads that number is ported** and takes it for 1: the time of entities, of their effects and sounds, the blocks that hold while time is slowed, what a shot of the Beam Burst costs then ([entities.md](entities.md), [blocks.md](blocks.md), [abilities.md](abilities.md)). Of the 28 places of the code that name it 16 lie in functions that aren't ported; five are the ability's own, seven belong to the baby, the Omega, the queen, Ridley and the Diggernaut, and four are small ones (36 bytes) of the Power, Wave, Spazer and Plasma Beams, which weren't looked into.
+**It is ported** but for what is seen: [abilities.md](abilities.md), "The Phase Drift" and "Left out". What reads that number: the time of entities, of their effects and sounds, the blocks that hold while time is slowed, what a shot of the Beam Burst costs then ([entities.md](entities.md), [blocks.md](blocks.md), [abilities.md](abilities.md)). Of the 28 places of the code that name it only seven lie in functions that aren't ported: those of the baby, the Omega, the queen, Ridley and the Diggernaut.
 
-**Missing** are: that it can be chosen and begins and ends, its price while it lasts (0x3CB958), the number itself and how it comes and goes (0x403474), and what is seen: by its names 0x4035CC adds a stage to how the picture is drawn, so the world's colors should change (a guess).
+**Missing** is what is seen: another pass over the finished picture, and a model over the whole screen.
 
 ## The creatures
 
@@ -126,12 +126,12 @@ Each row is one hand-in, and as far as is known none of them opens the way. The 
 | | what | KB | points |
 |---|---|---|---|
 | 1 | the area on foot, from elevator to elevator, in stretches: it says whether the way needs the Phase Drift | | 8 |
-| 2 | the Phase Drift: the ability, the slowed time and its picture | 6.9 | 5 |
+| 2 | what is seen of the Phase Drift | 2.5 | 5 |
 | 3 | the stronger drivel and its bomb of acid | 12.9 | 3 |
 | 4 | the gunzoo | 19.0 | 5 |
 | 5 | the scenes of the Phase Drift and the Gravity Suit | | 2 |
 
-Some 39 KB and 23 points in all.
+Some 34 KB and 23 points in all.
 
 ## What comes after: Area 7
 

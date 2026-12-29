@@ -59,7 +59,6 @@ constexpr Known kKnown[] = {
     {"CMultiModelUpdaterComponent", &CCharClassModelUpdaterComponent::s_class},
     {"COmegaAttackComponent", &CCharClassAttackComponent::s_class},
     {"CPersistenceComponent", &CCharClassPersistenceComponent::s_class},
-    {"CPhaseDisplacementComponent", kPlain},
     {"CPickableItemComponent", kPlain},
     {"CPlayerLifeComponent", kPlain},
     {"CPowerBombMovement", &CCharClassWeaponMovement::s_class},

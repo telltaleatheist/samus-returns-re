@@ -74,6 +74,7 @@ class SoundPlayer {
     void fade_out(SoundId sound, float seconds, float after = -1);   // after: how long it is still whole; below 0: not at all. 0x001E490C
     void set_volume(SoundId sound, float volume);   // 0x0019BB6C
     void set_pitch(SoundId sound, float pitch);     // 0x0019BC68
+    void set_pitch_of_all(float pitch) { m_pitch = pitch; }   // 0x0051D2DC
     void keep_pitch(SoundId sound);                 // whatever the pitch of all is. 0x0059774C
     void set_place(SoundId sound, const Vector3& at);   // 0x0019BC04
     void set_reach(SoundId sound, float near, float far);   // 0x001E9B58

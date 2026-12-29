@@ -15,6 +15,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
+#include "game/world/phase_drift.h"
 #include "game/world/scanning_pulse.h"
 #include "game/world/special_energy_component.h"
 
@@ -44,6 +45,7 @@ CEntity& CAbility::whose() const { return *m_part->entity; }
 void CAbility::begin(CAbilityComponent& part) {
     using A = CAbility;
     m_part = &part;
+    prepare();
     m_states.add({kLocked, &A::begin_any, nullptr, nullptr});
     m_states.add({kUnavailable, &A::begin_unavailable, nullptr, nullptr});
     m_states.add({kTooLittleAeion, &A::begin_any, nullptr, nullptr});
@@ -131,14 +133,15 @@ void CAbility::show_on_her() {
     m_effect = m_part->show_effect(color());
 }
 
-// Not ported: the Phase Drift (0x006E95EC).
 std::unique_ptr<CAbility> make_ability(const StringId& name) {
     static const AbilityKind kPulse{StringId("ScanningPulse"), StringId("ITEM_SPECIAL_ENERGY_SCANNING_PULSE")};
     static const AbilityKind kShield{StringId("EnergyShield"), StringId("ITEM_SPECIAL_ENERGY_ENERGY_SHIELD")};
+    static const AbilityKind kDrift{StringId("PhaseDisplacement"), StringId("ITEM_SPECIAL_ENERGY_PHASE_DISPLACEMENT")};
     static const AbilityKind kBurst{StringId("EnergyWave"), StringId("ITEM_SPECIAL_ENERGY_ENERGY_WAVE")};
     if (name == kPulse.m_name) return std::make_unique<CAbilityScanningPulse>(kPulse);
     if (name == kShield.m_name) return std::make_unique<CAbilityEnergyShield>(kShield);
     if (name == kBurst.m_name) return std::make_unique<CAbilityEnergyWave>(kBurst);
+    if (name == kDrift.m_name) return std::make_unique<CAbilityPhaseDisplacement>(kDrift);
     log_once("An Aeion ability that isn't ported: " + std::string(name.c_str()));
     return nullptr;
 }

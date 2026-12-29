@@ -42,6 +42,9 @@ void fade_sound_out(SoundId sound, float seconds, float after) {
 void set_sound_pitch(SoundId sound, float pitch) {
     if (g_sounds) g_sounds->set_pitch(sound, pitch);
 }
+void set_pitch_of_sounds(float pitch) {
+    if (g_sounds) g_sounds->set_pitch_of_all(pitch);
+}
 void keep_sound_pitch(SoundId sound) {
     if (g_sounds) g_sounds->keep_pitch(sound);
 }

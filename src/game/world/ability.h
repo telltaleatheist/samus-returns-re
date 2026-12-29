@@ -34,6 +34,7 @@ class CAbility {
     CAbility& operator=(const CAbility&) = delete;
 
     virtual void begin(CAbilityComponent& part);                      // +0x14, it is hers from now on. @ 0x005948CC, 0x005942B4
+    virtual void prepare() {}                                         // +0x18, as it becomes hers, and each time that her entity's parts are prepared
     virtual void step(float delta);                                   // +0x1C @ 0x0059489C
     virtual void begins_to_play() {}                                  // +0x20, her part has gone to another entity
     virtual void stops_playing(CEntity*) {}                           // +0x24, or goes to that one

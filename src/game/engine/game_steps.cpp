@@ -8,6 +8,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/saving.h"
 #include "game/graphics/drawer.h"
+#include "game/graphics/frame_drawing.h"
 #include "game/graphics/picture_pool.h"
 #include "game/graphics/shared_effects.h"
 #include "game/menus/menu_manager.h"
@@ -18,6 +19,7 @@
 #include "game/world/attack_turns.h"
 #include "game/world/blocks.h"
 #include "game/world/cutscene.h"
+#include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/flying_drops.h"
 #include "game/world/input_component.h"
@@ -57,7 +59,9 @@ void drop_effects() { end_shared_effects(); }
 bool cutscene_is_loading() { return false; }
 void step_cutscenes(float) {}
 void load_cutscenes_asked_for() {}
-void tell_renderer_of_pause(bool) {}
+void tell_renderer_of_pause(bool paused) {
+    if (g_frame_drawing) g_frame_drawing->m_paused = paused, g_frame_drawing->m_speed = g_time_speed;
+}
 bool cutscene_is_playing() { return g_cutscenes.plays(); }
 void step_played_cutscene(float delta) { g_cutscenes.step(delta); }
 void count_time_played() {
@@ -144,7 +148,11 @@ bool transition_camera_is_there() {
     const CCameraComponent* const camera = game_camera(game_entities());
     return camera && camera->first() && camera->first()->m_name == kAnimated;
 }
-void tell_player_mode_changed(const String&, const String&) {}
+void tell_player_mode_changed(const String& previous, const String& next) {
+    const CEntity* const player = game_entities().m_player.get();
+    if (!player) return;
+    for (CComponent* const each : player->parts) each->mode_changed(previous, next);
+}
 void choose_mode_sounds(int32_t number) {
     if (g_music) g_music->states().set_mode(sound::MusicMode(number));
 }
@@ -154,10 +162,16 @@ void call_59CD00() {}
 void set_menu_blur(float) {}
 void tell_renderer_of_menu(bool) {}
 void call_449AE0() {}
-bool time_is_displaced() { return false; }
+bool time_is_displaced() {
+    static const StringId kPart("PHASEDISPLACEMENT");
+    const CEntity* const player = g_time_speed != 1.0f ? game_entities().m_player.get() : nullptr;
+    return player && player->part(kPart);
+}
 void show_displaced_time(bool) {}
 void close_debug_menu() {}
-void tell_renderer_speed_is_kept() {}
+void tell_renderer_speed_is_kept() {
+    if (g_frame_drawing) g_frame_drawing->m_speed = 1;
+}
 void call_39AEC4() {}
 void hold_surroundings(bool on) {
     if (g_sounds) g_sounds->streams().hold_group(sound::kSurroundings, on);
