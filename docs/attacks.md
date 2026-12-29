@@ -324,6 +324,21 @@ It rolls up by the action "attackinit". As it begins (0x36DAA8) it looks for the
 - **It gives up** after `m_fTimeAbortingWhenNotInLOS` without a free line, or `m_fTimeAbortingWhenNotInFustrum` off the screen. Both add to one clock, so out of sight and off the screen it goes twice as fast. Its head goes back to 0.33 seconds of the action, with a sound, and it closes. Seen again on the way, it goes on.
 - **Its file** has a number for the shot's damage, which the tunable goes over, and `fTimeAborting`, which no field has.
 
+## The gawron's ram (0x785A78)
+
+`KAMIKAZE`, `src/game/world/gawron_ai.h`. A gawron lies in the rock, and smoke shows where. When Samus comes into the shape that the level gives its spawn point it rises, as far as the level's script says with `vOutOffset`, and begins at once. It always looks to where she is.
+
+- **It charges** for `m_fTimeCharging`, some 30 frames of the game, and follows her with its look (0x402344). Shortly before the end the action's event 148 fixes the way (0x402264), and from then on nothing that she does changes it.
+- **It flies** to a place 3,000 units past her along that way (0x401E48), at six times the speed of its settings, up to 100 units in a frame, and is moved in every step, in view or not.
+- **It bursts** when it touches something or has hurt her (0x3301C4, 0x3302B0): it stays there and plays "deathbutnotdrop". After `m_fTimeToEndAttack` without either it plays "explode".
+- **The explosion** is the action's event 32 (0x402068): it strikes the gawron itself, and then all that can be hit as a player within `m_fExplosionRadius`. But the action's event 35 has killed the gawron in its first frame, and a player's life lets no hit through of one that is dead (0x384F74). So only its body hurts her.
+- Its spawn point makes a new one about a second later.
+- **What a blow does** (0x5C3990): nothing of it can be countered, and one that is struck dies by a death of its own.
+
+`m_fTimeToStartCharge` and the four numbers with "AcidDrool" do nothing: the settings are those of an attack with a trail, but it leaves none.
+
+`gawron` compares the ram, its orders and its hits with the original's code, on drawn places, times and settings. `gawron_in_play`: the game itself in Area 4. One stays in its ledge while she is far; one rams her; one misses her and bursts near her without harm; one dies by a missile as it charges.
+
 ## A shock wave (0x791E7C)
 
 `src/game/world/shock_wave.h`. An actor of its own that whoever sends it makes (0x36F4A0) and tells what it is to be, a `ShockWave` (0x2CF2F4): from where, how far, in how many seconds, how long it stays then, how much it hurts and whom.

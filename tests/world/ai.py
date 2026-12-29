@@ -455,8 +455,9 @@ class Original:
                 its_hash, offset, kind = guest.words(at, 3)
                 if names[its_hash] == "ID":        # the section's number itself
                     continue
+                # A place stored under a number's name spills into the value behind it, and a flag there is then any byte: on, unless 0.
                 value, kind = word(its + 0x34 + STREAM) + offset, chr(kind & 0xFF)
-                yield f"kept {names[its_hash]} {kind} " + {"b": lambda: str(byte(value)), "i": lambda: str(signed(value)), "f": lambda: f"{word(value):x}",
+                yield f"kept {names[its_hash]} {kind} " + {"b": lambda: str(int(byte(value) != 0)), "i": lambda: str(signed(value)), "f": lambda: f"{word(value):x}",
                                                           "v": lambda: " ".join(f"{each:x}" for each in guest.words(value, 3)), "s": lambda: guest.text_at(value).decode()}[kind]()
 
 
@@ -712,8 +713,8 @@ def requests(rng):
                     landmarks += 1
                     yield what, name, text(a(("LM_One", "LM_Two")), a(("a", "b")))
                 elif name == "AddBlackboardParam":
-                    its = a(("fCrazyTime", "iCount", "bYes", "sText", "xOther"))
-                    value = {"b": bytes([a((0, 1))]), "s": text(a(("", "some", "other")))}.get(its[0], struct.pack("<I", a((*LEFT, bits(2.75), bits(-3.5), bits(1e12), 0x7FC00000))))
+                    its = a(("fCrazyTime", "iCount", "bYes", "sText", "vOff", "xOther"))
+                    value = {"b": bytes([a((0, 1))]), "s": text(a(("", "some", "other"))), "v": struct.pack("<3f", *(a((0, 550, 550.0005, -3, float("nan"))) for _ in range(3)))}.get(its[0], struct.pack("<I", a((*LEFT, bits(2.75), bits(-3.5), bits(1e12), 0x7FC00000))))
                     yield what, name, text(its) + value, its
                 else:
                     yield what, name, bytes([a((0, 1))])

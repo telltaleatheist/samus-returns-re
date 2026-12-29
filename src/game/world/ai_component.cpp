@@ -713,17 +713,18 @@ bool CAIComponent::target_is_over(const LevelPath& path) const {
 
 void CAIComponent::add_landmark(const char* name, const char* place) { m_landmarks.append({String(name), String(place)}); }
 
-// Left out: a vector, by a name with "v".
 void CAIComponent::add_value(MemoryStream& given) {
     char name[MemoryStream::kText + 1], text[MemoryStream::kText + 1];
     given.read_text(name);
     float number = 0;
     bool yes = false;
+    Vector3 where{0, 0, 0};
     switch (name[0]) {
         case 'i': given.read(&number, sizeof number), m_values.set(section(), StringId(name), crt::to_s32(number)); break;
         case 'f': given.read(&number, sizeof number), m_values.set(section(), StringId(name), number); break;
         case 'b': given.read(&yes, sizeof yes), m_values.set(section(), StringId(name), yes); break;
         case 's': given.read_text(text), m_values.set(section(), StringId(name), String(text)); break;
+        case 'v': given.read(&where, sizeof where), m_values.set(section(), StringId(name), where); break;
     }
 }
 

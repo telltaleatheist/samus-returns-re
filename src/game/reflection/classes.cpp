@@ -59,6 +59,7 @@
 #include "game/world/alpha_ai.h"
 #include "game/world/electric_mine_movement.h"
 #include "game/world/drivel_ai.h"
+#include "game/world/gawron_ai.h"
 #include "game/world/hornoad_spit.h"
 #include "game/world/electric_mines.h"
 #include "game/world/boss_ai.h"
@@ -430,6 +431,10 @@ std::span<CClass* const> all_classes() {
         &game::CGammaAIComponent::s_class,
         &game::CGammaAttackComponent::s_class,
         &game::CGammaMovement::s_class,
+        &game::CCharClassGawronKamikazeFlightAttack::s_class,
+        &game::CGawronKamikazeFlightAttack::s_class,
+        &game::CCharClassGawronAIComponent::s_class,
+        &game::CGawronAIComponent::s_class,
         &game::CCharClassGlowflyExplodeAttack::s_class,
         &game::CGlowflyExplodeAttack::s_class,
         &game::CCharClassGlowflyAIComponent::s_class,

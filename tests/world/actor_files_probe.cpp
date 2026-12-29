@@ -27,6 +27,7 @@
 #include "game/world/drop_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
+#include "game/world/gawron_ai.h"
 #include "game/world/grapple_beam.h"
 #include "game/world/grapple_point.h"
 #include "game/world/frozen_component.h"
@@ -220,6 +221,8 @@ void show_part(const CCharClassComponent& part) {
         for (const uint32_t each : {bits(p->m_goes), bits(p->m_goes_last), bits(p->m_after_thrown), bits(p->m_near_after_thrown), bits(p->m_reached_behind), uint32_t(p->m_rushes), bits(p->m_least_before_turn), bits(p->m_past_before_turn)}) std::printf(" %08x", each);
     if (const auto* const p = dynamic_cast<const CCharClassHalzynAIComponent*>(&part))
         for (const float each : {p->m_farthest_stomp, p->m_reach, p->m_estimated, p->m_least_height}) std::printf(" %08x", bits(each));
+    if (const auto* const p = dynamic_cast<const CCharClassGawronAIComponent*>(&part))
+        for (const float each : {p->m_charging, p->m_until_charge, p->m_until_end, p->m_damage, p->m_radius, p->m_trail_length, p->m_trail_apart, p->m_trail_lasts, p->m_trail_goes_at}) std::printf(" %08x", bits(each));
     if (const auto* const p = dynamic_cast<const CCharClassBlobThrowerAIComponent*>(&part)) {
         std::printf(" %s %08x %08x", p->m_swarm.c_str(), bits(p->m_between_swarms), bits(p->m_comes_far));
         for (const Vector3& each : {p->m_left, p->m_right}) std::printf(" %08x %08x %08x", bits(each.x), bits(each.y), bits(each.z));

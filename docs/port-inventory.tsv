@@ -9934,15 +9934,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0032FFA4	296	8			enemies	weak	related code 0.71, strength 1.3: neighbors	src/game/world/entity_store.cpp	elevator_in_play	
 003300CC	20				unknown	none	no evidence	src/game/world/entity_store.h at_rest		
 003300E0	76				gui	weak	related code 0.61, strength 2.1: callers			
-0033012C	96	8	create	428	enemies	high	class 00785B90: create			
-0033018C	4		fields	428	enemies	high	class 00785B90: fields			
-00330190	52			428	enemies	high	class 00785B90: vtable			
-003301C4	72	4		428	enemies	high	file 428: between 00330190 and 0033020C			
-0033020C	64	4		428	enemies	high	class 00785B90: vtable			
-0033024C	100			428	enemies	high	class 00785B90: vtable			
-003302B0	24			428	enemies	high	file 428: between 0033024C and 003302C8			003302C8
-003302C8	228	20		428	enemies	high	file 428: reads its variable 0072D1D0			
-003303AC	40	4		428	enemies	high	class 00785B90: vtable			
+0033012C	96	8	create	428	enemies	high	class 00785B90: create	src/game/world/gawron_ai.h CGawronAIComponent	gawron gawron_in_play	
+0033018C	4		fields	428	enemies	high	class 00785B90: fields	src/game/world/gawron_ai.h CGawronAIComponent::declare	registrations	
+00330190	52			428	enemies	high	class 00785B90: vtable	src/game/world/gawron_ai.cpp CGawronAIComponent::happened	gawron gawron_in_play	
+003301C4	72	4		428	enemies	high	file 428: between 00330190 and 0033020C	src/game/world/gawron_ai.cpp CGawronAIComponent::met	gawron gawron_in_play	
+0033020C	64	4		428	enemies	high	class 00785B90: vtable	src/game/world/gawron_ai.cpp CGawronAIComponent::begin_play	gawron_in_play	
+0033024C	100			428	enemies	high	class 00785B90: vtable	src/game/world/gawron_ai.cpp CGawronAIComponent::take_settings	gawron gawron_in_play	
+003302B0	24			428	enemies	high	file 428: between 0033024C and 003302C8	src/game/world/gawron_ai.cpp CGawronAIComponent::has_hurt	gawron gawron_in_play	003302C8
+003302C8	228	20		428	enemies	high	file 428: reads its variable 0072D1D0	src/game/world/gawron_ai.cpp CGawronAIComponent::bursts	gawron gawron_in_play	
+003303AC	40	4		428	enemies	high	class 00785B90: vtable	src/game/world/gawron_ai.h CGawronAIComponent	gawron gawron_in_play	
 003303D4	104	8	create	441	enemies	high	class 007862B4: create			
 0033043C	4			441	enemies	high	class 007862B4: vtable			
 00330440	4		fields	441	enemies	high	class 007862B4: fields	src/game/world/gravitt_ai.h	gravitt_claws gravitt_in_play	
@@ -13131,12 +13131,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003FD3A0	96	4	create	377	enemies	high	class 00783CB0: create	src/game/world/drivel_ai.h CCharClassDrivelAIComponent	drivel_bomb drivel_in_play actor_files_real	
 003FD400	4		fields	377	enemies	high	class 00783CB0: fields	src/game/world/drivel_ai.h CCharClassDrivelAIComponent::declare	registrations	
 003FD404	36	4		377	enemies	high	class 00783CB0: vtable	src/game/world/drivel_ai.h CCharClassDrivelAIComponent	drivel_bomb drivel_in_play	
-003FD428	32			427	enemies	high	class 00785B04: vtable			
-003FD448	648	36		427	enemies	high	class 00785B04: vtable			
-003FD6D0	164			427	enemies	high	class 00785B04: vtable			
-003FD774	144	24	create	427	enemies	high	class 00785B04: create			
-003FD804	896	596	fields	427	enemies	high	class 00785B04: fields			
-003FDB84	36	4		427	enemies	high	class 00785B04: vtable			
+003FD428	32			427	enemies	high	class 00785B04: vtable	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::set_defaults	gawron gawron_in_play	
+003FD448	648	36		427	enemies	high	class 00785B04: vtable	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::add_attacks	gawron gawron_in_play	
+003FD6D0	164			427	enemies	high	class 00785B04: vtable	src/game/world/gawron_ai.h CCharClassGawronAIComponent::add_presets	gawron gawron_in_play	
+003FD774	144	24	create	427	enemies	high	class 00785B04: create	src/game/world/gawron_ai.h CCharClassGawronAIComponent	gawron gawron_in_play actor_files_real	
+003FD804	896	596	fields	427	enemies	high	class 00785B04: fields	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+003FDB84	36	4		427	enemies	high	class 00785B04: vtable	src/game/world/gawron_ai.h CCharClassGawronAIComponent	gawron gawron_in_play	
 003FDBA8	64	4	create	440	enemies	high	class 00786228: create			
 003FDBE8	4		fields	440	enemies	high	class 00786228: fields	src/game/world/gravitt_ai.h	gravitt_claws gravitt_in_play	
 003FDBEC	24	4		440	enemies	high	class 00786228: sets its vtable			
@@ -13235,20 +13235,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00401C30	228				bosses	weak	related code 0.75, strength 1.0: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::step	fx_component	
 00401D14	152	12			unknown	none	no evidence	src/game/world/fx_component.cpp CFXComponent::Follower::Follower	fx_component	
 00401DAC	44	4			enemies	weak	related code 0.60, strength 1.0: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::~Follower	fx_component	
-00401DD8	112	8	create	426	enemies	high	class 00785A78: create			
-00401E48	232	16		426	enemies	high	file 426: between 00401DD8 and 00402064			
-00401F30	308	12		426	enemies	high	file 426: between 00401DD8 and 00402064			
-00402064	4		fields	426	enemies	high	class 00785A78: fields			
-00402068	508	12		426	enemies	high	class 00785A78: vtable			
-00402264	196	12		426	enemies	high	class 00785A78: vtable			
-00402328	28	4		426	enemies	high	class 00785A78: vtable			
-00402344	480	28		426	enemies	high	class 00785A78: vtable			
-00402524	48	8		426	enemies	high	class 00785A78: vtable			
-00402554	56			426	enemies	high	class 00785A78: vtable			
-0040258C	204	12		426	enemies	high	file 426: between 00402554 and 00402658			
-00402658	68	8		426	enemies	high	class 00785A78: sets its vtable			
-0040269C	16			426	enemies	high	class 00785A78: vtable			
-004026AC	4			426	enemies	high	class 00785A78: vtable			
+00401DD8	112	8	create	426	enemies	high	class 00785A78: create	src/game/world/gawron_ai.h CGawronKamikazeFlightAttack	gawron gawron_in_play	
+00401E48	232	16		426	enemies	high	file 426: between 00401DD8 and 00402064	src/game/world/gawron_ai.cpp CGawronKamikazeFlightAttack::step	gawron gawron_in_play	
+00401F30	308	12		426	enemies	high	file 426: between 00401DD8 and 00402064	src/game/world/gawron_ai.cpp CGawronKamikazeFlightAttack::strike	gawron gawron_in_play	
+00402064	4		fields	426	enemies	high	class 00785A78: fields	src/game/world/gawron_ai.h CGawronKamikazeFlightAttack::declare	registrations	
+00402068	508	12		426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.cpp CGawronKamikazeFlightAttack::explode	gawron gawron_in_play	
+00402264	196	12		426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.cpp CGawronKamikazeFlightAttack::event_148	gawron gawron_in_play	
+00402328	28	4		426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.h CGawronKamikazeFlightAttack::ends	gawron gawron_in_play	
+00402344	480	28		426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.cpp CGawronKamikazeFlightAttack::step	gawron gawron_in_play	
+00402524	48	8		426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.cpp CGawronKamikazeFlightAttack::begins	gawron gawron_in_play	
+00402554	56			426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.cpp CGawronKamikazeFlightAttack::take_settings	gawron gawron_in_play	
+0040258C	204	12		426	enemies	high	file 426: between 00402554 and 00402658	src/game/world/gawron_ai.cpp order_to	gawron gawron_in_play	
+00402658	68	8		426	enemies	high	class 00785A78: sets its vtable	src/game/world/gawron_ai.h CGawronKamikazeFlightAttack	gawron gawron_in_play	
+0040269C	16			426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.h CGawronKamikazeFlightAttack	gawron gawron_in_play	
+004026AC	4			426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.h CGawronKamikazeFlightAttack	gawron gawron_in_play	
 004026B0	96	8	create	465	enemies	high	class 00786FDC: create	src/game/world/hornoad_stronger_ai.h	hornoad_spit stronger_in_play	
 00402710	4		fields	465	enemies	high	class 00786FDC: fields	src/game/world/hornoad_stronger_ai.h	hornoad_spit stronger_in_play	
 00402714	100			465	enemies	high	class 00786FDC: vtable	src/game/world/hornoad_stronger_ai.cpp CHornoadStrongerAIComponent::take_settings	hornoad_spit stronger_in_play	
@@ -14792,11 +14792,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004460F0	200	8			enemies	likely	related code 0.92, strength 2.4: callers, neighbors			
 004461B8	276	12			enemies	weak	related code 0.62, strength 2.5: neighbors, shared data			
 004462CC	16	4			unknown	none	no evidence			
-004462DC	244	36	create	425	enemies	high	class 007859EC: create			
-004463D0	4		fields	425	enemies	high	class 007859EC: fields			
-004463D4	212	44		425	enemies	high	class 007859EC: sets its vtable			
-004464A8	36	4		425	enemies	high	class 007859EC: vtable			
-004464CC	32	4		425	enemies	high	class 007859EC: vtable			
+004462DC	244	36	create	425	enemies	high	class 007859EC: create	src/game/world/gawron_ai.h CCharClassGawronKamikazeFlightAttack	gawron gawron_in_play	
+004463D0	4		fields	425	enemies	high	class 007859EC: fields	src/game/world/gawron_ai.h CCharClassGawronKamikazeFlightAttack::declare	registrations	
+004463D4	212	44		425	enemies	high	class 007859EC: sets its vtable	src/game/world/gawron_ai.cpp CCharClassGawronKamikazeFlightAttack	gawron gawron_in_play	
+004464A8	36	4		425	enemies	high	class 007859EC: vtable	src/game/world/gawron_ai.h CCharClassGawronKamikazeFlightAttack	gawron gawron_in_play	
+004464CC	32	4		425	enemies	high	class 007859EC: vtable	src/game/world/gawron_ai.h CCharClassGawronKamikazeFlightAttack	gawron gawron_in_play	
 004464EC	872	120		463	enemies	high	class 00786EC4: vtable	src/game/world/hornoad_stronger_ai.cpp CCharClassHornoadStrongerAIComponent::add_attacks	hornoad_spit stronger_in_play	
 00446854	96	4	create	463	enemies	high	class 00786EC4: create	src/game/world/hornoad_stronger_ai.h	hornoad_spit stronger_in_play	
 004468B4	4		fields	463	enemies	high	class 00786EC4: fields	src/game/world/hornoad_stronger_ai.h	hornoad_spit stronger_in_play	
@@ -18890,8 +18890,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B0314	12	4	returns constant	711	world	high	class 00790B34: vtable			
 005B0320	44				unknown	none	no evidence	src/game/world/drivel_ai.cpp CDrivelAIComponent::goes_by_motion_speed	drivel_bomb drivel_in_play	
 005B034C	12	4	returns constant	378	enemies	high	class 00783D3C: vtable	src/game/world/drivel_ai.h CDrivelAIComponent::get_class		
-005B0358	44				enemies	likely	related code 1.00, strength 2.0: neighbors			
-005B0384	12	4	returns constant	428	enemies	high	class 00785B90: vtable			
+005B0358	44				enemies	likely	related code 1.00, strength 2.0: neighbors	src/game/world/gawron_ai.cpp CGawronAIComponent::goes_by_motion_speed	gawron gawron_in_play	
+005B0384	12	4	returns constant	428	enemies	high	class 00785B90: vtable	src/game/world/gawron_ai.h CGawronAIComponent::get_class		
 005B0390	108	4		441	enemies	high	class 007862B4: vtable			
 005B03FC	12	4	returns constant	441	enemies	high	class 007862B4: vtable			
 005B0408	476	20		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::may_be_chosen	gullugg_dive	
@@ -19498,9 +19498,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C395C	4			377	enemies	high	class 00783CB0: vtable			
 005C3960	32			377	enemies	high	class 00783CB0: vtable	src/game/world/drivel_ai.cpp CCharClassDrivelAIComponent::struck	drivel_bomb drivel_in_play	
 005C3980	12	4	returns constant	377	enemies	high	class 00783CB0: vtable	src/game/world/drivel_ai.h CCharClassDrivelAIComponent::get_class		
-005C398C	4			427	enemies	high	class 00785B04: vtable			
-005C3990	52			427	enemies	high	class 00785B04: vtable			
-005C39C4	12	4	returns constant	427	enemies	high	class 00785B04: vtable			
+005C398C	4			427	enemies	high	class 00785B04: vtable	src/game/world/gawron_ai.h CCharClassGawronAIComponent	gawron gawron_in_play	
+005C3990	52			427	enemies	high	class 00785B04: vtable	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::struck	gawron gawron_in_play	
+005C39C4	12	4	returns constant	427	enemies	high	class 00785B04: vtable	src/game/world/gawron_ai.h CCharClassGawronAIComponent::get_class		
 005C39D0	12	4	returns constant	440	enemies	high	class 00786228: vtable			
 005C39DC	12	4	returns constant	444	enemies	high	class 00786458: vtable			
 005C39E8	32	4		451	enemies	high	class 00786834: vtable			
@@ -19526,8 +19526,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C3F50	12	4	returns constant	555	bosses	high	class 0078A668: vtable			
 005C3F5C	12	4	returns constant	556	bosses	high	class 0078A6F4: vtable			
 005C3F68	12	4	returns constant	608	bosses	high	class 0078C430: vtable			
-005C3F74	4			426	enemies	high	class 00785A78: vtable			
-005C3F78	12	4	returns constant	426	enemies	high	class 00785A78: vtable			
+005C3F74	4			426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.h CGawronKamikazeFlightAttack	gawron gawron_in_play	
+005C3F78	12	4	returns constant	426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.h CGawronKamikazeFlightAttack::get_class		
 005C3F84	12	4	returns constant	465	enemies	high	class 00786FDC: vtable	src/game/world/hornoad_stronger_ai.h	hornoad_spit stronger_in_play	
 005C3F90	12	4	returns constant	723	graphics-engine	high	class 00791340: vtable			
 005C3F9C	12	4	returns constant	134	samus	high	class 0077B344: vtable			
@@ -19822,7 +19822,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CADA0	12	4	returns constant	760	world	high	class 007928B4: vtable	src/game/world/dna_seal.h	registrations	
 005CADAC	12	4	returns constant	503	bosses	high	class 00788704: vtable			
 005CADB8	12	4	returns constant	609	bosses	high	class 0078C4BC: vtable			
-005CADC4	12	4	returns constant	425	enemies	high	class 007859EC: vtable			
+005CADC4	12	4	returns constant	425	enemies	high	class 007859EC: vtable	src/game/world/gawron_ai.h CCharClassGawronKamikazeFlightAttack::get_class		
 005CADD0	80	4		463	enemies	high	class 00786EC4: vtable	src/game/world/hornoad_stronger_ai.h	hornoad_spit stronger_in_play	
 005CAE20	12	4	returns constant	463	enemies	high	class 00786EC4: vtable	src/game/world/hornoad_stronger_ai.h	hornoad_spit stronger_in_play	
 005CAE2C	12	4	returns constant	762	world	high	class 00792A80: vtable			
@@ -20816,22 +20816,22 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E7718	48			799	bosses	high	class 00793EC8: accessor			
 005E7748	12			761	world	high	class 00792934: accessor	src/game/world/dna_seal.cpp declare		
 005E7754	12			761	world	high	class 00792934: accessor	src/game/world/dna_seal.cpp declare		
-005E7760	8			427	enemies	high	class 00785B04: accessor			
-005E7768	8			427	enemies	high	class 00785B04: accessor			
-005E7770	8			427	enemies	high	class 00785B04: accessor			
-005E7778	8			427	enemies	high	class 00785B04: accessor			
-005E7780	8			427	enemies	high	class 00785B04: accessor			
-005E7788	8			427	enemies	high	class 00785B04: accessor			
-005E7790	8			427	enemies	high	class 00785B04: accessor			
-005E7798	8			427	enemies	high	class 00785B04: accessor			
-005E77A0	8			427	enemies	high	class 00785B04: accessor			
-005E77A8	8			427	enemies	high	class 00785B04: accessor			
-005E77B0	8			427	enemies	high	class 00785B04: accessor			
-005E77B8	8			427	enemies	high	class 00785B04: accessor			
-005E77C0	8			427	enemies	high	class 00785B04: accessor			
-005E77C8	8			427	enemies	high	class 00785B04: accessor			
-005E77D0	8			427	enemies	high	class 00785B04: accessor			
-005E77D8	8			427	enemies	high	class 00785B04: accessor			
+005E7760	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E7768	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E7770	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E7778	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E7780	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E7788	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E7790	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E7798	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E77A0	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E77A8	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E77B0	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E77B8	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E77C0	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E77C8	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E77D0	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
+005E77D8	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	
 005E77E0	8			710	world	high	class 00790AA8: accessor			
 005E77E8	8			710	world	high	class 00790AA8: accessor			
 005E77F0	8			710	world	high	class 00790AA8: accessor			

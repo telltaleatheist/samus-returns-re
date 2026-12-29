@@ -104,7 +104,7 @@ class CEntity : public CTypedObject {
     bool on = false;                     // +0x1C4
     bool sleeps = false;                 // +0x1C5, no part steps until it is in view; nothing ported sets it
     bool may_wake = true;                // +0x1C6; nothing ported clears it
-    bool steps_always = false;           // +0x1C7, of an enemy: every step, in view or not; nothing ported sets it
+    bool steps_always = false;           // +0x1C7, of an enemy: every step, in view or not; a gawron's ram sets it
 
  private:
     // For scripts; docs/entities.md, "What a script can do with it".
