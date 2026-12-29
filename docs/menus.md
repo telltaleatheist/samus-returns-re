@@ -949,8 +949,8 @@ names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that h
 
 ### The HUD
 
-`CHUD` hears of changes and the menu has the numbers. It is one of those who listen in the game ([game-object.md](game-object.md), "Who listens"): in ours to Samus's energy (0x4F88BC), to her secondary guns (0x4F9A54), to her Aeion (0x4FB15C) and to what she has (0x4FA29C, for "ITEM_MAX_LIFE").
-Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the secondary guns (`UpdateSecondaryGunsInfo`), for Aeion (`UpdatePlayerSpecialEnergy`, told once with one value and nothing without), for steady harm, for `LockEnabled` and `UnlockEnabled` work, the others do nothing in ours.
+`CHUD` hears of changes and the menu has the numbers. It is one of those who listen in the game ([game-object.md](game-object.md), "Who listens"): in ours to Samus's energy (0x4F88BC), to her secondary guns (0x4F9A54), to her Aeion (0x4FB15C) and to what she has (0x4FA29C, for "ITEM_MAX_LIFE" and "ITEM_ADN").
+Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the secondary guns (`UpdateSecondaryGunsInfo`), for the Metroid DNA (`UpdateDNACounter`), for Aeion (`UpdatePlayerSpecialEnergy`, told once with one value and nothing without), for steady harm, for `LockEnabled` and `UnlockEnabled` work, the others do nothing in ours.
 
 - **Three panels** come and go with state 2, by its time: the upper from above, the lower from below, the one at the side from the right (0x472264). They aren't seen before.
 - **A number counts** to its new amount (0x478D54, 0x47F864). It waits for 0.15 seconds, in which its flare comes, and then goes 2.5 in each 30th of a second. A loss of 75 or a gain of 150 and more is counted faster, by how much it is.
@@ -959,6 +959,13 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 - **Missiles, super missiles and power bombs** have a number, an icon and a mark each (0x4F9A64). A kind is seen only if she can have any of it. The one that a shot would use up now is bright and marked; the others are at 0.6 of it.
   Fewer are shown at once, more are counted up to as the energy is (0x478E98, 0x47FBC4), from half a missile in each 30th of a second on. With all that she can have, the number is yellow and the icon another one.
   They are asked for as she readies one or puts it away, and by scripts: after each shot, each pickup, and when she is made, revived or set back.
+- **At the bottom are three counters** (`ingame_menu_counters.cpp`), in the lower panel:
+  - **The Metroid DNA that she carries** (0x4F7B4C, 0x49E3DC) counts as the missiles do, without the yellow shine at the end, as there is no most.
+  - **How much DNA the seal in use has got, of how much it wants** (0x47813C), as "2 / 5": only while one is in use, from the moment that a script leads her to it until its pool is empty. The first time it is there at once, later it counts (0x471798, 0x4787D8, 0x4743A4).
+  - **The Metroids that are left** (0x169FC0): the whole number less those she has beaten, written at once. The whole is 40, which is set here the first time that it is asked for, and a script makes it more (`Game.IncrementMetroidTotalCount`, 0x23FDD4). It is written as a level's map is there, as play goes on after a menu or
+    the credits, and as she takes in a Metroid's DNA. Two bosses do so too (0x31DF14, 0x369BBC), which aren't ported.
+  - **The Metroid's sign** gets a color when a Metroid is near, on the 3DS. Ours has it as it is without one (0x4A35D4); what knows of the Metroids (`CMetroidRadar`, 0x4A4138, 0x1F4978; 6.7 KB) isn't ported.
+  - The panel's frame and its button for the menu, which needs a touch, aren't shown in ours, as the upper panel's frame isn't.
 - **Aeion has a bar** (`ingame_menu_aeion.cpp`; 0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0), with 140 steps for the 2,200 that she can have in the end. A dark line under it is as long as her most, a yellow strip as what she has, at least one
   step if there is any at all.
   - **Less** is shown at once; what is gone stays in red behind it and shrinks by 30 steps a second.
@@ -997,12 +1004,12 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 - of the cross of the abilities: how a refusal flashes (0x4F7804), how it blinks (0x46AA94), and the circle that fills as she ends two abilities at once (0x4F7CE0);
 - the map (0x4966CC, 0x5089BC, 0x4A4138);
 - the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);
-- the counters of Metroid DNA and of Metroids (0x4F7B4C, 0x4787D8, 0x4743A4, 0x47813C);
-- the lock of single panels (+0x24C2, 0x49BB2C, 0x480BD8, 0x47BD2C), by scripts and when she is hit (0x385CA0), under which the alarm is silent as well;
+- that the Metroid's sign knows of a Metroid nearby (`CMetroidRadar`);
+- the lock of single panels (+0x24C2, 0x49BB2C, 0x480BD8, 0x47BD2C), by scripts and when she is hit (0x385CA0), under which the alarm is silent as well, START opens nothing (0x488CA4), and what isn't to stay lit is dimmed to a half in a quarter of a second. An elevator, a station, a teleporter and a seal lock them while they are used, which is why the original's lower screen is dark in an elevator's room. 29 places call it;
 - the signs over the map for what was found (0x47BB30, 0x48ACC0); and that the panels are locked while the HUD says that she has enough DNA for a seal (0x49B5D4).
 
 `hud_of_the_dump` makes the menu by the dump's scripts in ours and in the original's code, brings the HUD, sends it away and has cutscenes come between, and compares after each step the state, the number, the panels, the ten tanks and each sound
-that is asked for, over changes of energy, missiles and Aeion by chance and by hand. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and her missiles go down with a shot, and the bar of Aeion with what is used up and up with a drop, and `samus_dies` that the HUD is back after her death.
+that is asked for, over changes of energy, missiles and Aeion by chance and by hand, and of her DNA, the seal in use and the Metroids by hand. `seal_in_play` has a seal's counter come, count and go, and `gamma_in_play` a Metroid less. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and her missiles go down with a shot, and the bar of Aeion with what is used up and up with a drop, and `samus_dies` that the HUD is back after her death.
 
 ### The window that asks
 
@@ -1030,12 +1037,13 @@ that is asked for, over changes of energy, missiles and Aeion by chance and by h
 - All but amiibo's have the other sounds fade as in a menu. A tank's closes with a sound (`generic/obtencion.wav`) and gives them back by `guicallbacks.OnPickableItemHide`.
 - **An ability's button leads to the pause menu's page for items** (state 12; for the Scan Pulse 11, for special abilities), by the script that it was given. The window stays, clear, until that page comes (0x49E3F4), and the page gives her the item (0x49C84C): "The pages
   for what is new".
+- **One text, "#GUI_USEDNA_CANNOTUSE", has the counter of her DNA blink in red** (0x454150, 0x4887A8): a seal wants DNA and she has none. It blinks one and a half times a second, with a quiet sound each time (`gui/hud_nodna.wav`), and what she does with her abilities ends.
 - As the second of the Scan Pulse's texts is there, her Aeion is filled up, half as fast as else (0x4984F8).
 
 **Left out:** that the HUD's panels are locked meanwhile (0x480BD8, 0x47BD2C); what the Scan Pulse's messages do to the camera's place (0x2DF470), to the map (0x1CCF2C) and to a mark of the game's (+0x180);
-that the counter of Metroid DNA lights up and blinks for one text, "#GUI_USEDNA_CANNOTUSE" (0x4887A8), and that what the menu's screen plays is stopped (0x4FC730).
+and that what the menu's screen plays is stopped (0x4FC730).
 
-`message_window_of_the_dump` compares its making, its layout for 409 sizes, and 35 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask. And 11 messages about what is new: when each button comes, the flash, the texts in a row, the checkpoint. An ability's goes on to its page and out of it. The pieces of music aren't compared, and filling up Aeion isn't. `items_in_play` has the
+`message_window_of_the_dump` compares its making, its layout for 409 sizes, and 40 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask. And 11 messages about what is new: when each button comes, the flash, the texts in a row, the checkpoint. An ability's goes on to its page and out of it. The pieces of music aren't compared, and filling up Aeion isn't. `items_in_play` has the
 ones that the first level brings, answered by a gamepad's A.
 
 ### An elevator's ride

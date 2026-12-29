@@ -8,6 +8,7 @@
 
 #include "crt/random.h"
 #include "game/camera/animated_camera.h"
+#include "game/menus/ingame_menu.h"
 #include "game/world/action_tags.h"
 #include "game/world/death_scene.h"
 #include "game/world/dna_taking.h"
@@ -162,6 +163,8 @@ const Part kParts[] = {
         if (takes().m_state != Taking::kIdle || since < 5) return false;
         check(dna_came && !early, "its DNA comes out of it");
         check(amount("ITEM_ADN") == 1 && amount("ITEM_METROID_COUNT") == 1 && counted(its_class) == 1 && std::string(its_class.c_str()) == "Gamma", "she has it, and a Gamma is counted");
+        const auto& hud = *static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get());
+        check(hud.m_dna.m_wanted == 1 && hud.m_metroids.m_wanted == 39, "so does the HUD");
         return true;
     }},
     {"after it", 200, [](uint32_t since) {
@@ -177,5 +180,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** arguments) {
     drawn_before = count > 1 ? std::atoi(arguments[1]) : 0;
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(5400, 27);
+    return play(5400, 28);
 }

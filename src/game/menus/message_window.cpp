@@ -4,12 +4,16 @@
 
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/math/ease.h"
 #include "game/menus/main_menu_calls.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
 #include "game/script/script_host.h"
 #include "game/text/button_signs.h"
+#include "game/world/ability_component.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/pickable_component.h"
 #include "game/world/sound_there.h"
 
@@ -141,9 +145,16 @@ void MessageWindow::begin(Kind kind, const String& yes, const String& no) {
     m_no_function = no;
 }
 
-// Left out: that the counter of Metroid DNA lights up for one text, "#GUI_USEDNA_CANNOTUSE", and that what the menu's screen plays is stopped (0x004FC730).
+// Left out: that what the menu's screen plays is stopped (0x004FC730).
 void MessageWindow::ask(const String& text, const String& yes, const String& no) {
     begin(Kind::kAsks, yes, no);
+    if (text == "#GUI_USEDNA_CANNOTUSE") {
+        m_kind = Kind::kNoDna;
+        m_dna_light_falls = true;
+        paint(m_dna_light.get(), {4, 0.25f, 0.25f, 1});
+        const CEntity* const player = g_game ? game_entities().m_player.get() : nullptr;
+        if (CAbilityComponent* const abilities = player ? abilities_of(*player) : nullptr) abilities->allow(false);
+    }
     enable(true, m_text);
     enable(false, m_item_text);
     const auto has = [](const String& function) { return function.c_str() && *function.c_str(); };
@@ -268,7 +279,17 @@ void MessageWindow::give_item() {
     if (auto* const its = item ? dynamic_cast<CPickableItemComponent*>(item->part(kPickable)) : nullptr) its->give_once();
 }
 
+void MessageWindow::blink_dna(float seconds) {
+    m_there_seconds = crt::canonical(m_there_seconds + seconds);
+    const float blinks = m_there_seconds * 3.0f;
+    const bool falls = !(crt::to_s32(std::floor(blinks)) & 1);
+    if (falls != m_dna_light_falls && !falls) play_menu_sound("gui/hud_nodna.wav", 0.25f);
+    m_dna_light_falls = falls;
+    set_alpha(m_dna_light.get(), interpolate(0.4f, 1, ease(back_and_forth(blinks))));
+}
+
 void MessageWindow::wait_for_button(float seconds) {
+    if (m_kind == Kind::kNoDna) return blink_dna(seconds);
     if (m_kind != Kind::kTank && m_kind != Kind::kAbility && m_kind != Kind::kScanPulse) return;
     if (!m_yes.m_is_on) return;
     m_there_seconds = crt::canonical(m_there_seconds + seconds);
@@ -295,8 +316,10 @@ bool MessageWindow::step(float seconds) {
     } else {
         set_alpha(window, share);
     }
+    if (CSprite* const light = m_kind == Kind::kNoDna ? m_dna_light.get() : nullptr) set_alpha(light, m_comes ? share : light->m_own.m_color.a * share);
     if (!is_over) return false;
     if (!m_comes) {
+        if (m_kind == Kind::kNoDna) paint(m_dna_light.get(), {1, 1, 1, 0});
         // The page's coming closes an ability's, which stays clear until then, and the row, whose last text begins to come once more.
         if (m_kind == Kind::kScanPulse) go_on();
         else if (m_kind != Kind::kAbility) end();

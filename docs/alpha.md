@@ -189,7 +189,7 @@ Its ram has the tag that lets a blow in time end it, and so has one more of its 
 
 ## Not ported
 
-- **Of its death:** that the HUD goes meanwhile and counts the DNA (0x47BD2C, 0x49DFD0, 0x480BD8, 0x4A3878, 0x169FC0), that its map shows the seal that she has enough DNA for (0x51002C, 0x16B914), and goes once more while the seal is shown (0x478138, 0x16B900, 0x18C940); a newborn's message (0x496658, 0x492430); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the number 55.
+- **Of its death:** that the HUD goes meanwhile and its sign for a Metroid is told (0x47BD2C, 0x49DFD0, 0x480BD8, 0x4A3878), that its map shows the seal that she has enough DNA for (0x51002C, 0x16B914), and goes once more while the seal is shown (0x16B900, 0x18C940); a newborn's message (0x496658, 0x492430); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the number 55.
 - **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC).
 - **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), and where its arena ends (0x5A0384).
 - **Of an Alpha:** what plasma keeps off (`FX Control`, in 0x30CA44).

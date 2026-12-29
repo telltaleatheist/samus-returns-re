@@ -307,7 +307,6 @@ void CADNScannerUserComponent::take() {
     show(kTakesIn);
 }
 
-// Left out: that the HUD counts it (0x00169FC0).
 void CADNScannerUserComponent::step_taking_in(float delta) {
     constexpr float kCountsAt = 1.4f, kLasts = 1.6f;
     CEntity* const dna = m_dna.get();
@@ -331,6 +330,7 @@ void CADNScannerUserComponent::step_taking_in(float delta) {
         if (auto* const items = part_of<CInventoryComponent>(*entity, Way::kInventory)) {
             items->add(kDna, 1.0f);
             items->add(kMetroids, 1.0f);
+            tell_of_metroids();
             if (CScriptComponent* const script = dna ? script_of(*dna) : nullptr) script->call_own("IncrementADN");
         }
     }
@@ -395,7 +395,7 @@ void CADNScannerUserComponent::begin_seeing_seal() {
     if (g_sub_areas) g_sub_areas->keep(kAreaOfSeal, kAllSubAreaParts, true);
 }
 
-// Left out: the HUD (0x00480BD8, 0x00478138, 0x0016B900, 0x0018C940).
+// Left out: the HUD (0x00480BD8, 0x0016B900, 0x0018C940).
 void CADNScannerUserComponent::step_seeing_seal(float delta) {
     const auto& settings = CTunableADNScannerUserComponent::s_tunable;
     const float dark = settings.first_time_fade_step_time, stays_dark = settings.first_time_faded_idle_time;

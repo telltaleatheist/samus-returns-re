@@ -18,7 +18,7 @@ from ingame_menu import look, menu
 from menu_scripts import CUTSCENES, GAME, allocate, arg, call, out, put, sc, text_at, uc, word
 
 BOX = "USSEF.USMComposition"
-PARTS = "USSEF", BOX, *(f"{BOX}.USM{part}" for part in ("TL", "TR", "BL", "BR", "T", "B", "L", "R", "M", "ABase", "AIconA", "AIconB", "BBase", "BIconA", "BIconB", "LH", "LM"))
+PARTS = hud.COUNTS + "DNAFlare", "USSEF", BOX, *(f"{BOX}.USM{part}" for part in ("TL", "TR", "BL", "BR", "T", "B", "L", "R", "M", "ABase", "AIconA", "AIconB", "BBase", "BIconA", "BIconB", "LH", "LM"))
 SIZE = allocate(8)
 
 
@@ -52,7 +52,8 @@ def plays():
     """The two sounds of the answers are played once."""
     if text_at(word(word(arg(3)))) in ("gui/hud_energytuto.wav", "gui/hud_typingtext.wav", "actors/samus/lifealarm_000.wav", "actors/samus/lifealarm_01.wav"):
         return over_and_over()
-    out.append(f"call 16c948 {ms.sound_told(None)}\n")
+    volume = f" {ms.as_g(ms.arm.UC_ARM_REG_S0)}" if text_at(word(word(arg(3)))) == "gui/hud_nodna.wav" else ""
+    out.append(f"call 16c948 {ms.sound_told(None)}{volume}\n")
     return 0
 
 
@@ -141,6 +142,15 @@ def commands():
     for button in "ab":                                      # no window, nothing to answer
         yield "ingame_press", button
     number = 0
+    # A seal wants DNA and she has none: the counter's light blinks until the window goes, whether it is answered at once or late.
+    for waits in 1, 5, 9, 40, 90:
+        number += 1
+        yield "file", f"asks_{number}.lc", b"GUI.LaunchMessage('#GUI_USEDNA_CANNOTUSE', 'Answers.Yes', '')"
+        yield "run", f"asks_{number}.lua"
+        yield "message",
+        yield "message_steps", waits
+        yield "ingame_press", "a"
+        yield "message_steps", 24
     for yes, no in ("Yes", "No"), ("", "No"), ("Yes", ""), ("", ""), ("Next", "No"), ("Missing", "Yes"), ("Next", "Next"):
         yes, no = (name and f"Answers.{name}" for name in (yes, no))
         for before, then in ("", "a"), ("", "b"), ("a", "b"), ("b", "a"), ("ba", ""):

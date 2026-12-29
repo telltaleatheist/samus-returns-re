@@ -275,7 +275,7 @@ const std::vector<Native> kGameNatives = {
     {"EnableAttacks", 0x22B86C},
     {"DisableAttacks", 0x22C56C},
     {"AttacksEnabled", 0x22C3A8},
-    {"IncrementMetroidTotalCount", 0x23FDD4},
+    {"IncrementMetroidTotalCount", 0x23FDD4, increment_metroid_total_count},
     {"HUDIdleScreenGo", 0x22D88C, leave_hud},
     {"HUDIdleScreenLeave", 0x233EB4, come_back_to_hud},
     {"HUDAvailabilityGoOff", 0x237674},

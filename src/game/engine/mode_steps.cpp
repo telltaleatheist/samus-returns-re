@@ -27,9 +27,10 @@ void IngameMode::step(float delta) {
 }
 void IngameMode::enter(const String& previous) {                    // only what it does to the camera and the menu
     if (previous == "LOADING") return let_camera_go();
-    if (previous == "INGAME_MENU" || previous == "MAP_MENU") return;
-    if (!(previous == "CREDITS")) make_main_camera();
-    make_menu_of_play(m_menu);
+    const bool comes_back = previous == "INGAME_MENU" || previous == "MAP_MENU", is_after_credits = previous == "CREDITS";
+    if (!comes_back && !is_after_credits) make_main_camera();
+    if (!comes_back) make_menu_of_play(m_menu);
+    if (comes_back || is_after_credits) tell_of_metroids();
 }
 void IngameMode::leave(const String& next) {                        // only what it does to the menu
     if (!(next == "LOADING" || next == "INGAME_MENU" || next == "MAP_MENU")) take_away_menu_of_play(m_menu);

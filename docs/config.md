@@ -40,7 +40,7 @@ fails instead of writing among a player's files.
 | `[map] list_height` | 6 | how high a row of the list of pins is, in percent of the view's height, 3 to 12 |
 | `[view] one` | `true` | the game's view fills the window and what was on the 3DS's lower screen lies over it ([one-view.md](one-view.md)). `false`: both screens, one below the other |
 | `[view] wide` | `true` | with one view: it is as wide as 16 to 9, with a little more of the world at both sides ([wide-view.md](wide-view.md)). `false`: 5 to 3, as on the 3DS |
-| `[view] hud` | `true` | energy, missiles and Aeion are seen while you play |
+| `[view] hud` | `true` | energy, missiles, Aeion, and the counters of DNA and Metroids are seen while you play |
 | `[view] hud_size` | 75 | how large they are, in percent of their size on the 3DS beside a view as high, 25 to 200 |
 | `[view] hud_across`, `hud_down` | 1, 2 | how far they are from the view's left and upper edges, in percent, 0 to 95 |
 | `[view] menu_size` | 100 | how high a menu is, in percent of the view's height, 25 to 100 |

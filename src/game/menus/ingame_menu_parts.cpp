@@ -31,6 +31,7 @@ void CIngameMenu::on_start() {
     find_middle();
     find_background();
     find_hud();
+    find_counters();
     find_weapons();
     find_others();
     find_status();
@@ -38,6 +39,7 @@ void CIngameMenu::on_start() {
     find_world_map();
     find_list();
     show_map_alone();
+    show_seal_dna();
     mF0 = true;                                           // its step comes once a step of the game, whatever has changed
 }
 

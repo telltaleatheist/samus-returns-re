@@ -325,6 +325,7 @@ void make_scenario(const String& level_name, const String& scenario) {
 
 void take_husks_from_board() { take_husks_back(g_game->m_board); }
 void show_minimap_level(const String& level_name, const String& scenario) {
+    tell_of_metroids();                              // which the original does in the map's own
     if (g_minimap) g_minimap->show(level_name, GameObject::blackboard_section_of(StringId(scenario.c_str())), [](const char* path) { return open((std::string(g_game->m_data_path.c_str()) + path).c_str()); });
 }
 void set_magnetic(bool) { leave_out("\"Magnetic\" of the renderer (0x001741D0)"); }

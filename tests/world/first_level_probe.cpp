@@ -371,10 +371,12 @@ void look_at_view() {
     if (now_shown != before) came += (came.empty() ? "" : " ") + std::string(wanted.name), before = now_shown, since_then = 0;
     const auto parts = g_one_view->parts({60, 0, 1800, 1080});
     const auto same = [](const ViewRect& a, const ViewRect& b) { return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height; };
-    // With an ability its cross is there too, below the rest.
-    constexpr ViewRect kCross{0, 0, 55, 60}, kCrossTo{78, 238, 186, 203};
-    const bool has_cross = wanted.name == std::string("hud") && parts.size() == 2 && same(parts[1].part, kCross) && same(parts[1].to, kCrossTo);
-    if (now_shown == 0 ? !parts.empty() : (parts.size() != 1 && !has_cross) || !same(parts[0].part, wanted.part) || !same(parts[0].to, wanted.to)) fail("step " + std::to_string(step_now) + ": " + wanted.name + " lies in another place");
+    // Below the HUD's panel are the counters of DNA and of Metroids, and with an ability its cross at their left.
+    constexpr ViewRect kCross{0, 0, 55, 60}, kCrossTo{78, 238, 186, 203}, kDna{52, 211, 142, 29}, kMetroids{183, 211, 67, 29};
+    const bool is_hud = wanted.name == std::string("hud"), has_cross = is_hud && parts.size() == 4 && same(parts[3].part, kCross) && same(parts[3].to, kCrossTo);
+    const int left = has_cross ? 264 : 78;
+    const bool counts = is_hud && (parts.size() == 3 || has_cross) && same(parts[1].part, kDna) && same(parts[1].to, {left, 238, 479, 98}) && same(parts[2].part, kMetroids) && same(parts[2].to, {left, 336, 226, 98});
+    if (now_shown == 0 ? !parts.empty() : (is_hud ? !counts : parts.size() != 1) || !same(parts[0].part, wanted.part) || !same(parts[0].to, wanted.to)) fail("step " + std::to_string(step_now) + ": " + wanted.name + " lies in another place");
     if (++since_then == 10 && std::fabs(g_one_view->ground() - wanted.ground) > 1e-4f) fail("step " + std::to_string(step_now) + ": the view under " + wanted.name + " isn't as dark");
 }
 

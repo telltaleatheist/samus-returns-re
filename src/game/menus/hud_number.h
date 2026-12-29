@@ -23,6 +23,11 @@ struct HudNumber {
     bool m_rises = false;              // +0x24
 };
 
+// Of what is fired, and of the DNA. Both that answer say whether the number is to be written now.
+bool count_to(HudNumber& its, float has, float most);   // @ 0x00478E98, 0x00471798
+bool step_count(HudNumber& its, float seconds, bool shines_at_most = false);   // @ 0x0047FBC4, 0x004787D8
+void settle_count(HudNumber& its);                      // it stands still at what it was to count to. In 0x0047A188, 0x004743A4
+
 // What is fired and counted, in the HUD's order.
 struct AmmoKind {
     const char* m_gun;                 // by its name in Samus's gun part

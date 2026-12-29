@@ -92,6 +92,9 @@ class CIngameMenu : public CDisplayObjectContainer {
     void play_with_hud();                                 // goes from state 1 to state 2. @ 0x00470424
     void set_energy(float energy, float most);            // the HUD counts to it. @ 0x0044F788, with 0x00478D54
     void set_ammo(size_t kind, float has, float most);    // the same, of kAmmo. @ 0x00478E88, 0x00479354, 0x0046FE20, with 0x00478E98
+    void set_dna(float amount);                           // the same, of what she carries. @ 0x0049E3DC
+    void show_seal_dna();                                 // how much the seal in use has got, of how much. @ 0x00478138, but for the map
+    void show_metroids();                                 // how many are left. @ 0x00169FC0
     void set_aeion(float has, float most);                // the same, in parts of 2200. @ 0x0049E2A4
     // The scene in which she gets the Scan Pulse, by scripts: the bar shows at once what she has, and it is clear and comes back within a second.
     void show_aeion_at_once();                            // @ 0x004984B4
@@ -139,6 +142,10 @@ class CIngameMenu : public CDisplayObjectContainer {
     HudNumber m_aeion;                                    // +0x18C, no text: what the bar shows, in parts of 2200
     std::array<HudNumber, kAmmo.size()> m_ammo;           // +0x1B4, of kAmmo
     std::array<PartRef<CSprite>, 10> m_energy_tanks;      // +0x22C
+    PartRef<CSprite> m_seal_icon;                         // +0x338
+    HudNumber m_dna;                                      // +0x33C
+    HudNumber m_seal_dna;                                 // +0x364
+    HudNumber m_metroids;                                 // +0x38C, which never counts
     PartRef<CDisplayObjectContainer> m_aeion_parts;       // +0x260, all of the bar
     void show_abilities(bool on);                         // the cross and the bar. @ 0x001AF6D4
     PartRef<CDisplayObjectContainer> m_abilities;         // +0x264, the cross of her abilities
@@ -311,6 +318,11 @@ class CIngameMenu : public CDisplayObjectContainer {
     void write_ammo(size_t kind);
     void step_ammo(size_t kind, float seconds);           // @ 0x0047FBC4
     void settle_ammo(size_t kind);                        // @ 0x0047A188
+    // In ingame_menu_counters.cpp.
+    void find_counters();                                 // in the menu's start
+    void write_metroids();
+    void settle_counters();
+    void step_counters(float seconds);
     // In ingame_menu_aeion.cpp.
     void draw_aeion(float has, float most, const Color& color, bool at_once);   // @ 0x0047A6C0
     void draw_aeion_before(float has, float shown, const Vector2& right);
@@ -468,5 +480,9 @@ void rest_menu_of_play(const ObjectRef& menu);
 void play_with_hud_again(const ObjectRef& menu);
 void cover_upper_screen(const ObjectRef& menu, const Color& color);
 bool ask_whether_to_go_on(const ObjectRef& menu);         // false: there is no menu that could ask
+
+// Another seal is in use, or none, or it has got more: the menu of play counts, and the map shows it. @ 0x00478138
+void tell_of_seal(bool map_too);
+void tell_of_metroids();                                  // show_metroids() of that menu
 
 }  // namespace msr::game

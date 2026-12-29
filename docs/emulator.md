@@ -104,7 +104,7 @@ Seen in pairs: the surface, Area 1's elevator, four places of Area 6 (dark, wate
 
 - **The same:** where Samus stands, and the camera, to a few tenths of a unit. In the Gamma's scene the camera takes the same way. The colors, water, lava, sky, glow and effects look alike.
 - **The arm cannon** has the beam's color in both, seen in the Gamma's scene with the Power Beam.
-- **Ours, still to do:** in an elevator room of Area 6 the original's lower screen was dimmed and ours wasn't; why isn't known. The counters of DNA and Metroids aren't seen in play.
+- **Ours, still to do:** in an elevator room of Area 6 the original's lower screen was dimmed and ours wasn't: its panels are locked there (0x480BD8, [menus.md](menus.md), "The HUD"), which isn't ported.
 - **Not explained:** ours is a little brighter, in three places by about 2 of 255 without the glow and by some 5 with it. It may be how the emulator rounds. Only a console can say.
 - **The emulator's own:** the glow in blocks of 8 by 8, speckled textures, and a picture one row lower.
 - **Another step, not a difference:** creatures, sparks and the flicker of light in the Gamma's scene.

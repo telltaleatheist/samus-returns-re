@@ -9,6 +9,7 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_effect.h"
+#include "game/menus/ingame_menu.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
 #include "game/sound/game_sounds.h"
@@ -177,6 +178,17 @@ int on_dna_mech_approached(lua_State* L) {
     const char* seal = nullptr;
     int32_t wants = 0;
     return read_arguments(L, "si", &seal, &wants) && !game::approach_seal(seal, wants) ? 1 : 0;
+}
+int increment_metroid_total_count(lua_State* L) {
+    static const StringId kTotal("ITEM_METROID_TOTAL_COUNT");
+    int32_t more = 0;
+    if (!read_arguments(L, "i", &more)) return 0;
+    game::CEntity* const player = game::game_entities().m_player.get();
+    auto* const items = player ? static_cast<game::CInventoryComponent*>(player->way(game::Way::kInventory)) : nullptr;
+    if (!items) return 0;
+    items->set(kTotal, float(items->whole_amount(kTotal) + more));
+    game::tell_of_metroids();
+    return 0;
 }
 int on_teleport_approached(lua_State* L) {
     if (const char* station = nullptr; read_arguments(L, "s", &station)) game::approach_station(station);

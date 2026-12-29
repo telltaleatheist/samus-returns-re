@@ -18,6 +18,7 @@ from unicorn import UC_HOOK_MEM_WRITE
 PLAYER, LIFE, HAS, GUN, AEION, TAKES, PARTS, NAMED = allocate(0x1C8), allocate(0xC0), allocate(0x10), allocate(0x10), allocate(0x3C), allocate(0x244), allocate(4), allocate(0xC)
 scene = {"cutscene": 0, "gun": 0, "aeion": 0}
 amounts = {}
+TOTAL = "ITEM_METROID_TOTAL_COUNT"
 KINDS = "MISSILE", "SUPER_MISSILE", "POWER_BOMB"
 sounds = {}
 
@@ -65,14 +66,27 @@ def amount():
     return 0
 
 
+def whole_amount():
+    return int(amounts.setdefault(text_at(word(word(arg(1)))), 0.0) + 0.5)
+
+
+def takes():
+    """A whole number of an item, told by its hash: only the total of the Metroids is."""
+    if arg(1) != scene["total"]:
+        raise SystemExit("the original sets another item than was thought")
+    amounts[TOTAL] = float(arg(2))
+    return 0
+
+
 def bits(value):
     return struct.unpack("<I", struct.pack("<f", value))[0]
 
 
-LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x47813C, 0x48AE28, 0x49BB2C, 0x49C12C, 0x51002C, 0x16B914, 0x510704, 0x48A604, 0x47BB30, 0x475A00, 0x498900, 0x4787D8,
-            0x4743A4, 0x1F4978, 0x449CF8, 0x5089BC, 0x4F8930, 0x4F7B4C, 0x4FA808, 0x480BD8)
+LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x48AE28, 0x49BB2C, 0x49C12C, 0x51002C, 0x16B914, 0x510704, 0x48A604, 0x47BB30, 0x475A00, 0x498900,
+            0x1F4978, 0x449CF8, 0x5089BC, 0x4F8930, 0x4FA808, 0x480BD8)
 STANDS = {**dict.fromkeys(LEFT_OUT, lambda: 0), 0x16C948: plays, 0x19BB6C: louder, 0x19BC68: pitched, 0x1E490C: fades, 0x1B237C: stops, 0x1A5654: lambda: PLAYER if word(PLAYER + 0x130) else 0,
-          0x144C58: lambda: scene["aeion"], 0x1C895C: amount, 0x2A9274: lambda: scene["gun"], 0x13FA98: lambda: scene["cutscene"], 0x59C40C: lambda: scene["cutscene"]}
+          0x144C58: lambda: scene["aeion"], 0x1C895C: amount, 0x2A9274: lambda: scene["gun"], 0x13FA98: lambda: scene["cutscene"], 0x59C40C: lambda: scene["cutscene"],
+          0x186F58: whole_amount, 0x1A9FBC: takes}
 
 
 def stand_in():
@@ -136,6 +150,15 @@ def enough():
     call(0x49B5D4, menu(), 0)
 
 
+def metroids(total=None, defeated=None):
+    scene["total"] = word(word(ms.name_id(TOTAL)) + 0x10)
+    if total is not None:
+        amounts[TOTAL], amounts["ITEM_METROID_COUNT"] = float(total), float(defeated)
+        call(0x169FC0, menu())
+    out.append(f"metroids {bits(amounts[TOTAL]):08x} {word(menu() + 0x3A4):08x}\n")
+    look(COUNTS + "MetroidCounter")
+
+
 def pauses(*which):
     uc.mem_write(word(0x76F32C) + 0xEE0, bytes(which))
 
@@ -160,6 +183,7 @@ def cutscene(plays_now):
     scene["cutscene"] = plays_now
 
 
+COUNTS = "LowerComposition.LowerInfoComposition."
 STATUS = "UpperComposition.StatusComposition."
 BAR = STATUS + "SpecialEnergyBarComponents"
 SHOWN = ("UpperComposition", "LowerComposition", "SideComposition", "BackgroundLogo", STATUS + "EnergyCounter", STATUS + "EnergyFlare",
@@ -167,7 +191,8 @@ SHOWN = ("UpperComposition", "LowerComposition", "SideComposition", "BackgroundL
                                       "SGC_PowerBomb", "PowerBombsFlare", "SGI_PowerBomb", "PowerBombsSelection")),
          STATUS + "FlareSE", BAR, "UpperComposition.SpecialAbilitiesIconsComposition", *(f"{BAR}.SEB_{strip}_{part}" for strip in ("Current", "Previous", "SPH") for part in ("Left", "Middle", "Right")),
          *(f"{BAR}.{part}" for part in ("SEB_Max_Middle", "LineBarsLow_02", "LineBarsLow_03")),
-         *(f"{STATUS}EnergyTanksContainerComposition.Tank{i}" for i in range(1, 11)))
+         *(f"{STATUS}EnergyTanksContainerComposition.Tank{i}" for i in range(1, 11)),
+         *(COUNTS + part for part in ("DNACounter", "DNAFlare", "DNAMechIcon", "DNAMechCounter", "MechFlare", "MetroidCounter", "MetroidRadar", "MetroidRadarColor", "MetroidRadarWhite", "MetroidFlare")))
 
 
 def number(at):
@@ -178,7 +203,7 @@ def number(at):
 def seen():
     at = menu()
     out.append("hud " + " ".join(str(word(at + o)) for o in (0x134, 0x13C)) + f" {word(at + 0x140) & 0xFFFFFF} {uc.mem_read(at + 0x24C1, 1)[0]} {word(hud() + 0x1F0):08x} {uc.mem_read(hud() + 0x1E8, 1)[0]}\n")
-    for its in 0x164, 0x18C, 0x1B4, 0x1DC, 0x204:
+    for its in 0x164, 0x18C, 0x1B4, 0x1DC, 0x204, 0x33C, 0x364:
         number(at + its)
     out.append("aeion" + "".join(f" {word(at + o):08x}" for o in (0x255C, 0x2560, 0x2564)) + "\n")
     out.append(f"enough {word(at + 0x24DC)} {word(at + 0x24E0):08x} {word(TAKES + 0x240):08x}\n")
@@ -208,7 +233,7 @@ def steps(count):
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_pauses": pauses, "hud_harm": harm, "hud_cutscene": cutscene, "hud_steps": steps, "hud_play": lambda: call(0x470424, menu())})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_pauses": pauses, "hud_harm": harm, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_play": lambda: void(call(0x470424, menu()))})
 
 
 def script(number, line):
@@ -335,6 +360,30 @@ def commands():
     yield "hud_steps", 60
     yield "hud_enough",
     yield "hud_steps", 120
+    # The DNA she carries: none, some, more while it counts, less, by the item and by a script. A board that hasn't got it counts as none.
+    for i, (dna, count) in enumerate(((None, 1), (1, 2), (3, 30), (2, 3), (39, 4), (39.5, 40), (0, 2), (40, 5), (10, 30), (10, 1))):
+        if dna is not None:
+            yield from script(200 + i, f"Blackboard.SetProp('PLAYER_INVENTORY', 'ITEM_ADN', 'f', {dna})")
+        if i % 3 == 2:
+            yield from script(220 + i, "hud:UpdateDNACounter()")
+        else:
+            yield "hud_hears", "ITEM_ADN"
+        yield "hud_steps", count
+    # The seal in use: the first time at once, then it counts; another one, a break, and one that is unknown to the board.
+    for i, (seal, used, most, count) in enumerate((("", 0, 0, 1), ("LE_One", 0, 5, 2), ("LE_One", 1, 5, 3), ("LE_One", 2, 5, 25), ("LE_One", 1, 5, 2), ("LE_One", 5, 5, 40), ("LE_Two", 0, 12, 2), ("", 0, 12, 2), ("LE_Two", 9, 12, 4), ("LE_Two", 50, 60, 6),
+                                                   ("LE_Two", 45, 60, 25), ("LE_Two", 45, 61, 1), ("LE_Three", None, 3, 3))):
+        for j, line in enumerate((f"'GAME', 'CurrentDNAMechID', 's', '{seal}'", "'GAME', 'CurrentDNAMechScenario', 's', 's010_area1'", f"'GAME', 'CurrentDNAMechMax', 'i', {most}",
+                                  *([f"'s010_area1', 'entity_{seal}_usedDNA', 'i', {used}"] if used is not None else []))):
+            yield from script(300 + 10 * i + j, f"Blackboard.SetProp({line})")
+        yield "hud_seal",
+        yield "hud_steps", count
+    yield "hud_play",                               # as play begins anew
+    yield "hud_steps", 24
+    # The Metroids left. A total that isn't there yet is 40, and a script makes it more.
+    for total, defeated in (0, 0), (0, 3), (40, 12), (40, 40), (40, 41), (50, 7):
+        yield "hud_metroids", total, defeated
+    yield from script(500, "Game.IncrementMetroidTotalCount(10)")
+    yield "hud_metroids",
     # Steady harm, by the scripts and by the two values.
     for i, (line, *values) in enumerate((("",), ("hud:OnContinuousDamageStart()",), ("hud:OnContinuousDamageStart()",), ("hud:OnContinuousDamageEnd()",), ("", 2000, 1), ("", 2000, 1), ("hud:OnContinuousDamageStart()", 2000, 1),
                                          ("hud:ResetContinuousDamage()", 2000, 1), ("hud:StartImpactDamageAnimation(0.5)", 2000, 1), ("", 2000, 0), ("hud:OnContinuousDamageStart()", 2000, 0), ("hud:OnContinuousDamageEnd()", 2000, 0),

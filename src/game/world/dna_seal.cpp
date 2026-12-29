@@ -11,7 +11,7 @@
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/shared_effects.h"
-#include "game/minimap/minimap.h"
+#include "game/menus/ingame_menu.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
@@ -278,6 +278,7 @@ void CMetroidDNAUsableComponent::take_one() {
     }
     const int32_t now = has(-1) + 1;
     g_game->m_board.set(section_of_level(), m_kept_as, now);
+    tell_of_seal(false);
     fill_place(now - 1, true, 0x1.f33332p-2f);       // 0.4875
     sound_of(*entity, orb(), {.volume = 1, .near = 500, .far = 2000, .pitch = 1});
 }
@@ -365,7 +366,7 @@ bool approach_seal(const char* seal, int32_t wants) {
         board.set(game_section().hash(), kSeal, String(seal));
         board.set(game_section().hash(), kLevel, String(g_game->m_scenario.c_str()));
         board.set(game_section().hash(), kWants, wants);
-        if (g_minimap) g_minimap->seal_has_changed();
+        tell_of_seal(true);
     }
     const CEntity* const its = game_entities().find(StringId(seal), EntityLists::kAsScripts);
     if (auto* const part = its ? dynamic_cast<CMetroidDNAUsableComponent*>(its->part(kUsable)) : nullptr; part && !part->was_found()) part->find();

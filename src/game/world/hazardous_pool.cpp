@@ -5,6 +5,7 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
 #include "game/graphics/held_model.h"
+#include "game/menus/ingame_menu.h"
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
@@ -121,7 +122,7 @@ void CHazarousPoolComponent::is_empty() {
     g_game->m_board.set(kGame.hash(), kSeal, String(""));
     g_game->m_board.set(kGame.hash(), kSealLevel, String(""));
     g_game->m_board.set(kGame.hash(), kSealWants, int32_t{0});
-    if (g_minimap) g_minimap->seal_has_changed();
+    tell_of_seal(true);
     g_game->keep(String("AfterDNAHazardousPoolDrained"), String(""), {});
 }
 

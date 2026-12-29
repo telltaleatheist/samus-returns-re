@@ -69,6 +69,8 @@ bool is_unhurt(uint32_t since, uint32_t steps, const std::string& what) {
     return true;
 }
 
+bool counts_seal() { return menu().m_seal_icon.get() && menu().m_seal_icon.get()->m_own.m_enabled; }
+
 const std::vector<Part> kParts = {
     {"in the pool", 220, [](uint32_t since) {
         static float energy = 0;
@@ -100,7 +102,9 @@ const std::vector<Part> kParts = {
     {"the seal is found", 300, [](uint32_t since) {
         if (!since) {
             check(seal() && platform() && seal()->m_wants == 1 && !seal()->was_found() && !seal()->may_be_used() && kept_dna() == 0 && !shows("dna01"), "the seal wants one DNA, and is of no use yet");
+            const bool was_told = counts_seal();
             check(script::call("Game.OnDNAMechApproached", {kSeal, 1}), "the script that leads her to it finds it");
+            check(!was_told && counts_seal() && menu().m_seal_dna.m_wanted == 0, "from then on the HUD counts how much DNA it has");
             MemoryStream none;
             seal()->explained(none);
             return false;
@@ -108,7 +112,7 @@ const std::vector<Part> kParts = {
         if (seal()->state() != CUsableComponent::kIdle || since < 60) return false;
         check(seal()->may_be_used() && !seal()->can_be_used() && shows("dna01") && shows("cristal01") && !shows("dna02"), "a place for one DNA lights up; she has none to give");
         static_cast<CInventoryComponent*>(who().way(Way::kInventory))->set(StringId("ITEM_ADN"), 1);
-        check(seal()->can_be_used(), "with the Metroid's she can use it");
+        check(seal()->can_be_used() && menu().m_dna.m_wanted == 1, "with the Metroid's she can use it, and the HUD counts it");
         return true;
     }},
     {"it takes the DNA", 900, [](uint32_t since) {
@@ -123,6 +127,7 @@ const std::vector<Part> kParts = {
         if (used && since == used + 60) save("seal_has");
         if (!pool()->m_drains) return false;
         std::printf("  used after %u steps, it drains after %u\n", used, since - used);
+        check(menu().m_dna.m_wanted == 0 && menu().m_seal_dna.m_wanted == 1 && counts_seal(), "the HUD counts it over from hers to the seal's");
         check(held_out && kept_dna() == 1 && has("ITEM_ADN") == 0 && seal()->m_has_all, "it takes hers, and has all that it wants");
         check(life().m_life == life().m_most, "she is filled up");
         check(inserts && orb, "it is heard as it does");
@@ -145,6 +150,7 @@ const std::vector<Part> kParts = {
         String key("");
         g_game->m_checkpoint_board.get(StringId("PLAYER").hash(), StringId("CheckPointKey"), &key);
         check(std::string(key.c_str()) == "AfterDNAHazardousPoolDrained", "a checkpoint is kept");
+        check(!counts_seal(), "and the HUD counts for no seal any longer");
         return true;
     }},
     {"she can go", 400, [](uint32_t) {
@@ -181,4 +187,4 @@ void each_step() {}
 
 }  // namespace
 
-int main() { return play("seal-in-play", 2400, 25); }
+int main() { return play("seal-in-play", 2400, 28); }

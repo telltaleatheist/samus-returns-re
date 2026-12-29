@@ -55,7 +55,8 @@ void skip_cutscene() {}
 void make_main_camera() {}
 void let_camera_go() {}
 void make_menu_of_play(ObjectRef&) {}
-void take_away_menu_of_play(ObjectRef&) {}                       // its enter and leave alone do these four
+void tell_of_metroids() {}
+void take_away_menu_of_play(ObjectRef&) {}                       // its enter and leave alone do these five
 bool cutscene_is_playing() { return false; }
 void step_played_cutscene(float) {}
 void call_59CD00() {}

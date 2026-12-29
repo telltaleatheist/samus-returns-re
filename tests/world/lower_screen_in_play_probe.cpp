@@ -85,10 +85,10 @@ std::string beam() { return guns().m_gun->m_name.c_str(); }
 // The one view has the lit button for what she fires, with this picture, beside the missiles; "": none.
 bool view_has(const std::string& picture) {
     const std::vector<TouchPart> parts = g_one_view->parts({0, 0, 1280, 720});
-    if (g_one_view->shown() != OneView::Shown::kHud || picture.empty()) return parts.size() == 1;
+    if (g_one_view->shown() != OneView::Shown::kHud || picture.empty()) return parts.size() == (g_one_view->shown() == OneView::Shown::kHud ? 3 : 1);   // the counters are below
     const auto& all = menu().m_weapons;
     const auto lit = std::ranges::find_if(all, [](const BigMenuButton& each) { return &each == menu().m_chosen; });
-    if (parts.size() != 2 || lit == all.end() || ("Icon_" + picture) != lit->m_badge->m_picture_name.c_str()) return false;
+    if (parts.size() != 4 || lit == all.end() || ("Icon_" + picture) != lit->m_badge->m_picture_name.c_str()) return false;
     const ViewRect &hud = parts[0].to, &from = parts[1].part, &to = parts[1].to;
     return from.y == 11 + 75 * int(lit - all.begin()) && from.x > parts[0].part.x + parts[0].part.width && to.x >= hud.x && to.y >= hud.y && to.y + to.height <= hud.y + hud.height && to.width < hud.width / 4;
 }

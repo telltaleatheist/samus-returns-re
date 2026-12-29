@@ -30,13 +30,12 @@ void CIngameMenu::write_ammo(size_t kind) {
 }
 
 // Less is written at once, unless the number counts just then.
-void CIngameMenu::set_ammo(size_t kind, float has, float most) {
-    HudNumber& its = m_ammo[kind];
+bool count_to(HudNumber& its, float has, float most) {
     const bool less = its.m_shown > has;
     if (its.m_shown == has || (less && (its.m_phase == HudNumber::kGoes || its.m_phase == HudNumber::kStill))) {
         its.m_shown = its.m_wanted = has;
         its.m_most = most;
-        return write_ammo(kind);
+        return true;
     }
     if (its.m_phase == HudNumber::kStill || its.m_phase == HudNumber::kFull) {
         if (its.m_phase == HudNumber::kFull) paint(its.m_flare.get(), {1, 1, 1, 0});
@@ -50,29 +49,34 @@ void CIngameMenu::set_ammo(size_t kind, float has, float most) {
     its.m_wanted = has;
     its.m_speed = std::bit_cast<int32_t>(way) < std::bit_cast<int32_t>(30.0f) ? 0.5f : interpolate(0.5f, 0x1.1aaaaap+2f, way * 0x1.ee9c8p-9f);
     its.m_most = most;
+    return false;
 }
 
-void CIngameMenu::step_ammo(size_t kind, float seconds) {
-    HudNumber& its = m_ammo[kind];
+bool step_count(HudNumber& its, float seconds, bool shines_at_most) {
     CSprite* const flare = its.m_flare.get();
-    if (its.m_phase == HudNumber::kStill) return;
+    if (its.m_phase == HudNumber::kStill) return false;
     if (its.m_phase == HudNumber::kFull) {
         its.m_seconds -= seconds * 6.0f;
         if (its.m_seconds < 0) its.m_phase = HudNumber::kStill;
-        return paint(flare, its.m_seconds < 0 ? Color{1, 1, 1, 0} : Color{kFullFlare.r, kFullFlare.g, kFullFlare.b, its.m_seconds});
+        paint(flare, its.m_seconds < 0 ? Color{1, 1, 1, 0} : Color{kFullFlare.r, kFullFlare.g, kFullFlare.b, its.m_seconds});
+        return false;
     }
     its.m_seconds -= seconds;
     if (its.m_seconds < 0 && its.m_phase == HudNumber::kGoes) {
         its.m_phase = HudNumber::kStill;
-        return set_alpha(flare, 0);
+        set_alpha(flare, 0);
+        return false;
     }
-    if (its.m_seconds >= 0) return set_alpha(flare, its.m_phase == HudNumber::kComes ? interpolate(1.5f, 0, its.m_seconds * kFlareShare) : interpolate(0, 1.5f, its.m_seconds * kFlareShare));
+    if (its.m_seconds >= 0) {
+        set_alpha(flare, its.m_phase == HudNumber::kComes ? interpolate(1.5f, 0, its.m_seconds * kFlareShare) : interpolate(0, 1.5f, its.m_seconds * kFlareShare));
+        return false;
+    }
     const float light = interpolate(0.5f, 1.5f, back_and_forth(its.m_seconds * -5.0f));
     set_alpha(flare, light);
     if (its.m_wanted > its.m_shown) its.m_shown += its.m_speed * (seconds * 30.0f);
     if (!(its.m_wanted > its.m_shown)) {
         its.m_shown = its.m_wanted;
-        if (its.m_wanted >= its.m_most) {
+        if (shines_at_most && its.m_wanted >= its.m_most) {
             paint(flare, kFullFlare);
             its.m_phase = HudNumber::kFull;
             its.m_seconds = 1.5f;
@@ -81,16 +85,27 @@ void CIngameMenu::step_ammo(size_t kind, float seconds) {
             its.m_seconds = interpolate(0, kFlareSeconds, light * 0x1.55553ep-1f);
         }
     }
-    write_ammo(kind);
+    return true;
 }
 
-void CIngameMenu::settle_ammo(size_t kind) {
-    HudNumber& its = m_ammo[kind];
+void settle_count(HudNumber& its) {
     its.m_phase = HudNumber::kStill;
     its.m_seconds = kFlareSeconds;
     its.m_shown = its.m_wanted;
     its.m_speed = 0;
     set_alpha(its.m_flare.get(), 0);
+}
+
+void CIngameMenu::set_ammo(size_t kind, float has, float most) {
+    if (count_to(m_ammo[kind], has, most)) write_ammo(kind);
+}
+
+void CIngameMenu::step_ammo(size_t kind, float seconds) {
+    if (step_count(m_ammo[kind], seconds, true)) write_ammo(kind);
+}
+
+void CIngameMenu::settle_ammo(size_t kind) {
+    settle_count(m_ammo[kind]);
     write_ammo(kind);
 }
 

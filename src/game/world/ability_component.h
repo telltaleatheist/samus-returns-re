@@ -112,6 +112,8 @@ class CAbilityComponent : public CComponent {
 
     static constexpr float kAgainAtOnce = -0x1.fffffep127f;
 
+    void allow(bool allowed, bool turns_off = false);                // @ 0x00306410
+
  private:
     void hear_of(CEntity* next);                                     // her input part from now on
     void hear_abilities();                                           // the rest of 0x00301174
@@ -119,7 +121,6 @@ class CAbilityComponent : public CComponent {
     void step_button(float delta);                                   // @ 0x00307A68
     void refuse();
     void see_whether_allowed(float delta);                           // @ 0x00308514
-    void allow(bool allowed, bool turns_off = false);                // @ 0x00306410
     void hear_input();                                               // @ 0x00301174
     bool may_strike();                                               // or it waits. @ 0x003017F0
     void strike();                                                   // the ball becomes Samus first. @ 0x003009F0

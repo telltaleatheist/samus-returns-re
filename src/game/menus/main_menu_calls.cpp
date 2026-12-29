@@ -49,9 +49,9 @@ sound::Effect menu_effect(const char* file, float loudness, bool repeats) {
 
 }  // namespace
 
-void play_menu_sound(const char* file) {
-    note(0x16C948, file);
-    begin_sound(menu_effect(file, 1, false));
+void play_menu_sound(const char* file, float loudness) {
+    note(0x16C948, loudness == 1 ? file : file + (" " + as_text(loudness)));
+    begin_sound(menu_effect(file, loudness, false));
 }
 
 void fill_gallery_numbers(CLowerScreenMenu&) {}

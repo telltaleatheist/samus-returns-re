@@ -25,6 +25,8 @@ constexpr ViewRect kCross = {0, 0, 55, 60};           // of her abilities, at th
 constexpr ViewRect kWeapon = {251, 11, 68, 68};       // the first button for what she fires, at the right of the 3DS's screen; the two others hang below it
 constexpr int kWeaponRow = 75;
 constexpr ViewRect kWeaponHere = {54, 18, 24, 24};    // of kHud: left of the missiles, where nothing else is
+constexpr ViewRect kDna = {52, 211, 142, 29};         // at the bottom of the 3DS's screen: her Metroid DNA, and how much of it the seal in use has got
+constexpr ViewRect kMetroids = {183, 211, 67, 29};    // and at its right the Metroids that are left, up to a weapon button. Both are below the panel here, right of the cross
 constexpr ViewRect kPressStart = {0, 100, 320, 40};
 constexpr ViewRect kSkip = {20, 90, 280, 60};         // the text that START skips a cutscene
 constexpr float kUpperAspect = 400.0f / 240.0f;
@@ -158,13 +160,17 @@ std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
         const CDisplayObject* const cross = menu_of_play() ? menu_of_play()->m_abilities.get() : nullptr;
         const bool has_cross = cross && cross->m_own.m_enabled;
         ViewRect below = sized(kCross, settings_.hud_size);
-        keep_inside(to, has_cross ? below.height : 0);
+        ViewRect dna = sized(kDna, settings_.hud_size), metroids = sized(kMetroids, settings_.hud_size);
+        keep_inside(to, std::max(has_cross ? below.height : 0, dna.height + metroids.height));
         all.push_back({kHud, to});
         if (const int lit = lit_weapon(); lit >= 0) {
             ViewRect weapon = sized(kWeaponHere, settings_.hud_size);
             weapon.x = to.x + part_of((kWeaponHere.x - kHud.x) * point, settings_.hud_size), weapon.y = to.y + part_of((kWeaponHere.y - kHud.y) * point, settings_.hud_size);
             all.push_back({{kWeapon.x, kWeapon.y + lit * kWeaponRow, kWeapon.width, kWeapon.height}, weapon});
         }
+        dna.x = metroids.x = to.x + (has_cross ? below.width : 0), dna.y = to.y + to.height, metroids.y = dna.y + dna.height;
+        all.push_back({kDna, dna});
+        all.push_back({kMetroids, metroids});
         if (!has_cross) return all;
         below.x = to.x, below.y = to.y + to.height;
         all.push_back({kCross, below});

@@ -282,9 +282,10 @@ struct Death {
             check(menu.m_state == CIngameMenu::kPlay && !menu.m_is_changing && (shown.m_shown == wanted_life || (shown.m_phase == HudNumber::kComes && shown.m_wanted == wanted_life)), of + "the HUD is there, with her energy");
             const CDisplayObject* const aeion = menu.m_composition.get()->find(String("UpperComposition.StatusComposition.SpecialEnergyBarComponents"));
             const int of_aeion = aeion ? seen_of_menu(*aeion) : 0;
-            // Her energy, the missiles and their icon, and the lower screen's three buttons for what she fires, with a picture in the first alone.
-            const bool counts = seen_of_menu(*menu.m_composition.get()) == 7 && menu.m_ammo[0].m_icon.get()->m_own.m_enabled && !menu.m_ammo[1].m_icon.get()->m_own.m_enabled;
-            check(aeion && of_aeion == 0 && counts, of + "and of the menu nothing but her energy, the missiles and their icon, and the buttons for what she fires is seen: no bar of Aeion, as she has no ability");
+            // Her energy, the missiles and their icon, and the lower screen's three buttons for what she fires, with a picture in the first alone;
+            // and below them the DNA and the Metroids, each a picture and a number.
+            const bool counts = seen_of_menu(*menu.m_composition.get()) == 11 && menu.m_ammo[0].m_icon.get()->m_own.m_enabled && !menu.m_ammo[1].m_icon.get()->m_own.m_enabled;
+            check(aeion && of_aeion == 0 && counts, of + "and of the menu nothing but her energy, the missiles and their icon, the buttons for what she fires, and the two counters is seen: no bar of Aeion, as she has no ability");
             const auto is_dark = [&menu](size_t i) {
                 const BigMenuButton& its = menu.m_weapons[i];
                 const game::Color &has = its.m_base->m_own.m_color, &dark = kSmallButtonColors[0];

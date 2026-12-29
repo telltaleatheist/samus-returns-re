@@ -115,9 +115,9 @@ CHUD::~CHUD() {
     g_game->m_aeion_listeners.remove(m_hears_aeion);
 }
 
-// Left out: the Metroid DNA (0x004F7B4C).
 void CHUD::hear_of_item(const ItemChange& change) {
     switch (change.item) {
+        case "ITEM_ADN"_name: show_dna(); break;
         case "ITEM_MAX_LIFE"_name: show_energy(false); break;
         case "ITEM_WEAPON_ICE_BEAM"_name: case "ITEM_WEAPON_GRAPPLE_BEAM"_name: case "ITEM_WEAPON_SUPER_MISSILE_MAX"_name:
             if (m_menu) m_menu->show_weapons(false);
@@ -283,6 +283,14 @@ void CHUD::show_weapons(bool at_once) {
     if (m_menu) m_menu->show_weapons(at_once);
 }
 
+void CHUD::show_dna() {
+    static const StringId kInventory("PLAYER_INVENTORY"), kDna("ITEM_ADN");
+    if (!g_game || !m_menu || !m_menu->m_dna.m_text.get()) return;   // FIX (A), of the menu: the original reads through null
+    float amount = 0;
+    g_game->m_board.get(kInventory.hash(), kDna, &amount);
+    m_menu->set_dna(amount);
+}
+
 void CHUD::show_ammo() {
     const CEntity* const player = g_game ? game_entities().m_player.get() : nullptr;
     if (!player || !std::ranges::all_of(m_ammo, [](const Ammo& each) { return each.m_icon.get() && each.m_counter.get(); })) return;
@@ -327,6 +335,7 @@ CallAnswer CHUD::call(uint32_t name, const CallArguments* arguments) {
             break;
         case "UpdatePlayerSpecialEnergy"_name: show_aeion(); break;
         case "UpdateSecondaryGunsInfo"_name: show_ammo(); break;
+        case "UpdateDNACounter"_name: show_dna(); break;
         case "UpdateWeaponsSelector"_name: show_weapons(true); break;
         case "UpdateAbilitySelector"_name: show_abilities(); break;
         case "OnContinuousDamageStart"_name:

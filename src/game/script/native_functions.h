@@ -138,6 +138,7 @@ int set_arena_group(lua_State* L);                   // @ 0x002401E0
 int set_arena_another_group(lua_State* L);           // @ 0x00245144
 int is_pool_activated(lua_State* L);                 // @ 0x0022D938
 int on_dna_mech_approached(lua_State* L);   // @ 0x00235A78
+int increment_metroid_total_count(lua_State* L);     // @ 0x0023FDD4
 int on_teleport_approached(lua_State* L);            // @ 0x00237778
 int saturate_spawn_group(lua_State* L);              // @ 0x002343E0
 int desaturate_spawn_group(lua_State* L);            // @ 0x00236FF4

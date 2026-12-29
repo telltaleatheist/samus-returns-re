@@ -619,6 +619,7 @@ void show_ingame_part(const std::string& path) {
 
 // The window that asks, on the requests of message_window.py.
 void show_message(const CIngameMenu& menu) {
+    show_ingame_part("LowerComposition.LowerInfoComposition.DNAFlare");
     for (const char* const part : {"", ".USMComposition"}) show_ingame_part(std::string("USSEF") + part);
     for (const char* const part : {"TL", "TR", "BL", "BR", "T", "B", "L", "R", "M", "ABase", "AIconA", "AIconB", "BBase", "BIconA", "BIconB", "LH", "LM"})
         show_ingame_part(std::string("USSEF.USMComposition.USM") + part);
@@ -966,6 +967,7 @@ void step_hud(CIngameMenu& m, int count) {
             for (const char* const part : {"_Left", "_Middle", "_Right"}) all.push_back(bar + ".SEB_" + strip + part);
         for (const char* const part : {"SEB_Max_Middle", "LineBarsLow_02", "LineBarsLow_03"}) all.push_back(bar + "." + part);
         for (int i = 1; i <= 10; ++i) all.push_back(status + "EnergyTanksContainerComposition.Tank" + std::to_string(i));
+        for (const char* const part : {"DNACounter", "DNAFlare", "DNAMechIcon", "DNAMechCounter", "MechFlare", "MetroidCounter", "MetroidRadar", "MetroidRadarColor", "MetroidRadarWhite", "MetroidFlare"}) all.push_back(std::string("LowerComposition.LowerInfoComposition.") + part);
         return all;
     }();
     while (count-- > 0) {
@@ -973,7 +975,7 @@ void step_hud(CIngameMenu& m, int count) {
         std::printf("hud %d %d %d %d", m.m_state, m.m_next_state, m.m_is_changing | m.m_goes_by_a << 8 | m.m_is_leaving << 16, m.m_play_follows);
         show(hud_of(m).m_energy);
         std::printf(" %d\n", hud_of(m).m_locked);
-        for (const HudNumber* const its : {&m.m_energy, &m.m_aeion, &m.m_ammo[0], &m.m_ammo[1], &m.m_ammo[2]}) {
+        for (const HudNumber* const its : {&m.m_energy, &m.m_aeion, &m.m_ammo[0], &m.m_ammo[1], &m.m_ammo[2], &m.m_dna, &m.m_seal_dna}) {
             std::printf("number %d", its->m_phase);
             for (const float x : {its->m_seconds, its->m_shown, its->m_wanted, its->m_speed, its->m_most}) show(x);
             std::printf(" %d\n", its->m_phase ? its->m_rises : 0);
@@ -1308,6 +1310,14 @@ int main() {
             abilities_class.name = name;
         } else if (what == "hud_play") {
             ingame_menu(ingame).play_with_hud();
+        } else if (what == "hud_seal") {
+            ingame_menu(ingame).show_seal_dna();
+        } else if (what == "hud_metroids") {
+            auto& items = *static_cast<CInventoryComponent*>(players_life->player.ways[size_t(Way::kInventory)]);
+            const StringId total("ITEM_METROID_TOTAL_COUNT");
+            if (!part[1].empty()) items.set(total, std::stof(part[1])), items.set(StringId("ITEM_METROID_COUNT"), std::stof(part[2])), tell_of_metroids();
+            std::printf("metroids"), show(items.amount(total)), show(ingame_menu(ingame).m_metroids.m_wanted), std::printf("\n");
+            show_ingame_part("LowerComposition.LowerInfoComposition.MetroidCounter");
         } else if (what == "hud_harm") {
             CHUD& hud = hud_of(ingame_menu(ingame));
             if (!part[1].empty()) hud.m_least_energy = std::stof(part[1]), hud.m_energy_is_low = part[2] == "1";

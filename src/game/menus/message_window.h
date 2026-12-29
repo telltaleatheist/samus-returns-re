@@ -17,7 +17,7 @@ class MessageWindow {
  public:
     enum class Kind : int32_t {
         kAsks = -1,
-        kNoDna = 0,                                      // nothing asks for it
+        kNoDna = 0,                                      // a seal wants DNA and she has none: its counter blinks
         kAmiibo = 1,
         kTank = 2,
         kAbility = 3,                                    // its button leads to the pause menu's page for items
@@ -47,6 +47,8 @@ class MessageWindow {
     PartRef<CSprite> m_pieces[kPieces];                  // +0x2268
     PartRef<CLabel> m_text;                              // +0x228C
     PartRef<CLabel> m_item_text;                         // +0x2290, in its place where the window says what a new item is
+    PartRef<CSprite> m_dna_light;                        // +0x340, one of the HUD's parts
+    bool m_dna_light_falls = true;                       // +0x2569
     MenuButton m_yes;                                    // +0x2294
     MenuButton m_no;                                     // +0x232C
     bool m_is_open = false;                              // +0x25D4, from its first step to its last
@@ -67,6 +69,7 @@ class MessageWindow {
  private:
     void begin(Kind kind, const String& yes, const String& no);
     void show_text(const char* text, bool with_yes, bool as_item);   // with no button for no
+    void blink_dna(float seconds);                       // of 0x004887A8
     void wait_for_button(float seconds);                 // @ 0x004887A8
     bool leads_to_page() const { return m_kind == Kind::kAbility || (m_kind == Kind::kScanPulse && m_part == 2); }
     void go_on();

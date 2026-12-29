@@ -15,7 +15,7 @@ class CLowerScreenMenu;
 void report_menu_call(uint32_t function, const std::string& with = {});
 
 void fill_gallery_numbers(CLowerScreenMenu& menu);   // 0x004DC018, 0x004DF0FC, 0x004E070C
-void play_menu_sound(const char* file);               // 0x0016C948
+void play_menu_sound(const char* file, float loudness = 1);             // 0x0016C948
 bool start_typing_sound();                           // 0x0016C948, over and over and at half its loudness; whether it plays. One at a time
 void stop_typing_sound();                            // 0x001B237C
 // A sound that goes on until it is stopped.

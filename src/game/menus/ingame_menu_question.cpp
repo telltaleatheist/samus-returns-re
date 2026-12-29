@@ -68,6 +68,7 @@ void CIngameMenu::show_play() {
     set_alpha(m_circle.get(), 0);
     set_alpha(m_background_logo.get(), 1);
     m_state_seconds = 0;
+    show_seal_dna();
     show_weapons(true);
 }
 

@@ -68,7 +68,7 @@ constexpr const char* kViewSection =
     "one = true\n"
     "# With one view. true: it is as wide as 16 to 9, with a little more of the world at both sides. false: 5 to 3, as on the 3DS.\n"
     "wide = true\n"
-    "# true: energy, missiles and Aeion are seen while you play. false: they aren't.\n"
+    "# true: energy, missiles, Aeion, and the counters of DNA and Metroids are seen while you play. false: they aren't.\n"
     "hud = true\n";
 constexpr const char* kKeyboardSection =
     "\n"

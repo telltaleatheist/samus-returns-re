@@ -2400,7 +2400,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00169CF0	448				gui	weak	related code 0.82, strength 2.2: callers, neighbors	src/game/menus/focus.cpp	menu_take_from_focus_list_00169CF0	
 00169EB0	44				engine	weak	related code 0.72, strength 1.5: callers	src/game/menus/focus.cpp	menu_scripts	
 00169EDC	228				gui	weak	related code 0.69, strength 1.9: callers, neighbors	src/game/menus/focus.cpp	menu_set_touched_00169EDC	
-00169FC0	232	20			unknown	none	no evidence			
+00169FC0	232	20			unknown	none	no evidence	src/game/menus/ingame_menu_counters.cpp CIngameMenu::show_metroids	hud_of_the_dump gamma_in_play	
 0016A0A8	652	40		815	gui	high	file 815: reads its variable 007555B0	src/game/menus/ingame_menu_play.cpp CIngameMenu::choose_alarm	hud_of_the_dump	
 0016A334	40				gui	weak	related code 0.82, strength 2.0: neighbors	src/game/menus/display_object.cpp	menu_can_have_focus_00169C70	
 0016A35C	236	4			gui	likely	related code 1.00, strength 3.0: neighbors, callers			
@@ -5759,7 +5759,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023FBC4	184	12			lua	high	in the script function table 006C6BE8			
 0023FC7C	208	12			lua	high	in the script function table 006C6BE8	src/game/script/minimap_functions.cpp progress_on_map		
 0023FD4C	136	12			lua	high	in the script function table 006C6BE8			
-0023FDD4	152	12			lua	high	in the script function table 006C6BE8			
+0023FDD4	152	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp increment_metroid_total_count	hud_of_the_dump	
 0023FE6C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023FE74	76	8			lua	high	in the script function table 006C6BE8			
 0023FEC0	380	36			lua	high	in the script function table 006C6BE8			
@@ -15050,7 +15050,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004716AC	48			815	gui	high	file 815: between 004714E0 and 004716DC	src/game/menus/ingame_menu.h decline_message		
 004716DC	184	28		815	gui	high	file 815: reads its variable 00755564	src/game/menus/message_window.cpp MessageWindow::answer		
 00471794	4			815	gui	high	file 815: between 004716DC and 00471904			
-00471798	312	32		815	gui	high	file 815: between 004716DC and 00471904			
+00471798	312	32		815	gui	high	file 815: between 004716DC and 00471904	src/game/menus/ingame_menu_ammo.cpp count_to	hud_of_the_dump seal_in_play	
 004718D0	52			815	gui	high	file 815: between 004716DC and 00471904	src/game/menus/ingame_menu_question.cpp	pause_menu_of_the_dump pause_in_play	00471904
 00471904	2008	144		815	gui	high	file 815: reads its variable 00755560			
 004720DC	388	28		815	gui	high	file 815: reads its variable 00755560	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump samus_dies	
@@ -15066,7 +15066,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0047409C	320	28		815	gui	high	file 815: reads its variable 00755564			
 004741DC	144	20		815	gui	high	file 815: reads its variable 00755564			
 0047426C	312	36		815	gui	high	file 815: between 004741DC and 00474468			
-004743A4	196	20		815	gui	high	file 815: between 004741DC and 00474468			
+004743A4	196	20		815	gui	high	file 815: between 004741DC and 00474468	src/game/menus/ingame_menu_ammo.cpp settle_count	hud_of_the_dump	
 00474468	1128	56		815	gui	high	file 815: reads its variable 00755588	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	
 004748D0	4400	40		815	gui	high	file 815: reads its variable 00795118			
 00475A00	1672	44		815	gui	high	file 815: between 004748D0 and 00476088	src/game/menus/menu_buttons.cpp step_weapon	weapon_buttons_of_the_dump	
@@ -15089,9 +15089,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00477254	4		fields	815	gui	high	class 00794714: fields			
 00477258	1492	44		815	gui	high	file 815: between 00477254 and 00478E98	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 0047782C	2316	128		815	gui	high	file 815: between 00477254 and 00478E98			
-00478138	4			815	gui	high	file 815: between 00477254 and 00478E98			0047813C
-0047813C	1692	52		815	gui	high	file 815: between 00477254 and 00478E98			
-004787D8	640	48		815	gui	high	file 815: between 00477254 and 00478E98			
+00478138	4			815	gui	high	file 815: between 00477254 and 00478E98	src/game/menus/ingame_menu_counters.cpp tell_of_seal	hud_of_the_dump seal_in_play	0047813C
+0047813C	1692	52		815	gui	high	file 815: between 00477254 and 00478E98	src/game/menus/ingame_menu_counters.cpp CIngameMenu::show_seal_dna	hud_of_the_dump seal_in_play	
+004787D8	640	48		815	gui	high	file 815: between 00477254 and 00478E98	src/game/menus/ingame_menu_ammo.cpp step_count	hud_of_the_dump seal_in_play	
 00478A58	660	28		815	gui	high	file 815: between 00477254 and 00478E98			
 00478CEC	52			815	gui	high	file 815: between 00477254 and 00478E98			
 00478D20	52			815	gui	high	file 815: between 00477254 and 00478E98	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
@@ -15353,7 +15353,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049DFD0	12			815	gui	high	file 815: between 0049CE54 and 0049DFDC			
 0049DFDC	712	12		815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
 0049E2A4	312	20		815	gui	high	file 815: reads its variable 00794CC4	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::set_aeion	hud_of_the_dump, drops_in_play	
-0049E3DC	24	4		815	gui	high	file 815: between 0049E2A4 and 0049E4D0			
+0049E3DC	24	4		815	gui	high	file 815: between 0049E2A4 and 0049E4D0	src/game/menus/ingame_menu_counters.cpp CIngameMenu::set_dna	hud_of_the_dump seal_in_play	
 0049E3F4	220	16		815	gui	high	file 815: between 0049E2A4 and 0049E4D0	src/game/menus/ingame_menu_play.cpp CIngameMenu::leave_hud	hud_of_the_dump	
 0049E4D0	224	16		815	gui	high	file 815: reads its variable 007951B8	src/game/menus/ingame_menu_pause.cpp CIngameMenu::leave_pause	pause_menu_of_the_dump pause_in_play	
 0049E5B0	128			815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu_input.cpp	ingame_menu_of_the_dump	
@@ -15412,7 +15412,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A355C	52				gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/minimap/minimap_scenario.cpp visit_and_scan_all	minimap minimap_real	
 004A3590	4		fields	952	gui	high	class 0079C9D4: fields			
 004A3594	64		create	819	gui	high	class 00797D48: create			
-004A35D4	376	12		819	gui	high	file 819: between 004A3594 and 004A3B8C			
+004A35D4	376	12		819	gui	high	file 819: between 004A3594 and 004A3B8C	src/game/menus/ingame_menu_counters.cpp CIngameMenu::find_counters	hud_of_the_dump	
 004A374C	72	4		819	gui	high	file 819: between 004A3594 and 004A3B8C			
 004A3794	76	8		819	gui	high	file 819: between 004A3594 and 004A3B8C			
 004A37E0	76	8		819	gui	high	file 819: between 004A3594 and 004A3B8C			
@@ -16084,7 +16084,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F6ED8	12			945	gui	high	file 945: between 004F6D60 and 004F6EE4			
 004F6EE4	2336	360		945	gui	high	class 0079C574: vtable			
 004F7804	840	140		945	gui	high	file 945: reads its variable 0079C63C			
-004F7B4C	380	68		945	gui	high	file 945: between 004F7804 and 004F7CC8			
+004F7B4C	380	68		945	gui	high	file 945: between 004F7804 and 004F7CC8	src/game/menus/hud.cpp CHUD::show_dna	hud_of_the_dump seal_in_play	
 004F7CC8	4		fields	945	gui	high	class 0079C574: fields			
 004F7CCC	20	4		945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::change_harm	hud_of_the_dump	
 004F7CE0	2444	144		945	gui	high	file 945: between 004F7CC8 and 004F8930			

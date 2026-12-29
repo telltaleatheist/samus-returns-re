@@ -58,6 +58,7 @@ void CIngameMenu::enter_hud() {
     if (m_state_before != kResting && m_state_before != kRide) return show_hud_again();
     settle_hud();
     show_weapons(true);
+    show_seal_dna();
     g_menus->set_focus(this, false);
 }
 
@@ -71,6 +72,7 @@ void CIngameMenu::settle_hud() {
     write_energy(energy.m_wanted, true);
     settle_aeion();
     for (size_t kind = 0; kind < m_ammo.size(); ++kind) settle_ammo(kind);
+    settle_counters();
 }
 
 void CIngameMenu::show_hud_again() {
@@ -80,6 +82,7 @@ void CIngameMenu::show_hud_again() {
     enable(true, m_circle);
     set_alpha(m_circle.get(), 0);
     show_weapons(true);
+    show_seal_dna();
     g_menus->set_focus(this, false);
 }
 
@@ -118,8 +121,8 @@ void CIngameMenu::step_enough_dna(float seconds) {
     if (auto* const takes = samus ? dna_taking_of(*samus) : nullptr) takes->let_go();
 }
 
-// Left out: the map, the panels' lock (0x0049BB2C), a sign for what was found (0x0047BB30), the
-// reserve tanks (0x00498900, and all the steps of +0x25B8, in which one fills up what it is for) and the count of Metroids (0x004787D8).
+// Left out: the map, the panels' lock (0x0049BB2C), a sign for what was found (0x0047BB30), and the
+// reserve tanks (0x00498900, and all the steps of +0x25B8, in which one fills up what it is for).
 void CIngameMenu::step_hud(float seconds) {
     if (in_cutscene() && g_cutscenes.plays() && g_cutscenes.take().m_can_be_skipped && !m_is_changing) {   // through one that can't be skipped the HUD stays
         rest();
@@ -136,6 +139,7 @@ void CIngameMenu::step_hud(float seconds) {
     step_energy(seconds);
     step_aeion(seconds);
     for (size_t kind = 0; kind < m_ammo.size(); ++kind) step_ammo(kind, seconds);
+    step_counters(seconds);
 }
 
 // The panels come from beyond their edges, and go there.

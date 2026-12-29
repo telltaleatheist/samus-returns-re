@@ -232,6 +232,7 @@ add_library(msr_game STATIC
   src/game/menus/ingame_menu_input.cpp
   src/game/menus/ingame_menu_aeion.cpp
   src/game/menus/ingame_menu_ammo.cpp
+  src/game/menus/ingame_menu_counters.cpp
   src/game/menus/ingame_menu_weapons.cpp
   src/game/menus/ingame_menu_play.cpp
   src/game/menus/ingame_menu_pause.cpp
