@@ -17,6 +17,8 @@ else()
   file(STRINGS shared/game_flags.txt game_flags REGEX "^-")
   add_compile_options(${game_flags})
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS shared/game_flags.txt)
+  # No program holds the folder that it was built in: the same code gives the same bytes in every checkout, and the test ledger knows it again (docs/testing.md).
+  add_compile_options("-ffile-prefix-map=${CMAKE_SOURCE_DIR}/=")
 endif()
 
 # --- What we build on ---

@@ -98,6 +98,9 @@ To know our answers, `status` builds our side and runs it, which is quick; it ne
 don't reach, and the code of its Python script. Files it lists count too: Python by its code, C++ by what the preprocessor
 makes of it, headers included. What it reads and doesn't list isn't counted, so list it.
 
+The same code gives the same program in every checkout, so a pass in one counts in all of them, for both processors. For that no program may hold the folder that it was
+built in: `CMakeLists.txt` has clang take it out of the files' names (`-ffile-prefix-map`), so they read `src/game/base/list.h`. What else a build brings in, such as SDL and the compiler, has to be the same.
+
 Python counts by its code: comments, docstrings and layout don't.
 
 **Keep it so.** `original.py` reaches every differential test. What only some tests need goes in a file of its own, and
