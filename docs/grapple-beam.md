@@ -1,6 +1,6 @@
 # The Grapple Beam
 
-What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, and the beam: it flies, holds on, and comes back. What a point does once it is held (a block comes off or is pulled along, she is drawn to it or swings) isn't in it yet.
+What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, the beam, which flies, holds on, and comes back, and that she pulls a block off the wall with it. Not in it yet: a block that she pulls along, and that she is drawn to a point or swings from it.
 
 ## What it takes hold of
 
@@ -18,7 +18,7 @@ An actor with the part "GRAPPLEPOINT" (`CGrapplePointComponent`, 0x78F710; `src/
 - **The light at a point is there from the start,** with or without the beam: the effect "glow" of its actor file, unless `m_bAutoEnableGlow` says no.
 - **The model of one to hang from stays upright,** however its actor is turned in the level (0x3A6AC8). How it is turned says where she can take hold.
 
-While the beam holds one, the point knows it (+0x30, 0x3A5ECC, 0x3A615C), and its script is told ("OnGrappleBeamAttached", "OnGrappleBeamDetached"), which makes the sound. Left out: how far it was moved, the dust under it, and what the save remembers of a block that was moved or pulled off.
+While the beam holds one, the point knows it (+0x30, 0x3A5ECC, 0x3A615C), and its script is told ("OnGrappleBeamAttached", "OnGrappleBeamDetached"), which makes the sound. **What the save keeps:** 1 for a block that was pulled off, under "entity_(its name)_used" in the level's own section (0x3A58DC, 0x3A61D0). As play begins, or the player is reset, such a one is gone (0x3A5D7C). Left out: how far a block was moved.
 
 ## The aim finds one
 
@@ -54,7 +54,20 @@ An actor of its own, "grapplebeam", which her gun makes as Samus begins to play 
 
 **A quirk that is kept:** the help for a swing works only while her muzzle is above the level's zero (0x5BB4B8 on compares the place itself with 0, not a distance).
 
-Left out, for what a point does: that a jump lets go of what she hangs from (0x399214), and Samus's own ways to move with it (0x36E160, 0x436454 and more).
+Left out, for what a point does: that a jump lets go of what she hangs from (0x399214), and her ways to be drawn to a point and to swing (0x436454 and more).
+
+## She pulls
+
+`src/game/world/samus_grapple.cpp`. Once the beam holds a point of the kinds Movable, PullOff or AI, her way to move is the second of the four ([movement.md](movement.md), "Samus hangs from an edge"; 0x36E160). If her feet are on the ground then, she pulls (0x436FE8); if not, it is over in the next step, as her action isn't one of the grapple.
+
+- **She takes her stand:** the aim is off, and she turns to the point. She holds her arm level, up at an angle, or straight up, by where the point is from her: the borders are 63 and 18 degrees from straight up. Once she stands they give way a little, so that she doesn't waver: 67.5 and 49.5 for the first, 18 and 13.5 for the second (0x436D00).
+- **The stick decides** (0x4366C8 and 0x437334): pushed away from the point, by however little, she drags. With the stick at rest or toward it she only stands. Her script's name for the drag may come from the point ("m_sGrappleDragWide").
+- **How far she is** the action itself says: its tag "Grapple" has a number, "PullStage". 1, she begins, and dust is seen under a block that can be moved; 2, the stick no longer counts, and none of the two blocks tried in play came to that; 3, it is off. So the time it takes is that of the action, about two thirds of a second in Area 1, and who lets go of the stick begins anew.
+- **It is off** (0x3A5964): its script is told ("OnGrapplePullFinished", with whether it was finished), which makes the sound; the block is turned off, "grapplebreak" is seen where it was, and the save keeps it. The beam is made no longer than 350 and is gone at once.
+- **It ends before that** (0x34B740) as the button is let go, or her action is another: then she plays "relaxshot", or falls, no faster to the side than twice what she runs in the air. So it does as she dies (0x2CC310) or leaves the level.
+- An action's event 42 names one to play as she stands so, unless L is held (0x436B24).
+
+A point with the tag "Ignore Grapple Pull" in its action isn't dragged. Left out: what a creature does as she pulls at it (0x3A57E8).
 
 ## A gun that comes by itself
 
@@ -72,4 +85,5 @@ With the button `grapple_beam` ([config.md](config.md)) she takes the beam in he
 - `aim_laser` compares the line with points of every kind drawn before her: what is chosen, by whom, the colors and the effect.
 - `guns` compares how guns are chosen, wait, and go back, among all that it did before, and what her script is told.
 - `grapple_beam` compares the beam and its gun over drawn places with walls, blocks, creatures and points of all kinds, step by step, and the places of its pieces.
-- `grapple_in_play` aims at the block in Area 1: without the beam, with it, with R held, off the block, and with L let go. The beam flies to the block, holds and comes back, is heard and seen; it goes as she turns, and comes back by itself from the ceiling.
+- `samus_pulls` compares how she pulls at drawn points of three kinds, step by step, with drawn sticks, stages and tags: what she plays, how she looks, stands and moves, the beam, the point and its dust, and how it ends.
+- `grapple_in_play` aims at the block in Area 1: without the beam, with it, with R held, off the block, and with L let go. The beam flies to the block, holds and comes back, is heard and seen; it goes as she turns, and comes back by itself from the ceiling. She pulls: let go early the block stays, else it comes off and is heard, and the save has it. She pulls off the other one, on the way to the next area, and back in Area 1 the first is still gone.

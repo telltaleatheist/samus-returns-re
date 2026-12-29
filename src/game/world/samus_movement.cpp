@@ -260,6 +260,7 @@ void CSamusMovement::let_go_of_grapple(bool at_once) {
 
 void CSamusMovement::left(ScenarioEntities& from) {
     let_go_of_grapple(true);
+    leave_grapple();
     CPlayerMovement::left(from);
 }
 
@@ -860,7 +861,7 @@ bool CSamusMovement::is_past_edge(const Touch& touch, const MoveRound& round, co
 }
 
 bool CSamusMovement::touched(const Touch& touch, const MoveRound& round) {
-    // Left out: her states' own part (+0x754).
+    if (m_moves_as == MovesAs::kGrapples) return CCharacterMovement::touched(touch, round);   // @ 0x003F664C, 0x00329DC0
     if (is_crushed_by(touch)) return false;
     const CSamusGunComponent* const breaks = own_gun();
     const bool slows = !(breaks && breaks->would_break(touch)) && !gives_way(touch);
@@ -938,7 +939,6 @@ bool CSamusMovement::stand_up(const Touch& found, const MoveRound& round, Collid
 void CSamusMovement::round_done(const MoveRound& round) {
     static const StringId kNotSupported("CharacterNotSupported");   // named at 0x00619908
     keep_smart_object(round);
-    // Left out: her states' own part (+0x754).
     for (const Touch& each : round.m_touches)
         if (m_touched_count < std::size(m_touched)) m_touched[m_touched_count++] = each;   // FIX (A): the original writes past its end
     MoveState& state = round.m_state;

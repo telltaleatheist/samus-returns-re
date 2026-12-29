@@ -7,6 +7,7 @@
 
 namespace msr::game {
 
+class Blackboard;
 class CGrappleBeamComponent;
 struct Touch;
 
@@ -26,7 +27,7 @@ class CCharClassGrapplePointComponent : public CCharClassComponent {
     StringId m_drag_action{""};                      // +0x38, of hers, as she pulls it
 };
 
-// Left out: what the save remembers of it: a block that was moved or pulled off (its vtable +0x2C and +0x4C, 0x003A58DC, 0x003A5D7C).
+// Left out: a block that she moves goes nowhere yet, so the save has nothing of it (0x003A66B0); and what a creature does as she pulls it (0x003A57E8, and a part of 0x003A5964 and 0x003A5B8C).
 // vtable 0x006D7080
 class CGrapplePointComponent : public CComponent {
  public:
@@ -35,19 +36,29 @@ class CGrapplePointComponent : public CComponent {
     static void declare(Declare<CGrapplePointComponent>& d);         // @ 0x003A5B30
     const CClass* get_class() const override { return &s_class; }
 
+    void pre_begin_play() override;                                  // @ 0x003A58DC
     void begin_play() override;                                      // @ 0x003A69FC, with 0x003A6AC8
+    void player_is_reset(Blackboard& kept) override;                 // one that was pulled off is gone. @ 0x003A5D7C
 
     GrappleKind kind() const;                                        // as its actor file says
     const char* kind_name() const;                                   // @ 0x005E5CB4
     void set_kind_name(const char*) {}                               // nothing. @ 0x005E5D14
 
-    // The beam holds it, or no longer; its script is told. Left out: where the dust comes from under a block that she pulls along. @ 0x003A5ECC, 0x003A615C
+    // The beam holds it, or no longer; its script is told. @ 0x003A5ECC, 0x003A615C
     void taken_by(CGrappleBeamComponent& beam);
     void let_go();
+    void pulled_at(const CEntity& samus, int32_t stage);             // her action is at another stage: in the first dust is seen. @ 0x003A5B8C
+    void pull_ends(bool finished);                                   // finished, it comes off, and the save keeps it. @ 0x003A5964
     Vector3 where_held() const;                                      // where the beam ends that holds it. @ 0x005BBDAC
 
     ObjectRef m_holder;                              // +0x30, the beam
-    // +0x34 not kept, 32 bytes: its name and place for the save, how far it was moved, and the middle of its colliders
+    StringId m_used_name;                            // +0x34, of what the save keeps of it
+    // +0x38 not kept, 12 bytes: where it is at first, which counts for one that she moves
+    int32_t m_used = 0;                              // +0x44, what the save has there: 1 for one that came off
+    // +0x48 not kept, 16 bytes: the middle of its colliders, and its settings once more
+
+ private:
+    void keep_used(int32_t used);                                    // @ 0x003A61D0
 };
 
 CGrapplePointComponent* grapple_point_of(const CEntity& entity);     // its part "GRAPPLEPOINT", or null

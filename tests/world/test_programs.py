@@ -237,6 +237,7 @@ program("shot_hits", target="shots_probe", script="tests/world/shot_hits.py", ne
 program("gun_sounds", target="gun_sounds_probe", script="tests/world/gun_sounds.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", *(f"tests/world/{each}.py" for each in ("sub_areas", "sounds_noted", "effects_noted"))])
 program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("grapple_beam", target="grapple_beam_probe", script="tests/world/grapple_beam.py", needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
+program("samus_pulls", target="samus_pulls_probe", script="tests/world/samus_pulls.py", needs=["MSR_CODE_BIN"], files=["tests/world/grapple_beam.py", *MOVEMENT_FILES])
 program("pieces", target="pieces_probe", script="tests/world/pieces.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("drops", target="drops_probe", script="tests/world/drops.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("drop_directions", target="drop_directions_probe", script="tests/world/drop_directions.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])

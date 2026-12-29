@@ -174,8 +174,10 @@ void CSamusMovement::change_state() {
     const MovesAs next = std::exchange(m_wanted, MovesAs::kNone);
     if (next == MovesAs::kNone || next == m_moves_as) return;
     if (m_moves_as == MovesAs::kHangs) end_hanging();
+    if (m_moves_as == MovesAs::kGrapples) m_grapple.m_point.clear();   // @ 0x003F843C
     m_moves_as = next;
     if (next == MovesAs::kHangs) begin_hanging();
+    if (next == MovesAs::kGrapples) begin_grapple();
 }
 
 void CSamusMovement::ask_for(MovesAs next) {
@@ -186,6 +188,7 @@ void CSamusMovement::ask_for(MovesAs next) {
 // The dead one steps as usual, but outside of its step she plays no fall (its +0x18, 0x003CB620).
 void CSamusMovement::dies() {
     let_go_of_grapple(true);
+    leave_grapple();
     ask_for(MovesAs::kDead);
 }
 
@@ -194,16 +197,18 @@ void CSamusMovement::step_state(StepFrame& frame) {
     m_steps_as = true;
     if (m_wanted != MovesAs::kNone) change_state();
     for (int left = 10; left; --left) {              // the next one steps at once
-        m_moves_as == MovesAs::kHangs ? step_hanging(frame) : step_usual(frame);
+        if (m_moves_as == MovesAs::kHangs) step_hanging(frame);
+        else if (m_moves_as == MovesAs::kGrapples) step_grapple(frame);
+        else step_usual(frame);
         if (m_wanted == MovesAs::kNone) break;
         change_state();
     }
     m_steps_as = false;
 }
 
-// Left out: the Grapple Beam's state.
 void CSamusMovement::step_usual(StepFrame& frame) {
-    if (take_hold(frame)) m_wanted = MovesAs::kHangs;
+    if (m_moves_as != MovesAs::kGrapples && grapples_now()) m_wanted = MovesAs::kGrapples;
+    else if (take_hold(frame)) m_wanted = MovesAs::kHangs;
     else step_up(frame);
 }
 

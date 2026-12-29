@@ -2,17 +2,23 @@
 
 #include <bit>
 #include <cmath>
+#include <string>
 
 #include "crt/arm_float.h"
 #include "game/collision/collider.h"
 #include "game/collision/contact.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/graphics/shared_effects.h"
 #include "game/math/vector2.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
 #include "game/world/grapple_beam.h"
+#include "game/world/level_loading.h"
 #include "game/world/model_component.h"
 #include "game/world/model_joint.h"
 #include "game/world/script_component.h"
@@ -26,6 +32,8 @@ namespace {
 constexpr Choices<GrappleKind>::Choice kKindNames[] = {
     {"Swing", GrappleKind::kSwing}, {"Hang", GrappleKind::kHang}, {"Movable", GrappleKind::kMovable}, {"PullOff", GrappleKind::kPullOff}, {"AI", GrappleKind::kEnemy}};
 constexpr Choices<GrappleKind> kKinds{kKindNames, GrappleKind::kNone};   // @ 0x005E80EC, 0x005E8148
+
+const StringId& kDust() { static const StringId its("dust"); return its; }
 
 // The collider of a movable block that she takes hold of from the side `to`, -1 or 1. @ 0x005BBED4
 const StringId& side_of(const CGrapplePointComponent& block, float to) {
@@ -72,6 +80,38 @@ void CGrapplePointComponent::begin_play() {
     const auto* const its = dynamic_cast<const CCharClassGrapplePointComponent*>(settings);
     auto* const effects = its && its->m_glows ? dynamic_cast<CFXComponent*>(entity->way(Way::kFX)) : nullptr;
     if (effects) effects->enable(kGlow, true, false);
+    if (g_game) player_is_reset(g_game->m_board);
+}
+
+void CGrapplePointComponent::pre_begin_play() { m_used_name = StringId((std::string("entity_") + entity->name.c_str() + "_used").c_str()); }
+
+void CGrapplePointComponent::player_is_reset(Blackboard& kept) {
+    if (!kept.get(section_of_level(), m_used_name, &m_used)) return;
+    if (m_used != 0 && kind() == GrappleKind::kPullOff) game_entities().delete_later(*entity);
+}
+
+void CGrapplePointComponent::keep_used(int32_t used) {
+    if (g_game) g_game->m_board.set(section_of_level(), m_used_name, used);
+    m_used = used;
+}
+
+void CGrapplePointComponent::pulled_at(const CEntity& samus, int32_t stage) {
+    const int32_t side = canonical(samus.place.place().x - entity->place.place().x) > 0 ? 1 : -1;
+    if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) {
+        const bool dusts = stage == 1 && m_used != side;
+        effects->activate(kDust(), dusts, !dusts);
+    }
+}
+
+void CGrapplePointComponent::pull_ends(bool finished) {
+    static const StringId kBreaks("actors/props/grapplepulloffpoint/fx/grapplebreak.bcptl");
+    if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnGrapplePullFinished", {finished});
+    if (finished && kind() == GrappleKind::kPullOff) {
+        keep_used(1);
+        entity->turn(false);
+        shared_effects().fire(kBreaks, entity->place.place(), {0, 0, 0}, entity->drift_factor, {1, 1, 1});
+    }
+    if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) effects->activate(kDust(), false, true);
 }
 
 CGrapplePointComponent* grapple_point_of(const CEntity& entity) {

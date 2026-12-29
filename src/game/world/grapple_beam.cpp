@@ -388,7 +388,7 @@ void CGrappleBeamComponent::hold(float delta) {
     let_go_if_asked();
     const CGrapplePointComponent* const its = held();
     if (its) reach_to(its->where_held());
-    if (!its || !crt::gt_or_nan(m_length, 0)) return;   // FIX (A): without one the original reads through null
+    if (!its || !(m_length > 0)) return;   // FIX (A): without one the original reads through null
     const GrappleKind kind = its->kind();
     if (!is_shut_off(false)) {
         const CEntity* const samus = m_samus.get();

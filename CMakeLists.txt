@@ -376,6 +376,7 @@ add_library(msr_game STATIC
   src/game/world/power_up_life.cpp
   src/game/world/projectile_movement.cpp
   src/game/world/samus_model.cpp
+  src/game/world/samus_grapple.cpp
   src/game/world/samus_hanging.cpp
   src/game/world/spider_ball.cpp
   src/game/world/spider_ball_look.cpp
@@ -1131,6 +1132,8 @@ add_executable(spin_attack_probe EXCLUDE_FROM_ALL tests/world/spin_attack_probe.
 target_link_libraries(spin_attack_probe PRIVATE msr_game)
 add_executable(grapple_beam_probe EXCLUDE_FROM_ALL tests/world/grapple_beam_probe.cpp)
 target_link_libraries(grapple_beam_probe PRIVATE msr_game)
+add_executable(samus_pulls_probe EXCLUDE_FROM_ALL tests/world/samus_pulls_probe.cpp)
+target_link_libraries(samus_pulls_probe PRIVATE msr_game)
 add_executable(damage_probe EXCLUDE_FROM_ALL tests/world/damage_probe.cpp)
 target_link_libraries(damage_probe PRIVATE msr_game)
 add_executable(enemy_life_probe EXCLUDE_FROM_ALL tests/world/enemy_life_probe.cpp)

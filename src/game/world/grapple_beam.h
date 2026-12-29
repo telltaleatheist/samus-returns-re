@@ -46,6 +46,7 @@ class CGrappleBeamComponent : public CWeaponMovement {
     bool holds() const { return m_state == State::kHolds; }
     bool may_fly() const { return rests() || m_state == State::kComesBack; }   // @ 0x005BB3F8
     void fly();                                                      // if it may. @ 0x0039A884
+    void shorten(float most) { m_length = m_seen_length = most < m_length ? most : m_length; }   // in 0x004366C8
     void rest() { want(State::kRests); }                             // whatever it does. @ 0x00397EFC
     // The fire button is let go: it comes back, or, if it holds something, may let go of it from its next step on. And it is pressed again. @ 0x0039983C, 0x0039992C
     void button_let_go();

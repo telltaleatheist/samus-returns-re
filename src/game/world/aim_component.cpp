@@ -334,6 +334,11 @@ void CAimComponent::let_go_when_hurt() {
     lock_on(nullptr);
 }
 
+void CAimComponent::turn_off(bool off) {
+    m_wanted = off ? AimState::kOff : m_holds ? AimState::kFree : AimState::kUsual;
+    if (!m_steps) to_wanted();
+}
+
 void CAimComponent::to_wanted() {
     const AimState to = m_wanted, before = m_state;
     if (to != AimState::kNone && to != before) {

@@ -2,6 +2,8 @@
 // colors and its gun is in her hand by itself; R held still readies the missiles and fires one; as the line leaves the block, or L is let go, her gun of before is back.
 // The fire button sends the beam off: it flies to the block and holds it, as is heard and seen, and comes back once the button is let go. As she turns it is gone at once; sent off where no point is, it comes
 // back by itself.
+// With the block held she stands. The stick away from it pulls: let go early it stays, held on it comes off, with its sound, and the save keeps it. So does the one on the way to the next area, from its other
+// side; and back in Area 1 the first one is still gone.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "used_in_play.h"
 
@@ -10,6 +12,7 @@
 #include "game/graphics/model_object.h"
 #include "game/sound/game_sounds.h"
 #include "game/tunables/weapon_tunables.h"
+#include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/entity_store.h"
 #include "game/world/fx_component.h"
@@ -23,6 +26,17 @@ void press(const char* control, bool down) {
     const size_t which = size_t(std::find_if(kControls.begin(), kControls.end(), [&](const ControlDefault& each) { return std::string(control) == each.name; }) - kControls.begin());
     SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[which][0]), down);
     SDL_UpdateJoysticks();
+}
+CSamusMovement& own() { return *static_cast<CSamusMovement*>(who().way(Way::kMovement)); }
+bool plays(const char* action) { return plays_action(who(), action); }
+void go_to(const char* level) {
+    g_game->ask_for_scenario(String("c10_samus"), String(level), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
+}
+const CEntity* the_block() { return one_called("LE_Grapple_001"); }
+bool boomed() {
+    for (const char* const each : {"1", "2", "3"})
+        if (sounds_heard_of(StringId((std::string("props/grapplepoints/grappleblock_boom_0") + each + ".wav").c_str()))) return true;
+    return false;
 }
 void give(const char* item, float amount) { static_cast<CInventoryComponent*>(who().way(Way::kInventory))->set(StringId(item), amount); }
 CSamusGunComponent& gun() { return *dynamic_cast<CSamusGunComponent*>(who().way(Way::kGun)); }
@@ -157,21 +171,17 @@ const std::vector<Part> kParts = {
         check(came && shrinks && !grapple_point_of(*one_called("LE_Grapple_001"))->m_holder.get() && !pieces(), "let go it comes back, shorter from step to step, and is off");
         return true;
     }},
-    {"she turns", 200, [](uint32_t since) {
-        static bool held = false;
+    {"she lets go of L", 200, [](uint32_t since) {
         if (since < 30) aims(0);
         if (since == 5) press("y", true);
-        if (since == 29) held = beam().holds(), press("l", false);
-        if (since >= 30) push(-1, 0);
-        if (since < 45) return false;
+        if (since == 40) press("l", false), push(0, 0);
+        if (since < 80) return false;
+        check(beam().holds() && plays("grapplerelaxwide"), "with L let go she stands and holds on"), save("stands");
         press("y", false);
-        push(0, 0);
-        check(held && is_off() && !holds("grapplebeam"), "as she lets go of L and turns it is off, and her gun of before is back");
         return true;
     }},
     {"on it again", 200, [](uint32_t since) {
-        if (since < 20) return push(1, 0), false;        // she turns back
-        if (!stands_there(since - 20)) return false;
+        if (!stands_there(since)) return false;
         check(holds("grapplebeam"), "and at the block it is in her hand again");
         return true;
     }},
@@ -209,10 +219,87 @@ const std::vector<Part> kParts = {
         check(!takes_hold() && holds("PowerBeam"), "and with L let go her gun of before");
         return true;
     }},
+    {"before the block", 200, [](uint32_t since) {
+        if (!stands_there(since)) return false;
+        press("y", true);
+        return true;
+    }},
+    {"she pulls, but not for long", 200, [](uint32_t since) {
+        if (since < 20) return aims(0), false;
+        if (since == 20) check(plays("grapplerelaxwide") && own().m_grapple.m_stage == 0, "she takes her stand, and nothing comes off by itself");
+        push(-1, 0);
+        if (since == 30) save("drags"), check(plays("grappledragwide"), "with the stick away from it she drags");
+        if (since == 31) press("y", false);
+        if (since < 34) return false;
+        check(is_off() && the_block()->on && own().m_moves_as == MovesAs::kUsual, "with the beam let go too early the block stays");
+        press("l", false);
+        push(0, 0);
+        return true;
+    }},
+    {"and again", 200, [](uint32_t since) {
+        if (!stands_there(since)) return false;
+        press("y", true);
+        return true;
+    }},
+    {"she pulls it off", 200, [](uint32_t since) {
+        static uint32_t off = 0;
+        static bool sounds = false;
+        sounds |= boomed();
+        if (since < 20) return aims(0), false;
+        push(-1, 0);
+        if (since == 38) save("nearly_off");
+        if (!off && !the_block()->on) off = since;
+        if (off && since == off + 4) save("off");
+        if (!off || since < off + 12) return false;
+        int32_t kept = 0;
+        g_game->m_board.get(section_of_level(), StringId("entity_LE_Grapple_001_used"), &kept);
+        check(is_off() && kept == 1 && sounds && own().m_moves_as == MovesAs::kUsual, "it comes off, which is heard, the beam is off, and the save keeps it");
+        press("y", false);
+        press("l", false);
+        push(0, 0);
+        return true;
+    }},
+    {"another block", 900, [](uint32_t since) {          // on the way to the next area, from its right
+        if (!since) go_to("s028_area2c");
+        if (since < 60 || !is_in("s028_area2c") || g_game->m_scenario_is_loading) return false;
+        check(one_called("LE_Grapple_002"), "there is the other block"), put({22050, -9130, 0}, -1), press("l", true);
+        return true;
+    }},
+    {"before it", 200, [](uint32_t since) {
+        life().m_life = 99;
+        push(-1, 0);
+        if (since == 60) press("y", true);
+        return since > 100;
+    }},
+    {"she pulls that off", 200, [](uint32_t since) {
+        const CEntity* const block = one_called("LE_Grapple_002");
+        push(1, 0);
+        life().m_life = 99;   // the mist there hurts her
+        if (since == 12) save("the_other");
+        if (block && block->on) return false;
+        check(true, "she pulls that one off too, to the right");
+        save("the_other_off");
+        press("y", false);
+        press("l", false);
+        push(0, 0);
+        return true;
+    }},
+    {"back in Area 1", 900, [](uint32_t since) {
+        if (!since) go_to("s010_area1");
+        if (since < 60 || !is_in("s010_area1") || g_game->m_scenario_is_loading) return false;
+        put(kBefore);
+        return true;
+    }},
+    {"where it was", 200, [](uint32_t since) {
+        if (since < 60) return false;
+        check(!the_block() && one_called("Door002"), "and in Area 1 the first one is still gone");
+        save("still_gone");
+        return true;
+    }},
 };
 
 const std::vector<Part>& parts() { return kParts; }
 void each_step() {}
 }  // namespace
 
-int main() { return play("grapple-in-play", 2700, 19); }
+int main() { return play("grapple-in-play", 3600, 26); }

@@ -98,6 +98,7 @@ class CAimComponent : public CComponent {
     // The camera draws near for a creature that wants it, with `with_camera`.
     void lock_on(CEntity* who, bool with_camera = false);
     void let_go_when_hurt();                                         // @ 0x002A1330
+    void turn_off(bool off);                                         // she doesn't aim, or again as the button for it says. @ 0x0029F0AC
 
     // In auto_aim.cpp. `fires`: by the stick as it is, not by m_smooth_x, and to what is near there at once. @ 0x005A7CE8
     float asked_angle(AutoAim& it, bool fires) const;

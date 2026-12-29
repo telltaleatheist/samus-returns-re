@@ -11,14 +11,16 @@ namespace msr::game {
 
 class CAimComponent;
 class CAnimationComponent;
+class CGrappleBeamComponent;
+class CGrapplePointComponent;
 class CGunComponent;
 class CSamusGunComponent;
 class CSamusMovement;
 struct Block;
 enum class AimState : uint8_t;
 
-// The ways she can move, each an object with that number in the original. Left out: the Grapple Beam's, 2. docs/movement.md, "Samus hangs from an edge".
-enum class MovesAs : uint32_t { kUsual = 1, kHangs = 3, kDead = 4, kNone = 5 };
+// The ways she can move, each an object with that number in the original. docs/movement.md, "Samus hangs from an edge", and docs/grapple-beam.md, "She pulls".
+enum class MovesAs : uint32_t { kUsual = 1, kGrapples = 2, kHangs = 3, kDead = 4, kNone = 5 };
 
 struct SamusWay {
     static constexpr uint32_t k3dsSize = 0x0C;
@@ -52,6 +54,22 @@ struct SamusHanging :                                // @ 0x003BBD34
     bool m_let_go_x_then = false;                    // +0x54
     bool m_let_go_y_then = false;                    // +0x55
     bool m_aimed_freely = false;                     // +0x56, in the last step
+};
+
+// By what the Grapple Beam holds. Left out: her ways to swing and to hang from it, for which this one isn't begun.
+// vtable 0x006DBC3C
+struct SamusGrapple : SamusWay {                     // @ 0x003F8710
+    static constexpr uint32_t k3dsSize = 0x39C;
+
+    explicit SamusGrapple(CSamusMovement* whose) : SamusWay(whose, MovesAs::kGrapples) {}
+
+    // +0x0C not kept, 624 bytes: the machine of the four ways to do it, and the first three
+    // The fourth, she pulls, vtable 0x006DF404: her feet are on the ground and she does. Left out there: that she came to it in the air, which ends at once.
+    bool m_pulls = false;                            // +0x290, there a pointer to one of its three states
+    bool m_has_finished = false;                     // +0x2C4, it came off
+    int32_t m_stage = 0;                             // +0x2C8, what the action's "PullStage" said last
+    ObjectRef m_point;                               // +0x338
+    // +0x33C not kept, 96 bytes: how a swing turns, and the step's frame
 };
 
 // vtable 0x006CDC74. Left out by name in docs/movement.md: the stick and buttons, what actions decide, creatures.
@@ -162,7 +180,8 @@ class CSamusMovement : public CPlayerMovement {
     // +0x758 not kept, 40 bytes: the one before, and a list of them
     MovesAs m_wanted = MovesAs::kNone;               // +0x780, the next one
     bool m_steps_as = false;                         // +0x784, one of them steps now, so the next one waits
-    // +0x785 not kept, 939 bytes: a flag with which it waits outside of a step too, which nothing ported sets, and the first three
+    // +0x785 not kept, 15 bytes: a flag with which it waits outside of a step too, which nothing ported sets, and the first one
+    SamusGrapple m_grapple{this};                    // +0x794
     SamusHanging m_hanging{this};                    // +0xB30
     // +0xB88 not kept, 12 bytes: the last
     float jumped_at_y = 0;                           // +0xB94
@@ -187,6 +206,8 @@ class CSamusMovement : public CPlayerMovement {
     bool start_turn(bool forced);
     void lower_gun();                                                // an action's event 182. A part of 0x002C86B4
     void happened(int16_t kind);                                     // its events 4, 161 and 169. @ 0x003BAE5C, a part of 0x002C86B4
+    void step_state(StepFrame& frame);                               // @ 0x006A9D88
+    void pull_event(NamedValues& arguments);                         // and 42, as she pulls. @ 0x00436B24
     const Vector3& hangs_at() const { return m_hanging.m_edge; }     // @ 0x001EB978
 
     // samus_hanging.cpp: an edge that she touches in the air, low enough to step up onto by an action of its own.
@@ -235,6 +256,21 @@ class CSamusMovement : public CPlayerMovement {
     void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x002C718C
     bool slip_off();                                                 // into a gap. @ 0x002C9DC0
 
+    // samus_grapple.cpp
+    CGrappleBeamComponent* grapple_beam() const;                     // of the gun in her hand, or null
+    CGrapplePointComponent* grapple_point() const;                   // the one that this began with, or null. @ 0x003F6EA4
+    bool grapples_now() const;                                       // the beam holds what she can pull. The start of 0x0036E160
+    void begin_grapple();                                            // @ 0x003F8520, 0x00436AC4
+    void step_grapple(StepFrame& frame);                             // @ 0x003F8484, 0x0034BC30
+    void leave_grapple();                                            // from outside, or as it is over. @ 0x003F683C, 0x003F83C4, 0x003F6920
+    void end_pull();                                                 // @ 0x0029F064, 0x00436CE4
+    void finish_pull(StepFrame& frame);                              // @ 0x0034B518, 0x0034B740
+    void relax_from_pull(StepFrame& frame);                          // she let go before it came off. @ 0x0034B81C
+    void begin_pulling();                                            // @ 0x00436FE8
+    void step_pulling(StepFrame& frame);                             // @ 0x00436D00
+    float pull_way(const CGrapplePointComponent& point, float* angle, float* across) const;   // how much the stick is pushed toward it. A part of both
+    void play_pull(float pushed, const Vector3& from, float turned, const Vector3& there, bool begins);   // @ 0x00437334
+
     // samus_hanging.cpp
     friend struct SamusHanging;
     // An edge near a point, on the side of `way`: a level top and an upright wall, and room beside it.
@@ -245,7 +281,6 @@ class CSamusMovement : public CPlayerMovement {
     };
     bool find_edge(const Vector3& point, const Vector3& way, Edge* edge) const;   // @ 0x002C4338
     bool take_hold(StepFrame& frame);                                // @ 0x0036EAE8
-    void step_state(StepFrame& frame);                               // @ 0x006A9D88
     void step_usual(StepFrame& frame);                               // @ 0x0036E160
     bool may_step_up() const;                                        // @ 0x005A9B0C, inline in 0x002CAD70
     void step_hanging(StepFrame& frame);                             // @ 0x003BB73C

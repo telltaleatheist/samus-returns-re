@@ -146,6 +146,7 @@ class CSamusGunComponent : public CGunComponent {
     void player_is_reset(Blackboard& kept) override;                 // @ 0x0034C180
     // The Grapple Beam lets go of what it holds and comes back, or, `at_once`, is gone. @ 0x0034C9F8
     void let_go_of_grapple(bool at_once);
+    bool is_in_spin() const;                         // @ 0x001FAA48
     void cutscene_begins() override;                                 // @ 0x0034C198
 
     bool strikes_in_spin() const { return m_charged_spin || m_screw; }
@@ -176,7 +177,6 @@ class CSamusGunComponent : public CGunComponent {
     void step_charge(float delta) override;          // @ 0x0034BD28
 
  private:
-    bool is_in_spin() const;                         // @ 0x001FAA48
     HitResult strike(CEntity* who, const Touch& touch);   // @ 0x0034C200
     bool struck_just_now(CEntity& who, const Collider* its);   // else it is from now on. Inline there
     bool bounces_off(CEntity& who, HitResult result, const Touch& touch);   // one that doesn't die of the Screw Attack. False: it ends what she does instead. @ 0x0034CAF8

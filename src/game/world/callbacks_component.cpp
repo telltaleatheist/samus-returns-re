@@ -295,6 +295,9 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 33: case 37:
             if (auto* const player = dynamic_cast<CPlayerMovement*>(entity->way(Way::kMovement))) player->happened(kind);
             return;
+        case 42:
+            if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->pull_event(*arguments);
+            return;
         case 4: case 161: case 169:
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->happened(kind);
             return;
