@@ -44,7 +44,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 | 8 | up on the right: **Metroid** `Alpha_003`, Evolved | [alpha.md](alpha.md) | it fights (tried) |
 | 9 | above lava: **Metroid** `Gamma_003`, Evolved, in its lair | [gamma.md](gamma.md), "In its lair" | it comes out and fights (tried) |
 | 10 | at the bottom of the shaft: **Metroid** `Gamma_004`, Evolved, with three caves | [arenas.md](arenas.md) | it flees twice and can be beaten (tried) |
-| 11 | in the middle: a plate to pull off with the Grapple Beam; behind it **the Diggernaut's first scene**, and the way to `s036_area3c` | "The Diggernaut's first scene" | not tried with the beam |
+| 11 | in the middle: a plate to pull off with the Grapple Beam; behind it **the Diggernaut's first scene**, and the way to `s036_area3c` | "The Diggernaut's first scene" | she pulls it off, sees the scene and goes on to the right (tried) |
 
 ### `s030_area3`, the middle and the right
 
@@ -86,7 +86,7 @@ Ported: [abilities.md](abilities.md), "The Beam Burst". It is the first thing th
 
 ## The Diggernaut's first scene
 
-When the special plate comes off, the level's script turns two models off, takes the beam from Samus and plays `intromanicminerbotarea3`: the machine breaks through the wall. It isn't among the cutscenes that ours plays. The machine itself is a boss of a later area, and none of its AI is needed here.
+When the special plate comes off, the level's script turns two models off, takes the beam from Samus and plays `intromanicminerbotarea3`: the machine breaks through the wall. It plays: [cutscenes.md](cutscenes.md), "The Diggernaut". The machine itself is a boss of a later area, and none of its AI is needed here.
 
 ## The creatures
 
@@ -118,12 +118,11 @@ When the pool is gone the level gives its rooms the setup `Hazarous_empty`. That
 
 ## What is missing, in the order for making it
 
-Each row is one hand-in. Rows 1 to 5, 7 and 8, the Gammas in their lairs, those that flee, the stronger hornoad with the adamant gravitt, the autrack, the ramulken, the halzyn, the Beam Burst's statue with its cutscene, the bees, and the wallfires that spit fireballs, are done.
+Each row is one hand-in. Rows 1 to 5, 7 and 8, the Gammas in their lairs, those that flee, the stronger hornoad with the adamant gravitt, the autrack, the ramulken, the halzyn, the Beam Burst's statue with its cutscene, the bees, the wallfires that spit fireballs, and the Diggernaut's first scene, are done.
 
 | | what | KB | points | after |
 |---|---|---|---|---|
 | 9 | the blob thrower, with how its bees come out and go home | 11 | 5 | |
-| 11 | the Diggernaut's first scene, by the plate that comes off | | 3 | |
 | 14 | the area on foot, from elevator to elevator | | 5 | |
 | 15 | the gunzoo; it can wait until there are Power Bombs | 21 | 5 | |
 

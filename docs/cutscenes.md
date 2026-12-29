@@ -62,6 +62,9 @@ A script's `Game.LaunchCutscene` (0x22C964) asks the manager at `*0x76F320` (0x1
 **Where someone stands at the end** (0x1FA324). A joint of the actor at the end of the take's last frame says where, and which way: the one that it stands for is put so that its own joint, in the action it has afterwards, is there. It is only turned about its height: when the actor leans to a side, the joint is a little off,
 as with the Gullugg of the lesson about the melee counter. So the first Alpha fight begins with Samus 11 blocks farther on than where she walked into it, and with the creature 6 blocks from her.
 
+**When an actor is there** its own action says, by the tag "Cutscene Actor": from the tag's first frame, until the frame *after* its last (0x1EAFA0, at 0x1EB060). Then the one that it stands for is seen again and goes on by itself. Five of the actors have the tag, all of them Samus's, and in each its last frame is the action's: so she is herself again only as the take is over.
+That matters for a skip, which goes to the frame before the last in one long step: she is still her actor in it, and takes no step of her own.
+
 **It ends** (0x13FFB4): what of the level it had turned on is off again, whatever it was before, and the camera has its own values again and goes back in the time that the take says, or at once. The actors are gone, and those they stood for are seen again and can be moved.
 
 **The seal's:** 510 frames, with Samus alone. The camera is there at once, looks at her, goes to the seal and is with her again; it goes back to the level's in 2 seconds. In frame 308 her actor calls `Usable.Discover` for the seal (kind 234 of what an action sets off, [animation-trees.md](animation-trees.md)).
@@ -78,7 +81,7 @@ She ends at 9917 by her body's joint, 332 to the left of the middle of the trigg
 | `area2cam` | `s028_area2c`, `LaunchAreaPresentation` | 270 | there at once; back in 1 | no |
 | `area3cam` | `s030_area3`, `LaunchAreaPresentation` | 280 | there at once; back in 2 | no |
 
-In the second Samus herself stands there until her actor comes in frame 30, and in the third in frame 130: her actor's action says so with its tag "Cutscene Actor". In the last frame of these two she is herself again. The second also hides and shows its actor by the events 81 and 80, in the same frames.
+In the second Samus herself stands there until her actor comes in frame 30, and in the third in frame 130: her actor's action says so with its tag "Cutscene Actor". She is herself again once the take is over. The second also hides and shows its actor by the events 81 and 80, in the same frames.
 
 **The arrival** (`planetarrival`), which the first level's script begins as a new game's level is there (`LaunchPlanetArrival`), and which may be skipped once it was seen. The camera is there at once in each take, and goes back in 2 seconds after the last:
 
@@ -145,6 +148,11 @@ It has a piece of music of its own, which the fight's follows. That call tells t
 **The Varia Suit** (`variasuit`), five takes of 136, 43, 36, 36 and 147 frames, begun by the script as she takes the suit ([items.md](items.md), "A suit"), and skippable once it was seen. The camera is there at once in each, and goes back at once. Samus is the only one in it who stands for somebody: in the first take in her first suit, out of which the light breaks, and from the second on in the new one.
 The picture comes from white, goes to white at the end of the first take and comes back in the second: that is no fade of the screen but an actor, `planefade`, a sheet before the camera whose color goes (163). At the end of the last take the picture is dark (56), and she stands at -2300, looking to the left.
 Its long file (67) lies over the level's music and surroundings, which go on.
+
+**The Diggernaut** (`intromanicminerbotarea3`), 530 frames, begun by the script of `s033_area3b` as the plate comes off that Samus pulls with the Grapple Beam (`LaunchMinerBotDemolishCutscene`), and skippable once it was seen. The camera comes in a second and goes back in one. Samus stands for the player, the machine and the rock for nobody:
+the level's own two are turned off by the script before, for good. She is herself until frame 75. The machine comes through the rock, looks at her with its red eye and goes. Then the way to the right is open.
+The script also holds the level's music: the room's goes on, though it has another from then on, until she leaves the room.
+**It is a black shape on purpose.** The scene has a model of its own for the machine, not the one of the boss, and the picture on that model's body is black all over; the one on its drills is very dark. No action in the scene lights it: only its eye gets a color, red, from frame 173 on (162, 163). No light of the level reaches it or Samus there, whose suit has its usual colors, and the scene names none.
 
 **What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 123, 140, 141, 153, 165, 189 and 191.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
@@ -239,6 +247,7 @@ Besides the sounds of its actors (0, 45), what an action sets off (0x357854):
 - `creature_scenes_in_play`: those with creatures, begun by the level's script: how long each take is, in which steps each actor is seen, that nobody is seen beside the actor who stands for them, the dark, where she stands, and that she can walk after it. The lesson is played twice: by the gamepad, late and after another button that does nothing, and by the keyboard. Its message names the button.
 - `area_scenes_in_play`: that of the Teleport Station: how long each take is, in which steps each actor is seen, the surroundings of each take, that she knows the station after it and not before, and where she stands. That of the first Gamma: who is seen when, when the light of the level is on and that it flickers, and where she stands; then once more, skipped with the light on, which goes by nobody afterwards. `varia_suit_in_play` sees that of the Varia Suit.
 - `ability_statues_in_play`: those of the Lightning Armor and the Beam Burst, begun by taking the ability: who is seen when, where she stands by the files, and the message after it.
+- `digger_seen_in_play`: the Diggernaut's: Samus pulls the plate off, the scene is seen whole, she stands where the files say, the room's music goes on until she walks out to the right, and the rock is gone when the level is loaded again. Then it is skipped, once her actor is there: she must stay on the floor.
 - `scene_ends_in_play`: six cutscenes of the first level, all of them played: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
 - `arrival_in_play`: the arrival is seen whole: how long each take is, who is seen, the looks, the lights of space and the dark between; Samus stands on the ship after it and can walk. Then it is seen again and skipped with START.
 - `callbacks`: kind 55 on both, made up and all of the cartridge's. `level_music`: 67, 68, 82, 233, 237, 244 and 245 on both, with the music and the surroundings of a level. `cutscene_takes`: the switch for the music.

@@ -239,7 +239,7 @@ void Take::pass_frames(TakeActor& actor, int32_t from, int32_t to) {
             take_place(actor);
         }
         if (CEntity& its = *actor.m_plays->m_entity; !is_seen(its)) its.show(true);
-    } else if (from < actor.m_until && actor.m_until <= to) {
+    } else if (from < actor.m_until && actor.m_until < to) {
         hand_over(actor);
     }
 }

@@ -4021,9 +4021,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D77CC	128	4			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::named	actions, actions_real	
 001D784C	116				graphics-engine	weak	related code 0.77, strength 0.9: callers	src/game/graphics/animation_tree.cpp AnimationTree::belong_to	tree_steps, tree_steps_real, actions, actions_real	
 001D78C0	656	20			unknown	none	no evidence	src/game/world/take_scene.cpp Take::cast_begins	cutscenes_in_play	
-001D7B50	288				world	weak	related code 0.92, strength 1.5: callers	src/game/world/take_scene.cpp Take::step_other	cutscenes_in_play	
+001D7B50	288				world	weak	related code 0.92, strength 1.5: callers	src/game/world/take_scene.cpp Take::step_other	cutscenes_in_play digger_seen_in_play	
 001D7C70	624	12			world	weak	related code 1.00, strength 1.5: callers			
-001D7EE0	140				unknown	none	no evidence	src/game/world/take_scene.cpp Take::hand_over	cutscenes_in_play	
+001D7EE0	140				unknown	none	no evidence	src/game/world/take_scene.cpp Take::hand_over	cutscenes_in_play digger_seen_in_play	
 001D7F6C	220				unknown	none	no evidence	src/game/world/scenario_entities.cpp add	entity_steps entity_steps_real level_real	
 001D8048	88				world	weak	related code 0.88, strength 1.5: callers	src/game/world/take_scene.cpp Take::step	scene_sounds_in_play	
 001D80A0	24	4			unknown	none	no evidence	src/game/graphics/scene_layers.cpp leave_out_things	samus_dies	
@@ -4331,7 +4331,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E9F64	344	8			graphics-engine	weak	related code 0.62, strength 1.0: neighbors			
 001EA0BC	3456	48		114	graphics-engine	high	class 00779F28: sets its vtable	src/game/graphics/animation_tree.cpp AnimationTree	animation_trees, animation_trees_real	
 001EAE3C	356	8			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/world/take_scene.cpp Take::cast_begins	cutscenes_in_play	
-001EAFA0	224	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::pass_frames	cutscenes_in_play simple_scenes_in_play	
+001EAFA0	224	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::pass_frames	cutscenes_in_play digger_seen_in_play simple_scenes_in_play	
 001EB080	880	36			unknown	none	no evidence	src/game/world/take_scene.cpp Take::bind	cutscenes_in_play	
 001EB3F0	188				unknown	none	no evidence	src/game/world/scenario_entities.cpp ScenarioEntities::add_later	entity_store entity_store_real	
 001EB4AC	892	28			samus	weak	related code 0.66, strength 0.9: callers	src/game/world/player_change.cpp find_room_for_samus	player_changes	
@@ -18197,7 +18197,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059C824	268	4			unknown	none	no evidence			
 0059C930	368	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::show_actor	simple_scenes_in_play	
 0059CAA0	32	4			unknown	none	no evidence			
-0059CAC0	520	28			world	weak	related code 0.61, strength 1.1: neighbors, callees, shared data	src/game/world/take_scene.cpp Take::skip	arrival_in_play cutscene_skips_in_play scene_ends_in_play	
+0059CAC0	520	28			world	weak	related code 0.61, strength 1.1: neighbors, callees, shared data	src/game/world/take_scene.cpp Take::skip	arrival_in_play cutscene_skips_in_play digger_seen_in_play scene_ends_in_play	
 0059CCC8	56	4			unknown	none	no evidence			
 0059CD00	84	8			world	weak	related code 0.69, strength 1.0: neighbors			
 0059CD54	64		create	850	world	high	class 00798EF8: create			

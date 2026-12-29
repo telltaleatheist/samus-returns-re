@@ -91,7 +91,7 @@ template <bool kSkips> bool gamma(uint32_t since) {
         if (kSkips) {
             check(watch.frames[0] > 385 && watch.frames[0] < 420 && lit_from, name + ": it ends early, with the light on");
         } else {
-            check(watch.is(name, {544}, {"01 alphacocoon 0-399", "01 gamma 0-544", "01 gammalight 0-544", "01 samus 0-543"}), name + ": it takes its 544 steps; the shell is seen until its frame 400, the others all the while");
+            check(watch.is(name, {544}, {"01 alphacocoon 0-399", "01 gamma 0-544", "01 gammalight 0-544", "01 samus 0-544"}), name + ": it takes its 544 steps; the shell is seen until its frame 400, the others all the while");
             check(lit_from == 372 && lit_until == 438 && least < 0.2f && most > 0.8f, name + ": from its frame 373 to 440 a light of the level goes by an actor's material");
         }
         check(!light_that_follows(), name + ": no light goes by an actor that is gone");

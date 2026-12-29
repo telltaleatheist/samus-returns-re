@@ -19,7 +19,7 @@ struct Scene {
     const char *level, *name, *function;             // of the level's script
     float x, y;                                      // of her middle joint at the end
     uint32_t frames;                                 // of all its takes
-    uint32_t actor_from;                             // until then, and in the last one, she is seen herself; from the tag "Cutscene Actor" of the actor's action
+    uint32_t actor_from;                             // until then she is seen herself; from the tag "Cutscene Actor" of the actor's action
     uint32_t back;                                   // steps in which the camera comes back, and a few more
     float side;                                      // where there is room to walk to
 };
@@ -90,7 +90,7 @@ template <size_t kWhich> bool scene(uint32_t since) {
     if (!over && g_cutscenes.plays()) {
         const bool acts = now >= its.actor_from;
         if (now == 1) std::printf("  %s: her actor from %d\n", its.name, g_cutscenes.take().m_actors.front().m_from);
-        if (actor() && now + 1 < its.frames && now != its.actor_from) seen_wrong += is_seen(who()) == acts || is_seen(*actor()) != acts;
+        if (actor() && now != its.actor_from) seen_wrong += is_seen(who()) == acts || is_seen(*actor()) != acts;
         if (kWhich == 0 && now == 60) try_events();
         const FadeRectangle& dark = *g_game->m_first_fade.m_rectangle;
         if (dark.m_shown && dark.m_is_fading && now < 60) darkest_at = now;
