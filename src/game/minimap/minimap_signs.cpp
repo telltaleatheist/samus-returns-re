@@ -380,7 +380,7 @@ void MinimapScenario::open_way_between(int32_t column, int32_t row) {
 }
 
 // The square of a Metroid that she comes near is as one that she has seen. @ 0x001F6750
-// Never called: what finds Metroids for the lower screen isn't ported (0x001E359C, 0x001F58B0, 0x004A3B90).
+// Left out: who calls it as she comes near one (0x001F58B0, 0x004A3B90).
 void MinimapScenario::find_metroid(const StringId& entity) {
     for (const MinimapSquare& square : m_data.m_squares)
         if (MinimapCell* const its = square.has_a(MinimapSign::kMetroid) ? cell(square.m_column, square.m_row) : nullptr; its && has_sign_of(*its, entity)) see_or_update(*its);

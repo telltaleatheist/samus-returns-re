@@ -5,6 +5,8 @@
 
 #include "game/reflection/class.h"
 
+namespace msr { class NamedValues; }
+
 namespace msr::game {
 
 class CEntity;
@@ -25,6 +27,7 @@ class CBehavior : public CTypedObject {
     virtual void child_ended(CBehavior& /*child*/, BehaviorStatus /*how*/) {}      // vtable +0x18
     virtual void child_aborted(CBehavior& /*child*/) {}                            // vtable +0x1C
     virtual void belong_to(CEntity* creature) { m_entity = creature; }             // vtable +0x24. @ 0x0029D460
+    virtual void happened(int16_t /*kind*/, NamedValues* /*arguments*/) {}         // vtable +0x28, of its creature's action
     virtual void begin() {}                                                        // vtable +0x38, before its first step. @ 0x0029D458
     virtual BehaviorStatus run(float delta) = 0;                                   // vtable +0x3C. kSuspended: its children go on
     virtual BehaviorStatus abort() = 0;                                            // vtable +0x40

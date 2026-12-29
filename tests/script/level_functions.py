@@ -4,7 +4,7 @@ original's: scripts call them for the "thing" of entity_scripts.py, for Samus an
 are told, what the entity and its fourth part keep and what the blackboard has are compared too. That part is a trigger, a spawn group, a spawn point, a pool or none of them, by the name that the script
 looks for. The scripts are made up. Stood in for in the original: how a trigger turns on and off (0x3219A0, 0x321B64; triggers.py has it) and the classes of the parts; the player's info is without its
 reserve tanks. What the functions of the
-sub-areas hand on is checked in the original alone, as it is written here (0x2DF470, 0x2DF08C, 0x161E08's kin; sub_area_parts.py has what they do), but for the preferred crossing.
+sub-areas and of the arenas hand on is checked in the original alone, as it is written here (0x2DF470, 0x2DF08C, 0x161E08's kin, 0x2A4104, 0x2A412C, 0x2A4234; sub_area_parts.py and arenas.py have what they do), but for the preferred crossing.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
@@ -50,6 +50,7 @@ def hands(name, form):
 SECTION_ID = word(host.text_id(SECTION))
 RECORDS = {kind: call(at) for kind, at in CLASSES.items()}
 for address, answer in {0x1EB828: is_a, 0x3219A0: turns(1), 0x321B64: turns(0), 0x1ED424: lambda: SECTION_ID, 0x2DF470: hands("setup", "ssbb"), 0x2DF08C: hands("area", "s"),
+                        0x2A4104: hands("first cave", "ss"), 0x2A412C: hands("cave", "ss"), 0x2A4234: hands("another cave", "s"),
                         **{each: lambda: arg(0) for each in (0x135AA4, 0x1353F4, 0x136AD4, 0x1AE614)}}.items():
     host.CALLED[address] = answer
     uc.hook_add(UC_HOOK_CODE, host.at_call, begin=address, end=address)
@@ -146,10 +147,12 @@ def hands_on():
     host.new()
     items.there.clear()
     items.inventory(True)
-    host.file("h.lc", b"Game.SetSubAreaCurrentSetup('a', 's', true) Game.SetSubAreaCurrentSetup('a', 's', false, true) Game.SetSubAreaEnabled('b', true, false)")
+    host.file("h.lc", b"Game.SetSubAreaCurrentSetup('a', 's', true) Game.SetSubAreaCurrentSetup('a', 's', false, true) Game.SetSubAreaEnabled('b', true, false)"
+              b" Game.SetArenaDefaultSpawnGroup('a', 'g') Game.SetArenaSelectedSpawnGroup('a', 'h') Game.SetArenaNewRandomSelectedSpawnGroup('b')")
+    put(word(GAME) + 0x318, allocate(0x100))
     out.clear()
     host.run("h.lua")
-    if [each[:4] for each in handed] != [("setup", "a", "s", 1), ("setup", "a", "s", 0), ("area", "b")]:
+    if [each[:4] for each in handed] != [("setup", "a", "s", 1), ("setup", "a", "s", 0), ("area", "b"), ("first cave", "a", "g"), ("cave", "a", "h"), ("another cave", "b")]:
         raise SystemExit(f"the original hands on {handed}: {out}")
 
 

@@ -7,6 +7,8 @@
 #include "game/base/string.h"
 #include "game/reflection/class.h"
 
+namespace msr { class NamedValues; }
+
 namespace msr::game {
 
 class CEntity;
@@ -65,6 +67,7 @@ class CAIState : public CAIBaseState {
     void step(float delta) override;                              // @ 0x00593C90
     void ends(CAIBaseState*) override { m_for = 0; }              // @ 0x00593C80
     void choose_next() override;                                  // @ 0x00593BDC
+    virtual void happened(int16_t /*kind*/, NamedValues* /*arguments*/) {}   // of its creature's action. vtable +0x44
     virtual CAttack* choose_attack() const { return nullptr; }    // to come, before anyone asks for it. vtable +0x3C. @ 0x00593BC4
     virtual bool keeps_attack() const { return false; }           // vtable +0x40. @ 0x00593BCC
 
@@ -89,7 +92,7 @@ class CAIIdleState : public CAIState {
 };
 
 // Goes through the creature's behavior tree. vtable 0x006D472C
-// Left out: that all who wait for a turn choose when one begins (in 0x00371E48, with its settings' +0x11D), and what the nodes hear of events (0x00371DB8).
+// Left out: that all who wait for a turn choose when one begins (in 0x00371E48, with its settings' +0x11D).
 class CAIBehaviorTreeState : public CAIState {
  public:
     static constexpr uint32_t k3dsSize = 0x3C;
@@ -106,6 +109,7 @@ class CAIBehaviorTreeState : public CAIState {
     void ends(CAIBaseState* next) override;                       // @ 0x00371DEC
     CAttack* choose_attack() const override;                      // if its settings ask for that. @ 0x00371BEC
     bool keeps_attack() const override { return true; }           // @ 0x00371DB0
+    void happened(int16_t kind, NamedValues* arguments) override;   // its tree's nodes hear of it. @ 0x00371DB8
 
     std::unique_ptr<CBehaviorTree> m_tree;                        // +0x38
 };

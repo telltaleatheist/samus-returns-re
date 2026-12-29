@@ -37,6 +37,7 @@ class CBehaviorTree : public CTypedObject {
     // Every node that is on, once, and at once those that it begins or ends. What is left when there are too many waits for the next step.
     // @ 0x0027B414
     void step(float delta);
+    void happened(int16_t kind, NamedValues* arguments);             // every node that is on hears of it. @ 0x0027AF40
     void stop();                                                     // inline at 0x00371DEC
 
     // For the nodes. One that ends or begins another goes before all others.

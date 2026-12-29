@@ -521,7 +521,9 @@ void start_baby() { leave_out("the baby's start (0x0014DF74)"); }
 void tell_minimap_of_start() {
     if (auto* const menu = static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())) menu->show_known_areas();
 }
-void restore_level_things() { leave_out("what the level's things were before (0x0015D704)"); }
+void restore_level_things() {
+    if (level) level->scenario->m_arenas.begin();
+}
 void set_input_on() { g_input_devices->set_enabled(true); }
 
 // --- entering a sub-area (sub_areas.h) ---

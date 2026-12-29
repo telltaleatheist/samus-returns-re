@@ -88,7 +88,7 @@ bool first_player_is_there();
 void start_player_at(const String& start_point);   // 0x0012FB34 to 0x0012FF70: made new, placed, faced and shown
 void start_baby();                             // 0x0014DF74, INGAME: by the player's part of the name "BABYHATCHLINGCREATION"
 void tell_minimap_of_start();                  // 0x0014F5AC, when there is a minimap
-void restore_level_things();                   // 0x0015D704, on the scenario's +0x54
+void restore_level_things();                   // the fights that are spread over several caves. 0x0015D704, on the scenario's +0x54
 void set_input_on();                           // @ 0x0013C4F8, with 1
 
 }  // namespace msr::game

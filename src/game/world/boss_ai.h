@@ -142,6 +142,8 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
  protected:
     virtual bool changes_layer() const { return false; }             // of its arena, and is about to: then its fight pauses. vtable +0x1B0
     virtual void fight_changed();                                    // it began or ended. vtable +0x1B4. @ 0x002E79BC
+    virtual float most_life() const;                                 // that it recovers to. vtable +0x1A4. @ 0x002E746C
+    virtual bool begins_whole() const { return false; }              // the next one of it, though it isn't dead. In what vtable +0x1A8 has
     virtual bool was_found() const;                                  // vtable +0x1A0. @ 0x005ABB10
     void is_found();                                                 // the blackboard keeps that, and its husk goes out. @ 0x002E7488
     void share_fight(CEntity* other) const;                          // of a boss that is two creatures: the other fights as it does. In 0x0037D42C and 0x003C2E78
@@ -158,6 +160,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     static void give_her_back();                                     // in 0x002E7B58
     const LevelPoint* landmark(const String& name) const;            // the level's point that a script gave it by that name, or else of that name. @ 0x005A0384
     void find_names();                                               // inline at 0x002E98F8 and 0x002E7488
+    void forget_life();                                              // it begins whole. In 0x002E9174, 0x002E8810
     void keep_life();                                                // for when she comes back. @ 0x002E88C4
     void recover();                                                  // what it has gained since then. @ 0x002E89BC
 };

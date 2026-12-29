@@ -24,6 +24,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/player_info.h"
+#include "game/world/scenario.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
 #include "game/world/start_point.h"
@@ -135,6 +136,26 @@ int enable_trigger(lua_State* L) {
 }
 int disable_trigger(lua_State* L) {
     return with_part<game::CTriggerComponent>(L, "TRIGGER", [](game::CTriggerComponent& its) { its.disable_trigger(); });
+}
+
+// The fights that go from cave to cave (docs/arenas.md).
+int set_arena_default_group(lua_State* L) {
+    const char *arena = nullptr, *group = nullptr;
+    auto* const level = static_cast<game::Scenario*>(game::game_entities().m_scenario);
+    if (read_arguments(L, "ss", &arena, &group) && level) level->m_arenas.set_default(StringId(arena), StringId(group));
+    return 0;
+}
+int set_arena_group(lua_State* L) {
+    const char *arena = nullptr, *group = nullptr;
+    auto* const level = static_cast<game::Scenario*>(game::game_entities().m_scenario);
+    if (read_arguments(L, "ss", &arena, &group) && level) level->m_arenas.select(StringId(arena), StringId(group));
+    return 0;
+}
+int set_arena_another_group(lua_State* L) {
+    const char* arena = nullptr;
+    auto* const level = static_cast<game::Scenario*>(game::game_entities().m_scenario);
+    if (read_arguments(L, "s", &arena) && level) level->m_arenas.select_another(StringId(arena));
+    return 0;
 }
 
 int is_pool_activated(lua_State* L) {

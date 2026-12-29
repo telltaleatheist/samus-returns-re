@@ -7,6 +7,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "game/combat/shots.h"
 #include "game/collision/find_contact.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -31,7 +32,11 @@ void CSpawnGroupComponent::declare(Declare<CSpawnGroupComponent>& d) {
     d.function<&C::stop>("DisableSpawnGroup");
 }
 
+// The level that it is in. 0x0020A154
+Scenario* CSpawnGroupComponent::scenario() const { return static_cast<Scenario*>(entity && entity->group ? entity->group : game_entities().m_scenario); }
+
 CSpawnGroupComponent::~CSpawnGroupComponent() {
+    if (Scenario* const its = *arena() ? scenario() : nullptr) its->m_arenas.remove(*this);
     if (m_area_is_levels) (void)m_area->m_shape.release();
 }
 
@@ -54,8 +59,8 @@ void CSpawnGroupComponent::set_scenario_params(MemoryStream& given) {
     if (given.has_more()) given.read(box, sizeof box);
     Shape* shape = nullptr;
     if (*text) {
-        const auto* const scenario = static_cast<const Scenario*>(entity->group ? entity->group : game_entities().m_scenario);
-        if (const LevelShape* const its = scenario ? find(scenario->m_shapes, StringId(text)) : nullptr) shape = its->shape.get(), m_area_is_levels = true;
+        const Scenario* const level = scenario();
+        if (const LevelShape* const its = level ? find(level->m_shapes, StringId(text)) : nullptr) shape = its->shape.get(), m_area_is_levels = true;
     } else {
         const Vector3& at = entity->place.place();
         const Vector2 middle{canonical(at.x + box[0]), canonical(at.y + box[1])}, half{canonical(box[3] * 0.5f), canonical(box[4] * 0.5f)};
@@ -87,10 +92,11 @@ void CSpawnGroupComponent::left(ScenarioEntities&) {
     for (CSpawnPointComponent* const point : m_points) point->let_file_go();
 }
 
-// Left out: a group of Metroids, and one with an arena, are noted by the scenario (0x0059DB00, 0x002A4590).
+// One of Metroids is noted by the scenario.
 void CSpawnGroupComponent::add(CSpawnPointComponent& point) {
     m_points.push_back(&point);
     point.m_group = EntityHandle(entity);
+    if (Scenario* const its = is_metroid(point.makes) ? scenario() : nullptr; its) its->m_arenas.add(*this);
 }
 
 void CSpawnGroupComponent::forget(const CSpawnPointComponent& point) { std::erase(m_points, &point); }
@@ -166,8 +172,7 @@ void CSpawnGroupComponent::take_away(CEntity& creature) {
     game_entities().delete_later(creature);
 }
 
-// Left out: scripts that are told of a death and of the last (0x00203D84, 0x00213FA4), and what the last death
-// in an arena does (0x002A417C): the arena is noted as over, and its other group stops.
+// Left out: scripts that are told of a death and of the last (0x00203D84, 0x00213FA4).
 void CSpawnGroupComponent::creature_died(const CEntity& creature) {
     const auto its = std::ranges::find_if(m_made, [&creature](const EntityHandle& each) { return each.get() == &creature; });
     if (its == m_made.end()) return;
@@ -177,6 +182,7 @@ void CSpawnGroupComponent::creature_died(const CEntity& creature) {
     if (m_is_kept) keep_death();
     if (m_there != 0 || (m_count != m_most && m_again && m_on)) return;
     if (m_is_kept) stop();
+    if (Scenario* const its = scenario()) its->m_arenas.last_died(*this);
 }
 
 void CSpawnGroupComponent::keep_whether_on() {

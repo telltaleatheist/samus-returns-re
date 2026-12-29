@@ -93,13 +93,13 @@ float boost_factor(const StringId& who) {
     return its ? std::get<float>(its->get(numbers)) : 1.0f;
 }
 
+}  // namespace
+
 bool is_metroid(const StringId& who) {
     static const StringId kAll[] = {StringId("alpha"), StringId("alphaevolved"), StringId("alphanewborn"), StringId("gamma"), StringId("gammaevolved"), StringId("zeta"),
                                     StringId("zetaevolved"), StringId("omega"), StringId("omegaevolved"), StringId("queen"), StringId("metroid")};
     return std::find(std::begin(kAll), std::end(kAll), who) != std::end(kAll);
 }
-
-}  // namespace
 
 void Shot::begin(const FireKind& how, CGun* gun, CEntity* shooter, bool m_b9) {
     m_gun = ObjectRef(gun);

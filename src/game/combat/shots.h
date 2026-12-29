@@ -114,4 +114,7 @@ class Shots {                                        // @ 0x0010F86C
 };
 extern Shots g_shots;                                // *0x0076F31C, made once at set-up
 
+// By the name of its actor file, the queen and the larvae too. @ 0x0059DB00
+bool is_metroid(const StringId& who);
+
 }  // namespace msr::game

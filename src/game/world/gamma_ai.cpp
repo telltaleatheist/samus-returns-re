@@ -12,6 +12,7 @@
 #include "game/collision/collider.h"
 #include "game/combat/damage_source.h"
 #include "game/engine/easing.h"
+#include "game/engine/game_object.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/held_effect.h"
 #include "game/graphics/model_in_pass.h"
@@ -23,6 +24,7 @@
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_path_following.h"
 #include "game/world/animation_component.h"
+#include "game/world/arenas.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
@@ -31,6 +33,7 @@
 #include "game/world/fx_component.h"
 #include "game/world/grab_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/level_loading.h"
 #include "game/world/model_component.h"
 #include "game/world/movement.h"
 #include "game/world/nav_mesh.h"
@@ -312,7 +315,7 @@ void CGammaAIComponent::declare(Declare<CGammaAIComponent>& d) {
     d.field<&C::m_lair_tile>("m_vInLairTilePos", {0.0f, 0.0f, 0.0f});
     d.field<&C::m_lair_callback>("m_sInLairCallback", "");
     d.function<&C::add_valve>("AddValve");
-    d.property<&C::m_arena_life>("m_fArenaLife", -1.0f);
+    d.property<&C::arena_life, &C::set_arena_life>("m_fArenaLife", -1.0f);
 }
 
 void CGammaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
@@ -349,6 +352,11 @@ void CGammaAIComponent::renew() {
     m_frozen_left = m_thaws_in = m_frozen_damage = 0;
     m_is_frozen = m_begins_to_thaw = m_thaws_on_ground = false;
     m_wants_to_land = m_wants_to_take_off = m_wants_to_flee = m_wants_a_valve = false;
+    m_valve_reason = ValveReason::kNone;
+    m_no_valve_for = 0;
+    m_valve = {};
+    m_valves.clear();
+    m_is_in_valve = false;
     m_landing_in = m_takeoff_in = m_takeoff_at_last_in = m_flight_in = -1.0f;
     m_was_climbing = m_sees_target = m_target_over_floor = false;
     m_sees_for = m_sees_not_for = m_target_over_for = m_target_not_over_for = m_same_floor_for = 0;
@@ -386,6 +394,11 @@ void CGammaAIComponent::turned_off() {
     m_shell_seen_for = 0;
 }
 
+void CGammaAIComponent::put_away() {
+    CBaseAlphaAIComponent::put_away();
+    if (CAnimationComponent* const animation = animation_of(*entity)) animation->stop_listening(*this);
+}
+
 // What it did in the air doesn't count on the ground, nor the other way round.
 void CGammaAIComponent::movement_changed() {
     m_stagger_damage = 0;
@@ -397,6 +410,11 @@ void CGammaAIComponent::movement_changed() {
 // Its shell is shut and without lightning.
 void CGammaAIComponent::begin_play() {
     CBaseAlphaAIComponent::begin_play();
+    if (CAnimationComponent* const animation = animation_of(*entity)) animation->listen(*this);
+    if (*arena() && g_game) {
+        m_ignores_time = false;
+        g_game->m_board.get(section_of_level(), of_arena(arena(), "_IgnoreTargetLife"), &m_ignores_time);
+    }
     auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater));
     DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
     if (!drawn) return;
@@ -488,6 +506,7 @@ void CGammaAIComponent::step(float delta) {
     if (m_was_climbing && !climbs) find_path_along_ground();
     m_was_climbing = climbs;
     step_sight(delta);
+    step_wants_valve(delta);
     if (flies(*entity)) {
         step_until_landing(delta);
     } else {
@@ -586,6 +605,10 @@ void CGammaAIComponent::step_until_landing(float delta) {
     m_wants_to_take_off = m_wants_to_flee = false;
     m_takeoff_in = m_takeoff_at_last_in = m_flight_in = -1.0f;
     if (m_wants_to_land) return;
+    if (m_valve_reason != ValveReason::kNone) {      // it goes there on the ground
+        m_wants_to_land = true;
+        return;
+    }
     if (!(m_landing_in >= 0)) {
         m_landing_in = drawn(settings().m_least_until_landing, settings().m_most_until_landing);
     } else if (m_landing_in > 0) {
@@ -598,6 +621,11 @@ void CGammaAIComponent::step_until_landing(float delta) {
 void CGammaAIComponent::step_until_takeoff(float delta) {
     m_wants_to_flee = false;
     m_flight_in = -1.0f;
+    if (m_valve_reason != ValveReason::kNone) {
+        m_wants_to_take_off = false;
+        m_takeoff_in = m_takeoff_at_last_in = -1.0f;
+        return;
+    }
     if (m_wants_to_take_off) return;
     if (!(m_takeoff_in >= 0)) {
         m_takeoff_in = drawn(settings().m_least_until_takeoff, settings().m_most_until_takeoff);
@@ -649,13 +677,14 @@ void CGammaAIComponent::thaw_in(float seconds, bool on_ground) {
     m_thaws_on_ground = on_ground;
 }
 
-// Left out: that it goes on being frozen on its way to a valve.
+// On its way to a valve it stays frozen, and it doesn't fly off while it wants to one.
 void CGammaAIComponent::step_ice(float delta, bool was_touched) {
     if (m_begins_to_thaw) {
         if (m_is_frozen && !was_touched && start_action(*entity, "unfreezefailini")) m_begins_to_thaw = false;
         return;
     }
     if (m_frozen_left > 0 && m_thaws_in <= 0) {
+        if (m_valve) return;
         m_frozen_left = canonical(m_frozen_left - delta);
         if (m_frozen_left > 0) {
             const CEntity* const target = target_of(*entity);
@@ -670,7 +699,7 @@ void CGammaAIComponent::step_ice(float delta, bool was_touched) {
     m_thaws_in = canonical(m_thaws_in - delta);
     if (m_thaws_in > 0) return;
     m_thaws_in = 0;
-    const bool flies_off = drawn() >= settings().m_thaws_on_ground_chance && !m_thaws_on_ground;
+    const bool flies_off = drawn() >= settings().m_thaws_on_ground_chance && !m_thaws_on_ground && m_valve_reason == ValveReason::kNone;
     start_action(*entity, flies_off ? "unfreeze" : "unfreezefloor");
     thaw(flies_off);
 }

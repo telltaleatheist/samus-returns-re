@@ -120,6 +120,7 @@
 #include "game/world/gamma_ai.h"
 #include "game/world/gamma_electric_pulse.h"
 #include "game/world/gamma_movement.h"
+#include "game/world/gamma_valve.h"
 #include "game/world/glowfly_ai.h"
 #include "game/world/glowfly_parts.h"
 #include "game/world/grab_component.h"
@@ -462,6 +463,8 @@ std::span<CClass* const> all_classes() {
         &game::CTunableZetaAIComponent::s_class,
         &game::CAINavigationComponent::s_class,
         &game::CCharClassAINavigationComponent::s_class,
+        &game::CCharClassGammaValveComponent::s_class,
+        &game::CGammaValveComponent::s_class,
         &game::CAIBehaviorTreeState::s_class,
         &game::CCharClassAnimationComponent::s_class,
         &game::CAreaMusicComponent::s_class,

@@ -93,6 +93,10 @@ void CAIBehaviorTreeState::step(float delta) {
     if (m_tree) m_tree->step(delta);
 }
 
+void CAIBehaviorTreeState::happened(int16_t kind, NamedValues* arguments) {
+    if (m_tree) m_tree->happened(kind, arguments);
+}
+
 void CAIBehaviorTreeState::ends(CAIBaseState* next) {
     CAIState::ends(next);
     if (m_tree) m_tree->stop();

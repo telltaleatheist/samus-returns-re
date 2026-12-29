@@ -13,6 +13,7 @@
 #include "game/data/pack_files.h"
 #include "game/math/vector3.h"
 #include "game/reflection/class.h"
+#include "game/world/arenas.h"
 #include "game/world/scenario_entities.h"
 
 namespace msr::data {
@@ -78,6 +79,7 @@ class Scenario : public ScenarioEntities {
     StringId m_level;                    // +0x008
     StringId m_name;                     // +0x00C
     ByName<LevelPath> m_paths;           // +0x028
+    Arenas m_arenas;                     // +0x054
     ByName<CLogicCamera> m_cameras;       // +0x090
     ByName<LevelPoint> m_points;         // +0x0BC
     ByName<LevelShape> m_shapes;         // +0x2E8

@@ -117,7 +117,7 @@ as what is in it changes, or as a script says so. In a square that was only scan
 | any door with a text (0x1E3FCC) | | once the level's section has that text as true; with it goes the half across |
 | an elevator | dim until she has been there, or at its other end | |
 | a teleporter | `teleporter` once two are known, before that `teleporteroff` | |
-| a Metroid (0x1CB8CC) | `Metroid_A`, and `Metroid_B` once its arena is empty or, without an arena, it is gone | until it was found (`_discovered`), which the radar will do (0x1F6750) |
+| a Metroid (0x1CB8CC) | `Metroid_A`, and `Metroid_B` once its arena is empty or, without an arena, it is gone | until it was found (`_discovered`), which the radar will do (0x1F6750); one that flees to another cave has to be found again ([arenas.md](arenas.md)) |
 | a seal (0x1CB700) | `systemmechdna` for the one that she needs DNA for, else `systemmechdnaoff` | |
 
 The two looks of an item have two more each, `...heat` and `...poison`, for a square in the heat (looks 2) and one in a pool's poison (4, and 8 for a level's second pool). Which pool is there is found

@@ -100,6 +100,11 @@ void CBehaviorTree::step(float delta) {
     }
 }
 
+void CBehaviorTree::happened(int16_t kind, NamedValues* arguments) {
+    for (const Task& task : m_tasks)
+        if (task.node) task.node->happened(kind, arguments);
+}
+
 void CBehaviorTree::stop() {
     for (const Task& task : m_tasks)
         if (task.node) task.node->ends(kAborted);

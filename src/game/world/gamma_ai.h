@@ -1,12 +1,14 @@
 // The AI of a Gamma Metroid. docs/gamma.md.
 #pragma once
 #include <cstdint>
+#include <vector>
 
 #include "game/base/string_id.h"
 #include "game/collision/contact.h"
 #include "game/math/matrix.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/alpha_ai.h"
+#include "game/world/animation_component.h"
 #include "game/world/gamma_attacks.h"
 #include "game/world/gamma_lightning.h"
 
@@ -110,8 +112,10 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
 
 // It is in the air or on the ground, its movement's state: LANDING and TAKEOFF take it from one to the other, each after a time. On the ground an ice beam at its core freezes it.
 // In a lair it can only be heard, until a certain block there is uncovered: then the level's script lets it out.
-// Left out: valves (0x00312E3C, 0x00313FC8, 0x00311130), which come in later areas; what plasma keeps off. vtable 0x006D0468
-class CGammaAIComponent : public CBaseAlphaAIComponent {
+// A few go into a valve in the wall when they have lost enough of their life, or time is up, and come out of one in another cave (arenas.h).
+// Left out: what plasma keeps off. vtable 0x006D0468
+class CGammaAIComponent : public CBaseAlphaAIComponent,           // +0x000
+                          public ActionEndListener {               // +0xE1C, four words there: itself, its function and whom it asked
  public:
     static constexpr uint32_t k3dsSize = 0x1124;
     static CClass s_class;   // @ 0x00785828
@@ -122,6 +126,8 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     void renew() override;                                           // @ 0x00311614
     void begin_play() override;                                      // @ 0x00314EC8
     void turned_off() override;                                      // without lightning. @ 0x0030FA4C
+    void put_away() override;                                        // @ 0x0031192C
+    bool action_ended(const Action& ended) override;                 // it is in the valve. @ 0x00311D4C
     bool may_change_path() const override { return m_speed.m_now == m_speed.m_wanted; }   // @ 0x005ADA48
     void step(float delta) override;                                 // the ground under it, and its path along that. @ 0x00313A94
     bool goes_by_motion_speed() const override;                      // while it flies. @ 0x005AE75C
@@ -140,7 +146,13 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // to land or to take off comes before all others, then the aimed lightning, and none of them twice in a row. @ 0x00312BE8
     const Touch* ground_touch() const override;                      // while it flies what is under it. @ 0x005AE7A8
 
-    void add_valve(const char*) {}                                   // one that it can hide in: not yet. @ 0x00313FC8
+    // Valves, docs/gamma.md.
+    void add_valve(const char* name);                                // one of the level's that it can flee into. @ 0x00313FC8, 0x00313E38
+    void choose_valve(bool one);                                     // the nearest that it can get to, unless it has one; or none, and for a time it wants none. @ 0x00310CCC
+    void went_in();                                                  // it is gone, and its fight goes on in another cave. @ 0x0030FF0C
+    CEntity* valve() const { return m_valve.get(); }
+    float arena_life() const { return m_arena_life; }                // @ 0x005E5808
+    void set_arena_life(float life);                                 // it comes with that much. @ 0x005E5814
 
     // How a wall on its way stands to it.
     enum class Climb : int32_t {
@@ -156,6 +168,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     // Whether it can climb what is before it that way, which m_climb keeps, and it begins to where it stands right for it. `off`: how far it still is
     // from there, unchanged without a wall. @ 0x0031111C, 0x00313124
     Climb climb(const Vector3& way, float* off);
+    Climb climb_into_valve(float* off);              // at the wall with the valve that it has chosen; kNothing if it is far from there. @ 0x00311130
 
     float free_way(float side) const;                // how far its path goes on that way, or how near a wall there is. In 0x0027D4F8
     const CCharClassGammaAIComponent& settings() const { return *static_cast<const CCharClassGammaAIComponent*>(own()); }
@@ -167,6 +180,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     void cry_in_lair(float delta);                   // in 0x00313A94
     void step_mouth();                               // lightning between its fangs, for as long as its action says. @ 0x00311EC4
     void step_shell(float delta);                    // and on its shell, which comes and goes. @ 0x00312074
+    void step_wants_valve(float delta);              // whether, and why. @ 0x00312E3C
     void step_until_landing(float delta);            // @ 0x00311AC4
     void step_until_takeoff(float delta);            // @ 0x00313794
     void step_until_flight(float delta);             // while it is frozen: whether it flees. @ 0x003135B0
@@ -188,12 +202,13 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     bool m_wants_to_take_off = false;                // +0xCEE
     bool m_wants_to_flee = false;                    // +0xCEF
     bool m_wants_a_valve = false;                    // +0xCF0
-    // +0xCF1 not kept, 1 byte: which of the reasons for a valve
+    enum class ValveReason : uint8_t { kNone, kLife, kTime };
+    ValveReason m_valve_reason = ValveReason::kNone; // +0xCF1, once it has one it keeps it
     float m_landing_in = -1.0f;                      // +0xCF4, seconds; below 0: not drawn yet, as the next
     float m_takeoff_in = -1.0f;                      // +0xCF8
     float m_takeoff_at_last_in = -1.0f;              // +0xCFC, after those, without an attack
     float m_flight_in = -1.0f;                       // +0xD00
-    // +0xD04 not kept, 4 bytes: the same for a valve
+    float m_no_valve_for = 0;                        // +0xD04, seconds
     int32_t m_ground_attacks = 0;                    // +0xD08, since it is there
     int32_t m_air_attacks = 0;                       // +0xD0C
     float m_frozen_damage = 0;                       // +0xD10
@@ -206,6 +221,10 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     float m_target_not_over_for = 0;                 // +0xD28
     float m_same_floor_for = 0;                      // +0xD2C, both of them over one
     Climb m_climb = Climb::kNothing;                 // +0xD30
+    EntityHandle m_valve;                            // +0xD34, the one that it goes to
+    std::vector<EntityHandle> m_valves;              // +0xD38, a count and room for 16
+    bool m_ignores_time = false;                     // +0xD7C, the time was the reason before: then it no longer is
+    bool m_is_in_valve = false;                      // +0xD7D
     EntityHandle m_pulse_out;                        // +0xD80, a CGammaElectricPulse's
     bool m_core_is_protected = false;                // +0xD84
     float m_core_protected_for = 0;                  // +0xD88, seconds left
@@ -225,7 +244,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     StringId m_lair_callback{""};                    // +0xE08, the script's function that does
     float m_stagger_damage = 0;                      // +0xE0C
     float m_since_stagger = -1.0f;                   // +0xE10, seconds; below 0: never
-    float m_arena_life = -1.0f;                      // +0xE14, it leaves its arena with that much; nothing ported asks
+    float m_arena_life = -1.0f;                      // +0xE14, it came with that much of its life, and recovers no more; below 0: with all
     StringId m_last_sting{""};                       // +0xE18, the action with which its last one began
     CGammaAerialRammingAttack m_ram;                 // +0xE30
     CGammaElectricDischargeAirAttack m_discharge_air;   // +0xFA8
@@ -243,7 +262,13 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     CGammaLandingAttack m_landing;                   // +0x10F0
     CGammaTakeOffAttack m_takeoff;                   // +0x110C
 
+ protected:
+    float most_life() const override;                                // @ 0x003118F4
+    bool begins_whole() const override { return m_is_in_valve; }     // in 0x002E915C
+
  private:
+    const char* arena() const;                       // the fight that its spawn group is one cave of, or ""
+    bool reaches(const CEntity* valve) const;        // Samus isn't between them. @ 0x005AD9A4
     void thaw(bool takes_off);                       // @ 0x0030FCD0
     void step_ice(float delta, bool was_touched);    // @ 0x00310578
     void step_sight(float delta);                    // @ 0x00311B98

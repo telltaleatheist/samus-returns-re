@@ -254,12 +254,23 @@ void CBossAIComponent::look_for_player(float delta) {
     keep_life();
 }
 
+float CBossAIComponent::most_life() const {
+    const CLifeComponent* const life = life_of(*entity);
+    return life ? life->most() : 0x1.fffffep127f;
+}
+
+void CBossAIComponent::forget_life() {
+    if (!g_game || !(settings().m_recovers > 0)) return;
+    g_game->m_volatile_board.set(life_section().hash(), m_life_name, -1.0f);
+    g_game->m_volatile_board.set(life_section().hash(), m_time_name, -1.0f);
+}
+
 void CBossAIComponent::keep_life() {
     const CLifeComponent* const life = life_of(*entity);
     if (!g_game || !life || !(settings().m_recovers > 0)) return;
-    const float least = canonical(life->most() * 0.15f);
+    const float most = most_life(), least = canonical(most * 0.15f);
     const uint32_t section = life_section().hash();
-    g_game->m_volatile_board.set(section, m_life_name, life->life() > least ? std::min(life->life(), life->most()) : least);
+    g_game->m_volatile_board.set(section, m_life_name, life->life() > least ? std::min(life->life(), most) : least);
     g_game->m_volatile_board.set(section, m_time_name, g_game->m_time_played);
 }
 
@@ -275,7 +286,7 @@ void CBossAIComponent::recover() {
     if (!(had > 0) || !(then > 0)) return;
     if (const float away = canonical(g_game->m_time_played - then); away > 0) {
         m_preset = 0;
-        life->set_life(std::min(life->most(), canonical(had + away * settings().m_recovers)), true);
+        life->set_life(std::min(most_life(), canonical(had + away * settings().m_recovers)), true);
         while (next_preset()) {}
     }
     kept.set(section, m_life_name, -1.0f);
@@ -395,14 +406,9 @@ void CBossAIComponent::put_away() {
     give_her_back();
     const CLifeComponent* const life = life_of(*entity);
     if (life && life->is_dead()) unlock_doors();
-    // vtable +0x1A8. @ 0x002E9174
-    if (life && life->is_dead() && life->mB0) {
-        if (!g_game || !(settings().m_recovers > 0)) return;
-        g_game->m_volatile_board.set(life_section().hash(), m_life_name, -1.0f);
-        g_game->m_volatile_board.set(life_section().hash(), m_time_name, -1.0f);
-    } else if (m_target_inside_for > 0) {
-        keep_life();
-    }
+    // vtable +0x1A8. @ 0x002E9174, a Gamma's 0x002E915C
+    if (begins_whole() || (life && life->is_dead() && life->mB0)) forget_life();
+    else if (m_target_inside_for > 0) keep_life();
 }
 
 }  // namespace msr::game

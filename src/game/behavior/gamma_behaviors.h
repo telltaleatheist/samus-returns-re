@@ -120,14 +120,24 @@ class CGammaFleeAction : public CBaseAction {
     bool flee(CGammaAIComponent& ai);                // whether it is there. @ 0x0027D4F8
 };
 
-// Left out: the way to a valve, of which there are none before the fourth area. vtable 0x006E20A4
+// Goes to the wall with the nearest valve, over walls on its way, and into it. Where nobody sees that it waits, for a time or until it is on the screen. vtable 0x006E20A4
 class CGammaGotoValveAction : public CBaseAction {
  public:
     static constexpr uint32_t k3dsSize = 0x20;
     static CClass s_class;   // @ 0x007852B4
     static void declare(Declare<CGammaGotoValveAction>&) {}          // @ 0x0028B1C0
     const CClass* get_class() const override { return &s_class; }
-    BehaviorStatus run(float) override { return BehaviorStatus::kFailed; }
+    void begin() override;                                           // @ 0x0028B3A8
+    BehaviorStatus run(float delta) override;                        // @ 0x0028ADD4
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x0028B1B8
+    void ends(BehaviorStatus how) override;                          // one that waits is in it. @ 0x0028B2B8
+    void happened(int16_t kind, NamedValues* arguments) override;    // of its action into the valve: 24, from here on it may wait. @ 0x0028B1C4
+
+    bool m_waits = false;                            // +0x18
+    float m_waited = 0;                              // +0x1C, seconds
+
+ private:
+    void hold(bool holds) const;                     // it and the valve
 };
 
 // The ice begins to break. vtable 0x006E2FC8

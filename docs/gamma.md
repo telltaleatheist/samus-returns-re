@@ -121,9 +121,20 @@ Two of Area 3 wait behind a valve, `Gamma_003` and `Gamma_006`, in an action wit
 
 Test in the game itself: `gamma_in_lava_lair` and `gamma_in_its_lair`.
 
+## Fleeing through valves
+
+`Gamma_004`, `Gamma_005` and `Gamma_007` of Area 3 fight in several caves, one after the other. Which cave comes next is told in [arenas.md](arenas.md). Code: `src/game/world/gamma_valve.h`, and `CGammaGotoValveAction` in `src/game/behavior/gamma_behaviors.h`.
+
+- **When it wants to** (0x312E3C): it has lost enough, by a share of its life that the level's script sets anew for each cave (first at 60 percent, then at 30); or the fight in that cave has lasted a set time, and Samus's energy is low enough. In the air it has to land first, and frozen it has to have attacked once on the ground. The time is no reason twice in a row.
+- **To which valve** (0x310CCC, 0x5AD9A4): the nearest that Samus doesn't stand in front of. If she is between it and every valve, it goes on fighting. If she steps in between later, it lets go of its plan for a while.
+- **Into it** (0x28ADD4, 0x311130): it walks to a set distance from the valve and crawls in, by "usevalve", or "frozenusevalve" under ice. **While nobody sees it, it waits halfway in** (the action's event 24), for good by its file, until Samus looks.
+- **What the next one comes with** (in 0x311130, 0x5E5814): the life it has then, but at least the share at which it flees, and at least three tenths. So hits while it flees gain nothing below that. It recovers up to there and no more (0x3118F4).
+- **Out of it again:** the valve in the next cave plays "delay" once it is on the screen (0x381898), and the Gamma breaks out there. A hit in that moment can bring its life to nothing, but it dies only after its entrance, as that action has the tag "Ignore Death".
+
+Tests: `gamma_valves`, all of this with drawn places, lives, times and settings, against the original; in the game itself `gamma_004_flees`, `gamma_005_flees` and `gamma_007_flees`.
+
 ## Left out
 
 
 - That it dodges a Super Missile.
-- **Valves** (0x312E3C, 0x313FC8), from Area 3 on.
 - **What its settings don't ask for:** effects of plasma, and that a hit has it go faster for a time. The speed itself is there (0x313468): it dodges with it.

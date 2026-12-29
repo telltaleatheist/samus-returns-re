@@ -11,9 +11,9 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 ## In short
 
-**The seal wants ten DNA, one of every Metroid here, and three of them can't be fought yet.** So the area can't be finished.
+**The seal wants ten DNA, one of every Metroid here, and all ten can be fought now.**
 
-- **Three Gammas flee from cave to cave**, `Gamma_004`, `Gamma_005` and `Gamma_007`. Which cave one is in is chosen by code that isn't ported, so none of the three comes at all (`Gamma_004` and `Gamma_005` tried; `Gamma_007` has the same scripts).
+**Three Gammas flee from cave to cave**, `Gamma_004`, `Gamma_005` and `Gamma_007`. All three come, flee, are found again and can be beaten (tried).
 
 **Two Gammas hide in a lair**, `Gamma_003` and `Gamma_006`. Both come out and can be beaten (tried).
 
@@ -43,7 +43,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 | 7 | **Metroid** `Gamma_002`, over water, which first waits in the wall; the Teleport Stations, two more save stations | [gamma.md](gamma.md) | not brought about in the tries |
 | 8 | up on the right: **Metroid** `Alpha_003`, Evolved | [alpha.md](alpha.md) | it fights (tried) |
 | 9 | above lava: **Metroid** `Gamma_003`, Evolved, in its lair | [gamma.md](gamma.md), "In its lair" | it comes out and fights (tried) |
-| 10 | at the bottom of the shaft: **Metroid** `Gamma_004`, Evolved, with three caves | "The Gammas that flee" | doesn't come (tried) |
+| 10 | at the bottom of the shaft: **Metroid** `Gamma_004`, Evolved, with three caves | [arenas.md](arenas.md) | it flees twice and can be beaten (tried) |
 | 11 | in the middle: a plate to pull off with the Grapple Beam; behind it **the Diggernaut's first scene**, and the way to `s036_area3c` | "The Diggernaut's first scene" | not tried with the beam |
 
 ### `s030_area3`, the middle and the right
@@ -53,7 +53,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 | 12 | from the elevator of row 6: autracks, **halzyns**, blocking plants, a third blob thrower; an event in the background | "The creatures" | the event plays its actor's animation |
 | 13 | **the Grapple Beam**, in the hands of a statue | [grapple-beam.md](grapple-beam.md) | she takes it, and the message comes (tried) |
 | 14 | from there on places for the Grapple Beam: seven points to swing from, one to hang from, two blocks to move; bees; `LE_SaveStation_002`; the elevator to `s036_area3c` | that the blocks are seen to glide | the points to hang and to swing from work, and so do the blocks; `LE_GrappleMov_003` was moved |
-| 15 | **Metroid** `Gamma_005`, with three caves | "The Gammas that flee" | doesn't come (tried) |
+| 15 | **Metroid** `Gamma_005`, with three caves | [arenas.md](arenas.md) | it flees twice and can be beaten (tried) |
 
 ### `s036_area3c`
 
@@ -62,7 +62,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 | 16 | from above: ramulkens, wallfires, three events in the background, **wallfires that spit fireballs**, bees | "The creatures" | |
 | 17 | **Metroid** `Gamma_006`, in its lair | [gamma.md](gamma.md), "In its lair" | it comes out and fights (tried) |
 | 18 | to the right, along swing points over lava: **Metroid** `Alpha_001`, a normal one | | it was beaten, with Samus put before its door (tried) |
-| 19 | to the left, along swing points: **Metroid** `Gamma_007`, with two caves; a door for the Wave Beam | "The Gammas that flee" | |
+| 19 | to the left, along swing points: **Metroid** `Gamma_007`, with two caves; a door for the Wave Beam | [arenas.md](arenas.md) | it flees twice and can be beaten (tried) |
 | 20 | the elevator down to `s033_area3b` | | arrives (tried) |
 
 ### Back to the seal
@@ -75,15 +75,7 @@ With ten DNA the pool drains, and the way goes on under it through doors, strong
 
 ## The Gammas that flee
 
-Such a Gamma fights in one cave for a while, then crawls into a valve in the wall and comes out in another cave, as hurt as it was. Samus has to follow.
-
-- **Which cave** (0x1A5AAC, 1.7): at first chance decides, unless the level names one, as `s036_area3c` does (`SetArenaDefaultSpawnGroup` 0x23F610). Afterwards never the one that it is in. Of three, chance decides between the one before and the third.
-- **Using it** (0x1C60E0, 1.7): that cave's group of creatures is the one in use, and only its trigger is on. All these triggers are off in the levels' files, which is why nothing comes in ours.
-- **The list of such fights** belongs to the scenario (0x2A40C4 to 0x2A472C, 1.6). It keeps the cave, the one before, whether all is over and whether the Gamma comes in with its first scene. Scripts reach it by `SetArenaSelectedSpawnGroup` 0x2401E0 and `SetArenaNewRandomSelectedSpawnGroup` 0x245144.
-- **When it leaves** (0x312E3C, 0.7): by three numbers of its settings. Its life has fallen to a share of the whole; or it has fought for a time, and then only while Samus has at least so much energy.
-- **How** (0x310CCC, 0x311130, 0x30FF0C, 0x313E38, 0x313FC8, 0x315C08; 4.5): it takes the nearest valve that it can reach, goes in, writes down its life and how often it has fled, and asks for the next cave. `CGammaGotoValveAction` 0x7852B4 (2.3) is the step of its tree, `CGammaValveComponent` 0x78D698 with its settings 0x78D60C (2.8) the valve.
-
-About 16 KB in all. The scripts that belong to it (`OnMultiArenaTrigger`, `SetArenaLife`, `GetNumValveUsed`) are the game's data and run.
+Such a Gamma fights in one cave for a while, then crawls into a valve in the wall and comes out in another cave, as hurt as it was. Samus has to follow. How the cave is chosen and what a save keeps: [arenas.md](arenas.md). How it flees: [gamma.md](gamma.md), "Fleeing through valves".
 
 ## The Beam Burst
 
@@ -133,11 +125,10 @@ When the pool is gone the level gives its rooms the setup `Hazarous_empty`. That
 
 ## What is missing, in the order for making it
 
-Each row is one hand-in. Row 2 opens the way, with the Grapple Beam's swing, which is there. Row 1, the Gammas in their lairs, is done.
+Each row is one hand-in. Rows 1 and 2, the Gammas in their lairs and those that flee, are done.
 
 | | what | KB | points | after |
 |---|---|---|---|---|
-| 2 | the Gammas that flee: the choice of the cave, the valves, going in and out with the same life | 16 | 8 | |
 | 3 | the stronger hornoad and the adamant gravitt | 9 | 3 | |
 | 4 | the autrack | 12 | 5 | |
 | 5 | the ramulken | 10 | 5 | |
@@ -149,7 +140,7 @@ Each row is one hand-in. Row 2 opens the way, with the Grapple Beam's swing, whi
 | 11 | the Diggernaut's first scene, by the plate that comes off | | 3 | |
 | 12 | the wallfires that spit fireballs | 9 | 3 | |
 | 13 | the smoothing of what is seen of creatures | 4 | 2 | |
-| 14 | the area on foot, from elevator to elevator | | 5 | 2 |
+| 14 | the area on foot, from elevator to elevator | | 5 | |
 | 15 | the gunzoo; it can wait until there are Power Bombs | 21 | 5 | |
 
-Some 140 KB in all.
+Some 125 KB in all.

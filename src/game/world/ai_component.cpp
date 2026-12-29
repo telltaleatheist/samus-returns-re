@@ -501,6 +501,11 @@ void CBehaviorTreeAIComponent::came_from_point() {
     if (file) m_values.take_from(&file->values, Blackboard::Take::kAll);
 }
 
+void CAIComponent::happened(int16_t kind, NamedValues* arguments) {
+    if (kind == 7 || kind == 25) return;
+    if (auto* const state = m_states ? dynamic_cast<CAIState*>(m_states->m_now.get()) : nullptr) state->happened(kind, arguments);
+}
+
 void CAIComponent::enable(bool on) {
     if (!on && entity && entity->actor_class && entity->actor_class->m_ai_goes_on) {
         const CEntity* const her = game_entities().m_player.get();

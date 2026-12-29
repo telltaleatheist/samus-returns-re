@@ -13,6 +13,7 @@
 namespace msr::game {
 
 class CSpawnPointComponent;
+class Scenario;
 
 // vtable 0x006D5304
 class CSpawnGroupComponent : public CComponent {
@@ -74,12 +75,13 @@ class CSpawnGroupComponent : public CComponent {
     bool m_area_is_levels = false;                   // ours alone: its shape is one of the level's list, which deletes it. Colliders keep that at their +0x8B
     bool m_player_inside = false;                    // +0xC4
     // +0xC5 not kept, 3 bytes: whether it calls the functions of scripts that +0xCC names
-    StringId m_arena;                                // +0xC8, it is of; nothing ported asks
+    StringId m_arena;                                // +0xC8, the fight that it is a cave of (arenas.h), or empty
     // +0xCC not kept, 268 bytes: twelve names of functions, for what happens to it, and who else hears of that
     StringId m_was_on;                               // +0x1D0, on the blackboard by this name
     StringId m_deaths;                               // +0x1D4, the same
 
  private:
+    Scenario* scenario() const;                      // the level that it is in, or null
     bool may_have_more() const;                      // inline in 0x001F35C8 and 0x002041A0
     void make_from_each();                           // @ 0x001F35C8
     void make_in_turns(bool as_she_comes);           // @ 0x002041A0

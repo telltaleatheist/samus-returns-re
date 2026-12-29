@@ -248,8 +248,18 @@ StringId CAnimationComponent::asked_for() const {
     return StringId();
 }
 
-// Left out: those that asked to be told that an action ends are told first (0x00353330). Nothing ported asks.
+void CAnimationComponent::listen(ActionEndListener& who) {
+    stop_listening(who);
+    m_ends_told.push_back(&who);
+}
+
+void CAnimationComponent::stop_listening(ActionEndListener& who) { std::erase(m_ends_told, &who); }
+
+// With 0x00353330. One of those that are told may have begun another action.
 void CAnimationComponent::go_on(const Action& ended, const CAnimatedNode& node) {
+    for (size_t i = 0; i < m_ends_told.size();)
+        if (m_ends_told[i]->action_ended(ended)) ++i;
+        else m_ends_told.erase(m_ends_told.begin() + static_cast<ptrdiff_t>(i));
     if (node.m_playing.m28 != &ended || ended.m04 == Action::kStays) return;
     const bool names_none = ended.m24.empty();
     play(names_none ? m_default : ended.m24, ended.m18, names_none ? kOnlyAfter : kOnlyAfter | kGoesOn, 0, &node);

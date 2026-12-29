@@ -257,7 +257,7 @@ void CSpawnPointComponent::came(CEntity& creature) {
     script::call_pushed(lua::g_state, 2, m_tells.c_str());
 }
 
-// Left out: that a Metroid's point is noted on the blackboard (0x0059DB00).
+// Left out: that a Metroid's point is noted on the blackboard (in 0x0038A35C).
 void CSpawnPointComponent::died(const CEntity& creature) {
     CSpawnGroupComponent* const its = spawn_group();
     if (!its) return;

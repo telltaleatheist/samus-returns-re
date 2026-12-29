@@ -131,7 +131,6 @@ float CGammaAIComponent::free_way(float side) const {
     return path >= wall ? wall : path;
 }
 
-// Left out: that it goes into a valve on its way (0x00311130).
 CGammaAIComponent::Climb CGammaAIComponent::climb(const Vector3& way, float* off) {
     constexpr float kRight = 5.0f, kTurned = 1.5f;
     const auto is = [this](Climb what) { return m_climb = what; };
@@ -141,6 +140,8 @@ CGammaAIComponent::Climb CGammaAIComponent::climb(const Vector3& way, float* off
     if ((angles.y < kTurned && angles.y > -kTurned) || plane::whole(toward) <= kUpright) return is(Climb::kLooksAway);
     const Found found = find_wall(*this, way.x);
     if (found.wall == Wall::kNone) return is(Climb::kNothing);
+    if (found.wall != Wall::kDown)
+        if (const Climb into = climb_into_valve(off); into != Climb::kNothing) return is(into);
     const float from = found.wall == Wall::kDown ? settings().m_climbs_down_from : settings().m_climbs_up_from;
     *off = std::fabs(canonical(found.distance - from));
     const bool is_there = canonical(*off - kRight) <= 0 && 0 <= canonical(*off + kRight);

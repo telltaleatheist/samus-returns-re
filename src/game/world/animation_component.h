@@ -19,6 +19,14 @@ class ActionListener : public CComponent {
     virtual void happened(int16_t kind, NamedValues* arguments, CAnimatedNode& node) = 0;
 };
 
+// Another part of the same entity that asked to be told that an action ended.
+class ActionEndListener {
+ public:
+    static constexpr uint32_t k3dsSize = 0x10;       // there whom to tell, and by which function
+    virtual ~ActionEndListener() = default;
+    virtual bool action_ended(const Action& ended) = 0;              // false: no more
+};
+
 // What of an action's motion is asked for.
 enum MotionParts : uint32_t { kMotionPlace = 2, kMotionTurn = 4 };
 
@@ -72,7 +80,9 @@ class CAnimationComponent : public CComponent {
     StringId asked_for() const;                                      // the name by which the first that runs was asked for. @ 0x005B3E6C
     bool steps_joints_at_once() const;                              // for the model's step. @ 0x003532D8
     bool steps_hidden() const;                                      // the same: also while it isn't shown. @ 0x00353C24
-    void go_on(const Action& ended, const CAnimatedNode& node);      // the action that follows. @ 0x00351244
+    void go_on(const Action& ended, const CAnimatedNode& node);      // the action that follows, once they were told. @ 0x00351244
+    void listen(ActionEndListener& who);                             // from now on they are told, after all others. @ 0x003519B4
+    void stop_listening(ActionEndListener& who);                     // @ 0x00353148
 
     // The action of that name for that half, or null. With `by_place` one for where it is ("left", "right", "water") goes first.
     // @ 0x001BBCD4, but for its memory of the last one
@@ -120,8 +130,8 @@ class CAnimationComponent : public CComponent {
     float mB4 = 0;                                  // +0xB4, seconds until m_later
     bool m_back = false;                            // +0xB8, time goes back
     // +0xBC not kept, 24 bytes: Samus's place and way, as an event of kind 0x32 finds them (0x00351C7C)
-    // +0xD4 not kept, 76 bytes: who is told that an action ended, and who joins and leaves meanwhile (0x00353330)
-    // +0x120 not kept, 4 bytes: they are being told
+    std::vector<ActionEndListener*> m_ends_told;    // +0xD8, who is told that an action ended
+    // +0xF0 not kept, 52 bytes: who joins and leaves while they are being told, which nobody does
     ActionGroup* m_actions = nullptr;               // +0x124, "Default"
     uint32_t m_place = 0;                           // +0x128, where it is: 1 on the left, 2 on the right, 4 in water, or so their names say
     // +0x12C not kept, 20 bytes: the last action that was found, and by what

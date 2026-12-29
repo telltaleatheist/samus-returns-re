@@ -53,6 +53,9 @@ program("alpha_reacts_in_play", target="alpha_reacts_in_play_probe", needs=["MSR
 program("gamma_reacts_in_play", target="gamma_reacts_in_play_probe", needs=["MSR_DUMP"])
 program("gamma_in_lava_lair", target="gamma_lairs_in_play_probe", arguments=["3"], needs=["MSR_DUMP"])
 program("gamma_in_its_lair", target="gamma_lairs_in_play_probe", arguments=["6"], needs=["MSR_DUMP"])
+program("gamma_004_flees", target="gammas_flee_in_play_probe", arguments=["4"], needs=["MSR_DUMP"])
+program("gamma_005_flees", target="gammas_flee_in_play_probe", arguments=["5"], needs=["MSR_DUMP"])
+program("gamma_007_flees", target="gammas_flee_in_play_probe", arguments=["7"], needs=["MSR_DUMP"])
 program("alpha_grip", target="alpha_grip_probe", needs=["MSR_DUMP"])
 program("alpha_mines_in_play", target="alpha_mines_in_play_probe", needs=["MSR_DUMP"])
 program("layers_in_play", target="layers_in_play_probe", needs=["MSR_DUMP"])
@@ -87,6 +90,7 @@ program("enemy_movement", target="enemy_movement_probe", script="tests/world/ene
 program("ground_walk", target="enemy_movement_probe", script="tests/world/ground_walk.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/enemy_movement.py", "tests/world/nav_ways.py"])
 program("spawns", target="spawns_probe", script="tests/world/spawns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
+program("arenas", target="arenas_probe", script="tests/world/arenas.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/spawns.py"])
 program("level_stopped", **IN_PLAY, arguments=["c10_samus", "s000_surface", "stopped"])
 
 ACTORS = dict(target="actor_files_probe", script="tests/world/actor_files.py")
@@ -314,6 +318,8 @@ program("gamma_attacks", target="gamma_attacks_probe", script="tests/world/gamma
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/gamma_ai.py"])
 program("gamma_lightning", target="gamma_lightning_probe", script="tests/world/gamma_lightning.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/gamma_ai.py", "tests/world/gamma_attacks.py"])
+program("gamma_valves", target="gamma_valves_probe", script="tests/world/gamma_valves.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/gamma_ai.py"])
 program("alpha_ram", target="alpha_ram_probe", script="tests/world/alpha_ram.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py",
                "tests/collision/space.py", "tests/collision/colliders.py"])

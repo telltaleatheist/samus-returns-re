@@ -287,7 +287,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 ## Not ported yet
 
-- **Of the tree:** that all choose their attacks when a tree begins (in 0x371E48, with the settings' +0x11D), what nodes hear of events (0x371DB8). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
+- **Of the tree:** that all choose their attacks when a tree begins (in 0x371E48, with the settings' +0x11D), what nodes hear of events, but for an action's 24 (0x371DB8). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4, and that it chooses another when it waits too long for the one it chose (0x256930, 0x259B00). Who chooses first: [attacks.md](attacks.md), "Taking turns".
 - **Paths:** the sight along a curve (0x5A39D4 with 3); a path
   along the ground, for those who walk (0x25A344).

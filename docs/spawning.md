@@ -69,7 +69,7 @@ of its creatures died. As the level begins it reads them (0x388D04, 0x387FE0): i
 - What else belongs to a group's creatures, the list at +0x60, is kept and goes when she leaves the area (0x386B64, 0x387E58, 0x3885EC). A death in it (in 0x386C7C) is not looked at.
 - The first of a point's two shapes for its creature (0x38A128). The second stops it ([enemy-movement.md](enemy-movement.md)).
 - What its AI's settings and script do once a point has made it (0x25C400). One with an AI part that isn't ported tells its point of its death as if it had none ([ai.md](ai.md)).
-- The Metroids' groups and arenas: 0x59DB00, 0x59DBEC, 0x2A4590, the last death in an arena (0x2A417C), and what a Metroid's point notes on the blackboard (in 0x38A35C). The scenario's list of points that
+- What a Metroid's point notes on the blackboard (in 0x38A35C). The groups of fights that go from cave to cave have a page of their own, [arenas.md](arenas.md). The scenario's list of points that
   have something to make (its +0x2BC).
 - That a point counts as having made none, not one less, when a creature is taken away while the byte +0x154 of the game object is set (in 0x387E98).
 - Nothing on the cartridge's lists uses these: a function that is asked before a creature is made (0x20F41C, 0x216E68), and nine functions that a group can call (0x203D84), which

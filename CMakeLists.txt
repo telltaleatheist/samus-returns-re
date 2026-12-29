@@ -457,6 +457,7 @@ add_library(msr_game STATIC
   src/game/world/ai_states.cpp
   src/game/world/enemy_life.cpp
   src/game/world/frozen_component.cpp
+  src/game/world/arenas.cpp
   src/game/world/arachnus.cpp
   src/game/world/arachnus_attacks.cpp
   src/game/world/arachnus_ball.cpp
@@ -468,6 +469,7 @@ add_library(msr_game STATIC
   src/game/world/gamma_electric_pulse.cpp
   src/game/world/gamma_lightning.cpp
   src/game/world/gamma_climb.cpp
+  src/game/world/gamma_valve.cpp
   src/game/world/gamma_movement.cpp
   src/game/world/glowfly_ai.cpp
   src/game/world/glowfly_parts.cpp
@@ -798,6 +800,8 @@ add_executable(enemy_movement_probe EXCLUDE_FROM_ALL tests/world/enemy_movement_
 target_link_libraries(enemy_movement_probe PRIVATE msr_game)
 add_executable(spawns_probe EXCLUDE_FROM_ALL tests/world/spawns_probe.cpp)
 target_link_libraries(spawns_probe PRIVATE msr_game)
+add_executable(arenas_probe EXCLUDE_FROM_ALL tests/world/arenas_probe.cpp)
+target_link_libraries(arenas_probe PRIVATE msr_game)
 add_executable(samus_dies_probe EXCLUDE_FROM_ALL tests/world/samus_dies_probe.cpp src/app/run_game.cpp)
 target_link_libraries(samus_dies_probe PRIVATE msr_data msr_platform)
 target_include_directories(samus_dies_probe PRIVATE tests/graphics)
@@ -941,6 +945,9 @@ target_include_directories(gamma_reacts_in_play_probe PRIVATE tests/graphics)
 add_executable(gamma_lairs_in_play_probe EXCLUDE_FROM_ALL tests/world/gamma_lairs_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gamma_lairs_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gamma_lairs_in_play_probe PRIVATE tests/graphics)
+add_executable(gammas_flee_in_play_probe EXCLUDE_FROM_ALL tests/world/gammas_flee_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(gammas_flee_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(gammas_flee_in_play_probe PRIVATE tests/graphics)
 add_executable(camera_around_in_play_probe EXCLUDE_FROM_ALL tests/world/camera_around_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(camera_around_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(camera_around_in_play_probe PRIVATE tests/graphics)
@@ -1121,6 +1128,8 @@ add_executable(minimap_probe EXCLUDE_FROM_ALL tests/world/minimap_probe.cpp)
 target_link_libraries(minimap_probe PRIVATE msr_game)
 add_executable(gamma_ai_probe EXCLUDE_FROM_ALL tests/world/gamma_ai_probe.cpp)
 target_link_libraries(gamma_ai_probe PRIVATE msr_game)
+add_executable(gamma_valves_probe EXCLUDE_FROM_ALL tests/world/gamma_valves_probe.cpp)
+target_link_libraries(gamma_valves_probe PRIVATE msr_game)
 add_executable(gamma_attacks_probe EXCLUDE_FROM_ALL tests/world/gamma_attacks_probe.cpp)
 target_link_libraries(gamma_attacks_probe PRIVATE msr_game)
 add_executable(gamma_lightning_probe EXCLUDE_FROM_ALL tests/world/gamma_lightning_probe.cpp)

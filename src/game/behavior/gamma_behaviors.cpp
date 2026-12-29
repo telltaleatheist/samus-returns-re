@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
@@ -12,9 +13,11 @@
 #include "game/world/action_tags.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/animation_component.h"
 #include "game/world/character_movement.h"
 #include "game/world/entity.h"
 #include "game/world/gamma_ai.h"
+#include "game/world/projectile_movement.h"
 
 namespace msr::game {
 
@@ -299,6 +302,62 @@ BehaviorStatus CGammaFleeAction::run(float) {
 }
 
 void CGammaFleeAction::ends(BehaviorStatus) { m_does = Does::kNothing; }
+
+void CGammaGotoValveAction::hold(bool holds) const {
+    if (CAnimationComponent* const animation = animation_of(*m_entity)) animation->hold(holds);
+    const CGammaAIComponent* const ai = gamma_of(m_entity);
+    CAnimationComponent* const its = ai && ai->valve() ? animation_of(*ai->valve()) : nullptr;
+    if (its) its->hold(holds);
+}
+
+void CGammaGotoValveAction::begin() {
+    m_waits = false, m_waited = 0;
+    if (CGammaAIComponent* const ai = gamma_of(m_entity)) ai->choose_valve(true);
+}
+
+void CGammaGotoValveAction::happened(int16_t kind, NamedValues*) {
+    const CGammaAIComponent* const ai = kind == 24 && !is_partly_on_screen(*m_entity) ? gamma_of(m_entity) : nullptr;
+    if (!ai || !ai->own()) return;
+    m_waits = true, m_waited = 0;
+    hold(true);
+}
+
+BehaviorStatus CGammaGotoValveAction::run(float delta) {
+    using Climb = CGammaAIComponent::Climb;
+    CGammaAIComponent* const ai = gamma_of(m_entity);
+    if (!ai || !ai->valve()) return BehaviorStatus::kFailed;
+    if (!ai->own()) return BehaviorStatus::kRunning;
+    if (m_waits) {
+        m_waited = canonical(m_waited + delta);
+        const float waits_for = ai->settings().m_valve_waits_for;
+        if ((waits_for >= 0 && waits_for <= m_waited) || (m_entity->way(Way::kModelUpdater) && is_partly_on_screen(*m_entity))) {
+            m_waits = false, m_waited = 0;
+            hold(false);
+        }
+    }
+    if (!target_of(*m_entity) || !m_entity->way(Way::kAnimation)) return BehaviorStatus::kRunning;
+    const Vector3 here = m_entity->place.place(), way{ai->valve()->place.place().x < here.x ? -1.0f : 1.0f, 0, 0};
+    float off = 500.0f;
+    const Climb climb = ai->climb(way, &off);
+    const bool stands = climb == Climb::kClimbs || climb == Climb::kAtWall || climb == Climb::kCannot || action_has(*m_entity, "Climbing");
+    if (CAINavigationComponent* const navigation = navigation_of(*m_entity)) {
+        NavigationOrder order = to_stand(stands ? 0.0f : 1.0f);
+        order.look = way;
+        order.place = beside(here, way, climb == Climb::kTooNear ? -off : off);
+        navigation->order(order, true);
+    }
+    return BehaviorStatus::kRunning;
+}
+
+// The valve is let go before it could be held no longer: it stays as it was.
+void CGammaGotoValveAction::ends(BehaviorStatus) {
+    CGammaAIComponent* const ai = gamma_of(m_entity);
+    if (ai) ai->choose_valve(false);
+    if (!std::exchange(m_waits, false)) return;
+    m_waited = 0;
+    hold(false);
+    if (ai) ai->went_in();
+}
 
 void CGammaWantsUnfrozenAction::begin() {
     if (CGammaAIComponent* const ai = gamma_of(m_entity)) ai->thaw_in(1.0f, false);
