@@ -14,6 +14,9 @@
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/base/named_values.h"
+#include "game/camera/camera_component.h"
+#include "game/camera/camera_fx.h"
+#include "game/camera/camera_presets.h"
 #include "game/data/file_reader.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_clock.h"
@@ -173,6 +176,18 @@ void show_colors(const DrawnModel& item) {
 
 }  // namespace
 
+// A preset that says that it shakes the camera, and which way.
+struct Shake : CCameraFX {
+    void start() override { std::printf("shakes %s %08x %08x %08x\n", id.c_str(), bits(direction.x), bits(direction.y), bits(direction.z)); }
+};
+void add_preset(const char* name) { g_camera_presets.push_back(new Shake), g_camera_presets.back()->id = StringId(name); }
+void add_shaking_camera() {
+    CEntity& camera = *new CEntity;   // these stay to the end
+    camera.ways[size_t(Way::kCamera)] = new CCameraComponent;
+    game_entities().m_waiting.push_back(&camera);
+    for (const char* const name : {"one", "two"}) add_preset(name);
+}
+
 // The scripts' functions that an action calls here say so.
 void add_told() {
     lua_State* const L = lua::g_state = lua::new_state();
@@ -207,6 +222,7 @@ int main() {
     sound::MusicStates& music = music_that_is_asked();
     sound::MusicStatesLook::begin(music, sound::MusicState::kRelax);
     g_game->m_first_fade.m_rectangle = new FadeRectangle;
+    add_shaking_camera();
     Cartridge rom("rom:/"), save("save:/");
     std::unique_ptr<file::Files> files;
     std::unique_ptr<resource::ResourceManager> resources;
@@ -367,6 +383,9 @@ int main() {
             part->shake(seconds, float(number()));
         } else if (what == "away") {
             part->put_away();
+        } else if (what == "preset") {
+            words >> name, add_preset(name.c_str());
+            continue;
         } else if (what == "sounds") {   // "none", or whether one that is asked for plays
             words >> name;
             there->sounds.plays = name == "1" ? 7 : 0;

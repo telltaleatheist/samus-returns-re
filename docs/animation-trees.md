@@ -147,12 +147,14 @@ different actor files there are 2,584 actions with 12,017 events and 817 notes, 
 | 128, 130, 114 | 1,051, 741, 482 | 89, 78, 84 | handed on to the effects part (+0x194), its vtable +0x74 ([effects.md](effects.md), "What an action sets off") | all three, but for effects that are models; and 86, 115, 116 and 132 |
 | 45 | 670 | 71 | plays a sound (0x358504, 0x35AE84) | up to the audio part |
 | 163, 162 | 548, 223 | 39, 32 | a color of a material changes in so many seconds, or at once | yes |
-| 55 | 353 | 57 | 0x35875C, not read | no |
-| 153 | 247 | 24 | not read | no |
+| 55 | 353 | 57 | ends a sound by its name (0x35875C) | yes |
+| 153 | 247 | 24 | shakes the camera (0x359804) | yes |
 | 224 | 198 | 25 | whether the model can be out of view | yes |
 | 77, 78 | 173, 125 | 23, 13 | hides or shows a part of the model | yes |
 
 Kind 20 has it play another action (0x352508): "Action", from "Frame", with "Force" over one that would not give way, by its attack part with "Is Attack", and with a "Probability" below 1 only by chance. So a Gamma that leaves its lair goes on from one to the next. The kinds 204 to 217 that ask for something first, such as whether it is in the air, are left out.
+
+Kind 153 shakes the camera by one of its presets, "Preset", from "DirX", "DirY" and "DirZ" ([game-object.md](game-object.md), "The camera's presets"). Without a preset, or with one that isn't there, nothing happens; the game's own script has all 46 that the files name.
 
 Kind 60 has the entity itself go (0x358998): after "Time To Delete" seconds, or at once for 0. The dead go this way, by the action of their death; one that already goes isn't put off or hurried (0x593180).
 

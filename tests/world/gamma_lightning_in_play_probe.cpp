@@ -5,6 +5,9 @@
 
 #include "gamma_in_play.h"
 
+#include "game/camera/camera_component.h"
+#include "game/camera/camera_fx.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/animation.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
@@ -53,9 +56,16 @@ Seen seen;
 
 // The pulse that is out, from its first step to its last.
 struct Pulse {
-    uint32_t steps = 0;
+    uint32_t steps = 0, shaken = 0;
+    float shaken_by = 0;
     float widest = 0, grew_at = 0, before = 0, least = 0;
     bool step(const Gamma& it) {
+        const CCameraComponent& camera = *game_camera(game_entities());
+        for (const CCameraFX* const each : camera.m_shakes)
+            if (each->id == StringId("GAMMA_PULSE")) {
+                const Vector3 stands = camera.m_camera->m_object.place(), would = camera.position();
+                ++shaken, shaken_by = std::max(shaken_by, std::hypot(stands.x - would.x, stands.y - would.y)), save("gamma_shakes_" + std::to_string(shaken));
+            }
         const CEntity* const out = it.ai->m_pulse_out.get();
         if (!out) return steps > 0;
         auto* const its = dynamic_cast<CGammaElectricPulse*>(const_cast<CEntity*>(out)->part(StringId("ELECTRICPULSE")));
@@ -115,6 +125,8 @@ const Part kParts[] = {
         if (!gone) return false;
         seen.say();
         std::printf("  the pulse was out for %u steps, grew from %.2f seconds on to %.2f and took %.0f\n", pulse.steps, double(pulse.grew_at), double(pulse.widest), double(pulse.before - pulse.least));
+        std::printf("  the camera shook for %u steps, by up to %.1f\n", pulse.shaken, double(pulse.shaken_by));
+        check(pulse.shaken > 0 && pulse.shaken_by > 1, "the camera shakes as it comes");
         check(pulse.widest == 1.0f, "it leaves a pulse, which grows to all of its size and is gone");
         check(pulse.before - pulse.least > 0, "it reaches her");
         return true;
@@ -187,5 +199,5 @@ const std::span<const Part> parts = kParts;
 
 int main() {
     static_cast<void>(&doors_are);
-    return play(9000, 14);
+    return play(9000, 15);
 }

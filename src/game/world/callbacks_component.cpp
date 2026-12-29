@@ -8,6 +8,7 @@
 #include "crt/random.h"
 #include "game/base/named_values.h"
 #include "game/camera/camera_around.h"
+#include "game/camera/camera_presets.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -272,6 +273,18 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 24: case 27: case 92: case 98: case 189: case 193:   // 0x00357DA8. Left out: the other kinds that come there
             if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->happened(kind, arguments);
             return;
+        case 153: {   // 0x00359804
+            static const StringId kPreset("Preset"), kWay[] = {StringId("DirX"), StringId("DirY"), StringId("DirZ")};
+            String preset;
+            Vector3 way{0, 0, 0};
+            arguments->get(kPreset.hash(), &preset);
+            if (!*preset.c_str()) return;
+            arguments->get_number(kWay[0], &way.x);
+            arguments->get_number(kWay[1], &way.y);
+            arguments->get_number(kWay[2], &way.z);
+            shake_camera(StringId(preset.c_str()), way);
+            return;
+        }
         case 156: {   // 0x0035A2C8
             static const StringId kPersistence("PERSISTENCE");
             if (CComponent* const its = entity->part(kPersistence); its && is_a(*its, &CPersistenceComponent::s_class)) static_cast<CPersistenceComponent*>(its)->happened(kind);
