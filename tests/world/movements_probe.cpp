@@ -528,6 +528,7 @@ bool msr::game::find_on_screen(const Vector3& at, uint32_t, ScreenPoint& point) 
 int main() {
     crt::set_game_float_mode();
     build_classes();
+    CTunableSamusGrappleMovementState::s_tunable.gravity_multiplier = 0.75f;
     listen_to_sounds();
     Cartridge rom, save;
     std::unique_ptr<file::Files> files;

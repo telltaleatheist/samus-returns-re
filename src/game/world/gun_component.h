@@ -104,9 +104,10 @@ class CGunComponent : public CComponent {
     // +0xD8 not kept, 1 byte: a switch that nothing turns on
     bool m_charge_given = false;                     // +0xD9, by fill_charge(): the shot's bit 0x100
     bool mDA = false;                                // +0xDA, the fire button is held
+    bool m_is_locked = false;                        // +0xDB, no gun changes, while the Grapple Beam draws her
     bool m_second_readied = false;                   // +0xDD, or put away in this step
     bool m_second_chosen = false;                    // +0xDE, another one in this step
-    // +0xDB not kept, 2 bytes: nothing ported reads it. While +0xDB is on, which a script sets (0x002AB168), no gun changes
+    // +0xDC not kept, 1 byte: nothing ported reads it
     // +0xDF not kept, 81 bytes: nothing ported reads it
     sound::SoundId m_charge_heard = 0;               // +0x130, a handle in the original
     bool m_charge_is_loud = false;                   // +0x138: as loud as it gets, and then half as loud for good

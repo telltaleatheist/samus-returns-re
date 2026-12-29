@@ -130,6 +130,18 @@ void CGrapplePointComponent::let_go() {
 }
 
 // A block that she pulls along in the middle of the side that faces the beam's start, a creature at its collider for it, and the others at their place.
+Vector3 CGrapplePointComponent::hangs_at() const {
+    static const StringId kHangPoint("HangPoint");
+    float wide = 50;
+    auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
+    if (const Collider* const its = colliders ? colliders->find(kHangPoint) : nullptr) {
+        const Bounds3 box = its->m_shape->box(its->m_shape->m_place);
+        wide = canonical(canonical(box.most.x - box.least.x) * 0.5f);
+    }
+    const Vector3 at = entity->place.place(), out = msr::turned(Vector3{0, 0, canonical(wide + 50.0f)}, entity->place.angles());
+    return {canonical(at.x + out.x), canonical(at.y + out.y), canonical(at.z + out.z)};
+}
+
 Vector3 CGrapplePointComponent::where_held() const {
     static const StringId kOfEnemy("GrapplePoint");
     const Vector3 at = entity->place.place();

@@ -87,7 +87,7 @@ All 961 conditions that the levels give are named for damage: by spikes (645), b
 **A trigger that harms** (+0x18C) is one with a condition whose damage is above 0, and +0x190 has the kinds of the last of those. It changes two things besides:
 
 - **Edges** (0x1F2A60, the game's +0x12E): Samus can't take hold of one while she is in such a trigger, unless it is water, brambles, heat or lava. It is looked at each time the player goes into a trigger or out of one.
-- **Her body** (0x5AA458): while she hangs from an edge she counts as not in it, unless her animation plays the action "grapplehang". The ball always counts.
+- **Her body** (0x5AA458): while the Grapple Beam draws her to a point to hang from she counts as not in it, until her animation plays the action "grapplehang" ([grapple-beam.md](grapple-beam.md), "She hangs"). Hanging from an edge she counts, and so does the ball always.
 
 ## Water, and what slows
 

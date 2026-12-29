@@ -242,7 +242,7 @@ struct Level {
             its.moves.origin = three(), its.entity.place.put_at(three()), its.entity.mCC = three(), its.entity.mD8 = given.real();
         } else if (what == "hangs") {
             const uint32_t how = given.next();
-            static_cast<CSamusMovement&>(players[0]->moves).m_moves_as = how & 1 ? MovesAs::kHangs : MovesAs::kUsual;
+            static_cast<CSamusMovement&>(players[0]->moves).m_grapple.m_as = how & 1 ? GrapplesAs::kHangs : GrapplesAs::kNone;
             players[0]->entity.ways[size_t(Way::kAnimation)] = how & 2 ? &players[0]->plays : nullptr;
         } else if (what == "scripted") {
             const uint32_t who = given.next(), has = given.next();

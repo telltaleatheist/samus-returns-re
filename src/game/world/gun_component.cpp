@@ -434,7 +434,7 @@ void CGunComponent::use_second(bool second, bool tells) {
     const CEntity* const samus = game_entities().m_first_player.get();
     if (auto* const hers = samus && samus != entity ? dynamic_cast<CGunComponent*>(samus->way(Way::kGun)) : nullptr) hers->use_second(second, std::exchange(tells, false));
     m_first_asked = !second;
-    if (!m_second || !m_gun || m_gun->m_in_use != second || !m_second->is_owned()) return;
+    if (!m_second || !m_gun || m_gun->m_in_use != second || !m_second->is_owned() || m_is_locked) return;
     put_down(second ? static_cast<CGun*>(m_gun) : m_second);
     m_uses_first = !second;
     if (second) leave_empty();
@@ -450,6 +450,7 @@ void CGunComponent::leave_empty() {
 void CGunComponent::next_gun() {
     const CEntity* const samus = game_entities().m_first_player.get();
     if (auto* const hers = samus && samus != entity ? dynamic_cast<CGunComponent*>(samus->way(Way::kGun)) : nullptr) return hers->next_gun();
+    if (m_is_locked) return;
     size_t now = 0;
     if (m_uses_first) {
         for (size_t i = 0; i < m_groups.size(); ++i)
@@ -501,7 +502,7 @@ void CGunComponent::use_strongest() {
 void CGunComponent::renew() {
     CComponent::renew();
     mA8 = 0;
-    mAC = m_charge_waits = mDA = false;
+    mAC = m_charge_waits = mDA = m_is_locked = false;
     forget_charge();
     mB0 = 1;
     m_gun_before = m_gun_waits = StringId();
@@ -514,6 +515,7 @@ void CGunComponent::begins_to_play(CEntity* before) {
     use_second(m_second && m_second->is_owned() && !other->m_first_asked, false);
     script::call("guicallbacks.OnPlayerSecondaryGunsChanged");
     mDA = other->mDA;
+    m_is_locked = false;
 }
 
 void CGunComponent::player_is_reset(Blackboard&) {

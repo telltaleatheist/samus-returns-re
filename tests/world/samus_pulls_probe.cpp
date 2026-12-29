@@ -1,4 +1,4 @@
-// Samus pulls at what the Grapple Beam holds, on the requests of tests/world/samus_pulls.py, which has the original's side. stdin: a command to a line; stdout: what was started and told, how she, her beam and the point
+// Samus pulls at what the Grapple Beam holds, or hangs from it, on the requests of tests/world/samus_pulls.py and samus_hangs_at_points.py, which have the original's side. stdin: a command to a line; stdout: what was started and told, how she, her beam and the point
 // are after it, and a line with a dot.
 #include <bit>
 #include <cstdio>
@@ -20,7 +20,9 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
+#include "game/math/vector2.h"
 #include "game/reflection/class.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
@@ -38,10 +40,11 @@ using namespace msr::game;
 
 namespace {
 
-enum Tag : uint32_t { kGrapples = 1, kSpins = 2, kNotPulled = 4 };
+enum Tag : uint32_t { kGrapples = 1, kSpins = 2, kNotPulled = 4, kSmallest = 8, kCrouches = 16, kRuns = 32 };
 uint32_t tags = 0;                                   // what her action says, and the point's
 const CEntity* point_entity = nullptr;
 ActionCall::Span span;
+bool hangs = false;                                  // the point is one to hang from
 std::string out;
 
 void add(uint32_t value) {
@@ -51,6 +54,10 @@ void add(uint32_t value) {
 }
 void add(float value) { add(std::bit_cast<uint32_t>(value)); }
 void add(const Vector3& of) { add(of.x), add(of.y), add(of.z); }
+void add(const Matrix& of) {
+    for (int i = 0; i < 3; ++i)
+        for (const float each : of.rows[i]) add(each);
+}
 
 struct Told : EffectObject {                         // an effect that is only on or off
     void set_angles(const Vector3&) override {}
@@ -61,10 +68,11 @@ struct Told : EffectObject {                         // an effect that is only o
     bool m_ended = false;
 };
 struct Node : CAnimatedNode {                        // says what is started
-    void play(float seconds, const Action& action, uint32_t flags) override { out += std::string("plays ") + action.name.c_str(), add(seconds), add(flags), out += "\n"; }
+    void play(float seconds, const Action& action, uint32_t flags) override { out += std::string("plays ") + action.name.c_str(), add(seconds), add(flags), out += "\n", m_playing.m28 = nullptr, m_playing.m14 = 1, m_tree->m144 = this; }   // so what is kept of a motion stays
 };
 
-constexpr const char* kActions[] = {"relaxshot", "grapplerelaxwide", "grappledragwide", "relax", "grapplerelaxwideturn", "relaxshot2drag", "fall", "another drag", "an event's"};
+constexpr const char* kActions[] = {"relaxshot", "grapplerelaxwide", "grappledragwide", "relax", "grapplerelaxwideturn", "relaxshot2drag", "fall", "another drag", "an event's",
+                                      "grappleinit", "grapplehanginit", "grapplehanginitshort", "grapplehang"};
 
 struct Her {
     CEntity entity, actor, point_of;
@@ -75,7 +83,8 @@ struct Her {
     CAnimationComponent plays;
     CSamusGunComponent guns;
     CFXComponent effects, its_effects, dusts;
-    CCollisionComponent body;
+    CCollisionComponent body, own_body;
+    Collider marked;
     CCharClassGrapplePointComponent says;
     CGrapplePointComponent point;
     CCharClassComponent beam_says;
@@ -106,7 +115,7 @@ struct Her {
         auto* const set = new ActionSet(part.name, int32_t(std::size(kActions)), &group);
         for (const char* const name : kActions) {
             Action& one = *actions.emplace_back(new Action(1));
-            one.name = StringId(name), one.m14 = 0.75f, one.seconds = 10, one.frames = 300, one.set = set;
+            one.name = StringId(name), one.m14 = 0.75f, one.seconds = 10.0f / float(actions.size()), one.frames = 300, one.flags = Action::kTurnsIt, one.set = set;
             set->actions.add(one.name, &one);
         }
         group.sets.add(part.name, set);
@@ -142,7 +151,7 @@ const ActionCall::Span* action_tag(const CEntity& entity, const char* tag) { ret
 bool action_has(const CEntity& entity, const char* tag) {
     const std::string name = tag;
     if (&entity == point_entity) return name == "Ignore Grapple Pull" && tags & kNotPulled;
-    return (name == "Grapple" && tags & kGrapples) || (name == "Spin Jump" && tags & kSpins);
+    return (name == "Grapple" && tags & kGrapples) || (name == "Spin Jump" && tags & kSpins) || (name == "Need Smallest Hittable" && tags & kSmallest) || (name == "Crouch" && tags & kCrouches) || (name == "Run" && tags & kRuns);
 }
 bool has_action(const CEntity&, const char*) { return false; }
 bool plays_action(const CEntity&, const char*) { return false; }
@@ -177,13 +186,15 @@ int main() {
             her->says.m_drag_action = next() ? StringId("another drag") : StringId("");
             her->point.m_used = int32_t(next());
             her->point_of.place.put_at(three());
-            for (const char* const name : {"GrapplePoint", "CollisionHitLeft", "CollisionHitRight"}) {
+            float wide = 50;
+            if (hangs = her->says.m_kind == GrappleKind::kHang) her->point_of.place.take_angles(three()), wide = real();
+            for (const char* const name : {"GrapplePoint", hangs && wide > 0 ? "HangPoint" : "CollisionHitLeft", "CollisionHitRight"}) {
                 ColliderRow row;
                 row.m_collider = std::make_unique<Collider>();
                 Collider& one = *row.m_collider;
                 one.m_name = row.m_name = StringId(name);
                 auto box = std::make_unique<BoxShape>();
-                box->m_least = {-50, -50}, box->m_most = {50, 50}, one.m_shape = std::move(box);
+                box->m_least = {-wide, -50}, box->m_most = {wide, 50}, one.m_shape = std::move(box);
                 one.m_place = place_and_scale(three(), {1, 1, 1});
                 one.m_part = &her->body, row.m_goes_along = false;
                 her->body.m_rows.push_back(std::move(row));
@@ -202,7 +213,7 @@ int main() {
             continue;
         }
         if (what == "step") {
-            frame.seconds = 1.0f / 30, frame.turn = scale_matrix(2, 2, 2);
+            frame.seconds = hangs ? real() : 1.0f / 30, frame.turn = scale_matrix(2, 2, 2);
             const Vector3 at = three(), angles = three();
             for (ObjectPlace* const each : {&her->entity.place, &frame.from, &frame.to}) each->put_at(at), each->take_angles(angles);
             frame.to.put_at(three());
@@ -219,6 +230,39 @@ int main() {
             her->moves.dies();
         } else if (what == "lives") {
             her->moves.lives_again();
+        } else if (what == "tuned") {
+            auto& its = CTunableSamusGrappleMovementState::s_tunable;
+            for (float* const each : {&its.init_hang_distance, &its.going_to_grapple_min_speed, &its.going_to_grapple_max_speed, &its.going_to_hang_accel, &its.going_to_hang_perpendicular_friction, &its.hang_arrive_desired_time,
+                                      &its.to_grapple_perpendicular_friction_interp_speed, &its.to_grapple_target_distance_interp_speed, &its.direction_max_speed_interp_speed}) *each = real();
+        } else if (what == "air") {
+            her->moves.seconds_in_air = real(), her->moves.falling_seconds = real();
+        } else if (what == "more") {                 // what is added to her speed, and what is kept of a motion
+            her->moves.added = three();
+            her->plays.mA8 = next();
+            ObjectPlace kept;
+            kept.put_at({5, 6, 7}), kept.take_angles(three());
+            her->plays.m_motion = kept.matrix();
+        } else if (what == "jump") {
+            tags = next(), beam.m_lets_go = false, her->gun->jump_pressed();
+            out += "lets go " + std::to_string(beam.m_lets_go) + "\n";
+        } else if (what == "touch") {
+            Touch touch;
+            touch.m_contact.m_normal = {real(), real(), 0};
+            const bool stops = CSamusMovement::stops_in_flight(touch.m_contact.m_normal);
+            out += "stops " + std::to_string(stops) + "\n";
+            const MoveOptions options;
+            const Motion motion;
+            const MoveStep step;
+            MoveState state;
+            if (!stops && her->moves.m_moves_as == MovesAs::kGrapples && her->moves.hangs_by_grapple()) out += "touched " + std::to_string(her->moves.touched(touch, {{}, options, motion, step, state})) + "\n";
+        } else if (what == "hittable") {
+            const char* const names[] = {"", "Spin Jump Collider", "To Morph Collider"};
+            tags = next(), her->moves.m_hit_at = StringId(names[next()]), her->moves.m_hittable = &her->marked;
+            her->entity.ways[size_t(Way::kCollision)] = &her->own_body, her->own_body.entity = &her->entity;
+            her->moves.choose_hittable();
+            her->entity.ways[size_t(Way::kCollision)] = nullptr;
+            out += std::string("hit at ") + her->moves.m_hit_at.c_str() + (her->moves.m_hittable == &her->marked ? " as before" : "") + "\n";
+            her->moves.m_hittable = nullptr;
         } else if (what == "event") {
             her->aim.m_holds = next();
             NamedValues with;
@@ -235,6 +279,15 @@ int main() {
         std::snprintf(text, sizeof text, "\naim %d %d\nbeam %d", int(her->aim.m_state), her->aim.m_direction, int(beam.m_state));
         out += text, add(beam.m_length), add(beam.m_seen_length);
         out += "\nlook", add(moves.look), out += " speed", add(moves.speed);
+        if (hangs) {
+            const SamusGrapple& its = moves.m_grapple;
+            const GrapplePull& how = its.m_draws;
+            std::snprintf(text, sizeof text, "\nhangs %d %d locked %d", int(its.m_as), int(its.m_hang), her->guns.m_is_locked);
+            out += text, add(its.m_hangs_at), add(its.m_turn), add(its.m_turn_seconds), add(its.m_turn_left);
+            for (const float each : {how.m_added, how.m_friction, how.m_distance, how.m_arrives, how.m_most}) add(each);
+            out += " added", add(moves.added), out += " air " + std::to_string(moves.in_air), add(moves.seconds_in_air), add(moves.falling_seconds);
+            if (what == "step") out += "\nframe", add(frame.m60), add(frame.carried), add(frame.turn);
+        }
         if (what == "step") {
             out += "\nto", add(frame.to.place()), add(frame.to.angles()), out += " turn", add(frame.turn.rows[0][0]);
         }

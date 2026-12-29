@@ -51,6 +51,9 @@ class CGrappleBeamComponent : public CWeaponMovement {
     // The fire button is let go: it comes back, or, if it holds something, may let go of it from its next step on. And it is pressed again. @ 0x0039983C, 0x0039992C
     void button_let_go();
     void button_pressed() { m_lets_go = false; }
+    void ask_to_let_go() { m_lets_go = true; }                       // as soon as her action lets it. In 0x00399214
+    // A wall is between what it holds and her. `anew`: from her muzzle as it is now, which she asks for as she is first drawn to a point (0x00436454). @ 0x00399F74
+    bool is_shut_off(bool anew);
     void let_go();                                                   // of what it holds, and comes back. @ 0x0039A718
     void come_back();                                                // the same, and also if it still flies. @ 0x0039A834
     std::vector<Matrix> places_of_pieces() const;                    // inline at 0x0039A8C8
@@ -98,8 +101,6 @@ class CGrappleBeamComponent : public CWeaponMovement {
     void take_hold(const Touch& touch, CGrapplePointComponent& point);   // or not, and comes back. @ 0x00399D94
     void hang_on(CGrapplePointComponent& point);                     // @ 0x0039A2DC
     void drop_held();                                                // inline at 0x00399194, 0x003984B4
-    // A wall is between what it holds and her. `anew`: from her muzzle as it is now, which her swinging asks for (0x00436454). @ 0x00399F74
-    bool is_shut_off(bool anew);
     void let_go_if_asked();                                          // @ 0x00399A7C
     bool stays_held() const;                                         // her action says so, or she stands in something. Inline at 0x00399A7C, 0x00398514
     // A line that passes near a point to swing from takes it, if she moves or pushes the stick that way. @ 0x005BB468

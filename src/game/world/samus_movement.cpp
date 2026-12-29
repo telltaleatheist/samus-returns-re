@@ -733,12 +733,12 @@ void CSamusMovement::find_rise(float delta) {
     }
 }
 
-// Left out: the Grapple Beam's own share (0x007C3F00).
 float CSamusMovement::gravity_of_action() const {
     static const StringId kTweak("Tweak Gravity"), kGravityIs("Gravity"), kSeconds("Min Time On Air To Apply");
     const CAnimationComponent* const its = animation_of(*entity);
     float pull = kHerGravity, after = 0;
     if (NamedValues* const says = its && its->m_tree ? its->tag(kTweak) : nullptr) says->get_number(kGravityIs, &pull), says->get_number(kSeconds, &after);
+    if (its && action_has(*entity, "Grapple")) return canonical(CTunableSamusGrappleMovementState::s_tunable.gravity_multiplier * kHerGravity);
     return seconds_in_air < after ? kHerGravity : pull;
 }
 
@@ -860,8 +860,13 @@ bool CSamusMovement::is_past_edge(const Touch& touch, const MoveRound& round, co
     return turns(normal, other) && close(other, on ? edge.to : edge.from);
 }
 
+bool CSamusMovement::stops_in_flight(const Vector3& normal) { return !near(std::fabs(normal.x), 1, 0.1f) && !near(std::fabs(normal.y), 1, 0.1f); }
+
 bool CSamusMovement::touched(const Touch& touch, const MoveRound& round) {
-    if (m_moves_as == MovesAs::kGrapples) return CCharacterMovement::touched(touch, round);   // @ 0x003F664C, 0x00329DC0
+    if (m_moves_as == MovesAs::kGrapples) {          // @ 0x003F664C, 0x00329DC0
+        if (hangs_by_grapple() && !stops_in_flight(touch.m_contact.m_normal)) return false;
+        return CCharacterMovement::touched(touch, round);
+    }
     if (is_crushed_by(touch)) return false;
     const CSamusGunComponent* const breaks = own_gun();
     const bool slows = !(breaks && breaks->would_break(touch)) && !gives_way(touch);
@@ -1039,16 +1044,24 @@ void CSamusMovement::ground_changed() {
     use_collider(on_ground ? usual_collider() : its ? its->find(kNotSupported) : nullptr);
 }
 
-// Left out: none while she hangs from the Grapple Beam in some way (her states' part).
+// None as the Grapple Beam draws her.
 void CSamusMovement::choose_hittable() {
     static const StringId kSpinning("Spin Jump Collider"), kSmallest("To Morph Collider"), kCrouching("Crouch Collider"), kRunning("Run Collider"), kStanding("Stand Collider");
     CPlayerMovement::choose_hittable();
     CCollisionComponent* const its = colliders();
     if (!its) return;                                // FIX (A): the original reads through null
-    const StringId& now = action_has(*entity, "Spin Jump") ? kSpinning : action_has(*entity, "Need Smallest Hittable") ? kSmallest : action_has(*entity, "Crouch") ? kCrouching
+    constexpr uint32_t kHit = kHittablePlayer | kBreakableTileBlocker;
+    const bool spins = action_has(*entity, "Spin Jump"), small = !spins && action_has(*entity, "Need Smallest Hittable");
+    if (!spins && !small && m_moves_as == MovesAs::kGrapples && hangs_by_grapple() && m_grapple.m_hang == GrappleHang::kGoes) {
+        if (m_hit_at == StringId()) return;
+        its->take_layers(m_hit_at, kHit);
+        m_hit_at = StringId();
+        m_hittable = nullptr;
+        return;
+    }
+    const StringId& now = spins ? kSpinning : small ? kSmallest : action_has(*entity, "Crouch") ? kCrouching
                         : action_has(*entity, "Run") ? kRunning : kStanding;
     if (m_hit_at == now) return;
-    constexpr uint32_t kHit = kHittablePlayer | kBreakableTileBlocker;
     its->take_layers(m_hit_at, kHit);
     m_hit_at = now;
     m_hittable = its->add_layers(now, kHit);

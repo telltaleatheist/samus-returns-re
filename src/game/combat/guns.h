@@ -226,7 +226,7 @@ class CSpazerBeamGun : public CBeamGun {
 };
 
 // vtable 0x006CE498. It comes into her hand by itself while she aims at what it can take hold of. docs/grapple-beam.md
-// Its beam is an actor of its own, made with her. Without one the gun is as while its beam rests. Left out: that a jump lets go of what she hangs from (0x00399214).
+// Its beam is an actor of its own, made with her. Without one the gun is as while its beam rests.
 class CGrappleBeamGun : public CPrimaryGun {
  public:
     static constexpr uint32_t k3dsSize = 0x15C0;
@@ -243,7 +243,7 @@ class CGrappleBeamGun : public CPrimaryGun {
     void put_away() override;                        // @ 0x002D5DDC
     int pressed() override;                          // @ 0x002D5F04
     int let_go() override;                           // @ 0x002D5E80
-    void jump_pressed() override;                    // a spin ends the beam. @ 0x002D5F28
+    void jump_pressed() override;                    // a spin ends the beam, and she lets go of what she hangs from. @ 0x002D5F28, 0x00399214
     void landed() override;                          // @ 0x002D6974
     void turns() override;                           // the beam goes, unless it holds something. @ 0x002D6870
     bool holds_laser() const override;               // @ 0x005AA798

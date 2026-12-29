@@ -33,7 +33,7 @@ In play (state 2 of its menu) the lower screen was touched for what no button of
 | a weapon button that is chosen already | it blinks, with a sound | 0x491260 | the blink's function, not from here | none |
 | the small button for the menu | the pause menu | 0x4851F0 | no; START's way is (0x488C34) | START |
 
-- **Every touch needs** the play's state and panels that aren't locked, as they are under a message; the weapon buttons also that no other state is coming and that no script keeps the gun from changing (+0xDB of it, which isn't kept here).
+- **Every touch needs** the play's state and panels that aren't locked, as they are under a message; the weapon buttons also that no other state is coming and that the Grapple Beam isn't drawing her, which keeps the gun from changing (+0xDB of it).
 - **Our buttons go the same ways** (`src/game/menus/touch_in_play.h`, `src/upgrades/lower_screen_buttons.h`), so the game's rules decide what comes of them: without the item nothing happens.
 - **R2 is R with the second button touched.** While it is held her input part hears R, and as soon as the missiles are ready the Super Missiles are chosen; when it is let go the missiles are chosen again, so that R1 is theirs alone. Without Super Missiles, and as the ball, it does nothing.
 - **The click is the game's own action `SwitchGun`,** which has a button that the 3DS doesn't have ([input.md](input.md)). It goes to the next group of beams that she has: the main beam, the Ice Beam, the Grapple Beam and around. While missiles are ready it goes through those.

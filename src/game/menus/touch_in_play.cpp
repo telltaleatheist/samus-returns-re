@@ -40,7 +40,7 @@ void touch_weapon(WeaponButton button) {
     if (!menu || menu->m_is_changing || g_menus->m_pauses_game_too) return;
     const CEntity* const samus = game_entities().m_first_player.get();
     auto* const guns = samus ? dynamic_cast<CGunComponent*>(samus->way(Way::kGun)) : nullptr;
-    if (!guns) return;
+    if (!guns || guns->m_is_locked) return;
     const size_t which = static_cast<size_t>(button);
     if (!guns->uses_second()) {
         if (which < guns->m_groups.size() && !guns->m_groups[which].empty()) guns->select(guns->m_groups[which][0]->m_name);

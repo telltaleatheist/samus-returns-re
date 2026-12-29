@@ -231,7 +231,7 @@ class Original(movements.Original):
             guest.new_name(at, text)
         guest.uc.mem_write(self.game + 0x12E, b"\1")
         guest.put(0x76F228, self.room("bosses", 0x98))
-        guest.put(0x7C3E48 + 0xB8, 0x3F800000)          # the Grapple Beam's share of gravity, left out in ours
+        guest.put(0x7C3E48 + 0xB8, 0x3F400000)          # the Grapple Beam's share of gravity, as the probe has it
 
     has_actions = True
 

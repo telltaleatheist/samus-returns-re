@@ -56,20 +56,44 @@ struct SamusHanging :                                // @ 0x003BBD34
     bool m_aimed_freely = false;                     // +0x56, in the last step
 };
 
-// By what the Grapple Beam holds. Left out: her ways to swing and to hang from it, for which this one isn't begun.
+// What it is that she does by what the Grapple Beam holds, each an object with that number in the original. Left out: that she swings, 2.
+enum class GrapplesAs : uint32_t { kNone = 1, kHangs = 3, kPulls = 4 };
+// And how far she is as she hangs from it.
+enum class GrappleHang : uint32_t { kNone = 1, kGoes = 2, kThere = 3 };
+
+// How fast she is drawn to a point.
+struct GrapplePull {                                 // @ 0x003F83B4
+    static constexpr uint32_t k3dsSize = 0x14;
+    float m_added = 0;                               // +0x00, to her speed in a second, at most
+    float m_friction = 0;                            // +0x04, of what of her speed is across the way; below 0: none of that is left
+    float m_distance = 0;                            // +0x08, from the point, where she ends
+    float m_arrives = 0;                             // +0x0C, seconds that the last of the way takes
+    float m_most = 0;                                // +0x10, her speed
+};
+
+// By what the Grapple Beam holds. Left out: her way to swing from it, for which this one isn't begun.
 // vtable 0x006DBC3C
 struct SamusGrapple : SamusWay {                     // @ 0x003F8710
     static constexpr uint32_t k3dsSize = 0x39C;
 
     explicit SamusGrapple(CSamusMovement* whose) : SamusWay(whose, MovesAs::kGrapples) {}
 
-    // +0x0C not kept, 624 bytes: the machine of the four ways to do it, and the first three
+    // +0x0C not kept, 8 bytes: the machine of the four ways to do it
+    GrapplesAs m_as = GrapplesAs::kNone;             // +0x14, there a pointer to one of them
+    // +0x18 not kept, 440 bytes: a list of them, and the first two
+    // The third, she hangs, vtable 0x006DF3C0.
+    GrappleHang m_hang = GrappleHang::kNone;         // +0x1D0, there a pointer to one of its three states
+    Vector3 m_hangs_at{0, 0, 0};                     // +0x270
     // The fourth, she pulls, vtable 0x006DF404: her feet are on the ground and she does. Left out there: that she came to it in the air, which ends at once.
     bool m_pulls = false;                            // +0x290, there a pointer to one of its three states
     bool m_has_finished = false;                     // +0x2C4, it came off
     int32_t m_stage = 0;                             // +0x2C8, what the action's "PullStage" said last
     ObjectRef m_point;                               // +0x338
-    // +0x33C not kept, 96 bytes: how a swing turns, and the step's frame
+    Matrix m_turn = scale_matrix(1, 1, 1);           // +0x33C, that she has to do while she is drawn, bit by bit
+    float m_turn_seconds = 0;                        // +0x37C, for all of it
+    float m_turn_left = 0;                           // +0x380
+    GrapplePull m_draws;                             // +0x384
+    // +0x398 not kept, 4 bytes: the step's frame
 };
 
 // vtable 0x006CDC74. Left out by name in docs/movement.md: the stick and buttons, what actions decide, creatures.
@@ -94,7 +118,7 @@ class CSamusMovement : public CPlayerMovement {
     void fall_ended() override;                                      // @ 0x002C8E48
     void let_run(bool on) override { may_run = on; }                 // @ 0x002C5704
     void choose_hittable() override;                                 // @ 0x002CA9B4
-    Collider* harmed_collider() override;                            // none while she hangs from an edge. @ 0x005AA458
+    Collider* harmed_collider() override;                            // none while the Grapple Beam draws her to where she will hang. @ 0x005AA458
     void colliders_are_new() override { m_hit_at = StringId(); }     // @ 0x002CA38C
     void turned_on() override;                                       // @ 0x002CCC40
     void lives_again() override { ask_for(MovesAs::kUsual); }        // @ 0x002CC600
@@ -207,6 +231,8 @@ class CSamusMovement : public CPlayerMovement {
     void lower_gun();                                                // an action's event 182. A part of 0x002C86B4
     void happened(int16_t kind);                                     // its events 4, 161 and 169. @ 0x003BAE5C, a part of 0x002C86B4
     void step_state(StepFrame& frame);                               // @ 0x006A9D88
+    bool hangs_by_grapple() const { return m_grapple.m_as == GrapplesAs::kHangs; }   // or is on her way. @ 0x005AA4B8
+    static bool stops_in_flight(const Vector3& normal);              // what is touched as she is drawn to a point: not what is level or upright. @ 0x00435A48
     void pull_event(NamedValues& arguments);                         // and 42, as she pulls. @ 0x00436B24
     const Vector3& hangs_at() const { return m_hanging.m_edge; }     // @ 0x001EB978
 
@@ -259,13 +285,21 @@ class CSamusMovement : public CPlayerMovement {
     // samus_grapple.cpp
     CGrappleBeamComponent* grapple_beam() const;                     // of the gun in her hand, or null
     CGrapplePointComponent* grapple_point() const;                   // the one that this began with, or null. @ 0x003F6EA4
-    bool grapples_now() const;                                       // the beam holds what she can pull. The start of 0x0036E160
+    bool grapples_now() const;                                       // the beam holds what she can hang from or pull. The start of 0x0036E160
     void begin_grapple();                                            // @ 0x003F8520, 0x00436AC4
     void step_grapple(StepFrame& frame);                             // @ 0x003F8484, 0x0034BC30
     void leave_grapple();                                            // from outside, or as it is over. @ 0x003F683C, 0x003F83C4, 0x003F6920
     void end_pull();                                                 // @ 0x0029F064, 0x00436CE4
-    void finish_pull(StepFrame& frame);                              // @ 0x0034B518, 0x0034B740
-    void relax_from_pull(StepFrame& frame);                          // she let go before it came off. @ 0x0034B81C
+    void finish_grapple(StepFrame& frame);                           // @ 0x0034B518, 0x0034B740, 0x0034B690
+    void relax_from_grapple(StepFrame& frame);                       // she let go before it came off. @ 0x0034B81C
+    void begin_hanging_by_grapple();                                 // @ 0x00435DB0, 0x00436454
+    void step_hanging_by_grapple(StepFrame& frame);                  // @ 0x00436120, 0x004362BC, 0x00435AC4
+    void hang_there();                                               // she is there. @ 0x00435B74
+    void end_flight();                                               // @ 0x002AB168
+    void be_still();                                                 // no speed, and none that is added
+    void draw_to(StepFrame& frame, const GrapplePull& how);          // nearer to the point. @ 0x003F72A8
+    bool play_turning(const char* name, float seconds, const Matrix& now, const Vector3& to);   // below 0: for as long as the action takes. @ 0x003F6EC4
+    void turn_on(StepFrame& frame);                                  // a step of that turn. @ 0x003F6DBC
     void begin_pulling();                                            // @ 0x00436FE8
     void step_pulling(StepFrame& frame);                             // @ 0x00436D00
     float pull_way(const CGrapplePointComponent& point, float* angle, float* across) const;   // how much the stick is pushed toward it. A part of both

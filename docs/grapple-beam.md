@@ -1,6 +1,6 @@
 # The Grapple Beam
 
-What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, the beam, which flies, holds on, and comes back, and that she pulls a block off the wall with it. Not in it yet: a block that she pulls along, and that she is drawn to a point or swings from it.
+What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, the beam, which flies, holds on, and comes back, that she is drawn to a point and hangs there, and that she pulls a block off the wall with it. Not in it yet: a block that she pulls along, and that she swings from a point.
 
 ## What it takes hold of
 
@@ -54,11 +54,26 @@ An actor of its own, "grapplebeam", which her gun makes as Samus begins to play 
 
 **A quirk that is kept:** the help for a swing works only while her muzzle is above the level's zero (0x5BB4B8 on compares the place itself with 0, not a distance).
 
-Left out, for what a point does: that a jump lets go of what she hangs from (0x399214), and her ways to be drawn to a point and to swing (0x436454 and more).
+Left out: her way to swing (0x43EED0 and more).
+
+## She hangs
+
+`src/game/world/samus_grapple.cpp`. Once the beam holds a point, her way to move is the second of the four ([movement.md](movement.md), "Samus hangs from an edge"; 0x36E160). What she does then is again one of four, by the kind of the point (0x3F8520): nothing (1), swing (2), hang (3), pull (4). With one to hang from (0x435DB0):
+
+- **Where she hangs** (0x4361AC): in front of the point, by half the width of its collider "HangPoint" and 50 more. How its actor is turned says where the front is.
+- **From near** she is there at once: within the tunable "init_hang_distance" of `CTunableSamusGrappleMovementState`. She plays "grapplehanginitshort".
+- **From farther away she is drawn** (0x4362BC, 0x3F72A8), and plays "grappleinit". Her speed toward the point is what would bring her there in one step, but no more than a most and, near the end, what the last of the way allows in its time. She gets faster by so much a second at the most, and what of her speed is across the way is slowed or taken from her. All these numbers are in the tunable. 10 before the end she plays "grapplehanginit" and is there.
+- **As she is drawn** nothing stops her that is level or upright (0x435A48), nothing can hit her (0x2CA9B4), and no gun changes (+0xDB of the gun part).
+- **She turns bit by bit** (0x3F6EC4, 0x3F6DBC): along the way as she is drawn, and to the point as she hangs. For as long as the action takes, or 0.2 seconds at the end. What the action itself turns her by is taken off before.
+- **There** (0x435AC4) she has no speed and is put to that place in each step.
+- **No place that harms finds her** as she is drawn, nor before she plays "grapplehang" (0x5AA458, [triggers.md](triggers.md)).
+- **It ends** (0x34B690) as the button is let go or a wall comes between: she falls, or stands. The jump button lets go too (0x399214). It is no jump, as her action there has the tag "Ignore Jump".
+
+While her action has the tag "Grapple" her gravity is the usual one times "gravity_multiplier" (0x5A9F44).
 
 ## She pulls
 
-`src/game/world/samus_grapple.cpp`. Once the beam holds a point of the kinds Movable, PullOff or AI, her way to move is the second of the four ([movement.md](movement.md), "Samus hangs from an edge"; 0x36E160). If her feet are on the ground then, she pulls (0x436FE8); if not, it is over in the next step, as her action isn't one of the grapple.
+With a point of the kinds Movable, PullOff or AI she pulls. If her feet are on the ground then, she pulls (0x436FE8); if not, it is over in the next step, as her action isn't one of the grapple.
 
 - **She takes her stand:** the aim is off, and she turns to the point. She holds her arm level, up at an angle, or straight up, by where the point is from her: the borders are 63 and 18 degrees from straight up. Once she stands they give way a little, so that she doesn't waver: 67.5 and 49.5 for the first, 18 and 13.5 for the second (0x436D00).
 - **The stick decides** (0x4366C8 and 0x437334): pushed away from the point, by however little, she drags. With the stick at rest or toward it she only stands. Her script's name for the drag may come from the point ("m_sGrappleDragWide").
@@ -86,4 +101,6 @@ With the button `grapple_beam` ([config.md](config.md)) she takes the beam in he
 - `guns` compares how guns are chosen, wait, and go back, among all that it did before, and what her script is told.
 - `grapple_beam` compares the beam and its gun over drawn places with walls, blocks, creatures and points of all kinds, step by step, and the places of its pieces.
 - `samus_pulls` compares how she pulls at drawn points of three kinds, step by step, with drawn sticks, stages and tags: what she plays, how she looks, stands and moves, the beam, the point and its dust, and how it ends.
+- `samus_hangs_at_points` compares how she is drawn to drawn points and hangs there, step by step: her speed, turn and place, the numbers of the tunable, what she plays, the gun's lock, and how it ends; and which touches stop her, the jump button, and where she can be hit. Not in it: that a wall is in between as it begins.
+- `grapple_hang_in_play` does it at both points of the first three areas, in Areas 2 and 2b: she is drawn, hangs, and is off by the jump button and with the fire button let go.
 - `grapple_in_play` aims at the block in Area 1: without the beam, with it, with R held, off the block, and with L let go. The beam flies to the block, holds and comes back, is heard and seen; it goes as she turns, and comes back by itself from the ceiling. She pulls: let go early the block stays, else it comes off and is heard, and the save has it. She pulls off the other one, on the way to the next area, and back in Area 1 the first is still gone.

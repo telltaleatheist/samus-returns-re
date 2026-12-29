@@ -134,7 +134,7 @@ class Original(beams.Original):
         self.point_tree = room(0x100)
         guest.put(plays + 0x30, self.point_tree)
         guest.put(self.point_entity + 0x194, room(0x40))
-        self.states = {}
+        self.states, self.seconds = {}, bits(1 / 30)
         uc.mem_write(moves + 0x785, b"\0")                          # as at 0x2C83E4, once she has been made
         guest.put(moves + 0x780, 1)
         guest.call(0x6A9C94, moves + 0x74C)
@@ -166,7 +166,8 @@ class Original(beams.Original):
             stands, in_air, holds, self.tags, self.stage, action = given[14:]
             self.action = ACTIONS[action]
             frame = room(0x120)
-            guest.put(frame, bits(1 / 30))
+            guest.put(frame, self.seconds)
+            self.frame = frame
             place(self.samus + 0x64, at, angles), place(frame + 4, at, angles), place(frame + 0xB8, to, angles)
             guest.put(frame + 0x78, *[0x40000000 if i % 5 == 0 else 0 for i in range(16)])
             guest.put(self.input + 0xBA4, *stick)

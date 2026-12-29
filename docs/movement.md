@@ -131,7 +131,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
 **Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), her swing from the Grapple Beam, and
-0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4),
+0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), the factor on the fastest fall (at 0x2C69B4),
 the dust of landing (in 0x2CC62C), and being put on the ground (0x2C5660, 0x2C4318, 0x2C4920). The blocks that break under her weight, and those that she breaks by touching them:
 [blocks.md](blocks.md), "Under Samus" and "The Screw Attack".
 
@@ -165,7 +165,7 @@ their sound (0x2CBD10, 0x2CC1C4). For the spin it changes nothing: both of its s
 
 ## Samus hangs from an edge
 
-`src/game/world/samus_hanging.cpp`. She has four ways to move, each an object with a number: as usual (1), by what the Grapple Beam holds (2, [grapple-beam.md](grapple-beam.md), "She pulls"), hanging (3) and dead (4). The dead's steps as the usual one's,
+`src/game/world/samus_hanging.cpp`. She has four ways to move, each an object with a number: as usual (1), by what the Grapple Beam holds (2, [grapple-beam.md](grapple-beam.md), "She hangs" and "She pulls"), hanging (3) and dead (4). The dead's steps as the usual one's,
 but after the step it begins no fall (its table's +0x18, 0x3CB620). One steps in each of her steps, right after
 gravity (0x6A9D88). One that asks for another is left at once and the other steps too, ten times at most; what the jump button asks for between the steps comes at the next one.
 
@@ -500,8 +500,7 @@ Nothing in her movement has a speed for the ground: **the animation carries her*
 6. **In the air** "fall" starts, or what "Tweak Fall Action" names, and "jump2fall" once she goes down after a jump (0x36E7F4, her usual state's). On the ground again it is "fallend" or "fallend2run",
    "spinfallend" or "spinfallend2run" (0x2CA3FC).
 
-**Left out by name:** while she aims, which side she looks to and that she may go backwards (+0x2DC, +0x2E0, her aim's +0x178 and +0x17C, "relaxanalogwideturn"), that her gun is told of a turn (0x2AC8B8), and the
-Grapple Beam's gravity.
+**Left out by name:** while she aims, which side she looks to and that she may go backwards (+0x2DC, +0x2E0, her aim's +0x178 and +0x17C, "relaxanalogwideturn"), and that her gun is told of a turn (0x2AC8B8).
 
 ## The mover (0x5432A8)
 
@@ -632,7 +631,7 @@ After these: the grapple, water, being hit, the ball
 - `samus_aims`: she has an aim and a gun. The stick at the borders between the directions, just beside them, all the way out or not; the free aim's stick and button; actions with an animation for most directions, each another file, and the tags
   that the aim asks for; a gun that fires, or is of the second kind; the events of kind 3 (without its "Time") and 179. After each step all that the aim holds and the animation that each half of her took are compared. Jumping, then crouching. The original's own 0x2A2010 asks for the state. Replaced on its side: where an action's animation is kept (0x2184F0), the sounds of a jump and a landing (0x593378) and the chance that chooses one (0x103580), and what the gun and the lock are told (0x2AC8B8, 0x2AB1A0, 0x2AD274, 0x2A1370). Her movement asks the real aim and gun.
 - `samus_hangs`: thrown at the corners of drawn pillars, with a top near the ground, under a ceiling, with something on it, or leaning; from above and below, rising and falling, aiming and with her gun charging. Hanging, she aims
-  about, lets go, jumps off, and loses what she hangs from. The drawn actions have the tags of her own. Her drawn climb goes about as far as onto the edge, and in a third of the levels something is in the way of its end only. Replaced in the original: the share of gravity while she is on the Grapple Beam, and what it finds for a joint without an inverse. The ball's climb is never reached, as she doesn't have the item. Not drawn: edges that don't hold.
+  about, lets go, jumps off, and loses what she hangs from. The drawn actions have the tags of her own. Her drawn climb goes about as far as onto the edge, and in a third of the levels something is in the way of its end only. Replaced in the original: what it finds for a joint without an inverse. The ball's climb is never reached, as she doesn't have the item. Not drawn: edges that don't hold.
 - `samus_hangs_in_first_level`: the same at the 326 square corners of the surface of SR388, with her own files.
 - `samus_low_edges`: thrown at the corners of drawn ground in one collider, as a level has it, her feet about as high as they are, in no boss's fight or one of three. Then 0x2C8EF4 and 0x36E3D4 are called by themselves, with numbers near each border and with
   one that is no number at every compare that one can reach. Replaced in the original: which block is at a touch (0x5B4B04: none).

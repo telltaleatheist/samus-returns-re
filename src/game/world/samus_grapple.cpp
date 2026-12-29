@@ -1,4 +1,5 @@
-// Samus moves by what her Grapple Beam holds: she pulls at a block with her feet on the ground. docs/grapple-beam.md, "She pulls".
+// Samus moves by what her Grapple Beam holds: she is drawn to a point and hangs there, or pulls at a block with her feet on the ground. docs/grapple-beam.md, "She hangs" and "She pulls".
+#include <bit>
 #include <cmath>
 
 #include "crt/arm_float.h"
@@ -7,7 +8,9 @@
 #include "game/combat/guns.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
+#include "game/math/matrix.h"
 #include "game/math/vector2.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
@@ -27,7 +30,35 @@ namespace {
 constexpr float kSteep = 0x1.197c98p+0f, kSlant = 0x1.41b2f8p-2f;                               // angles from straight up, where another way to stand begins: 1.0996 and 0.3142
 constexpr float kToSteep = 0x1.2d97c8p+0f, kToLevel = 0x1.e28c76p-3f, kFromSteep = 0x1.ba5616p-1f;   // and where she leaves the one she is in: 1.178, 0.2356, 0.8639
 
+constexpr float kHardly = 0x1.4f8b58p-17f;                                                       // 1e-5
+constexpr int32_t kLeastSquare = 0x3727C5AC, kLeastSeconds = 0x34000000;                         // 1e-5 and 1.2e-7, compared as whole numbers
+constexpr float kQuarter = 0x1.921fb6p+0f;                                                       // half pi
+
 float sign(float of) { return static_cast<float>((of > 0) - (of < 0)); }
+
+Vector3 negated(const Vector3& of) { return {-of.x, -of.y, -of.z}; }
+
+// Nearer to `to`, by so much at most. @ 0x00444BE8
+float toward(float from, float to, float by) {
+    if (to > from) {
+        const float next = canonical(from + by);
+        return to < next ? to : next;
+    }
+    const float next = canonical(from - by);
+    return to > next ? to : next;
+}
+
+Matrix without_place(Matrix of) {
+    for (int i = 0; i < 3; ++i) of.rows[i][3] = 0;
+    return of;
+}
+
+GrapplePull how_to_hang() {
+    const auto& says = CTunableSamusGrappleMovementState::s_tunable;
+    return {says.going_to_hang_accel, says.going_to_hang_perpendicular_friction, says.init_hang_distance, says.hang_arrive_desired_time, says.going_to_grapple_max_speed};
+}
+
+float square(const Vector3& way) { return canonical(canonical(way.x * way.x) + canonical(way.y * way.y)); }
 
 }  // namespace
 
@@ -42,7 +73,7 @@ CGrapplePointComponent* CSamusMovement::grapple_point() const { return static_ca
 bool CSamusMovement::grapples_now() const {
     const CGrappleBeamComponent* const beam = grapple_beam();
     const CGrapplePointComponent* const point = beam && beam->holds() ? beam->held() : nullptr;
-    return point && point->kind() >= GrappleKind::kMovable;
+    return point && point->kind() >= GrappleKind::kHang;
 }
 
 void CSamusMovement::begin_grapple() {
@@ -50,6 +81,11 @@ void CSamusMovement::begin_grapple() {
     CGrapplePointComponent* const point = beam ? beam->held() : nullptr;
     if (!point) return;
     m_grapple.m_point = ObjectRef(point);
+    if (point->kind() == GrappleKind::kHang) {
+        m_grapple.m_as = GrapplesAs::kHangs;
+        return begin_hanging_by_grapple();
+    }
+    m_grapple.m_as = GrapplesAs::kPulls;
     m_grapple.m_has_finished = false;
     m_grapple.m_stage = 0;
     if (on_ground) begin_pulling();
@@ -57,15 +93,19 @@ void CSamusMovement::begin_grapple() {
 
 void CSamusMovement::step_grapple(StepFrame& frame) {
     step_usual(frame);
-    if (!grapple_point()) return;
+    if (m_grapple.m_as == GrapplesAs::kNone) return;
     const CGrappleBeamComponent* const beam = grapple_beam();
-    if (!action_has(*entity, "Grapple") || !beam || !beam->holds()) finish_pull(frame);   // @ 0x005B2F70
+    // FIX (A): once the point is gone the original reads through null
+    if (!grapple_point() || !action_has(*entity, "Grapple") || !beam || !beam->holds()) finish_grapple(frame);   // @ 0x005B2F70
+    else if (hangs_by_grapple()) step_hanging_by_grapple(frame);
     else if (m_grapple.m_pulls) step_pulling(frame);
 }
 
 void CSamusMovement::leave_grapple() {
     if (m_moves_as != MovesAs::kGrapples) return;
-    end_pull();
+    if (m_grapple.m_as == GrapplesAs::kPulls) end_pull();
+    if (hangs_by_grapple()) end_flight(), m_grapple.m_hang = GrappleHang::kNone;   // @ 0x00435D7C
+    m_grapple.m_as = GrapplesAs::kNone;
     ask_for(MovesAs::kUsual);
     m_grapple.m_point.clear();
 }
@@ -75,15 +115,16 @@ void CSamusMovement::end_pull() {
     if (auto* const hers = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) hers->turn_off(false);
 }
 
-void CSamusMovement::finish_pull(StepFrame& frame) {
-    if (CGrapplePointComponent* const point = grapple_point()) point->pull_ends(m_grapple.m_has_finished);
-    if (!m_grapple.m_has_finished) relax_from_pull(frame);
-    look = {frame.to.angles().y < 0 ? -1.0f : 1.0f, 0, 0};
+void CSamusMovement::finish_grapple(StepFrame& frame) {
+    if (m_grapple.m_as == GrapplesAs::kPulls)
+        if (CGrapplePointComponent* const point = grapple_point()) point->pull_ends(m_grapple.m_has_finished);
+    if (hangs_by_grapple() || !m_grapple.m_has_finished) relax_from_grapple(frame);
+    look = {frame.to.angles().y >= 0 ? 1.0f : -1.0f, 0, 0};
     if (CGrappleBeamComponent* const beam = grapple_beam()) beam->let_go(), beam->rest();
     leave_grapple();
 }
 
-void CSamusMovement::relax_from_pull(StepFrame& frame) {
+void CSamusMovement::relax_from_grapple(StepFrame& frame) {
     static const StringId kFall("fall"), kRelax("relaxshot");
     CAnimationComponent* const its = animation_of(*entity);
     frame.turn = scale_matrix(1, 1, 1);
@@ -99,6 +140,137 @@ void CSamusMovement::relax_from_pull(StepFrame& frame) {
     const float most = canonical((hers && hers->is_in_spin() ? spin_x : air_run_x) * 2.0f), now = std::fabs(speed.x);
     set_speed({canonical((most < now ? most : now) * sign(speed.x)), speed.y, speed.z});
 }
+
+// --- she hangs ---
+
+void CSamusMovement::be_still() { set_speed({0, 0, 0}), added = {0, 0, 0}; }
+
+void CSamusMovement::end_flight() {
+    if (m_grapple.m_hang != GrappleHang::kGoes) return;
+    if (auto* const guns = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) guns->m_is_locked = false;
+}
+
+void CSamusMovement::hang_there() {
+    end_flight();
+    m_grapple.m_hang = GrappleHang::kThere;
+    m_grapple.m_draws = how_to_hang();
+    be_still();
+}
+
+void CSamusMovement::begin_hanging_by_grapple() {
+    const CGrapplePointComponent& point = *grapple_point();
+    m_grapple.m_hangs_at = point.hangs_at();
+    m_grapple.m_draws = how_to_hang();
+    const Vector3 there = point.where_held(), here = entity->place.place();
+    const Vector3 way{canonical(there.x - here.x), canonical(there.y - here.y), 0};
+    look = {sign(way.x), 0, 0};
+    const float far = square(way), distance = m_grapple.m_draws.m_distance;
+    // Already turned about y to where she ends, so that only the rest is left for the action.
+    const auto play_from_here = [this](const char* name, const Vector3& to) {
+        const Vector3 mine = entity->place.angles();
+        ObjectPlace made;
+        made.take_angles({mine.x, to.y, mine.z});
+        play_turning(name, -1, made.matrix(), to);
+    };
+    if (!(far > canonical(distance * distance))) {
+        play_from_here("grapplehanginitshort", negated(point.entity->place.angles()));
+        return hang_there();
+    }
+    m_grapple.m_hang = GrappleHang::kGoes;
+    if (std::bit_cast<int32_t>(far) > kLeastSquare) {   // @ 0x003F6998. Left out there: she turns round if she aims freely, which only a swing comes to
+        const float by = canonical(1.0f / canonical(std::sqrt(far))), its = point.entity->place.angles().y;
+        const bool turned = crt::gt_or_nan(canonical(its - kHardly), 0) || crt::gt_or_nan(0, canonical(its + kHardly));
+        play_from_here("grappleinit", {0, turned ? -its : canonical(sign(way.x) * kQuarter), crt::f32_atan2(-canonical(way.x * by), canonical(way.y * by))});
+    }
+    auto* const guns = dynamic_cast<CGunComponent*>(entity->way(Way::kGun));
+    if (!guns) return;                               // FIX (A): the original reads through null
+    guns->m_is_locked = true;
+    if (CGrappleBeamComponent* const beam = grapple_beam(); beam && beam->is_shut_off(true)) beam->let_go();
+}
+
+void CSamusMovement::step_hanging_by_grapple(StepFrame& frame) {
+    const CGrapplePointComponent& point = *grapple_point();
+    if (m_grapple.m_hang == GrappleHang::kGoes) {
+        turn_on(frame);
+        const Vector3 there = point.where_held(), here = frame.from.place();
+        const GrapplePull how = how_to_hang();
+        const float far = canonical(std::sqrt(square({canonical(there.x - here.x), canonical(there.y - here.y), 0})));
+        if (!(canonical(how.m_distance + 10.0f) > far)) return draw_to(frame, how);
+        play_turning("grapplehanginit", 0.2f, product(without_place(frame.to.matrix()), frame.turn), negated(point.entity->place.angles()));
+        hang_there();
+    }
+    const Vector3 here = frame.from.place(), &there = m_grapple.m_hangs_at;
+    frame.m60 = frame.carried = {canonical(there.x - here.x), canonical(there.y - here.y), canonical(there.z - here.z)};
+    turn_on(frame);
+    be_still();
+}
+
+void CSamusMovement::draw_to(StepFrame& frame, const GrapplePull& how) {
+    const CGrapplePointComponent* const point = grapple_point();
+    if (!point) return;
+    const auto& says = CTunableSamusGrappleMovementState::s_tunable;
+    GrapplePull& now = m_grapple.m_draws;
+    const float delta = frame.seconds;
+    now.m_added = how.m_added, now.m_arrives = how.m_arrives;
+    now.m_friction = toward(now.m_friction, how.m_friction, canonical(says.to_grapple_perpendicular_friction_interp_speed * delta));
+    now.m_distance = toward(now.m_distance, how.m_distance, canonical(says.to_grapple_target_distance_interp_speed * delta));
+    now.m_most = toward(now.m_most, how.m_most, canonical(says.direction_max_speed_interp_speed * delta));
+    const Vector3 there = point->where_held(), here = frame.from.place();
+    Vector2 way{canonical(there.x - here.x), canonical(there.y - here.y)};
+    const float length = square({way.x, way.y, 0});
+    if (std::bit_cast<int32_t>(length) <= kLeastSquare) return;
+    const float far = canonical(std::sqrt(length)), by = canonical(1.0f / far);
+    way = {canonical(way.x * by), canonical(way.y * by)};
+    Vector3 goes{canonical(speed.x + canonical(added.x * delta)), canonical(speed.y + canonical(added.y * delta)), canonical(speed.z + canonical(added.z * delta))};
+    added = {0, 0, 0};
+    const float along = canonical(canonical(goes.x * way.x) + canonical(goes.y * way.y));
+    const float left = canonical(far - now.m_distance), side = sign(left);
+    float wants = std::fabs(canonical(left / delta));   // as fast as brings her there, slower at the end
+    if (now.m_most < wants) wants = now.m_most;
+    const float most = wants, slow = canonical(std::fabs(left) / now.m_arrives);
+    if (says.going_to_grapple_min_speed < wants) wants = says.going_to_grapple_min_speed;
+    if (crt::gt_or_nan(slow, wants)) wants = crt::lt_or_nan(slow, most) ? slow : most;
+    float adds = canonical(canonical(canonical(side * wants) - along) / delta);
+    if (canonical(adds * side) > 0) {                // she only gets faster bit by bit
+        if (adds <= -now.m_added) adds = -now.m_added;
+        else if (adds >= now.m_added) adds = now.m_added;
+    }
+    const auto add = [&goes](const Vector3& to, float much, float in) {   // all three, as what isn't a number spreads
+        for (const auto axis : {&Vector3::x, &Vector3::y, &Vector3::z}) goes.*axis = canonical(goes.*axis + canonical(canonical(to.*axis * much) * in));
+    };
+    add({way.x, way.y, 0}, adds, delta);
+    const Vector3 beside{way.y, -way.x, 0};
+    const float across = canonical(canonical(goes.x * beside.x) + canonical(goes.y * beside.y));
+    if (crt::lt_or_nan(now.m_friction, 0)) add(beside, -across, 1);
+    else add(beside, -canonical(across * now.m_friction), delta);
+    set_speed(goes);
+}
+
+bool CSamusMovement::play_turning(const char* name, float seconds, const Matrix& now, const Vector3& to) {
+    CAnimationComponent* const its = animation_of(*entity);
+    if (!its || !its->play(StringId(name), -1.0f, 0x480 | kOnlyAfter)) return false;
+    const CAnimatedNode* const mover = its->m_tree ? its->m_tree->m144 : nullptr;
+    const Action* const action = mover ? mover->m_playing.m28 : nullptr;
+    m_grapple.m_turn_seconds = !action ? 0 : seconds < 0 ? canonical(action->seconds + 0.01f) : seconds;
+    if (m_grapple.m_turn_seconds > 0) {              // what the action turns her by itself is taken off
+        Matrix by_then = now;
+        if (its->mA8) by_then = product(by_then, without_place(its->m_motion));
+        by_then = product(by_then, its->motion(0, action->seconds, action, true, true, kMotionTurn));
+        m_grapple.m_turn = product(inverse(by_then), turn_by(to));
+    }
+    m_grapple.m_turn_left = m_grapple.m_turn_seconds;
+    return true;
+}
+
+void CSamusMovement::turn_on(StepFrame& frame) {
+    float now = m_grapple.m_turn_left;
+    if (std::bit_cast<int32_t>(now) <= kLeastSeconds) return;
+    if (!(now < frame.seconds)) now = frame.seconds;
+    frame.turn = product(frame.turn, between(scale_matrix(1, 1, 1), m_grapple.m_turn, canonical(now / m_grapple.m_turn_seconds)));
+    m_grapple.m_turn_left = canonical(m_grapple.m_turn_left - now);
+}
+
+// --- she pulls ---
 
 float CSamusMovement::pull_way(const CGrapplePointComponent& point, float* angle, float* across) const {
     const Vector3 there = point.where_held(), here = entity->place.place();
@@ -136,7 +308,7 @@ void CSamusMovement::step_pulling(StepFrame& frame) {
         constexpr float kShort = 350;
         m_grapple.m_has_finished = true;
         if (CGrappleBeamComponent* const beam = grapple_beam()) beam->shorten(kShort);
-        return finish_pull(frame);
+        return finish_grapple(frame);
     }
     float pushed = 0;
     if (!action_has(*point.entity, "Ignore Grapple Pull")) {

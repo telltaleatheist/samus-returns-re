@@ -49,6 +49,7 @@ class CGrapplePointComponent : public CComponent {
     void let_go();
     void pulled_at(const CEntity& samus, int32_t stage);             // her action is at another stage: in the first dust is seen. @ 0x003A5B8C
     void pull_ends(bool finished);                                   // finished, it comes off, and the save keeps it. @ 0x003A5964
+    Vector3 hangs_at() const;                                        // where she hangs from it. @ 0x004361AC
     Vector3 where_held() const;                                      // where the beam ends that holds it. @ 0x005BBDAC
 
     ObjectRef m_holder;                              // +0x30, the beam
