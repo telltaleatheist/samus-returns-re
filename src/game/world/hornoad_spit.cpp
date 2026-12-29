@@ -41,12 +41,7 @@ const CircleShape* circle_of(const Collider* collider) {
 }
 }  // namespace
 
-void CHornoadSpit::declare(Declare<CHornoadSpit>& d) {
-    d.field<&CHornoadSpit::m_stands_for>("m_fTimeStopped", 0.5f);
-    d.field<&CHornoadSpit::m_bursts_from>("m_fMinTimeToExplode", 2.0f);
-    d.field<&CHornoadSpit::m_bursts_until>("m_fMaxTimeToExplode", 3.5f);
-    d.field<&CHornoadSpit::m_burst_radius>("m_fExplosionRadius", 60.0f);
-}
+void CHornoadSpit::declare(Declare<CHornoadSpit>& d) { declare_burst(d); }
 
 void CHornoadSpit::pre_begin_play() {
     CProjectileMovement::pre_begin_play();
@@ -59,7 +54,7 @@ bool CHornoadSpit::breaks(Hit& hit) {
         life->lose(hit.m_damage);
         breaks = !(0 < life->m_life);
     }
-    show_burst(HitResult::kBlocked, hit.m_by, hit.m_contact, hit.m_touched);
+    show_burst(HitResult::kBlocked, hit.m_by, hit.m_contact, hit.m_touched, false);
     return breaks;
 }
 
@@ -88,24 +83,27 @@ void CHornoadSpit::burst(CEntity* whom, const Touch& touch) {
         m_hit.m_contact.m_says = Contact::kAt | Contact::kNormal | Contact::kToward | Contact::kShare;   // whatever it said
         result = hurt(*whom);
     }
-    if (result != HitResult::kBlocked && g_level_shapes) {
-        const Vector3 at = entity->place.place();
-        CircleShape circle;
-        circle.m_middle = {at.x, at.y};
-        circle.m_radius = m_burst_radius;
-        EightTouches touches;
-        g_level_shapes->m_space.test_shape(layers(), circle, place_and_scale({0, 0, 0}, {1, 1, 1}), &touches);
-        for (uint32_t i = 0; i < touches.m_count; ++i) {
-            const Collider* const met = touches.m_touches[i].m_collider.get();
-            CEntity* const near = met && met->m_whose == Whose::kEntitys && met->m_part ? met->m_part->entity : nullptr;
-            if (near && near != whom) hurt(*near);
-        }
+    if (result != HitResult::kBlocked) hurt_around(whom);
+    show_burst(result, whom, touch.m_contact, touch.m_collider.get(), false);
+}
+
+void CBurstingMovement::hurt_around(const CEntity* but) {
+    if (!g_level_shapes) return;
+    const Vector3 at = entity->place.place();
+    CircleShape circle;
+    circle.m_middle = {at.x, at.y};
+    circle.m_radius = m_burst_radius;
+    EightTouches touches;
+    g_level_shapes->m_space.test_shape(layers(), circle, place_and_scale({0, 0, 0}, {1, 1, 1}), &touches);
+    for (uint32_t i = 0; i < touches.m_count; ++i) {
+        const Collider* const met = touches.m_touches[i].m_collider.get();
+        CEntity* const near = met && met->m_whose == Whose::kEntitys && met->m_part ? met->m_part->entity : nullptr;
+        if (near && near != but) hurt(*near);
     }
-    show_burst(result, whom, touch.m_contact, touch.m_collider.get());
 }
 
 // FIX (A): for a collider without a shape, or a part that has none of that name, the original reads through null; here the place stays.
-void CHornoadSpit::find_edge(const Collider& touched, Vector3& at) const {
+void CBurstingMovement::find_edge(const Collider& touched, bool always_moves, Vector3& at) const {
     constexpr float kFar = 100.0f;                   // from 0x00272328
     const Collider* its = &touched;
     if (!circle_of(its)) {
@@ -122,13 +120,16 @@ void CHornoadSpit::find_edge(const Collider& touched, Vector3& at) const {
     const Vector2 to{canonical(from.x + canonical(-m_velocity.x * kFar)), canonical(from.y + canonical(-m_velocity.y * kFar))};
     Contacts contacts;
     segment_meets_circle(from, to, circle->m_middle, circle->m_radius, true, contacts);
-    if (contacts.m_count && (contacts.m_all[0].m_says & Contact::kAt)) at.x = canonical(contacts.m_all[0].m_at.x + middle.x), at.y = canonical(contacts.m_all[0].m_at.y + middle.y);
+    const bool met = contacts.m_count != 0;
+    if (!always_moves && !(met && (contacts.m_all[0].m_says & Contact::kAt))) return;
+    const Vector3 where = met ? contacts.m_all[0].m_at : Vector3{0, 0, 0};
+    at.x = canonical(where.x + middle.x), at.y = canonical(where.y + middle.y);
 }
 
-void CHornoadSpit::show_burst(HitResult result, const CEntity* whom, const Contact& contact, const Collider* touched) {
+void CBurstingMovement::show_burst(HitResult result, const CEntity* whom, const Contact& contact, const Collider* touched, bool always_moves) {
     Vector3 at = contact.m_at, away{-m_velocity.x, -m_velocity.y, -m_velocity.z};
     if (result == HitResult::kBlocked) {
-        if (touched) find_edge(*touched, at);        // FIX (A): without one the original reads through null
+        if (touched) find_edge(*touched, always_moves, at);        // FIX (A): without one the original reads through null
         away = direction(away);
     } else if (whom) {
         const Vector3 theirs = whom->place.place();

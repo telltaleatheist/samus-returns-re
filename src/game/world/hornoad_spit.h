@@ -18,8 +18,32 @@ class CCharClassHornoadSpit : public CCharClassProjectileMovement {
     CCharClassHornoadSpit() = default;                               // in 0x00395744
 };
 
+// Ours alone: what a drop that bursts has in common with the stronger drivel's bomb, which are two classes with the same code in the original. It has no class of its own to be found by.
+class CBurstingMovement : public CProjectileMovement {
+ public:
+    float m_stands_for = 2.0f;                       // +0x348, seconds; nothing found reads it, nor the next two
+    float m_bursts_from = 4.0f;                      // +0x34C, seconds
+    float m_bursts_until = 5.0f;                     // +0x350
+    float m_burst_radius = 100.0f;                   // +0x354, whom it hurts as it bursts; the file's usual one is 60
+
+ protected:
+    template <class T> static void declare_burst(Declare<T>& d) {
+        d.template field<&T::m_stands_for>("m_fTimeStopped", 0.5f);
+        d.template field<&T::m_bursts_from>("m_fMinTimeToExplode", 2.0f);
+        d.template field<&T::m_bursts_until>("m_fMaxTimeToExplode", 3.5f);
+        d.template field<&T::m_burst_radius>("m_fExplosionRadius", 60.0f);
+    }
+    void hurt_around(const CEntity* but);            // everyone near. In 0x0027241C, 0x0041F874
+    // It is seen, turned away from whom it met or back along its way, and its script is told. `always_moves`: see find_edge. @ 0x00271F2C, and in 0x0041F874
+    void show_burst(HitResult result, const CEntity* whom, const Contact& contact, const Collider* touched, bool always_moves);
+
+ private:
+    // One that is kept off bursts at the edge of what kept it off: the shield, her blow or the shape that it touched. Where its way meets none of that, the place stays, or with `always_moves` is the middle.
+    void find_edge(const Collider& touched, bool always_moves, Vector3& at) const;
+};
+
 // vtable 0x006CC4C0
-class CHornoadSpit : public CProjectileMovement {
+class CHornoadSpit : public CBurstingMovement {
  public:
     static constexpr uint32_t k3dsSize = 0x358;
     static CClass s_class;   // @ 0x007937C4
@@ -33,11 +57,6 @@ class CHornoadSpit : public CProjectileMovement {
     bool hit_blocks(const Touch& touch) override;                    // @ 0x00271F14
     bool hit_wall(const Touch& touch) override;                      // @ 0x00271EFC
 
-    float m_stands_for = 2.0f;                       // +0x348, seconds; nothing found reads it, nor the next two
-    float m_bursts_from = 4.0f;                      // +0x34C, seconds
-    float m_bursts_until = 5.0f;                     // +0x350
-    float m_burst_radius = 100.0f;                   // +0x354, whom it hurts as it bursts; the file's usual one is 60
-
  private:
     // In the original its life part keeps the object and the function.
     struct Rule : BreakRule {
@@ -48,10 +67,6 @@ class CHornoadSpit : public CProjectileMovement {
     Rule m_rule{this};                               // ours alone: what its life part asks
 
     void burst(CEntity* whom, const Touch& touch);   // it hurts them, and, unless they keep it off, everyone near. @ 0x0027241C
-    // It is seen, turned away from whom it met or back along its way, and its script is told. @ 0x00271F2C
-    void show_burst(HitResult result, const CEntity* whom, const Contact& contact, const Collider* touched);
-    // One that is kept off bursts at the edge of what kept it off: the shield, her blow or the shape that it touched. In 0x00271F2C
-    void find_edge(const Collider& touched, Vector3& at) const;
 };
 
 // Such an actor, whose that is, with its movement, or null. In 0x00395AC4, 0x00334408, 0x003BD658

@@ -59,7 +59,7 @@ class CCharClassTsumuriAttackComponent : public CCharClassAttackComponent {
     StringId m_cloud{"cloud"};                       // +0xC0, the effect that ends then
 };
 
-// Left out: that an AI of class 0x00783B0C counts it, which hears here that it is gone (0x003F2DA4). vtable 0x006D8BD8
+// Also the stronger drivel's cloud's. vtable 0x006D8BD8
 class CTsumuriAttackComponent : public CAIAttackComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x20C;
@@ -69,7 +69,7 @@ class CTsumuriAttackComponent : public CAIAttackComponent {
 
     void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x003BD5A4
     void renew() override;                                           // @ 0x003BCEAC
-    void put_away() override;                                        // @ 0x003BCEE0
+    void put_away() override;                                        // the drivel that dropped it counts one less. @ 0x003BCEE0
     void step(float delta) override;                                 // @ 0x003BD3FC
     HitResult hurt(CEntity& who, Hit& hit, Collider* theirs) override;   // @ 0x003BD50C
 
@@ -80,6 +80,7 @@ class CTsumuriAttackComponent : public CAIAttackComponent {
     sound::SoundId m_alarm = 0;                      // +0x1FC, on her
     bool m_harms = false;                            // +0x204, and the scripts know that
     const CCharClassTsumuriAttackComponent* m_its_own = nullptr;   // +0x208
+    EntityPointer m_dropped_by = nullptr;             // the stronger drivel. Its actor's +0xF0, where one of the level has the list it is of
 
  private:
     void tell_harm();                                // @ 0x003BD0D0

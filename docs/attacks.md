@@ -232,7 +232,20 @@ It flies by `CHornoadSpit` ([shots.md](shots.md), "What a hornoad spits"), at 18
 
 `tsumuri_trail` compares the line, the room on the path, the hurting and what the scripts hear with the original's. That the attack begins, grows with the creature and ends is seen in `tsumuri_in_play` only.
 
-Left out: that an AI of the class 0x783B0C counts such an attack part (0x3F2DA4).
+## The stronger drivel's bombs (0x7839F4)
+
+`CDrivelStrongerAcidBombAttack`, `src/game/world/drivel_stronger.h`. As long as Samus is under its path the drivel flies along it and drops one bomb of acid after another. It doesn't aim: it goes on to the path's end and back, wherever she is below.
+
+- **When it may** (0x5C5E08): she is between the two ends of its path, by left and right (0x5C5F5C), and not above its highest point (0x5C5E90). Once it has begun, she may be above that for 2 seconds before it lets go of her.
+- **How far apart** (0x4206AC): from one bomb to the next it flies 250 to 300 on, drawn each time (0x420028), and only then begins to swing. While it swings it flies on, so in the game some 500 to 650 lie between two. The first one falls at once if nothing of it is there, and so does the next as soon as its last cloud is gone.
+- **Not beside the ground** (0x4203BC): it looks 68 ahead and straight down for up to 1,800. When the next end of that ground is nearer than 65, it waits for another 131 before it swings.
+- **Five at a time** (0x5C2AA4) of bombs and clouds together. It has seldom more than one or two: a cloud is gone in under a second. One whose bomb comes down while there are five leaves no cloud, and is counted for ever: [discoveries.md](discoveries.md).
+- **What a bomb does** is in [shots.md](shots.md), "What a hornoad spits".
+- **What it leaves** (0x41F468) is an actor of its own, `drivelaciddrool`, turned as the ground is, or upright where that is steeper than 60 degrees. It has the tsumuri's attack part, and hurts her as that one's trail does. As it goes (0x3BCEE0) its drivel is told.
+
+`drivel_stronger` compares all of this but the bomb's flight with the original's, `acid_bombs` how the bomb hits. `drivel_stronger_in_play`: the game itself in Area 6's `s065_area6b`. It flies to and fro and drops nothing beside Samus; when she is under it, bombs fall and leave clouds on the ground; both hurt her; it lets go of her, and missiles kill it.
+
+Left out: a bomb that falls the way in which its joint points is written, but was seen neither in a test nor in the game.
 
 ## The acid tsumuri's trail (0x78B9B8)
 

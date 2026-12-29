@@ -1262,7 +1262,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00125D10	12	4	returns constant	368	enemies	high	file 368: reads its variable 007837D0			
 00125D1C	12	4	returns constant	748	enemies	high	file 748: reads its variable 00792234			
 00125D28	12	4	returns constant	808	enemies	high	file 808: reads its variable 007943D0			
-00125D34	12	4	returns constant	374	enemies	high	file 374: reads its variable 00783B0C			
+00125D34	12	4	returns constant	374	enemies	high	file 374: reads its variable 00783B0C	src/game/world/drivel_stronger.h CDrivelStrongerAIComponent	drivel_stronger drivel_stronger_in_play	
 00125D40	12	4	returns constant	671	world	high	file 671: reads its variable 0078ED00			
 00125D4C	12	4	returns constant	434	enemies	high	file 434: reads its variable 00785EEC			
 00125D58	12	4	returns constant	439	enemies	high	file 439: reads its variable 0078619C	src/game/world/gravitt_ai.h	registrations stronger_in_play	
@@ -1345,8 +1345,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00126140	12	4	returns constant	597	enemies	high	file 597: reads its variable 0078BE2C			
 0012614C	12	4	returns constant	607	bosses	high	file 607: reads its variable 0078C3A4	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
 00126158	12	4	returns constant	611	bosses	high	file 611: reads its variable 0078C5D4	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
-00126164	12	4	returns constant	781	enemies	high	file 781: reads its variable 00793514			
-00126170	12	4	returns constant	372	enemies	high	file 372: reads its variable 007839F4			
+00126164	12	4	returns constant	781	enemies	high	file 781: reads its variable 00793514	src/game/world/drivel_stronger.h CDrivelStrongAcidBombMovement	drivel_stronger acid_bombs drivel_stronger_in_play	
+00126170	12	4	returns constant	372	enemies	high	file 372: reads its variable 007839F4	src/game/world/drivel_stronger.h CDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
 0012617C	12	4	returns constant	403	bosses	high	file 403: reads its variable 00784C24			
 00126188	12	4	returns constant	408	bosses	high	file 408: reads its variable 00784EE0			
 00126194	12	4	returns constant	412	bosses	high	file 412: reads its variable 00785110			
@@ -1457,7 +1457,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012699C	12	4	returns constant	483	bosses	high	file 483: reads its variable 00787AE8			
 001269A8	12	4	returns constant	639	bosses	high	file 639: reads its variable 0078D7A4			
 001269B4	12	4	returns constant	769	bosses	high	file 769: reads its variable 00792E80			
-001269C0	12	4	returns constant	373	enemies	high	file 373: reads its variable 00783A80			
+001269C0	12	4	returns constant	373	enemies	high	file 373: reads its variable 00783A80	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAIComponent	drivel_stronger drivel_stronger_in_play	
 001269CC	12	4	returns constant	438	enemies	high	file 438: reads its variable 00786110	src/game/world/gravitt_ai.h	registrations stronger_in_play	
 001269D8	12	4	returns constant	789	bosses	high	file 789: reads its variable 0079395C			
 001269E4	12	4	returns constant	760	world	high	file 760: reads its variable 007928B4	src/game/world/dna_seal.h	actor_files	
@@ -1474,8 +1474,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00126A68	12	4	returns constant	404	bosses	high	file 404: reads its variable 00784CB0			
 00126A74	12	4	returns constant	312	bosses	high	file 312: reads its variable 007815F0			
 00126A80	12	4	returns constant	315	bosses	high	file 315: reads its variable 00781794			
-00126A8C	12	4	returns constant	780	enemies	high	file 780: reads its variable 00793494			
-00126A98	12	4	returns constant	371	enemies	high	file 371: reads its variable 00783968			
+00126A8C	12	4	returns constant	780	enemies	high	file 780: reads its variable 00793494	src/game/world/drivel_stronger.h CCharClassDrivelStrongAcidBombMovement	drivel_stronger drivel_stronger_in_play	
+00126A98	12	4	returns constant	371	enemies	high	file 371: reads its variable 00783968	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
 00126AA4	12	4	returns constant	389	bosses	high	file 389: reads its variable 0078447C			
 00126AB0	12	4	returns constant	394	bosses	high	file 394: reads its variable 00784738			
 00126ABC	12	4	returns constant	398	bosses	high	file 398: reads its variable 00784968			
@@ -6515,7 +6515,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00271E2C	208	96	fields	786	enemies	high	class 007937C4: fields	src/game/world/hornoad_spit.cpp CHornoadSpit::declare	registrations	
 00271EFC	24			786	enemies	high	file 786: between 00271E2C and 00271F2C	src/game/world/hornoad_spit.cpp CHornoadSpit::hit_wall	spits drivel_in_play	
 00271F14	24			786	enemies	high	file 786: between 00271E2C and 00271F2C	src/game/world/hornoad_spit.cpp CHornoadSpit::hit_blocks	spits drivel_in_play	
-00271F2C	1264	60		786	enemies	high	file 786: reads its variable 007937F0	src/game/world/hornoad_spit.cpp CHornoadSpit::show_burst	spits drivel_in_play	
+00271F2C	1264	60		786	enemies	high	file 786: reads its variable 007937F0	src/game/world/hornoad_spit.cpp CBurstingMovement::show_burst	spits acid_bombs drivel_in_play	
 0027241C	716	12		786	enemies	high	file 786: between 00271F2C and 002726E8	src/game/world/hornoad_spit.cpp CHornoadSpit::burst	spits drivel_in_play	
 002726E8	16			786	enemies	high	class 007937C4: vtable			
 002726F8	4				enemies	weak	related code 1.00, strength 1.0: neighbors			
@@ -12154,7 +12154,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003BCE2C	16			584	enemies	high	class 0078B714: vtable			
 003BCE3C	112	12	create	591	enemies	high	class 0078BAE4: create			
 003BCEAC	52	8		591	enemies	high	class 0078BAE4: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAttackComponent::renew	tsumuri_in_play	
-003BCEE0	116			591	enemies	high	class 0078BAE4: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAttackComponent::put_away	tsumuri_in_play	
+003BCEE0	116			591	enemies	high	class 0078BAE4: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAttackComponent::put_away	tsumuri_in_play drivel_stronger drivel_stronger_in_play	
 003BCF54	4		fields	591	enemies	high	class 0078BAE4: fields			
 003BCF58	376	84		591	enemies	high	file 591: reads its variable 0073F4A8	src/game/world/tsumuri_trail.cpp CTsumuriAttackComponent::tell_harm_ended	tsumuri_trail	
 003BD0D0	812	88		591	enemies	high	file 591: reads its variable 0073F4A8	src/game/world/tsumuri_trail.cpp CTsumuriAttackComponent::tell_harm	tsumuri_trail	
@@ -12951,13 +12951,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F2C88	4		fields	808	enemies	high	class 007943D0: fields	src/game/world/wallfire_ball.h	registrations	
 003F2C8C	16			808	enemies	high	class 007943D0: vtable			
 003F2C9C	24				enemies	likely	related code 1.00, strength 3.5: neighbors, callers			
-003F2CB4	112	8	create	374	enemies	high	class 00783B0C: create			
-003F2D24	24			374	enemies	high	class 00783B0C: vtable			
-003F2D3C	4		fields	374	enemies	high	class 00783B0C: fields			
-003F2D40	100			374	enemies	high	class 00783B0C: vtable			
-003F2DA4	24			374	enemies	high	file 374: between 003F2D40 and 003F2DBC			
-003F2DBC	1136	16		374	enemies	high	file 374: reads its variable 00727020			
-003F322C	40	4		374	enemies	high	class 00783B0C: vtable			
+003F2CB4	112	8	create	374	enemies	high	class 00783B0C: create	src/game/world/drivel_stronger.h CDrivelStrongerAIComponent	drivel_stronger drivel_stronger_in_play	
+003F2D24	24			374	enemies	high	class 00783B0C: vtable	src/game/world/drivel_stronger.cpp CDrivelStrongerAIComponent::renew	drivel_stronger drivel_stronger_in_play	
+003F2D3C	4		fields	374	enemies	high	class 00783B0C: fields	src/game/world/drivel_stronger.h CDrivelStrongerAIComponent	registrations	
+003F2D40	100			374	enemies	high	class 00783B0C: vtable	src/game/world/drivel_stronger.cpp CDrivelStrongerAIComponent::take_settings	drivel_stronger drivel_stronger_in_play	
+003F2DA4	24			374	enemies	high	file 374: between 003F2D40 and 003F2DBC	src/game/world/drivel_stronger.cpp CDrivelStrongerAIComponent::drool_is_gone	drivel_stronger drivel_stronger_in_play	
+003F2DBC	1136	16		374	enemies	high	file 374: reads its variable 00727020	src/game/world/drivel_stronger.cpp CDrivelStrongerAIComponent::came_from_point	drivel_stronger drivel_stronger_in_play	
+003F322C	40	4		374	enemies	high	class 00783B0C: vtable	src/game/world/drivel_stronger.h CDrivelStrongerAIComponent	drivel_stronger drivel_stronger_in_play	
 003F3254	220	12			unknown	none	no evidence			
 003F3330	96	8	create	671	world	high	class 0078ED00: create			
 003F3390	8			671	world	high	file 671: between 003F3330 and 003F3398			
@@ -13716,31 +13716,31 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0041F430	32	4		611	bosses	high	class 0078C5D4: sets its vtable	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
 0041F450	16			611	bosses	high	class 0078C5D4: vtable	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
 0041F460	4			611	bosses	high	class 0078C5D4: vtable	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
-0041F464	4			781	enemies	high	class 00793514: vtable			
-0041F468	512	40		781	enemies	high	file 781: reads its variable 00752818			
-0041F668	4			781	enemies	high	file 781: between 0041F468 and 0041F66C			
-0041F66C	108	20	create	781	enemies	high	class 00793514: create			
-0041F6D8	4			781	enemies	high	file 781: between 0041F66C and 0041F6DC			
-0041F6DC	4			781	enemies	high	class 00793514: vtable			
-0041F6E0	148			781	enemies	high	file 781: between 0041F6DC and 0041F774			
-0041F774	208	96	fields	781	enemies	high	class 00793514: fields			
-0041F844	24			781	enemies	high	file 781: between 0041F774 and 0041F874			
-0041F85C	24			781	enemies	high	file 781: between 0041F774 and 0041F874			
-0041F874	1820	64		781	enemies	high	file 781: reads its variable 00793540			
-0041FF90	4			781	enemies	high	class 00793514: vtable			
-0041FF94	24			781	enemies	high	class 00793514: vtable			
-0041FFAC	16			781	enemies	high	class 00793514: vtable			
-0041FFBC	104	12	create	372	enemies	high	class 007839F4: create			
-00420024	4		fields	372	enemies	high	class 007839F4: fields			
-00420028	904	44		372	enemies	high	class 007839F4: vtable			
-004203B0	12			372	enemies	high	class 007839F4: vtable			
-004203BC	752	28		372	enemies	high	file 372: between 004203B0 and 004206AC			
-004206AC	288	16		372	enemies	high	class 007839F4: vtable			
-004207CC	200	8		372	enemies	high	class 007839F4: vtable			
-00420894	56			372	enemies	high	class 007839F4: vtable			
-004208CC	60	12		372	enemies	high	class 007839F4: sets its vtable			
-00420908	16			372	enemies	high	class 007839F4: vtable			
-00420918	4			372	enemies	high	class 007839F4: vtable			
+0041F464	4			781	enemies	high	class 00793514: vtable	src/game/world/drivel_stronger.h CDrivelStrongAcidBombMovement	drivel_stronger acid_bombs drivel_stronger_in_play	
+0041F468	512	40		781	enemies	high	file 781: reads its variable 00752818	src/game/world/drivel_stronger.cpp CDrivelStrongAcidBombMovement::leave_cloud	drivel_stronger drivel_stronger_in_play	
+0041F668	4			781	enemies	high	file 781: between 0041F468 and 0041F66C	src/game/world/drivel_stronger.h CDrivelStrongAcidBombMovement	drivel_stronger acid_bombs drivel_stronger_in_play	
+0041F66C	108	20	create	781	enemies	high	class 00793514: create	src/game/world/drivel_stronger.h CDrivelStrongAcidBombMovement	drivel_stronger acid_bombs drivel_stronger_in_play	
+0041F6D8	4			781	enemies	high	file 781: between 0041F66C and 0041F6DC	src/game/world/drivel_stronger.h CDrivelStrongAcidBombMovement	drivel_stronger acid_bombs drivel_stronger_in_play	
+0041F6DC	4			781	enemies	high	class 00793514: vtable	src/game/world/drivel_stronger.h CDrivelStrongAcidBombMovement	drivel_stronger acid_bombs drivel_stronger_in_play	
+0041F6E0	148			781	enemies	high	file 781: between 0041F6DC and 0041F774	src/game/world/drivel_stronger.cpp CDrivelStrongAcidBombMovement::hit_entity	drivel_stronger acid_bombs drivel_stronger_in_play	
+0041F774	208	96	fields	781	enemies	high	class 00793514: fields	src/game/world/drivel_stronger.cpp CDrivelStrongAcidBombMovement::declare	registrations	
+0041F844	24			781	enemies	high	file 781: between 0041F774 and 0041F874	src/game/world/drivel_stronger.cpp CDrivelStrongAcidBombMovement::hit_wall	drivel_stronger acid_bombs drivel_stronger_in_play	
+0041F85C	24			781	enemies	high	file 781: between 0041F774 and 0041F874	src/game/world/drivel_stronger.cpp CDrivelStrongAcidBombMovement::hit_blocks	drivel_stronger acid_bombs drivel_stronger_in_play	
+0041F874	1820	64		781	enemies	high	file 781: reads its variable 00793540	src/game/world/drivel_stronger.cpp CDrivelStrongAcidBombMovement::burst	acid_bombs drivel_stronger_in_play	
+0041FF90	4			781	enemies	high	class 00793514: vtable	src/game/world/drivel_stronger.h CDrivelStrongAcidBombMovement	drivel_stronger acid_bombs drivel_stronger_in_play	
+0041FF94	24			781	enemies	high	class 00793514: vtable	src/game/world/drivel_stronger.cpp CDrivelStrongAcidBombMovement::take_settings	drivel_stronger drivel_stronger_in_play	
+0041FFAC	16			781	enemies	high	class 00793514: vtable	src/game/world/drivel_stronger.h CDrivelStrongAcidBombMovement	drivel_stronger acid_bombs drivel_stronger_in_play	
+0041FFBC	104	12	create	372	enemies	high	class 007839F4: create	src/game/world/drivel_stronger.h CDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
+00420024	4		fields	372	enemies	high	class 007839F4: fields	src/game/world/drivel_stronger.h CDrivelStrongerAcidBombAttack	registrations	
+00420028	904	44		372	enemies	high	class 007839F4: vtable	src/game/world/drivel_stronger.cpp CDrivelStrongerAcidBombAttack::event_148	drivel_stronger drivel_stronger_in_play	
+004203B0	12			372	enemies	high	class 007839F4: vtable	src/game/world/drivel_stronger.h CDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
+004203BC	752	28		372	enemies	high	file 372: between 004203B0 and 004206AC	src/game/world/drivel_stronger.cpp CDrivelStrongerAcidBombAttack::swing	drivel_stronger drivel_stronger_in_play	
+004206AC	288	16		372	enemies	high	class 007839F4: vtable	src/game/world/drivel_stronger.cpp CDrivelStrongerAcidBombAttack::step	drivel_stronger drivel_stronger_in_play	
+004207CC	200	8		372	enemies	high	class 007839F4: vtable	src/game/world/drivel_stronger.cpp CDrivelStrongerAcidBombAttack::begins	drivel_stronger drivel_stronger_in_play	
+00420894	56			372	enemies	high	class 007839F4: vtable	src/game/world/drivel_stronger.cpp CDrivelStrongerAcidBombAttack::take_settings	drivel_stronger drivel_stronger_in_play	
+004208CC	60	12		372	enemies	high	class 007839F4: sets its vtable	src/game/world/drivel_stronger.h CDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
+00420908	16			372	enemies	high	class 007839F4: vtable	src/game/world/drivel_stronger.h CDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
+00420918	4			372	enemies	high	class 007839F4: vtable	src/game/world/drivel_stronger.h CDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
 0042091C	92	8	create	403	bosses	high	class 00784C24: create			
 00420978	4		fields	403	bosses	high	class 00784C24: fields	src/game/world/gamma_lightning.h CGammaElectricDischargeAttack::declare	gamma_lightning_in_play	
 0042097C	12			403	bosses	high	class 00784C24: vtable	src/game/world/gamma_lightning.h CGammaElectricDischargeAttack::event_148	gamma_lightning gamma_lightning_in_play	
@@ -14750,12 +14750,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00443CC8	80	8	create	769	bosses	high	class 00792E80: create	src/game/world/electric_mine_movement.h CCharClassAlphaElectricMineMovement	registrations	
 00443D18	80	36	fields	769	bosses	high	class 00792E80: fields	src/game/world/electric_mine_movement.cpp CCharClassAlphaElectricMineMovement::declare	registrations	
 00443D68	16			769	bosses	high	class 00792E80: vtable	src/game/world/electric_mine_movement.h CCharClassAlphaElectricMineMovement	registrations	
-00443D78	32			373	enemies	high	class 00783A80: vtable			
-00443D98	612	64		373	enemies	high	class 00783A80: vtable			
-00443FFC	164			373	enemies	high	class 00783A80: vtable			
-004440A0	128	12	create	373	enemies	high	class 00783A80: create			
-00444120	240	100	fields	373	enemies	high	class 00783A80: fields			
-00444210	36	4		373	enemies	high	class 00783A80: vtable			
+00443D78	32			373	enemies	high	class 00783A80: vtable	src/game/world/drivel_stronger.cpp CCharClassDrivelStrongerAIComponent::set_defaults	drivel_stronger drivel_stronger_in_play	
+00443D98	612	64		373	enemies	high	class 00783A80: vtable	src/game/world/drivel_stronger.cpp CCharClassDrivelStrongerAIComponent::add_attacks	drivel_stronger drivel_stronger_in_play	
+00443FFC	164			373	enemies	high	class 00783A80: vtable	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAIComponent	drivel_stronger drivel_stronger_in_play	
+004440A0	128	12	create	373	enemies	high	class 00783A80: create	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAIComponent	drivel_stronger drivel_stronger_in_play	
+00444120	240	100	fields	373	enemies	high	class 00783A80: fields	src/game/world/drivel_stronger.cpp CCharClassDrivelStrongerAIComponent::declare	registrations	
+00444210	36	4		373	enemies	high	class 00783A80: vtable	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAIComponent	drivel_stronger drivel_stronger_in_play	
 00444234	32			438	enemies	high	class 00786110: vtable	src/game/world/gravitt_ai.h	gravitt_claws stronger_in_play	
 00444254	4			438	enemies	high	class 00786110: vtable	src/game/world/gravitt_ai.h	gravitt_claws stronger_in_play	
 00444258	164			438	enemies	high	class 00786110: vtable	src/game/world/gravitt_ai.h	gravitt_claws stronger_in_play	
@@ -14850,15 +14850,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00448B14	16			315	bosses	high	class 00781794: vtable			
 00448B24	4			311	bosses	high	class 00781564: vtable			00448B28
 00448B28	4			315	bosses	high	class 00781794: vtable			
-00448B2C	108	12	create	780	enemies	high	class 00793494: create			
-00448B98	92	52	fields	780	enemies	high	class 00793494: fields			
-00448BF4	84	32		780	enemies	high	class 00793494: sets its vtable			
-00448C48	44	4		780	enemies	high	class 00793494: vtable			
-00448C74	172	32	create	371	enemies	high	class 00783968: create			
-00448D20	4		fields	371	enemies	high	class 00783968: fields			
-00448D24	164	68		371	enemies	high	class 00783968: sets its vtable			
-00448DC8	44	4		371	enemies	high	class 00783968: vtable			
-00448DF4	40	4		371	enemies	high	class 00783968: vtable			
+00448B2C	108	12	create	780	enemies	high	class 00793494: create	src/game/world/drivel_stronger.h CCharClassDrivelStrongAcidBombMovement	drivel_stronger drivel_stronger_in_play	
+00448B98	92	52	fields	780	enemies	high	class 00793494: fields	src/game/world/drivel_stronger.cpp CCharClassDrivelStrongAcidBombMovement::declare	registrations	
+00448BF4	84	32		780	enemies	high	class 00793494: sets its vtable	src/game/world/drivel_stronger.h CCharClassDrivelStrongAcidBombMovement	drivel_stronger drivel_stronger_in_play	
+00448C48	44	4		780	enemies	high	class 00793494: vtable	src/game/world/drivel_stronger.h CCharClassDrivelStrongAcidBombMovement	drivel_stronger drivel_stronger_in_play	
+00448C74	172	32	create	371	enemies	high	class 00783968: create	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
+00448D20	4		fields	371	enemies	high	class 00783968: fields	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAcidBombAttack	registrations	
+00448D24	164	68		371	enemies	high	class 00783968: sets its vtable	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
+00448DC8	44	4		371	enemies	high	class 00783968: vtable	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
+00448DF4	40	4		371	enemies	high	class 00783968: vtable	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
 00448E1C	104	16	create	389	bosses	high	class 0078447C: create			
 00448E84	4		fields	389	bosses	high	class 0078447C: fields	src/game/world/gamma_lightning.h CCharClassGammaElectricDischargeAttack::declare	gamma_lightning_in_play	
 00448E88	64	16		389	bosses	high	class 0078447C: sets its vtable			
@@ -19463,9 +19463,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C2A80	12	4	returns constant	368	enemies	high	class 007837D0: vtable			
 005C2A8C	12	4	returns constant	748	enemies	high	class 00792234: vtable			
 005C2A98	12	4	returns constant	808	enemies	high	class 007943D0: vtable			
-005C2AA4	28				enemies	likely	related code 1.00, strength 3.3: callers, neighbors			
-005C2AC0	44				enemies	likely	related code 1.00, strength 2.0: neighbors			
-005C2AEC	12	4	returns constant	374	enemies	high	class 00783B0C: vtable			
+005C2AA4	28				enemies	likely	related code 1.00, strength 3.3: callers, neighbors	src/game/world/drivel_stronger.cpp CDrivelStrongerAIComponent::may_drop	drivel_stronger drivel_stronger_in_play	
+005C2AC0	44				enemies	likely	related code 1.00, strength 2.0: neighbors	src/game/world/drivel_stronger.cpp CDrivelStrongerAIComponent::goes_by_motion_speed	drivel_stronger drivel_stronger_in_play	
+005C2AEC	12	4	returns constant	374	enemies	high	class 00783B0C: vtable	src/game/world/drivel_stronger.h CDrivelStrongerAIComponent	drivel_stronger drivel_stronger_in_play	
 005C2AF8	12	4	returns constant	671	world	high	class 0078ED00: vtable			
 005C2B04	12	4	returns constant	434	enemies	high	class 00785EEC: vtable			
 005C2B10	12	4	returns constant	439	enemies	high	class 0078619C: vtable	src/game/world/gravitt_ai.h	gravitt_claws stronger_in_play	
@@ -19627,11 +19627,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C5DD8	12	4	returns constant	597	enemies	high	class 0078BE2C: vtable			
 005C5DE4	12	4	returns constant	607	bosses	high	class 0078C3A4: vtable	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
 005C5DF0	12	4	returns constant	611	bosses	high	class 0078C5D4: vtable	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
-005C5DFC	12	4	returns constant	781	enemies	high	class 00793514: vtable			
-005C5E08	136	4		372	enemies	high	class 007839F4: vtable			
-005C5E90	204	4		372	enemies	high	file 372: between 005C5E08 and 005C60A8			
-005C5F5C	332	8		372	enemies	high	file 372: between 005C5E08 and 005C60A8			
-005C60A8	12	4	returns constant	372	enemies	high	class 007839F4: vtable			
+005C5DFC	12	4	returns constant	781	enemies	high	class 00793514: vtable	src/game/world/drivel_stronger.h CDrivelStrongAcidBombMovement	drivel_stronger acid_bombs drivel_stronger_in_play	
+005C5E08	136	4		372	enemies	high	class 007839F4: vtable	src/game/world/drivel_stronger.cpp CDrivelStrongerAcidBombAttack::may_be_chosen	drivel_stronger drivel_stronger_in_play	
+005C5E90	204	4		372	enemies	high	file 372: between 005C5E08 and 005C60A8	src/game/world/drivel_stronger.cpp CDrivelStrongerAcidBombAttack::is_under	drivel_stronger drivel_stronger_in_play	
+005C5F5C	332	8		372	enemies	high	file 372: between 005C5E08 and 005C60A8	src/game/world/drivel_stronger.cpp CDrivelStrongerAcidBombAttack::find_reach	drivel_stronger drivel_stronger_in_play	
+005C60A8	12	4	returns constant	372	enemies	high	class 007839F4: vtable	src/game/world/drivel_stronger.h CDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
 005C60B4	80			403	bosses	high	class 00784C24: vtable	src/game/world/gamma_lightning.cpp CGammaElectricDischargeAttack::may_be_chosen	gamma_attacks gamma_lightning_in_play	
 005C6104	12	4	returns constant	403	bosses	high	class 00784C24: vtable			
 005C6110	524	12		408	bosses	high	class 00784EE0: vtable	src/game/world/gamma_lightning.cpp CGammaGiantElectricMineAttack::may_be_chosen	gamma_attacks gamma_lightning_in_play	
@@ -19813,9 +19813,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CACE4	12	4	returns constant	483	bosses	high	class 00787AE8: vtable			
 005CACF0	12	4	returns constant	639	bosses	high	class 0078D7A4: vtable			
 005CACFC	12	4	returns constant	769	bosses	high	class 00792E80: vtable	src/game/world/electric_mine_movement.h CCharClassAlphaElectricMineMovement	registrations	
-005CAD08	4			373	enemies	high	class 00783A80: vtable			
-005CAD0C	32			373	enemies	high	class 00783A80: vtable			
-005CAD2C	12	4	returns constant	373	enemies	high	class 00783A80: vtable			
+005CAD08	4			373	enemies	high	class 00783A80: vtable	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAIComponent	drivel_stronger drivel_stronger_in_play	
+005CAD0C	32			373	enemies	high	class 00783A80: vtable	src/game/world/drivel_stronger.cpp CCharClassDrivelStrongerAIComponent::struck	drivel_stronger drivel_stronger_in_play	
+005CAD2C	12	4	returns constant	373	enemies	high	class 00783A80: vtable	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAIComponent	drivel_stronger drivel_stronger_in_play	
 005CAD38	80	4		438	enemies	high	class 00786110: vtable	src/game/world/gravitt_ai.h	gravitt_claws stronger_in_play	
 005CAD88	12	4	returns constant	438	enemies	high	class 00786110: vtable	src/game/world/gravitt_ai.h	gravitt_claws stronger_in_play	
 005CAD94	12	4	returns constant	789	bosses	high	class 0079395C: vtable			
@@ -19835,9 +19835,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CB010	12	4	returns constant	404	bosses	high	class 00784CB0: vtable			
 005CB01C	12	4	returns constant	312	bosses	high	class 007815F0: vtable			
 005CB028	12	4	returns constant	315	bosses	high	class 00781794: vtable			
-005CB034	12	4	returns constant	780	enemies	high	class 00793494: vtable			
-005CB040	64			371	enemies	high	class 00783968: vtable			
-005CB080	12	4	returns constant	371	enemies	high	class 00783968: vtable			
+005CB034	12	4	returns constant	780	enemies	high	class 00793494: vtable	src/game/world/drivel_stronger.h CCharClassDrivelStrongAcidBombMovement	drivel_stronger drivel_stronger_in_play	
+005CB040	64			371	enemies	high	class 00783968: vtable	src/game/world/drivel_stronger.cpp CCharClassDrivelStrongerAcidBombAttack::action	drivel_stronger drivel_stronger_in_play	
+005CB080	12	4	returns constant	371	enemies	high	class 00783968: vtable	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAcidBombAttack	drivel_stronger drivel_stronger_in_play	
 005CB08C	12	4	returns constant	389	bosses	high	class 0078447C: vtable			
 005CB098	12	4	returns constant	394	bosses	high	class 00784738: vtable			
 005CB0A4	12	4	returns constant	398	bosses	high	class 00784968: vtable			
@@ -22018,7 +22018,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006734C8	340	76	initializer	748	enemies	high	initializer of file 748			
 0067361C	368	80	initializer	808	enemies	high	initializer of file 808			
 0067378C	244	28	initializer	1126	unknown	none	no evidence			
-00673880	636	132	initializer	374	enemies	high	initializer of file 374			
+00673880	636	132	initializer	374	enemies	high	initializer of file 374	src/game/world/drivel_stronger.cpp s_class	registrations	
 00673AFC	596	116	initializer	671	world	high	initializer of file 671			
 00673D50	464	128	initializer	434	enemies	high	initializer of file 434			
 00673F20	648	144	initializer	439	enemies	high	initializer of file 439			
@@ -22135,8 +22135,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00684C68	652	148	initializer	607	bosses	high	initializer of file 607	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
 00684EF4	652	148	initializer	611	bosses	high	initializer of file 611	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
 00685180	652	148	initializer	183	enemies	high	initializer of file 183			
-0068540C	652	148	initializer	781	enemies	high	initializer of file 781			
-00685698	700	172	initializer	372	enemies	high	initializer of file 372			
+0068540C	652	148	initializer	781	enemies	high	initializer of file 781	src/game/world/drivel_stronger.cpp s_class	registrations	
+00685698	700	172	initializer	372	enemies	high	initializer of file 372	src/game/world/drivel_stronger.cpp s_class	registrations	
 00685954	20	4	initializer	58	unknown	none	no evidence			
 00685968	652	148	initializer	403	bosses	high	initializer of file 403			
 00685BF4	652	148	initializer	408	bosses	high	initializer of file 408			
@@ -22267,7 +22267,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0069908C	604	124	initializer	252	enemies	high	initializer of file 252			
 006992E8	656	152	initializer	219	enemies	high	initializer of file 219			
 00699578	376	88	initializer	769	bosses	high	initializer of file 769			
-006996F0	604	124	initializer	373	enemies	high	initializer of file 373			
+006996F0	604	124	initializer	373	enemies	high	initializer of file 373	src/game/world/drivel_stronger.cpp s_class	registrations	
 0069994C	656	152	initializer	438	enemies	high	initializer of file 438			
 00699BDC	376	88	initializer	789	bosses	high	initializer of file 789			
 00699D54	604	124	initializer	503	bosses	high	initializer of file 503			
@@ -22285,8 +22285,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0069B644	660	156	initializer	404	bosses	high	initializer of file 404			
 0069B8D8	608	128	initializer	312	bosses	high	initializer of file 312			
 0069BB38	608	128	initializer	315	bosses	high	initializer of file 315			
-0069BD98	380	92	initializer	780	enemies	high	initializer of file 780			
-0069BF14	608	128	initializer	371	enemies	high	initializer of file 371			
+0069BD98	380	92	initializer	780	enemies	high	initializer of file 780	src/game/world/drivel_stronger.cpp s_class	registrations	
+0069BF14	608	128	initializer	371	enemies	high	initializer of file 371	src/game/world/drivel_stronger.cpp s_class	registrations	
 0069C174	608	128	initializer	389	bosses	high	initializer of file 389			
 0069C3D4	608	128	initializer	394	bosses	high	initializer of file 394			
 0069C634	608	128	initializer	398	bosses	high	initializer of file 398			

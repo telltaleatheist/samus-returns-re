@@ -198,7 +198,7 @@ Ported: the primary guns' groups, the choice, the secondary guns, the classes of
 its place. **Not ported:** those guns, the reserve tanks, a missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), the rumble, that its own script hears of a hit ("OnCollision", 0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), the effects, and what
 the displays are told of a change.
 
-### What a hornoad spits
+### What a hornoad spits, and the stronger drivel's bomb
 
 `CHornoadSpit` (`src/game/world/hornoad_spit.h`, vtable 0x6CC4C0) is what the stronger hornoads spit and what the drivel's drop falls by. It flies as a missile does, and bursts at the first wall, block or creature that it meets, but not at the one it came from (0x271DD4, 0x271EFC, 0x271F14).
 
@@ -207,6 +207,12 @@ the displays are told of a change.
 - **It can be shot:** each hit has it burst to look at, and it is gone once no life is left (0x271D5C).
 
 Nothing was found that reads the times `m_fTimeStopped`, `m_fMinTimeToExplode` and `m_fMaxTimeToExplode`.
+
+`CDrivelStrongAcidBombMovement` (`src/game/world/drivel_stronger.h`, vtable 0x6DDC4C) is the bomb of the stronger drivel. It flies and bursts as the spit does (0x41F874), with these differences:
+
+- **At a wall, a block or someone who can't be hurt** it doesn't burst, but leaves a cloud (0x41F844, 0x41F85C, 0x41F6E0): [attacks.md](attacks.md), "The stronger drivel's bombs". Through Samus, while she can't be hurt, it flies on.
+- **It can't be shot.** A hit does nothing to it (tried with one of the Power Beam's kind).
+- **Kept off by her shield,** it is seen at the shield's edge; where the way back doesn't cross that, in the shield's middle, where the spit stays where it was.
 
 ### What the shooter's script hears
 
@@ -291,7 +297,7 @@ within blocks of every kind, covered or not, with hits locked or not and under e
 `projectiles`: drawn flights of the missile and of the plain class that it derives from: made, begun, given a shooter who walks, falls, goes or isn't there, pushed, with and without gravity, a time and a distance, and begun anew. An electric mine of a Metroid is flown among shapes too, where a step looks for Samus first. All that it keeps, its place and its angles are compared after each call.
 Stood in for: the action's tag, the hit test, the effects, and what deletes it. And whose side an entity is on, by the names that its actor file may give it.
 
-`spits`: the spit among drawn shapes, at creatures, blocks and her blow, and hit itself: what each part is told, bit by bit, and how the burst is seen. Stood in for: her shield, which is never on. `fire_balls`: a wallfire's ball in the same way, with what it asks of the sound and what the scripts are told.
+`spits`: the spit among drawn shapes, at creatures, blocks and her blow, and hit itself: what each part is told, bit by bit, and how the burst is seen. Stood in for: her shield, which is never on. `fire_balls`: a wallfire's ball in the same way, with what it asks of the sound and what the scripts are told. `acid_bombs`: the stronger drivel's bomb as the spit, but for the clouds, which `drivel_stronger` has.
 
 `missiles_among_shapes`: the missile and the plain class out of the gun and through their steps among the drawn shapes of `shots`, with a collider of their own of each plain kind or without one, on every side, for a shooter who walks, falls or stands: where it ends, and what it keeps
 of the hit. `missiles_into_blocks`: into blocks of every kind, broken by drawn sets of kinds, by a line. `missiles_hurt`: at four in a row with a character's life part, a thing's or none, dead, about to go or not to be met: what each part is told, bit by bit, whether it flies on, ends or bounces, and what it keeps.

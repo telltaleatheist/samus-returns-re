@@ -26,6 +26,7 @@
 #include "game/world/dna_seal.h"
 #include "game/world/door_shield_life.h"
 #include "game/world/aim_component.h"
+#include "game/world/drivel_stronger.h"
 #include "game/world/drop_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
@@ -171,6 +172,7 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassProjectileMovement*>(&part)) std::printf(" %s %d", p->m_camera_effect.c_str(), p->m_looks_before);
     if (const auto* const p = dynamic_cast<const CCharClassAlphaElectricMineMovement*>(&part)) show_one(p->m_blast_radius);
     if (const auto* const p = dynamic_cast<const CCharClassAlphaGiantElectricMineMovement*>(&part)) show_one(p->m_blast_radius);
+    if (const auto* const p = dynamic_cast<const CCharClassDrivelStrongAcidBombMovement*>(&part)) std::printf(" %s %s", p->m_drool.c_str(), p->m_cloud.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassZetaFireBallMovement*>(&part)) std::printf(" %u", uint32_t(p->m_kind));
     if (const auto* const p = dynamic_cast<const CCharClassArachnusFireSplash*>(&part))
         show_one(p->m_blast_radius), show_one(p->m_spreads), show_one(p->m_spreads_to), show_one(p->m_spreads_for), show_one(p->m_burns_for);
@@ -226,6 +228,8 @@ void show_part(const CCharClassComponent& part) {
     }
     if (const auto* const p = dynamic_cast<const CCharClassRamulkenAIComponent*>(&part))
         for (const uint32_t each : {bits(p->m_goes), bits(p->m_goes_last), bits(p->m_after_thrown), bits(p->m_near_after_thrown), bits(p->m_reached_behind), uint32_t(p->m_rushes), bits(p->m_least_before_turn), bits(p->m_past_before_turn)}) std::printf(" %08x", each);
+    if (const auto* const p = dynamic_cast<const CCharClassDrivelStrongerAIComponent*>(&part))
+        for (const uint32_t each : {uint32_t(p->m_most_drools), bits(p->m_least_between), bits(p->m_most_between), bits(p->m_turn_distance)}) std::printf(" %08x", each);
     if (const auto* const p = dynamic_cast<const CCharClassHalzynAIComponent*>(&part))
         for (const float each : {p->m_farthest_stomp, p->m_reach, p->m_estimated, p->m_least_height}) std::printf(" %08x", bits(each));
     if (const auto* const p = dynamic_cast<const CCharClassGawronAIComponent*>(&part))

@@ -27,6 +27,7 @@ program("effect_in_level", target="effect_in_level_probe", needs=["MSR_DUMP"])
 program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
 program("plants_in_play", target="plants_in_play_probe", needs=["MSR_DUMP"])
 program("drivel_in_play", target="drivel_in_play_probe", needs=["MSR_DUMP"])
+program("drivel_stronger_in_play", target="drivel_stronger_in_play_probe", needs=["MSR_DUMP"])
 program("gravitt_in_play", target="gravitt_in_play_probe", needs=["MSR_DUMP"])
 program("tsumuri_in_play", target="tsumuri_in_play_probe", needs=["MSR_DUMP"])
 program("acid_tsumuri_in_play", target="acid_tsumuri_in_play_probe", needs=["MSR_DUMP"])
@@ -253,6 +254,7 @@ program("missiles_among_shapes", **SHOTS, arguments=["missiles"], needs=["MSR_CO
 program("missiles_hurt", **SHOTS, arguments=["missiles_hurt"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("spits", **SHOTS, arguments=["spits"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("fire_balls", **SHOTS, arguments=["fire_balls"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
+program("acid_bombs", **SHOTS, arguments=["acid_bombs"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("missiles_into_blocks", **SHOTS, arguments=["missiles_into_blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
 program("bombs_hurt", **SHOTS, arguments=["bombs_hurt"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("bombs_into_blocks", **SHOTS, arguments=["bombs_into_blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
@@ -344,6 +346,9 @@ program("autrack", target="autrack_probe", script="tests/world/autrack.py", need
 program("drivel_bomb", target="drivel_bomb_probe", script="tests/world/drivel_bomb.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/spit_stand_ins.h"])
+program("drivel_stronger", target="drivel_stronger_probe", script="tests/world/drivel_stronger.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+               "tests/world/drivel_bomb.py", "tests/world/spit_stand_ins.h"])
 program("hornoad_spit", target="hornoad_spit_probe", script="tests/world/hornoad_spit.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/drivel_bomb.py", "tests/world/spit_stand_ins.h"])

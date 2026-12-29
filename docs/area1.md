@@ -56,7 +56,7 @@ Ported: [ai.md](ai.md), "The chute leech". Fifteen spawn points; the level's scr
 
 ### The drivel
 
-Ported: [ai.md](ai.md), "The drivel", and [attacks.md](attacks.md), "The drivel's acid". Four spawn points; the level's script gives each its path. The classes `CDrivelStrong...` aren't used here.
+Ported: [ai.md](ai.md), "The drivel", and [attacks.md](attacks.md), "The drivel's acid". Four spawn points; the level's script gives each its path. The classes `CDrivelStrong...` aren't used here, but from Area 6 on.
 
 ### The tsumuri
 

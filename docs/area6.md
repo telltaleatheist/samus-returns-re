@@ -15,7 +15,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 **All four abilities can be taken** (tried): the Plasma Beam, the Screw Attack and the Gravity Suit work, and since then the Phase Drift too ([abilities.md](abilities.md)). Whether the way needs it isn't known: the map shows which places are joined, but not whether she can jump there, or has to stand on blocks that give way under her.
 
-**Two kinds of creatures stand still:** the stronger drivel and the gunzoo.
+**One kind of creature stands still:** the gunzoo.
 
 All three levels load and run from all their 45 starting points without a crash and with less than 0.3 GB. At two of them Samus is soon dead: the one from Area 7 lies in the pool as long as it is full, and at `ST_Gamma_004_Checkpoint` the Metroid is right beside her, who has only the 99 energy of a new game. No player comes to either like that.
 
@@ -47,7 +47,7 @@ All three levels load and run from all their 45 starting points without a crash 
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 13 | the elevator; `LE_SaveStation002`; stronger hornoads and ramulkens, and the first of eight **stronger drivels** | "The stronger drivel" | the drivels stand still and do nothing (tried) |
+| 13 | the elevator; `LE_SaveStation002`; stronger hornoads and ramulkens, and the first of eight **stronger drivels** | [attacks.md](attacks.md), "The stronger drivel's bombs" | the first one flies, bombs her and can be beaten (tried) |
 | 14 | on the right through `Door010`, for a charged shot: the energy recharge, blocking plants beside the way, and **Metroid** `Gamma_003`, the only one here that isn't Evolved | [gamma.md](gamma.md) | beaten (tried) |
 | 15 | up the tall hall: the ammo recharge, a parabite, blob throwers; at the top on the right **Metroid** `Gamma_002`, Evolved, beside lava | [gamma.md](gamma.md) | beaten (tried) |
 | 16 | in the middle through `Door003`, a `doorcreature`: water, blocks for the Power Beam and for bombs, `Door008`, a door for missiles, and **the Screw Attack** | [attacks.md](attacks.md), "The Screw Attack" | the door for missiles opens; she takes it and spins with it (tried) |
@@ -81,19 +81,9 @@ There is a shorter way from `s067_area6c` to the far left of `s060_area6`: the l
 
 6 is `s060_area6`, 6b `s065_area6b`, 6c `s067_area6c`.
 
-**Ported:** gullugg, stronger and electric; moto, stronger; ramulken and the stronger one; moheek; meboid; parabite; chute leech; fleech swarm; wallfire with balls of fire, and the black one; stronger hornoad; blob thrower; blocking plant; autoad; autrack; glowfly; gawron; bee swarm; and of the Metroids the Alpha, Evolved, the Gamma of both kinds, and the Zeta of both kinds.
+**Ported:** gullugg, stronger and electric; moto, stronger; ramulken and the stronger one; moheek; meboid; parabite; chute leech; fleech swarm; wallfire with balls of fire, and the black one; stronger hornoad; stronger drivel; blob thrower; blocking plant; autoad; autrack; glowfly; gawron; bee swarm; and of the Metroids the Alpha, Evolved, the Gamma of both kinds, and the Zeta of both kinds.
 
 **The evolved Zeta** is the Zeta with other numbers, another model and more sounds: the same classes, and the same settings by name. So it came for nothing (tried).
-
-### The stronger drivel
-
-Eight in 6b, and more in Area 7. It hangs under ceilings like the drivel, and has a bomb of acid of its own, which bursts and leaves a cloud (guessed by the names in its files). Its nearest ported relative is the drivel ([ai.md](ai.md), [attacks.md](attacks.md)).
-
-- its AI, `CDrivelStrongerAIComponent` 0x783B0C, and the settings 0x783A80: 3.9 KB;
-- its attack, `CDrivelStrongerAcidBombAttack` 0x7839F4, and the settings 0x783968: 4.8 KB;
-- the bomb's movement, `CDrivelStrongAcidBombMovement` 0x793514, and the settings 0x793494: 4.2 KB.
-
-As they are made their script fails at `AddPresetLogicPath`, a function of the AI that isn't there.
 
 ### The gunzoo
 
@@ -118,10 +108,9 @@ Each row is one hand-in, and as far as is known none of them opens the way. The 
 |---|---|---|---|
 | 1 | the area on foot, from elevator to elevator, in stretches: it says whether the way needs the Phase Drift | | 8 |
 | 2 | what is seen of the Phase Drift | 2.5 | 5 |
-| 3 | the stronger drivel and its bomb of acid | 12.9 | 3 |
-| 4 | the gunzoo | 19.0 | 5 |
+| 3 | the gunzoo | 19.0 | 5 |
 
-Some 34 KB and 21 points in all.
+Some 21 KB and 18 points in all.
 
 ## What comes after: Area 7
 
@@ -129,6 +118,6 @@ One level, `s070_area7`. All its 20 starting points load without a crash (tried)
 
 - **the Diggernaut's fight,** the largest by far: 95 KB in 24 files, with its attacks, its laser, its rocks and the wall of its arena (2.4 KB more);
 - **the Omega Metroid:** 53 KB in 22 files, and with it a Zeta that has been met before;
-- **the black autoad** (1.4 KB), **the glowfly of a puzzle** (1.3 KB), and the stronger drivel again.
+- **the black autoad** (1.4 KB), **the glowfly of a puzzle** (1.3 KB). The stronger drivel is there again.
 
 The Power Bomb is there, and two seals. It needs a page of its own.

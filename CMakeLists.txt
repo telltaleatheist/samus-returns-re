@@ -520,6 +520,7 @@ add_library(msr_game STATIC
   src/game/world/alpha_mines.cpp
   src/game/world/electric_mine_movement.cpp
   src/game/world/drivel_ai.cpp
+  src/game/world/drivel_stronger.cpp
   src/game/world/gawron_ai.cpp
   src/game/world/hornoad_spit.cpp
   src/game/world/electric_mines.cpp
@@ -936,6 +937,9 @@ target_include_directories(plants_in_play_probe PRIVATE tests/graphics)
 add_executable(drivel_in_play_probe EXCLUDE_FROM_ALL tests/world/drivel_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(drivel_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(drivel_in_play_probe PRIVATE tests/graphics)
+add_executable(drivel_stronger_in_play_probe EXCLUDE_FROM_ALL tests/world/drivel_stronger_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(drivel_stronger_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(drivel_stronger_in_play_probe PRIVATE tests/graphics)
 add_executable(autoad_in_play_probe EXCLUDE_FROM_ALL tests/world/autoad_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(autoad_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(autoad_in_play_probe PRIVATE tests/graphics)
@@ -1204,6 +1208,8 @@ add_executable(wallfires_probe EXCLUDE_FROM_ALL tests/world/wallfires_probe.cpp)
 target_link_libraries(wallfires_probe PRIVATE msr_game)
 add_executable(drivel_bomb_probe EXCLUDE_FROM_ALL tests/world/drivel_bomb_probe.cpp)
 target_link_libraries(drivel_bomb_probe PRIVATE msr_game)
+add_executable(drivel_stronger_probe EXCLUDE_FROM_ALL tests/world/drivel_stronger_probe.cpp)
+target_link_libraries(drivel_stronger_probe PRIVATE msr_game)
 add_executable(gawron_probe EXCLUDE_FROM_ALL tests/world/gawron_probe.cpp)
 target_link_libraries(gawron_probe PRIVATE msr_game)
 add_executable(hornoad_spit_probe EXCLUDE_FROM_ALL tests/world/hornoad_spit_probe.cpp)

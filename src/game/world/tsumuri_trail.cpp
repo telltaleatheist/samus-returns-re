@@ -14,6 +14,7 @@
 #include "game/sound/game_sounds.h"
 #include "game/world/action_tags.h"
 #include "game/world/audio_component.h"
+#include "game/world/drivel_stronger.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
@@ -144,7 +145,10 @@ void CTsumuriAttackComponent::renew() {
 
 void CTsumuriAttackComponent::put_away() {
     CAIAttackComponent::put_away();
-    if (entity->listed_by) tell_harm_ended();
+    const CEntity* const drivel = m_dropped_by.get();
+    if (!entity->listed_by && !drivel) return;
+    if (CDrivelStrongerAIComponent* const ai = drivel_stronger_of(drivel)) ai->drool_is_gone(true);
+    tell_harm_ended();
 }
 
 void CTsumuriAttackComponent::step(float delta) {

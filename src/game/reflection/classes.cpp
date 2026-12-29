@@ -61,6 +61,7 @@
 #include "game/world/alpha_ai.h"
 #include "game/world/electric_mine_movement.h"
 #include "game/world/drivel_ai.h"
+#include "game/world/drivel_stronger.h"
 #include "game/world/gawron_ai.h"
 #include "game/world/hornoad_spit.h"
 #include "game/world/electric_mines.h"
@@ -399,6 +400,10 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassRobotAIComponent::s_class,
         &game::CCharClassChuteLeechAIComponent::s_class,
         &game::CChuteLeechAIComponent::s_class,
+        &game::CCharClassDrivelStrongerAcidBombAttack::s_class,
+        &game::CDrivelStrongerAcidBombAttack::s_class,
+        &game::CCharClassDrivelStrongerAIComponent::s_class,
+        &game::CDrivelStrongerAIComponent::s_class,
         &game::CCharClassDrivelAcidBombAttack::s_class,
         &game::CDrivelAcidBombAttack::s_class,
         &game::CCharClassDrivelAIComponent::s_class,
@@ -714,6 +719,8 @@ std::span<CClass* const> all_classes() {
         &game::CBombMovement::s_class,
         &game::CPowerBombMovement::s_class,
         &game::CCharClassWeaponMovement::s_class,
+        &game::CCharClassDrivelStrongAcidBombMovement::s_class,
+        &game::CDrivelStrongAcidBombMovement::s_class,
         &game::CGammaElectricPulse::s_class,
         &game::CCharClassHornoadSpit::s_class,
         &game::CHornoadSpit::s_class,

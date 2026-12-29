@@ -33,7 +33,7 @@ namespace {
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 std::set<std::string> tags;
 std::string started;                                 // the last action
-bool on_screen_now = false, has_joint = false;
+bool on_screen_now = false, has_joint = false, plays_are_said = false;
 Vector3 joint_now{0, 0, 0};
 
 struct Words {
@@ -45,10 +45,10 @@ struct Words {
         return {x, y, z};
     }
 };
-// Every actor file: one of that name, with that movement alone.
+// Every actor file: one of that name, with that part alone, a movement if no other is said.
 struct Actor : file::Storage {
-    std::string name, moves;
-    explicit Actor(const char* name, const char* moves = "CHornoadSpit") : name(name), moves(moves) {}
+    std::string name, moves, part;
+    explicit Actor(const char* name, const char* moves = "CHornoadSpit", const char* part = "MOVEMENT") : name(name), moves(moves), part(part) {}
     std::vector<uint8_t> made() const {
         std::vector<uint8_t> data;
         MemoryStream to;
@@ -60,7 +60,7 @@ struct Actor : file::Storage {
         put(uint8_t{0}), put(int32_t{1}), put(int32_t{0});
         for (const uint8_t each : {1, 0, 0}) put(each);
         text("Enemies"), put(uint8_t{0}), put(int32_t{0}), put(int32_t{0}), put(int32_t{1});
-        text("MOVEMENT"), text(moves.c_str());
+        text(part.c_str()), text(moves.c_str());
         put(int32_t{0}), put(0.0f), put(int32_t{1});
         text("SetCollisionParams"), put(uint8_t{0}), put(uint8_t{0}), put(int32_t{1}), put(uint32_t{0xEF4FD486}), put('s'), text("GENERIC");
         put(int32_t{0});
@@ -114,7 +114,10 @@ const CProjectileMovement* show_shot(Attack& attack, const CEntity& whose, void 
 // In place of the game's, which would need the actions of a file.
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
 bool msr::game::action_has(const CEntity&, const char* tag) { return tags.contains(tag); }
-bool msr::game::start_action(const CEntity&, const char* name, uint32_t, int32_t) { return started = name, false; }
+bool msr::game::start_action(const CEntity&, const char* name, uint32_t when, int32_t speed) {
+    if (plays_are_said) std::printf("plays '%s' %x %d\n", name, when, speed);
+    return started = name, false;
+}
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
