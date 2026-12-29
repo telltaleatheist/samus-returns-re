@@ -5,17 +5,18 @@ What Area 4 asks of Samus from the elevator that brings her out of Area 3 to the
 The area is two levels: `s040_area4`, with the elevators from Area 3 and to Area 6, two seals and the Spazer Beam; and `s050_area5`, below it, with the Diggernaut's chase, the Super Missile, the Space Jump and the first Zeta. The files give `s050_area5` a number of its own, but it has no seal, its elevator calls the functions for rides within an area, and its two Metroids are needed for the second seal of `s040_area4`. So both are one area here.
 
 - **Tried** (2026-12-29): ours ran without a window, with Samus put at one of the levels' own starting points, or at a place on the way, and given what she would have.
-- **Read:** taken from the levels' files, their scripts, the original's code and the map of what is solid. What doesn't say "tried" is only read. **Nobody has walked the area yet**, so the order below is the maps', not a player's.
+- **Read:** taken from the levels' files, their scripts, the original's code and the map of what is solid. What says neither "tried" nor "walked" is only read.
+- **Walked** (2026-12-29): she went from elevator to elevator by buttons alone, which a program found by trying. The section "On foot" has the way, in the order that it took.
 
 Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 ## In short
 
-**Nothing that is known stops her any more,** but nobody has walked the area from one end to the other.
+**It can be played from one elevator to the other** (walked), with the four Metroids, both seals, the Spazer Beam, the Space Jump and the Super Missile. Nothing that is known stops her.
 
 **The Zeta fights, can be beaten and leaves its DNA** (tried): it goes from the floor up the walls and along the ceiling, bites, leaps over her, spits fire, and can be struck back or pulled down with the Grapple Beam. The second seal wants three, one from every Metroid that is left.
 
-**The Diggernaut chases her** through all three stages, can catch her, and leaves the Space Jump at the end (tried).
+**The Diggernaut chases her** through all three stages, can catch her, and leaves the Space Jump at the end (tried). She can outrun it (walked).
 
 **All four Metroids can be beaten** (tried): `Alpha_001`, `Gamma_001`, `Gamma_002` and `Zeta_001`. Both seals take their DNA and drain their pools (tried).
 
@@ -24,6 +25,39 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 **All kinds of creatures are there** and, but for the Zeta, do what they do.
 
 Both levels load and run from all their 32 starting points without a crash and with less than 0.3 GB. Two of `s040_area4` lie in the first pool, and kill her as long as it is full; the game uses them only later.
+
+## On foot
+
+Walked on 2026-12-29, in 34 minutes of the game's time. She began at the elevator with what Area 3's walk ends with and nothing beside: 114 of 299 energy and 84 missiles. She ended with 329 of 399 energy, 81 missiles, 5 Super Missiles and 14 Metroids. Played back in one go the buttons end at the same step, in the same place, with the same energy and missiles.
+
+The buttons were found by a program, stage by stage, with many tries from save states, in the fights and the chase too. So the walk shows that the area can be played through, not how hard it is for a player at the first try.
+
+It was walked on the build of commit 1ee621ce. Another build moves the creatures by other chances, so the same buttons don't lead through it.
+
+1. `s040_area4`: past the first seal to the save station, and through the long hall to **the Spazer Beam**; out through `Door003`, back, up the shaft, and through `Door004` to `Gamma_001`, by its three caves. Back to the first seal, which takes the one DNA.
+2. Through the bed of the pool to `LE_GrappleDest_006` and an energy tank, and with `LE_GrappleMov_001` out of the way to the elevator.
+3. `s050_area5`: the save station, the broken statue, **the chase** and **the Space Jump**. Up on the right to `LE_SaveStation_002` and the energy recharge, and through `Door004` to **the Super Missile**.
+4. `Door005`, `Door014`, and `Gamma_002` by its three caves. Back to the energy recharge, through `Door002` and up to the left, through `Door009` to `Zeta_001`.
+5. Back through `Door002`, then `Door012` and `Door011` to the elevator.
+6. `s040_area4`: to the left past `LE_GrappleDest_005` and `LE_Fan_002`, through `Door009` and `Door012` to `Alpha_001`. Back to the second seal, which takes three DNA and fills up her energy and missiles. By two rows of blocks for bombs into the drained bed, and by the elevator to Area 6.
+
+**What the way needs of what is found here:**
+
+- **The Spazer Beam**, for `Door003`, `Door004` and `Door009` of `s040_area4`. A shield falls after three or four plain shots from right before it.
+- **The Super Missile**, for `Door005`, `Door002` and `Door012` of `s050_area5`, for the blocks on the way back from `Gamma_002`, and at `LE_GrappleDest_005`.
+- **The Space Jump**, for the way up after the chase.
+
+`Door002` of `s040_area4` and `Door005` of `s050_area5` open only from the right.
+
+**The chase can be won by buttons alone,** with nothing changed or given. Its three stages took her 36, 24 and 37 seconds. Mostly the drill was 600 to 1700 behind her. Where it was closest, it came to where she had been one second later: at the blocks for bombs, which she has to break at once. On the last ledge it stopped 110 short of her. The Lightning Armor took the harm of the spikes on the way. That was one run by one way; the time that other ways leave wasn't measured.
+
+**The whole fight with the Zeta** took 40 seconds, with 4 Super Missiles and 28 missiles, and cost her 105 energy.
+
+**Death** was tried at three places. In the brambles of `s040_area4` she came back at the last checkpoint, before the Spazer Beam, with the energy, missiles and Aeion of then. In the second stage of the chase she came back at that stage's start, and the machine began again at once, twice in a row. In the Zeta's den she came back before the door, and its scene and fight began anew. What she carried and the Metroids counted were those of the checkpoint each time, and the area's, the chase's and the Zeta's music came as it should.
+
+**What stopped nothing, but was wrong, and is mended:** once a menu had been open, or the page of a new ability, the music stayed the menu's in its mode until the next level. So the fights after it had no music of their own ([audio.md](audio.md)).
+
+**Passed over:** the other tanks, the ride by a Teleport Station, the way by `Door008` of `s050_area5` through the lava, the pocket under `LE_GrappleDest_005`, and the doors and blocks for later.
 
 ## The way
 
@@ -35,10 +69,10 @@ Both levels load and run from all their 32 starting points without a crash and w
 | 2 | **the first seal**, `LE_ChozoUnlockAreaDNA_001`, which wants one DNA, and its pool, `hazarouspool_04` | "Two seals" | it takes one of the DNA, and the pool drains (tried) |
 | 3 | to the left through `Door006`, for a charged shot: the save station, the Teleport Station, a tall shaft with **autoads** | "The creatures" | an autoad sees her, runs after her and strikes the ground, which takes Aeion and her abilities for a time (tried) |
 | 4 | down through `Door007`, another for a charged shot, and to the left through a long hall: a door for missiles, and behind it **the Spazer Beam** in the hands of a statue | [abilities.md](abilities.md) | she takes it, the message comes, and three shots fly (tried) |
-| 5 | down through `Door008`, which opens from one side: **Metroid** `Alpha_001`, Evolved, behind `Door012` | [alpha.md](alpha.md) | beaten, and its DNA taken (tried) |
+| 5 | down through `Door008`, which opens from one side: **Metroid** `Alpha_001`, Evolved, behind `Door012` | [alpha.md](alpha.md) | beaten, and its DNA taken (tried); on the way it comes last, from the right (walked) |
 | 6 | up the shaft, past the ammo recharge, and through a door for the Spazer Beam: **Metroid** `Gamma_001`, with three caves, and a loop of swing points, crystals and brambles between them | [arenas.md](arenas.md), [gamma.md](gamma.md) | it fights and flees in the first cave, and was beaten in each of the other two, which were set up by hand (tried) |
 
-One Metroid is enough for the first seal, and `Alpha_001` is the nearer one.
+One Metroid is enough for the first seal, and it has to be `Gamma_001` (walked). The near way to `Alpha_001` leads through the first pool, which kills her as long as it is full, and the way from the right needs the Super Missile. So row 5 comes after the chase, and on the way back to the second seal.
 
 ### `s050_area5`, the chase
 
@@ -94,7 +128,7 @@ A place on the way, after the broken statue, begins it. The cutscene `intromanic
 
 **Afterwards** the level keeps `ChaseFinished`, and the machine isn't in a stage again.
 
-Tests: `diggernaut_chase` compares all of that with the original, by drawn requests; stood in for are what every movement does in a step, what is touched, blocks and her life. `diggernaut_chase_in_play` is the chase in the game itself, as the table above says it, with Samus put ahead of the machine instead of running. **Not tried:** running the whole way by hand.
+Tests: `diggernaut_chase` compares all of that with the original, by drawn requests; stood in for are what every movement does in a step, what is touched, blocks and her life. `diggernaut_chase_in_play` is the chase in the game itself, as the table above says it, with Samus put ahead of the machine instead of running. The whole way has been run by buttons too ("On foot").
 
 This isn't the fight with the Diggernaut. That is in a later area.
 
@@ -111,7 +145,7 @@ Ported of it are its AI, its settings, its movement and what its tree does with 
 ## Small things
 
 - **Scripts:** `Game.MetroidRadarForceStateOnBegin` 0x243CF8 and its end, for the sign of a Metroid nearby, and `GUI.ElevatorStartUseActionStep1InnerArea` 0x2450A8 for the lower screen in a ride. Neither stops her. The scripts of the creatures that aren't ported fail as they are made.
-- **A fan that is blocked:** `LE_Fan_002` of `s040_area4` turns only once the Grapple Beam has moved the block before it. Its script is there; not tried.
+- **A fan that is stopped by a block:** `LE_Fan_002` of `s040_area4` blows until the Grapple Beam has pulled `LE_GrappleMov_003` before it, and then stands still (walked). As long as it blows it carries a bomb up from the block below, which stays whole.
 - **An action's event 151** and the effects' `FXCreateCustomMaterial` come up here too, as in [area3.md](area3.md).
 - **The Teleport Stations' starting points:** put there at the start of a new game, Samus is never free to move, as the station doesn't let out who knows no other one ([smart-objects.md](smart-objects.md), "Teleport Stations"). No player meets that: who comes by a ride knows two. With two known she can go after 193 steps (tried).
 - **As a level with lava is left,** the script `LavaZone.OnDisable` of each pool looks for Samus. She is there when she goes to another level, and when a player quits to the title (tried). Only as the program ended was she gone first, so it failed, without harm; now the level goes first, as in the original (0x10D144).
@@ -130,6 +164,6 @@ Each row is one hand-in. Rows 1 to 5 open the way. The rows for the chase and fo
 | 6 | done: the gawron, 22 of them in both levels | 8.1 | 3 | |
 | 7 | done: the tsumuri that leaves acid wherever it goes, and the stronger moto | 11.9 | 3 | |
 | 8 | done: the autoad | 12.5 | 3 | |
-| 9 | the area on foot, from elevator to elevator | | 5 | 1 to 5 |
+| 9 | done: the area on foot, from elevator to elevator | | 5 | |
 
-Some 119 KB and 40 points in all, of which rows 1 to 4 and 6 to 8 are done; the rest of the Zeta is 17.6 KB of it. For the way itself nothing of that is needed, but without row 5 the Zeta has no attack from the ceiling or a wall, and none from afar.
+Some 119 KB and 40 points in all, and all of it is done.
