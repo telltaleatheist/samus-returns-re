@@ -1,6 +1,6 @@
 # The Diggernaut
 
-The mining machine that Samus fights in Area 7, and that has the Power Bomb behind it. It is the level's `SG_ManicMinerBot` in `s070_area7` ([area7.md](area7.md)); the machine that hunts her in Area 4 is another actor. `src/game/world/diggernaut_ai.h`, over what bosses share ([alpha.md](alpha.md)). Tests: `diggernaut_ai` compares it with the original by drawn requests; `diggernaut_in_play` is the game itself, from its door to the last stage, at three different moments, and with either arm first; it keeps the machine from attacking. `diggernaut_drills` and `diggernaut_drills_in_play` have the attacks with its drills and the order of all, in the same two ways, `diggernaut_lasers` and `diggernaut_lasers_in_play` those with its lasers, `diggernaut_vortex` and `diggernaut_vortex_in_play` the vortex, `diggernaut_rocks` and `diggernaut_rocks_in_play` the rocks, and `diggernaut_ring`, `stun_camera` and `diggernaut_ring_in_play` the last stage until it dies.
+The mining machine that Samus fights in Area 7, and that has the Power Bomb behind it. It is the level's `SG_ManicMinerBot` in `s070_area7` ([area7.md](area7.md)); the machine that hunts her in Area 4 is another actor. `src/game/world/diggernaut_ai.h`, over what bosses share ([alpha.md](alpha.md)). Tests: `diggernaut_ai` compares it with the original by drawn requests; `diggernaut_in_play` is the game itself, from its door to the last stage, at three different moments, and with either arm first; it keeps the machine from attacking. `diggernaut_drills` and `diggernaut_drills_in_play` have the attacks with its drills and the order of all, in the same two ways, `diggernaut_lasers` and `diggernaut_lasers_in_play` those with its lasers, `diggernaut_vortex` and `diggernaut_vortex_in_play` the vortex, `diggernaut_rocks` and `diggernaut_rocks_in_play` the rocks, and `diggernaut_ring`, `stun_camera` and `diggernaut_ring_in_play` the last stage until it dies. `diggernaut_by_keys` plays the whole fight by key presses alone.
 
 So far it comes, its head can be worn down, it goes down stunned, loses the drills of its two arms, and dies in its last stage by bombs in the ring around its head; and all nine of its attacks are there. Its last scene leaves the Power Bomb, with which Samus blows its wreck out of the way.
 
@@ -30,7 +30,8 @@ It falls (0x3D9CF8) by one of several actions: one for each stage, in the second
 - **It waits for a bomb** (0x3DB354): with one in a drill that is still whole it goes over into "stunrelax" and holds it open, so that it doesn't close before the bomb goes off.
 - **While nothing can hurt her** her bombs in the drills vanish (0x3DB354).
 - **Bombs that lie where the arms come down** go off as they do (0x3DC45C).
-- **The drills on the floor hurt her** and are solid. For 0.3 seconds after that they aren't, so that she isn't caught between them (0x3DA0D4, 0x3DCF68).
+- **The way into a drill is at its top.** It stands on the floor, solid, with three rings that turn one above the other. On the side to the machine there is an opening above the highest, and from there a shaft goes down to the glowing middle, where the bomb has to go off. She climbs the outside with the Spider Ball, rolls over the edge and drops in. Each of the three heights has blades outside and others in the shaft, which show and hide in turn. Something hangs before the upper half and hurts, so she has to come from below. In the first stage all three heights are free outside at the same time for a while, in the second only one after the other.
+- **The drills on the floor hurt her** where blades show, and are solid. For 0.3 seconds after that they aren't, so that she isn't caught between them (0x3DA0D4, 0x3DCF68).
 
 **In the last stage** it has no arm to lose. Here it is stunned for the time that its settings give for one and a half turns of its head, and gets up again. Meanwhile the ring around its head turns.
 
@@ -97,7 +98,7 @@ So nothing asks which arm it has lost: an arm goes with a stage, and in the last
 
 **Eight at once** (0x5179C8), in the last stage: an actor of its own, `manicminerbotlaser`, which is made where the machine is, plays three actions one after the other and is gone with the attack. Its eight joints move through the room, and what they carry hurts; the lines from the machine's ring to them are only drawn (0x517630). Where they will be is shown before they burn. They come in from both walls, the lowest ahead, go out again with room between the second and the third of each side, and come in once more with room under the highest. The machine's own action ends as the actor's second does (0x51781C).
 
-(Tried, at three different moments: where Samus stands she is hit, by all three. Moved between the turning ones, at sixteen units a step, and held at those heights between the eight, she isn't. That was done by placing her; nobody has played it with the buttons yet. Her missiles wear its head while the laser turns.)
+(Tried, at three different moments: where Samus stands she is hit, by all three. Moved between the turning ones, at sixteen units a step, and held at those heights between the eight, she isn't. That was done by placing her; with the buttons it can be done too, see "Played with the buttons alone". Her missiles wear its head while the laser turns.)
 
 ## Its vortex
 
@@ -152,6 +153,31 @@ It lowers its head and draws in the air before its mouth, sweeping from the side
 **Five events that never come.** 141, 189, 190, 191 and 225 do much the same as the level's script does: note the death, keep her buttons from her, turn on the Power Bomb, put her in her place, and hang the wreck in the wall. The scene does set them off, but by its own actor, which has no AI to hear them. They are ported, and compared with the original.
 
 **It can come back to life.** **Read from the code, and seen in ours; not tried on a 3DS.** Only a creature that dies tells the group that made it. The machine that the script makes after a Continue is only marked as dead, so its group stays on, and that is kept. When Samus then blows up the wreck and comes back to the room by a Continue, a machine that lives is there and attacks. It takes a Continue between taking the Power Bomb and using it. Further up, a trigger (`TG_ManicMiner_Dead`) gives the room its last setup, without the machine; from then on it can't happen.
+
+## Played with the buttons alone
+
+`tests/world/diggernaut_player.h` is a player made of rules: it looks at where the machine is, what hurts and which contacts are left, and presses keys. It knows places and the ring's turning exactly, where a player has only their eyes. From the door on nothing is set. Samus has what a player has who comes there: the Spider Ball, the Space Jump, the High Jump, the Screw Attack, the Plasma Beam, 399 energy and 84 missiles. How much of the last two a player really has by then is a guess.
+
+**The whole fight can be done, and without being hit.** (Tried, at ten different moments, with either arm first: won each time without a hit and without giving her energy, in 9,000 to 15,000 steps, some five to eight minutes. Then the last scene, the Power Bomb, the wreck and `Door024`. Three of them are tests. Of all nine attacks each came and missed her. In two more tests she stands still once for each of them, and each hits her; she still wins.)
+
+| Attack | How it misses her | What it takes otherwise |
+|---|---|---|
+| the drills swung through the room | a jump over the lower one, on in the direction in which they go | 150 |
+| the drills brought together | up and to the outside with the Space Jump | 150 |
+| the drills into the floor | in the air at each blow, and not beside the drills | 150 |
+| the laser that turns, two beams or three | round the head with it, over the top with the Space Jump; its head hurts too, by 75 | 150 |
+| eight at once | outside first, then between the second and the third | 150 |
+| the rocks | shooting the one overhead | 75 |
+| the rocks with the laser | the same, and a few steps aside whenever the mark stays where it is | 75 |
+| the vortex | as the Spider Ball, holding on to the floor | 300 |
+
+**What a player finds hard,** by where the rules went wrong most often:
+
+- **To see that the way into a drill is at the top,** and to come to it from below.
+- **The drill in the second stage.** Its heights open one after the other, so she has to stop on the outside between two of them, and the ball rolls on a little after the stick is let go.
+- **The last pair on the ring.** In one time that the machine is stunned the lightning leaves two gaps, with room for one bomb each, so three pairs take two times at least, and the last one, which stands together only now and then, may take several more.
+- **To get at its head in the last stage.** No laser turns there, and only bombs that the vortex draws in wear it down. So the fight goes on until that attack comes.
+- **Missiles.** The rocks take many. What rocks drop gives some back, and the Plasma Beam breaks them too, as well as wearing the head: tried twice without any missile, and won.
 
 ## What is missing
 

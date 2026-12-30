@@ -13,7 +13,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 **It can be gone through up to the second seal and behind it.** The area has two Metroids and two seals, and each seal wants the DNA of one. The Zeta can be beaten, so the first seal opens (tried). The Omega comes, can be hurt and killed, and with its DNA the second seal opens (tried). It has all its attacks, and the whole fight was played with the keys, from the scene to the death (tried).
 
-**The Diggernaut comes, can be stunned and loses the drills of both arms** (tried), and attacks in all of its nine ways. Three bombs in the ring around its head kill it, its last scene plays, Samus takes the Power Bomb, and with it she blows the wreck out of the way and goes on through `Door024` (tried, with a Continue on the way too).
+**The Diggernaut comes, can be stunned and loses the drills of both arms** (tried), and attacks in all of its nine ways. Three bombs in the ring around its head kill it, its last scene plays, Samus takes the Power Bomb, and with it she blows the wreck out of the way and goes on through `Door024` (tried, with a Continue on the way too). The whole of it can be played with the buttons alone (tried).
 
 **All else that was tried works:** both seals and their pools, the doors with a shield for missiles and for Power Bombs, and the elevator to Area 9, which loads.
 

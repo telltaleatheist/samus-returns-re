@@ -93,7 +93,7 @@ bool laser_turns(const Machine& it) {
 }
 
 // Its head's life is used up, and it lies on the floor. Unless it is kept from attacking, that is as soon as its laser turns.
-bool goes_down(const Machine& it, uint32_t since, const char* down, const char* picture) {
+[[maybe_unused]] bool goes_down(const Machine& it, uint32_t since, const char* down, const char* picture) {
     static bool seen = false;
     static uint32_t hit_at = 0;
     constexpr uint32_t kNotYet = ~0u;
@@ -114,7 +114,7 @@ bool goes_down(const Machine& it, uint32_t since, const char* down, const char* 
     return true;
 }
 
-bool loses_arm(uint32_t since, bool left) {
+[[maybe_unused]] bool loses_arm(uint32_t since, bool left) {
     static Machine it;
     static bool seen = false, stands = false;
     if (since == 0) it = machine(), seen = stands = false;

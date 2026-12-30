@@ -19,10 +19,10 @@ CEntity& her() { return *game_entities().m_player.get(); }
 
 // The keys as the game has them from the start: these are down in this step, and all the others up.
 constexpr SDL_Scancode kUp = SDL_SCANCODE_W, kDown = SDL_SCANCODE_S, kLeft = SDL_SCANCODE_A, kRight = SDL_SCANCODE_D, kFreely = SDL_SCANCODE_Q, kMissiles = SDL_SCANCODE_E, kFires = SDL_SCANCODE_J, kJumps = SDL_SCANCODE_K, kStrikes = SDL_SCANCODE_I,
-                       kSwitchesBeam = SDL_SCANCODE_F, kSupers = SDL_SCANCODE_O;
+                       kSwitchesBeam = SDL_SCANCODE_F, kSupers = SDL_SCANCODE_O, kBall = SDL_SCANCODE_U;
 [[maybe_unused]] void press(const std::vector<SDL_Scancode>& keys) {
     static std::map<SDL_Scancode, bool> is_down;
-    for (const SDL_Scancode each : {kUp, kDown, kLeft, kRight, kFreely, kMissiles, kFires, kJumps, kStrikes, kSwitchesBeam, kSupers}) {
+    for (const SDL_Scancode each : {kUp, kDown, kLeft, kRight, kFreely, kMissiles, kFires, kJumps, kStrikes, kSwitchesBeam, kSupers, kBall}) {
         const bool down = std::find(keys.begin(), keys.end(), each) != keys.end();
         if (std::exchange(is_down[each], down) == down) continue;
         SDL_Event event{};

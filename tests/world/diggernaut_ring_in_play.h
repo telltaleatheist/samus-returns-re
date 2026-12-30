@@ -37,7 +37,7 @@ Seen seen;
 
 // As the Spider Ball she takes hold of the ring at the highest of its contacts that are left, and goes round with it. Whenever it is about to come to rest where one of the small ring's stands behind it, she lays a bomb, until so many
 // are left. Then she only rides.
-void bombs_at_ring(const Machine& it, uint32_t since, int until) {
+[[maybe_unused]] void bombs_at_ring(const Machine& it, uint32_t since, int until) {
     keeps_her_well();
     const DiggernautRing& ring = it.ai->m_ring;
     if (!is_ball()) return press(since % 16 < 8 ? std::vector{kDown} : kNone);
@@ -81,7 +81,7 @@ void bombs_at_ring(const Machine& it, uint32_t since, int until) {
     }
 }
 
-void look_at(const Machine& it, uint32_t since) {
+[[maybe_unused]] void look_at(const Machine& it, uint32_t since) {
     const DiggernautRing& ring = it.ai->m_ring;
     if (its_camera() && !std::exchange(seen.camera, true)) std::printf("  its camera after %u steps\n", since);
     if (seen.camera && its_camera() && its_camera()->m_share == 1) seen.close = true;
