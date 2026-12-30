@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
@@ -17,9 +18,11 @@
 #include "game/world/animation_component.h"
 #include "game/world/baby_movement.h"
 #include "game/world/ball_movement.h"
+#include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/grab_component.h"
 #include "game/world/model_joint.h"
 #include "game/world/nav_mesh.h"
 #include "game/world/nav_search.h"
@@ -60,17 +63,32 @@ const CSmartObjectComponent* smart_object_at(const CEntity& her) {
     return whose ? dynamic_cast<const CSmartObjectComponent*>(whose->part(kSmartObject)) : nullptr;
 }
 
-// A square around a place, as the picture has it, in points.
+// A box, as the picture has it, in points.
 struct Seen {
     int32_t left, right, least, most;
     bool all() const { return left >= 0 && right <= 400 && least >= 0 && most <= 240; }
     bool none() const { return right < 0 || left > 400 || most < 0 || least > 240; }
 };
-Seen seen(const Vector3& at, float half) {
+Seen seen(const Vector3& least, const Vector3& most) {
     ScreenPoint from, to;                            // FIX (A): what can't be found is at 0, where the original takes what the memory held
-    find_on_screen({canonical(at.x - half), canonical(at.y - half), at.z}, kPassWorld, from);
-    find_on_screen({canonical(at.x + half), canonical(at.y + half), at.z}, kPassWorld, to);
+    find_on_screen(least, kPassWorld, from);
+    find_on_screen(most, kPassWorld, to);
     return {from.x, to.x, std::min(from.y, to.y), std::max(from.y, to.y)};
+}
+Seen seen(const Vector3& at, float half) { return seen({canonical(at.x - half), canonical(at.y - half), at.z}, {canonical(at.x + half), canonical(at.y + half), at.z}); }
+
+bool is_held(const CEntity* who) {
+    const auto* const holds = who ? static_cast<const CGrabComponent*>(who->way(Way::kGrab)) : nullptr;
+    return holds && holds->is_in_grab();
+}
+
+float length_of(const std::vector<Vector3>& line) {
+    float all = 0;
+    for (size_t i = 1; i < line.size(); ++i) {
+        const float x = canonical(line[i].x - line[i - 1].x), y = canonical(line[i].y - line[i - 1].y), z = canonical(line[i].z - line[i - 1].z);
+        all = canonical(canonical(std::sqrt(canonical(canonical(canonical(x * x) + canonical(y * y)) + canonical(z * z)))) + all);
+    }
+    return all;
 }
 
 }  // namespace
@@ -116,8 +134,8 @@ void CBabyHatchlingAIComponent::step(float delta) {
     }
     CBehaviorTreeAIComponent::step(delta);
     m_she_uses = she_uses_something();
-    log_once("The Baby Metroid doesn't eat the walls of crystal yet: that isn't ported");
-    m_block_for = 0;
+    if (!m_keeps_block) find_block();
+    m_block_for = m_block ? canonical(m_block_for + delta) : 0.0f;
     find_goal(delta);
     entity->drift_factor = entity->is_out_of_view() ? kDriftUnseen : kDrift;
 }
@@ -150,6 +168,35 @@ bool CBabyHatchlingAIComponent::jump_out_of_view() {
     find_goal_at_once();
     entity->put_at(plane::flat(*last));
     return true;
+}
+
+// FIX (A): without the level's blocks or polygons the original reads through null.
+void CBabyHatchlingAIComponent::find_block() {
+    constexpr float kSize = 100.0f, kHalf = 43.0f;   // of a block, and of the Baby
+    m_block = nullptr;
+    if (m_she_uses || stands_at_smart_object() || is_held(who_plays()) || !own() || !g_level_blocks || !g_nav_mesh) return;
+    const Vector2 here = xy(entity->place.place());
+    if (g_nav_mesh->polygon_at(here, own()->m_through_blocks) == NavMesh::kNowhere) return;
+    float shortest = std::numeric_limits<float>::max();
+    for (const auto& group : g_level_blocks->m_groups) {
+        if (!group->m_on) continue;
+        const Vector3 &least = group->m_origin, most{canonical(least.x + canonical(float(group->m_columns) * kSize)), canonical(least.y + canonical(float(group->m_rows) * kSize)), least.z};
+        if (seen(least, most).none()) continue;
+        for (Block& block : group->m_blocks) {
+            if (block.m_kind != BlockKind::kBaby || block.m_state == BlockState::kBroken) continue;
+            const Vector3 corner{block.m_at.x, block.m_at.y, least.z};
+            if (!seen(corner, {canonical(corner.x + kSize), canonical(corner.y + kSize), corner.z}).all()) continue;
+            LevelPath way;
+            if (!find_way(*g_nav_mesh, kHalf, here, middle_of(block), own()->m_through_blocks, way)) continue;
+            const Bounds3 around = way.bounds(0);
+            if (!seen({canonical(around.least.x - kHalf), canonical(around.least.y - kHalf), around.least.z}, {canonical(around.most.x + kHalf), canonical(around.most.y + kHalf), around.most.z}).all()) continue;
+            const float far = length_of(way.lines[0]);
+            if (!(far < shortest)) continue;
+            shortest = far;
+            m_block = &block;
+            m_block_way = std::move(way);
+        }
+    }
 }
 
 bool CBabyHatchlingAIComponent::stands_at_smart_object() {
@@ -230,7 +277,7 @@ bool CBabyHatchlingAIComponent::goal_by_standing(CEntity& her, Vector2& goal) {
         }
     }
     const Vector3 at_her = her.place.place();
-    if (baby_movement_of(*entity)) {
+    if (!m_keeps_block && baby_movement_of(*entity)) {
         float depth = 220.0f;
         if (plays(her, "useinit")) depth = at_her.z;
         else m_values.get(section(), kDepth, &depth);

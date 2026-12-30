@@ -67,6 +67,8 @@ void tell_ways(const Block& block) {
 
 Blocks* g_level_blocks = nullptr;
 
+Vector2 middle_of(const Block& block) { return {crt::canonical(block.m_at.x + kSize * 0.5f), crt::canonical(block.m_at.y + kSize * 0.5f)}; }
+
 BlockKind block_kind_of(std::string_view name) {
     constexpr std::string_view kNames[kBlockKinds] = {"undefined", "power_beam", "bomb", "missile", "super_missile", "power_bomb", "screw_attack", "weight", "baby"};
     const auto at = std::find(std::begin(kNames), std::end(kNames), name);

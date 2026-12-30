@@ -1,0 +1,29 @@
+# From below the first wall of crystal on the surface to above it by a gamepad's buttons alone: docs/area10.md, "On foot, from the Queen's room to the ship". How a line is written is said in first_level.buttons.
+# She begins there with the Baby. Without it nothing opens the way.
+
+none 60
+begin s110_surfaceb StartPoint0 ITEM_BABY_HATCHLING ITEM_MORPH_BALL ITEM_SPIDER_BALL ITEM_SPRING_BALL ITEM_HIGH_JUMP_BOOTS ITEM_SPACE_JUMP ITEM_SCREW_ATTACK ITEM_VARIA_SUIT ITEM_GRAVITY_SUIT ITEM_WEAPON_BOMB ITEM_MAX_LIFE=399 ITEM_CURRENT_LIFE=399
+none 60
+none free 1500
+
+# Up to the ledge under the wall, and there she waits
+right+b 16
+none 5
+b 6
+right+b 8
+none 35
+none 40
+
+# Through where the wall was, and onto the shaft's wall as a Spider Ball
+left 8
+left+b 16
+right 5
+b 6
+none 1
+down 2
+none 2
+down 2
+l+right 8
+l+right 10
+l y>1700 90
+mark above

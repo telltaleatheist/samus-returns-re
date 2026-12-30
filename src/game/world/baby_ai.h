@@ -2,11 +2,13 @@
 #pragma once
 #include "game/math/vector2.h"
 #include "game/world/ai_component.h"
+#include "game/world/scenario.h"
 
 namespace msr::game {
 
 class CMorphBallMovement;
 class Collider;
+struct Block;
 
 // vtable 0x006DF900
 class CCharClassBabyHatchlingAIComponent : public CCharClassBehaviorTreeAIComponent {
@@ -39,8 +41,7 @@ class CBabyHatchlingAIComponent : public CBehaviorTreeAIComponent {
     CBabyHatchlingAIComponent() = default;                           // @ 0x003CD604
     void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x003CE7BC
     void entered(ScenarioEntities& scenario) override;               // it begins anew, and at her side. @ 0x003CD8C8
-    // Left out: that it looks for a wall of crystal that it can eat (0x003CDD7C). @ 0x003CE668
-    void step(float delta) override;
+    void step(float delta) override;                                 // @ 0x003CE668
     bool goes_by_motion_speed() const override { return true; }      // @ 0x005C00B4
 
     void put_at_goal();                                              // at once, at the depth that belongs there. @ 0x0014DF74
@@ -48,8 +49,13 @@ class CBabyHatchlingAIComponent : public CBehaviorTreeAIComponent {
     bool jump_out_of_view();
     static bool stands_at_smart_object();                            // she does. @ 0x003CD814
 
+    // The wall of crystal in the picture that it has the shortest way to, all of that in the picture, too. None while she uses something, stands at something for that, or is held. @ 0x003CDD7C
+    void find_block();
+
     const CCharClassBabyHatchlingAIComponent* m_its = nullptr;       // +0x8D8
-    // +0x8DC not kept, 3928 bytes: the block of crystal that it is after, whether it keeps to that, and the way there
+    Block* m_block = nullptr;                        // +0x8DC, of crystal, that it is after
+    bool m_keeps_block = false;                      // +0x8E0, and looks for no other
+    LevelPath m_block_way;                           // +0x8E4, there; of one line
     float m_block_for = 0;                           // +0x1834, seconds that it has had one
     bool m_flies_about = false;                      // +0x1838, its goal goes to and fro
     float m_fly_period = 7.0f;                       // +0x183C, seconds

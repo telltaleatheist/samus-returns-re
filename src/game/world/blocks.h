@@ -194,6 +194,7 @@ extern Blocks* g_level_blocks;                       // null without a level
 Block* find_block(const Touch& touch, const Vector3* otherwise = nullptr);
 // Without a level's blocks none is broken.
 void keep_level_blocks(Blackboard& to, uint32_t section);
+Vector2 middle_of(const Block& block);
 BlockHit hit_block(Block& block, uint32_t breaks, uint32_t weapon);
 
 // What it needs of the level, in level_loading_steps.cpp.

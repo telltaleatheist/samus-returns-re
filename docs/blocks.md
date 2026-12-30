@@ -111,7 +111,7 @@ other blocks are whole again whenever the level is loaded. Both have room for 32
 
 ## Not ported yet
 
-- **All that breaks or uncovers a block but the beams, the missiles, the Morph Ball's bombs and the Screw Attack** ([shots.md](shots.md), "The ball's bombs"). `Blocks::hit` is there for the first two, `BlockGroup::within` for the bombs. Not ported are the baby (0x29AD9C, 0x3CDD7C), a boss (0x416AF4), creatures with blocks of their own (0x3AD58C, 0x3ACE04), and 0x2B36B4 and 0x14BB90, which set blocks back.
+- **All that breaks or uncovers a block but the beams, the missiles, the Morph Ball's bombs, the Screw Attack and the Baby** ([shots.md](shots.md), "The ball's bombs"). `Blocks::hit` is there for the first two, `BlockGroup::within` for the bombs, and the Baby breaks a block outright ([baby.md](baby.md)). Not ported are a boss (0x416AF4), creatures with blocks of their own (0x3AD58C, 0x3ACE04), and 0x2B36B4 and 0x14BB90, which set blocks back.
 - **The ball's weight.** The ball asks for `Blocks::stand_on` in 0x337A2C, which comes with the ball.
 - **The player's life:** the original stops the countdown while her life part's +0x51 is 2.
 - What the lower screen's map is told of it is ported: [minimap.md](minimap.md), "Hidden ways". The effects are ported: [effects.md](effects.md), "Fired once".

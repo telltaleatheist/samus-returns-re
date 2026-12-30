@@ -10,7 +10,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 ## In short
 
-**Nobody can finish the game yet.** The Queen can't die, the Baby and Ridley are missing whole, eleven of the twelve scenes, the storm over the surface and the credits. That is some 250 KB of the original's code.
+**Nobody can finish the game yet.** The Queen can't die, Ridley is missing whole, and so are most of the scenes, the storm over the surface and the credits. That is some 250 KB of the original's code.
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
@@ -26,10 +26,10 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 | 4 | **ten Metroids** in six rooms, `SG_Larva_001` to `SG_Larva_010`, one, one, two, two, one and three to a room, with a recharge room after the sixth. Each room's doors stay locked until they are dead | below, "The Metroids" | they fly after her, drain her, freeze and die, and the doors go by them (tried, walked) |
 | 5 | `SaveStation_004`. With the tenth Metroid the valve before the Queen breaks, something roars, and creatures move in along the way back | the count in the script | all of it happens (tried, walked) |
 | 6 | up through a block for bombs and one for the Screw Attack, or one for her weight: **the Queen** | below, "The Queen" | the scene plays, she comes, plays her combos and is hurt; she crushes, lunges, stamps, roars, sends her arcs of plasma and throws her balls, but there is no way into her mouth yet and she can't die (tried) |
-| 7 | on to the left: the scene `metroidhatchlingintro`, and from then on **the Baby** follows her | below, "The Baby" | the scene plays, and it follows her from then on (tried) |
-| 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [blocks.md](blocks.md) | blocks load, nobody eats them |
-| 9 | the elevator up to `s110_surfaceb`; more walls for the Baby, then the open surface with `SaveStation_004` | the same | loads (tried) |
-| 10 | up to `TG_Ridley1`. The picture goes dark, she stands beside her ship, and **Ridley** comes | below, "Ridley and the surface" | she stands by the ship; he does nothing (tried) |
+| 7 | on to the left: the scene `metroidhatchlingintro`, and from then on **the Baby** follows her | below, "The Baby" | the scene plays, and it follows her from then on (tried, walked) |
+| 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [baby.md](baby.md), "It eats walls of crystal" | it eats them (tried, walked) |
+| 9 | the elevator up to `s110_surfaceb`; more walls for the Baby, then the open surface with `SaveStation_004` | the same | all of it works (tried, walked) |
+| 10 | up to `TG_Ridley1`. The picture goes dark, she stands beside her ship, and **Ridley** comes | below, "Ridley and the surface" | she stands by the ship; he does nothing (tried, walked) |
 | 11 | the scene `ridley4`, the credits, the scene `postcredits`, and the title screen or, the first time, a screen of its own | below, "The ending" | `ridley4` is passed over, then nothing more happens (tried) |
 
 Row 4's rooms lie in a line: the doors `Door011` to `Door017` follow each other.
@@ -75,6 +75,25 @@ The buttons were found by a program, stage by stage, with many tries from save s
 - **Missiles**, as above, and **bombs and the Spider Ball** for the puzzle. Whether a Power Bomb does for the bombs: not tried.
 - **Not** the Grapple, Wave or Spazer Beam, the Super Missiles, nor any of the four abilities for Aeion: with each of these eight alone taken from her the same buttons lead to the same end.
 
+## On foot, from the Queen's room to the ship
+
+Walked on 2026-12-30, rows 7 to 10 of the way, in some seven minutes of the game's time. The Queen can't be beaten yet, so she began at the level's own starting point behind the fight, `ST_Queen_001_Checkpoint`, with 37 Metroids counted and what the walk above ends with. Played back in one go the buttons end at the same step, in the same place, with the same energy and missiles. A program found them, as those of the walk above.
+
+**She stands beside her ship** with 389 of 399 energy and 81 of 87 missiles, and Ridley hangs in the air and does nothing. The walk ends there.
+
+1. To the left out of the Queen's room. The scene `metroidhatchlingintro` plays, and the Baby comes along.
+2. Through the first wall of crystal, up to `SaveStation_005`, where she saves, and on up through two more walls.
+3. Up and over to the right, through two walls that stand close together and two more, to the recharge. Then through four walls, up and to the right, to the elevator.
+4. On the surface up through one wall, down through the next, and to the right along the floor through five more, some of them among thorns.
+5. Up through another wall and to the right through the last one to `SaveStation_004`, where she saves again.
+6. Up the long shaft into the open, and over the hills to the right to `TG_Ridley1`.
+
+**What to do at a wall:** stand still where all of it that is in the way can be seen, and the way there too. Mostly that is the floor before it. At the last wall before the elevator the Baby didn't set out from either of two places on the floor, but did when she held on under the wall as a Spider Ball. The walk does that at some of the surface's walls too; whether a floor does there wasn't tried. The Baby needn't eat a whole wall. She goes through as soon as there is room.
+
+**What this way needs** besides the Baby wasn't tried. The way used the Space Jump and the Spider Ball.
+
+**Passed over:** all tanks, and the walls of crystal that aren't on the way.
+
 ## The Metroids
 
 Ported: [larva.md](larva.md). `CMetroidAIComponent` (made at 0x369304) and its action to follow (0x285B9C). By the code:
@@ -105,10 +124,10 @@ Her AI is `CQueenAIComponent`, her tunable numbers 0x789D08. Her settings, her s
 
 ## The Baby
 
-How it comes and follows her is ported: [baby.md](baby.md). Its actor comes with the player, not with the level, and `SpawnBaby` turns it on in the scene's last step.
+How it comes, follows her and eats walls of crystal is ported: [baby.md](baby.md). Its actor comes with the player, not with the level, and `SpawnBaby` turns it on in the scene's last step.
 
 - It **follows her** around walls and through doors, plays while she stands, and jumps to a place out of the picture when Phase Drift leaves it behind.
-- It **looks for walls of crystal** near her (0x3CDD7C), flies there and eats them (0x29AD9C).
+- It **looks for walls of crystal** in the picture (0x3CDD7C), and while she stands still it flies there and eats them (0x29AD9C).
 - It has an action of its own for **when she uses** something, and one at her ship. Neither was read further.
 - **Ridley's fight needs it**: it drains him.
 
@@ -120,7 +139,7 @@ How it comes and follows her is ported: [baby.md](baby.md). Its actor comes with
 - **Three parts of the fight.** After the first comes the scene `ridley2`, after the second `ridley3`, each by a camera of its own (0x5BF6C8 and the class of file 737).
 - **His attacks:** claws, a stamp, the tail in four ways, a landing and a take-off, balls of fire, a sweep of fire, and a grab. 0x5A2448 picks the next one by conditions.
 - **The Baby drains him**, seen in `ridleydrained`, in four takes for the sides and the hands.
-- **Action events that ours doesn't know**: 152 (0x3591B4), 165 (0x35A684), 187 and 188 (0x359CA4, 0x359CE8).
+- **Action events that ours doesn't know**: 152 (0x3591B4), 165 (0x35A684). 187 and 188 (0x359CA4, 0x359CE8), which say how near the camera may come, are ported.
 
 ## The ending
 
@@ -157,7 +176,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 9 | the Queen: the end, with the Power Bomb that kills at once, the scene of her death and event 64; the whole fight played | she is beaten, and it is so after a save | 1.6 | 3 | 4 to 8b |
 | 10 | the Spider Boost (0x33FFEC, by which a Power Bomb begins it, and which does nothing for a ball inside the Queen, so it is of this row alone; 0x33C69C, 0x341684, 0x34145C, 0x33F458) | the ball shoots off and stops at a wall | 2.4 | 3 | |
 | 11 | the Baby, first part: its scene, how it is made, AI and following ([baby.md](baby.md)) | it follows her, through a door and after a Continue | **done**, some 15 | 8 | |
-| 12 | the Baby, second part: the walls of crystal | the way back is open up to the elevator | 4 | 3 | 11 |
+| 12 | the Baby, second part: the walls of crystal | the way back is open up to the elevator, and on the surface | **done**, 4.0 | 3 | 11 |
 | 13 | the Baby, third part: what it does as she uses something, and at the ship | it does so at an elevator and a station | 3.2 | 3 | 11 |
 | 14 | the storm, with its lights and clouds | the surface's script runs through | 6.9 | 3 | |
 | 15 | Ridley, first part: `ridley1`, settings, AI, the two chases, the choice of attacks | he comes, flies and is hurt | 33.1 | 8 | 14 |
@@ -168,7 +187,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 20 | the credits: the mode, the names, the small scenes | they run through and can end | 28.6 | 8 | |
 | 21 | the end: saved as complete, `postcredits`, the way to the title screen | a finished game is one in the menu | 1.4 | 3 | 19, 20 |
 | 22 | on foot, Area 10 up to the Queen | with a gamepad's buttons alone | **done** | 5 | 1, 2 |
-| 23 | on foot, from the Queen to Ridley | the same | | 5 | 9, 12 |
+| 23 | on foot, from the Queen to Ridley | the same | **done** with row 12, but not from her death on | 5 | 9, 12 |
 
 **Rows 3 to 7 and 9 were measured anew** (2026-12-30) without each class's registration, which was more than half of rows 3 and 4. Of row 3's 48.8 KB there are some 6 left to do for 3b, and 7.4 belong to rows 6, 8 and 9. Row 8 still has its first size.
 

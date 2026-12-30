@@ -7410,7 +7410,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00297C30	52	4		290	enemies	high	class 007809F8: vtable	src/game/behavior/target_distance_condition.h	gotos chute_leech_in_play	
 00297C64	64	4	create	251	enemies	high	class 0077F4B0: create	src/game/behavior/baby_behaviors.h CBabyHatchlingHasTargetBlock	registrations	
 00297CA4	72	40	fields	251	enemies	high	class 0077F4B0: fields	src/game/behavior/baby_behaviors.cpp CBabyHatchlingHasTargetBlock::declare	registrations	
-00297CEC	172	12		251	enemies	high	file 251: between 00297CA4 and 00297D98			
+00297CEC	172	12		251	enemies	high	file 251: between 00297CA4 and 00297D98	src/game/behavior/baby_behaviors.cpp CBabyHatchlingHasTargetBlock::holds	babies baby_in_play baby_eats_in_play	
 00297D98	16			251	enemies	high	class 0077F4B0: vtable	src/game/behavior/baby_behaviors.h CBabyHatchlingHasTargetBlock	registrations	
 00297DA8	64	4	create	225	enemies	high	class 0077E6C0: create			
 00297DE8	248	20		225	enemies	high	file 225: reads its variable 007181AC	src/game/behavior/larva_behaviors.cpp CForceRelaxWhenTargetIsClose::run	larvae	
@@ -7434,11 +7434,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029812C	80	28	fields	206	enemies	high	class 0077DC74: fields			
 0029817C	16			206	enemies	high	class 0077DC74: vtable			
 0029818C	64	4	create	218	enemies	high	class 0077E2E0: create	src/game/behavior/baby_behaviors.h CBabyHatchlingLockTargetBlock	registrations	
-002981CC	8			218	enemies	high	file 218: between 0029818C and 002981DC			
-002981D4	8			218	enemies	high	file 218: between 0029818C and 002981DC			
+002981CC	8			218	enemies	high	file 218: between 0029818C and 002981DC	src/game/behavior/baby_behaviors.h CBabyHatchlingLockTargetBlock	babies baby_in_play baby_eats_in_play	
+002981D4	8			218	enemies	high	file 218: between 0029818C and 002981DC	src/game/behavior/baby_behaviors.h CBabyHatchlingLockTargetBlock	babies baby_in_play baby_eats_in_play	
 002981DC	88	48	fields	218	enemies	high	class 0077E2E0: fields	src/game/behavior/baby_behaviors.cpp CBabyHatchlingLockTargetBlock::declare	registrations	
 00298234	4			218	enemies	high	file 218: between 002981DC and 00298280	src/game/behavior/baby_behaviors.h CBabyHatchlingLockTargetBlock	registrations	
-00298238	72			218	enemies	high	file 218: between 002981DC and 00298280			
+00298238	72			218	enemies	high	file 218: between 002981DC and 00298280	src/game/behavior/baby_behaviors.cpp CBabyHatchlingLockTargetBlock::begin	babies baby_in_play baby_eats_in_play	
 00298280	16			218	enemies	high	class 0077E2E0: vtable	src/game/behavior/baby_behaviors.h CBabyHatchlingLockTargetBlock	registrations	
 00298290	556	4			enemies	likely	related code 1.00, strength 3.8: neighbors, callers			
 002984BC	152	20	create	221	enemies	high	class 0077E484: create	src/game/behavior/baby_behaviors.h CBabyHatchlingSamusShipAction	registrations	
@@ -7512,11 +7512,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029AC50	88	12		256	enemies	high	file 256: between 0029AC4C and 0029ACA8			
 0029ACA8	16			256	enemies	high	class 0077F76C: vtable			
 0029ACB8	64	4	create	216	enemies	high	class 0077E1C8: create	src/game/behavior/baby_behaviors.h CBabyHatchlingDestroyTargetBlock	registrations	
-0029ACF8	52			216	enemies	high	file 216: between 0029ACB8 and 0029AD34			
-0029AD2C	8			216	enemies	high	file 216: between 0029ACB8 and 0029AD34			
+0029ACF8	52			216	enemies	high	file 216: between 0029ACB8 and 0029AD34	src/game/behavior/baby_behaviors.cpp CBabyHatchlingDestroyTargetBlock::run	babies baby_in_play baby_eats_in_play	
+0029AD2C	8			216	enemies	high	file 216: between 0029ACB8 and 0029AD34	src/game/behavior/baby_behaviors.h CBabyHatchlingDestroyTargetBlock	babies baby_in_play baby_eats_in_play	
 0029AD34	100	60	fields	216	enemies	high	class 0077E1C8: fields	src/game/behavior/baby_behaviors.cpp CBabyHatchlingDestroyTargetBlock::declare	registrations	
 0029AD98	4			216	enemies	high	file 216: between 0029AD34 and 0029AE0C	src/game/behavior/baby_behaviors.h CBabyHatchlingDestroyTargetBlock	registrations	
-0029AD9C	112			216	enemies	high	file 216: between 0029AD34 and 0029AE0C			
+0029AD9C	112			216	enemies	high	file 216: between 0029AD34 and 0029AE0C	src/game/behavior/baby_behaviors.cpp CBabyHatchlingDestroyTargetBlock::begin	babies baby_in_play baby_eats_in_play	
 0029AE0C	16			216	enemies	high	class 0077E1C8: vtable	src/game/behavior/baby_behaviors.h CBabyHatchlingDestroyTargetBlock	registrations	
 0029AE1C	64	4	create	286	enemies	high	class 007807C8: create			
 0029AE5C	4		fields	286	enemies	high	class 007807C8: fields			
@@ -7570,12 +7570,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029BA2C	68	4		252	enemies	high	file 252: between 0029BA28 and 0029BA70	src/game/behavior/baby_behaviors.cpp CBabyHatchlingIsSamusUsingCondition::holds	babies baby_in_play	
 0029BA70	16			252	enemies	high	class 0077F53C: vtable	src/game/behavior/baby_behaviors.h CBabyHatchlingIsSamusUsingCondition	registrations	
 0029BA80	132	20	create	219	enemies	high	class 0077E36C: create	src/game/behavior/baby_behaviors.h CBabyHatchlingNavigateToTargetBlock	registrations	
-0029BB04	72			219	enemies	high	file 219: between 0029BA80 and 0029BD14			
-0029BB4C	8			219	enemies	high	file 219: between 0029BA80 and 0029BD14			
-0029BB54	448	28		219	enemies	high	file 219: between 0029BA80 and 0029BD14			
+0029BB04	72			219	enemies	high	file 219: between 0029BA80 and 0029BD14	src/game/behavior/baby_behaviors.cpp CBabyHatchlingNavigateToTargetBlock::run	babies baby_in_play baby_eats_in_play	
+0029BB4C	8			219	enemies	high	file 219: between 0029BA80 and 0029BD14	src/game/behavior/baby_behaviors.h CBabyHatchlingNavigateToTargetBlock	babies baby_in_play baby_eats_in_play	
+0029BB54	448	28		219	enemies	high	file 219: between 0029BA80 and 0029BD14	src/game/behavior/baby_behaviors.cpp CBabyHatchlingNavigateToTargetBlock::say_how	babies baby_in_play baby_eats_in_play	
 0029BD14	404	264	fields	219	enemies	high	class 0077E36C: fields	src/game/behavior/baby_behaviors.cpp CBabyHatchlingNavigateToTargetBlock::declare	registrations	
-0029BEA8	292	16		219	enemies	high	file 219: between 0029BD14 and 0029C1F8			
-0029BFCC	556	32		219	enemies	high	file 219: between 0029BD14 and 0029C1F8			
+0029BEA8	292	16		219	enemies	high	file 219: between 0029BD14 and 0029C1F8	src/game/behavior/baby_behaviors.cpp CBabyHatchlingNavigateToTargetBlock::ends	babies baby_in_play baby_eats_in_play	
+0029BFCC	556	32		219	enemies	high	file 219: between 0029BD14 and 0029C1F8	src/game/behavior/baby_behaviors.cpp CBabyHatchlingNavigateToTargetBlock::begin	babies baby_in_play baby_eats_in_play	
 0029C1F8	16			219	enemies	high	class 0077E36C: vtable	src/game/behavior/baby_behaviors.h CBabyHatchlingNavigateToTargetBlock	registrations	
 0029C208	64	4	create	283	world	high	class 00780624: create			
 0029C248	4		fields	283	world	high	class 00780624: fields	src/game/behavior/target_conditions.h declare		
@@ -12478,8 +12478,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003CD8F8	996	24		354	enemies	high	file 354: reads its variable 00782EC0	src/game/world/baby_ai.h CBabyHatchlingAIComponent	babies baby_in_play	
 003CDCDC	4			354	enemies	high	class 00782EC0: vtable	src/game/world/baby_ai.h CBabyHatchlingAIComponent	registrations	
 003CDCE0	156	4		354	enemies	high	file 354: between 003CDCDC and 003CE668	src/game/world/baby_ai.cpp seen	babies baby_in_play	
-003CDD7C	2284	52		354	enemies	high	file 354: between 003CDCDC and 003CE668			
-003CE668	336	12		354	enemies	high	class 00782EC0: vtable	src/game/world/baby_ai.h CBabyHatchlingAIComponent	babies baby_in_play	
+003CDD7C	2284	52		354	enemies	high	file 354: between 003CDCDC and 003CE668	src/game/world/baby_ai.cpp CBabyHatchlingAIComponent::find_block	babies baby_in_play baby_eats_in_play	
+003CE668	336	12		354	enemies	high	class 00782EC0: vtable	src/game/world/baby_ai.h CBabyHatchlingAIComponent	babies baby_in_play baby_eats_in_play	
 003CE7B8	4			354	enemies	high	class 00782EC0: vtable	src/game/world/baby_ai.h CBabyHatchlingAIComponent	registrations	
 003CE7BC	24			354	enemies	high	class 00782EC0: vtable	src/game/world/baby_ai.cpp CBabyHatchlingAIComponent::take_settings	babies baby_in_play	
 003CE7D4	132	12		354	enemies	high	class 00782EC0: vtable	src/game/world/baby_ai.h CBabyHatchlingAIComponent	registrations	

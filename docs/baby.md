@@ -2,9 +2,9 @@
 
 It hatches after the Queen's fight in Area 10 ([area10.md](area10.md)) and follows Samus from then on. `src/game/world/baby_creation.h` makes it, `baby_ai.h` says where it means to be, `baby_movement.h` how deep in the picture it flies, and `src/game/behavior/baby_behaviors.h` has the nodes of its tree.
 
-**Ported:** its scene, that it is made and comes along, and that it follows her. **Not ported:** the walls of crystal that it eats, and what it does as she uses something and at her ship. There it only waits, and the log says so once.
+**Ported:** its scene, that it is made and comes along, that it follows her, and that it eats walls of crystal. **Not ported:** what it does as she uses something and at her ship. There it only waits, and the log says so once.
 
-`babies` compares it with the original by drawn requests. `baby_in_play` is the game itself, from the scene to the next level, at three different random starts.
+`babies` compares it with the original by drawn requests. `baby_in_play` is the game itself, from the scene to the next level, at three different random starts, and `baby_eats_in_play` is the same with walls of crystal in both levels. `surface_first_crystal` opens a wall by a gamepad's buttons alone. The whole way back is told in [area10.md](area10.md), "On foot, from the Queen's room to the ship".
 
 ## How it comes
 
@@ -37,3 +37,19 @@ Its AI's step (0x3CE668) looks for a place beside her and takes the first one th
 ## It jumps
 
 When Phase Drift ends, the Baby is far behind: it was slowed and she wasn't. Then it jumps to the last place on its way to her that is wholly out of the picture (0x3CD8F8), and hurries for a second. It doesn't jump when the picture has all of it, nor when the way has no such place.
+
+**The picture** is the original's here, 400 by 240 points. So in the wide view ([wide-view.md](wide-view.md)) the Baby may appear within the strips at the sides.
+
+## It eats walls of crystal
+
+Those are blocks that only the Baby breaks ([blocks.md](blocks.md)).
+
+**It looks for one at each step** (0x3CDD7C), and takes the block that it has the shortest way to. The block must be wholly in the picture, and so must the whole way there with the Baby's own size around it. The picture is the original's 400 by 240 here too. It looks for none while Samus uses something, stands at something that she can use, or is held.
+
+**It sets out only while she hardly moves** (0x297CEC): slower than 10 a second. Her tree's file can also ask that it has had a block for some time.
+
+1. **It keeps to that block** (0x298238): it looks for no other until it is there, and its place beside her doesn't change how deep it flies.
+2. **It flies there** by the way that was found (0x29BFCC, 0x29BB54), slower toward the end, and keeps to the line in narrow places.
+3. **It eats it** (0x29AD9C): the block breaks at once, and it looks for the next one in the same moment. Four blocks take it some two seconds.
+
+**Nothing remembers it.** The blocks stay broken while the level is there. After a death, after Continue, and when she comes back from another level, the walls are whole again: a save keeps only what Super Missiles and Power Bombs broke ([blocks.md](blocks.md), "Saves").

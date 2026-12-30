@@ -27,9 +27,11 @@
 #include "game/world/baby_ai.h"
 #include "game/world/baby_movement.h"
 #include "game/world/ball_movement.h"
+#include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/grab_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/model_joint.h"
@@ -110,6 +112,13 @@ struct World {
     CBabyHatchlingChangeSnap snaps;
     CBabyHatchlingDistanceToTargetPointLessThan near;
     CBabyHatchlingIsSamusUsingCondition uses;
+    CBabyHatchlingNavigateToTargetBlock flies;
+    CBabyHatchlingDestroyTargetBlock eats;
+    CBabyHatchlingLockTargetBlock locks;
+    CBabyHatchlingHasTargetBlock has;
+    CGrabComponent& holds = *new CGrabComponent;
+    Space walls{StringId("blocks")};                                     // of the blocks, which its circle isn't to meet
+    Blocks blocks{walls};
 
     World() {
         samus = &her, elevator = &usable;
@@ -131,7 +140,8 @@ struct World {
         rock.m_shape = std::make_unique<PolygonsShape>(), rock.m_layers = 1, rock.m8A = true, cave.m_space.add(rock);
         circle.m_shape = std::make_unique<CircleShape>(), circle.m_name = StringId("SteeringRepulsion"), circle.m_part = &colliders;
         colliders.m_rows.emplace_back(), colliders.m_rows.back().m_name = circle.m_name, colliders.m_rows.back().m_collider.reset(&circle);
-        for (CBehavior* const each : {static_cast<CBehavior*>(&follows), static_cast<CBehavior*>(&snaps), static_cast<CBehavior*>(&near), static_cast<CBehavior*>(&uses)}) each->m_entity = &baby;
+        for (CBehavior* const each : {static_cast<CBehavior*>(&follows), static_cast<CBehavior*>(&snaps), static_cast<CBehavior*>(&near), static_cast<CBehavior*>(&uses),
+                                      static_cast<CBehavior*>(&flies), static_cast<CBehavior*>(&eats), static_cast<CBehavior*>(&locks), static_cast<CBehavior*>(&has)}) each->m_entity = &baby;
         navigation.pre_begin_play();
     }
 
@@ -167,6 +177,37 @@ struct World {
         }
         polygons.m_bounds_are_old = rock.m_bounds_are_old = true, rock.find_bounds(), cave.m_space.sort();
         static_cast<CircleShape&>(*circle.m_shape).m_radius = in.real();
+        flies.m_far = in.real(), flies.m_stops = in.next(), flies.m_least_speed = in.real(), flies.m_speed = in.real(), flies.m_reached = in.real();
+        eats.m_waits = in.next(), has.m_for = in.real();
+        make_blocks(in);
+    }
+
+    void make_blocks(Words& in) {
+        g_level_blocks = &blocks;
+        for (uint32_t left = in.next(); left;) {
+            const bool on = in.next();
+            const Vector3 at = in.three();
+            const uint32_t columns = in.next(), rows = in.next(), count = in.next();
+            BlockGroup& group = *blocks.m_groups.emplace_back(std::make_unique<BlockGroup>(uint32_t(blocks.m_groups.size() + 1), count));
+            group.m_on = on, group.m_origin = at, group.m_columns = columns, group.m_rows = rows;
+            group.m_grid.assign(size_t(columns) * rows, BlockGroup::kNone);
+            for (uint32_t i = 0; i < count; ++i) {
+                Block& block = group.m_blocks.emplace_back();
+                block.m_kind = BlockKind(in.next()), block.m_column = in.next(), block.m_row = in.next(), block.m_state = BlockState(in.next());
+                block.m_at = {crt::canonical(at.x + 100.0f * float(block.m_column)), crt::canonical(at.y + 100.0f * float(block.m_row))}, block.m_group = &group;
+                group.m_grid[block.m_row * columns + block.m_column] = i;
+            }
+            left -= 7 + 4 * count;
+        }
+    }
+
+    int number_of(const Block& block) const {
+        int before = 0;
+        for (const auto& group : blocks.m_groups) {
+            if (group.get() == block.m_group) return before + int(&block - group->m_blocks.data());
+            before += int(group->m_blocks.size());
+        }
+        return -1;
     }
 
     // How all is around it.
@@ -201,6 +242,9 @@ struct World {
         has_hand = in.next(), hand = in.three(), has_place = in.next(), in_elevator = in.three();
         g_game->m_time_played = in.real(), g_time_speed = in.real();
         seen_from[0] = int32_t(in.next()), seen_from[1] = int32_t(in.next());
+        const uint32_t held = in.next();             // 1: neither way, 2: she holds, 3: she is held
+        her.ways[size_t(Way::kGrab)] = held ? &holds : nullptr;
+        holds.m_target = held == 2 ? EntityHandle(&object) : EntityHandle(), holds.m_holder = held == 3 ? EntityHandle(&object) : EntityHandle();
     }
 
     void show() const {
@@ -224,6 +268,10 @@ struct World {
             std::printf(" on %s %s %d %d narrow %d", place(steers->m_at).c_str(), place(steers->m_at == FollowingMode::kNowhere ? steers->m_at : steers->m_before).c_str(), steers->m_way, steers->m_has_next, steers->m_is_narrow);
             for (const float value : {steers->m_to.x, steers->m_to.y, steers->m_speed.x, steers->m_speed.y, steers->m_wanted_speed.x, steers->m_wanted_speed.y}) std::printf(" %x", bits(value));
         }
+        std::printf("\nblock %s keeps %d for %x flies %d %x %x way", ai.m_block ? std::to_string(number_of(*ai.m_block)).c_str() : "none", ai.m_keeps_block, bits(ai.m_block_for), int(flies.m_goes), bits(flies.m_goal.x), bits(flies.m_goal.y));
+        if (ai.m_block)
+            for (const auto& line : ai.m_block_way.lines)
+                for (size_t i = 0; i < line.size(); ++i) std::printf(" %x %x %d", bits(line[i].x), bits(line[i].y), int(ai.m_block_way.narrow.at(i)));
         std::printf("\nplays %s %d\n", plays.m_node.m94.c_str(), plays.m_node.m_playing.m14);
     }
 };
@@ -294,8 +342,25 @@ int main() {
             its.m_depth = in.real(), its.m_depth_name = StringId(in.text().c_str()), its.m_speed = in.real();
             its.begin();
             std::printf("snaps %x %d\n", bits(its.m_to), int(its.m_goes));
+        } else if (what == "locks") {
+            world->locks.m_locks = in.next();
+            world->locks.begin();
+            std::printf("locks %d\n", int(world->locks.run(0)));
+        } else if (what == "flies") {
+            world->flies.begin();
+        } else if (what == "flying") {
+            std::printf("flying %d\n", int(world->flies.run(in.real())));
+        } else if (what == "lands") {
+            world->flies.ends(BehaviorStatus::kAborted);
+        } else if (what == "eats") {
+            const Block* const block = world->ai.m_block;
+            const bool stood = block && block->m_state != BlockState::kBroken;
+            world->eats.begin();
+            if (stood && block->m_state == BlockState::kBroken) std::printf("breaks %d\n", world->number_of(*block));
+            std::printf("eats %d\n", int(world->eats.run(0)));
+            crt::seed_random(in.next());
         } else if (what == "asks") {
-            std::printf("holds %d %d %d\n", world->near.holds(), world->uses.holds(), int(world->snaps.run(0)));
+            std::printf("holds %d %d %d %d\n", world->near.holds(), world->uses.holds(), int(world->snaps.run(0)), world->has.holds());
         }
         world->show();
         std::puts("."), std::fflush(stdout);

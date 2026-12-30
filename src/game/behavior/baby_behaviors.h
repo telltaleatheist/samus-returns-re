@@ -10,6 +10,8 @@
 
 namespace msr::game {
 
+struct Block;
+
 struct NavigationOrder;
 
 // It flies after the place that its AI looks for beside Samus, on ways around walls, the faster the farther it is; and meanwhile it now and then does something of its own,
@@ -117,9 +119,11 @@ class CBabyHatchlingLockTargetBlock : public CBaseAction {
     static CClass s_class;   // @ 0x0077E2E0
     static void declare(Declare<CBabyHatchlingLockTargetBlock>& d);  // @ 0x002981DC
     const CClass* get_class() const override { return &s_class; }
-    BehaviorStatus run(float delta) override;                        // @ 0x002981CC, with 0x00298238
+    void begin() override;                                           // @ 0x00298238
+    BehaviorStatus run(float) override { return m_went; }            // @ 0x002981CC
     BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x002981D4
 
+    BehaviorStatus m_went = BehaviorStatus::kNone;   // +0x18
     bool m_locks = true;                             // +0x19
 };
 
@@ -146,19 +150,17 @@ class CBabyHatchlingDistanceToTargetPointLessThan : public CBaseCondition {
     bool m_to_block = false;                         // +0x20, its wall of crystal
 };
 
-// It has found a wall of crystal, for so long. vtable 0x006E333C
+// It has found a wall of crystal, for so long, and she hardly moves. vtable 0x006E333C
 class CBabyHatchlingHasTargetBlock : public CBaseCondition {
  public:
     static constexpr uint32_t k3dsSize = 0x20;
     static CClass s_class;   // @ 0x0077F4B0
     static void declare(Declare<CBabyHatchlingHasTargetBlock>& d);   // @ 0x00297CA4
     const CClass* get_class() const override { return &s_class; }
-    bool holds() const override { return false; }                    // @ 0x00297CEC
+    bool holds() const override;                                     // @ 0x00297CEC
 
     float m_for = 0;                                 // +0x1C, seconds
 };
-
-// The nodes below aren't ported, and the log says so once: the first two fail, and with the others the Baby stays where it is.
 
 // It flies to its wall of crystal. vtable 0x006E3D8C
 class CBabyHatchlingNavigateToTargetBlock : public CGotoAction {
@@ -167,14 +169,21 @@ class CBabyHatchlingNavigateToTargetBlock : public CGotoAction {
     static CClass s_class;   // @ 0x0077E36C
     static void declare(Declare<CBabyHatchlingNavigateToTargetBlock>& d);   // @ 0x0029BD14
     const CClass* get_class() const override { return &s_class; }
-    BehaviorStatus run(float delta) override;
+    void begin() override;                                           // @ 0x0029BFCC
+    BehaviorStatus run(float delta) override;                        // @ 0x0029BB04
     BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x0029BB4C
+    void ends(BehaviorStatus how) override;                          // it stands where it is. @ 0x0029BEA8
 
     float m_far = 500.0f;                            // +0x18
     bool m_stops = false;                            // +0x1C
     float m_least_speed = 0;                         // +0x20
     float m_speed = 1.0f;                            // +0x24
     float m_reached = 20.0f;                         // +0x28
+    Vector2 m_goal{0, 0};                            // +0x2C, the block's middle
+    BehaviorStatus m_goes = BehaviorStatus::kNone;   // +0x34
+
+ private:
+    bool say_how();                                  // true: it is there. @ 0x0029BB54
 };
 
 // And eats it. vtable 0x006E395C
@@ -184,11 +193,16 @@ class CBabyHatchlingDestroyTargetBlock : public CBaseAction {
     static CClass s_class;   // @ 0x0077E1C8
     static void declare(Declare<CBabyHatchlingDestroyTargetBlock>& d);   // @ 0x0029AD34
     const CClass* get_class() const override { return &s_class; }
-    BehaviorStatus run(float delta) override;
+    void begin() override;                                           // @ 0x0029AD9C
+    BehaviorStatus run(float delta) override;                        // @ 0x0029ACF8
     BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x0029AD2C
 
-    bool m_waits = false;                            // +0x19, until the block is gone
+    BehaviorStatus m_went = BehaviorStatus::kNone;   // +0x18
+    bool m_waits = false;                            // +0x19, until the block is gone, which it is at once
+    const Block* m_block = nullptr;                  // +0x1C
 };
+
+// The two nodes below aren't ported, and the log says so once: with them the Baby stays where it is.
 
 // What it does while she uses something. vtable 0x006E2F1C
 class CBabyHatchlingOnUseAction : public CGotoAction {

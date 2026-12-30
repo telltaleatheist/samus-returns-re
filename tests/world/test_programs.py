@@ -85,6 +85,7 @@ program("pulse_in_first_level", target="first_level_probe", arguments=["tests/wo
 program("map_in_first_level", target="first_level_probe", arguments=["tests/world/map_in_first_level.buttons"], files=["tests/world/map_in_first_level.buttons"], needs=["MSR_DUMP"])
 program("area7_between_seals", target="first_level_probe", arguments=["tests/world/first_seal_of_area7.buttons"], files=["tests/world/first_seal_of_area7.buttons"], needs=["MSR_DUMP"])
 program("area9_drained_bed", target="first_level_probe", arguments=["tests/world/drained_bed_of_area9.buttons"], files=["tests/world/drained_bed_of_area9.buttons"], needs=["MSR_DUMP"])
+program("surface_first_crystal", target="first_level_probe", arguments=["tests/world/first_crystal_of_surface.buttons"], files=["tests/world/first_crystal_of_surface.buttons"], needs=["MSR_DUMP"])
 program("new_game_in_play", target="new_game_in_play_probe", needs=["MSR_DUMP"])
 program("door_shields_in_play", target="door_shields_in_play_probe", needs=["MSR_DUMP"])
 program("super_missiles_in_play", target="super_missiles_in_play_probe", needs=["MSR_DUMP"])
@@ -421,6 +422,9 @@ program("queen_mouth_in_play_2", target="queen_mouth_in_play_probe", needs=["MSR
 program("queen_mouth_in_play_3", target="queen_mouth_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("ball_in_queen", target="queen_mouth_in_play_probe", script="tests/world/ball_in_queen.py", needs=["MSR_CODE_BIN", "MSR_DUMP"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py"])
+program("baby_eats_in_play", target="baby_eats_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("baby_eats_in_play_2", target="baby_eats_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("baby_eats_in_play_3", target="baby_eats_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("zeta_climbs_in_play", target="zeta_climbs_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_attacks_in_play", target="zeta_attacks_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_fire_in_play", target="zeta_fire_in_play_probe", needs=["MSR_DUMP"])

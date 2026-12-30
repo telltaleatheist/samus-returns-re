@@ -17,6 +17,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/baby_ai.h"
 #include "game/world/baby_movement.h"
+#include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
 #include "game/world/nav_search.h"
 
@@ -114,6 +115,13 @@ int32_t whole_speed(const CEntity* who) {
 bool aims_freely(const CEntity* who) {
     const auto* const aim = who ? static_cast<const CAimComponent*>(who->way(Way::kAim)) : nullptr;
     return aim && aim->m_state == AimState::kFree;
+}
+
+// How near a place of its way counts as reached: at the last one of a path that it follows, and doesn't steer along, something else.
+float reached_at(const CAINavigationComponent& navigation, float last) {
+    const NavigationMode* const mode = navigation.mode();
+    const auto* const follows = mode && mode->m_kind == NavigationOrder::Kind::kFollowPath ? dynamic_cast<const FollowingMode*>(mode) : nullptr;
+    return follows && !follows->m_has_next ? last : 80.0f;
 }
 
 }  // namespace
@@ -243,9 +251,7 @@ void CBabyHatchlingFollowAction::say_how() {
     its.brakes_before = true, its.is_slow_after = true, its.brakes_by = 3.0f, its.brakes_within = kNearHer;
     its.ends = false, its.stops_at_last = true;
     its.keeps_to_line = true, its.keeps_to_line_by = 5.0f, its.speed_off_line = 0.5f;
-    const NavigationMode* const mode = navigation->mode();
-    const auto* const follows = mode && mode->m_kind == NavigationOrder::Kind::kFollowPath ? dynamic_cast<const FollowingMode*>(mode) : nullptr;
-    order.follow.reached_at = follows && !follows->m_has_next ? 10.0f : 80.0f;
+    order.follow.reached_at = reached_at(*navigation, 10.0f);
     navigation->order(order, false);
 }
 
@@ -367,7 +373,11 @@ void CBabyHatchlingTeleportOutOfFrustum::begin() {
     m_went = ai && ai->jump_out_of_view() ? kSuccess : kFailed;
 }
 
-BehaviorStatus CBabyHatchlingLockTargetBlock::run(float) { return baby_ai_of(m_entity) ? kSuccess : kFailed; }
+void CBabyHatchlingLockTargetBlock::begin() {
+    CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
+    m_went = ai ? kSuccess : kFailed;
+    if (ai) ai->m_keeps_block = m_locks;
+}
 
 bool CBabyHatchlingIsSamusUsingCondition::holds() const {
     const CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
@@ -376,20 +386,87 @@ bool CBabyHatchlingIsSamusUsingCondition::holds() const {
 
 bool CBabyHatchlingDistanceToTargetPointLessThan::holds() const {
     const CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
-    if (!ai || m_to_block || !ai->m_has_goal) return false;
-    const Vector2 way = plane::minus(ai->m_goal, xy(m_entity->place.place()));
+    if (!ai || (m_to_block ? !ai->m_block : !ai->m_has_goal)) return false;
+    const Vector2 way = plane::minus(m_to_block ? middle_of(*ai->m_block) : ai->m_goal, xy(m_entity->place.place()));
     return canonical(plane::dot(way, way)) < canonical(m_near * m_near);
 }
 
-BehaviorStatus CBabyHatchlingNavigateToTargetBlock::run(float) {
-    log_once("The Baby Metroid doesn't fly to walls of crystal: CBabyHatchlingNavigateToTargetBlock isn't ported");
-    return kFailed;
+bool CBabyHatchlingHasTargetBlock::holds() const {
+    constexpr int32_t kHardlyMoves = 0x41200000;     // 10
+    const CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
+    if (!ai || !ai->m_block || (m_for > 0 && m_for > ai->m_block_for)) return false;
+    return whole_speed(game_entities().m_player.get()) < kHardlyMoves;
 }
 
-BehaviorStatus CBabyHatchlingDestroyTargetBlock::run(float) {
-    log_once("The Baby Metroid doesn't eat walls of crystal: CBabyHatchlingDestroyTargetBlock isn't ported");
-    return kFailed;
+void CBabyHatchlingNavigateToTargetBlock::begin() {
+    CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
+    if (!ai) return;
+    CAINavigationComponent* const navigation = goes_by(m_entity);
+    if (navigation) navigation->order(to_stand(*m_entity), true);
+    m_goes = ai->m_block ? kRunning : kFailed;
+    if (!ai->m_block) return;
+    m_goal = middle_of(*ai->m_block);
+    if (!navigation) return;
+    NavigationOrder order;
+    order.kind = NavigationOrder::Kind::kSteer;
+    order.follow.path = &ai->m_block_way;
+    order.follow.type = PathOrder::Type::kOnce;
+    order.follow.change_a_second = 5.0f;
+    SteerOrder& its = order.steer;
+    its.turns_back_by = 8.0f, its.turns_at_once = true;
+    its.ends = false, its.stops_at_last = true;
+    its.keeps_off_others = false;
+    its.brakes_before = false, its.is_slow_after = false;
+    its.keeps_to_line = true, its.keeps_to_line_by = 5.0f, its.speed_off_line = 0.5f;
+    navigation->order(order, true);
 }
+
+BehaviorStatus CBabyHatchlingNavigateToTargetBlock::run(float) {
+    if (m_goes == kRunning && say_how() && m_stops) m_goes = kSuccess;
+    return m_goes;
+}
+
+bool CBabyHatchlingNavigateToTargetBlock::say_how() {
+    CAINavigationComponent* const navigation = goes_by(m_entity);
+    if (!navigation || !target_of(*m_entity)) return false;
+    bool is_there = false;
+    float much = m_speed;
+    const Vector2 way = plane::minus(m_goal, xy(m_entity->place.place()));
+    const float far = canonical(std::sqrt(canonical(plane::dot(way, way))));
+    if (far <= m_far && m_entity->way(Way::kMovement)) {
+        is_there = far <= m_reached;
+        const float faster = canonical(m_speed - m_least_speed);
+        much = is_there ? 0.0f : canonical(canonical(canonical(faster * canonical(far - m_reached)) / canonical(m_far - m_reached)) + m_least_speed);
+    }
+    NavigationOrder order;
+    order.kind = NavigationOrder::Kind::kSteer;
+    order.how_much = much;
+    order.follow.change_a_second = 5.0f;
+    SteerOrder& its = order.steer;
+    its.turns_back_by = 8.0f, its.turns_back_below = -0.5f, its.turns_at_once = true;
+    its.ends = false, its.stops_at_last = true;
+    its.brakes_before = true, its.brakes_by = 3.0f, its.brakes_within = 40000.0f;
+    order.follow.reached_at = reached_at(*navigation, m_reached);
+    navigation->order(order, false);
+    return is_there;
+}
+
+void CBabyHatchlingNavigateToTargetBlock::ends(BehaviorStatus) {
+    if (CAINavigationComponent* const navigation = goes_by(m_entity)) navigation->order(to_stand(*m_entity), true);
+}
+
+// FIX (A): without the level's blocks the original reads through null.
+void CBabyHatchlingDestroyTargetBlock::begin() {
+    CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
+    Block* const block = ai && g_level_blocks ? ai->m_block : nullptr;
+    m_block = block;
+    m_went = block ? kSuccess : kFailed;
+    if (!block) return;
+    g_level_blocks->set_state(*block, BlockState::kBroken, false);
+    ai->find_block();
+}
+
+BehaviorStatus CBabyHatchlingDestroyTargetBlock::run(float) { return m_waits && m_block && m_went == kSuccess && m_block->m_state != BlockState::kBroken ? kRunning : m_went; }
 
 BehaviorStatus CBabyHatchlingOnUseAction::run(float) {
     log_once("The Baby Metroid only waits while Samus uses something: CBabyHatchlingOnUseAction isn't ported");
