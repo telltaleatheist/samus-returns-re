@@ -60,6 +60,7 @@
 #include "game/world/ball_movement.h"
 #include "game/world/diggernaut_ai.h"
 #include "game/world/queen_ai.h"
+#include "game/world/queen_inside.h"
 #include "game/world/queen_plasma_balls.h"
 #include "game/world/diggernaut_wall.h"
 #include "game/world/diggernaut_chase.h"
@@ -835,10 +836,14 @@ std::span<CClass* const> all_classes() {
         &game::CArachnusFireSplash::s_class,
         &game::CCharClassArachnusFireSplash::s_class,
         &game::CBombMovement::s_class,
+        &game::CBombQueenMovement::s_class,
+        &game::CPowerBombQueenMovement::s_class,
         &game::CPowerBombMovement::s_class,
         &game::CCharClassWeaponMovement::s_class,
         &game::CCharClassDrivelStrongAcidBombMovement::s_class,
         &game::CDrivelStrongAcidBombMovement::s_class,
+        &game::CEnergyWaveMovement::s_class,
+        &game::CEnergyWaveQueenMovement::s_class,
         &game::CGammaElectricPulse::s_class,
         &game::CCharClassHornoadSpit::s_class,
         &game::CHornoadSpit::s_class,
@@ -849,6 +854,7 @@ std::span<CClass* const> all_classes() {
         &game::CMissileMovement::s_class,
         &game::CSuperMissileMovement::s_class,
         &game::CCharClassProjectileMovement::s_class,
+        &game::CHomingMovement::s_class,
         &game::CProjectileMovement::s_class,
         &game::CQueenPlasmaArcAttackComponent::s_class,
         &game::CQueenPlasmaArcCollision::s_class,

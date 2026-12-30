@@ -4,7 +4,7 @@ to another stage (0x2E8CCC, 0x2E6A78, 0x5AED9C, 0x5AEE28, 0x31B904), what her ac
 of being stunned (0x31A6F8, only as it comes in these), what her attack part makes of a touch and of its hit (0x39C810, 0x39C760), and when the roar ends (0x2F601C).
 
 Stood in for: as in `queen_attacks`, what the parents of her AI and of her attack part do at each of these, what an action has (0x1ED38C, 0x5B33F8: drawn), what begins an action (0x1E1FF8: drawn whether it may), the kind of
-a collider (0x5B4BCC), and whether nothing can hurt Samus (0x5A9960). What the ball inside her adds up isn't ours yet and isn't asked.
+a collider (0x5B4BCC), and whether nothing can hurt Samus (0x5A9960). What she adds up with the ball inside her: tests/world/queen_inside.py.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os

@@ -218,7 +218,7 @@ void CProjectileMovement::take_step(float delta) {
     CMovementComponent::take_step(delta);
     if (is_over(delta)) return game_entities().delete_later(*entity);
     if (action_has(*entity, kStays)) return;
-    remember_place();
+    remember_place(delta);
     if (m_follows_shooter) grow_added_speed(m_added_speed, m_shooter.get(), m_shooter_was_at, way, delta);
     Vector3 to = origin;
     go_on(delta, to);
@@ -231,7 +231,7 @@ void CProjectileMovement::take_step(float delta) {
     entity->was_turned = true;
 }
 
-void CProjectileMovement::remember_place() {
+void CProjectileMovement::remember_place(float) {
     origin_angles = entity->place.angles();
     origin = entity->place.place();
 }

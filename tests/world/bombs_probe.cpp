@@ -22,6 +22,7 @@
 #include "game/file/devices.h"
 #include "game/lua/script_garbage.h"
 #include "game/tunables/weapon_tunables.h"
+#include "game/world/action_tags.h"
 #include "game/world/actor_classes.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/entity_lists.h"
@@ -90,7 +91,7 @@ struct Actor : file::Storage {
         put(uint8_t{0}), put(int32_t{1}), put(int32_t{0});
         for (const uint8_t each : {1, 0, 0}) put(each);
         text(to, "Weapons"), put(uint8_t{0}), put(int32_t{0}), put(int32_t{0}), put(int32_t{1});
-        text(to, "MOVEMENT"), text(to, name == "bomb" ? "CBombMovement" : "CPowerBombMovement");
+        text(to, "MOVEMENT"), text(to, name == "bomb" ? "CBombMovement" : name == "powerbomb" ? "CPowerBombMovement" : name == "bombqueen" ? "CBombQueenMovement" : "CPowerBombQueenMovement");
         put(int32_t{0}), put(0.0f), put(int32_t{0}), put(int32_t{0});
         put(int32_t{0});                                 // no actions
         data.resize(to.size());
@@ -128,7 +129,18 @@ void show(Lying& all) {
     std::fflush(stdout);
 }
 
+const ActionCall::Span* tagged = nullptr;             // what the ball's action says of the actor
+
 }  // namespace
+
+bool msr::game::action_has(const CEntity&, const char*) { return false; }
+const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* name) { return std::string(name).ends_with("Bomb CharClass") ? tagged : nullptr; }
+bool msr::game::start_action(const CEntity&, const char*, uint32_t, int32_t) { return false; }
+bool msr::game::has_action(const CEntity&, const char*) { return false; }
+bool msr::game::plays_action(const CEntity&, const char*) { return false; }
+bool msr::game::action_goes_on(const CEntity&, const StringId&) { return false; }
+void msr::game::start_action_at_end(const CEntity&, const char*) {}
+bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
     build_classes();
@@ -140,7 +152,7 @@ int main() {
     files.add(std::make_unique<file::StorageDevice>(StringId("memory"), &file))->open();
     ActorClasses classes(files);
     EntityStore& store = *new EntityStore(game_entities(), classes);   // stays to the end, as does its class
-    for (const char* const name : {"bomb", "powerbomb"}) store.make(*classes.load(StringId(name), (std::string("memory:") + name).c_str()), false);
+    for (const char* const name : {"bomb", "powerbomb", "bombqueen", "powerbombqueen"}) store.make(*classes.load(StringId(name), (std::string("memory:") + name).c_str()), false);
     g_game->m_first_fade.m_rectangle = new FadeRectangle;
     constexpr float kWhite[3] = {1, 1, 1};
     g_game->m_first_fade.fade_in(0, 0, 0.15f, kWhite);
@@ -204,15 +216,21 @@ int main() {
             const StringId item(is_power ? "ITEM_WEAPON_POWER_BOMB_CURRENT" : "ITEM_WEAPON_BOMB");
             g_game->m_game_time = number(11), gun.m_fired_at = number(12), gun.m_between = number(13);
             ball.items.set(item, number(14));
-            auto& kept = *store.kept().find(StringId(is_power ? "powerbomb" : "bomb"))->value;
+            const std::string usual = is_power ? "powerbomb" : "bomb", names = given[17] > 2 ? usual + "queen" : usual;
+            ActionCall::Span says;
+            says.arguments = std::make_unique<NamedValues>();
+            if (given[17] > 2) says.arguments->set(StringId("CharClass"), names.c_str());
+            tagged = given[17] > 1 ? &says : nullptr;
+            auto& kept = *store.kept().find(StringId(is_power ? usual.c_str() : names.c_str()))->value;
             const int32_t at_rest = kept.at_rest;
             if (!given[15]) kept.at_rest = 0;
             ball.floor.m_place = ground.m_place, ball.floor.m_shape->m_place = ground.m_shape->m_place, ball.floor.m_layers = uint16_t(given[16]);
             const bool can = gun.can_fire(), left = gun.fire({});
             say("fires", {can, left});
             if (left) {
+                std::printf("actor %s\n", names.c_str());
                 say("left", {bits(ball.items.amount(item))});
-                CEntity& bomb = *kept.rows[0].entity;
+                CEntity& bomb = *store.kept().find(StringId(names.c_str()))->value->rows[0].entity;
                 const auto& its = *static_cast<const CBombMovement*>(bomb.way(Way::kMovement));
                 say("goes round", {bool(its.m_rides), bits(its.m_ground_angle)});
                 say("shot", {its.m_shooter.get() == &ball.entity, bits(its.m_hit.m_damage), its.m_hit.m_kinds, bits(its.m_hit.m6C), bits(its.m_hit.m70)});

@@ -25,6 +25,7 @@
 #include "game/world/fx_component.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
+#include "game/tunables/metroid_tunables.h"
 #include "game/world/queen_ai.h"
 #include "game/world/samus_movement.h"
 
@@ -171,8 +172,7 @@ void CQueenAIComponent::end_stun() {
 // --- the ball inside ---
 
 void CQueenAIComponent::takes_in() {
-    log_once("Bombs, Power Bombs and the Beam Burst do nothing inside the Metroid Queen yet: it isn't ported");
-    m_inside_for = 0;
+    m_damage_inside = m_inside_for = 0;
     if (CMorphBallMovement* const ball = ball_of(target_of(*entity))) ball->hold_inside(entity);
     m_hurts_in = settings().m_inside_damage_every;
     turn_colliders(*entity, false);
@@ -182,6 +182,36 @@ void CQueenAIComponent::let_out(CMorphBallMovement& ball) {
     ball.hold_inside(nullptr);
     turn_colliders(*entity, true);
     show_inside(Inside::kNot);
+}
+
+// Her inside flashes. Null if nothing comes of it: she is dead, or has no ball in her.
+CMorphBallMovement* CQueenAIComponent::hurt_inside() {
+    constexpr float kFlash = 0.15f;
+    const CLifeComponent* const life = life_of(*entity);
+    if (!life || life->is_dead()) return nullptr;
+    CMorphBallMovement* const ball = ball_of(target_of(*entity));
+    if (!ball || !ball->is_inside_queen()) return nullptr;
+    const CEntity* const inside = m_inside.get();
+    if (auto* const effects = inside ? dynamic_cast<CFXComponent*>(inside->way(Way::kFX)) : nullptr) effects->show_hurt(kFlash);
+    return ball;
+}
+
+// She spits the ball out once she is to get angry, or was hurt enough; not while a Power Bomb is there.
+void CQueenAIComponent::bomb_went_off_inside() {
+    CMorphBallMovement* const ball = hurt_inside();
+    if (!ball || !(m_angry_at > 0 || CTunableCharClassQueenAIComponent::s_tunable.inside_max_damage <= m_damage_inside) || g_game->m_power_bomb.get()) return;
+    let_out(*ball);
+    if (m_ahead == 1) m_ahead = 0;
+    script::call("CurrentScenario.LaunchQueenSpitCutscene");
+}
+
+void CQueenAIComponent::power_bomb_went_off_inside() {
+    CMorphBallMovement* const ball = hurt_inside();
+    if (!ball) return;
+    let_out(*ball);
+    if (is_stunned()) end_stun();
+    if (m_ahead == 1) m_ahead = 0;
+    script::call("CurrentScenario.LaunchQueenSpitPowerBombCutscene");
 }
 
 bool CQueenAIComponent::step_with_ball(float delta) {

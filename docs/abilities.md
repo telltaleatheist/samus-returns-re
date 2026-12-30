@@ -85,7 +85,7 @@ The same one can't hit her again within a tenth of a second (0x5B7620). She isn'
 - **What is heard:** a sound that goes on while she fires, one after it (0x2A94F0), and the scripts' for on and off.
 - **It has no button of its own:** it is chosen by "right" and goes on by the ability button, as the others do. The buttons at the side of the lower screen show it ([menus.md](menus.md)).
 
-`CEnergyWaveMovement` (0x7935A0) has nothing to do with it as far as read: nothing of the ability asks for it.
+`CEnergyWaveMovement` (0x7935A0) has nothing to do with it as far as read: nothing of the ability asks for it. What it is: [queen.md](queen.md), "The third weapon".
 
 ## The Phase Drift
 

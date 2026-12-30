@@ -104,7 +104,7 @@ class CProjectileMovement : public CWeaponMovement {
     void take_step(float delta) override;                            // @ 0x0036A820
     void set_shooter(CEntity* shooter) override;                     // @ 0x0036C874
 
-    virtual void remember_place();                                   // vtable +0x108, where it was. @ 0x0036BA08
+    virtual void remember_place(float delta);                        // vtable +0x108, where it was. @ 0x0036BA08
     virtual void go_on(float delta, Vector3& to);                    // vtable +0x10C. @ 0x0036AB28
     virtual Vector3 flying_angles() const;                           // vtable +0x110, along its way. @ 0x0036A730
     virtual bool is_over(float delta);                               // vtable +0x12C, its time, or too far and out of sight. @ 0x0036C22C

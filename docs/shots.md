@@ -262,7 +262,9 @@ The Morph Ball has a gun part of its own, of the plain class. Its primary gun is
 **On ground that turns itself** it goes round with it (0x2A52E0), as on the ring around the Diggernaut's head ([diggernaut.md](diggernaut.md)); and a boss hears of each one laid (its AI's vtable +0x16C).
 
 **Left out:** a list of bombs that nothing ported goes through (0x2A59C4, 0x2A4818), and one of all that is fired (0x59DAB4), a creature that sets one off early (0x2A4AEC), what a boss's AI hears of a power bomb that goes off (0x3DA914),
-the effect on the bomb itself (0x1C5C40), and the queen's bombs, for which the ball's action names another actor.
+and the effect on the bomb itself (0x1C5C40).
+
+**Inside the Queen** the ball's action names another actor for each: [queen.md](queen.md), "Inside her".
 
 ### The power bomb
 

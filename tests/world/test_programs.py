@@ -420,6 +420,9 @@ program("baby_in_play_3", target="baby_in_play_probe", needs=["MSR_DUMP"], argum
 program("queen_mouth_in_play", target="queen_mouth_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("queen_mouth_in_play_2", target="queen_mouth_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("queen_mouth_in_play_3", target="queen_mouth_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("queen_inside_in_play", target="queen_inside_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("queen_inside_in_play_2", target="queen_inside_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("queen_inside_in_play_3", target="queen_inside_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("ball_in_queen", target="queen_mouth_in_play_probe", script="tests/world/ball_in_queen.py", needs=["MSR_CODE_BIN", "MSR_DUMP"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py"])
 program("baby_eats_in_play", target="baby_eats_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
@@ -496,6 +499,8 @@ program("queen_ai", target="queen_ai_probe", script="tests/world/queen_ai.py", n
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py", "tests/world/queen_attacks.py"])
 program("queen_mouth", target="queen_mouth_probe", script="tests/world/queen_mouth.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py", "tests/world/queen_attacks.py", "tests/world/queen_ai.py"])
+program("queen_inside", target="queen_mouth_probe", script="tests/world/queen_inside.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py", "tests/world/queen_attacks.py", "tests/world/queen_ai.py", "tests/world/queen_mouth.py"])
 program("queen_strikes", target="queen_strikes_probe", script="tests/world/queen_strikes.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py", "tests/world/queen_attacks.py", "tests/world/queen_ai.py"])
 program("queen_arcs", target="queen_arcs_probe", script="tests/world/queen_arcs.py", needs=["MSR_CODE_BIN"],

@@ -947,7 +947,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011F074	12	4	returns constant	891	graphics-engine	high	file 891: reads its variable 0079A114			
 0011F080	12	4	returns constant	689	samus	high	file 689: reads its variable 0078F9B8			
 0011F08C	12	4	returns constant	453	enemies	high	file 453: reads its variable 0078694C	src/game/world/gunzoo.h CGunzooMovement	gunzoo gunzoo_in_play	
-0011F098	12	4	returns constant	794	samus	high	file 794: reads its variable 00793C00			
+0011F098	12	4	returns constant	794	samus	high	file 794: reads its variable 00793C00	src/game/world/homing_movement.h CHomingMovement	registrations	
 0011F0A4	92	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_IngameMenuMode_0011F0A4	
 0011F100	128	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_IntroLogosMode_0011F100	
 0011F180	12	4	returns constant	693	samus	high	file 693: reads its variable 0078FD38			
@@ -1046,7 +1046,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00120934	12	4	returns constant	896	graphics-engine	high	file 896: reads its variable 0079A3DC			
 00120940	12	4	returns constant	150	enemies	high	file 150: reads its variable 0077BE10			
 0012094C	12	4	returns constant	669	world	high	file 669: reads its variable 0078EB88			
-00120958	12	4	returns constant	782	samus	high	file 782: reads its variable 007935A0			
+00120958	12	4	returns constant	782	samus	high	file 782: reads its variable 007935A0	src/game/world/homing_movement.h CEnergyWaveMovement	registrations	
 00120964	744	32			graphics-engine	high	read: steps the light that follows the player			
 00120C4C	1136	44			graphics-engine	high	read: steps what a place's surroundings do to the picture	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 001210BC	12	4	returns constant	157	enemies	high	file 157: reads its variable 0077C1E4			
@@ -8398,14 +8398,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D6BC8	84	4		453	enemies	high	class 0078694C: vtable	src/game/world/gunzoo.cpp CGunzooMovement::begin_play	gunzoo gunzoo_in_play	
 002D6C1C	352	32		453	enemies	high	file 453: reads its variable 0072FC0C	src/game/world/gunzoo.cpp CGunzooMovement::set_angles	gunzoo gunzoo_in_play	
 002D6D7C	16			453	enemies	high	class 0078694C: vtable	src/game/world/gunzoo.h CGunzooMovement	gunzoo gunzoo_in_play	
-002D6D8C	128	8	create	794	samus	high	class 00793C00: create			
-002D6E0C	4		fields	794	samus	high	class 00793C00: fields			
-002D6E10	188	4		794	samus	high	file 794: between 002D6E0C and 002D6F6C			
-002D6ECC	160			794	samus	high	file 794: between 002D6E0C and 002D6F6C			
-002D6F6C	80	8		794	samus	high	class 00793C00: constructor			
-002D6FBC	84	4		794	samus	high	class 00793C00: vtable			
+002D6D8C	128	8	create	794	samus	high	class 00793C00: create	src/game/world/homing_movement.cpp CHomingMovement	queen_inside	
+002D6E0C	4		fields	794	samus	high	class 00793C00: fields	src/game/world/homing_movement.h CHomingMovement	registrations	
+002D6E10	188	4		794	samus	high	file 794: between 002D6E0C and 002D6F6C	src/game/world/homing_movement.cpp CHomingMovement::remember_place	queen_inside	
+002D6ECC	160			794	samus	high	file 794: between 002D6E0C and 002D6F6C	src/game/world/homing_movement.cpp CHomingMovement::is_over	queen_inside	
+002D6F6C	80	8		794	samus	high	class 00793C00: constructor	src/game/world/homing_movement.cpp CHomingMovement	queen_inside	
+002D6FBC	84	4		794	samus	high	class 00793C00: vtable	src/game/world/homing_movement.h CHomingMovement	registrations	
 002D7010	4			782	samus	high	class 007935A0: vtable			002D7014
-002D7014	76	4		794	samus	high	class 00793C00: vtable			
+002D7014	76	4		794	samus	high	class 00793C00: vtable	src/game/world/homing_movement.h CHomingMovement	registrations	
 002D7060	4				samus	weak	related code 1.00, strength 1.0: neighbors			
 002D7064	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002D706C	4				unknown	none	no evidence			
@@ -9624,7 +9624,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0031AB9C	384	4		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::put_away	queen_combos	
 0031AD1C	760	80		542	bosses	high	file 542: reads its variable 00739E58	src/game/world/queen_mouth.cpp CQueenAIComponent::step_with_ball	queen_mouth queen_mouth_in_play	
 0031B014	392	124	fields	542	bosses	high	class 00789F4C: fields	src/game/world/queen_ai.cpp CQueenAIComponent::declare	queen_combos	
-0031B19C	332	60		539	bosses	high	file 539: reads its variable 00789D08			
+0031B19C	332	60		539	bosses	high	file 539: reads its variable 00789D08	src/game/world/queen_mouth.cpp CQueenAIComponent::bomb_went_off_inside	queen_inside queen_inside_in_play	
 0031B2E8	224	20		542	bosses	high	file 542: reads its variable 00739E0C	src/game/world/queen_mouth.cpp CQueenAIComponent::pulled	queen_mouth queen_mouth_in_play	
 0031B3C8	528	32		542	bosses	high	file 542: between 0031B2E8 and 0031B5D8	src/game/world/queen_ai.cpp CQueenAIComponent::was_hurt	queen_ai queen_in_play	
 0031B5D8	812	40		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::happened	queen_ai queen_in_play	
@@ -9640,7 +9640,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0031CF98	216	24		542	bosses	high	file 542: reads its variable 00739E04	src/game/world/queen_mouth.cpp CQueenAIComponent::begin_grappled	queen_mouth queen_mouth_in_play	
 0031D070	416	24		542	bosses	high	file 542: between 0031CF98 and 0031D518	src/game/world/queen_mouth.cpp CQueenAIComponent::CQueenAIComponent	queen_mouth queen_mouth_in_play	
 0031D210	488	20		542	bosses	high	file 542: between 0031CF98 and 0031D518	src/game/world/queen_mouth.cpp CQueenAIComponent::pull_begins	queen_mouth queen_mouth_in_play	
-0031D3F8	288	64		542	bosses	high	file 542: between 0031CF98 and 0031D518			
+0031D3F8	288	64		542	bosses	high	file 542: between 0031CF98 and 0031D518	src/game/world/queen_mouth.cpp CQueenAIComponent::power_bomb_went_off_inside	queen_inside queen_inside_in_play	
 0031D518	304	20		542	bosses	high	file 542: reads its variable 00739E50	src/game/world/queen_ai.cpp CQueenAIComponent::arc_took_life	queen_ai queen_arcs queen_arcs_in_play	
 0031D648	268	16		542	bosses	high	file 542: reads its variable 00739E14	src/game/world/queen_mouth.cpp CQueenAIComponent::pull_ends	queen_mouth queen_mouth_in_play	
 0031D754	332	12		539	bosses	high	file 539: reads its variable 00789D08	src/game/world/queen_ai.cpp CQueenAIComponent::life_gone	queen_ai	
@@ -9841,13 +9841,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003298E8	96	8		346	enemies	high	class 00782A4C: constructor	src/game/world/autoad_ai.h	autoad_in_play autoad_black_in_play	
 00329948	40	4		346	enemies	high	class 00782A4C: vtable	src/game/world/autoad_ai.h	autoad_in_play autoad_black_in_play	
 00329970	36	4		346	enemies	high	class 00782A4C: vtable	src/game/world/autoad_ai.h	autoad_in_play autoad_black_in_play	
-00329994	88	8	create	776	bosses	high	class 00793270: create			
-003299EC	280	8		776	bosses	high	file 776: between 00329994 and 00329B04			
-00329B04	36	4		776	bosses	high	class 00793270: vtable			
-00329B28	4		fields	776	bosses	high	class 00793270: fields			
-00329B2C	468	24		776	bosses	high	file 776: reads its variable 007932B4			
-00329D00	84	8		776	bosses	high	class 00793270: vtable			
-00329D54	16			776	bosses	high	class 00793270: vtable			
+00329994	88	8	create	776	bosses	high	class 00793270: create	src/game/world/queen_inside.cpp CBombQueenMovement	queen_inside queen_inside_in_play	
+003299EC	280	8		776	bosses	high	file 776: between 00329994 and 00329B04	src/game/world/queen_inside.cpp CBombQueenMovement::take_step	queen_inside queen_inside_in_play	
+00329B04	36	4		776	bosses	high	class 00793270: vtable	src/game/world/queen_inside.cpp CBombQueenMovement::renew	queen_inside queen_inside_in_play	
+00329B28	4		fields	776	bosses	high	class 00793270: fields	src/game/world/queen_inside.h CBombQueenMovement	registrations	
+00329B2C	468	24		776	bosses	high	file 776: reads its variable 007932B4	src/game/world/queen_inside.cpp CBombQueenMovement::where_laid	queen_inside queen_inside_in_play	
+00329D00	84	8		776	bosses	high	class 00793270: vtable	src/game/world/queen_inside.cpp CBombQueenMovement::turned_on	queen_inside queen_inside_in_play	
+00329D54	16			776	bosses	high	class 00793270: vtable	src/game/world/queen_inside.h CBombQueenMovement	registrations	
 00329D64	64	4	create	707	bosses	high	class 0079091C: create	src/game/world/boss_ai.h CBossLifeComponent	registrations	
 00329DA4	8			707	bosses	high	file 707: between 00329D64 and 00329DAC	src/game/world/boss_ai.h CBossLifeComponent::lets_through	alpha_in_play	
 00329DAC	4		fields	707	bosses	high	class 0079091C: fields	src/game/world/boss_ai.h CBossLifeComponent	registrations	
@@ -10622,16 +10622,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00365634	136	16		915	enemies	high	class 0079AFC0: constructor	src/game/world/enemy_life.h CEnemyLifeComponent::CEnemyLifeComponent	enemy_life	
 003656BC	168	4		915	enemies	high	class 0079AFC0: vtable			
 00365764	156	4		915	enemies	high	class 0079AFC0: vtable			
-00365800	24			782	samus	high	class 007935A0: vtable			
-00365818	108	20	create	782	samus	high	class 007935A0: create			
-00365884	4			782	samus	high	class 007935A0: vtable			
-00365888	156	4		782	samus	high	file 782: between 00365884 and 00365924			
-00365924	4		fields	782	samus	high	class 007935A0: fields			
-00365928	148	12		782	samus	high	file 782: between 00365924 and 003659C4			
-003659BC	8			782	samus	high	file 782: between 00365924 and 003659C4			
-003659C4	308	36		782	samus	high	file 782: reads its variable 007935CC			
-00365AF8	64	20		782	samus	high	class 007935A0: constructor			
-00365B38	16			782	samus	high	class 007935A0: vtable			
+00365800	24			782	samus	high	class 007935A0: vtable	src/game/world/homing_movement.cpp CEnergyWaveMovement::start	queen_inside	
+00365818	108	20	create	782	samus	high	class 007935A0: create	src/game/world/homing_movement.cpp CEnergyWaveMovement	queen_inside	
+00365884	4			782	samus	high	class 007935A0: vtable	src/game/world/homing_movement.cpp CEnergyWaveMovement	queen_inside	
+00365888	156	4		782	samus	high	file 782: between 00365884 and 00365924	src/game/world/homing_movement.cpp CEnergyWaveMovement::hit_entity	queen_inside	
+00365924	4		fields	782	samus	high	class 007935A0: fields	src/game/world/homing_movement.h CEnergyWaveMovement	registrations	
+00365928	148	12		782	samus	high	file 782: between 00365924 and 003659C4	src/game/world/homing_movement.cpp CEnergyWaveMovement::remember_place	queen_inside	
+003659BC	8			782	samus	high	file 782: between 00365924 and 003659C4	src/game/world/homing_movement.h CEnergyWaveMovement	queen_inside	
+003659C4	308	36		782	samus	high	file 782: reads its variable 007935CC	src/game/world/homing_movement.cpp CEnergyWaveMovement::strike	queen_inside	
+00365AF8	64	20		782	samus	high	class 007935A0: constructor	src/game/world/homing_movement.cpp CEnergyWaveMovement	queen_inside	
+00365B38	16			782	samus	high	class 007935A0: vtable	src/game/world/homing_movement.h CEnergyWaveMovement	registrations	
 00365B48	132	16			world	weak	related code 0.60, strength 1.5: callers			
 00365BCC	160				lua	weak	related code 0.60, strength 1.5: callers	src/game/world/level_music.cpp hold_level_music	level_music level_music_in_play callbacks music_functions	
 00365C6C	56	4			world	weak	related code 0.82, strength 1.5: callers			
@@ -10765,7 +10765,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0036A820	504	4			enemies	weak	related code 0.68, strength 4.5: neighbors, shared data, callees	src/game/world/projectile_movement.cpp CProjectileMovement::take_step	projectiles	
 0036AA18	4			786	enemies	high	class 007937C4: vtable			0036AA1C
 0036AA1C	224	8		795	enemies	high	class 00793C8C: vtable	src/game/world/projectile_movement.cpp CProjectileMovement::renew	projectiles	
-0036AAFC	44			795	enemies	high	file 795: between 0036AA1C and 0036AC98			0036AB28
+0036AAFC	44			795	enemies	high	file 795: between 0036AA1C and 0036AC98	src/game/world/homing_movement.cpp CHomingMovement::go_on	queen_inside	0036AB28
 0036AB28	368	12		795	enemies	high	file 795: between 0036AA1C and 0036AC98	src/game/world/projectile_movement.cpp CProjectileMovement::go_on	projectiles	
 0036AC98	256	20		795	enemies	high	file 795: reads its variable 00793CAC	src/game/world/projectile_movement.cpp CProjectileMovement::did_no_harm	fired_effects	
 0036AD98	468	28		795	enemies	high	file 795: reads its variable 00793CAC	src/game/world/projectile_movement.cpp CProjectileMovement::show_hit	fired_effects effect_in_level	
@@ -12057,13 +12057,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B8A9C	24	4		509	bosses	high	class 00788A4C: sets its vtable	src/game/world/omega_plasma.h	omega_plasma_in_play	
 003B8AB4	16			509	bosses	high	class 00788A4C: vtable	src/game/world/omega_plasma.h	omega_plasma_in_play	
 003B8AC4	4			509	bosses	high	class 00788A4C: vtable	src/game/world/omega_plasma.h	omega_plasma_in_play	
-003B8AC8	76	4	create	777	bosses	high	class 007932FC: create			
-003B8B14	280	8		777	bosses	high	file 777: between 003B8AC8 and 003B8C2C			
-003B8C2C	24			777	bosses	high	class 007932FC: vtable			
-003B8C44	4		fields	777	bosses	high	class 007932FC: fields			
-003B8C48	468	24		777	bosses	high	file 777: reads its variable 00793340			
-003B8E1C	84	8		777	bosses	high	class 007932FC: vtable			
-003B8E70	16			777	bosses	high	class 007932FC: vtable	src/game/camera/queen_camera.h CQueenGrappleCameraCtrl	registrations	
+003B8AC8	76	4	create	777	bosses	high	class 007932FC: create	src/game/world/queen_inside.cpp CPowerBombQueenMovement	queen_inside queen_inside_in_play	
+003B8B14	280	8		777	bosses	high	file 777: between 003B8AC8 and 003B8C2C	src/game/world/queen_inside.cpp CPowerBombQueenMovement::take_step	queen_inside queen_inside_in_play	
+003B8C2C	24			777	bosses	high	class 007932FC: vtable	src/game/world/queen_inside.cpp CPowerBombQueenMovement::renew	queen_inside queen_inside_in_play	
+003B8C44	4		fields	777	bosses	high	class 007932FC: fields	src/game/world/queen_inside.h CPowerBombQueenMovement	registrations	
+003B8C48	468	24		777	bosses	high	file 777: reads its variable 00793340	src/game/world/queen_inside.cpp CPowerBombQueenMovement::where_laid	queen_inside queen_inside_in_play	
+003B8E1C	84	8		777	bosses	high	class 007932FC: vtable	src/game/world/queen_inside.cpp CPowerBombQueenMovement::turned_on	queen_inside queen_inside_in_play	
+003B8E70	16			777	bosses	high	class 007932FC: vtable	src/game/world/queen_inside.h CPowerBombQueenMovement	registrations	
 003B8E80	8			736	bosses	high	class 00791B28: vtable	src/game/camera/queen_camera.h CQueenGrappleCameraCtrl	queen_camera queen_mouth_in_play	
 003B8E88	4			736	bosses	high	class 00791B28: vtable	src/game/camera/queen_camera.h CQueenGrappleCameraCtrl	registrations	
 003B8E8C	64		create	736	bosses	high	class 00791B28: create	src/game/camera/queen_camera.h CQueenGrappleCameraCtrl	registrations queen_mouth_in_play	
@@ -12330,13 +12330,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C7678	280	16		758	world	high	file 758: between 003C7360 and 003C77D8	src/game/world/elevator_component.cpp end_use	usables elevator_in_play	
 003C7790	72	48		758	world	high	file 758: between 003C7360 and 003C77D8	src/game/world/elevator_component.cpp stop_use	usables elevator_in_play	
 003C77D8	16			758	world	high	class 0079279C: vtable			
-003C77E8	88	8	create	783	bosses	high	class 0079362C: create			
-003C7840	36	4		783	bosses	high	class 0079362C: vtable			
-003C7864	608	28		783	bosses	high	file 783: between 003C7840 and 003C7AC4			
-003C7AC4	4		fields	783	bosses	high	class 0079362C: fields			
-003C7AC8	176	8		783	bosses	high	file 783: between 003C7AC4 and 003C7C04			
-003C7B78	140	4		783	bosses	high	file 783: between 003C7AC4 and 003C7C04			
-003C7C04	476	40		783	bosses	high	file 783: reads its variable 00793658			
+003C77E8	88	8	create	783	bosses	high	class 0079362C: create	src/game/world/queen_inside.cpp CEnergyWaveQueenMovement	queen_inside	
+003C7840	36	4		783	bosses	high	class 0079362C: vtable	src/game/world/queen_inside.cpp CEnergyWaveQueenMovement::renew	queen_inside	
+003C7864	608	28		783	bosses	high	file 783: between 003C7840 and 003C7AC4	src/game/world/queen_inside.cpp CEnergyWaveQueenMovement::go_on	queen_inside ball_in_queen	
+003C7AC4	4		fields	783	bosses	high	class 0079362C: fields	src/game/world/queen_inside.h CEnergyWaveQueenMovement	registrations	
+003C7AC8	176	8		783	bosses	high	file 783: between 003C7AC4 and 003C7C04	src/game/world/queen_inside.cpp CEnergyWaveQueenMovement::remember_place	queen_inside	
+003C7B78	140	4		783	bosses	high	file 783: between 003C7AC4 and 003C7C04	src/game/world/queen_inside.cpp CEnergyWaveQueenMovement::is_over	queen_inside	
+003C7C04	476	40		783	bosses	high	file 783: reads its variable 00793658	src/game/world/queen_inside.cpp CEnergyWaveQueenMovement::strike	queen_inside	
 003C7DE0	16			783	bosses	high	class 0079362C: vtable			
 003C7DF0	64	4	create	678	world	high	class 0078F14C: create	src/game/world/shock_wave.h		
 003C7E30	4		fields	678	world	high	class 0078F14C: fields	src/game/world/shock_wave.h CFloorShockWaveComponent::declare	registrations	
@@ -18672,8 +18672,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AA798	68			689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::holds_laser	grapple_beam grapple_in_play	
 005AA7DC	12	4	returns constant	689	samus	high	class 0078F9B8: vtable			
 005AA7E8	12	4	returns constant	453	enemies	high	class 0078694C: vtable	src/game/world/gunzoo.h CGunzooMovement	gunzoo gunzoo_in_play	
-005AA7F4	144	8			unknown	none	no evidence			
-005AA884	12	4	returns constant	794	samus	high	class 00793C00: vtable			
+005AA7F4	144	8			unknown	none	no evidence	src/game/world/homing_movement.cpp CHomingMovement::target_place	queen_inside	
+005AA884	12	4	returns constant	794	samus	high	class 00793C00: vtable	src/game/world/homing_movement.h CHomingMovement	registrations	
 005AA890	12	4	returns constant	706	samus	high	class 00790890: vtable			
 005AA89C	36				unknown	none	no evidence	src/game/graphics/picture_pool.h	picture_pool	
 005AA8C0	168				enemies	weak	related code 0.65, strength 2.1: callers	src/game/graphics/picture_pool.cpp PooledPicture::place_now	picture_pool	
@@ -18872,7 +18872,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AF49C	8				samus	weak	related code 0.67, strength 1.0: neighbors			
 005AF4A4	500	12			enemies	weak	related code 0.74, strength 2.0: neighbors, callees	src/game/world/autoad_ai.cpp CAutoadAIComponent::sees	autoad autoad_in_play autoad_black_in_play	
 005AF698	12	4	returns constant	346	enemies	high	class 00782A4C: vtable			
-005AF6A4	12	4	returns constant	776	bosses	high	class 00793270: vtable			
+005AF6A4	12	4	returns constant	776	bosses	high	class 00793270: vtable	src/game/world/queen_inside.h CBombQueenMovement	registrations	
 005AF6B0	12	4	returns constant	707	bosses	high	class 0079091C: vtable			
 005AF6BC	1092	32		727	samus	high	file 727: reads its variable 007915EC	src/game/world/character_movement.cpp CCharacterMovement::find_room	player_changes	
 005AFB00	284	8		727	samus	high	file 727: between 005AF6BC and 005AFD6C	src/game/world/samus_hanging.cpp CSamusMovement::is_blocked_at	samus_hangs samus_hangs_in_first_level	
@@ -19026,7 +19026,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B56F0	56	4			unknown	none	no evidence	src/game/world/drop_component.cpp which_falls	drops	
 005B5728	12	4	returns constant	915	enemies	high	class 0079B01C: vtable			
 005B5734	12	4	returns constant	915	enemies	high	class 0079AFC0: vtable			
-005B5740	12	4	returns constant	782	samus	high	class 007935A0: vtable			
+005B5740	12	4	returns constant	782	samus	high	class 007935A0: vtable	src/game/world/homing_movement.h CEnergyWaveMovement	registrations	
 005B574C	228	4		157	enemies	high	class 0077C1E4: vtable			
 005B5830	1276	20		157	enemies	high	file 157: reads its variable 00711428			
 005B5D2C	280	12		157	enemies	high	class 0077C1E4: vtable			
@@ -19285,7 +19285,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BD170	16	4		852	samus	high	file 852: reads its variable 00799030			
 005BD180	92			509	bosses	high	class 00788A4C: vtable	src/game/world/omega_plasma.cpp COmegaPlasmaFrontAttack::may_be_chosen	omega_attacks omega_plasma_in_play	
 005BD1DC	12	4	returns constant	509	bosses	high	class 00788A4C: vtable	src/game/world/omega_plasma.h	omega_plasma_in_play	
-005BD1E8	12	4	returns constant	777	bosses	high	class 007932FC: vtable			
+005BD1E8	12	4	returns constant	777	bosses	high	class 007932FC: vtable	src/game/world/queen_inside.h CPowerBombQueenMovement	registrations	
 005BD1F4	12	4	returns constant	736	bosses	high	class 00791B28: vtable	src/game/camera/queen_camera.h CQueenGrappleCameraCtrl	registrations	
 005BD200	112			533	bosses	high	class 0078998C: vtable	src/game/world/queen_attacks.cpp CQueenPlasmaBallsAttack::may_be_chosen	queen_attacks	
 005BD270	12	4	returns constant	533	bosses	high	class 0078998C: vtable	src/game/world/queen_attacks.h CQueenPlasmaBallsAttack	registrations	
@@ -19342,8 +19342,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BF5BC	48	4			world	weak	related code 1.00, strength 1.5: neighbors	src/game/world/elevator_component.cpp usable_action	usables	
 005BF5EC	48	4			world	weak	related code 1.00, strength 1.5: neighbors	src/game/world/elevator_component.cpp usable_action	usables	
 005BF61C	12	4	returns constant	758	world	high	class 0079279C: vtable			
-005BF628	124	16			unknown	none	no evidence			
-005BF6A4	12	4	returns constant	783	bosses	high	class 0079362C: vtable			
+005BF628	124	16			unknown	none	no evidence	src/game/world/queen_inside.cpp CEnergyWaveQueenMovement::target_place	queen_inside	
+005BF6A4	12	4	returns constant	783	bosses	high	class 0079362C: vtable	src/game/world/queen_inside.h CEnergyWaveQueenMovement	registrations	
 005BF6B0	12	4	returns constant	678	world	high	class 0078F14C: vtable	src/game/world/shock_wave.h		
 005BF6BC	12	4	returns constant	845	world	high	class 00798C64: vtable			
 005BF6C8	500	8			unknown	none	no evidence			

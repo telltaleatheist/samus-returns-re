@@ -2,7 +2,8 @@
 """The Morph Ball's bombs, ours (src/game/world/bomb_movement.h, CBombGun in src/game/combat/guns.h) against the original's: whether one can be laid (0x5E3468, 0x5CC408), laid (0x5959C4, with
 0x5E3438, 0x5E3448, 0x5E3458, 0x5CC3EC) where the ball is (0x2A5488), made (0x2A4A44, 0x2A5A38), begun anew (0x2A5060, 0x2E27F4), that it goes round with ground that turns itself (0x2A52E0), and its steps (0x345E24, 0x2A4C24, 0x344458) until it goes off
 (0x2A48C4), its blast has grown and it is gone. Drawn bombs; after each call all that is kept is compared bit by bit. And the power bomb in the same way (0x5A87B8, 0x2B17E8, 0x347A84, 0x347C34,
-0x347C5C, 0x347AF4, 0x347718), with the flash that it asks for. And the effects that both fire (effects_noted.py).
+0x347C5C, 0x347AF4, 0x347718), with the flash that it asks for. And the effects that both fire (effects_noted.py), and which actor is laid, as a tag of the ball's action may name
+another one (drawn: 0x5B33F8).
 
 Stood in for in the original: the bomb out of the store (0x1C8540) and how many are at rest there (0x3300CC), the player's items (0x27109C, 0x1C895C, 0x1A9FE0), the flash (0x14369C, 0x15C8F8), the camera's
 shaking (0x26EFC0), what the blast meets (0x2A5554), the
@@ -25,7 +26,9 @@ SEES = guest.RETURN + 0xA00
 PLAIN = dict(create=0x2A4A44, table=0x6E0918, numbers=0x78F848, can=0x5E3468, fire=0x5959C4)
 POWER = dict(create=0x347A84, table=0x6CCE38, numbers=0x790130, can=0x5A87B8, fire=0x2B17E8)
 CLASSES = 0x793388, 0x7931A4, 0x7944DC                   # the power bomb's movement, the bomb's and what they derive from
+TAGGED, NAMED = 0x7496CC, 0x707FE0                      # "Tweak Bomb CharClass", and "CharClass", what it says; a Power Bomb's: 0x74A990
 found, amount, at_rest, laid = collections.Counter(), [0], [1], [0, 0]
+asked, tag = [], [0]                                 # the actors that were asked for, and what the ball's action says
 flash = [0, 33, 0x3F800000, 0x3E19999A, 0]                # out or in, its milliseconds with a step more, its red, and the alphas from and to
 bits = lambda value: struct.unpack("<I", struct.pack("<f", value))[0]
 byte = lambda at: uc.mem_read(at, 1)[0]
@@ -52,12 +55,23 @@ def flashes(out):
     return 0
 
 
+def asks(at, gives):
+    asked.append(at)
+    return gives
+
+
+def says():
+    if guest.arg(1) not in (TAGGED, 0x74A990):
+        raise SystemExit("the original asks for another tag")
+    return tag[0]
+
+
 def takes_one():
     amount[0] = uc.reg_read(guest.arm.UC_ARM_REG_S0)
     return 0
 
 
-for at, its in {0x14369C: lambda: flashes(1), 0x15C8F8: lambda: flashes(0), 0x1A9FE0: takes_one, 0x26EFC0: lambda: 0, 0x26D0CC: lambda: 0, 0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1337E8: lambda: 0, 0x1912A8: lambda: guest.arg(0), 0x1C8540: lambda: laid[0], 0x3300CC: lambda: at_rest[0],
+for at, its in {0x14369C: lambda: flashes(1), 0x15C8F8: lambda: flashes(0), 0x1A9FE0: takes_one, 0x26EFC0: lambda: 0, 0x26D0CC: lambda: 0, 0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1337E8: lambda: 0, 0x1912A8: lambda: guest.arg(0), 0x1C8540: lambda: asks(guest.arg(1), laid[0]), 0x3300CC: lambda: asks(word(guest.arg(1)), at_rest[0] if guest.texts[word(guest.arg(1))] else 0), 0x5B33F8: says, 0x1ED38C: lambda: 0,
                 0x1E9878: lambda: laid[1], 0x27109C: lambda: 1, 0x1C895C: gives_amount, 0x2A5554: lambda: 0, 0x1C5C40: lambda: 0, 0x20F0F0: lambda: 0,
                 0x163ACC: lambda: guest.arg(0), 0x184768: lambda: guest.arg(0), 0x15D4F0: lambda: guest.arg(0), 0x1D71EC: lambda: uc.mem_write(guest.arg(0) + 0x40, b"\1") or 0,
                 SEES: lambda: guest.put(guest.arg(0) + 0x34, guest.arg(1)) or 0}.items():
@@ -168,6 +182,18 @@ class Original:
             guest.put(self.gun + 0x18, given[13])
             guest.put(self.gun + 0x20, given[12])
             amount[0], at_rest[0] = given[14:16]
+            usual = b"powerbomb" if self.power else b"bomb"
+            for address, text in ((TAGGED, b"Tweak Bomb CharClass"), (0x74A990, b"Tweak Power Bomb CharClass"), (NAMED, b"CharClass"), (0x707F1C, b"bomb"), (0x708AEC, b"powerbomb")):
+                guest.new_name(address, text)
+            guest.put(self.ball + 0x15C, room(0x40) if given[17] else 0)
+            tag[0] = 0
+            if given[17] > 1:                            # 2: it names no actor
+                tag[0], entry, text = room(0x50), room(12), room(32)
+                uc.mem_write(text, b"\0\0\0" + usual + b"queen\0")
+                guest.put(entry, word(word(NAMED) + 0x10) + (given[17] == 2), 3, ord("s"))
+                guest.put(tag[0], entry, 1)
+                guest.put(tag[0] + 0x44, text)
+            asked.clear()
             lies = word(self.floor + 8)                  # the ground under the ball
             guest.put(lies + 0x34, *words(self.ground + 0x34, 16), word(self.ground + 0x74))
             guest.put(lies + 0x88, given[16])
@@ -179,11 +205,13 @@ class Original:
                 out.append(uc.reg_read(guest.R[0]))
             if not out[1]:
                 return [f"fires {out[0]:x} 0"]
+            made = guest.texts[asked[-1]].decode()
+            found[f"laid: '{made}'"] += 1
             shooter = word(its + 0x178)
             line = lambda what, *all: " ".join([what, *(f"{each:x}" for each in all)])
             goes_round = line("goes round", int(word(its + 0x2D8) != 0), word(its + 0x2DC))
             guest.call(word(word(its) + 0x38), its)           # and back in the store at once
-            return [line("fires", *out), line("left", amount[0]), goes_round, line("shot", int(shooter != 0 and word(shooter + 8) == self.ball), word(its + 0x208), word(its + 0x268), *words(its + 0x270, 2)),
+            return [line("fires", *out), f"actor {made}", line("left", amount[0]), goes_round, line("shot", int(shooter != 0 and word(shooter + 8) == self.ball), word(its + 0x208), word(its + 0x268), *words(its + 0x270, 2)),
                     line("at", *(word(entity + 0x70 + 0x10 * i) for i in range(3))), line("angles", *words(entity + 0xA4, 3))]
         elif what == "step":
             self.slot(0x54, seconds=given[0])
@@ -238,7 +266,7 @@ def main():
                                                rng.choice((1500, 300, 0, math.nan)), rng.choice((1500, 4000, 700, 700, math.nan)))))
             steps.append(("ground", ground()))
             steps += [("fire", ball() + floats(rng.uniform(0, 90)) + [rng.randrange(0x400000)] + floats(rng.random(), 5, rng.choice((0, 4.9, 5)), rng.choice((0, 0, 0.1, 0.5)),
-                       rng.choice((1, 1, 1, 0, 0.5, 2))) + [rng.choice((0, 1, 1, 1)), rng.choice((1, 0x8000, 0x8001))]) for _ in range(3)]
+                       rng.choice((1, 1, 1, 0, 0.5, 2))) + [rng.choice((0, 1, 1, 1)), rng.choice((1, 0x8000, 0x8001)), rng.choice((0, 1, 3, 3, 3, 2) if not power else (0, 1, 3, 3))]) for _ in range(3)]
             if rng.random() < 0.3:
                 steps.append(("speed", floats(*rng.choice(((0, 0, 0), (100, 0, 0), (0, -300, 0), (0, 0, 40), (5e-6, -5e-6, 0), (20, 30, 40))), rng.choice((0, 0, 3, -2, 5e-6)))))
             length = rng.choice((1 / 60, 1 / 30, 0))

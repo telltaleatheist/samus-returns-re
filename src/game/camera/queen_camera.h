@@ -15,7 +15,7 @@ class CQueenGrappleCameraCtrl : public CCameraCtrl {
  public:
     static constexpr uint32_t k3dsSize = 0xC4;
     static CClass s_class;   // @ 0x00791B28
-    static void declare(Declare<CQueenGrappleCameraCtrl>&) {}        // @ 0x003B8E70
+    static void declare(Declare<CQueenGrappleCameraCtrl>&) {}        // @ 0x003B97D4
     const CClass* get_class() const override { return &s_class; }
 
     CQueenGrappleCameraCtrl() = default;                             // @ 0x003B9F70

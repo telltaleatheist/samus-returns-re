@@ -84,7 +84,7 @@ class CCharClassQueenAIComponent : public CCharClassBossAIComponent {
 
 // Her script makes her combos. She comes to her next stage with a stagger that puts her back to the end of the room, and near her end staggers once more: from then on a Power Bomb kills her.
 // Her mouth, which the Grapple Beam opens and which takes the ball in, is in queen_mouth.cpp.
-// Left out: what bombs, a Power Bomb and the Beam Burst do inside her (0x0031B19C, 0x0031D3F8); her own flash (vtable +0x160, 0x00319DEC); her death. vtable 0x006D0918
+// Left out: her own flash (vtable +0x160, 0x00319DEC); her death. vtable 0x006D0918
 class CQueenAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x1794;
@@ -123,6 +123,9 @@ class CQueenAIComponent : public CBossAIComponent {
     bool is_in_pull() const { return m_states.now() == kGrappled; }  // @ 0x005AEF04
     bool is_stunned() const { return m_states.now() == kStunned; }   // @ 0x005AEF28
     void takes_in();                                                 // the ball that rolled into her mouth. @ 0x0031AABC
+
+    void bomb_went_off_inside();                                     // at her heart, and hurt her. @ 0x0031B19C
+    void power_bomb_went_off_inside();                               // the same of a Power Bomb. @ 0x0031D3F8
 
     void reset_tile_group(float group);                              // of the level's blocks. @ 0x0031A518
 
@@ -176,7 +179,7 @@ class CQueenAIComponent : public CBossAIComponent {
     float m_camera_ahead = 0;                        // +0x1774, the fight's camera, of her
     EntityHandle m_inside;                           // +0x177C, the actor that is seen once the ball is inside her
     float m_hurts_in = 0;                            // +0x1780, seconds, whom she has inside
-    // +0x1784 not kept, 4 bytes: the harm that she took with the ball inside, which only bombs in her ask for
+    float m_damage_inside = 0;                       // +0x1784, that she took with the ball inside
     float m_inside_for = 0;                          // +0x1788, seconds
     bool m_staggered_last = false;                   // +0x178C, near her end
     int32_t m_bites = 1;                             // +0x1790, since then
@@ -201,6 +204,7 @@ class CQueenAIComponent : public CBossAIComponent {
     void step_stunned(float delta);                  // @ 0x0031BC88
     bool step_with_ball(float delta);                // that is inside her. Whether it is before her mouth again, as no stick brings it. @ 0x0031AD1C
     void break_free();                               // of the beam. @ 0x00319B6C
+    CMorphBallMovement* hurt_inside();               // the beginning of 0x0031B19C and 0x0031D3F8
     void let_out(CMorphBallMovement& ball);          // a part of several
     enum class Inside { kNot, kThroat, kStomach };
     void show_inside(Inside how);                    // of her model and of the actor that is her inside. @ 0x0031CDD4

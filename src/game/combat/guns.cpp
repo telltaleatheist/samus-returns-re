@@ -70,7 +70,17 @@ const StringId& super_missile_part() { static const StringId its("C01_SuperMissi
 const StringId& shut_part() { static const StringId its("C01_MuzzleClosed_Ch"); return its; }
 const StringId& open_part() { static const StringId its("C01_MuzzleOpened_Ch"); return its; }
 
+// The one that a tag of its action names, as inside the Metroid Queen, or the usual one.
+StringId named_actor(const CEntity& by, const char* tag, const StringId& usual) {
+    static const uint32_t kActor = name_hash("CharClass");
+    const ActionCall::Span* const says = action_tag(by, tag);
+    if (!says || !says->arguments) return usual;
+    String name;
+    return says->arguments->get(kActor, &name) ? StringId(name.c_str()) : StringId("");
+}
+
 const StringId& bomb_actor() { static const StringId its("bomb"); return its; }   // @ 0x00707F1C, whatever the gun's own actor is
+StringId bomb_actor(const CEntity& by) { return named_actor(by, "Tweak Bomb CharClass", bomb_actor()); }
 
 const StringId& power_bomb_actor() { static const StringId its("powerbomb"); return its; }   // @ 0x00708AEC, the same
 
@@ -297,10 +307,9 @@ Color CWaveBeamGun::burst_color() const { return kViolet; }
 Color CPlasmaBeamGun::burst_color() const { return {0, 1, 0.15f, 1}; }
 Color CSpazerBeamGun::burst_color() const { return kViolet; }
 
-// Left out, here and in fire(): that the ball's action names another actor than "bomb" ("CharClass"), as inside the queen.
 bool CBombGun::can_fire() const {
     static const StringId kItem("ITEM_WEAPON_BOMB");
-    if (!CGun::can_fire() || !g_entity_store || g_entity_store->at_rest(bomb_actor()) < 1) return false;
+    if (!CGun::can_fire() || !g_entity_store || g_entity_store->at_rest(bomb_actor(*m_entity)) < 1) return false;
     const CInventoryComponent* const items = items_of_player();
     return items && items->amount(kItem) >= 1.0f;
 }
@@ -308,7 +317,8 @@ bool CBombGun::can_fire() const {
 bool CBombGun::fire(const FireKind&) {
     static const StringId kMovement("MOVEMENT");
     if (!can_fire()) return false;
-    CEntity* const bomb = make_entity(game_entities(), bomb_actor().c_str(), g_actor_classes ? g_actor_classes->find(bomb_actor()) : nullptr, kFired);   // 0x001C8540
+    const StringId actor = bomb_actor(*m_entity);
+    CEntity* const bomb = make_entity(game_entities(), actor.c_str(), g_actor_classes ? g_actor_classes->find(actor) : nullptr, kFired);   // 0x001C8540
     if (!bomb) return false;
     auto* const its = dynamic_cast<CBombMovement*>(bomb->part(kMovement));
     if (!its) return tell(), true;
@@ -435,6 +445,7 @@ void CGrappleBeamGun::beam_holds() {
 
 float CGrappleBeamGun::damage() const { return CTunableGrappleBeamGun::s_tunable.damage; }
 
+// It asks for the usual actor, inside the Metroid Queen too.
 bool CPowerBombGun::can_fire() const {
     const CInventoryComponent* const items = items_of_player();
     return items && items->amount(m_left_item) > 0 && g_entity_store && g_entity_store->at_rest(power_bomb_actor()) > 0;
@@ -450,11 +461,11 @@ float CPowerBombGun::most() const {
     return items ? items->amount(m_item) : 0;
 }
 
-// Left out: that the ball's action names another actor than "powerbomb" ("CharClass"), as inside the queen.
 bool CPowerBombGun::fire(const FireKind&) {
     static const StringId kMovement("MOVEMENT");
     if (!can_fire()) return false;
-    CEntity* const bomb = make_entity(game_entities(), power_bomb_actor().c_str(), g_actor_classes ? g_actor_classes->find(power_bomb_actor()) : nullptr, kFired);   // 0x001C8540
+    const StringId actor = named_actor(*m_entity, "Tweak Power Bomb CharClass", power_bomb_actor());
+    CEntity* const bomb = make_entity(game_entities(), actor.c_str(), g_actor_classes ? g_actor_classes->find(actor) : nullptr, kFired);   // 0x001C8540
     if (!bomb) return false;
     if (auto* const items = dynamic_cast<CInventoryComponent*>(m_entity->way(Way::kInventory))) items->set(m_left_item, items->amount(m_left_item) - 1);
     g_game->m_power_bomb = EntityHandle(bomb);       // 0x0026D0CC

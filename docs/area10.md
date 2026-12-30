@@ -113,7 +113,7 @@ Her AI is `CQueenAIComponent`, her tunable numbers 0x789D08. Her settings, her s
 - **Her attacks:** she walks forward and back, crushes, lunges, stamps so that the ground shakes, roars so that Samus is blown away, throws balls of plasma, and sends arcs of plasma along the floor, the ceiling and the walls. "Abuse" kinds answer someone who stays where she shouldn't, by their name.
 - **What hurts her:** her head, and missiles into the open mouth (0x31E0C8). Beams and missiles have their own factors while she is staggered and while she is stunned (0x31BA20).
 - **The Grapple Beam pulls at her mouth**, seen by a camera of its own, and stuns her. Then the ball can roll in, where it is hurt again and again until she spits it out by the scene `metroidqueenspit`. Ported: [queen.md](queen.md), "Her mouth".
-- **Not ported:** a Power Bomb in there ends in a scene of its own, `metroidqueenspitpowerbomb` (0x31D3F8). Bombs, Power Bombs and the Energy Wave each move in their own way inside her.
+- **Bombs and Power Bombs in there** hurt her; a Power Bomb ends in a scene of its own, `metroidqueenspitpowerbomb` (0x31D3F8). Ported: [queen.md](queen.md), "Inside her".
 - **Near the end she staggers** for a last time, when little life is left (0x31B444). **A Power Bomb that hits her from then on kills her at once:** the hit is made as big as the life that she has (0x31E0C8).
 - **The Spider Boost** has an answer of its own (`staggerspiderimpulse`). The boost isn't ported ([movement.md](movement.md)), and whether the fight can be won without it: not tried.
 - **Her death** (0x31D924, with 0x31DF14 in it) takes one from the count of Metroids, notes in the save's section "Boss" whether a bomb did it (`QueenDeadByBomb`), and tells the script. The scene `metroidqueendeath` reads that note in an action's event 64 (0x35A604) and takes the ball out of the picture if none did.
@@ -154,7 +154,7 @@ After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08)
 
 ## Small things
 
-- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `metroidqueenspitpowerbomb`, `metroidqueendeath`, `ridley1` to `ridley4`, `ridleydrained`, `postcredits`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
+- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `metroidqueendeath`, `ridley1` to `ridley4`, `ridleydrained`, `postcredits`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
 - **Two things in the background** of Area 10, `LE_Event_1001` and `LE_Event_1002`, pass once each. Not looked at.
 - **Functions for scripts** that aren't ported and that only matter here: `SetSafeFarPlaneFactor`, `HideScenarioItemByName`, `SetScenarioItemEnabledByName`. Each is under 140 bytes.
 
@@ -173,7 +173,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 6 | the Queen: the arcs of plasma, with the list that her AI keeps of them (0x319904, 0x31A7D4) ([queen.md](queen.md), "Her arcs") | floor, ceiling and walls. Her giant bite was tried with it: it is part of 3b and hits by its action alone | **done**, 12.5 | 5 | 3b |
 | 7 | the Queen: the balls of plasma ([queen.md](queen.md), "Her balls") | they fly round the room; they don't burst | **done**, 2.4 | 3 | 3b |
 | 8 | the Queen: the Grapple Beam at her mouth with its camera, the stun, the ball that rolls in and what happens to it, and the scene `metroidqueenspit` ([queen.md](queen.md), "Her mouth") | in by the mouth, and out as her time is over or by a death | **done**, 10.4 | 5 | 3b |
-| 8b | the Queen: what bombs, a Power Bomb and the Beam Burst do inside her (0x31B19C, 0x31D3F8), with their three ways to move there, and the scene `metroidqueenspitpowerbomb` | she is hurt from inside, and lets the ball out for a Power Bomb | 6.5 | 5 | 8 |
+| 8b | the Queen: what bombs, a Power Bomb and the Beam Burst do inside her (0x31B19C, 0x31D3F8), with their three ways to move there, and the scene `metroidqueenspitpowerbomb` ([queen.md](queen.md), "Inside her"). Nothing fires the Beam Burst's in there | she is hurt from inside, and lets the ball out for a Power Bomb | **done**, 5.4 | 5 | 8 |
 | 9 | the Queen: the end, with the Power Bomb that kills at once, the scene of her death and event 64; the whole fight played | she is beaten, and it is so after a save | 1.6 | 3 | 4 to 8b |
 | 10 | the Spider Boost (0x33FFEC, by which a Power Bomb begins it, and which does nothing for a ball inside the Queen, so it is of this row alone; 0x33C69C, 0x341684, 0x34145C, 0x33F458) | the ball shoots off and stops at a wall | 2.4 | 3 | |
 | 11 | the Baby, first part: its scene, how it is made, AI and following ([baby.md](baby.md)) | it follows her, through a door and after a Continue | **done**, some 15 | 8 | |

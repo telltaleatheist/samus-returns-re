@@ -332,6 +332,9 @@ HitResult CQueenAIComponent::met_hit(Hit& hit) {
 void CQueenAIComponent::was_hurt(const Hit& hit) {
     CBossAIComponent::was_hurt(hit);
     if (is_stunned()) m_stun_damage = canonical(m_stun_damage + hit.m_damage);
+    const CEntity* const her = target_of(*entity);
+    const auto* const ball = her ? dynamic_cast<const CMorphBallMovement*>(her->way(Way::kMorphBallMovement)) : nullptr;
+    if (ball && ball->is_inside_queen()) m_damage_inside = canonical(m_damage_inside + hit.m_damage);
     stagger_last();
 }
 
