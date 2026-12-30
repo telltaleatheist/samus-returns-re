@@ -5,21 +5,54 @@ What Area 6 asks of Samus from the elevator that brings her out of Area 4 to the
 The files know no area between 4 and 6: the level that they number 5 belongs to Area 4. Area 6 is three levels: `s060_area6`, wide, with both elevators, the seal and the Phase Drift; `s067_area6c`, above it, with the Plasma Beam and the Gravity Suit; and `s065_area6b`, above that, with the Screw Attack. Two elevators join the first with the second, and two more the second with the third.
 
 - **Tried** (2026-12-29): ours ran without a window, with Samus put at one of the levels' own starting points, or at a place on the way, and given what she would have.
-- **Read:** taken from the levels' files, their scripts, the original's code, and a map of which places are joined, and by which doors and blocks. What doesn't say "tried" is only read. **Nobody has walked the area yet**, so the order below is the maps', not a player's.
+- **Read:** taken from the levels' files, their scripts, the original's code, and a map of which places are joined, and by which doors and blocks. What doesn't say "tried" or "walked" is only read.
+- **Walked** (2026-12-29): from elevator to elevator with a gamepad's buttons and nothing else, below.
 
 Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 ## In short
 
-**Nothing was found that stops her.** All seven Metroids come, fight and can be beaten (tried), the seal takes their seven DNA and its pool drains (tried), and the elevator below asks whether she wants to go on to Area 7 (tried).
+**The area can be played through** from the elevator out of Area 4 to the one down to Area 7 (walked), and nothing in ours had to be mended for it. All seven Metroids come, fight and can be beaten (tried), the seal takes their seven DNA and its pool drains (tried), and the elevator below asks whether she wants to go on to Area 7 (tried).
 
-**All four abilities can be taken** (tried): the Plasma Beam, the Screw Attack and the Gravity Suit work, and since then the Phase Drift too ([abilities.md](abilities.md)). Whether the way needs it isn't known: the map shows which places are joined, but not whether she can jump there, or has to stand on blocks that give way under her.
+**All four abilities can be taken** (tried): the Plasma Beam, the Screw Attack and the Gravity Suit work, and so does the Phase Drift ([abilities.md](abilities.md)). **The way needs all four** as it was walked, the Phase Drift right behind the place where she finds it.
 
 **No creature stands still** any more.
 
 All three levels load and run from all their 45 starting points without a crash and with less than 0.3 GB. At two of them Samus is soon dead: the one from Area 7 lies in the pool as long as it is full, and at `ST_Gamma_004_Checkpoint` the Metroid is right beside her, who has only the 99 energy of a new game. No player comes to either like that.
 
+## On foot
+
+Walked on 2026-12-29, in 37.6 minutes of the game's time. She began at the elevator with what Area 4's walk ends with. She ended with 399 energy, 84 missiles and all seven DNA given to the seal. Played back in one go the buttons end at the same step, in the same place, with the same energy and missiles.
+
+The buttons were found by a program, stage by stage, with many tries from save states, in the fights too: 29,488 for `Zeta_002` alone. So the walk shows that the area can be played through, not how hard it is for a player at the first try.
+
+It was walked on the build of commit 445fc2b4, and the same buttons lead through that of 6580741f as well, to the same end.
+
+1. `s060_area6`: `LE_SaveStation_002`, to the left and down to `Alpha_001`, through `Door019`, and down through the blocks that give way to **the Phase Drift**. With it over the next row of such blocks to `LE_SaveStation_001`, and through `Door016` past the black wallfires to the first elevator up.
+2. `s067_area6c`: `Door002`, the gunzoos, `Door003`, and through `Door020` to **the Plasma Beam**. To the left past `LE_SaveStation001` and `LE_GrappleDest_001` to `Gamma_001`, and back to the elevator up.
+3. `s065_area6b`: `Door010` and `Gamma_003`; up the tall hall by the Space Jump to `Gamma_002`; `Door003`, `Door008` and **the Screw Attack**; with that through its blocks to `Zeta_001`. Up the hall again, over the top to the left and through `Door007` to the second elevator.
+4. `s067_area6c`, above: `Door018`, the one for the Spazer Beam, then `Door007` to `Door009` and **the Gravity Suit**. Back through `Door018`, down the shaft on the left, through `Door015` and `Door014`, and through two walls of blocks for the Screw Attack to `Zeta_002`. The same way back, and through `Door016` to the second elevator down.
+5. `s060_area6`, far left: through the water of the big cave in the Gravity Suit to `Gamma_004`. Back to `LE_Teleporter_06A_002`, which takes her to `LE_Teleporter_06A_001`, and to the seal. It takes seven DNA and fills up her energy and missiles.
+6. Through the drained bed: blocks for the Power Beam, the ammo recharge, blocks for the Screw Attack, blocks for bombs, `LE_GrappleMov_004` pulled off, and down to the elevator to Area 7.
+
+**What the way needs of what is found here:**
+
+- **The Phase Drift**, for the row of blocks that give way behind its statue: 4,650 tries without it found no way over.
+- **The Plasma Beam**, for `Door005`, `Door014` and `Door016` of `s067_area6c` and `Door003` of `s065_area6b`, each with a `doorcreature`. With it in her hand `Door018`, the one for the Spazer Beam, opened too, by four shots.
+- **The Screw Attack**, for the blocks before both Zetas and in the drained bed. They build up again behind her, so she needs it on the way back as well.
+- **The Gravity Suit**, for the cave before `Gamma_004`. The Space Jump doesn't work in water, and no way over it was found without the suit. So this Metroid came last.
+
+**Only from one side:** `LE_GrappleDest_001` of `s067_area6c` and `LE_GrappleMov_004` of `s060_area6` were pulled off from the left. `LE_GrappleMov_003` didn't come from the one place that was tried, on its left; blocks for the Screw Attack above it lead past.
+
+**Death** was tried in the fight with each of the seven Metroids. Each time she came back before the fight, with the energy, missiles, Aeion and DNA of the checkpoint, and the fight began anew as she went in, with the Metroid's whole life. After a death in the brambles of `s067_area6c` she came back at the save station.
+
+**The music** of a fight came with five of the seven, then that of the Metroid's death, then the area's. After a return it was listened for with the Alpha and both Zetas, and came again. With `Gamma_001` and `Gamma_002`, both in the caves with lava, the caves' own goes on through the whole fight. That is the original's: its list of the fights' music has no row for a Gamma in `s067_area6c`, and one without a piece for `Gamma_002`.
+
+**Passed over:** the tanks, the Teleport Stations of the other two levels, and what is for later. The counters weren't looked at on this walk.
+
 ## The way
+
+The order is the maps', not the walk's.
 
 ### `s060_area6`, to the first elevator up
 
@@ -29,7 +62,7 @@ All three levels load and run from all their 45 starting points without a crash 
 | 2 | to the left and down: ramulkens, a wallfire, a fleech swarm, water; the first Teleport Station | nothing | loads there and is right to look at (tried) |
 | 3 | **Metroid** `Alpha_001`, Evolved, between `Door021` and `Door020` | [alpha.md](alpha.md) | beaten (tried) |
 | 4 | shafts with meboids, moheeks and chute leeches; through `Door019` to `LE_SaveStation_001` | nothing | the save station's place is right (tried) |
-| 5 | below that, through blocks that give way under her: **the Phase Drift**, at a statue | [abilities.md](abilities.md) | as a ball she goes in at the statue's back, has it, its cutscene plays and the message comes (tried) |
+| 5 | below that, through blocks that give way under her: **the Phase Drift**, at a statue | [abilities.md](abilities.md) | she has it, its cutscene plays and the message comes (walked) |
 | 6 | through `Door016`: a shaft with four **black wallfires**, and the first elevator up | [ai.md](ai.md) | the ride goes, seen from the other end (tried) |
 | 7 | far to the left, behind blocks for bombs: the second Teleport Station and **Metroid** `Gamma_004`, Evolved | [gamma.md](gamma.md) | beaten (tried) |
 
@@ -58,14 +91,14 @@ All three levels load and run from all their 45 starting points without a crash 
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 19 | the second elevator; bees; an event in the background; the door for the Spazer Beam | [doors.md](doors.md) | something big goes by behind (tried); the door wasn't tried with that beam in her hand |
+| 19 | the second elevator; bees; an event in the background; the door for the Spazer Beam | [doors.md](doors.md) | something big goes by behind (tried); the door opens (walked) |
 | 20 | through `Door008` and a door for missiles: **the Gravity Suit** | [items.md](items.md), "A suit" | she takes it, wears it, and stands in lava unhurt (tried) |
 
 ### Back to the seal
 
-With the seven DNA the pool of `s060_area6` drains, and the way goes on through its bed: fans, blocks to pull, for the Power Beam or for the Screw Attack, the ammo recharge, and the elevator to Area 7. **Tried** are the seal, the pool and the elevator's question; the way between isn't.
+With the seven DNA the pool of `s060_area6` drains, and the way goes on through its bed: fans, blocks to pull, for the Power Beam or for the Screw Attack, the ammo recharge, and the elevator to Area 7. The walk went through it.
 
-There is a shorter way from `s067_area6c` to the far left of `s060_area6`: the last of its three `doorcreature` lies before a second elevator down.
+There is a shorter way from `s067_area6c` to the far left of `s060_area6`: the last of its three `doorcreature` lies before a second elevator down. It leads to the cave before `Gamma_004`, and was taken on the walk.
 
 **For later:** two doors with a shield for Power Bombs and blocks for them, before tanks; and in all three levels blocks for the Baby. The Power Bomb itself is in Area 7.
 
@@ -73,9 +106,7 @@ There is a shorter way from `s067_area6c` to the far left of `s060_area6`: the l
 
 `CAbilityPhaseDisplacement` (record 0x77B060, vtable 0x6D9BD0; 0x3CB8A4 to 0x3CC418, 3.1 KB with 0x5BFB78 and 0x5BFBC4) and her part `CPhaseDisplacementComponent` (0x77B344; 0x40352C to 0x403FE0, 3.6 KB with its initializer), which has the picture. All it does to the world is one number, at 0x70EBF8: how fast time goes for all but the player.
 
-**It is ported** but for what is seen: [abilities.md](abilities.md), "The Phase Drift" and "Left out". What reads that number: the time of entities, of their effects and sounds, the blocks that hold while time is slowed, what a shot of the Beam Burst costs then ([entities.md](entities.md), [blocks.md](blocks.md), [abilities.md](abilities.md)). Of the 28 places of the code that name it only seven lie in functions that aren't ported: those of the baby, the Omega, the queen, Ridley and the Diggernaut.
-
-**Missing** is what is seen: another pass over the finished picture, and a model over the whole screen.
+**It is ported**: [abilities.md](abilities.md), "The Phase Drift" and "Left out". How the world looks meanwhile is in [graphics.md](graphics.md), "While time is slowed". What reads that number: the time of entities, of their effects and sounds, the blocks that hold while time is slowed, what a shot of the Beam Burst costs then ([entities.md](entities.md), [blocks.md](blocks.md), [abilities.md](abilities.md)). Of the 28 places of the code that name it only seven lie in functions that aren't ported: those of the baby, the Omega, the queen, Ridley and the Diggernaut.
 
 ## The creatures
 
@@ -91,16 +122,9 @@ There is a shorter way from `s067_area6c` to the far left of `s060_area6`: the l
 - **What the Plasma Beam does to an Alpha or a Gamma** whose skin keeps it off should be seen as an effect of its own ([alpha.md](alpha.md), "Left out"). She has that beam from here on.
 - **The Teleport Stations' starting points** don't let her go at the start of a new game, as in [area4.md](area4.md).
 
-## What is missing, in the order for making it
+## What is missing
 
-Each row is one hand-in, and as far as is known none of them opens the way. The points are guesses, by the sizes. No row waits for another.
-
-| | what | KB | points |
-|---|---|---|---|
-| 1 | the area on foot, from elevator to elevator, in stretches: it says whether the way needs the Phase Drift | | 8 |
-| 2 | what is seen of the Phase Drift | 2.5 | 5 |
-
-Some 3 KB and 13 points in all.
+Nothing that is known keeps her from going through. What stays open is under "Small things".
 
 ## What comes after: Area 7
 
