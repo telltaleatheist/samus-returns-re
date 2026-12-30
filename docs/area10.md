@@ -5,7 +5,8 @@ What the game asks of Samus from the elevator that brings her down from Area 9 t
 It is two levels and a list of names: `s100_area10`, with the Metroids, the Queen and the Baby; `s110_surfaceb`, the surface once more, with Ridley; and `s020_credits`.
 
 - **Tried** (2026-12-30): ours ran without a window, with Samus put at one of a level's own starting points, and the scripts' own functions called where no player could get to yet.
-- **Read:** taken from the levels' files, their scripts, the original's code, and a map of which places are joined, and by which doors and blocks. What doesn't say "tried" is only read. **Nobody has walked either level**, so the order below is the scripts' and the map's, not a player's.
+- **Read:** taken from the levels' files, their scripts, the original's code, and a map of which places are joined, and by which doors and blocks. What doesn't say "tried" is only read.
+- **Walked** (2026-12-30): from the elevator up to the Queen's door with a gamepad's buttons and nothing else, below. Nobody has walked what comes after it, so that order is the scripts' and the map's, not a player's.
 
 ## In short
 
@@ -19,11 +20,11 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 1 | the elevator from Area 9, at the bottom; up past `ST_SaveStation_002`, `Door001` and `Door002` to the Teleport Station 10_02 | [doors.md](doors.md), [smart-objects.md](smart-objects.md) | loads and is right to look at (tried) |
-| 2 | through **blocks for the Screw Attack** into the great cave with spikes, `SaveStation_001` and the recharges, and up through `Door009` to the Teleport Station 10_01 and `SaveStation_003` | [blocks.md](blocks.md) | loads (tried) |
-| 3 | through `TG_Intro_Larva`: the scene `intrometroidboss`, in which the count of Metroids goes up by ten. `Door010` shuts behind her | the scene | plays (tried) |
-| 4 | **ten Metroids** in six rooms, `SG_Larva_001` to `SG_Larva_010`, one, one, two, two, one and three to a room, with a recharge room after the sixth. Each room's doors stay locked until they are dead | below, "The Metroids" | they fly after her, drain her, freeze and die, and the doors go by them (tried) |
-| 5 | `SaveStation_004`. With the tenth Metroid the valve before the Queen breaks, something roars, and creatures move in along the way back | the count in the script | all of it happens (tried) |
+| 1 | the elevator from Area 9, at the bottom; up past `ST_SaveStation_002`, `Door001` and `Door002` to the Teleport Station 10_02 | [doors.md](doors.md), [smart-objects.md](smart-objects.md) | all of it works (tried, walked); how to get from the one Teleport Station to the great cave is below |
+| 2 | through **blocks for the Screw Attack** into the great cave with spikes, `SaveStation_001` and the recharges, through a puzzle for the ball in its middle, and up through `Door009` to the Teleport Station 10_01 and `SaveStation_003` | [blocks.md](blocks.md) | all of it works (tried, walked) |
+| 3 | through `TG_Intro_Larva`: the scene `intrometroidboss`, in which the count of Metroids goes up by ten. `Door010` shuts behind her | the scene | plays (tried, walked) |
+| 4 | **ten Metroids** in six rooms, `SG_Larva_001` to `SG_Larva_010`, one, one, two, two, one and three to a room, with a recharge room after the sixth. Each room's doors stay locked until they are dead | below, "The Metroids" | they fly after her, drain her, freeze and die, and the doors go by them (tried, walked) |
+| 5 | `SaveStation_004`. With the tenth Metroid the valve before the Queen breaks, something roars, and creatures move in along the way back | the count in the script | all of it happens (tried, walked) |
 | 6 | up through a block for bombs and one for the Screw Attack, or one for her weight: **the Queen** | below, "The Queen" | the scene plays, she comes, plays her combos and is hurt; her attacks do nothing yet and she can't die (tried) |
 | 7 | on to the left: the scene `metroidhatchlingintro`, and from then on **the Baby** follows her | below, "The Baby" | the scene is passed over, no Baby comes (tried) |
 | 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [blocks.md](blocks.md) | blocks load, nobody eats them |
@@ -36,6 +37,43 @@ Row 4's rooms lie in a line: the doors `Door011` to `Door017` follow each other.
 **What the way asks for, by the map:** the Screw Attack, without which she doesn't get past row 1, and the Baby. No other single thing closes the way: not bombs, Power Bombs, missiles or her weight, each taken away alone. The map has leaks where a room touches its edge, and doesn't know how high she has to jump, so what else she needs is for whoever walks it.
 
 **Not on the way:** 16 open tanks and two hidden ones in Area 10, four open and one hidden on the surface, a door with a shield for the Spazer Beam there, and the points for the Grapple Beam.
+
+## On foot, up to the Queen's door
+
+Walked on 2026-12-30, rows 1 to 5 of the way, in 10 minutes of the game's time on the build of commit d5f57c0e. She began at the elevator with what Area 9's walk ends with: 332 energy, 84 of 87 missiles, five Super Missiles, five Power Bombs, 1300 Aeion and 26 Metroids counted. Played back in one go the buttons end at the same step, in the same place, with the same energy and missiles.
+
+**She stands before the Queen** with 362 of 399 energy, 67 missiles, all five Super Missiles and Power Bombs, 1300 Aeion and 36 Metroids counted. That is on the floor above the blocks that give way under her weight. The walk ends there: she didn't step on them.
+
+The buttons were found by a program, stage by stage, with many tries from save states, in the fights too. So the walk shows that the level can be played through, not how hard it is for a player at the first try.
+
+1. From the elevator to the right and up two shafts, through blocks for the Screw Attack, to `SaveStation_002`. To the left through `Door001` and `Door002` to the first Teleport Station.
+2. Up on the left through more of those blocks, then all the way to the right through `Door003` and `Door004`, up, and back to the left through `Door005`. The short way up on the left is closed by a block for the Grapple Beam that can only be pulled from its other side.
+3. Up through the shafts there, `Door007`, `SaveStation_001`, and up into the great cave with both recharges.
+4. Through **the ball's puzzle** (below) into the upper cave, over its spikes to the left, `Door009`, the second Teleport Station and `SaveStation_003`.
+5. Over the top to the right and down through blocks for the Screw Attack, over an edge and through one that gives way under her to `TG_Intro_Larva`, and from room to room to `Door017` and `SaveStation_004`.
+
+**The ball's puzzle** in the middle of the great cave:
+
+- Up the shaft on the left, with spikes on its walls. At its top a low passage leads to a block for bombs in the floor, and through that she falls into a closed chamber.
+- The way out is another block for bombs, high in the chamber's wall with no floor before it. She climbs up to it with the Spider Ball, lays a bomb beside it, rolls out of the bomb's way along the wall, and is back and through before it is whole again.
+- Behind it a long low passage to the right. A glowfly flies in it and bursts as she comes near, for 100 energy. She lured it and rolled back in time.
+- Two blocks here can be pulled away with the Grapple Beam, but only from the far side: ways back, not ways in.
+
+**The ten Metroids** fell to the Ice Beam and plain missiles.
+
+- **Missiles:** five for each, fifty in all. They leave none behind. She went to the first with 87 and had 57 when she came to the recharge after the sixth, which filled them up. The Super Missiles weren't needed.
+- **Energy:** each left some 75 energy behind, more than most of them took. She had 276 before the first one and 399 after the last, with one stop at the recharge, where she was full already.
+- **Three took hold of her.** The first was let, to see it: she panicked, and was free again by a bomb that she laid as the ball, 60 energy poorer. So it went with the two others, without the panic.
+
+**A death before the tenth is dead** brings her back to before the first room, with all of the ten alive and with what she had there (tried in the seventh one's room). The first one's scene plays again then, and the count of Metroids is still 50, not 60. The script makes a checkpoint only as she meets the first and as the tenth dies. A death after that brings her back to the last room, with all ten dead (tried).
+
+**A save and Continue** at `SaveStation_002`, `SaveStation_001`, `SaveStation_003`, and at `SaveStation_004` after the tenth: each time she stands there with what she had, and the Metroids stay dead.
+
+**What this way needs:**
+
+- **The Ice Beam.** Without it the same buttons end in the first Metroid's room, where she dies.
+- **Missiles**, as above, and **bombs and the Spider Ball** for the puzzle. Whether a Power Bomb does for the bombs: not tried.
+- **Not** the Grapple, Wave or Spazer Beam, the Super Missiles, nor any of the four abilities for Aeion: with each of these eight alone taken from her the same buttons lead to the same end.
 
 ## The Metroids
 
@@ -128,7 +166,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 19 | Ridley: the change from part to part, with the cameras, `ridley2`, `ridley3` and `ridley4`; the whole fight played | he is beaten | 4.7 | 3 | 16 to 18 |
 | 20 | the credits: the mode, the names, the small scenes | they run through and can end | 28.6 | 8 | |
 | 21 | the end: saved as complete, `postcredits`, the way to the title screen | a finished game is one in the menu | 1.4 | 3 | 19, 20 |
-| 22 | on foot, Area 10 up to the Queen | with a gamepad's buttons alone | | 5 | 1, 2 |
+| 22 | on foot, Area 10 up to the Queen | with a gamepad's buttons alone | **done** | 5 | 1, 2 |
 | 23 | on foot, from the Queen to Ridley | the same | | 5 | 9, 12 |
 
 **Rows 3 to 7 and 9 were measured anew** (2026-12-30) without each class's registration, which was more than half of rows 3 and 4. Of row 3's 48.8 KB there are some 6 left to do for 3b, and 7.4 belong to rows 6, 8 and 9. Row 8 still has its first size.

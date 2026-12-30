@@ -20,7 +20,9 @@ All 18 starting points load without a crash and with less than 0.3 GB (tried). A
 
 Walked on 2026-12-30, rows 1 to 5 of the way, in 10 minutes of the game's time. She began at the elevator with what Area 7's walk ends with: 399 energy, 85 of 87 missiles, three of five Power Bombs, 1300 Aeion, 23 Metroids counted, and all that a player must have found by then. The five Super Missiles are a guess. She ended by the second Teleport Station with 279 energy, 31 missiles, two DNA and 25 Metroids counted. Played back in one go on the build of commit 4c0a44d1, the buttons end at the same step, in the same place, with the same energy and missiles.
 
-The buttons were found by a program, stage by stage, with many tries from save states: 27,878 for `Omega_001` and 30,077 for `Omega_003`. So the walk shows that the half can be played through, not how hard it is for a player at the first try. All three Omegas of the area get angry as their second way to fight begins since then, as in the original ([omega.md](omega.md)), so from there on the same buttons probably lead elsewhere; not checked.
+The buttons were found by a program, stage by stage, with many tries from save states: 27,878 for `Omega_001` and 30,077 for `Omega_003`. So the walk shows that the half can be played through, not how hard it is for a player at the first try.
+
+Both halves were walked on builds up to that of commit a8fc4fe3. **From d5f57c0e on the same buttons lead elsewhere:** since then an Omega gets angry as its second way to fight begins, as in the original ([omega.md](omega.md)). In the recording `Omega_001` does so at step 6,470, and ten steps later it strikes her, who stood unharmed there before. From there on the fight goes another way, and she loses it. Up to that step everything is where it was. Nothing else differs: with that anger alone taken out for a try the buttons lead to Area 10, to the old end.
 
 1. From the elevator to the left, `LE_SaveStation001`, past the seal and through `Door012`.
 2. Up on the left through blocks for the Screw Attack, past the black autoad and through more of them to `LE_SaveStation002`. Round on the left and up to `Door017`.
