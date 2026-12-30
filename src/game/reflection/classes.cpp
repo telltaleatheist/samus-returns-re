@@ -16,6 +16,7 @@
 #include "game/behavior/tsumuri_behaviors.h"
 #include "game/behavior/value_behaviors.h"
 #include "game/behavior/wallfire_behaviors.h"
+#include "game/behavior/omega_behaviors.h"
 #include "game/behavior/zeta_behaviors.h"
 #include "game/behavior/composites.h"
 #include "game/behavior/target_distance_condition.h"
@@ -170,6 +171,7 @@
 #include "game/world/return_area.h"
 #include "game/world/robot_ai.h"
 #include "game/world/persistence_component.h"
+#include "game/world/omega_ai.h"
 #include "game/world/zeta_ai.h"
 #include "game/world/zeta_movement.h"
 
@@ -513,8 +515,13 @@ std::span<CClass* const> all_classes() {
         &game::CMotoStrongerAIComponent::s_class,
         &game::CCharClassMotoAIComponent::s_class,
         &game::CMotoAIComponent::s_class,
+        &game::COmegaDodgePowerBombAction::s_class,
+        &game::COmegaCanDodgePowerBombCondition::s_class,
+        &game::CCharClassOmegaAIComponent::s_class,
         &game::CTunableCharClassOmegaAIComponent::s_class,
         &game::CTunableCharClassOmegaEvolvedAIComponent::s_class,
+        &game::COmegaAIComponent::s_class,
+        &game::COmegaAttackComponent::s_class,
         &game::CTunableCharClassQueenAIComponent::s_class,
         &game::CCharClassRamulkenRushAttack::s_class,
         &game::CRamulkenRushAttack::s_class,

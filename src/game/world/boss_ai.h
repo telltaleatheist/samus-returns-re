@@ -175,6 +175,11 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
 enum class MetroidPart { kCore, kMouth, kHeld };
 float metroid_factor(const MetroidFactors& all, uint32_t kinds, MetroidPart part);
 
+// How the player keeps out of the reach of a Metroid on the floor: in a Space Jump's spin for longer than a second, or as a Spider Ball on what is above her for longer than two.
+// In 0x005ACB14 and 0x005AEBD8
+bool spins_for_long(const CEntity& her);
+bool clings_above(const CEntity& her);
+
 // vtable 0x006D1514
 class CBossLifeComponent : public CEnemyLifeComponent {
  public:

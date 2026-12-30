@@ -446,13 +446,14 @@ float CPowerBombGun::most() const {
     return items ? items->amount(m_item) : 0;
 }
 
-// Left out: that the ball's action names another actor than "powerbomb" ("CharClass"), as inside the queen, and that the game remembers the last one (0x0026D0CC).
+// Left out: that the ball's action names another actor than "powerbomb" ("CharClass"), as inside the queen.
 bool CPowerBombGun::fire(const FireKind&) {
     static const StringId kMovement("MOVEMENT");
     if (!can_fire()) return false;
     CEntity* const bomb = make_entity(game_entities(), power_bomb_actor().c_str(), g_actor_classes ? g_actor_classes->find(power_bomb_actor()) : nullptr, kFired);   // 0x001C8540
     if (!bomb) return false;
     if (auto* const items = dynamic_cast<CInventoryComponent*>(m_entity->way(Way::kInventory))) items->set(m_left_item, items->amount(m_left_item) - 1);
+    g_game->m_power_bomb = EntityHandle(bomb);       // 0x0026D0CC
     auto* const its = dynamic_cast<CBombMovement*>(bomb->part(kMovement));
     if (!its) return tell(), true;
     lay(*its, *m_entity, CTunablePowerBomb::s_tunable);

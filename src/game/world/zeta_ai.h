@@ -51,7 +51,7 @@ class CCharClassZetaAIComponent : public CCharClassBossAIComponent {
 // Where it goes from one surface to another, and how many attacks it makes on each, are numbers for its tree: it writes them where that looks.
 // The Grapple Beam at its core pulls it: from the floor it only stands up to that, from a wall or the ceiling it falls and lies stunned.
 // Balls of fire that bounce exhaust it for a time, in which that beam holds it longer.
-// Left out: its action for when it gets angry (0x005ACAA4); and what the player may hold as it shoots at it (0x005ACC54). vtable 0x006CFDB8
+// Left out: its action for when it gets angry (0x005ACAA4). vtable 0x006CFDB8
 class CZetaAIComponent : public CBossAIComponent,    // +0x00
                          public ActionEndListener {   // +0xBA0, there three words
  public:
@@ -71,6 +71,7 @@ class CZetaAIComponent : public CBossAIComponent,    // +0x00
     void attack_ended(const CAttack* attack) override;               // @ 0x002FBA60
     void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // @ 0x002FC87C
     bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // @ 0x005ACBF0
+    bool may_be_held_by(const Hit& hit) const override;              // hit at its core. @ 0x005ACC54
     void happened(int16_t kind, NamedValues* arguments) override;    // its action may end the beam's hold. @ 0x002FC1C4
     void pull_begins(CEntity& her) override;                         // @ 0x002FE2DC
     void pulled(CEntity& her, int32_t stage, int32_t before) override;   // @ 0x002FC0C8

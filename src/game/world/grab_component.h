@@ -85,7 +85,7 @@ class CGrabComponent : public CComponent {
     void be_ready_for(CEntity& her);
     // It is hit: while that lasts, the player's part is asked to take hold of it. @ 0x002C08A0, and how @ 0x005A9688
     void was_hit(const Hit& hit);
-    const Grab* kind_after(CEntity& her) const;
+    const Grab* kind_after(CEntity& her, const Hit& hit) const;
     void died_of(const Hit& hit);                    // that hold isn't to be, if it hasn't begun. @ 0x002BFE08
     // Its gun fires while one holds the other: the camera shakes toward the other, as the other's settings say. Not for a shot of three. @ 0x002BFEBC
     void shake_by_shot(int32_t kind) const;

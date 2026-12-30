@@ -50,7 +50,7 @@ Each attack says on which surfaces it may begin, and whether it counts among tho
 
 **The bite,** "BITE", with her up to 400 away. It warns with one of three actions: "attackbiteinit", a longer and a shorter one, but never the same as the last time (0x5BF2C0), as a Gamma does with its sting. Then "attackbite" takes 160 of her energy (tried).
 
-**She can strike it back** as it comes (tried): it goes into "attacksynchrofail", and a shot of hers then begins the hold "grabsamuszeta", in which she fires at it. An event of that action takes both to the middle of the arena, so that the scene has room ([smart-objects.md](smart-objects.md)). At its end the Zeta means to go to the ceiling.
+**She can strike it back** as it comes (tried): it goes into "attacksynchrofail", and a shot of hers then begins the hold "grabsamuszeta", in which she fires at it. Only a shot at its core does (0x5ACC54). An event of that action takes both to the middle of the arena, so that the scene has room ([smart-objects.md](smart-objects.md)). At its end the Zeta means to go to the ceiling.
 
 **The leap,** "JUMP", with her 600 to 700 away (0x5AB528). It begins only if
 
@@ -116,6 +116,5 @@ A hit counts by the kind of the collider that it touches (0x5C03C4, 0x2FF808): i
 ## What is missing
 
 - The actions that it chooses by whether it is angry (0x5ACAA4).
-- What it says of each of its colliders for the shots that may touch it (0x5ACC54).
 - The test of the hold in the game starts "exhausted" itself rather than wait for the balls that bounce.
 - Tried only in the test beside the original, not in the game: the jump back.

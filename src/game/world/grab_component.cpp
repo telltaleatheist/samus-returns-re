@@ -135,7 +135,7 @@ const Grab* CGrabComponent::kind_for(CEntity& her) const {
     return nullptr;
 }
 
-const Grab* CGrabComponent::kind_after(CEntity& her) const {
+const Grab* CGrabComponent::kind_after(CEntity& her, const Hit& hit) const {
     const CGrabComponent* const hers = grab_of(her);
     const auto* const its = dynamic_cast<const CCharClassGrabComponent*>(settings);
     if (!m_is_ready || !hers || !hers->can_be_held() || !its || !her.actor_class) return nullptr;
@@ -143,7 +143,7 @@ const Grab* CGrabComponent::kind_after(CEntity& her) const {
     if (her.way(Way::kSamusMovement) && action_has(her, "Hang")) return nullptr;
     const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
     for (const Grab& kind : its->m_kinds)
-        if (kind.m_target_class == her.actor_class->name && !kind.m_not_by_melee && (!ai || ai->may_be_held(kind, her)) && is_in_reach(kind, kind.m_begins, her) && is_in_reach(kind, kind.m_holds, her)) return &kind;
+        if (kind.m_target_class == her.actor_class->name && !kind.m_not_by_melee && (!ai || ai->may_be_held(kind, her)) && is_in_reach(kind, kind.m_begins, her) && (!ai || ai->may_be_held_by(hit)) && is_in_reach(kind, kind.m_holds, her)) return &kind;
     return nullptr;
 }
 
@@ -156,12 +156,12 @@ CEntity* who_hits(const Hit& hit) {
 
 void CGrabComponent::was_hit(const Hit& hit) {
     CEntity* const her = who_hits(hit);
-    if (const Grab* const kind = her ? kind_after(*her) : nullptr) grab_of(*her)->ask(*kind, *entity);
+    if (const Grab* const kind = her ? kind_after(*her, hit) : nullptr) grab_of(*her)->ask(*kind, *entity);
 }
 
 void CGrabComponent::died_of(const Hit& hit) {
     CEntity* const her = who_hits(hit);
-    if (!her || !kind_after(*her)) return;
+    if (!her || !kind_after(*her, hit)) return;
     CGrabComponent& hers = *grab_of(*her);
     if (hers.m_state == State::kIsAsked && hers.m_asked.get() == entity) hers.m_state = State::kNone, hers.m_asked = {};
 }

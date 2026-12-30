@@ -32,6 +32,7 @@
 #include "game/world/grab_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/players.h"
+#include "game/world/omega_ai.h"
 #include "game/world/scenario.h"
 #include "game/world/scene_model_animation.h"
 #include "game/world/spawn_point.h"
@@ -389,7 +390,7 @@ int main() {
         table.add(own);
         without_doubles.add(own);
     }
-    for (CClass* const own : std::initializer_list<CClass*>{&CBillboardCollisionComponent::s_class, &CBillboardLifeComponent::s_class, &CGlowflyAnimationComponent::s_class}) own->build(), without_doubles.add(own);   // their settings are of a class that isn't named after them
+    for (CClass* const own : std::initializer_list<CClass*>{&CBillboardCollisionComponent::s_class, &CBillboardLifeComponent::s_class, &CGlowflyAnimationComponent::s_class, &COmegaAttackComponent::s_class}) own->build(), without_doubles.add(own);   // their settings are of a class that isn't named after them
     lua::g_state = luaL_newstate();
     std::map<std::string, std::unique_ptr<CCharClass>> actors;
     Kept rom, save;

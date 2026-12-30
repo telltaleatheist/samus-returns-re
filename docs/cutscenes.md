@@ -162,6 +162,8 @@ In `manicminerbotchaseend` the machine comes after her once more, gets stuck, bu
 
 **The first Zeta** (`introzeta`), two takes, 506 steps in all, begun by the script of `s050_area5` as Samus comes into its room. She finds what is left of a Gamma, and in the second take the Zeta stands over her. It is the level's own that is seen, from then on, and both stay where the scene leaves them. What isn't there is the sign for a Metroid nearby, which the scene's script holds for as long.
 
+**The Omega** (`introomega`), 348 steps, begun by the script of `s070_area7` as Samus comes into its room. She walks in and finds it standing there. It is the level's own that is seen, and the fight begins as the scene ends.
+
 **What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 123, 140, 141, 165, 189 and 191.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 

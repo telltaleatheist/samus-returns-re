@@ -23,7 +23,7 @@ SP = guest.arm.UC_ARM_REG_SP
 NAMES = {0x707E60: b"Attack Fail Action", 0x708E3C: b"SyncBlockAction", 0x708E40: b"SyncBlockNoGrabAction", 0x708E44: b"SyncBlockWindowTime", 0x708020: b"Collider", 0x707D2C: b"ABILITY",
          0x70814C: b"DC_Grab", 0x707F9C: b"Can Be Grabbed"}
 WINDOW = 0x77A678 + 0x3C                             # the time for a counter where the action says none
-MAY, FIRST = guest.RETURN + 0x900, 0x7049EC
+MAY, MAY_BY_HIT, FIRST = guest.RETURN + 0x900, guest.RETURN + 0x910, 0x7049EC
 found, now = collections.Counter(), {}
 f32 = lambda value: struct.unpack("<f", struct.pack("<f", value))[0]   # noqa: E731
 
@@ -56,7 +56,7 @@ def way_is_free():
 
 for at, its in {0x5B33F8: lambda: now["says"], 0x1ED38C: lambda: now["open"], 0x1E1FF8: starts, 0x20A35C: joint, 0x1EB828: lambda: now["is"], 0x5B4BCC: lambda: now["kind"],
                 0x5A9860: lambda: now["can"], 0x1EB9D4: lambda: now["hangs"], 0x5DE638: way_is_free, 0x32FFA4: lambda: 0, 0x163ACC: lambda: guest.allocate(4), 0x1E9878: lambda: now["ability"],
-                0x1EB9FC: lambda: now["collider"], 0x1A5654: lambda: 0, MAY: lambda: now["may"]}.items():
+                0x1EB9FC: lambda: now["collider"], 0x1A5654: lambda: 0, MAY: lambda: now["may"], MAY_BY_HIT: lambda: now["by_hit"]}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
@@ -143,7 +143,7 @@ def countered(place, hers, kind, says, starts_, joint_, fail, blow):
             + " by " + " ".join(f"{each:x}" for each in guest.words(own + 0xA4, 3))]
 
 
-def reach(own, hers, in_air, joint_, ready, open_, may, can, hangs, kinds):
+def reach(own, hers, in_air, joint_, ready, open_, may, by_hit, can, hangs, kinds):
     begin()
     its, her, part, settings, mind, table = entity(*own), entity(*hers), room(0xFC), room(0x4C), room(0x900), room(0x200)
     guest.put(part + 8, its)
@@ -152,7 +152,7 @@ def reach(own, hers, in_air, joint_, ready, open_, may, can, hangs, kinds):
     guest.put(its + 0xF4, bits(-1))
     guest.put(its + 0x16C, mind)
     guest.put(mind, table)
-    guest.put(table + 0xD0, MAY, MAY)
+    guest.put(table + 0xD0, MAY_BY_HIT, MAY)
     guest.put(its + 0x15C, room(0x40))
     guest.put(her + 0x184, room(0xFC))
     guest.put(her + 0x5C, of := room(0x120))
@@ -161,7 +161,7 @@ def reach(own, hers, in_air, joint_, ready, open_, may, can, hangs, kinds):
         guest.put(who + 0x148, moves := room(0x200))
         uc.mem_write(moves + 0x81, bytes([up]))
     guest.new_name(of + 0x38, b"samus")
-    now.update(joint=joint_, open=open_, may=may, can=can, hangs=hangs)
+    now.update(joint=joint_, open=open_, may=may, by_hit=by_hit, can=can, hangs=hangs)
     where, all_ = settings + 0x38, []
     for name, action, target, passes, *ranges in kinds:
         guest.put(where, grab := room(0x70))
@@ -223,7 +223,7 @@ def draw(rng):
     ranges = lambda: (*(bits(each) for each in (-1000, -a((100, 200, 600)), -1000, 1000, a((100, 200, 600)), 1000)), chance(0.3), chance(0.15))   # noqa: E731
     kinds = [(a(("samus", "samus", "samus", "other")), a(("one", "two")), a(("-", "third")), chance(0.1), ranges(), ranges()) for _ in range(rng.randrange(1, 4))]
     x, y = (struct.unpack("<f", struct.pack("<I", each))[0] + rng.uniform(-150, 150) for each in own[:2])
-    return what, own, hers, (chance(0.2), chance(0.3)), matrix(rng, x, y) if chance(0.95) else None, chance(0.9), chance(0.9), chance(0.95), chance(0.95), chance(0.05), kinds
+    return what, own, hers, (chance(0.2), chance(0.3)), matrix(rng, x, y) if chance(0.95) else None, chance(0.9), chance(0.9), chance(0.95), chance(0.85), chance(0.95), chance(0.05), kinds
 
 
 def main():

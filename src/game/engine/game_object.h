@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 
+#include "game/base/handle.h"
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/engine/blackboard.h"
@@ -23,6 +24,7 @@ struct SlowMotionValues;
 
 namespace msr::game {
 
+class CEntity;
 class CPlayerInfo;
 class EntityLists;
 
@@ -199,7 +201,8 @@ class GameObject {
     Listeners<> m_life_listeners;              // ours alone: for +0x16AC, the energy of who plays has changed
     Listeners<> m_aeion_listeners;             // ours alone: for +0x16FC, the Aeion of who plays has changed
     Listeners<const ItemChange&> m_item_listeners;   // ours alone: for +0x179C, what the one who plays has has changed
-    // +0x17EC not kept, 8 bytes: two handles, for the AI's tools
+    Handle<CEntity> m_power_bomb;              // +0x17EC, the last one that she laid, while it is there
+    // +0x17F0 not kept, 4 bytes: a handle, for the AI's tools
     StringId m17F4;                            // +0x17F4: the group that made the boss who is fought, for the music
     StringId m17F8;                            // +0x17F8: its kind. 0x26DAE0
     ObjectRef m_menu_of_play;                  // +0x17FC, a CIngameMenu. 0x001A4D30

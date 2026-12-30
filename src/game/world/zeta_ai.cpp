@@ -528,12 +528,8 @@ void CZetaAIComponent::step(float delta) {
 uint32_t CZetaAIComponent::her_ways() const {
     const CEntity* const her = target_of(*entity);
     if (!her) return 0;
-    if (const auto* const samus = dynamic_cast<const CSamusMovement*>(her->way(Way::kSamusMovement))) {
-        if (action_has(*her, "Hang")) return kHangs;
-        return samus->in_air && samus->space_jumps > 0 && action_has(*her, "Spin Jump") && plane::whole(samus->spin_seconds) > plane::whole(1.0f) ? kSpaceJumps : 0;
-    }
-    const auto* const ball = dynamic_cast<const CMorphBallMovement*>(her->way(Way::kMorphBallMovement));
-    return ball && ball->moves_as == BallWay::kHolds && plane::whole(ball->spider_seconds) > plane::whole(2.0f) && ball->kept_touch.m_collider && 0 <= ball->kept_touch.m_contact.m_toward.y ? kSpiderBall : 0;
+    if (her->way(Way::kSamusMovement)) return action_has(*her, "Hang") ? kHangs : spins_for_long(*her) ? kSpaceJumps : 0;
+    return clings_above(*her) ? kSpiderBall : 0;
 }
 
 // She stays out of its reach, and in a Space Jump it has turned round twice for her.
@@ -566,6 +562,11 @@ HitResult CZetaAIComponent::met_hit(Hit& hit) {
         if (is_held || is_open(part)) hit.m_damage = canonical(hit.m_damage * metroid_factor(all, hit.m_kinds, where));
     }
     return CBossAIComponent::met_hit(hit);
+}
+
+bool CZetaAIComponent::may_be_held_by(const Hit& hit) const {
+    const auto* const colliders = dynamic_cast<const CCollisionComponent*>(entity->way(Way::kCollision));
+    return hit.m_touched && colliders && colliders->kind_of(*hit.m_touched) == StringId("core");
 }
 
 void CZetaAIComponent::died(const Hit& hit) {

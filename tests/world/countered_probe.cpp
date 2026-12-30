@@ -86,8 +86,9 @@ struct Life : CLifeComponent {
     HitResult hit(Hit&) override { return {}; }
 };
 struct Mind : CBossAIComponent {
-    bool lets = true;
+    bool lets = true, lets_that_hit = true;
     bool may_be_held(const Grab&, const CEntity&) const override { return lets; }
+    bool may_be_held_by(const Hit&) const override { return lets_that_hit; }
     const CClass* get_class() const override { return &CBossAIComponent::s_class; }
 };
 struct Moves : CCharacterMovement {
@@ -244,7 +245,7 @@ int main() {
             put(world.own, words), put(world.her, words);
             world.she_moves.in_air = words.next(), world.moves.in_air = words.next();
             read_joint(world, words);
-            world.grab.m_is_ready = words.next(), open = words.next(), world.mind.lets = words.next();
+            world.grab.m_is_ready = words.next(), open = words.next(), world.mind.lets = words.next(), world.mind.lets_that_hit = words.next();
             world.life.m_state = words.next() ? CLifeComponent::State::kAlive : CLifeComponent::State::kDead;
             hangs = words.next();
             world.kinds.m_kinds.clear();
@@ -259,7 +260,7 @@ int main() {
             world.her.ways[size_t(Way::kMovement)] = &world.she_moves, world.her.ways[size_t(Way::kSamusMovement)] = &world.she;
             world.her.ways[size_t(Way::kGrab)] = &world.hers, world.her.ways[size_t(Way::kLife)] = &world.life;
             const auto number = [&](const Grab* which) { return which ? int(which - world.kinds.m_kinds.data()) : -1; };
-            std::printf("%d %d\n", number(world.grab.kind_for(world.her)), number(world.grab.kind_after(world.her)));
+            std::printf("%d %d\n", number(world.grab.kind_for(world.her)), number(world.grab.kind_after(world.her, Hit{})));
         }
         std::puts("."), std::fflush(stdout);
     }

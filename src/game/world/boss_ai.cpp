@@ -10,6 +10,7 @@
 #include "game/camera/animated_camera.h"
 #include "game/camera/boss_camera.h"
 #include "game/camera/camera_component.h"
+#include "game/collision/plane.h"
 #include "game/combat/damage_source.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -20,6 +21,7 @@
 #include "game/sound/game_music.h"
 #include "game/world/action_tags.h"
 #include "game/world/audio_component.h"
+#include "game/world/ball_movement.h"
 #include "game/world/boss_checkpoints.h"
 #include "game/world/component.h"
 #include "game/world/door_life.h"
@@ -30,6 +32,7 @@
 #include "game/world/input_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_music.h"
+#include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_point.h"
 
@@ -97,6 +100,16 @@ float metroid_factor(const MetroidFactors& all, uint32_t kinds, MetroidPart part
     if (kinds & kIceBeam) return kinds & kChargeBeam ? of(&F::core_charged_ice_beam, &F::mouth_charged_ice_beam, &F::grab_charged_ice_beam) : of(&F::core_ice_beam, &F::mouth_ice_beam, &F::grab_ice_beam);
     if (kinds & kSuperMissile) return of(&F::core_super_missile, &F::mouth_super_missile, &F::grab_super_missile);
     return kinds & kMissile ? of(&F::core_missile, &F::mouth_missile, &F::grab_missile) : 1.0f;
+}
+
+bool spins_for_long(const CEntity& her) {
+    const auto* const samus = dynamic_cast<const CSamusMovement*>(her.way(Way::kSamusMovement));
+    return samus && samus->in_air && samus->space_jumps > 0 && action_has(her, "Spin Jump") && plane::whole(samus->spin_seconds) > plane::whole(1.0f);
+}
+
+bool clings_above(const CEntity& her) {
+    const auto* const ball = dynamic_cast<const CMorphBallMovement*>(her.way(Way::kMorphBallMovement));
+    return ball && ball->moves_as == BallWay::kHolds && plane::whole(ball->spider_seconds) > plane::whole(2.0f) && ball->kept_touch.m_collider && 0 <= ball->kept_touch.m_contact.m_toward.y;
 }
 
 void CBossAIComponent::declare(Declare<CBossAIComponent>& d) {
