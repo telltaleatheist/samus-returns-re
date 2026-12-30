@@ -903,7 +903,7 @@ void CMorphBallMovement::thrown(const Vector3& by) {
 // Left out: what holds the ball, the queen, lets go of it (0x00306D4C).
 void CMorphBallMovement::dies() { ask_for_samus(*g_game, false, true, StandsUp::kCrouched, StringId(), false); }
 
-// Left out: a push to the right of all that move while the game object's +0x14C is set (0x002DD6F0); ground that turns with it (0x002DD7F4).
+// Left out: ground that turns with it (0x002DD7F4).
 void CMorphBallMovement::roll(float delta) {
     if (!is_enabled || !entity->on || !entity->in_play()) return;
     const float turned = moves_as == BallWay::kRidesAlong ? ride_along() : 0;
@@ -920,6 +920,7 @@ void CMorphBallMovement::roll(float delta) {
     m_goes = times(along, way.x);
     if (is_on_surface()) find_edges(kept_touch, true);
     const Vector3 wanted = plus(origin, times(speed, delta));   // it turns as if nothing were in its way
+    blown_by_wind(frame, delta, moves_as == BallWay::kRolls);
     add_its_gravity(along);
     slow_down(along, delta);
     constexpr float kFastestDown = -10000;           // from 0x0033BCE0

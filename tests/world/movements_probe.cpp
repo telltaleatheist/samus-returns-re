@@ -1071,6 +1071,10 @@ int main() {
                 if (step.b & 16) come_out_of_water(nullptr);
                 break;
             }
+            case '!':                                             // the roar of the Metroid Queen blows, a: or no longer; for how long already
+                if (!game) game = std::make_unique<GameObject>(), g_game = game.get(), game->m_game_time = 1;
+                game->m_wind = step.a, game->m_wind_for = read_one<float>();
+                break;
             case 'r': {                                           // what else she has, that only the test sets
                 auto& samus = dynamic_cast<CSamusMovement&>(*movement);
                 samus.rise = read_one<float>(), samus.other_rise = read_one<float>(), samus.other_rise_seconds = read_one<float>();

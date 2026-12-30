@@ -1,6 +1,7 @@
 // What the Metroid Queen attacks with: the settings of each attack, and when it may come. What most of them do isn't here. docs/queen.md.
 #pragma once
 #include <cstdint>
+#include <vector>
 
 #include "game/base/string_id.h"
 #include "game/world/attack.h"
@@ -189,12 +190,27 @@ class CQueenRoarAttack : public CQueenAttack {
     static void declare(Declare<CQueenRoarAttack>&) {}               // @ 0x002F5B18
     const CClass* get_class() const override { return &s_class; }
     void take_settings(const CCharClassAttack* its) override;        // @ 0x002F6BD8
-    void begins() override { m_seconds = 0; }                        // @ 0x002F6B7C
-    void step(float delta) override;                                 // Left out: what the roar does to Samus, to the balls and to the picture. @ 0x002F601C
+    void begins() override;                                          // @ 0x002F6B7C
+    void step(float delta) override;                                 // @ 0x002F601C
+    void ends() override;                                            // @ 0x002F5FD8
     bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // to Samus far away only with an arc of hers there. @ 0x005AC2EC
 
     const CCharClassQueenRoarAttack* m_roar = nullptr;               // +0x14, its settings again
     float m_seconds = 0;                                             // +0x18, that she has roared for
+
+    struct Caught {                                                  // a missile that the roar has. A chain there
+        static constexpr uint32_t k3dsSize = 0x1C;
+        EntityHandle m_missile;                                      // +0x00
+        Vector3 m_velocity{0, 0, 0};                                 // +0x04, as it was caught
+        float m_seconds = 0;                                         // +0x10, since then
+        float m_slows = 0;                                           // +0x14, the share of its speed that it loses in a second
+    };
+    std::vector<Caught> m_caught;                                    // +0x1C
+
+ private:
+    void catch_missiles();                                           // the end of 0x002F601C, from 0x002F61C0
+    void slow_caught(float delta);                                   // @ 0x002F5CD0
+    void blow_caught_away();                                         // all at once. @ 0x002F5B1C
 };
 
 // vtable 0x006D874C
@@ -206,6 +222,7 @@ class CQueenShakingJumpAttack : public CQueenAttack {
     const CClass* get_class() const override { return &s_class; }
 
     void take_settings(const CCharClassAttack* its) override;        // @ 0x003BA3DC
+    void event_148() override;                                       // @ 0x003BA2FC
     // Only while the Spider Ball holds on to something other than a floor; the one that isn't for the ceiling also while she spins in the air. @ 0x005BD27C
     bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;
 

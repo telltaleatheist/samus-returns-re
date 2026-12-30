@@ -410,6 +410,10 @@ class Original(moves.Original):
             put_floats(PLAYERS_NUMBERS + 0x40, numbers[1])
             put_floats(BALLS_NUMBERS + 0x38, *numbers[2:])
             found["times " + ("another is slowed" if a and not b & 4 else "slowed" if a else "in the usual time")] += 1
+        elif what == "!":                # the roar of the Metroid Queen blows, a: or no longer; for how long already
+            uc.mem_write(self.game + 0x14C, bytes([a]))
+            put_floats(self.game + 0x150, *numbers)
+            found["winds"] += a
         elif what == "r":
             put_floats(self.moving + 0x264, *numbers[:5])
             put_floats(self.moving + 0x84, numbers[5])
@@ -1201,6 +1205,8 @@ def rolls(rng, turns=60):
         start(both, rng, (x, (100 if turn % 3 == 0 else 100 + abs(rise) + rise * (x + 300) / 600) + radius - middle + rng.choice((1, 1, 5, 200)), 0), rng.choice((-1, 1)))
         both.do("3", 2, more=floats(0, -1, 0, 0, 0))
         for step in roll_about(both, rng, 50, 2):
+            if turn % 4 == 3 and step in (10, 35):
+                both.do("!", int(step == 10), more=floats(turn / turns))
             both.step(rng.choice((1 / 30, 1 / 30, 1 / 60)))
             moving = both.original.moving
             found["steps with the stick to a side"] += real(moving + 0x2BC) > 0
@@ -1408,6 +1414,14 @@ def samus_falls(rng):
     walls = [a_box(b"wall_%d" % i, b"GENERIC", rng.uniform(50, 200), rng.uniform(100, 900), rng.uniform(-1500, 1500), rng.uniform(-100, 500)) for i in range(8)]
     for scale in (1, 1.25, 1, 1):
         dropped(a_file(level, *walls), (rng.uniform(-900, 900), 900, 0), 60, change=with_all, scale=scale)
+
+    def in_wind(both, step):
+        with_all(both, step)
+        if step % 20 == 5 or step == 69:
+            both.do("!", int(step not in (45, 69)), more=floats(rng.uniform(0, 3)))   # and no longer, for the next one
+    for slope in (0, 0, 60, -60):
+        hill = a_floor((-9000, -900), (-9000, 200), (-300, 200), (300, 200 + slope), (9000, 200 + slope), (9000, -900))
+        dropped(a_file(hill, *walls), (rng.uniform(-900, 900), 400, 0), 70, change=in_wind)
     return summary()
 
 
@@ -1713,6 +1727,8 @@ def spiders(rng):
                 which = rng.randrange(len(walls))
                 both.do("L", which, rng.choice((0x40, 9)))
                 both.do("L", which, 1)
+            if turn % 4 == 3 and step in (10, 60):
+                both.do("!", int(step == 10), more=floats(turn / TURNS))
             both.step(rng.choice((1 / 30, 1 / 30, 1 / 60)))
             moving = both.original.moving
             way = word(moving + 0x284)

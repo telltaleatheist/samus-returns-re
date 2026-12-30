@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What the game keeps of the player while a Metroid drains her, ours (src/game/world/held_player.h, ball_movement.h) against the original's: who has hold of her (0x1437CC), that she is drained, panics the first time and is
-spared for a little (0x253C50, 0x59FF8C), the time since nobody has hold of her (0x254300), what a new level sets back (0x1438B8), and that the ball takes another collider, at once or when there is room for it (0x185804,
+spared for a little (0x253C50, 0x59FF8C), the time since nobody has hold of her and that the wind of the Metroid Queen has blown (0x254300), how that wind takes her along (0x2DD6F0), what a new level sets back (0x1438B8), and that the ball takes another collider, at once or when there is room for it (0x185804,
 0x33D1DC with 0x32A114). Who the player is, her parts, what she plays, the ball's place, its colliders and a wall are drawn. All that is kept is compared after each call, bit by bit.
 
 Stood in for: who the player is (0x1A5654), which of her actions plays (0x19E888, 0x1BECA4) and that one starts (0x1E1FF8), that her input is ignored (0x145164), that she stops, the colliders' part (0x19DEA4, 0x203FCC),
@@ -143,14 +143,15 @@ def do(what, *given):
         uc.mem_write(KEPT + 0x38, bytes([panics]))
         guest.put(KEPT + 0x40, since)
         uc.mem_write(KEPT + 0x44, bytes([drained]))
-        uc.mem_write(KEPT + 0x4C, b"\0")
         guest.put(GAME + 0x1860, time)
         now["deaf"] = 0
     elif what == "game":
-        waters, *flags, after_her = given
+        waters, *flags, after_her, blows, blown_for = given
         guest.put(KEPT + 0x24, waters)
         uc.mem_write(KEPT + 0x2C, bytes(flags))
         guest.put(KEPT + 0x48, after_her & 0xFFFFFFFF)
+        uc.mem_write(KEPT + 0x4C, bytes([blows]))
+        guest.put(KEPT + 0x50, blown_for)
     elif what == "ball":
         guest.put(now["entity"] + 0x70, given[0])
         guest.put(now["entity"] + 0x80, given[1])
@@ -166,6 +167,14 @@ def do(what, *given):
     elif what == "free":
         uc.reg_write(S0, given[0])
         guest.call(0x254300, KEPT)
+    elif what == "wind":
+        moves, frame = now["ball"] if given[0] else now["moves"], room(0x114)
+        guest.put(moves + 0x128, *given[1:4])
+        guest.put(frame + 0x6C, *given[4:7])
+        uc.reg_write(S0, given[8])
+        guest.call(0x2DD6F0, moves, frame, given[7])
+        note("blown" + "".join(f" {each:x}" for each in (*guest.words(moves + 0x128, 3), *guest.words(frame + 0x6C, 3))))
+        found["blown along"] += word(frame + 0x6C) != given[4]
     elif what == "forget":
         guest.call(0x1438B8, KEPT)
     elif what == "find":
@@ -177,7 +186,7 @@ def do(what, *given):
     number = lambda one: now["colliders"].index(one) + 1 if one else 0          # noqa: E731
     m, e = now["ball"], now["entity"]
     return said + [f"held {int(who != 0)} {free:x} {byte(KEPT + 0x38)} {word(KEPT + 0x40):x} {byte(KEPT + 0x44)} put off {put_off} was {now['was']} deaf {now['deaf']}",
-                   f"game {signed(KEPT + 0x24)} {byte(KEPT + 0x2C)} {byte(KEPT + 0x2D)} {byte(KEPT + 0x2E)} {signed(KEPT + 0x48)}",
+                   f"game {signed(KEPT + 0x24)} {byte(KEPT + 0x2C)} {byte(KEPT + 0x2D)} {byte(KEPT + 0x2E)} {signed(KEPT + 0x48)} wind {byte(KEPT + 0x4C)} {word(KEPT + 0x50):x}",
                    f"ball {number(word(m + 0x1BC))} {number(word(m + 0x240))} {number(word(m + 0x4CC))} at {word(e + 0x70):x} {word(e + 0x80):x} {word(e + 0x90):x}"]
 
 
@@ -191,12 +200,15 @@ def requests(rng):
             time += u(0, 1)
             yield "kept", a((0, 1)), bits(u(0, 3)), a((0, 0, 1)), bits(a((-1.0, -1.0, time, time - 0.5, time + 0.5))), a((0, 1)), bits(time), a((0, 0, 1))
         if rng.random() < 0.3:
-            yield "game", a((0, 0, 1, 2, 5)), a((0, 1)), a((0, 1)), a((0, 1)), a((-1, 0, 1, 3))
+            yield "game", a((0, 0, 1, 2, 5)), a((0, 1)), a((0, 1)), a((0, 1)), a((-1, 0, 1, 3)), a((0, 1, 1)), bits(a((0.0, 2.0, u(0, 2), u(0, 2), u(2, 9))))
         if rng.random() < 0.6:
             x, y, side, off = u(-300, 300), u(-300, 300), a((-1, 1)), a((u(5, 60), u(30, 90), 500))
             near, far = sorted((x + side * off, x + side * (off + 200)))
             yield "ball", bits(x), bits(y), bits(a((25.0, 40.0))), bits(a((10.0, 20.0))), a((0, 1)), *map(bits, (near, y - 200, far, y + 200))
         yield a((("holder", 0), ("holder", 1), ("holder", 1), ("hold", 0), ("hold", 1), ("hold", 1), ("free", bits(a((1 / 30, 1 / 60)))), ("forget",), ("find",), ("find",)))
+        if rng.random() < 0.6:
+            way = lambda most: bits(a((0.0, u(-most, most), u(-most, most))))          # noqa: E731
+            yield "wind", a((0, 1)), way(700), way(700), way(9), way(9), way(9), way(9), a((0, 1, 1)), bits(a((1 / 30, 1 / 60)))
 
 
 def main():
@@ -206,7 +218,7 @@ def main():
     count = 0
     for _ in range(int(os.environ.get("TURNS", 300))):
         begin()
-        first = [("player", 1, 15, 1, 1, "relax"), ("kept", 0, 0, 0, bits(-1.0), 0, bits(1.0), 0), ("game", 0, 0, 0, 1, 0), ("ball", bits(0.0), bits(0.0), bits(25.0), bits(10.0), 0, *map(bits, (900, 900, 950, 950)))]
+        first = [("player", 1, 15, 1, 1, "relax"), ("kept", 0, 0, 0, bits(-1.0), 0, bits(1.0), 0), ("game", 0, 0, 0, 1, 0, 0, 0), ("ball", bits(0.0), bits(0.0), bits(25.0), bits(10.0), 0, *map(bits, (900, 900, 950, 950)))]
         for i, line in enumerate((*first, *requests(rng))):
             wanted = do(*line)
             sent = [each & 0xFFFFFFFF if isinstance(each, int) else each for each in line]
@@ -220,7 +232,7 @@ def main():
                 found["waits for room"] += words[0] == "ball" and words[3] != "0"
             if wanted != got and i >= len(first) - 1:      # all is set by then
                 raise SystemExit(f"request {count}: {line}" + "".join(f"\n  original {a}\n  ours     {b}" for a, b in zip(wanted, got) if a != b) + f"\n  {wanted}\n  {got}")
-    cases = ("holder", "hold", "free", "forget", "find", "plays", "stops", "put off", "waits for room", "there is room", "there is no room", "out of the water")
+    cases = ("holder", "hold", "free", "forget", "find", "plays", "stops", "put off", "waits for room", "there is room", "there is no room", "out of the water", "blown along")
     if min(found[each] for each in cases) < 20:
         raise SystemExit(f"hardly any of something: {found}")
     print(f"{count} requests alike: " + ", ".join(f"{found[each]} {each}" for each in cases))

@@ -199,10 +199,9 @@ class CMissileMovement : public CProjectileMovement {
     float m_slow = 800.0f;                           // +0x360, its speed at first
     float m_slow_until = 0.2f;                       // +0x364, seconds
     float m_full_from = 0.4f;                        // +0x368, seconds
-    bool m_stands_still = false;                     // +0x36C, nor meets anything: the Diggernaut's vortex has it
+    bool m_stands_still = false;                     // +0x36C, nor meets anything: the Diggernaut's vortex or the roar of the Metroid Queen has it
 
- private:
-    void show_effects(bool on);                      // in 0x002F437C and 0x002F43F0
+    void show_effects(bool on);                      // of its flight. In 0x002F437C and 0x002F43F0; false: @ 0x001C5BEC
 };
 
 // vtable 0x006D670C. It flies as a missile does. Left out: its trail's own color, as the missile's.

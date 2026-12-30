@@ -77,6 +77,9 @@ class CPlayerMovement : public CCharacterMovement {
     // The stick doesn't move it in the air. vtable +0x160. @ 0x005AB1C0
     virtual bool cannot_steer() const;
 
+    // To the right, as long as the Metroid Queen roars, and harder and harder for the first two seconds. What carries it to the left counts no more, nor does its speed that way if the wind `stops` it. @ 0x002DD6F0
+    void blown_by_wind(StepFrame& frame, float delta, bool stops);
+
  protected:
     void stand_on(const Collider* which);                            // a smart object is told. @ 0x002DD420
     // It is the top of a block that breaks under its weight, so it doesn't hold it. While time is slow it does. @ 0x005AB214

@@ -91,12 +91,21 @@ bool may_bomb_throw_ball() { return !info() || (!info()->m_held_by.get() && 0 < 
 
 void count_free_time(float delta) {
     if (!g_game) return;
+    if (g_game->m_wind) g_game->m_wind_for = canonical(g_game->m_wind_for + delta);
     CPlayerInfo& its = player_info();
     if (!its.m_held_by.get()) its.m_free_for = canonical(its.m_free_for + delta);
 }
 
-// Left out: the wind of a boss (the game's +0x14C, +0x150).
+float wind_blows_for() { return g_game && g_game->m_wind ? g_game->m_wind_for : -1.0f; }
+
+void set_wind(bool blows) {
+    if (g_game->m_wind != blows) g_game->m_wind_for = 0;
+    g_game->m_wind = blows;
+}
+
 void forget_kept_player() {
+    g_game->m_wind = false;
+    g_game->m_wind_for = 0;
     CPlayerInfo& its = player_info();
     its.m_is_drained = false;
     its.m_held_by = nullptr;

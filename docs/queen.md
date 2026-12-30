@@ -2,7 +2,7 @@
 
 The last Metroid, in `s100_area10` ([area10.md](area10.md), "The Queen"). `src/game/world/queen_ai.h`, over what bosses share ([alpha.md](alpha.md)).
 
-**In the game** she comes with her scene, walks, plays her combos, is hurt, staggers and goes from stage to stage. **Two things are missing, and a player notices both:** her attacks only move her, so that nothing but her body harms Samus, and she can't die; at no life she just stands there. The game says so once in its log. Nobody has played against her by hand; what follows is read from the code and her files, and what "Tests" names was compared with the original or seen in play.
+**In the game** she comes with her scene, walks, plays her combos, is hurt, staggers and goes from stage to stage. Her body, her crushing and her lunge hurt Samus, her stamp shakes a Spider Ball off, and her roar blows Samus and her missiles away. **Two things are missing, and a player notices both:** her arcs and balls of plasma don't come, though she moves as if they did, and she can't die; at no life she just stands there. The game says so once in its log. Nobody has played against her by hand; what follows is read from the code and her files, and what "Tests" names was compared with the original or seen in play.
 
 ## Three stages
 
@@ -81,19 +81,36 @@ Unlike other creatures, she doesn't take the best of her attacks but **plays com
 - **In the second** the balls come too, with an arc after them and then a jump or a second arc, and an arc down the wall with the roar after it. That last one has the largest chance of them.
 - **In the third** the balls come most of the time, and one of four things after them: an arc down the wall and the roar, an arc that takes the floor away and one along the ceiling, an arc that takes the ceiling away and a slow one along the floor, or the jump that shakes someone off the ceiling. The third of those only if Samus has a Power Bomb.
 
+## Near her
+
+**The crushing and the lunge** (the short assault) have no code of their own for the hit. Their actions say from when to when she hits and with what: `fDamageQueenCrushing` for some half a second in the middle of the one, `fDamageQueenShortAssault` to the end of the other, which also throws Samus as a strong hit does. Both numbers are on the cartridge. Who stands before her is hit; who runs away to the right as she begins gets off (tried, both).
+
+**The shaking jump** hurts nobody. As she lands (event 148) the ground shakes (0x3BA2FC):
+
+- a Spider Ball that holds on, to anything and anywhere, lets go and can't hold on again for a second, even with its button held;
+- whoever is in a Spin Jump stops in the air and falls (0x2C59A4).
+
+**The roar** (0x2F601C) lasts as long as the combo says, or half a second more once Samus was hit. It is over with another action. As long as she roars a wind blows to the right, away from her. It is the game's, not hers (game object +0x14C, and its seconds at +0x150):
+
+- **It takes Samus and the ball along** (0x2DD6F0), more and more in the first two seconds, up to 400 units per second. What carries her to the left counts no more, and her own speed that way is set to none, but for the Spider Ball while it holds on. Against someone who is on the way to the left it has 0.7 of its strength. A Samus who hangs isn't moved. It does no harm.
+- **It holds her missiles and Super Missiles** that fly toward her or up and down. Three shapes of the level say where: in `LS_QueenRoar`, right before her, all of those; in `LS_QueenRoarAll`, farther off, only those that fly slantwise. Such a missile stands still for all others, slows down to nothing within half a second or a second (0x2F5CD0), and then, or before her mouth (`LS_QueenRoarMouth`), it is turned around and tumbles away in its action "blownaway". At the end of the roar all that it still holds go at once (0x2F5B1C).
+- **It does nothing to the arcs and the balls of plasma.** Nothing in this code asks for them.
+
 ## The camera
 
 It looks further ahead of her while arcs are there and comes back when they are gone, at the same speed both ways (in 0x31DF5C). Her settings have a speed of its own for the way back, which nothing reads. The box of the fight is from her place at the top of her to so far ahead (0x5C2700).
 
 ## Not ported
 
-What the attacks do; the Grapple Beam at her mouth, the stun and the ball inside her; her flash (0x319DEC); her death. Of the roar only its ending is there (in 0x2F601C): it lasts as long as the combo says, or half a second more once Samus was hit. The pieces with their sizes are in [area10.md](area10.md), "What is missing".
+The arcs and the balls of plasma; the Grapple Beam at her mouth, the stun and the ball inside her; her flash (0x319DEC); her death. The pieces with their sizes are in [area10.md](area10.md), "What is missing".
 
 ## Tests
 
 - `queen_combos`: her script and 60 made up on the spot run in the original and in ours, and make the same trees; then drawn requests choose, end, give up, hit Samus and pass time, and both have to be at the same attack with the same time left and have drawn as many random numbers.
 - `queen_attacks`: the list of attacks, when each may come and what it does as it begins, by drawn places, movements and touches; the camera, the stages, what hurts her.
 - `queen_ai`: some 14,000 drawn hits, stages, events, touches and ends of the roar, each with her place, her action's tags and her life drawn too. What her parents do is stood in for.
+- `queen_strikes`: the roar with drawn shapes, missiles, times and wind, and the stamp with a drawn ball and Samus. How a missile's turn and the end of its effects are shown is stood in for. `held_player` has what the wind does to a speed; `samus_falls`, `ball_rolls` and `spider_ball` blow it through whole steps.
+- `queen_strikes_in_play`, for three random starts: she crushes, lunges, stamps and roars as the test asks, at a Samus who stands and at one who gets away by the buttons, at a Spider Ball on the wall and under the ceiling, at a Spin Jump, at the ball and at missiles.
 - `queen_in_play`, for three random starts: the scene, three stages of combos, what hurts her and what doesn't, all staggers, the Power Bomb at the end, and a death of Samus. Its hits are made up but for those of one part, in which Samus shoots at her mouth by the buttons.
 - `blocks` and `scenery` have the blocks that are put back and whether a group of the scenery is on, which her level's script asks.
 - `actor_files`: her settings

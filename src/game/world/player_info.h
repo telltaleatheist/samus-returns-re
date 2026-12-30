@@ -28,7 +28,7 @@ class CPlayerInfo : public CTypedObject {
     // +0x3C not kept, 4 bytes: a number that stays 0
     float m_drains_from = -1;                                        // +0x40, the game's time from which on she is drained, once she was taken hold of for the first time
     bool m_is_drained = false;                                       // +0x44
-    // +0x48 not kept, 13 bytes: see above; and the wind of a boss
+    // +0x48 not kept, 13 bytes: see above; the wind at its end is the game object's m_wind
     bool m_ice_first = false;                                        // +0x55, an enemy that is hit may freeze before its AI is asked about the hit
     int32_t m_hazards = 0;                                           // +0x58, how many places of hazard she is in, by the level's scripts
     int32_t m_heat_zones = 0;                                        // +0x5C, how many hot ones

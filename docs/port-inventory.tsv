@@ -3755,7 +3755,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C5710	800	8			unknown	none	no evidence	src/game/engine/blackboard.cpp	set_section_text_001C5710	
 001C5A30	336				unknown	none	no evidence	src/game/engine/blackboard.cpp	copy_section_001C5A30	
 001C5B80	108				unknown	none	no evidence			
-001C5BEC	84				bosses	weak	related code 1.00, strength 1.8: callers			001C5C40
+001C5BEC	84				bosses	weak	related code 1.00, strength 1.8: callers	src/game/world/projectile_movement.cpp CMissileMovement::show_effects	queen_strikes_in_play	001C5C40
 001C5C40	168				unknown	none	no evidence	src/game/world/fx_component.cpp CFXComponent::enable	fx_component	
 001C5CE8	188				world	weak	related code 0.88, strength 1.6: callers, neighbors	src/game/world/entity_lists.cpp add	entity_lists entity_steps entity_steps_real level_real	
 001C5DA4	104	20			unknown	none	no evidence			
@@ -8200,7 +8200,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C5660	164	4		739	samus	high	file 739: between 002C5074 and 002C571C	src/game/world/samus_movement.cpp CSamusMovement::stand_at	stands	
 002C5704	24	4		739	samus	high	file 739: between 002C5074 and 002C571C	src/game/world/samus_movement.h		
 002C571C	648	32		739	samus	high	file 739: reads its variable 0074EDB4	src/game/world/samus_movement.cpp CSamusMovement::start_turn	samus_walks samus_walks_in_first_level	
-002C59A4	120	16		739	samus	high	file 739: between 002C571C and 002C5E70			
+002C59A4	120	16		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/queen_attacks.cpp CQueenShakingJumpAttack::event_148	queen_strikes queen_strikes_in_play	
 002C5A1C	72	4		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp input_begins	input_part samus_in_water	
 002C5A64	864	24		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
 002C5DC4	76	4		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
@@ -8488,7 +8488,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DD0D0	848	420	fields	887	samus	high	class 00799E78: fields			
 002DD420	392	8		887	samus	high	file 887: between 002DD0D0 and 002DD5A8	src/game/world/player_movement.cpp	platforms	
 002DD5A8	328	4		887	samus	high	class 00799E78: vtable	src/game/world/player_movement.cpp	platforms	
-002DD6F0	260	28			samus	likely	related code 1.00, strength 3.2: callers, neighbors			
+002DD6F0	260	28			samus	likely	related code 1.00, strength 3.2: callers, neighbors	src/game/world/player_movement.cpp CPlayerMovement::blown_by_wind	held_player samus_falls ball_rolls spider_ball queen_strikes_in_play	
 002DD7F4	312	8			samus	likely	related code 1.00, strength 2.8: callers, neighbors			
 002DD92C	16	4			samus	likely	related code 0.87, strength 3.0: neighbors, shared data	src/game/world/player_in_water.h g_slowed_time_back	moves_in_water samus_in_water	
 002DD93C	4			739	samus	high	class 00791CE4: vtable	src/game/world/player_movement.cpp player_is_reset	movements	002DD940
@@ -8869,11 +8869,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F5A6C	108	8		513	bosses	high	class 00788C7C: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 002F5AD8	64		create	534	bosses	high	class 00789A18: create			
 002F5B18	4		fields	534	bosses	high	class 00789A18: fields	src/game/world/queen_attacks.h CQueenRoarAttack	registrations	
-002F5B1C	436	16		534	bosses	high	file 534: reads its variable 00738F8C			
-002F5CD0	776	44		534	bosses	high	file 534: reads its variable 00738F8C			
-002F5FD8	68	8		534	bosses	high	class 00789A18: vtable			
-002F601C	2912	88		534	bosses	high	class 00789A18: vtable			
-002F6B7C	92	4		534	bosses	high	class 00789A18: vtable	src/game/world/queen_attacks.h CQueenRoarAttack	queen_in_play	
+002F5B1C	436	16		534	bosses	high	file 534: reads its variable 00738F8C	src/game/world/queen_attacks.cpp CQueenRoarAttack::blow_caught_away	queen_strikes queen_strikes_in_play	
+002F5CD0	776	44		534	bosses	high	file 534: reads its variable 00738F8C	src/game/world/queen_attacks.cpp CQueenRoarAttack::slow_caught	queen_strikes queen_strikes_in_play	
+002F5FD8	68	8		534	bosses	high	class 00789A18: vtable	src/game/world/queen_attacks.cpp CQueenRoarAttack::ends	queen_strikes queen_strikes_in_play	
+002F601C	2912	88		534	bosses	high	class 00789A18: vtable	src/game/world/queen_attacks.cpp CQueenRoarAttack::step	queen_strikes queen_strikes_in_play queen_ai	
+002F6B7C	92	4		534	bosses	high	class 00789A18: vtable	src/game/world/queen_attacks.cpp CQueenRoarAttack::begins	queen_strikes queen_in_play	
 002F6BD8	56			534	bosses	high	class 00789A18: vtable	src/game/world/queen_attacks.cpp CQueenRoarAttack::take_settings	queen_in_play	
 002F6C10	276	20		534	bosses	high	class 00789A18: constructor			
 002F6D24	36	4		534	bosses	high	class 00789A18: vtable			
@@ -12087,7 +12087,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003BA2B4	4			533	bosses	high	class 0078998C: vtable			
 003BA2B8	64	4	create	535	bosses	high	class 00789AA4: create			
 003BA2F8	4		fields	535	bosses	high	class 00789AA4: fields	src/game/world/queen_attacks.h CQueenShakingJumpAttack	registrations	
-003BA2FC	212	8		535	bosses	high	class 00789AA4: vtable			
+003BA2FC	212	8		535	bosses	high	class 00789AA4: vtable	src/game/world/queen_attacks.cpp CQueenShakingJumpAttack::event_148	queen_strikes queen_strikes_in_play	
 003BA3D0	4			535	bosses	high	class 00789AA4: vtable			
 003BA3D4	4			535	bosses	high	class 00789AA4: vtable			
 003BA3D8	4			535	bosses	high	class 00789AA4: vtable			

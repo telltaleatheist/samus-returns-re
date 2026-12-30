@@ -15,6 +15,7 @@
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/held_player.h"
 #include "game/world/interpolation_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/smart_object.h"
@@ -86,6 +87,19 @@ void CPlayerMovement::begins_to_play(CEntity* before) {
     smart_object = other->smart_object;
     seconds_in_air = other->seconds_in_air;
     seconds_on_ground = other->seconds_on_ground;
+}
+
+void CPlayerMovement::blown_by_wind(StepFrame& frame, float delta, bool stops) {
+    const float seconds = wind_blows_for();
+    if (seconds < 0) return;
+    const bool against = speed.x < 0 || frame.carried.x < 0;
+    if (speed.x < 0 && stops) speed.x = 0;
+    if (frame.carried.x < 0) frame.carried.x = 0;
+    float strong = canonical(1.0f - canonical(canonical(2.0f - std::min(seconds, 2.0f)) * 0.5f));
+    if (!stops || against) strong = canonical(strong * 0.7f);
+    float by = canonical(canonical(strong * 400.0f) * delta);
+    if (frame.carried.x > 0) by = canonical(by * 0.5f);
+    frame.carried.x = canonical(frame.carried.x + by);
 }
 
 void CPlayerMovement::stand_on(const Collider* which) {

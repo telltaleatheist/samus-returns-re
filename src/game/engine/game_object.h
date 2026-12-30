@@ -123,7 +123,9 @@ class GameObject {
     bool m_edges_hold = true;                  // +0x12E, Samus can hang on edges; triggers of a level that harm switch it off (0x001F2A60)
     // +0x12F not kept, 25 bytes: who holds the player: in m_player_info
     int32_t m_metroids_after_her = 0;          // +0x148, larvae that have seen her (0x0036A338), for the sign for a Metroid nearby
-    // +0x14C not kept, 72 bytes: the same as before it
+    bool m_wind = false;                       // +0x14C, the roar of the Metroid Queen blows the player to the right: world/held_player.h
+    float m_wind_for = 0;                      // +0x150, seconds
+    // +0x154 not kept, 64 bytes: the same as before it
     // +0x194 not kept, 192 bytes: the entities that are deleted, leave and come, 0x15AEA8: in m_entities
     String m_previous_mode{""};                // +0x254
     // +0x268 not kept, 24 bytes: the list of modes: s_modes

@@ -115,6 +115,7 @@ int main() {
             input.ignore_all(false, false);
         } else if (what == "game") {             // the rest that a new level sets back
             g_game->m_waters = int32_t(next()), g_game->m_chest_is_under = next(), g_game->m_ears_are_under = next(), g_game->m_edges_hold = next(), g_game->m_metroids_after_her = int32_t(next());
+            g_game->m_wind = next(), g_game->m_wind_for = real();
         } else if (what == "ball") {             // where it is, the box of each collider, the one that it has, and the wall
             const float x = real(), y = real();
             ball.place.put_at({x, y, 0});
@@ -136,6 +137,15 @@ int main() {
             hold_player(next());
         } else if (what == "free") {
             count_free_time(real());
+        } else if (what == "wind") {             // how fast she or the ball is, how far she is carried, and whether the wind stops her
+            CPlayerMovement& its_way = next() ? static_cast<CPlayerMovement&>(rolls) : moves;
+            StepFrame frame;
+            for (Vector3* const each : {&its_way.speed, &frame.carried}) each->x = real(), each->y = real(), each->z = real();
+            const bool stops = next();
+            its_way.blown_by_wind(frame, real(), stops);
+            std::printf("blown");
+            for (const Vector3& each : {its_way.speed, frame.carried}) std::printf(" %x %x %x", bits(each.x), bits(each.y), bits(each.z));
+            std::puts("");
         } else if (what == "forget") {
             forget_kept_player();
         } else if (what == "find") {
@@ -144,7 +154,7 @@ int main() {
         bool was = false;
         g_game->m_board.get(section.hash(), key, &was);
         std::printf("held %d %x %d %x %d put off %d was %d deaf %d\n", holds_player() != nullptr, bits(kept.m_free_for), kept.m_panics, bits(kept.m_drains_from), is_player_drained(), is_drain_put_off(), was, input.is_input_ignored());
-        std::printf("game %d %d %d %d %d\n", g_game->m_waters, g_game->m_chest_is_under, g_game->m_ears_are_under, g_game->m_edges_hold, g_game->m_metroids_after_her);
+        std::printf("game %d %d %d %d %d wind %d %x\n", g_game->m_waters, g_game->m_chest_is_under, g_game->m_ears_are_under, g_game->m_edges_hold, g_game->m_metroids_after_her, g_game->m_wind, bits(g_game->m_wind_for));
         const Vector3& at = ball.place.place();
         std::printf("ball %d %d %d at %x %x %x\n.\n", number(rolls.m_usual), number(rolls.m_hittable), number(rolls.m_waits_for_room), bits(at.x), bits(at.y), bits(at.z));
         std::fflush(stdout);

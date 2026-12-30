@@ -12,7 +12,9 @@ bool is_player_drained();                            // +0x144, as hold_player()
 void hold_player(bool held);
 bool is_drain_put_off();                             // she panics, or was taken hold of just now for the first time. @ 0x0059FF8C
 bool may_bomb_throw_ball();                          // nobody has hold of her, and has not for a step. In 0x005B23C0
-void count_free_time(float delta);                   // since nobody has hold of her. @ 0x00254300
+void count_free_time(float delta);                   // since nobody has hold of her, and that the wind has blown. @ 0x00254300
+float wind_blows_for();                              // seconds; below 0: it doesn't
+void set_wind(bool blows);                           // the Metroid Queen roars. Its time begins when it does. Inline in 0x002F601C, 0x002F5FD8
 void forget_kept_player();                           // as a level is loaded. @ 0x001438B8
 
 }  // namespace msr::game

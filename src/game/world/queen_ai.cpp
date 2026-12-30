@@ -222,7 +222,7 @@ void CQueenAIComponent::begin_play() {
     static const StringId kInside("queeninside");
     constexpr uint8_t kFlags = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;   // 0x00706AF0, set by 0x0062D000
     CBossAIComponent::begin_play();
-    log_once("The Metroid Queen's attacks only move her yet, and she can't die: what they do isn't ported");
+    log_once("The Metroid Queen's plasma and her giant bite do nothing yet, nor can she die: they aren't ported");
     g_block_rules.m_hits_are_locked = true;
     m_has_place = true;
     m_place = entity->place.place();

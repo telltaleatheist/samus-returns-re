@@ -28,6 +28,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/aim_component.h"
 #include "game/world/gun_component.h"
+#include "game/world/held_player.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
 #include "game/world/player_change.h"
@@ -201,6 +202,7 @@ void CSamusMovement::take_step(float delta) {
         go_by_action(delta, frame.to, frame.m60, frame.carried, frame.turn, to_look);
         look = to_look;
     }
+    if (!action_has(*entity, "Hang")) blown_by_wind(frame, delta, true);
     slow_in_air(delta);
     float down = fastest_down, rising = fastest_up;
     if (is_slowed(*entity)) {
@@ -982,7 +984,7 @@ void CSamusMovement::round_done(const MoveRound& round) {
     if ((last || crt::le_or_nan(state.m_seconds_left, 0)) && !state.m_ground.m_collider) touched(found, round);
     keep_touch(found);
     if (!on_ground) on_ground = true, ground_changed();
-    if (!action_has(*entity, "Ignore Fall End")) {
+    if (wind_blows_for() < 0 && !action_has(*entity, "Ignore Fall End")) {
         const Vector3 along = along_floor(in_air, kept_touch);
         state.m_way_speed = within(0, state.m_way_speed, along);
         state.m_speed = within(0, state.m_speed, along);

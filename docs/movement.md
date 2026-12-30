@@ -131,7 +131,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
 **Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), and
-0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), the factor on the fastest fall (at 0x2C69B4),
+0x2DD7F4 and 0x2DDD08 (round ground), the factor on the fastest fall (at 0x2C69B4),
 the dust of landing (in 0x2CC62C), and being put on the ground (0x2C5660, 0x2C4318, 0x2C4920). The blocks that break under her weight, and those that she breaks by touching them:
 [blocks.md](blocks.md), "Under Samus" and "The Screw Attack".
 
@@ -455,8 +455,9 @@ a block that gives way under it. While the player is slowed it jumps at 0.72 of 
 
 A stick that a script forces (+0x214) moves the ball only to the right: to the left it is pressed but never held (0x2DD9CC). Whether a script does that isn't known.
 
-**Left out:** the Spider Boost, that no bomb throws a ball held inside the queen, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0),
-and that its model is told to look like the ball (0x553F20, 0x1437CC).
+**While the Metroid Queen roars** a wind takes Samus and the ball to the right, after her own way is found and before the air slows her (0x2DD6F0): [queen.md](queen.md), "Near her".
+
+**Left out:** the Spider Boost, that no bomb throws a ball held inside the queen, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), the queen's mouth (+0x4E4) and that its model is told to look like the ball (0x553F20, 0x1437CC).
 
 ### The Spider Ball
 
