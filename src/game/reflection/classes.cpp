@@ -57,6 +57,7 @@
 #include "game/world/audio_component.h"
 #include "game/world/ball_movement.h"
 #include "game/world/diggernaut_ai.h"
+#include "game/world/queen_ai.h"
 #include "game/world/diggernaut_wall.h"
 #include "game/world/diggernaut_chase.h"
 #include "game/world/diggernaut_lasers.h"
@@ -574,7 +575,31 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharClassOmegaEvolvedAIComponent::s_class,
         &game::COmegaAIComponent::s_class,
         &game::COmegaAttackComponent::s_class,
+        &game::CCharClassQueenAttack::s_class,
+        &game::CCharClassQueenCrushingAttack::s_class,
+        &game::CCharClassQueenNothingAttack::s_class,
+        &game::CCharClassQueenPlasmaArcAttack::s_class,
+        &game::CCharClassQueenPlasmaBallsAttack::s_class,
+        &game::CCharClassQueenRoarAttack::s_class,
+        &game::CCharClassQueenShakingJumpAttack::s_class,
+        &game::CCharClassQueenShortAssaultAttack::s_class,
+        &game::CCharClassQueenWalkBackAttack::s_class,
+        &game::CCharClassQueenWalkFrontAttack::s_class,
+        &game::CQueenAttack::s_class,
+        &game::CQueenCrushingAttack::s_class,
+        &game::CQueenNothingAttack::s_class,
+        &game::CQueenPlasmaArcAttack::s_class,
+        &game::CQueenPlasmaBallsAttack::s_class,
+        &game::CQueenRoarAttack::s_class,
+        &game::CQueenShakingJumpAttack::s_class,
+        &game::CQueenShortAssaultAttack::s_class,
+        &game::CQueenWalkBackAttack::s_class,
+        &game::CQueenWalkFrontAttack::s_class,
+        &game::CCharClassQueenAIComponent::s_class,
         &game::CTunableCharClassQueenAIComponent::s_class,
+        &game::CQueenCombo::s_class,
+        &game::CQueenComboAttack::s_class,
+        &game::CQueenAIComponent::s_class,
         &game::CCharClassRamulkenRushAttack::s_class,
         &game::CRamulkenRushAttack::s_class,
         &game::CCharClassRamulkenAIComponent::s_class,

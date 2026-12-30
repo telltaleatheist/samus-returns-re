@@ -276,7 +276,7 @@ void CAIComponent::begin_play() {
     m_path.close();
 }
 
-void CAIComponent::let_attack_go() {
+void CAIComponent::let_attack_go(bool /*given_up*/) {
     if (m_chosen && dynamic_cast<const CAttackPreset_Default*>(m_chosen->preset(m_preset))) m_chosen = nullptr;
 }
 

@@ -132,7 +132,7 @@ void CAttackComponent::end_attack() {
     if (m_keeps) return;
     m_ended_at = g_game->m_game_time;
     ends();
-    AttackTurns::give_up(*entity);                   // 0x00274428
+    AttackTurns::give_up(*entity, false);
 }
 
 // "Colliders" names the kinds that do it; of all without that.

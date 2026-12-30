@@ -97,13 +97,20 @@ int call_function(lua_State* L) {
         function->told(*object, values);
         return 0;
     }
-    const size_t wanted = std::strlen(function->letters);
-    bool fit = !objects && given.size() >= wanted;
+    const size_t wanted = std::strcspn(function->letters, "o");
+    bool fit = given.size() >= wanted && objects <= (function->makes && function->letters[wanted] ? 1 : 0);
     for (size_t i = 0; fit && i < wanted; ++i)
         fit = letter_of(given[i]) == function->letters[i];
     if (!fit) {
         report(Report::kBadArguments, std::string(own->name) + "." + name);
         return 0;
+    }
+    if (function->makes) {
+        CTypedObject* const made = function->makes(*object, given.data(), last);
+        if (!made)
+            return 0;
+        push_object(L, *made);
+        return 1;
     }
     const std::optional<Value> result = function->call(*object, given.data());
     if (!result)

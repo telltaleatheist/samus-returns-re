@@ -28,7 +28,7 @@ class AttackTurns {
     void step(float delta);                          // now and then all choose. @ 0x0027498C
     // Those that have none choose an attack, one after the other, by how far off their targets are. @ 0x0015CF18
     void choose();
-    static void give_up(CEntity& creature);          // its turn, and the attack that it chose. @ 0x002744D4
+    static void give_up(CEntity& creature, bool given_up = true);   // its turn, and the attack that it chose. @ 0x002744D4, and 0x00274428 for one that is over
 
     List<Member> m_members;                          // +0x04
     float m_since = 0;                               // +0x88, seconds

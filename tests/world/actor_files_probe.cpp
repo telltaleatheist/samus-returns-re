@@ -66,6 +66,7 @@
 #include "game/world/wallfire_ai.h"
 #include "game/world/wallfire_ball_ai.h"
 #include "game/world/diggernaut_ai.h"
+#include "game/world/queen_ai.h"
 #include "game/world/diggernaut_rock.h"
 #include "game/world/diggernaut_lasers.h"
 #include "game/world/omega_ai.h"
@@ -294,6 +295,14 @@ void show_part(const CCharClassComponent& part) {
              p->m_rock_laser_speed, p->m_rock_laser_prepares, p->m_rock_laser_hurts, p->m_head_life_1, p->m_head_life_1_again, p->m_head_life_2, p->m_head_life_2_again, p->m_head_life_3,
              p->m_head_life_3_again, p->m_spins, p->m_spin_seconds, p->m_least_attacks_1, p->m_most_attacks_1, p->m_least_attacks_2, p->m_most_attacks_2, p->m_least_attacks_3,
              p->m_most_attacks_3, p->m_stunned_sound, p->m_lightning_sound_1, p->m_lightning_sound_2, p->m_head_turns_sound, p->m_death_camera, p->m_death_close_camera);
+        const DeathCameras& cameras = p->m_death_cameras;
+        show(cameras.m_is_named, cameras.m_other_way, cameras.m_other_side, cameras.m_goes_for);
+        for (const DeathCameras::Camera* const one : {&cameras.m_from_afar, &cameras.m_close}) show(one->m_frame, one->m_comes, one->m_factor, one->m_comes_for, one->m_file);
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassQueenAIComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_arc_lasts, p->m_arc_goes_at, p->m_time_to_fail, p->m_most_grappled, p->m_most_stun_damage, p->m_most_stunned, p->m_least_camera_ahead, p->m_most_camera_ahead, p->m_camera_speed,
+             p->m_camera_speed_back, p->m_inside_damage_every, p->m_most_inside, p->m_life_stagger_value, p->m_life_stagger_factor, p->m_death_camera, p->m_death_close_camera);
         const DeathCameras& cameras = p->m_death_cameras;
         show(cameras.m_is_named, cameras.m_other_way, cameras.m_other_side, cameras.m_goes_for);
         for (const DeathCameras::Camera* const one : {&cameras.m_from_afar, &cameras.m_close}) show(one->m_frame, one->m_comes, one->m_factor, one->m_comes_for, one->m_file);

@@ -1,0 +1,193 @@
+#include "game/world/queen_attacks.h"
+
+#include "crt/arm_float.h"
+#include "game/collision/edges.h"
+#include "game/reflection/declare.h"
+#include "game/world/action_tags.h"
+#include "game/world/ball_movement.h"
+#include "game/world/entity.h"
+#include "game/world/queen_ai.h"
+#include "game/world/samus_movement.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+constinit CClass CCharClassQueenAttack::s_class = a_class<CCharClassQueenAttack, CCharClassAttack>("CCharClassQueenAttack");
+constinit CClass CCharClassQueenCrushingAttack::s_class = a_class<CCharClassQueenCrushingAttack, CCharClassQueenAttack>("CCharClassQueenCrushingAttack");
+constinit CClass CCharClassQueenNothingAttack::s_class = a_class<CCharClassQueenNothingAttack, CCharClassQueenAttack>("CCharClassQueenNothingAttack");
+constinit CClass CCharClassQueenPlasmaArcAttack::s_class = a_class<CCharClassQueenPlasmaArcAttack, CCharClassTrailAttack>("CCharClassQueenPlasmaArcAttack");
+constinit CClass CCharClassQueenPlasmaBallsAttack::s_class = a_class<CCharClassQueenPlasmaBallsAttack, CCharClassQueenAttack>("CCharClassQueenPlasmaBallsAttack");
+constinit CClass CCharClassQueenRoarAttack::s_class = a_class<CCharClassQueenRoarAttack, CCharClassQueenAttack>("CCharClassQueenRoarAttack");
+constinit CClass CCharClassQueenShakingJumpAttack::s_class = a_class<CCharClassQueenShakingJumpAttack, CCharClassQueenAttack>("CCharClassQueenShakingJumpAttack");
+constinit CClass CCharClassQueenShortAssaultAttack::s_class = a_class<CCharClassQueenShortAssaultAttack, CCharClassQueenAttack>("CCharClassQueenShortAssaultAttack");
+constinit CClass CCharClassQueenWalkBackAttack::s_class = a_class<CCharClassQueenWalkBackAttack, CCharClassQueenAttack>("CCharClassQueenWalkBackAttack");
+constinit CClass CCharClassQueenWalkFrontAttack::s_class = a_class<CCharClassQueenWalkFrontAttack, CCharClassQueenAttack>("CCharClassQueenWalkFrontAttack");
+constinit CClass CQueenAttack::s_class = a_class<CQueenAttack, CAttack>("CQueenAttack");
+constinit CClass CQueenCrushingAttack::s_class = a_class<CQueenCrushingAttack, CQueenAttack>("CQueenCrushingAttack");
+constinit CClass CQueenNothingAttack::s_class = a_class<CQueenNothingAttack, CQueenAttack>("CQueenNothingAttack");
+constinit CClass CQueenPlasmaArcAttack::s_class = a_class<CQueenPlasmaArcAttack, CTrailAttack>("CQueenPlasmaArcAttack");
+constinit CClass CQueenPlasmaBallsAttack::s_class = a_class<CQueenPlasmaBallsAttack, CQueenAttack>("CQueenPlasmaBallsAttack");
+constinit CClass CQueenRoarAttack::s_class = a_class<CQueenRoarAttack, CQueenAttack>("CQueenRoarAttack");
+constinit CClass CQueenShakingJumpAttack::s_class = a_class<CQueenShakingJumpAttack, CQueenAttack>("CQueenShakingJumpAttack");
+constinit CClass CQueenShortAssaultAttack::s_class = a_class<CQueenShortAssaultAttack, CQueenAttack>("CQueenShortAssaultAttack");
+constinit CClass CQueenWalkBackAttack::s_class = a_class<CQueenWalkBackAttack, CQueenAttack>("CQueenWalkBackAttack");
+constinit CClass CQueenWalkFrontAttack::s_class = a_class<CQueenWalkFrontAttack, CQueenAttack>("CQueenWalkFrontAttack");
+
+namespace {
+
+constexpr float kLevel = 0.95f;                      // a normal's height from which on it is a floor's
+constexpr float kFeet = 400;                         // so far her feet are below her place
+
+CQueenAIComponent* queen_of(const CEntity& entity) { return dynamic_cast<CQueenAIComponent*>(entity.way(Way::kAI)); }
+
+// The ball, while the Spider Ball holds it on to something.
+const CMorphBallMovement* holding_ball(const CEntity* her) {
+    const auto* const ball = her ? dynamic_cast<const CMorphBallMovement*>(her->way(Way::kMorphBallMovement)) : nullptr;
+    return ball && ball->moves_as == BallWay::kHolds ? ball : nullptr;
+}
+
+int32_t normal_y(const Touch& of) { return plane::whole(of.m_contact.m_normal.y); }
+float ahead_of(const CEntity& own, const CEntity& her) { return canonical(her.place.place().x - own.place.place().x); }
+float over_feet(const CEntity& own, const CEntity& her) { return canonical(her.place.place().y - canonical(own.place.place().y - kFeet)); }
+
+}  // namespace
+
+float CCharClassQueenCrushingAttack::least_distance(const CEntity& own) const {
+    const CQueenAIComponent* const queen = queen_of(own);
+    return queen && queen->m_ahead == 1 ? -1.0f : m_least_distance;
+}
+
+float CCharClassQueenCrushingAttack::most_distance(const CEntity& own) const {
+    const CQueenAIComponent* const queen = queen_of(own);
+    return queen && queen->m_ahead == 1 ? -1.0f : m_most_distance;
+}
+
+void CQueenAttack::take_settings(const CCharClassAttack* its) {
+    m_its = its;
+    if (its) m_queens = dynamic_cast<const CCharClassQueenAttack*>(its);
+}
+
+bool CQueenAttack::may_be_chosen(const AttackAsked& asked, int32_t preset) const {
+    using From = CCharClassQueenAttack::From;
+    if (const CQueenAIComponent* const queen = queen_of(*m_entity)) {
+        if (m_queens->m_from == From::kBack && queen->m_ahead != 0) return false;
+        if (m_queens->m_from == From::kAhead && queen->m_ahead != 1) return false;
+    }
+    return CAttack::may_be_chosen(asked, preset);
+}
+
+// FIX (A), here and in CQueenWalkFrontAttack: no, without a target; the original reads through null.
+bool CQueenCrushingAttack::may_be_chosen(const AttackAsked& asked, int32_t preset) const {
+    const CEntity* const her = target_of(*m_entity);
+    if (!her || !(canonical(m_entity->place.place().y - her->place.place().y) > 0)) return false;
+    if (const auto* const ball = holding_ball(her); ball && normal_y(ball->kept_touch) < plane::whole(kLevel) && plane::whole(over_feet(*m_entity, *her)) > plane::whole(175.0f)) return false;
+    return CQueenAttack::may_be_chosen(asked, preset);
+}
+
+void CQueenNothingAttack::begins() {
+    const CQueenAIComponent* const queen = queen_of(*m_entity);
+    if (queen && queen->m_combos.m_attack && queen->m_combos.m_attack->m_attack == this) m_left = queen->m_combos.m_attack->m_seconds;
+}
+
+void CQueenNothingAttack::step(float delta) {
+    const CQueenAIComponent* const queen = queen_of(*m_entity);
+    m_left = canonical(m_left - delta);
+    if (m_left <= 0 || (queen && plane::whole(queen->m_combos.m_since_hit) > plane::whole(0.3f))) start_action(*m_entity, "relax", 2);
+}
+
+void CQueenPlasmaArcAttack::take_settings(const CCharClassAttack* its) {
+    CTrailAttack::take_settings(its);
+    if (its) m_arc = dynamic_cast<const CCharClassQueenPlasmaArcAttack*>(its);
+}
+
+bool CQueenPlasmaArcAttack::may_be_chosen(const AttackAsked& asked, int32_t preset) const {
+    using Goes = CCharClassQueenPlasmaArcAttack::Goes;
+    constexpr float kNearWall = 2100, kMiddle = 450, kUnderCeiling = 830;
+    if (const CQueenAIComponent* const queen = queen_of(*m_entity); queen && queen->m_ahead != 0) return false;
+    if (const CEntity* const her = m_arc->m_is_single ? target_of(*m_entity) : nullptr) {
+        const auto* const holding = holding_ball(her);
+        const int32_t ahead = plane::whole(ahead_of(*m_entity, *her)), above = plane::whole(over_feet(*m_entity, *her));
+        switch (m_arc->m_goes) {
+            case Goes::kFloor:
+                if (holding && normal_y(holding->kept_touch) < plane::whole(kLevel)) return false;
+                break;
+            case Goes::kCeiling:
+                if (above < plane::whole(kUnderCeiling) || !her->way(Way::kMorphBallMovement)) return false;
+                break;
+            case Goes::kCeilingToWall: {
+                const auto* const samus = dynamic_cast<const CSamusMovement*>(her->way(Way::kSamusMovement));
+                if (!samus || !action_has(*her, "Spin Jump") || plane::whole(samus->seconds_in_air) <= plane::whole(1.0f)) return false;
+                break;
+            }
+            case Goes::kWallUp:
+                if (ahead < plane::whole(kNearWall) || above <= plane::whole(kMiddle) || !holding) return false;
+                break;
+            case Goes::kWallDown:
+                if (ahead < plane::whole(kNearWall) || above > plane::whole(kMiddle) || !holding) return false;
+                break;
+            default: break;
+        }
+    }
+    return CAttack::may_be_chosen(asked, preset);
+}
+
+bool CQueenPlasmaBallsAttack::may_be_chosen(const AttackAsked& asked, int32_t preset) const {
+    const CQueenAIComponent* const queen = queen_of(*m_entity);
+    return !(queen && queen->m_balls.get()) && CQueenAttack::may_be_chosen(asked, preset);
+}
+
+bool CQueenRoarAttack::may_be_chosen(const AttackAsked& asked, int32_t preset) const {
+    const CQueenAIComponent* const queen = queen_of(*m_entity);
+    const CEntity* const her = queen && queen->m_arcs.empty() ? target_of(*m_entity) : nullptr;
+    if (her && plane::whole(ahead_of(*m_entity, *her)) > plane::whole(1900.0f)) return false;
+    return CQueenAttack::may_be_chosen(asked, preset);
+}
+
+void CQueenShakingJumpAttack::take_settings(const CCharClassAttack* its) {
+    CQueenAttack::take_settings(its);
+    if (its) m_jump = dynamic_cast<const CCharClassQueenShakingJumpAttack*>(its);
+}
+
+bool CQueenShakingJumpAttack::may_be_chosen(const AttackAsked& asked, int32_t preset) const {
+    const CEntity* const her = target_of(*m_entity);
+    if (const auto* const ball = holding_ball(her)) {
+        if (normal_y(ball->kept_touch) > plane::whole(kLevel)) return false;
+    } else if (m_jump->m_ceiling || !her || !her->way(Way::kSamusMovement) || !action_has(*her, "Spin Jump")) {
+        return false;
+    }
+    if (m_jump->m_ceiling && her && plane::whole(ahead_of(*m_entity, *her)) >= plane::whole(2150.0f)) return false;
+    return CQueenAttack::may_be_chosen(asked, preset);
+}
+
+void CQueenShortAssaultAttack::begins() {
+    if (CQueenAIComponent* const queen = queen_of(*m_entity)) ++queen->m_ahead;
+}
+
+bool CQueenShortAssaultAttack::may_be_chosen(const AttackAsked& asked, int32_t preset) const {
+    const CQueenAIComponent* const queen = queen_of(*m_entity);
+    return !(queen && queen->m_ahead != 0) && CQueenAttack::may_be_chosen(asked, preset);
+}
+
+void CQueenWalkBackAttack::begins() {
+    if (CQueenAIComponent* const queen = queen_of(*m_entity); queen && queen->m_ahead > 0) --queen->m_ahead;
+}
+
+void CQueenWalkFrontAttack::begins() {
+    if (CQueenAIComponent* const queen = queen_of(*m_entity)) ++queen->m_ahead;
+}
+
+bool CQueenWalkFrontAttack::may_be_chosen(const AttackAsked& asked, int32_t preset) const {
+    static const StringId kWalkBack("WALKBACK");
+    const auto* const ai = dynamic_cast<const CAIComponent*>(m_entity->way(Way::kAI));
+    if (ai && !ai->m_done.empty() && (ai->m_done.end() - 1)->m_attack->name() == kWalkBack) return false;
+    const CEntity* const her = target_of(*m_entity);
+    if (!her) return false;
+    if (canonical(m_entity->place.place().y - her->place.place().y) <= 0) {
+        const auto* const ball = holding_ball(her);
+        if (!ball || normal_y(ball->ground) > plane::whole(kLevel)) return false;
+    }
+    return CQueenAttack::may_be_chosen(asked, preset);
+}
+
+}  // namespace msr::game

@@ -6178,8 +6178,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00254728	40	4		698	samus	high	class 00790214: constructor	src/game/combat/guns.h	guns	
 00254750	16			698	samus	high	class 00790214: vtable			
 00254760	128	12	create	540	bosses	high	class 00789E34: create			
-002547E0	272	140	fields	540	bosses	high	class 00789E34: fields			
-002548F0	836	24		540	bosses	high	class 00789E34: accessor			
+002547E0	272	140	fields	540	bosses	high	class 00789E34: fields	src/game/world/queen_combos.cpp CQueenCombo::declare	queen_combos	
+002548F0	836	24		540	bosses	high	class 00789E34: accessor	src/game/world/queen_combos.cpp CQueenCombo::forbid	queen_combos	
 00254C34	84	12		540	bosses	high	class 00789E34: sets its vtable			
 00254C88	148	4		540	bosses	high	class 00789E34: vtable			
 00254D1C	64	4	create	160	enemies	high	class 0077C388: create			
@@ -6549,7 +6549,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00273D38	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 00273D40	36	4			bosses	weak	related code 1.00, strength 1.0: neighbors			
 00273D64	76	4	create	529	bosses	high	class 0078975C: create			
-00273DB0	4		fields	529	bosses	high	class 0078975C: fields			
+00273DB0	4		fields	529	bosses	high	class 0078975C: fields	src/game/world/queen_attacks.h CQueenAttack	registrations	
 00273DB4	4			534	bosses	high	class 00789A18: vtable			00273DB8
 00273DB8	4			529	bosses	high	class 0078975C: vtable			
 00273DBC	4			531	bosses	high	class 00789874: vtable			00273DC0
@@ -6558,7 +6558,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00273DC8	4			529	bosses	high	class 0078975C: vtable			
 00273DCC	4			530	bosses	high	class 007897E8: vtable			00273DD0
 00273DD0	4			529	bosses	high	class 0078975C: vtable			
-00273DD4	56			529	bosses	high	class 0078975C: vtable			
+00273DD4	56			529	bosses	high	class 0078975C: vtable	src/game/world/queen_attacks.cpp CQueenAttack::take_settings	queen_attacks	
 00273E0C	32	4		529	bosses	high	class 0078975C: constructor			
 00273E2C	16			529	bosses	high	class 0078975C: vtable			
 00273E3C	4			531	bosses	high	class 00789874: vtable			00273E40
@@ -8868,7 +8868,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F59F8	116	8		513	bosses	high	class 00788C7C: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 002F5A6C	108	8		513	bosses	high	class 00788C7C: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 002F5AD8	64		create	534	bosses	high	class 00789A18: create			
-002F5B18	4		fields	534	bosses	high	class 00789A18: fields			
+002F5B18	4		fields	534	bosses	high	class 00789A18: fields	src/game/world/queen_attacks.h CQueenRoarAttack	registrations	
 002F5B1C	436	16		534	bosses	high	file 534: reads its variable 00738F8C			
 002F5CD0	776	44		534	bosses	high	file 534: reads its variable 00738F8C			
 002F5FD8	68	8		534	bosses	high	class 00789A18: vtable			
@@ -9604,26 +9604,26 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00318FE8	1396	72		517	bosses	high	class 007890CC: constructor	src/game/world/omega_ai.h	omega_in_play	
 0031955C	16			517	bosses	high	class 007890CC: vtable	src/game/world/omega_ai.h	omega_in_play	
 0031956C	240	16		517	bosses	high	class 007890CC: vtable	src/game/world/omega_ai.h	omega_in_play	
-0031965C	384	12		542	bosses	high	class 00789F4C: accessor			
-003197DC	224	8		542	bosses	high	file 542: between 0031965C and 00319B6C			
+0031965C	384	12		542	bosses	high	class 00789F4C: accessor	src/game/world/queen_combos.cpp QueenCombos::create	queen_combos	
+003197DC	224	8		542	bosses	high	file 542: between 0031965C and 00319B6C	src/game/world/queen_ai.cpp CQueenAIComponent::attack_ended	queen_combos	
 003198BC	72	4		542	bosses	high	file 542: between 0031965C and 00319B6C			
 00319904	616	4		542	bosses	high	file 542: between 0031965C and 00319B6C			
 00319B6C	272	24		542	bosses	high	file 542: reads its variable 00739E10			
 00319C7C	68	4	create	542	bosses	high	class 00789F4C: create			
-00319CC0	300	28		542	bosses	high	class 00789F4C: vtable			
+00319CC0	300	28		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::pre_begin_play	queen_combos	
 00319DEC	92			542	bosses	high	file 542: between 00319CC0 and 00319E48			
-00319E48	1744	500		542	bosses	high	class 00789F4C: accessor			
+00319E48	1744	500		542	bosses	high	class 00789F4C: accessor	src/game/world/queen_combos.cpp QueenCombos::add	queen_combos	
 0031A518	84	12		542	bosses	high	class 00789F4C: accessor			
 0031A56C	396	24		542	bosses	high	file 542: reads its variable 00739E50			
 0031A6F8	220	16		542	bosses	high	file 542: reads its variable 00739E1C			
 0031A7D4	388			542	bosses	high	file 542: between 0031A6F8 and 0031A958			
 0031A958	60			542	bosses	high	class 00789F4C: vtable			
-0031A994	296	4		542	bosses	high	class 00789F4C: vtable			
+0031A994	296	4		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::renew	queen_combos	
 0031AABC	104	4		542	bosses	high	file 542: between 0031A994 and 0031AB9C			
-0031AB24	120	8		542	bosses	high	file 542: between 0031A994 and 0031AB9C			
-0031AB9C	384	4		542	bosses	high	class 00789F4C: vtable			
+0031AB24	120	8		542	bosses	high	file 542: between 0031A994 and 0031AB9C	src/game/world/queen_ai.cpp CQueenAIComponent::let_attack_go	queen_combos	
+0031AB9C	384	4		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::put_away	queen_combos	
 0031AD1C	760	80		542	bosses	high	file 542: reads its variable 00739E58			
-0031B014	392	124	fields	542	bosses	high	class 00789F4C: fields			
+0031B014	392	124	fields	542	bosses	high	class 00789F4C: fields	src/game/world/queen_ai.cpp CQueenAIComponent::declare	queen_combos	
 0031B19C	332	60		539	bosses	high	file 539: reads its variable 00789D08			
 0031B2E8	224	20		542	bosses	high	file 542: reads its variable 00739E0C			
 0031B3C8	528	32		542	bosses	high	file 542: between 0031B2E8 and 0031B5D8			
@@ -9632,7 +9632,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0031BA20	592	16		542	bosses	high	file 542: between 0031B5D8 and 0031CD6C			
 0031BC70	24	4		542	bosses	high	file 542: between 0031B5D8 and 0031CD6C			
 0031BC88	420	12		542	bosses	high	file 542: between 0031B5D8 and 0031CD6C			
-0031BE2C	3748	28		542	bosses	high	file 542: between 0031B5D8 and 0031CD6C			
+0031BE2C	3748	28		542	bosses	high	file 542: between 0031B5D8 and 0031CD6C	src/game/world/queen_combos.cpp QueenCombos::choose	queen_combos	
 0031CCD0	52			542	bosses	high	file 542: between 0031B5D8 and 0031CD6C			
 0031CD04	104	8		542	bosses	high	file 542: between 0031B5D8 and 0031CD6C			
 0031CD6C	104	12		542	bosses	high	file 542: reads its variable 00739E18			
@@ -9646,16 +9646,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0031D754	332	12		539	bosses	high	file 539: reads its variable 00789D08			
 0031D8A0	132	16			bosses	likely	related code 1.00, strength 2.0: neighbors			
 0031D924	1592	60		542	bosses	high	file 542: reads its variable 00739E54			
-0031DF5C	364	4		542	bosses	high	class 00789F4C: vtable			
+0031DF5C	364	4		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::step	queen_combos	
 0031E0C8	480	36		542	bosses	high	file 542: reads its variable 00739E4C			
 0031E2A8	460	28		542	bosses	high	class 00789F4C: vtable			
-0031E474	1404			542	bosses	high	class 00789F4C: vtable			
-0031E9F0	1124	40		542	bosses	high	class 00789F4C: constructor			
+0031E474	1404			542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::take_settings	queen_attacks	
+0031E9F0	1124	40		542	bosses	high	class 00789F4C: constructor	src/game/world/queen_ai.h CQueenAIComponent	queen_combos	
 0031EE54	16			542	bosses	high	class 00789F4C: vtable			
 0031EE64	1224	16		542	bosses	high	class 00789F4C: vtable			
 0031F32C	152	16	create	541	bosses	high	class 00789EC0: create			
-0031F3C4	540	324	fields	541	bosses	high	class 00789EC0: fields			
-0031F5E0	836	24		541	bosses	high	class 00789EC0: accessor			
+0031F3C4	540	324	fields	541	bosses	high	class 00789EC0: fields	src/game/world/queen_combos.cpp CQueenComboAttack::declare	queen_combos	
+0031F5E0	836	24		541	bosses	high	class 00789EC0: accessor	src/game/world/queen_combos.cpp CQueenComboAttack::forbid	queen_combos	
 0031F924	108	16		541	bosses	high	class 00789EC0: sets its vtable			
 0031F990	16			541	bosses	high	class 00789EC0: vtable			
 0031F9A0	252	4		541	bosses	high	class 00789EC0: vtable			
@@ -10795,10 +10795,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0036CC18	4			812	bosses	high	class 007945E8: vtable	src/game/world/zeta_fire.h CZetaFireBallMovement	registrations	0036CC1C
 0036CC1C	160	4		795	enemies	high	class 00793C8C: vtable			
 0036CCBC	88	8	create	531	bosses	high	class 00789874: create			
-0036CD14	4		fields	531	bosses	high	class 00789874: fields			
+0036CD14	4		fields	531	bosses	high	class 00789874: fields	src/game/world/queen_attacks.h CQueenNothingAttack	registrations	
 0036CD18	4			531	bosses	high	class 00789874: vtable			
-0036CD1C	196	20		531	bosses	high	class 00789874: vtable			
-0036CDE0	92	4		531	bosses	high	class 00789874: vtable			
+0036CD1C	196	20		531	bosses	high	class 00789874: vtable	src/game/world/queen_attacks.cpp CQueenNothingAttack::step	queen_attacks	
+0036CDE0	92	4		531	bosses	high	class 00789874: vtable	src/game/world/queen_attacks.cpp CQueenNothingAttack::begins	queen_attacks	
 0036CE3C	56			531	bosses	high	class 00789874: vtable			
 0036CE74	44	8		531	bosses	high	class 00789874: sets its vtable			
 0036CEA0	16			531	bosses	high	class 00789874: vtable			
@@ -11114,7 +11114,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00385DF4	148	24		917	samus	high	class 0079B154: sets its vtable			
 00385E88	104	4		917	samus	high	class 0079B154: vtable			
 00385EF0	64	4	create	530	bosses	high	class 007897E8: create			
-00385F30	4		fields	530	bosses	high	class 007897E8: fields			
+00385F30	4		fields	530	bosses	high	class 007897E8: fields	src/game/world/queen_attacks.h CQueenCrushingAttack	registrations	
 00385F34	4			530	bosses	high	class 007897E8: vtable			
 00385F38	4			530	bosses	high	class 007897E8: vtable			
 00385F3C	56			530	bosses	high	class 007897E8: vtable			
@@ -11122,11 +11122,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00385F8C	16			530	bosses	high	class 007897E8: vtable			
 00385F9C	4			530	bosses	high	class 007897E8: vtable			
 00385FA0	76	4	create	537	bosses	high	class 00789BBC: create			
-00385FEC	4		fields	537	bosses	high	class 00789BBC: fields			
+00385FEC	4		fields	537	bosses	high	class 00789BBC: fields	src/game/world/queen_attacks.h CQueenWalkBackAttack	registrations	
 00385FF0	4			537	bosses	high	class 00789BBC: vtable			
 00385FF4	4			537	bosses	high	class 00789BBC: vtable			
 00385FF8	4			537	bosses	high	class 00789BBC: vtable			
-00385FFC	76			537	bosses	high	class 00789BBC: vtable			
+00385FFC	76			537	bosses	high	class 00789BBC: vtable	src/game/world/queen_attacks.cpp CQueenWalkBackAttack::begins	queen_attacks	
 00386048	56			537	bosses	high	class 00789BBC: vtable			
 00386080	32	4		537	bosses	high	class 00789BBC: sets its vtable			
 003860A0	16			537	bosses	high	class 00789BBC: vtable			
@@ -11360,7 +11360,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00395790	4		fields	785	enemies	high	class 00793744: fields	src/game/world/hornoad_spit.h CCharClassHornoadSpit::declare	registrations	
 00395794	16			785	enemies	high	class 00793744: vtable	src/game/world/hornoad_spit.h CCharClassHornoadSpit::get_class		
 003957A4	76	4	create	519	bosses	high	class 007891E4: create			
-003957F0	4		fields	519	bosses	high	class 007891E4: fields			
+003957F0	4		fields	519	bosses	high	class 007891E4: fields	src/game/world/queen_attacks.h CCharClassQueenAttack	registrations	
 003957F4	32	4		519	bosses	high	class 007891E4: constructor			
 00395814	16			519	bosses	high	class 007891E4: vtable			
 00395824	4			521	bosses	high	class 007892FC: vtable			00395828
@@ -11545,20 +11545,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039C934	16			543	bosses	high	class 00789FD8: vtable			
 0039C944	64		create	532	bosses	high	class 00789900: create			
 0039C984	948	16		532	bosses	high	class 00789900: vtable			
-0039CD38	4		fields	532	bosses	high	class 00789900: fields			
+0039CD38	4		fields	532	bosses	high	class 00789900: fields	src/game/world/queen_attacks.h CQueenPlasmaArcAttack	registrations	
 0039CD3C	932	8		532	bosses	high	class 00789900: vtable			
 0039D0E0	2732	76		532	bosses	high	class 00789900: vtable			
 0039DB8C	272	4		532	bosses	high	class 00789900: vtable			
-0039DC9C	56			532	bosses	high	class 00789900: vtable			
+0039DC9C	56			532	bosses	high	class 00789900: vtable	src/game/world/queen_attacks.cpp CQueenPlasmaArcAttack::take_settings	queen_attacks	
 0039DCD4	108	8		532	bosses	high	class 00789900: constructor			
 0039DD40	16			532	bosses	high	class 00789900: vtable			
 0039DD50	232	4		532	bosses	high	class 00789900: vtable			
 0039DE38	76	4	create	538	bosses	high	class 00789C48: create			
-0039DE84	4		fields	538	bosses	high	class 00789C48: fields			
+0039DE84	4		fields	538	bosses	high	class 00789C48: fields	src/game/world/queen_attacks.h CQueenWalkFrontAttack	registrations	
 0039DE88	4			538	bosses	high	class 00789C48: vtable			
 0039DE8C	4			538	bosses	high	class 00789C48: vtable			
 0039DE90	4			538	bosses	high	class 00789C48: vtable			
-0039DE94	72			538	bosses	high	class 00789C48: vtable			
+0039DE94	72			538	bosses	high	class 00789C48: vtable	src/game/world/queen_attacks.cpp CQueenWalkFrontAttack::begins	queen_attacks	
 0039DEDC	56			538	bosses	high	class 00789C48: vtable			
 0039DF14	32	4		538	bosses	high	class 00789C48: sets its vtable			
 0039DF34	16			538	bosses	high	class 00789C48: vtable			
@@ -12077,7 +12077,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B9F70	124	12		736	bosses	high	class 00791B28: constructor			
 003B9FEC	120	8		736	bosses	high	class 00791B28: vtable			
 003BA064	64	4	create	533	bosses	high	class 0078998C: create			
-003BA0A4	4		fields	533	bosses	high	class 0078998C: fields			
+003BA0A4	4		fields	533	bosses	high	class 0078998C: fields	src/game/world/queen_attacks.h CQueenPlasmaBallsAttack	registrations	
 003BA0A8	472	28		533	bosses	high	class 0078998C: vtable			
 003BA280	4			533	bosses	high	class 0078998C: vtable			
 003BA284	4			533	bosses	high	class 0078998C: vtable			
@@ -12086,12 +12086,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003BA2A4	16			533	bosses	high	class 0078998C: vtable			
 003BA2B4	4			533	bosses	high	class 0078998C: vtable			
 003BA2B8	64	4	create	535	bosses	high	class 00789AA4: create			
-003BA2F8	4		fields	535	bosses	high	class 00789AA4: fields			
+003BA2F8	4		fields	535	bosses	high	class 00789AA4: fields	src/game/world/queen_attacks.h CQueenShakingJumpAttack	registrations	
 003BA2FC	212	8		535	bosses	high	class 00789AA4: vtable			
 003BA3D0	4			535	bosses	high	class 00789AA4: vtable			
 003BA3D4	4			535	bosses	high	class 00789AA4: vtable			
 003BA3D8	4			535	bosses	high	class 00789AA4: vtable			
-003BA3DC	56			535	bosses	high	class 00789AA4: vtable			
+003BA3DC	56			535	bosses	high	class 00789AA4: vtable	src/game/world/queen_attacks.cpp CQueenShakingJumpAttack::take_settings	queen_attacks	
 003BA414	24	4		535	bosses	high	class 00789AA4: sets its vtable			
 003BA42C	16			535	bosses	high	class 00789AA4: vtable			
 003BA43C	4			535	bosses	high	class 00789AA4: vtable			
@@ -12399,11 +12399,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003CB34C	16			798	bosses	high	class 00793E3C: vtable			
 003CB35C	436	16		798	bosses	high	class 00793E3C: vtable			
 003CB510	76	4	create	536	bosses	high	class 00789B30: create			
-003CB55C	4		fields	536	bosses	high	class 00789B30: fields			
+003CB55C	4		fields	536	bosses	high	class 00789B30: fields	src/game/world/queen_attacks.h CQueenShortAssaultAttack	registrations	
 003CB560	4			536	bosses	high	class 00789B30: vtable			
 003CB564	4			536	bosses	high	class 00789B30: vtable			
 003CB568	4			536	bosses	high	class 00789B30: vtable			
-003CB56C	72			536	bosses	high	class 00789B30: vtable			
+003CB56C	72			536	bosses	high	class 00789B30: vtable	src/game/world/queen_attacks.cpp CQueenShortAssaultAttack::begins	queen_attacks	
 003CB5B4	56			536	bosses	high	class 00789B30: vtable			
 003CB5EC	32	4		536	bosses	high	class 00789B30: sets its vtable			
 003CB60C	16			536	bosses	high	class 00789B30: vtable			
@@ -12541,8 +12541,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D3D3C	16			504	bosses	high	class 00788790: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 003D3D4C	4			504	bosses	high	class 00788790: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 003D3D50	84	8	create	524	bosses	high	class 007894A0: create			
-003D3DA4	4		fields	524	bosses	high	class 007894A0: fields			
-003D3DA8	40	8		524	bosses	high	class 007894A0: sets its vtable			
+003D3DA4	4		fields	524	bosses	high	class 007894A0: fields	src/game/world/queen_attacks.h CCharClassQueenRoarAttack	registrations	
+003D3DA8	40	8		524	bosses	high	class 007894A0: sets its vtable	src/game/world/queen_attacks.h CCharClassQueenRoarAttack	actor_files queen_attacks	
 003D3DD0	36	4		524	bosses	high	class 007894A0: vtable			
 003D3DF4	32	4		524	bosses	high	class 007894A0: vtable			
 003D3E14	64		create	756	world	high	class 0079269C: create	src/game/world/usable_component.h CCharClassUsableComponent		
@@ -12894,42 +12894,42 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003EEE40	4			516	bosses	high	class 00789040: vtable			
 003EEE44	268	20		516	bosses	high	class 00788E20: constructor	src/game/world/omega_ai.h	omega_in_play gun_sounds	
 003EEF50	132	4		516	bosses	high	class 00788E20: vtable	src/game/world/omega_ai.h	omega_in_play	
-003EEFD4	2120	92		539	bosses	high	class 00789CE8: vtable			
-003EF81C	68	4		539	bosses	high	class 00789CE8: vtable			
+003EEFD4	2120	92		539	bosses	high	class 00789CE8: vtable	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003EF81C	68	4		539	bosses	high	class 00789CE8: vtable	src/game/world/queen_ai.h CCharClassQueenAIComponent	queen_attacks	
 003EF860	68	4	create	539	bosses	high	class 00789CE8: create			
-003EF8A4	300	52		539	bosses	high	file 539: between 003EF860 and 003EFAD4			
-003EF9D0	260	36		539	bosses	high	file 539: between 003EF860 and 003EFAD4			
-003EFAD4	24			539	bosses	high	class 00789CE8: vtable			
-003EFAEC	252	32		539	bosses	high	file 539: between 003EFAD4 and 003EFCF0			
-003EFBE8	264	40		539	bosses	high	file 539: between 003EFAD4 and 003EFCF0			
-003EFCF0	1308	760	fields	539	bosses	high	class 00789CE8: fields			
-003F020C	268	44		539	bosses	high	file 539: between 003EFCF0 and 003F0618			
-003F0318	260	44		539	bosses	high	file 539: between 003EFCF0 and 003F0618			
-003F041C	252	28		539	bosses	high	file 539: between 003EFCF0 and 003F0618			
-003F0518	256	36		539	bosses	high	file 539: between 003EFCF0 and 003F0618			
-003F0618	316	12		539	bosses	high	class 00789CE8: vtable			
-003F0754	268	48		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F0860	324	40		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F09A4	328	40		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F0AEC	332	44		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F0C38	336	44		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F0D88	280	56		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F0EA0	372	80		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F1014	280	52		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F112C	328	44		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F1274	372	68		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F13E8	340	48		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F153C	376	68		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F16B4	364	68		539	bosses	high	file 539: between 003F0618 and 003F198C			
-003F1820	364	68		539	bosses	high	file 539: between 003F0618 and 003F198C			
+003EF8A4	300	52		539	bosses	high	file 539: between 003EF860 and 003EFAD4	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003EF9D0	260	36		539	bosses	high	file 539: between 003EF860 and 003EFAD4	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003EFAD4	24			539	bosses	high	class 00789CE8: vtable	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::after_reading	actor_files queen_attacks	
+003EFAEC	252	32		539	bosses	high	file 539: between 003EFAD4 and 003EFCF0	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003EFBE8	264	40		539	bosses	high	file 539: between 003EFAD4 and 003EFCF0	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003EFCF0	1308	760	fields	539	bosses	high	class 00789CE8: fields	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::declare	actor_files queen_attacks	
+003F020C	268	44		539	bosses	high	file 539: between 003EFCF0 and 003F0618	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F0318	260	44		539	bosses	high	file 539: between 003EFCF0 and 003F0618	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F041C	252	28		539	bosses	high	file 539: between 003EFCF0 and 003F0618	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F0518	256	36		539	bosses	high	file 539: between 003EFCF0 and 003F0618	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F0618	316	12		539	bosses	high	class 00789CE8: vtable	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::name_death_cameras	actor_files queen_attacks	
+003F0754	268	48		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F0860	324	40		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F09A4	328	40		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F0AEC	332	44		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F0C38	336	44		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F0D88	280	56		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F0EA0	372	80		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F1014	280	52		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F112C	328	44		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F1274	372	68		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F13E8	340	48		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F153C	376	68		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F16B4	364	68		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F1820	364	68		539	bosses	high	file 539: between 003F0618 and 003F198C	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
 003F198C	8		create	539	bosses	high	class 00789DA8: create			
 003F1994	2016	764	fields	539	bosses	high	class 00789DA8: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassQueenAIComponent::declare	registrations	
 003F2174	16			539	bosses	high	class 00789DA8: vtable			
 003F2184	4			539	bosses	high	class 00789DA8: vtable			
-003F2188	360	52		539	bosses	high	file 539: between 003F2184 and 003F25FC			
-003F22F0	380	88		539	bosses	high	file 539: between 003F2184 and 003F25FC			
-003F246C	400	92		539	bosses	high	file 539: between 003F2184 and 003F25FC			
-003F25FC	588	60		539	bosses	high	class 00789CE8: constructor			
+003F2188	360	52		539	bosses	high	file 539: between 003F2184 and 003F25FC	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F22F0	380	88		539	bosses	high	file 539: between 003F2184 and 003F25FC	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F246C	400	92		539	bosses	high	file 539: between 003F2184 and 003F25FC	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::add_attacks	actor_files queen_attacks	
+003F25FC	588	60		539	bosses	high	class 00789CE8: constructor	src/game/world/queen_ai.h CCharClassQueenAIComponent	actor_files queen_attacks	
 003F2848	16			539	bosses	high	class 00789CE8: vtable			
 003F2858	244	4		539	bosses	high	class 00789CE8: vtable			
 003F294C	84	8	create	799	bosses	high	class 00793EC8: create			
@@ -13455,8 +13455,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00413490	64	8		793	enemies	high	class 00793B80: vtable			
 004134D0	60	8		793	enemies	high	class 00793B80: vtable			
 0041350C	64	4	create	521	bosses	high	class 007892FC: create			
-0041354C	4		fields	521	bosses	high	class 007892FC: fields			
-00413550	24	4		521	bosses	high	class 007892FC: sets its vtable			
+0041354C	4		fields	521	bosses	high	class 007892FC: fields	src/game/world/queen_attacks.h CCharClassQueenNothingAttack	registrations	
+00413550	24	4		521	bosses	high	class 007892FC: sets its vtable	src/game/world/queen_attacks.h CCharClassQueenNothingAttack	actor_files queen_attacks	
 00413568	16			521	bosses	high	class 007892FC: vtable			
 00413578	124	20	create	544	enemies	high	class 0078A064: create	src/game/world/ramulken_ai.h		
 004135F4	4		fields	544	enemies	high	class 0078A064: fields	src/game/world/ramulken_ai.h		
@@ -13668,13 +13668,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0041E36C	4		fields	636	bosses	high	class 0078D60C: fields	src/game/world/gamma_valve.h CCharClassGammaValveComponent::declare	gamma_004_flees gamma_005_flees gamma_007_flees	
 0041E370	16			636	bosses	high	class 0078D60C: vtable			
 0041E380	64	4	create	520	bosses	high	class 00789270: create			
-0041E3C0	4		fields	520	bosses	high	class 00789270: fields			
-0041E3C4	24	4		520	bosses	high	class 00789270: sets its vtable			
+0041E3C0	4		fields	520	bosses	high	class 00789270: fields	src/game/world/queen_attacks.h CCharClassQueenCrushingAttack	registrations	
+0041E3C4	24	4		520	bosses	high	class 00789270: sets its vtable	src/game/world/queen_attacks.h CCharClassQueenCrushingAttack	actor_files queen_attacks	
 0041E3DC	16			520	bosses	high	class 00789270: vtable			
 0041E3EC	4			520	bosses	high	class 00789270: vtable			
 0041E3F0	64	4	create	527	bosses	high	class 00789644: create			
-0041E430	4		fields	527	bosses	high	class 00789644: fields			
-0041E434	24	4		527	bosses	high	class 00789644: sets its vtable			
+0041E430	4		fields	527	bosses	high	class 00789644: fields	src/game/world/queen_attacks.h CCharClassQueenWalkBackAttack	registrations	
+0041E434	24	4		527	bosses	high	class 00789644: sets its vtable	src/game/world/queen_attacks.h CCharClassQueenWalkBackAttack	actor_files queen_attacks	
 0041E44C	16			527	bosses	high	class 00789644: vtable			
 0041E45C	4			527	bosses	high	class 00789644: vtable			
 0041E460	32			546	enemies	high	class 0078A17C: vtable	src/game/world/ramulken_ai.cpp CCharClassRamulkenAIComponent::set_defaults	ramulkens ramulken_in_play	
@@ -14155,13 +14155,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042CC78	76	8		730	world	high	class 007917E0: sets its vtable			
 0042CCC4	60	4		730	world	high	class 007917E0: vtable			
 0042CD00	104	8	create	522	bosses	high	class 00789388: create			
-0042CD68	4		fields	522	bosses	high	class 00789388: fields			
-0042CD6C	76	24		522	bosses	high	class 00789388: sets its vtable			
+0042CD68	4		fields	522	bosses	high	class 00789388: fields	src/game/world/queen_attacks.h CCharClassQueenPlasmaArcAttack	registrations	
+0042CD6C	76	24		522	bosses	high	class 00789388: sets its vtable	src/game/world/queen_attacks.h CCharClassQueenPlasmaArcAttack	actor_files queen_attacks	
 0042CDB8	36	4		522	bosses	high	class 00789388: vtable			
 0042CDDC	32	4		522	bosses	high	class 00789388: vtable			
 0042CDFC	64	4	create	528	bosses	high	class 007896D0: create			
-0042CE3C	4		fields	528	bosses	high	class 007896D0: fields			
-0042CE40	24	4		528	bosses	high	class 007896D0: sets its vtable			
+0042CE3C	4		fields	528	bosses	high	class 007896D0: fields	src/game/world/queen_attacks.h CCharClassQueenWalkFrontAttack	registrations	
+0042CE40	24	4		528	bosses	high	class 007896D0: sets its vtable	src/game/world/queen_attacks.h CCharClassQueenWalkFrontAttack	actor_files queen_attacks	
 0042CE58	16			528	bosses	high	class 007896D0: vtable			
 0042CE68	4			528	bosses	high	class 007896D0: vtable			
 0042CE6C	80	8	create	651	enemies	high	class 0078DE28: create	src/game/world/swarm_attack.h CCharClassSwarmAttackComponent	registrations actor_files	
@@ -14401,13 +14401,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00432E90	24	4		458	enemies	high	class 00786C08: sets its vtable			
 00432EA8	16			458	enemies	high	class 00786C08: vtable			
 00432EB8	64	4	create	523	bosses	high	class 00789414: create			
-00432EF8	4		fields	523	bosses	high	class 00789414: fields			
-00432EFC	24	4		523	bosses	high	class 00789414: sets its vtable			
+00432EF8	4		fields	523	bosses	high	class 00789414: fields	src/game/world/queen_attacks.h CCharClassQueenPlasmaBallsAttack	registrations	
+00432EFC	24	4		523	bosses	high	class 00789414: sets its vtable	src/game/world/queen_attacks.h CCharClassQueenPlasmaBallsAttack	actor_files queen_attacks	
 00432F14	16			523	bosses	high	class 00789414: vtable			
 00432F24	4			523	bosses	high	class 00789414: vtable			
 00432F28	88	8	create	525	bosses	high	class 0078952C: create			
-00432F80	4		fields	525	bosses	high	class 0078952C: fields			
-00432F84	44	8		525	bosses	high	class 0078952C: sets its vtable			
+00432F80	4		fields	525	bosses	high	class 0078952C: fields	src/game/world/queen_attacks.h CCharClassQueenShakingJumpAttack	registrations	
+00432F84	44	8		525	bosses	high	class 0078952C: sets its vtable	src/game/world/queen_attacks.h CCharClassQueenShakingJumpAttack	actor_files queen_attacks	
 00432FB0	16			525	bosses	high	class 0078952C: vtable			
 00432FC0	4			525	bosses	high	class 0078952C: vtable			
 00432FC4	64	4	create	801	bosses	high	class 00794014: create			
@@ -14562,8 +14562,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0043924C	36	4		502	bosses	high	class 00788678: vtable	src/game/world/omega_plasma.h	omega_plasma_in_play	
 00439270	32	4		502	bosses	high	class 00788678: vtable	src/game/world/omega_plasma.h	omega_plasma_in_play	
 00439290	64	4	create	526	bosses	high	class 007895B8: create			
-004392D0	4		fields	526	bosses	high	class 007895B8: fields			
-004392D4	24	4		526	bosses	high	class 007895B8: sets its vtable			
+004392D0	4		fields	526	bosses	high	class 007895B8: fields	src/game/world/queen_attacks.h CCharClassQueenShortAssaultAttack	registrations	
+004392D4	24	4		526	bosses	high	class 007895B8: sets its vtable	src/game/world/queen_attacks.h CCharClassQueenShortAssaultAttack	actor_files queen_attacks	
 004392EC	16			526	bosses	high	class 007895B8: vtable			
 004392FC	4			526	bosses	high	class 007895B8: vtable			
 00439300	668	16			enemies	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::go_along	swarm_controller parabites_in_play	
@@ -18263,7 +18263,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059FFD4	12				samus	weak	related code 1.00, strength 1.5: neighbors			
 0059FFE0	12				samus	weak	related code 1.00, strength 1.5: neighbors			
 0059FFEC	12	4	returns constant	698	samus	high	class 00790214: vtable			
-0059FFF8	148	4			bosses	weak	related code 0.71, strength 2.5: callers, neighbors			
+0059FFF8	148	4			bosses	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/queen_combos.cpp CQueenCombo::forbids	queen_combos	
 005A008C	12	4	returns constant	540	bosses	high	class 00789E34: vtable			
 005A0098	12	4	returns constant	160	enemies	high	class 0077C388: vtable			
 005A00A4	12	4	returns constant	126	graphics-engine	high	class 0077A54C: vtable			
@@ -18337,7 +18337,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A49B0	12	4	returns constant	786	enemies	high	class 007937C4: vtable			
 005A49BC	12	4	returns constant	866	graphics-engine	high	class 00799590: vtable			
 005A49C8	4			531	bosses	high	class 00789874: vtable			005A49CC
-005A49CC	148	4		529	bosses	high	class 0078975C: vtable			
+005A49CC	148	4		529	bosses	high	class 0078975C: vtable	src/game/world/queen_attacks.cpp CQueenAttack::may_be_chosen	queen_attacks	
 005A4A60	12	4	returns constant	529	bosses	high	class 0078975C: vtable			
 005A4A6C	12	4	returns constant	936	world	high	class 0079C0A0: vtable			
 005A4A78	64	4			enemies	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/attack_turns.cpp AttackTurns::distance_of	attack_choice	
@@ -18748,7 +18748,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AC278	12	4	returns constant	506	bosses	high	class 007888A8: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 005AC284	92			513	bosses	high	class 00788C7C: vtable	src/game/world/omega_attacks.cpp COmegaTailAttack::may_be_chosen	omega_attacks omega_attacks_in_play	
 005AC2E0	12	4	returns constant	513	bosses	high	class 00788C7C: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
-005AC2EC	156	8		534	bosses	high	class 00789A18: vtable			
+005AC2EC	156	8		534	bosses	high	class 00789A18: vtable	src/game/world/queen_attacks.cpp CQueenRoarAttack::may_be_chosen	queen_attacks	
 005AC388	12	4	returns constant	534	bosses	high	class 00789A18: vtable			
 005AC394	84	4		852	samus	high	class 00799010: vtable			
 005AC3E8	12	4		852	samus	high	class 00799010: vtable			
@@ -18848,7 +18848,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AEF04	36			542	bosses	high	file 542: between 005AEE28 and 005AEF4C			
 005AEF28	36			542	bosses	high	file 542: between 005AEE28 and 005AEF4C			
 005AEF4C	12	4	returns constant	542	bosses	high	class 00789F4C: vtable			
-005AEF58	152	4			bosses	likely	related code 1.00, strength 3.5: neighbors, callers			
+005AEF58	152	4			bosses	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/world/queen_combos.cpp CQueenComboAttack::forbids	queen_combos	
 005AEFF0	12	4	returns constant	541	bosses	high	class 00789EC0: vtable			
 005AEFFC	12	4	returns constant	800	bosses	high	class 00793F48: vtable			
 005AF008	280	8		565	bosses	high	class 0078ABE0: vtable			
@@ -19104,7 +19104,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B8FC4	12	4	returns constant	920	samus	high	class 0079B3D0: vtable			
 005B8FD0	12	4	returns constant	917	samus	high	class 0079B1CC: vtable			
 005B8FDC	12	4	returns constant	917	samus	high	class 0079B154: vtable			
-005B8FE8	244	20		530	bosses	high	class 007897E8: vtable			
+005B8FE8	244	20		530	bosses	high	class 007897E8: vtable	src/game/world/queen_attacks.cpp CQueenCrushingAttack::may_be_chosen	queen_attacks	
 005B90DC	12	4	returns constant	530	bosses	high	class 007897E8: vtable			
 005B90E8	4			537	bosses	high	class 00789BBC: vtable			
 005B90EC	12	4	returns constant	537	bosses	high	class 00789BBC: vtable			
@@ -19193,9 +19193,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BB6F0	12	4	returns constant	717	world	high	class 00791000: vtable			
 005BB6FC	12	4	returns constant	892	graphics-engine	high	class 0079A1AC: vtable			
 005BB708	12	4	returns constant	543	bosses	high	class 00789FD8: vtable			
-005BB714	488	56		532	bosses	high	class 00789900: vtable			
+005BB714	488	56		532	bosses	high	class 00789900: vtable	src/game/world/queen_attacks.cpp CQueenPlasmaArcAttack::may_be_chosen	queen_attacks	
 005BB8FC	12	4	returns constant	532	bosses	high	class 00789900: vtable			
-005BB908	232	16		538	bosses	high	class 00789C48: vtable			
+005BB908	232	16		538	bosses	high	class 00789C48: vtable	src/game/world/queen_attacks.cpp CQueenWalkFrontAttack::may_be_chosen	queen_attacks	
 005BB9F0	12	4	returns constant	538	bosses	high	class 00789C48: vtable			
 005BB9FC	12	4	returns constant	738	bosses	high	class 00791C40: vtable			
 005BBA08	368	24		743	world	high	file 743: reads its variable 00791F08	src/game/world/smart_object.cpp	platforms	
@@ -19287,9 +19287,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BD1DC	12	4	returns constant	509	bosses	high	class 00788A4C: vtable	src/game/world/omega_plasma.h	omega_plasma_in_play	
 005BD1E8	12	4	returns constant	777	bosses	high	class 007932FC: vtable			
 005BD1F4	12	4	returns constant	736	bosses	high	class 00791B28: vtable			
-005BD200	112			533	bosses	high	class 0078998C: vtable			
+005BD200	112			533	bosses	high	class 0078998C: vtable	src/game/world/queen_attacks.cpp CQueenPlasmaBallsAttack::may_be_chosen	queen_attacks	
 005BD270	12	4	returns constant	533	bosses	high	class 0078998C: vtable			
-005BD27C	272	16		535	bosses	high	class 00789AA4: vtable			
+005BD27C	272	16		535	bosses	high	class 00789AA4: vtable	src/game/world/queen_attacks.cpp CQueenShakingJumpAttack::may_be_chosen	queen_attacks	
 005BD38C	12	4	returns constant	535	bosses	high	class 00789AA4: vtable			
 005BD398	12	4	returns constant	802	bosses	high	class 00794094: vtable			
 005BD3A4	348	16		571	bosses	high	class 0078AF28: vtable			
@@ -19355,7 +19355,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BFA58	136	4			bosses	likely	related code 1.00, strength 3.0: neighbors, callees			
 005BFAE0	12	4	returns constant	797	bosses	high	class 00793DB0: vtable			
 005BFAEC	12	4	returns constant	798	bosses	high	class 00793E3C: vtable			
-005BFAF8	104	4		536	bosses	high	class 00789B30: vtable			
+005BFAF8	104	4		536	bosses	high	class 00789B30: vtable	src/game/world/queen_attacks.cpp CQueenShortAssaultAttack::may_be_chosen	queen_attacks	
 005BFB60	12	4	returns constant	536	bosses	high	class 00789B30: vtable			
 005BFB6C	12	4	returns constant	751	world	high	class 007923CC: vtable	src/game/world/tutorial_component.h CTutorialAimingComponent::get_class	tutorials scripts_in_play	
 005BFB78	76	12		131	samus	high	class 0077B060: vtable			
@@ -19450,9 +19450,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C2620	12	4	returns constant	516	bosses	high	class 00789020: vtable			
 005C262C	12	4	returns constant	516	bosses	high	class 00789040: vtable			
 005C2638	12	4	returns constant	516	bosses	high	class 00788E20: vtable	src/game/world/omega_ai.h	omega_in_play	
-005C2644	184	20		539	bosses	high	class 00789CE8: vtable			
+005C2644	184	20		539	bosses	high	class 00789CE8: vtable	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::ignores	queen_attacks	
 005C26FC	4			539	bosses	high	class 00789CE8: vtable			
-005C2700	364	4		539	bosses	high	class 00789CE8: vtable			
+005C2700	364	4		539	bosses	high	class 00789CE8: vtable	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::fight_box	queen_attacks	
 005C286C	52	4		539	bosses	high	class 00789CE8: vtable			
 005C28A0	12	4	returns constant	539	bosses	high	class 00789DA8: vtable			
 005C28AC	12	4	returns constant	539	bosses	high	class 00789CE8: vtable			
@@ -19615,8 +19615,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C5C7C	12	4	returns constant	338	bosses	high	class 007825D8: vtable	src/game/world/arachnus_attacks.h		
 005C5C88	12	4	returns constant	381	enemies	high	class 00783EE0: vtable			
 005C5C94	12	4	returns constant	636	bosses	high	class 0078D60C: vtable	src/game/world/gamma_valve.h get_class		
-005C5CA0	80	8		520	bosses	high	class 00789270: vtable			
-005C5CF0	80	8		520	bosses	high	class 00789270: vtable			
+005C5CA0	80	8		520	bosses	high	class 00789270: vtable	src/game/world/queen_attacks.cpp CCharClassQueenCrushingAttack::most_distance	queen_attacks	
+005C5CF0	80	8		520	bosses	high	class 00789270: vtable	src/game/world/queen_attacks.cpp CCharClassQueenCrushingAttack::least_distance	queen_attacks	
 005C5D40	12	4	returns constant	520	bosses	high	class 00789270: vtable			
 005C5D4C	12	4	returns constant	527	bosses	high	class 00789644: vtable			
 005C5D58	80	4		546	enemies	high	class 0078A17C: vtable	src/game/world/ramulken_ai.h	ramulkens	
@@ -20307,7 +20307,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E3DD0	40	8		851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
 005E3DF8	8			851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
 005E3E00	8			851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
-005E3E08	24	4		540	bosses	high	class 00789E34: accessor			
+005E3E08	24	4		540	bosses	high	class 00789E34: accessor	src/game/world/queen_combos.h CQueenCombo	queen_combos	
 005E3E20	36			900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.h CAIComponent::shown_placeholder	registrations	
 005E3E44	64	4		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.cpp CAIComponent::set_placeholder	registrations arachnus_in_play	
 005E3E84	12			900	enemies	high	class 0079A674: accessor			
@@ -20416,7 +20416,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E5814	68	4		422	bosses	high	class 00785828: accessor	src/game/world/gamma_valve.cpp CGammaAIComponent::set_arena_life	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 005E5858	12			517	bosses	high	class 007890CC: accessor	src/game/world/omega_ai.h COmegaAIComponent::stalactites	omega_ai	
 005E5864	36			517	bosses	high	class 007890CC: accessor	src/game/world/omega_ai.cpp COmegaAIComponent::set_stalactites	omega_ai omega_stalactites omega_stalactites_in_play	
-005E5888	24	4		541	bosses	high	class 00789EC0: accessor			
+005E5888	24	4		541	bosses	high	class 00789EC0: accessor	src/game/world/queen_combos.h CQueenComboAttack	queen_combos	
 005E58A0	8			725	samus	high	class 00791458: accessor			
 005E58A8	8			725	samus	high	class 00791458: accessor			
 005E58B0	28			725	samus	high	class 00791458: accessor			
@@ -20798,8 +20798,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E7634	12			539	bosses	high	class 00789CE8: accessor			
 005E7640	12			539	bosses	high	class 00789CE8: accessor			
 005E764C	12			539	bosses	high	class 00789CE8: accessor			
-005E7658	20			539	bosses	high	class 00789CE8: accessor			
-005E766C	20			539	bosses	high	class 00789CE8: accessor			
+005E7658	20			539	bosses	high	class 00789CE8: accessor	src/game/world/queen_ai.cpp CCharClassQueenAIComponent::time_to_fail	queen_attacks	
+005E766C	20			539	bosses	high	class 00789CE8: accessor	src/game/world/queen_ai.h CCharClassQueenAIComponent	queen_attacks	
 005E7680	12			539	bosses	high	class 00789CE8: accessor			
 005E768C	12			539	bosses	high	class 00789CE8: accessor			
 005E7698	12			539	bosses	high	class 00789CE8: accessor			

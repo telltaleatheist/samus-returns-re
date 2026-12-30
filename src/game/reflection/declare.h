@@ -69,6 +69,25 @@ template <class C, class R, class... A> struct Method<R (C::*)(A...)> {
     using Arguments = std::index_sequence_for<A...>;
 };
 
+// Of one that makes an object: its arguments are values, and the last may be an object.
+template <class> struct Maker;
+template <class C, class... A> struct Maker<CTypedObject* (C::*)(A...)> {
+    template <class T> static constexpr char letter() {
+        if constexpr (std::is_same_v<T, CTypedObject*>) return 'o';
+        else return letter_of(Value(T{}));
+    }
+    static constexpr char kLetters[] = {letter<A>()..., '\0'};
+    template <class T> static T one(const Value& value, CTypedObject* object) {
+        if constexpr (std::is_same_v<T, CTypedObject*>) return object;
+        else return std::get<T>(value);
+    }
+    template <auto F, size_t... I>
+    static CTypedObject* call(C& object, const Value* given, CTypedObject* last, std::index_sequence<I...>) {
+        return (object.*F)(one<A>(given[letter<A>() == 'o' ? 0 : I], last)...);
+    }
+    using Arguments = std::index_sequence_for<A...>;
+};
+
 }  // namespace registration
 
 // Adds the fields and functions of a class C to a table: C's own, or that of a class derived from it. Names are given
@@ -156,6 +175,17 @@ template <class C> class Declare {
         if (table_.function(id)) return;
         table_.functions->push_back({id, "o", [](CTypedObject&, const Value*) { return std::optional<Value>(); }, nullptr,
                                      [](CTypedObject& object, CTypedObject* given) { (static_cast<C&>(object).*F)(given); }});
+    }
+
+    // One that gives a script an object it made.
+    template <auto F> void makes(const char* name) {
+        using Maker = registration::Maker<decltype(F)>;
+        const StringId id(name);
+        if (table_.function(id)) return;
+        table_.functions->push_back({id, Maker::kLetters, [](CTypedObject&, const Value*) { return std::optional<Value>(); }, nullptr, nullptr,
+                                     [](CTypedObject& object, const Value* given, CTypedObject* last) {
+                                         return Maker::template call<F>(static_cast<C&>(object), given, last, typename Maker::Arguments{});
+                                     }});
     }
 
  private:

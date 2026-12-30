@@ -244,8 +244,8 @@ class CAIComponent : public CComponent {
     // Another order: by chance alone, without one that was each of its last `in_a_row`; and first one that isn't among so many of the last ones as its settings say, or else `left_out`. @ 0x005A1DA8
     void order_varied(AttackAsked& asked, int32_t preset, uint32_t in_a_row, uint32_t left_out) const;
     CAttack* choose_attack(AttackAsked& asked, bool by_distance) const;   // of those that may begin; null without one. @ 0x00256CC4
-    // The attack that it chose isn't to come any more. vtable +0x98. @ 0x00256B58
-    virtual void let_attack_go();
+    // The attack that it chose isn't to come any more: it is given up, or it was at play and is over. vtable +0x98. @ 0x00256B58
+    virtual void let_attack_go(bool given_up = true);
     bool keeps_attack() const;                                       // or is it let go when none is at play. @ 0x0017FEA4
     // It chooses an attack to come if it has none and none is at play. Whether it did. @ 0x0015CBC8
     bool choose_ahead();

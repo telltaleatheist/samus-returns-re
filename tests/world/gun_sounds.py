@@ -26,7 +26,7 @@ MAKES = 0x19E928
 NEED_MORE = {"CCharClassGawronAIComponent", "CCharClassTsumuriAIComponent"}      # made only once the lists of the whole game are there
 NUMBERS, DOOR, SHIELD, OTHER = 0x78FAC4, 0x790B34, 0x790CB8, 0x790778
 THREE, NOBODY, NOTHING, A_DOOR, A_SHIELD, A_THING, CREATURES = 0x80, 0, 1, 2, 3, 4, 5
-TABLES = {"ManicMinerBot": 0x6DFA5C, "Omega": 0x6DB2A8, "Zeta": 0x6DA244, "Alpha": 0x6DB100, "Ramulken": 0x6DDAC4, "BaseAlpha": 0x6DE26C, "ArachnusBall": 0x6DF494, "Arachnus": 0x6DD998, "AutrackBlack": 0x6DF528, "Autrack": 0x6DCC54, "BlobThrower": 0x6DF04C, "BlockingPlant": 0x6DF960, "": 0x6D5C08, "BehaviorTree": 0x6DF5B0, "Boss": 0x6DA094,
+TABLES = {"ManicMinerBot": 0x6DFA5C, "Queen": 0x6DB314, "Omega": 0x6DB2A8, "Zeta": 0x6DA244, "Alpha": 0x6DB100, "Ramulken": 0x6DDAC4, "BaseAlpha": 0x6DE26C, "ArachnusBall": 0x6DF494, "Arachnus": 0x6DD998, "AutrackBlack": 0x6DF528, "Autrack": 0x6DCC54, "BlobThrower": 0x6DF04C, "BlockingPlant": 0x6DF960, "": 0x6D5C08, "BehaviorTree": 0x6DF5B0, "Boss": 0x6DA094,
           "Robot": 0x6DB3CC, "ChuteLeech": 0x6DE9AC, "Drivel": 0x6DC10C, "DrivelStronger": 0x6DFD88, "FleechSwarm": 0x6DF0D4, "Gamma": 0x6DB1EC, "Glowfly": 0x6DCD98, "Gravitt": 0x6DCDF8, "GravittAdamant": 0x6DFDE8, "Gullugg": 0x6DCE58, "Gunzoo": 0x6DC21C, "Hornoad": 0x6DCEB8, "HornoadStronger": 0x6DFF40, "Moheek": 0x6DC378, "Moto": 0x6DA120, "MotoStronger": 0x6DF658, "Autoad": 0x6DC0AC,
           "RockIcicle": 0x6DEB1C, "Halzyn": 0x6DC2A4, "Gawron": 0x6DC16C, "Tsumuri": 0x6DD03C, "WallfireFlameBlack": 0x6E0248, "WallfireFlame": 0x6DFB98,
           "Wallfire": 0x6DDB74, "WallfireBlack": 0x6DFB38, "AutoadBlack": 0x6DEFEC, "Metroid": 0x6DCF40}
@@ -85,7 +85,7 @@ def main():
     sounds_noted.listen(0x103580, 0x307608)
     guest.begin()
     for at, text in {0x708170: b"DEFAULT", 0x7082EC: b"FLESH_IMPACT", 0x708F8C: b"WALL_IMPACT", 0x708D10: b"SHIELD_IMPACT", 0x749FF4: b"weapons/ice_hit_01.wav", 0x749FF8: b"weapons/ice_hit_02.wav",
-                     0x749FFC: b"weapons/ice_hit_03.wav"}.items():
+                     0x749FFC: b"weapons/ice_hit_03.wav", 0x7049F8: b""}.items():
         guest.new_name(at, text)
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     follows = {name: int(what) for name, what in (each.split(":") for each in ours.stdout.readline().split())}

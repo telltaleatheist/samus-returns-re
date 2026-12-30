@@ -44,6 +44,8 @@ struct Function {
     // itself. Null when no file calls it.
     void (*told)(CTypedObject& object, MemoryStream& arguments) = nullptr;
     void (*with_object)(CTypedObject& object, CTypedObject* given) = nullptr;   // one that a script gives an object, null when that is gone. Null for all others
+    // One that gives a script an object, or nothing; `letters` may end with an object too, which can be missing. Null for all others
+    CTypedObject* (*makes)(CTypedObject& object, const Value* arguments, CTypedObject* given) = nullptr;
 };
 
 // The two of a class's functions that its record has.

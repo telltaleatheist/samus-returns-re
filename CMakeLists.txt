@@ -386,6 +386,9 @@ add_library(msr_game STATIC
   src/game/world/movement.cpp
   src/game/world/player_movement.cpp
   src/game/world/diggernaut_ai.cpp
+  src/game/world/queen_ai.cpp
+  src/game/world/queen_attacks.cpp
+  src/game/world/queen_combos.cpp
   src/game/world/diggernaut_ring.cpp
   src/game/world/diggernaut_wall.cpp
   src/game/world/diggernaut_death.cpp
@@ -1345,6 +1348,10 @@ add_executable(omega_stalactites_probe EXCLUDE_FROM_ALL tests/world/omega_stalac
 target_link_libraries(omega_stalactites_probe PRIVATE msr_game)
 add_executable(diggernaut_drills_probe EXCLUDE_FROM_ALL tests/world/diggernaut_drills_probe.cpp)
 target_link_libraries(diggernaut_drills_probe PRIVATE msr_game)
+add_executable(queen_combos_probe EXCLUDE_FROM_ALL tests/world/queen_combos_probe.cpp)
+target_link_libraries(queen_combos_probe PRIVATE msr_game)
+add_executable(queen_attacks_probe EXCLUDE_FROM_ALL tests/world/queen_attacks_probe.cpp)
+target_link_libraries(queen_attacks_probe PRIVATE msr_game)
 add_executable(diggernaut_lasers_probe EXCLUDE_FROM_ALL tests/world/diggernaut_lasers_probe.cpp)
 target_link_libraries(diggernaut_lasers_probe PRIVATE msr_game)
 add_executable(diggernaut_vortex_probe EXCLUDE_FROM_ALL tests/world/diggernaut_vortex_probe.cpp)

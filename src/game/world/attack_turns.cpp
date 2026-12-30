@@ -48,12 +48,12 @@ void AttackTurns::has_turn(const CEntity& creature) {
     if (const CAIComponent* const ai = ai_of(creature); at != m_members.end() && ai && ai->m_chosen) at->m_has_turn = true;
 }
 
-void AttackTurns::give_up(CEntity& creature) {
+void AttackTurns::give_up(CEntity& creature, bool given_up) {
     CAIComponent* const ai = ai_of(creature);
     if (!ai) return;
     List<Member>& members = attack_turns().m_members;
     if (const auto at = find(members, creature); at != members.end()) at->m_has_turn = false;
-    if (ai->m_chosen) ai->let_attack_go();
+    if (ai->m_chosen) ai->let_attack_go(given_up);
 }
 
 // One without an attack at play has no turn, unless its state keeps what it chose.

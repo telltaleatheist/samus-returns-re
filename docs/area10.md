@@ -50,7 +50,7 @@ Ported: [larva.md](larva.md). `CMetroidAIComponent` (made at 0x369304) and its a
 
 ## The Queen
 
-Her AI is `CQueenAIComponent`, her settings 0x789D08.
+Her AI is `CQueenAIComponent`, her tunable numbers 0x789D08. Her settings, and how her attacks follow each other, are ported: [queen.md](queen.md).
 
 - **Three stages**, by how much of her life is left. Which attacks follow each other in a stage is written in **a script of her own**, `Queen.CreateComboTree`, called at 0x319CC0. 0x31BE2C (3,748 bytes) picks the next one. It also asks how many Power Bombs Samus has left.
 - **Her attacks:** she walks forward and back, crushes, lunges, stamps so that the ground shakes, roars so that Samus is blown away, throws balls of plasma, and sends arcs of plasma along the floor, the ceiling and the walls. "Abuse" kinds answer someone who stays where she shouldn't, by their name.
@@ -108,13 +108,14 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 |---|---|---|---|---|---|
 | 1 | the Metroids, first part: AI, flight, life, death with the count, the doors; the scene `intrometroidboss` | all ten can be frozen and killed, and the valve breaks | **done**, 20 with the steering | 8 | |
 | 2 | the Metroids, second part: they take hold and drain her (0x285B9C, 0x284D30, 0x285124, 0x253EA8, 0x253C50), and her panic | one holds her, and a bomb frees her | **done** | 5 | 1 |
-| 3 | the Queen, first part: scene, settings, AI, her combos from the script, what hurts her, the stages; walking, and an attack that does nothing. The largest row: settings (14.8) and combos can be a hand-in before it | she comes, walks, is hurt and staggers | 48.8 | 8 | |
-| 4 | the Queen: crush, lunge and stamp | each one hits her | 5.8 | 3 | 3 |
-| 5 | the Queen: the roar | it blows her away | 6.4 | 3 | 3 |
-| 6 | the Queen: the arcs of plasma | floor, ceiling and walls | 16.2 | 5 | 3 |
-| 7 | the Queen: the balls of plasma | they fly and burst | 5.4 | 3 | 3 |
-| 8 | the Queen: grapple, camera, mouth and inside, with bombs, Power Bomb and Energy Wave there; both scenes of the spitting | in by the mouth, and out in each of the ways | 17.6 | 8 | 3 |
-| 9 | the Queen: the end, with the Power Bomb that kills at once, the scene of her death and event 64; the whole fight played | she is beaten, and it is so after a save | in 3 | 3 | 4 to 8 |
+| 3 | the Queen, first part: her settings, her script's combos and the choice between them ([queen.md](queen.md)) | nothing shows yet; compared with the original | **done**, 25.4 | 5 | |
+| 3b | the Queen, second part: her states (0x31D070) and how she begins (0x31E2A8); what hurts her and how much (0x31E0C8, 0x31BA20), the hit that staggers her and the last stagger (0x31B3C8, 0x31B904), what her actions tell her (0x31B5D8), that she hit Samus (0x31A56C, 0x31D518), the change of stage and its share (0x31D754), the time after which an attack fails (0x3198BC), her touch (0x39C810), the blocks that her script puts back (0x31A518); the scene `introqueen`. Then the gate in `make_component` goes | she comes, walks, plays her combos with attacks that do nothing, is hurt and staggers | 6 | 5 | 3 |
+| 4 | the Queen: crush, lunge and stamp | each one hits her | 0.8 | 2 | 3b |
+| 5 | the Queen: the roar | it blows her away | 4.6 | 3 | 3b |
+| 6 | the Queen: the arcs of plasma, with the list that her AI keeps of them (0x319904, 0x31A7D4) | floor, ceiling and walls | 12.5 | 5 | 3b |
+| 7 | the Queen: the balls of plasma | they fly and burst | 2.4 | 3 | 3b |
+| 8 | the Queen: grapple, camera, mouth and inside, with bombs, Power Bomb and Energy Wave there; both scenes of the spitting | in by the mouth, and out in each of the ways | 17.6, and 3.7 of her AI | 8 | 3b |
+| 9 | the Queen: the end, with the Power Bomb that kills at once, the scene of her death and event 64; the whole fight played | she is beaten, and it is so after a save | 1.6 | 3 | 4 to 8 |
 | 10 | the Spider Boost (0x33FFEC, 0x33C69C, 0x341684, 0x34145C, 0x33F458) | the ball shoots off and stops at a wall | 2.4 | 3 | |
 | 11 | the Baby, first part: its scene, how it is made, AI and following | it follows her, through a door and after a Continue | 25.8 | 8 | |
 | 12 | the Baby, second part: the walls of crystal | the way back is open up to the elevator | 5.3 | 3 | 11 |
@@ -130,6 +131,8 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 22 | on foot, Area 10 up to the Queen | with a gamepad's buttons alone | | 5 | 1, 2 |
 | 23 | on foot, from the Queen to Ridley | the same | | 5 | 9, 12 |
 
-Some 278 KB and 113 points in all, row 1 with it: 13 for the Metroids, 33 for the Queen, 14 for the Baby, 26 for Ridley, 11 for the ending, 16 for the rest.
+**Rows 3 to 7 and 9 were measured anew** (2026-12-30) without each class's registration, which was more than half of rows 3 and 4. Of row 3's 48.8 KB there are some 6 left to do for 3b, and 7.4 belong to rows 6, 8 and 9. Row 8 still has its first size.
+
+Some 114 points in all, row 1 with it: 13 for the Metroids, 34 for the Queen, 14 for the Baby, 26 for Ridley, 11 for the ending, 16 for the rest.
 
 **What can go side by side:** the Metroids, the Queen, the Baby, the storm with Ridley, the Spider Boost and the credits don't wait for each other. The levels' own starting points lead to each of them.
