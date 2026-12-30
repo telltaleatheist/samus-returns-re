@@ -14,7 +14,10 @@ const Part kParts[] = {
         const Omega it = omega();
         if (since == 0) begins(), without_plasma(it);
         look(since);
-        if (stands(it) && std::fabs(here().x - it.at().x) > 500) puts_before(it, 380 + 5 * float(first_number));
+        // In the end of its arena only its plasma and its leap are left to it, so without those it would stand there for good.
+        static uint32_t stood = 0;
+        stood = stands(it) ? stood + 1 : 0;
+        if (stands(it) && (std::fabs(here().x - it.at().x) > 500 || stood > 180)) puts_before(it, 380 + 5 * float(first_number));
         if (since < 1200 || !stands(it) || did["attackclaw3"] + did["attackclaw3fast"] == 0 || did["attacktail2"] == 0 || came["SLAP"].hit == 0) return false;
         tell();
         check(came["CLAW"].hit > 0 && came["TAIL"].hit > 0 && came["SLAP"].hit > 0, "its claws, its tail and its slap each hit her");

@@ -1,17 +1,23 @@
 // The AI of the Diggernaut that Samus fights in Area 7. docs/diggernaut.md. The machine that hunts her in Area 4 is another actor (diggernaut_chase.h).
 #pragma once
 #include <cstdint>
+#include <initializer_list>
 
 #include "game/base/string_id.h"
 #include "game/sound/sound_id.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/boss_ai.h"
+#include "game/world/diggernaut_drills.h"
 
 namespace msr::game {
 
 struct JointControl;
 
-// Left out: its nine attacks (0x0043FA74), and how far a bomb is put in the last stage (+0x7B0, 220, which 0x003D8F60 reads). vtable 0x006DFA5C
+// What all attacks of the machine have in common: a preset for each stage, off or as likely as any other, near and far. In 0x0043FA74
+void fill_attack(CCharClassAttack& attack, const char* name, const char* action, std::initializer_list<bool> stages);
+
+// Left out: of its nine attacks (0x0043FA74) ROTATINGLASER1 (+0x348, 0x00440FE4), ROTATINGLASER2 (+0x3E4, 0x00441158), MULTIPLEPIERCINGLASER (+0x480), ABSORPTIONVORTEX (+0x508), ROCKTHROWING (+0x5AC, 0x00440894) and
+// ROCK+LASER (+0x67C), in that order after the other three; and how far a bomb is put in the last stage (+0x7B0, 220, which 0x003D8F60 reads). vtable 0x006DFA5C
 class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x7CC;
@@ -22,6 +28,7 @@ class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
     void after_reading() override;                                   // its number is of the constructor. @ 0x004417F4
     void name_death_cameras() override;                              // @ 0x00440768
     void add_presets() override { m_presets += 3; }                  // its stages; none begins by how much life is left. @ 0x0043FD44
+    void add_attacks() override;                                     // @ 0x0043FA74
     Bounds3 fight_box(const CEntity& own) const override;            // with much room, and most while it is stunned. @ 0x005CAAC0
     Struck struck(const CEntity&) const override { return Struck::kBlocked; }   // @ 0x005CAAB8
     ElectrifiedReaction reaction_to_armor(const Hit& hit) const override;   // its turning laser doesn't throw it. @ 0x005CABFC
@@ -29,6 +36,9 @@ class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
     float head_life(int32_t stage) const;            // at first. A whole number. @ 0x005CAA18
     float head_life_again(int32_t stage) const;      // once it was used up. The same. @ 0x005CAA68
 
+    CCharClassManicMinerBotWhippingDrillsAttack m_whipping_drills;   // +0x194
+    CCharClassManicMinerBotRotatingDrillsAttack m_rotating_drills;   // +0x23C
+    CCharClassManicMinerBotCrushingDrillsAttack m_crushing_drills;   // +0x2C0
     StringId m_bumped_effect;                        // +0x74C
     float m_drill_wave_after = 0;                    // +0x750, seconds
     int32_t m_laser_rounds_1 = 0;                    // +0x754
@@ -64,7 +74,7 @@ class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
 
 // Its head has a life of its own in each of three stages, and all that hits it counts for that alone. Used up, the machine lies stunned for a while with the drills of its arms on the floor; a bomb in one blows
 // that arm off, and the next stage begins.
-// Left out: its attacks (0x003DEBC0) and their order (0x003DBFD4); of the last stage the ring with its three bombs and the camera for it (in 0x003D9854, 0x003DB64C, 0x003DCF68 and 0x003DD86C; 0x003DAAA8, 0x003DC30C,
+// Left out: six of its attacks, which only have to be added where the settings and take_settings have the others; of the last stage the ring with its three bombs and the camera for it (in 0x003D9854, 0x003DB64C, 0x003DCF68 and 0x003DD86C; 0x003DAAA8, 0x003DC30C,
 // 0x003DC9E0, 0x003D8F60); its death (0x003DCC0C); and the flash of what the model lost or kept (0x0026694C). vtable 0x006DA848
 class CManicMinerBotAIComponent : public CBossAIComponent {
  public:
@@ -73,6 +83,7 @@ class CManicMinerBotAIComponent : public CBossAIComponent {
     static void declare(Declare<CManicMinerBotAIComponent>& d);      // @ 0x003DAF40
     const CClass* get_class() const override { return &s_class; }
 
+    void take_settings(CCharClassComponent* its, bool its_own) override;   // @ 0x003DEBC0
     void pre_begin_play() override;                                  // @ 0x003D9404
     void renew() override;                                           // @ 0x003DA038
     void begin_play() override;                                      // @ 0x003DE640
@@ -82,6 +93,10 @@ class CManicMinerBotAIComponent : public CBossAIComponent {
     void has_hurt(CEntity& who, const Hit& hit) override;            // @ 0x003DA0D4
     void happened(int16_t kind, NamedValues* arguments) override;    // @ 0x003DB64C
     void attack_begun(const CAttack& attack) override;               // @ 0x003D94F4
+    // After so many attacks one comes in which it can be hurt, if any may, and no turning laser before that; in the last stage no vortex either. In the first stage no rocks until its drills were whipped and turned. @ 0x003DBFD4
+    void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;
+    CAttack* next_after(const CAttack& attack) const;                // as if that one were over, whichever way it looks. @ 0x003DAFF0
+    bool goes_over_from(const CAttack& attack);                      // ends that one and begins the next in the same step, if that is another one. In 0x00443320 and 0x00442E1C
 
     const CCharClassManicMinerBotAIComponent& settings() const { return *static_cast<const CCharClassManicMinerBotAIComponent*>(own()); }
     void dead_scene_ends();                                          // "OnDeadCutsceneEnd", which the level's script calls. @ 0x003DAD48
@@ -100,10 +115,15 @@ class CManicMinerBotAIComponent : public CBossAIComponent {
     bool m_lost_right = false;                       // +0xB1D
     float m_drills_pass_for = 0;                     // +0xB20, seconds left in which its drills on the floor stop no one, as they hurt her
     int32_t m_last_stuns = 0;                        // +0xB28, how often it was stunned in the last stage
+    bool m_has_whipped = false;                      // +0xBA8, its drills
+    bool m_has_turned_drills = false;                // +0xBA9
     EntityHandle m_power_bomb;                       // +0xBEC, the item that is hidden until it is dead
     float m_own_light[4] = {1, 1, 1, 1};             // +0xBF0, that its first material has when it isn't stunned
     float m_own_ring_light[4] = {1, 1, 1, 1};        // +0xC00, and its second
     sound::SoundId m_stunned_sound = 0;              // +0xC34
+    CManicMinerBotWhippingDrillsAttack m_whipping_drills;   // +0xC44
+    CManicMinerBotRotatingDrillsAttack m_rotating_drills;   // +0xC6C
+    CManicMinerBotCrushingDrillsAttack m_crushing_drills;   // +0xC90
 
  protected:
     void preset_changed() override;                                  // @ 0x003DC6AC

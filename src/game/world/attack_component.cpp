@@ -13,6 +13,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/attack_turns.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/gun_component.h"
@@ -127,11 +128,11 @@ bool CAttackComponent::start_attack(float seconds, const StringId& action, uint3
     return plays;
 }
 
-// Left out: that it no longer waits for its turn to attack (0x0015D4F0), and that its AI lets go of the attack it chose (0x00256B58).
 void CAttackComponent::end_attack() {
     if (m_keeps) return;
     m_ended_at = g_game->m_game_time;
     ends();
+    AttackTurns::give_up(*entity);                   // 0x00274428
 }
 
 // "Colliders" names the kinds that do it; of all without that.

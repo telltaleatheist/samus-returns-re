@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cstring>
+#include <initializer_list>
+#include <memory>
 #include <numbers>
 #include <span>
 #include <vector>
@@ -51,7 +53,7 @@ constexpr float kWhite[4] = {1, 1, 1, 1};            // 0x00787D00
 constexpr float kFades = 0.3f;                       // seconds
 
 const StringId kLight("MP_ManicMtl00_15"), kRingLight("MP_ManicMtl00_21"), kDrillsOnFloor("drillstundownin"), kDrillOfLeft("drillleftstundownin"), kDrillOfRight("drillrightstundownin"), kDrills("drillstun"),
-    kLightning("elecrays");
+    kLightning("elecrays"), kLaser1("ROTATINGLASER1"), kLaser2("ROTATINGLASER2"), kVortex("ABSORPTIONVORTEX"), kRocks("ROCKTHROWING");
 
 // Of its tree, each for a joint that stays as it is at rest, once the control has a share.
 const StringId kRings[] = {StringId("headringsmall"), StringId("headringbig")}, kLeftDrills[] = {StringId("leftarm01"), StringId("leftarm02"), StringId("leftarm03")},
@@ -131,6 +133,26 @@ void CCharClassManicMinerBotAIComponent::declare(Declare<CCharClassManicMinerBot
     d.field<&C::m_death_close_camera>("m_sDeathCloseCamera", "actors/characters/manicminerbot/cameras/deathclose.bccam");
 }
 
+void fill_attack(CCharClassAttack& attack, const char* name, const char* action, std::initializer_list<bool> stages) {
+    attack.m_name = StringId(name), attack.m_action = StringId(action);
+    attack.m_flying = CCharClassAttack::Flying::kEither;
+    attack.m_on_screen_for = 0.01f;
+    for (const bool on : stages) {
+        auto preset = std::make_unique<CAttackPreset_Default>();
+        preset->set_defaults();
+        if (on) preset->m_looks_to_target = false, preset->m_near = preset->m_medium = preset->m_far = 1;
+        else preset->m_enabled = false;
+        attack.add_preset(std::move(preset));
+    }
+}
+
+void CCharClassManicMinerBotAIComponent::add_attacks() {
+    fill_attack(m_whipping_drills, "WHIPPINGDRILLS", "", {true, false, false});   // 0x00440B40
+    fill_attack(m_rotating_drills, "ROTATINGDRILLS", "attackrotatingdrillsinit", {true, false, false});
+    fill_attack(m_crushing_drills, "CRUSHINGDRILLS", "attackcrushingdrills", {false, false, true});
+    m_crushing_drills.m_wave_seconds = m_drill_wave_after;
+}
+
 void CCharClassManicMinerBotAIComponent::after_reading() {
     CCharClassBossAIComponent::after_reading();
     m_chooses_ahead = true;
@@ -170,6 +192,16 @@ float CCharClassManicMinerBotAIComponent::head_life_again(int32_t stage) const {
     return stage < 0 || stage > kLastStage ? 0.0f : float(crt::to_s32(stage == 0 ? m_head_life_1_again : stage == 1 ? m_head_life_2_again : m_head_life_3_again));
 }
 
+// In the order of the original's list, by which they are drawn.
+void CManicMinerBotAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
+    CBossAIComponent::take_settings(its, its_own);
+    const auto* const own = dynamic_cast<const CCharClassManicMinerBotAIComponent*>(its);
+    const auto add = [this](CAttack& attack, const CCharClassAttack* of) { m_attacks.append(&attack), attack.take_settings(of); };
+    add(m_whipping_drills, own ? &own->m_whipping_drills : nullptr);
+    add(m_rotating_drills, own ? &own->m_rotating_drills : nullptr);
+    add(m_crushing_drills, own ? &own->m_crushing_drills : nullptr);
+}
+
 // Left out: an effect of its laser is made ahead (0x0017C6B0).
 void CManicMinerBotAIComponent::pre_begin_play() {
     CBossAIComponent::pre_begin_play();
@@ -183,6 +215,7 @@ void CManicMinerBotAIComponent::renew() {
     CBossAIComponent::renew();
     m_lost_left = m_lost_right = false;
     m_last_stuns = 0;
+    m_has_whipped = m_has_turned_drills = false;
     change_to(State::kActs);
 }
 
@@ -221,8 +254,52 @@ void CManicMinerBotAIComponent::preset_changed() {
     m_attacks_begun = 0;
 }
 
+// The original knows each by its place in the machine.
+void CManicMinerBotAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool) const {
+    constexpr uint32_t kInARow = 1, kLeftOut = 4;
+    List<CAttack*>& may = asked.m_may;
+    if (may.size() < 2) return;
+    const auto first_of = [&](std::initializer_list<const StringId*> names) {
+        return std::find_if(may.begin(), may.end(), [&](const CAttack* each) { return std::ranges::any_of(names, [&](const StringId* name) { return each->name() == *name; }); });
+    };
+    if (preset == 0 && !(m_has_whipped && m_has_turned_drills))
+        if (CAttack** const at = first_of({&kRocks}); at != may.end()) may.remove_at(uint32_t(at - may.begin()));
+    if (m_attacks_before_open >= 0 && m_attacks_before_open <= m_attacks_begun)
+        if (CAttack** const at = first_of({&kLaser1, &kLaser2, &kVortex}); at != may.end()) {
+            CAttack* const open = *at;
+            may.clear();
+            may.append(open);
+            return;
+        }
+    const auto waits = [&](const CAttack* each) { return each->name() == kLaser1 || each->name() == kLaser2 || (preset == kLastStage && each->name() == kVortex); };
+    for (uint32_t i = 0; i < may.size();)
+        if (waits(may.begin()[i])) may.remove_at(i);
+        else ++i;
+    order_varied(asked, preset, kInARow, kLeftOut);
+}
+
+CAttack* CManicMinerBotAIComponent::next_after(const CAttack& attack) const {
+    List<AttackDone> done = m_done;
+    done.append({&attack, game_entities().game_time()});
+    AttackAsked asked;
+    asked.m_own = entity;
+    asked.m_done = &done;
+    asked.m_minds_look = false;
+    return choose_attack(asked, false);
+}
+
+bool CManicMinerBotAIComponent::goes_over_from(const CAttack& attack) {
+    constexpr float kAsActionSays = -1.0f;
+    constexpr uint32_t kStarts = 1;
+    auto* const part = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack));
+    CAttack* const next = part ? next_after(attack) : nullptr;
+    if (!next || next == &attack) return false;
+    part->end_attack();
+    part->begin(kAsActionSays, next, kStarts, StringId(""), 0);
+    return true;
+}
+
 void CManicMinerBotAIComponent::attack_begun(const CAttack& attack) {
-    static const StringId kLaser1("ROTATINGLASER1"), kLaser2("ROTATINGLASER2"), kVortex("ABSORPTIONVORTEX");
     CBossAIComponent::attack_begun(attack);
     const StringId name = attack.m_its ? attack.m_its->m_name : StringId();
     if (name != kLaser1 && name != kLaser2 && (stage() != kLastStage || name != kVortex)) {

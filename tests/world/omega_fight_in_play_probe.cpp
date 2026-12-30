@@ -26,15 +26,15 @@ std::vector<SDL_Scancode> plays_on(const Omega& it, uint32_t since) {
     }
     struck = 0;
     if (std::strncmp(does, "attackbite", 10) == 0) return {};                        // she waits for it
-    // A missile in its open chest while it reels from that begins the hold.
+    // A missile in its open chest while it reels from that begins the hold; from where she struck she can't aim at it, so she runs under it first.
     const bool reels = is(does, "attacksynchrofail");
     Collider& chest = *dynamic_cast<CCollisionComponent*>(it.own->way(Way::kCollision))->find_kind(StringId("chest"));
     chest.find_bounds();
     const Vector3 at{(chest.m_bounds.least.x + chest.m_bounds.most.x) / 2, (chest.m_bounds.least.y + chest.m_bounds.most.y) / 2, 0};
     const float side = here().x < at.x ? -1.0f : 1.0f, high = at.y - here().y - 20;
     // There it is just aslant above her. While she waits for an attack that is missing she stays farther off: it doesn't leap at one who is near, and it comes out of the corner to her.
-    const float away = !holds_fire ? high : came.contains("CRUSHINGJUMP") ? 700 : 1000, goal = at.x + side * away, off = std::clamp(goal, it.ai->m_arena_left->x + 100, it.ai->m_arena_right->x - 100) - here().x;
-    if (!reels && std::fabs(off) > 45) return {off > 0 ? kRight : kLeft};
+    const float away = !holds_fire || reels ? high : came.contains("CRUSHINGJUMP") ? 700 : 1000, goal = at.x + side * away, off = std::clamp(goal, it.ai->m_arena_left->x + 100, it.ai->m_arena_right->x - 100) - here().x;
+    if (std::fabs(off) > 45) return {off > 0 ? kRight : kLeft};
     bool in_line = false;
     std::vector<SDL_Scancode> keys = aims_at(at, &in_line);
     keys.push_back(kMissiles);
