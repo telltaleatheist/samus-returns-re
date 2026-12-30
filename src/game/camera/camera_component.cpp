@@ -18,6 +18,7 @@
 #include "game/graphics/scene_layers.h"
 #include "game/reflection/declare.h"
 #include "game/script/arguments.h"
+#include "game/world/cutscene.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/scenario.h"
@@ -116,6 +117,11 @@ void CCameraComponent::start_camera(float field, float nearest, float farthest, 
         made->set_up(*this, of.name, position, direction);
         m_controllers.append(made);
     }
+}
+
+void CCameraComponent::see_from(float nearest) {
+    m_kept_nearest = g_cutscenes.plays() ? g_cutscenes.take().m_nearest : m_nearest;
+    m_nearest = nearest;
 }
 
 CCameraCtrl* CCameraComponent::controller(const StringId& name) const {

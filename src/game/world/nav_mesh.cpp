@@ -66,7 +66,7 @@ bool NavMesh::read(data::Bytes bytes, Blocks* blocks) {
     if (count > 0) m_polygons.resize(uint32_t(count));   // at once, as blocks keep where theirs is
     for (NavPolygon& polygon : m_polygons) {
         const auto group = file.take<uint8_t>(), block = file.take<uint8_t>();
-        polygon.m39 = file.flag();
+        polygon.m_is_narrow = file.flag();
         if (group != 0xFF || block != 0xFF) {
             polygon.m_of_block = true;
             polygon.m_open = false;

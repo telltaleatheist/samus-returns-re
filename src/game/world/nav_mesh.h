@@ -37,7 +37,7 @@ struct NavPolygon {                                  // @ 0x00192360
     // +0x34 not kept, 4 bytes: the mesh it is of
     // While its block isn't broken it is closed. Left out: that those who go by it hear of a change (0x00191BBC, 0x002BB3F8).
     bool m_open = true;                              // +0x38
-    bool m39 = false;                                // +0x39, the file's; what goes along a way is told of it, and nothing ported asks
+    bool m_is_narrow = false;                        // +0x39, the file's: mostly of narrow passages. Who goes along a way may keep to its line there
 };
 
 struct NavCorners { uint16_t from, to; };
@@ -93,7 +93,7 @@ class NavMesh {
 
     List<NavPolygon> m_polygons;                     // +0x08
     List<Vector2> m_corners;                         // +0x20
-    // +0x38 not kept, 4 bytes: a z for all, which only places have that nothing asks for it
+    // +0x38 not kept, 4 bytes: the z of a way's places, which are at 0 here: what it is wasn't found
     // +0x3C not kept, 132 bytes: who hears that a polygon closed or opened
     List<NavRoute> m_routes;                         // +0xC0, there a table by name, 44 bytes
     List<NavFloors> m_floors;                        // +0xEC, there a table by name, 48 bytes

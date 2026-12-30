@@ -33,8 +33,6 @@ constexpr Known kKnown[] = {
     {"CADNScannerUserComponent", kPlain},
     {"CArachnusBallMovement", &CCharClassEnemyMovement::s_class},
     {"CArachnusEnergyWaveMovement", &CCharClassProjectileMovement::s_class},
-    {"CBabyHatchlingCreationComponent", kPlain},
-    {"CBabyHatchlingMovement", &CCharClassEnemyMovement::s_class},
     {"CBombMovement", &CCharClassWeaponMovement::s_class},
     {"CBombQueenMovement", &CCharClassWeaponMovement::s_class},
     {"CCallbacksComponent", kPlain},

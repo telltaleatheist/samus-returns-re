@@ -54,10 +54,7 @@ void CReturnToPathAction::begin() {
     if (!path || !find_goal(*path, &m_goal, &far) || !g_nav_mesh) return;
     const CEnemyMovement* const moves = enemy_movement_of(m_entity);
     const float half = moves ? canonical(moves->half_side() * 1.5f) : 0;
-    const std::vector<Vector2> found = find_way(*g_nav_mesh, half, plane::xy(m_entity->place.place()), plane::xy(m_goal), ai->own() && ai->own()->m_through_blocks);
-    if (found.empty()) return;
-    m_way.lines.assign(1, {});
-    for (const Vector2& each : found) m_way.lines[0].push_back(plane::flat(each));
+    if (!find_way(*g_nav_mesh, half, plane::xy(m_entity->place.place()), plane::xy(m_goal), ai->own() && ai->own()->m_through_blocks, m_way)) return;
     NavigationOrder order;
     order.kind = NavigationOrder::Kind::kFollowPath;
     order.how_much = 1.0f;

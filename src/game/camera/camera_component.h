@@ -50,6 +50,7 @@ class CCameraComponent : public CComponent {
     void stop_shake(CCameraFX& preset);                              // @ 0x002EB8B0
     bool is_shaken_by(const CCameraFX& preset) const;                // in 0x0027085C
     void stop_shaking();                                             // @ 0x001C6B10
+    void see_from(float nearest);                    // for a while; what is given back is what it was before the scene, if one plays. @ 0x002EBDE8
     void stop_file() const;                                          // @ 0x001344BC
     void look_as_at_first() const;                                   // back along z, with the field it was made with. @ 0x0013455C
     // The first at play is there from now on, and wants to be. Nothing without one.
@@ -93,7 +94,8 @@ class CCameraComponent : public CComponent {
     float m_roll = 0;                                // +0xD0
     float m_nearest = 100.0f;                        // +0xD4, m_fDefaultNear. A camera sees from 10 on all the same
     float m_farthest = 60000.0f;                     // +0xD8, m_fDefaultFar
-    // +0xDC not kept, 8 bytes: the nearest and farthest of a cutscene (0x002EBDE8, 0x002EB978)
+    float m_kept_nearest = 0;                        // +0xDC, what a scene's action gives back
+    // +0xE0 not kept, 4 bytes: the same for the farthest (0x002EB978)
     float m_default_interp = 1.0f;                   // +0xE4, m_fDefaultInterp
     float m_current_interp = 1.0f;                   // +0xE8, how fast the first at play goes
     float m_since_round = 1.0f;                      // +0xEC, seconds since the first last looked for where it wants to be

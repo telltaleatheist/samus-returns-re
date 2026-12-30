@@ -33,6 +33,7 @@ The cartridge has 17, with 255 to 1124 polygons. A polygon has up to 36 corners.
 3. An edge must be at least twice the radius wide, unless one of its ends has no wall (0x5DB598, 0x5DB674). The first polygon may be left through any edge, however narrow.
 4. After 150 polygons, or with 150 waiting, it gives up: then there is no way. A polygon can wait more than once, by ways of different lengths. So a place at the far end of a level isn't found, though one could get there.
 5. The way through the edges is pulled tight like a string (0x6BEFB0), the radius away from the corners that it goes around.
+6. Each place of the way says whether it is at a polygon that the level's file calls narrow. The Baby keeps to the line there ([baby.md](baby.md)). When the way only passes such a polygon the original means to mark the place before it, but marks a copy that it throws away (0x6C04B8).
 
 ## The path along the ground
 

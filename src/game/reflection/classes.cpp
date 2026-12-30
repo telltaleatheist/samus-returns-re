@@ -2,6 +2,7 @@
 // fails when one is missing or out of order.
 #include "game/behavior/arachnus_behaviors.h"
 #include "game/behavior/autoad_behaviors.h"
+#include "game/behavior/baby_behaviors.h"
 #include "game/behavior/base_condition.h"
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
@@ -82,6 +83,9 @@
 #include "game/world/hornoad_stronger_ai.h"
 #include "game/world/gravitt_ai.h"
 #include "game/world/interpolation_component.h"
+#include "game/world/baby_ai.h"
+#include "game/world/baby_creation.h"
+#include "game/world/baby_movement.h"
 #include "game/world/larva_ai.h"
 #include "game/world/moto_ai.h"
 #include "game/world/rock_icicle.h"
@@ -287,6 +291,14 @@ std::span<CClass* const> all_classes() {
         &game::CSetWantsEnabledAction::s_class,
         &game::CAutoadSetTargetDetected::s_class,
         &game::CAutoadStalkTarget::s_class,
+        &game::CBabyHatchlingChangeSnap::s_class,
+        &game::CBabyHatchlingDestroyTargetBlock::s_class,
+        &game::CBabyHatchlingFollowAction::s_class,
+        &game::CBabyHatchlingLockTargetBlock::s_class,
+        &game::CBabyHatchlingNavigateToTargetBlock::s_class,
+        &game::CBabyHatchlingOnUseAction::s_class,
+        &game::CBabyHatchlingSamusShipAction::s_class,
+        &game::CBabyHatchlingTeleportOutOfFrustum::s_class,
         &game::CCheckDamageAndTurnAction::s_class,
         &game::CFleechSwarmDamageAction::s_class,
         &game::CForceRelaxWhenTargetIsClose::s_class,
@@ -312,6 +324,9 @@ std::span<CClass* const> all_classes() {
         &game::CIsMarkedToDelete::s_class,
         &game::CPosOnPathCondition::s_class,
         &game::CRandomCondition::s_class,
+        &game::CBabyHatchlingDistanceToTargetPointLessThan::s_class,
+        &game::CBabyHatchlingHasTargetBlock::s_class,
+        &game::CBabyHatchlingIsSamusUsingCondition::s_class,
         &game::CCanDoAcidDroolCondition::s_class,
         &game::CCanMetroidAttackCondition::s_class,
         &game::CGlowflyShouldEnterBurrowCondition::s_class,
@@ -407,6 +422,10 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAutrackEnergyShotAttack::s_class,
         &game::CAutrackAIComponent::s_class,
         &game::CCharClassAutrackAIComponent::s_class,
+        &game::CBabyHatchlingAIComponent::s_class,
+        &game::CBabyHatchlingCreationComponent::s_class,
+        &game::CBabyHatchlingMovement::s_class,
+        &game::CCharClassBabyHatchlingAIComponent::s_class,
         &game::CBlobThrowerSwarmAttack::s_class,
         &game::CCharClassBlobThrowerSwarmAttack::s_class,
         &game::CBlobThrowerAIComponent::s_class,

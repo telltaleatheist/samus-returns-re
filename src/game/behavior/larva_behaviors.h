@@ -73,7 +73,6 @@ class CFollowTargetAction : public CGotoAction {
     void let_go(bool hit);                           // @ 0x00287278
     void go_to(const Vector2& there);                // a new way when one is needed. @ 0x00284D30
     void say_how(NavigationOrder& order) const;      // @ 0x0028547C
-    bool find_way_there(const Vector2& from, float radius, bool through_blocks);   // to m_goal
 };
 
 // Its target is within the shape of its spawn point, and near, or seen: it was in view for long enough and no wall is between. vtable 0x006E3124

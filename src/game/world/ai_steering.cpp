@@ -110,6 +110,9 @@ void SteeringMode::take(const NavigationOrder& order, bool all) {
     take_one(its.brakes_by, given.brakes_by);
     take_one(its.brakes_within, given.brakes_within);
     take_one(its.stops_at_last, given.stops_at_last);
+    take_one(its.keeps_to_line, given.keeps_to_line);
+    take_one(its.keeps_to_line_by, given.keeps_to_line_by);
+    take_one(its.speed_off_line, given.speed_off_line);
 }
 
 // Where it looks is found anew in each step, whatever the order says.
@@ -157,7 +160,8 @@ void SteeringMode::steer(float delta, const Vector2& here) {
     float wanted = m_to_steer.how_much.value_or(0.0f), most = m_to_steer.follow.change_a_second.value_or(0.0f);
     m_wanted_speed = plane::times(toward, wanted);
     Vector2 change = delta > 0 ? plane::times(plane::minus(m_wanted_speed, m_speed), canonical(1.0f / delta)) : Vector2{0, 0};
-    if (turns_back(its.turns_back_below.value_or(0.0f))) {
+    const bool goes_back = turns_back(its.turns_back_below.value_or(0.0f));
+    if (goes_back) {
         most = canonical(most * its.turns_back_by.value_or(1.0f));
         if (!its.turns_at_once.value_or(false)) change = plane::times(plane::over_length({-m_speed.x, -m_speed.y}), most);
     } else if (its.brakes_before.value_or(false)) {
@@ -169,11 +173,24 @@ void SteeringMode::steer(float delta, const Vector2& here) {
             most = canonical(most * its.brakes_by.value_or(0.0f));
         }
     }
+    const float keeps_off_with = most;
+    if (const Vector3* const before = !goes_back && its.keeps_to_line.value_or(false) && m_is_narrow && m_before != kNowhere ? place_of(m_before) : nullptr) {   // FIX (A): without that place the original reads through null
+        constexpr float kHardly = 0.1f;
+        const float by = its.keeps_to_line_by.value_or(1.0f);
+        const Vector2 line = plane::minus(m_to, xy(*before)), gone = plane::minus(here, xy(*before));
+        const float side = canonical(gone.x * line.y - gone.y * line.x);
+        if (canonical(side - kHardly) > 0 || canonical(side + kHardly) < 0) {
+            most = canonical(most * by);
+            wanted = canonical(wanted * its.speed_off_line.value_or(1.0f));
+            const Vector2 back = side > 0 ? Vector2{-line.y, line.x} : Vector2{line.y, -line.x};
+            change = plane::plus(change, plane::times(plane::over_length(back), by));
+        }
+    }
     if (const float much = length(change); most < much && much != 0) change = plane::times(change, canonical(most / much));
     m_speed = plane::plus(m_speed, plane::times(change, delta));
     const auto* const movement = dynamic_cast<const CCharacterMovement*>(m_entity->way(Way::kEnemyMovement));
-    if (its.keeps_off.value_or(false) && far > its.keeps_off_beyond.value_or(0.0f) && movement) keep_off(delta, canonical(most * its.keeps_off_by.value_or(0.0f)), here, movement->stopping_too);
-    if (its.keeps_off_others.value_or(false)) keep_off(delta, canonical(most * its.keeps_off_others_by.value_or(0.0f)), here, its.others.value_or(uint16_t{0}));
+    if (its.keeps_off.value_or(false) && far > its.keeps_off_beyond.value_or(0.0f) && movement) keep_off(delta, canonical(keeps_off_with * its.keeps_off_by.value_or(0.0f)), here, movement->stopping_too);
+    if (its.keeps_off_others.value_or(false)) keep_off(delta, canonical(keeps_off_with * its.keeps_off_others_by.value_or(0.0f)), here, its.others.value_or(uint16_t{0}));
     const float now = length(m_speed);
     m_how_much = wanted < now ? wanted : now;
     if (wanted < now) m_speed = plane::times(plane::over_length(m_speed), m_how_much);

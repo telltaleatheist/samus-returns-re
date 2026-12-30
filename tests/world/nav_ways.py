@@ -39,6 +39,7 @@ def its_place():
     return guest.arg(0)
 
 
+marks = {}                                                                       # how many places of those ways are marked as narrow
 went = {}                                                                        # how often a search ended so, and with corners on its way
 for each, its in {0x1BEDB4: lambda: allocate(guest.arg(0)), 0x19E928: lambda: allocate(guest.arg(0)), 0x6B7FA8: lambda: 0,
                   0x1EB9FC: lambda: 1, 0x1D9E7C: its_place, ITS_ROUTE: lambda: creature["route"], ITS_TOUCH: lambda: creature["touch"]}.items():
@@ -151,8 +152,9 @@ def original(data, commands):
             call(0x6B82B4, way)
             call(0x6BF6F0, search + 4, way)
             found = guest.arg(0)
-            places = [words(way + 0x18 + 0x18 * i, 2) for i in range(word(way + 0xC))] if found else []
-            lines.append(f"way {found}" + "".join(f" {x:08x} {y:08x}" for x, y in places))
+            places = [(*words(way + 0x18 + 0x18 * i, 2), byte(way + 0x24 + 0x18 * i)) for i in range(word(way + 0xC))] if found else []
+            lines.append(f"way {found}" + "".join(f" {x:08x} {y:08x} {narrow}" for x, y, narrow in places))
+            marks["narrow"] = marks.get("narrow", 0) + sum(each[2] for each in places)
             how = ("nowhere" if NOTHING in (half(search + 4 + 0x12E4), half(search + 4 + 0x12F0)) else "straight" if found and len(places) == 2 else "around corners" if found
                    else "given up as too far" if 150 in (word(search + 0x264), word(search + 0x4C0)) else "no way")
             went[how] = went.get(how, 0) + 1
@@ -175,6 +177,8 @@ tell = lambda counts: ", ".join(f"{count} {kind}" for kind, count in sorted(coun
 def enough(least):
     if any(went.get(how, 0) < least for how in ("straight", "around corners", "given up as too far", "no way")):
         raise SystemExit(f"too few ways of some kind: {tell(went)}")
+    if marks["narrow"] < least:
+        raise SystemExit(f"too few narrow places: {marks}")
 
 
 # --- the files ---
@@ -432,7 +436,7 @@ def main():
         enough(50)
         if points < 300:
             raise SystemExit(f"too few spawn points with a path along the ground: {points}")
-        print(f"{files} files as the original does: " + tell(went) + f"; along the ground from {points} spawn points, and in all: " + tell(grounds) + "; " + ", ".join(f"{count} {kind}" for kind, count in sorted(seen.items()) if kind))
+        print(f"{files} files as the original does: " + tell(went) + f", {marks['narrow']} narrow places; along the ground from {points} spawn points, and in all: " + tell(grounds) + "; " + ", ".join(f"{count} {kind}" for kind, count in sorted(seen.items()) if kind))
         return
     rng = random.Random("ways")
     for i in range(120):
@@ -460,7 +464,7 @@ def main():
     enough(20)
     if any(sum(count for kind, count in grounds.items() if its in kind) < 20 for its in (*ENDS.values(), "found nothing")):
         raise SystemExit(f"too few paths along the ground of some kind: {tell(grounds)}")
-    print("120 made-up files as the original does, damaged ones refused: " + tell(went) + "; along the ground: " + tell(grounds) + "; " + ", ".join(f"{count} {kind}" for kind, count in sorted(seen.items()) if kind))
+    print("120 made-up files as the original does, damaged ones refused: " + tell(went) + f", {marks['narrow']} narrow places; along the ground: " + tell(grounds) + "; " + ", ".join(f"{count} {kind}" for kind, count in sorted(seen.items()) if kind))
 
 
 if __name__ == "__main__":

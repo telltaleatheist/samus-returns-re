@@ -64,7 +64,6 @@ struct WithinOrder {
 };
 
 // How to steer along a path. What isn't given is off or 0, but for what is said.
-// Left out: that it keeps to the line between two places where a block fills the polygon (+0xCB, +0xD0, +0xD8), which only nodes that aren't ported ask for.
 struct SteerOrder {
     std::optional<float> turns_back_by;              // +0x88, how much harder it brakes to turn back than it speeds up; 1 when it isn't given
     std::optional<float> turns_back_below;           // +0x90, the cosine of the angle from its way to the place
@@ -81,6 +80,9 @@ struct SteerOrder {
     std::optional<float> brakes_by;                  // +0xBC, as many times what it speeds up by
     std::optional<float> brakes_within;              // +0xC4, of the place; the square
     std::optional<bool> stops_at_last;               // +0xC9, the path's last place, and doesn't fly on; true when it isn't given
+    std::optional<bool> keeps_to_line;               // +0xCB, between two places, from one on that is at a narrow polygon
+    std::optional<float> keeps_to_line_by;           // +0xD0, how hard, and as many times faster it may change then; 1 when it isn't given
+    std::optional<float> speed_off_line;             // +0xD8, the share of its speed that it has beside the line; 1 when it isn't given
 };
 
 // What its AI wants. vtables 0x006E441C, to stand 0x006E4794, to follow a path 0x006E47C4, to stay within one 0x006E4C38, and to steer along one 0x006E4C84

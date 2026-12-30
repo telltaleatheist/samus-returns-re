@@ -121,6 +121,8 @@ add_library(msr_game STATIC
   src/game/behavior/glowfly_behaviors.cpp
   src/game/behavior/goto_behaviors.cpp
   src/game/behavior/larva_behaviors.cpp
+  src/game/behavior/steered_ways.cpp
+  src/game/behavior/baby_behaviors.cpp
   src/game/behavior/level_path_behaviors.cpp
   src/game/behavior/path_behaviors.cpp
   src/game/behavior/path_return_behaviors.cpp
@@ -400,6 +402,9 @@ add_library(msr_game STATIC
   src/game/world/diggernaut_rock.cpp
   src/game/world/diggernaut_rocks.cpp
   src/game/world/larva_ai.cpp
+  src/game/world/baby_ai.cpp
+  src/game/world/baby_creation.cpp
+  src/game/world/baby_movement.cpp
   src/game/world/laser_show.cpp
   src/game/world/diggernaut_chase.cpp
   src/game/world/faction_component.cpp
@@ -1120,6 +1125,8 @@ target_link_libraries(held_player_probe PRIVATE msr_data)
 add_executable(drained_in_play_probe EXCLUDE_FROM_ALL tests/world/drained_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(drained_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(drained_in_play_probe PRIVATE tests/graphics)
+add_executable(babies_probe EXCLUDE_FROM_ALL tests/world/babies_probe.cpp)
+target_link_libraries(babies_probe PRIVATE msr_game)
 add_executable(larva_ai_probe EXCLUDE_FROM_ALL tests/world/larva_ai_probe.cpp)
 target_link_libraries(larva_ai_probe PRIVATE msr_game)
 add_executable(queen_in_play_probe EXCLUDE_FROM_ALL tests/world/queen_in_play_probe.cpp src/app/run_game.cpp)
@@ -1134,6 +1141,9 @@ target_include_directories(queen_arcs_in_play_probe PRIVATE tests/graphics)
 add_executable(queen_balls_in_play_probe EXCLUDE_FROM_ALL tests/world/queen_balls_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(queen_balls_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(queen_balls_in_play_probe PRIVATE tests/graphics)
+add_executable(baby_in_play_probe EXCLUDE_FROM_ALL tests/world/baby_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(baby_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(baby_in_play_probe PRIVATE tests/graphics)
 add_executable(larvae_in_play_probe EXCLUDE_FROM_ALL tests/world/larvae_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(larvae_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(larvae_in_play_probe PRIVATE tests/graphics)

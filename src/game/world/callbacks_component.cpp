@@ -8,6 +8,7 @@
 #include "crt/random.h"
 #include "game/base/named_values.h"
 #include "game/camera/camera_around.h"
+#include "game/camera/camera_component.h"
 #include "game/camera/camera_presets.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_object.h"
@@ -271,7 +272,7 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 29: case 87: case 241: case 248:   // 0x00357DF8
             if (CDropComponent* const drops = drop_of(*entity)) drops->happened(kind, arguments);
             return;
-        case 16: case 17: case 24: case 27: case 32: case 34: case 61: case 69: case 70: case 73: case 92: case 98: case 99: case 119: case 122: case 123: case 141: case 146: case 158: case 189: case 190: case 191: case 193: case 225: case 243:   // 0x00357DA8. Left out: the other kinds that come there
+        case 16: case 17: case 24: case 27: case 32: case 34: case 58: case 61: case 69: case 70: case 73: case 92: case 98: case 99: case 119: case 122: case 123: case 141: case 146: case 158: case 189: case 190: case 191: case 193: case 225: case 243:   // 0x00357DA8. Left out: the other kinds that come there
             if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->happened(kind, arguments);
             return;
         case 153: {   // 0x00359804
@@ -284,6 +285,15 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             arguments->get_number(kWay[1], &way.y);
             arguments->get_number(kWay[2], &way.z);
             shake_camera(StringId(preset.c_str()), way);
+            return;
+        }
+        case 187: case 188: {   // 0x00359CA4, 0x00359CE8. FIX (A): what isn't said is 0, where the original takes what its stack holds
+            static const StringId kValue("Value");
+            CCameraComponent* const camera = game_camera(game_entities());
+            float nearest = 0;
+            if (kind == 187) arguments->get_number(kValue, &nearest);
+            if (camera && kind == 187) camera->see_from(nearest);
+            else if (camera) camera->m_nearest = camera->m_kept_nearest;
             return;
         }
         case 156: {   // 0x0035A2C8

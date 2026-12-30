@@ -390,7 +390,10 @@ class CBehaviorTreeAIComponent : public CAIComponent {
     static CClass s_class;   // @ 0x0077C6D0
     static void declare(Declare<CBehaviorTreeAIComponent>& d);
     const CClass* get_class() const override { return &s_class; }
-    void came_from_point() override;                                 // its values are those of its tree's file. @ 0x005C9614
+    void came_from_point() override { CAIComponent::came_from_point(), take_values_of_tree(); }   // @ 0x005C9614
+
+ protected:
+    void take_values_of_tree();                                      // its values are those of its tree's file. In 0x005C9614
 };
 
 // Whom it is after: the player, for one that isn't the player. Left out: another that its own part for it names (+0x198). @ 0x0019E80C

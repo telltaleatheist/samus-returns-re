@@ -496,8 +496,7 @@ void CAIComponent::find_path_along_ground() {
     movement->take_path(m_path);
 }
 
-void CBehaviorTreeAIComponent::came_from_point() {
-    CAIComponent::came_from_point();
+void CBehaviorTreeAIComponent::take_values_of_tree() {
     const auto* const its = dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(own());
     const BehaviorTreeFile* const file = its && g_behavior_tree_files ? g_behavior_tree_files->find(its->m_tree) : nullptr;
     if (file) m_values.take_from(&file->values, Blackboard::Take::kAll);

@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "game/behavior/node_values.h"
+#include "game/behavior/steered_ways.h"
 #include "game/behavior/target_conditions.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
@@ -20,7 +21,6 @@
 #include "game/world/attack_component.h"
 #include "game/world/ball_movement.h"
 #include "game/world/collision_component.h"
-#include "game/world/ai_steering.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
 #include "game/world/held_player.h"
@@ -68,26 +68,7 @@ namespace {
 
 constexpr uint16_t kFollowersKeepOff = 0x80;         // the layer of what they keep off as they follow her
 
-CAINavigationComponent* goes_by(const CEntity* entity) { return ai_of(entity) ? navigation_of(*entity) : nullptr; }
-
-// Its navigation's, while that is the one that it goes by.
-const SteeringMode* steering_of(const CAINavigationComponent& navigation) { return dynamic_cast<const SteeringMode*>(navigation.mode()); }
-
-NavigationOrder to_stand(CEntity& entity) {
-    NavigationOrder order;
-    order.kind = NavigationOrder::Kind::kStand;
-    order.look = Vector3{entity.place.angles().y > 0 ? 1.0f : -1.0f, 0, 0};
-    order.how_much = 0.0f;
-    order.place = entity.place.place();
-    return order;
-}
-
 float keeps_off_walls(const CEnemyMovement& movement) { return canonical(movement.half_side() + 10.0f); }
-
-bool goes_through_blocks(const CEntity* entity) {
-    const CAIComponent* const ai = ai_of(entity);
-    return ai && ai->own() && ai->own()->m_through_blocks;
-}
 
 CLarvaMetroidLifeComponent* larva_life_of(const CEntity& larva) { return dynamic_cast<CLarvaMetroidLifeComponent*>(larva.way(Way::kLife)); }
 
@@ -255,14 +236,6 @@ void CFollowTargetAction::circle(float delta) {
     go_to(to);
 }
 
-bool CFollowTargetAction::find_way_there(const Vector2& from, float radius, bool through_blocks) {
-    const std::vector<Vector2> found = find_way(*g_nav_mesh, radius, from, m_goal, through_blocks);
-    if (found.empty()) return false;
-    m_way.lines.assign(1, {});
-    for (const Vector2& each : found) m_way.lines[0].push_back(plane::flat(each));
-    return true;
-}
-
 // FIX (A): in a level without a file of its polygons there is no way, here and in go_to(); the original reads through null.
 void CFollowTargetAction::set_off() {
     m_state = State::kFollows;
@@ -278,7 +251,7 @@ void CFollowTargetAction::set_off() {
     const bool through_blocks = goes_through_blocks(m_entity);
     m_own_polygon = g_nav_mesh->polygon_at(here, through_blocks);
     m_goal_polygon = g_nav_mesh->polygon_at(m_goal, through_blocks);
-    if (!find_way_there(here, keeps_off_walls(*movement), through_blocks) || !navigation) return;
+    if (!find_way(*g_nav_mesh, keeps_off_walls(*movement), here, m_goal, through_blocks, m_way) || !navigation) return;
     NavigationOrder order;
     order.kind = NavigationOrder::Kind::kSteer;
     order.follow.path = &m_way;
@@ -354,7 +327,7 @@ void CFollowTargetAction::go_to(const Vector2& there) {
     if (!at_last && (!steers || steers->m_follow.path.value_or(nullptr)) && m_goal_polygon == polygon && m_own_polygon != polygon && m_own_polygon != NavMesh::kNowhere) return;
     const CEnemyMovement* const movement = enemy_movement_of(m_entity);
     m_goal_polygon = polygon;
-    if (!find_way_there(here, movement ? keeps_off_walls(*movement) : 0.0f, through_blocks)) return;
+    if (!find_way(*g_nav_mesh, movement ? keeps_off_walls(*movement) : 0.0f, here, m_goal, through_blocks, m_way)) return;
     NavigationOrder order;
     order.kind = NavigationOrder::Kind::kSteer;
     order.follow.path = &m_way;

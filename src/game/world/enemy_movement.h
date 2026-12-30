@@ -125,7 +125,7 @@ class CEnemyMovement : public CCharacterMovement {
     void show_turn();                                                // it is seen to turn bit by bit, but by an action at once. Inline in 0x002BACF0, 0x002B9BAC, 0x002BBE28
     bool turned_by_action() const;                                   // @ 0x005B3F00
     bool is_turned(StepFrame& frame) const;                          // from one side to the other in this step, by its settings; in 0x002BACF0
-    void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x002B80C4
+    virtual void move_through_level(StepFrame& frame);               // vtable +0x108. @ 0x002B80C4
     void tell_step() const;                                          // @ 0x006ABFB8
     void end_fall_or_stop();                                         // vtable +0x110. @ 0x002B8050
     StringId stopped_action() const;                                 // as its state has it, vtable +0x20 of that. @ 0x00371F58, 0x003B0ACC, 0x003A12CC, 0x00371FB0

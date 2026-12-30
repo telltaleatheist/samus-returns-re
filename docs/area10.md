@@ -26,7 +26,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 | 4 | **ten Metroids** in six rooms, `SG_Larva_001` to `SG_Larva_010`, one, one, two, two, one and three to a room, with a recharge room after the sixth. Each room's doors stay locked until they are dead | below, "The Metroids" | they fly after her, drain her, freeze and die, and the doors go by them (tried, walked) |
 | 5 | `SaveStation_004`. With the tenth Metroid the valve before the Queen breaks, something roars, and creatures move in along the way back | the count in the script | all of it happens (tried, walked) |
 | 6 | up through a block for bombs and one for the Screw Attack, or one for her weight: **the Queen** | below, "The Queen" | the scene plays, she comes, plays her combos and is hurt; she crushes, lunges, stamps, roars, sends her arcs of plasma and throws her balls, but there is no way into her mouth yet and she can't die (tried) |
-| 7 | on to the left: the scene `metroidhatchlingintro`, and from then on **the Baby** follows her | below, "The Baby" | the scene is passed over, no Baby comes (tried) |
+| 7 | on to the left: the scene `metroidhatchlingintro`, and from then on **the Baby** follows her | below, "The Baby" | the scene plays, and it follows her from then on (tried) |
 | 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [blocks.md](blocks.md) | blocks load, nobody eats them |
 | 9 | the elevator up to `s110_surfaceb`; more walls for the Baby, then the open surface with `SaveStation_004` | the same | loads (tried) |
 | 10 | up to `TG_Ridley1`. The picture goes dark, she stands beside her ship, and **Ridley** comes | below, "Ridley and the surface" | she stands by the ship; he does nothing (tried) |
@@ -105,9 +105,9 @@ Her AI is `CQueenAIComponent`, her tunable numbers 0x789D08. Her settings, her s
 
 ## The Baby
 
-Its actor comes with the player, not with the level. `BABYHATCHLINGCREATION:SpawnBaby()` (0x42F454) makes it in the scene's last step. After that it is made with every level that she enters while she has it (0x14DF74).
+How it comes and follows her is ported: [baby.md](baby.md). Its actor comes with the player, not with the level, and `SpawnBaby` turns it on in the scene's last step.
 
-- It **follows her** (8.4 KB, the largest part), and, by the name of an action, jumps to a new place out of the picture.
+- It **follows her** around walls and through doors, plays while she stands, and jumps to a place out of the picture when Phase Drift leaves it behind.
 - It **looks for walls of crystal** near her (0x3CDD7C), flies there and eats them (0x29AD9C).
 - It has an action of its own for **when she uses** something, and one at her ship. Neither was read further.
 - **Ridley's fight needs it**: it drains him.
@@ -155,9 +155,9 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 8 | the Queen: grapple, camera, mouth and inside, with bombs, Power Bomb and Energy Wave there; both scenes of the spitting | in by the mouth, and out in each of the ways | 17.6, and 3.7 of her AI | 8 | 3b |
 | 9 | the Queen: the end, with the Power Bomb that kills at once, the scene of her death and event 64; the whole fight played | she is beaten, and it is so after a save | 1.6 | 3 | 4 to 8 |
 | 10 | the Spider Boost (0x33FFEC, 0x33C69C, 0x341684, 0x34145C, 0x33F458) | the ball shoots off and stops at a wall | 2.4 | 3 | |
-| 11 | the Baby, first part: its scene, how it is made, AI and following | it follows her, through a door and after a Continue | 25.8 | 8 | |
-| 12 | the Baby, second part: the walls of crystal | the way back is open up to the elevator | 5.3 | 3 | 11 |
-| 13 | the Baby, third part: what it does as she uses something, and at the ship | it does so at an elevator and a station | 6.3 | 3 | 11 |
+| 11 | the Baby, first part: its scene, how it is made, AI and following ([baby.md](baby.md)) | it follows her, through a door and after a Continue | **done**, some 15 | 8 | |
+| 12 | the Baby, second part: the walls of crystal | the way back is open up to the elevator | 4 | 3 | 11 |
+| 13 | the Baby, third part: what it does as she uses something, and at the ship | it does so at an elevator and a station | 3.2 | 3 | 11 |
 | 14 | the storm, with its lights and clouds | the surface's script runs through | 6.9 | 3 | |
 | 15 | Ridley, first part: `ridley1`, settings, AI, the two chases, the choice of attacks | he comes, flies and is hurt | 33.1 | 8 | 14 |
 | 16 | Ridley: claws, stamp, tail, landing and take-off | each one hits her | 20.0 | 5 | 15 |

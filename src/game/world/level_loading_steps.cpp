@@ -44,6 +44,8 @@
 #include "game/world/actor_classes.h"
 #include "game/world/animation_component.h"
 #include "game/world/attack_turns.h"
+#include "game/world/baby_ai.h"
+#include "game/world/baby_creation.h"
 #include "game/world/blocks.h"
 #include "game/world/boss_ai.h"
 #include "game/world/cutscene.h"
@@ -518,7 +520,12 @@ void start_player_at(const String& name) {
     const CCameraComponent* const camera = game_camera(game_entities());
     if (auto* const follows = camera ? dynamic_cast<CMetroidCameraCtrl*>(camera->controller(StringId("METROID"))) : nullptr) follows->follow_at_once();
 }
-void start_baby() { leave_out("the baby's start (0x0014DF74)"); }
+void start_baby() {
+    static const StringId kCreation("BABYHATCHLINGCREATION");
+    const CEntity* const her = game_entities().m_player.get();
+    const auto* const creation = her ? dynamic_cast<const CBabyHatchlingCreationComponent*>(her->part(kCreation)) : nullptr;
+    if (CBabyHatchlingAIComponent* const ai = creation ? baby_ai_of(creation->m_baby.get()) : nullptr) ai->put_at_goal();
+}
 void tell_minimap_of_start() {
     if (auto* const menu = static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())) menu->show_known_areas();
 }

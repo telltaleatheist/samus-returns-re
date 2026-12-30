@@ -161,7 +161,7 @@ def original_defaults(reader, names):
             m.put(at + 0x38, 0xBF800000)
         if c["name"] == "CSpecialEnergyComponent":  # none, as the -1 of its constructor becomes: to change it asks for her reserve tank
             m.put(at + 0x34, 0)
-        if not m.run(c["defaults_fn"] if "CBehavior" in line or c["name"] == "CCharClassGunzooAIComponent" else 0x001337E8, (at,)):   # a node of a behavior tree may write more, and so does a gunzoo's settings class
+        if not m.run(c["defaults_fn"] if "CBehavior" in line or c["name"] in ("CCharClassGunzooAIComponent", "CCharClassBabyHatchlingAIComponent") else 0x001337E8, (at,)):   # a node of a behavior tree may write more, and so does a gunzoo's settings class
             fault(f"{c['name']}: the original's set_defaults didn't finish: {m.fault}")
             continue
         for f in fields:

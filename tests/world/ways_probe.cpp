@@ -55,7 +55,7 @@ Vector2 place(std::istream& from) {
 void show(const NavMesh& mesh) {
     for (const Vector2& at : mesh.m_corners) add("corner %08x %08x\n", bits(at.x), bits(at.y));
     for (const NavPolygon& polygon : mesh.m_polygons) {
-        add("polygon %d %d of", polygon.m_open, polygon.m39);
+        add("polygon %d %d of", polygon.m_open, polygon.m_is_narrow);
         for (const uint16_t corner : polygon.m_corners) add(" %u", corner);
         for (const NavEdge& edge : polygon.m_edges)
             add(" | %u %u %u %08x %08x %08x", edge.m_number, edge.m_beyond, edge.m_its_edge, bits(edge.m_length), bits(edge.m_along.x), bits(edge.m_along.y));
@@ -97,9 +97,10 @@ void run(NavMesh& mesh, Blocks& blocks, std::istream& lines) {
             int through = 0;
             const Vector2 begins = place(from), ends = place(from);
             from >> through;
-            const std::vector<Vector2> way = find_way(mesh, radius, begins, ends, through);
+            std::vector<bool> narrow;
+            const std::vector<Vector2> way = find_way(mesh, radius, begins, ends, through, &narrow);
             add("way %d", !way.empty());
-            for (const Vector2& at : way) add(" %08x %08x", bits(at.x), bits(at.y));
+            for (size_t i = 0; i < way.size(); ++i) add(" %08x %08x %d", bits(way[i].x), bits(way[i].y), int(narrow.at(i)));
             said += "\n";
         } else if (what == "ground") {
             std::string route;

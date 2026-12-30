@@ -48,17 +48,20 @@ class FollowingMode : public NavigationMode {
     PathOrder m_follow;                              // +0xD4
     // Left out: that a way hears when a polygon closes (+0x1074, 0x006B81B4), which does nothing to this one: it keeps no list of its polygons.
     std::vector<Vector3> m_way_to_path;              // +0x130, its first is where it began
+    std::vector<bool> m_narrow_to_path;              // which of those are at a narrow polygon
+    bool m_is_narrow = false;                        // +0x108C, the place that it comes from is at a narrow polygon
     Vector3 m_offset{0, 0, 0};                       // +0x1080, while it begins again: how far from itself it looks for the path
 
  protected:
+    const Vector3* place_of(int32_t number) const;   // of the path, or of the way to it; null for none. @ 0x005C407C
     bool is_there() const;                           // or has passed it. @ 0x005C49F4
-    // On to the next place. In 0x00406858, and @ 0x00405B68. Left out there: whether a block fills the polygon of that place (+0x108C).
+    // On to the next place. In 0x00406858, and @ 0x00405B68.
     bool goes_on();
     void look_up(const Vector2& here);               // in 0x00406D08
     void forget_order();                             // @ 0x00407458
 
  private:
-    const Vector3* place_of(int32_t number) const;   // of the path, or of the way to it; null for none. @ 0x005C407C
+    bool is_narrow(int32_t number) const;            // that place, by what the search for the way said
     void find_path(const LevelPath* path);           // where it begins on it. @ 0x00406184
     // A way from there to m_to, if that is far enough: false without one. In 0x00406184
     bool find_way_there(const Vector2& from);

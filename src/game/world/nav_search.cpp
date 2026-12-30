@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "game/collision/plane.h"
 #include "game/world/nav_mesh.h"
+#include "game/world/scenario.h"
 
 namespace msr::game {
 
@@ -78,6 +79,7 @@ struct Gate {                                        // 0x20 bytes. @ 0x006B83CC
     Vector2 left, right;                             // +0x04, +0x0C
     Vector2 corner{0, 0};                            // +0x14
     bool turns = false;                              // +0x1C
+    bool is_narrow = false;                          // +0x1D, the polygon beyond is
 };
 
 class Search {                                       // 0x1304 bytes, at *0x0076F238. @ 0x00181D80
@@ -91,7 +93,7 @@ class Search {                                       // 0x1304 bytes, at *0x0076
     }
     bool run();                                      // @ 0x006B8408
     bool begins_nowhere() const { return m_begins == NavMesh::kNowhere; }
-    std::vector<Vector2> way() const;                // @ 0x006BF6F0
+    std::vector<Vector2> way(std::vector<bool>& narrow) const;   // @ 0x006BF6F0
 
  private:
     bool is_closed(uint16_t polygon) const { return !m_through && !m_mesh.polygon(polygon).m_open; }
@@ -252,7 +254,9 @@ void Search::add_gates(const Step& step, const Step* after, std::vector<Gate>& g
         if (left_in) takes_left = plane::dot(its, off_left) <= 0;
         if (right_in) takes_right = plane::dot(its, off_right) <= 0;
     }
-    Gate one{left, right}, other{left, right};       // from the end back
+    const bool is_narrow = m_mesh.polygon(there).m_is_narrow;
+    const Gate usual{left, right, {0, 0}, false, is_narrow};
+    Gate one = usual, other = usual;                 // from the end back
     if (takes_left) (left_in ? one : other).left = far_left;
     if (takes_right) (right_in ? one : other).right = far_right;
     if (near(one.left, other.left) && near(one.right, other.right)) {
@@ -263,11 +267,11 @@ void Search::add_gates(const Step& step, const Step* after, std::vector<Gate>& g
     if (!is_last)
         gates.push_back(one);
     else if (!(left_in && right_in))
-        gates.push_back({left, right});
+        gates.push_back(usual);
     if (!is_first)
         gates.push_back(other);
     else if ((left_in || right_in) && !(is_last && !(left_in && right_in)))
-        gates.push_back({left, right});
+        gates.push_back(usual);
 }
 
 // A string through the gates, pulled tight: which of them it turns at. @ 0x006BEFB0
@@ -308,8 +312,11 @@ void pull(std::vector<Gate>& gates) {
 }
 
 // FIX (A): of more than 150 gates or places the original writes past its room for them.
-std::vector<Vector2> Search::way() const {
-    if (m_waiting.all.empty()) return {m_from, m_to};
+std::vector<Vector2> Search::way(std::vector<bool>& narrow) const {
+    if (m_waiting.all.empty()) {
+        narrow.assign(2, false);
+        return {m_from, m_to};
+    }
     std::vector<Gate> gates{{m_to, m_to}};
     const Step* after = nullptr;
     for (const Step* step = m_waiting.all[0]; step->before; step = step->before) {
@@ -319,17 +326,34 @@ std::vector<Vector2> Search::way() const {
     gates.push_back({m_from, m_from});
     pull(gates);
     std::vector<Vector2> places;
-    for (size_t i = gates.size(); i-- > 0;)
-        if (gates[i].turns) places.push_back(gates[i].corner);
+    for (size_t i = gates.size(); i-- > 0;) {
+        if (!gates[i].turns) continue;               // a narrow polygon that the way only passes: the original marks a copy of the place before, which it throws away (0x006C04B8)
+        places.push_back(gates[i].corner);
+        narrow.push_back(gates[i].is_narrow);
+    }
     return places;
 }
 }  // namespace
 
-std::vector<Vector2> find_way(const NavMesh& mesh, float radius, const Vector2& from, const Vector2& to, bool through_blocks) {
+std::vector<Vector2> find_way(const NavMesh& mesh, float radius, const Vector2& from, const Vector2& to, bool through_blocks, std::vector<bool>* narrow) {
+    std::vector<bool> marks;
+    if (!narrow) narrow = &marks;
+    narrow->clear();
     Search search(mesh, radius, from, to, through_blocks);
-    if (search.run()) return search.way();
-    if (search.begins_nowhere()) return {from, to};
-    return {};
+    if (search.run()) return search.way(*narrow);
+    if (!search.begins_nowhere()) return {};
+    narrow->assign(2, false);
+    return {from, to};
+}
+
+bool find_way(const NavMesh& mesh, float radius, const Vector2& from, const Vector2& to, bool through_blocks, LevelPath& out) {
+    std::vector<bool> narrow;
+    const std::vector<Vector2> found = find_way(mesh, radius, from, to, through_blocks, &narrow);
+    if (found.empty()) return false;
+    out.lines.assign(1, {});
+    for (const Vector2& each : found) out.lines[0].push_back(plane::flat(each));
+    out.narrow = std::move(narrow);
+    return true;
 }
 
 }  // namespace msr::game

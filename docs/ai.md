@@ -345,11 +345,12 @@ path is longer. Between those two it goes to where the line is level with Samus,
 
 ## Steering
 
-The navigation's mode 4 (`ai_steering.h`, vtable 0x6DFEE0) has a creature fly along a path as something heavy does. Its places come one after the other as with the mode for paths (0x445BF4), but it isn't put on the line: it has a speed of its own, which turns toward the next place little by little (0x444E2C). Of what is ported only the Metroids of Area 10 have it ([larva.md](larva.md)). The order for it says, besides the path:
+The navigation's mode 4 (`ai_steering.h`, vtable 0x6DFEE0) has a creature fly along a path as something heavy does. Its places come one after the other as with the mode for paths (0x445BF4), but it isn't put on the line: it has a speed of its own, which turns toward the next place little by little (0x444E2C). The Metroids of Area 10 have it ([larva.md](larva.md)), and the Baby ([baby.md](baby.md)). The order for it says, besides the path:
 
 - **how fast it may change** in a second, and that this is more when it has to turn back, or before a corner that it doesn't head for;
 - **what it keeps off** (0x4456B8): the level's walls, and other things by their layers. Its collider `SteeringRepulsion`, a circle, says how near is near. What touches the circle pushes it away, the harder the nearer it is. Its own colliders don't count;
-- **how near a place is reached**, and whether it stops at the last one.
+- **how near a place is reached**, and whether it stops at the last one;
+- **whether it keeps to the line** toward a place at a narrow polygon ([ways.md](ways.md)). Beside that line it is pushed back to it, and slower. Only the Baby asks for it.
 
 It turns back (0x444CDC) when its speed goes against the way it wants and isn't small, and only on a path of two places.
 

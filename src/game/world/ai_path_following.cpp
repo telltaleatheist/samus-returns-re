@@ -60,6 +60,13 @@ const Vector3* FollowingMode::place_of(int32_t number) const {
     return number < places_of(path) ? &path->lines[0][size_t(number)] : nullptr;
 }
 
+bool FollowingMode::is_narrow(int32_t number) const {
+    const LevelPath* const path = m_follow.path.value_or(nullptr);
+    if (number >= 0) return path && size_t(number) < path->narrow.size() && path->narrow[size_t(number)];
+    const int64_t at = number + int64_t(m_narrow_to_path.size());
+    return at >= 0 && m_narrow_to_path[size_t(at)];
+}
+
 const Vector3* FollowingMode::following(int32_t place, int32_t way, int32_t* number) const {
     const auto its = [&](int32_t which) {
         if (number) *number = which;
@@ -201,6 +208,7 @@ bool FollowingMode::goes_on() {
         else if (m_follow.type == PathOrder::Type::kLoop)
             next = m_way > 0 ? 0 : count - 1;
     }
+    if (m_at >= 0) m_is_narrow = is_narrow(its_way >= 0 ? m_at : next);
     if (!go_to(next)) return false;
     m_way = its_way;
     return true;
@@ -244,12 +252,14 @@ bool FollowingMode::find_way_there(const Vector2& from) {
     const Vector2 far = plane::minus(from, m_to);
     if (!(plane::dot(far, far) > half) || !g_nav_mesh) return false;
     const auto* const ai = dynamic_cast<const CAIComponent*>(m_entity->way(Way::kAI));
-    const std::vector<Vector2> found = find_way(*g_nav_mesh, canonical(half + m_follow.radius_offset.value_or(0.0f)), from, m_to, ai && ai->own() && ai->own()->m_through_blocks);
+    std::vector<bool> narrow;
+    const std::vector<Vector2> found = find_way(*g_nav_mesh, canonical(half + m_follow.radius_offset.value_or(0.0f)), from, m_to, ai && ai->own() && ai->own()->m_through_blocks, &narrow);
     if (found.empty()) return false;
     constexpr float kHardly = 0.001f;
     m_way_to_path.clear();
     const bool aside = !is_none(m_offset.x, kHardly) || !is_none(m_offset.y, kHardly) || !is_none(m_offset.z, kHardly);
-    if (aside) m_way_to_path.push_back(m_entity->place.place());
+    if (aside) m_way_to_path.push_back(m_entity->place.place()), narrow.insert(narrow.begin(), false);
+    m_narrow_to_path = std::move(narrow);
     for (const Vector2& each : found) m_way_to_path.push_back(plane::flat(each));
     if (aside) m_way_to_path[1] = plane::flat(plane::plus(xy(m_way_to_path[0]), plane::times(xy(m_offset), m_its->m_way_begins)));
     return true;
@@ -273,6 +283,7 @@ void FollowingMode::find_path(const LevelPath* path) {
     if (was_on_it) m_ahead = before;
     go_ahead(here);
     m_place = plane::flat(m_ahead);
+    m_is_narrow = false;
 }
 
 void FollowingMode::begins(Kind) {

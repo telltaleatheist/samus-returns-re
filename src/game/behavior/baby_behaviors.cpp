@@ -1,0 +1,404 @@
+#include "game/behavior/baby_behaviors.h"
+
+#include <cmath>
+#include <string>
+
+#include "crt/arm_float.h"
+#include "crt/arm_int.h"
+#include "crt/random.h"
+#include "game/behavior/node_values.h"
+#include "game/behavior/steered_ways.h"
+#include "game/collision/plane.h"
+#include "game/engine/game_steps.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
+#include "game/reflection/declare.h"
+#include "game/world/aim_component.h"
+#include "game/world/animation_component.h"
+#include "game/world/baby_ai.h"
+#include "game/world/baby_movement.h"
+#include "game/world/entity_lists.h"
+#include "game/world/nav_search.h"
+
+namespace msr::game {
+
+using enum BehaviorStatus;
+using crt::canonical;
+using plane::xy;
+
+constinit CClass CBabyHatchlingFollowAction::s_class = a_class<CBabyHatchlingFollowAction, CGotoAction>("CBabyHatchlingFollowAction");
+constinit CClass CBabyHatchlingChangeSnap::s_class = a_class<CBabyHatchlingChangeSnap, CBaseAction>("CBabyHatchlingChangeSnap");
+constinit CClass CBabyHatchlingTeleportOutOfFrustum::s_class = a_class<CBabyHatchlingTeleportOutOfFrustum, CBaseAction>("CBabyHatchlingTeleportOutOfFrustum");
+constinit CClass CBabyHatchlingLockTargetBlock::s_class = a_class<CBabyHatchlingLockTargetBlock, CBaseAction>("CBabyHatchlingLockTargetBlock");
+constinit CClass CBabyHatchlingIsSamusUsingCondition::s_class = a_class<CBabyHatchlingIsSamusUsingCondition, CBaseCondition>("CBabyHatchlingIsSamusUsingCondition");
+constinit CClass CBabyHatchlingDistanceToTargetPointLessThan::s_class = a_class<CBabyHatchlingDistanceToTargetPointLessThan, CBaseCondition>("CBabyHatchlingDistanceToTargetPointLessThan");
+constinit CClass CBabyHatchlingHasTargetBlock::s_class = a_class<CBabyHatchlingHasTargetBlock, CBaseCondition>("CBabyHatchlingHasTargetBlock");
+constinit CClass CBabyHatchlingNavigateToTargetBlock::s_class = a_class<CBabyHatchlingNavigateToTargetBlock, CGotoAction>("CBabyHatchlingNavigateToTargetBlock");
+constinit CClass CBabyHatchlingDestroyTargetBlock::s_class = a_class<CBabyHatchlingDestroyTargetBlock, CBaseAction>("CBabyHatchlingDestroyTargetBlock");
+constinit CClass CBabyHatchlingOnUseAction::s_class = a_class<CBabyHatchlingOnUseAction, CGotoAction>("CBabyHatchlingOnUseAction");
+constinit CClass CBabyHatchlingSamusShipAction::s_class = a_class<CBabyHatchlingSamusShipAction, CBaseAction>("CBabyHatchlingSamusShipAction");
+
+void CBabyHatchlingFollowAction::declare(Declare<CBabyHatchlingFollowAction>& d) {
+    using C = CBabyHatchlingFollowAction;
+    d.field<&C::m_speed>("m_fRegularSpeed", 1.0f);
+    d.field<&C::m_reached>("m_fTargetReachedDistance", 20.0f);
+    d.field<&C::m_far>("m_fDistanceFar", 500.0f);
+    d.field<&C::m_rest>("m_sRelaxAction", "relax");
+    d.field<&C::m_run>("m_sRunningAction", "run");
+    d.field<&C::m_special>("m_sRelaxSpecial", "relaxspecial");
+    d.field<&C::m_specials>("m_iRelaxSpecialCount", 1);
+    d.field<&C::m_special_chance>("m_fRelaxSpecialProbability", 0.1f);
+    d.field<&C::m_between_specials>("m_fMinTimeBetweenSpecials", 2.0f);
+    d.field<&C::m_turn>("m_sInvertPosition", "turn");
+    d.field<&C::m_turns>("m_iInvertPositionCount", 1);
+    d.field<&C::m_turn_chance>("m_fInvertPositionProbability", 0.1f);
+    d.field<&C::m_between_turns>("m_fInvertPositionCheckFrequency", 2.0f);
+    d.field<&C::m_turn_speed>("m_fInvertSpeed", 1.0f);
+}
+
+void CBabyHatchlingChangeSnap::declare(Declare<CBabyHatchlingChangeSnap>& d) {
+    using C = CBabyHatchlingChangeSnap;
+    d.field<&C::m_depth>("m_fInputZ", 0.0f);
+    d.field<&C::m_depth_name>("m_sTargetZ", "");
+    d.field<&C::m_speed>("m_fVelocity", 100.0f);
+}
+
+void CBabyHatchlingLockTargetBlock::declare(Declare<CBabyHatchlingLockTargetBlock>& d) { d.field<&CBabyHatchlingLockTargetBlock::m_locks>("m_bLocked", true); }
+
+void CBabyHatchlingDistanceToTargetPointLessThan::declare(Declare<CBabyHatchlingDistanceToTargetPointLessThan>& d) {
+    using C = CBabyHatchlingDistanceToTargetPointLessThan;
+    d.field<&C::m_near>("m_fDistance", 0.0f);
+    d.field<&C::m_to_block>("m_bUseBlock", false);
+}
+
+void CBabyHatchlingHasTargetBlock::declare(Declare<CBabyHatchlingHasTargetBlock>& d) { d.field<&CBabyHatchlingHasTargetBlock::m_for>("m_fTime", 0.0f); }
+
+void CBabyHatchlingNavigateToTargetBlock::declare(Declare<CBabyHatchlingNavigateToTargetBlock>& d) {
+    using C = CBabyHatchlingNavigateToTargetBlock;
+    d.field<&C::m_far>("m_fDistanceFar", 500.0f);
+    d.field<&C::m_least_speed>("m_fMinSpeed", 0.0f);
+    d.field<&C::m_speed>("m_fSpeed", 1.0f);
+    d.field<&C::m_reached>("m_fTargetReachedDistance", 20.0f);
+    d.field<&C::m_stops>("m_bStopOnArrival", false);
+}
+
+void CBabyHatchlingDestroyTargetBlock::declare(Declare<CBabyHatchlingDestroyTargetBlock>& d) { d.field<&CBabyHatchlingDestroyTargetBlock::m_waits>("m_bWait", false); }
+
+void CBabyHatchlingOnUseAction::declare(Declare<CBabyHatchlingOnUseAction>& d) {
+    using C = CBabyHatchlingOnUseAction;
+    d.field<&C::m_speed>("m_fSpeed", 1.0f);
+    d.field<&C::m_run>("m_sRunningAction", "run");
+    d.field<&C::m_special>("m_sRelaxSpecial", "relaxspecial");
+    d.field<&C::m_exception>("m_sExceptionAction", "useelevator");
+    d.field<&C::m_exception_speed>("m_fExceptionSpeed", 1.0f);
+    d.field<&C::m_teleport_begins>("m_sTeleportInitAction", "teleportinit");
+    d.field<&C::m_teleport_ends>("m_sTeleportEndAction", "teleportend");
+}
+
+void CBabyHatchlingSamusShipAction::declare(Declare<CBabyHatchlingSamusShipAction>& d) { d.field<&CBabyHatchlingSamusShipAction::m_path>("m_sPath", ""); }
+
+namespace {
+
+constexpr int32_t kFast = 0x42960000;                // 75: who moves faster than that doesn't rest. Compared as whole numbers
+constexpr uint32_t kDrawn = 0x7FFF;
+
+// FIX (A): the original asks hers without looking whether there is one.
+bool is_in_air(const CEntity* who) {
+    const auto* const movement = who ? static_cast<const CMovementComponent*>(who->way(Way::kMovement)) : nullptr;
+    return movement && movement->in_air;
+}
+int32_t whole_speed(const CEntity* who) {
+    const auto* const movement = who ? static_cast<const CMovementComponent*>(who->way(Way::kMovement)) : nullptr;
+    return movement ? plane::whole(movement->real_speed_length) : 0;
+}
+bool aims_freely(const CEntity* who) {
+    const auto* const aim = who ? static_cast<const CAimComponent*>(who->way(Way::kAim)) : nullptr;
+    return aim && aim->m_state == AimState::kFree;
+}
+
+}  // namespace
+
+bool CBabyHatchlingFollowAction::plays(const StringId& part) const {
+    const CAnimationComponent* const its = animation_of(*m_entity);
+    return its && its->m_tree && its->m_tree->plays(part.c_str(), false);
+}
+
+void CBabyHatchlingFollowAction::play(const StringId& action, float seconds, int32_t frame) const {
+    if (CAnimationComponent* const its = animation_of(*m_entity)) its->play(action, seconds, kOnlyAfter, frame);
+}
+
+void CBabyHatchlingFollowAction::play_rest() const { play(m_rest, plays(m_special) ? 0.5f : 2.5f, 20); }
+
+bool CBabyHatchlingFollowAction::find_goal() {
+    const CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
+    if (!ai || !ai->m_has_goal) return false;
+    m_goal = ai->m_goal;
+    return true;
+}
+
+bool CBabyHatchlingFollowAction::set_off(const Vector2& from) {
+    const CEnemyMovement* const movement = enemy_movement_of(m_entity);
+    if (!find_way(*g_nav_mesh, movement ? movement->half_side() : 0.0f, from, m_goal, goes_through_blocks(m_entity), m_way)) return false;
+    CAINavigationComponent* const navigation = goes_by(m_entity);
+    if (!navigation) return true;
+    NavigationOrder order;
+    order.kind = NavigationOrder::Kind::kSteer;
+    order.follow.path = &m_way;
+    order.follow.type = PathOrder::Type::kOnce;
+    navigation->order(order, true);
+    return true;
+}
+
+// FIX (A): in a level without a file of its polygons there is no way, here and in run(); the original reads through null.
+void CBabyHatchlingFollowAction::begin() {
+    const CAIComponent* const ai = ai_of(m_entity);
+    if (ai && ai->own()) {
+        if (CAINavigationComponent* const navigation = goes_by(m_entity)) navigation->order(to_stand(*m_entity), true);
+        if (find_goal() && enemy_movement_of(m_entity) && g_nav_mesh) {
+            const bool through_blocks = goes_through_blocks(m_entity);
+            m_from = xy(m_entity->place.place());
+            m_own_polygon = g_nav_mesh->polygon_at(m_from, through_blocks);
+            m_goal_polygon = g_nav_mesh->polygon_at(m_goal, through_blocks);
+            set_off(m_from);
+        }
+    }
+    m_time_is_slow = g_time_speed != 1.0f;
+    m_state = State::kRests;
+    play_rest();
+    m_speed_now = m_speed;
+    m_both_chances = canonical(m_turn_chance + m_special_chance);
+}
+
+BehaviorStatus CBabyHatchlingFollowAction::run(float delta) {
+    if (m_hurries_for > 0) m_hurries_for = canonical(m_hurries_for - delta);
+    const bool was_slow = m_time_is_slow;
+    m_time_is_slow = g_time_speed != 1.0f;
+    if (m_time_is_slow) m_hurries_for = 1.0f;
+    BehaviorStatus how = kFailed;
+    CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
+    if (ai && was_slow && !m_time_is_slow) ai->jump_out_of_view();
+    if (ai && ai->own() && find_goal() && g_nav_mesh) {
+        const CAINavigationComponent* const navigation = goes_by(m_entity);
+        const SteeringMode* const steers = navigation ? steering_of(*navigation) : nullptr;
+        const LevelPath* const path = steers ? steers->m_follow.path.value_or(nullptr) : nullptr;
+        const bool at_last = steers && (!path || path->lines.empty() || path->lines[0].empty() || steers->goes_to_last());
+        const bool through_blocks = goes_through_blocks(m_entity);
+        const Vector2 here = xy(m_entity->place.place());
+        if (const uint16_t own = g_nav_mesh->polygon_at(here, through_blocks); own != NavMesh::kNowhere) m_own_polygon = own, m_from = here;
+        const uint16_t there = g_nav_mesh->polygon_at(m_goal, through_blocks);
+        if (at_last || m_own_polygon == NavMesh::kNowhere || there == NavMesh::kNowhere || m_goal_polygon != there || m_own_polygon == there) {
+            m_goal_polygon = there;
+            set_off(m_from);
+        }
+        say_how();
+        how = kRunning;
+    }
+    change_state();
+    find_side();
+    m_may_choose = false;
+    return how;
+}
+
+void CBabyHatchlingFollowAction::say_how() {
+    constexpr float kNearHer = 40000.0f;             // 200, squared
+    constexpr int32_t kHardly = 0x3DCCCCCD, kMostHurried = 0x3FC00000, kComes = 0x3F333333;   // 0.1, 1.5, 0.7
+    CAINavigationComponent* const navigation = goes_by(m_entity);
+    const CEntity* const target = target_of(*m_entity);
+    if (!navigation || !target) return;
+    NavigationOrder order;
+    order.kind = NavigationOrder::Kind::kSteer;
+    SteerOrder& its = order.steer;
+    if (m_state == State::kTurns) {
+        order.how_much = m_speed_now;
+        order.follow.change_a_second = 100.0f;
+        its.turns_back_below = -1.0f, its.turns_at_once = false;
+        its.keeps_off = false;
+        its.brakes_before = false, its.is_slow_after = false;
+        its.ends = true, its.stops_at_last = true;
+        navigation->order(order, false);
+        return;
+    }
+    const Vector3 here = m_entity->place.place(), at_her = target->place.place();
+    const Vector2 off = plane::minus(xy(here), m_goal);
+    m_away = canonical(std::sqrt(plane::dot(off, off)));
+    float much = m_speed_now;
+    if (m_away <= m_far && m_entity->way(Way::kMovement) && target->way(Way::kMovement)) {
+        const float over = canonical(m_far - m_reached);
+        const float share = plane::whole(over) > kHardly ? canonical(canonical(m_away - m_reached) / over) : 0.0f;
+        much = m_reached < m_away ? canonical(share * m_speed_now) : 0.0f;
+    }
+    const bool hurries = m_hurries_for > 0;
+    if (hurries && plane::whole(much) > kMostHurried) much = 1.5f;
+    order.how_much = much;
+    order.follow.change_a_second = hurries ? 15.0f : 5.0f;
+    const Vector2 from_her{canonical(here.x - at_her.x), canonical(here.y - at_her.y)};
+    if (plane::whole(plane::dot(from_her, from_her)) < plane::whole(kNearHer)) {
+        const CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
+        const Vector2 moved = ai && ai->m_has_goal ? plane::over_length(ai->m_goal_moved) : Vector2{0, 0};
+        order.follow.change_a_second = plane::whole(plane::dot(moved, plane::over_length(off))) >= kComes ? 1.0f : 3.0f;   // the goal comes to it
+    }
+    its.turns_back_by = 5.0f, its.turns_back_below = -0.5f, its.turns_at_once = true;
+    its.keeps_off = true, its.keeps_off_beyond = 400.0f, its.keeps_off_by = 0.5f;
+    its.keeps_off_others = false;
+    its.brakes_before = true, its.is_slow_after = true, its.brakes_by = 3.0f, its.brakes_within = kNearHer;
+    its.ends = false, its.stops_at_last = true;
+    its.keeps_to_line = true, its.keeps_to_line_by = 5.0f, its.speed_off_line = 0.5f;
+    const NavigationMode* const mode = navigation->mode();
+    const auto* const follows = mode && mode->m_kind == NavigationOrder::Kind::kFollowPath ? dynamic_cast<const FollowingMode*>(mode) : nullptr;
+    order.follow.reached_at = follows && !follows->m_has_next ? 10.0f : 80.0f;
+    navigation->order(order, false);
+}
+
+void CBabyHatchlingFollowAction::change_state() {
+    const CEntity* const her = target_of(*m_entity);
+    const bool is_free = !animation_of(*m_entity);   // of an action that has to last
+    State next = m_state;
+    switch (m_state) {
+        case State::kRests: next = choose(); break;
+        case State::kRuns: next = is_in_air(her) ? State::kRuns : State::kRests; break;
+        case State::kPlays:
+            if (is_in_air(her)) next = State::kRuns;
+            else if (whole_speed(m_entity) > kFast || !(is_free || plays(m_special)) || aims_freely(her)) next = State::kRests;
+            break;
+        case State::kTurns:
+            if (is_in_air(her)) next = State::kRuns;
+            else if (!(is_free || plays(m_turn)) || aims_freely(her)) next = State::kRests;
+            if (next != State::kTurns) m_speed_now = m_speed;
+            break;
+    }
+    if (next == m_state) return;
+    m_state = next;
+    switch (next) {
+        case State::kRests: play_rest(); break;
+        case State::kRuns: play(m_run, plays(m_special) ? 0.5f : 2.5f, 0); break;
+        case State::kPlays: play_special(); break;
+        case State::kTurns:
+            if (CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity)) {
+                ai->m_other_side = !ai->m_other_side;
+                play_turn();
+                m_speed_now = m_turn_speed;
+            }
+            break;
+    }
+}
+
+// Something of its own, or to her other side: the one more likely after the other.
+CBabyHatchlingFollowAction::State CBabyHatchlingFollowAction::choose() const {
+    constexpr float kOne = 0x1.0002p-15f;            // of the numbers drawn
+    const CEntity* const her = target_of(*m_entity);
+    if (is_in_air(her)) return State::kRuns;
+    if (!animation_of(*m_entity) || !m_may_choose || whole_speed(m_entity) >= kFast || aims_freely(her)) return m_state;
+    if (!baby_ai_of(m_entity) || CBabyHatchlingAIComponent::stands_at_smart_object()) return m_state;
+    const float drawn = canonical(float(crt::random() & kDrawn) * kOne);
+    if (m_special_chance < drawn) {
+        if (m_both_chances < drawn) return m_state;
+        return !m_turned_last || m_turns > 1 ? State::kTurns : State::kPlays;
+    }
+    return !m_turned_last && m_specials < 2 ? State::kTurns : State::kPlays;
+}
+
+int32_t CBabyHatchlingFollowAction::another(int32_t of, bool same_kind) const {
+    constexpr int kTries = 5;
+    int32_t number = 0;
+    for (int tries = kTries; tries > 0; --tries) {
+        number = crt::divide(int32_t(crt::random() & kDrawn), of).remainder;
+        if (!same_kind || number != m_last) break;
+    }
+    return number;
+}
+
+void CBabyHatchlingFollowAction::play_special() {
+    if (!animation_of(*m_entity) || m_specials <= 0) return;
+    const int32_t number = another(m_specials, !m_turned_last);
+    play(StringId((m_special.c_str() + std::to_string(number)).c_str()), 0.5f, 0);
+    m_last = number;
+    m_turned_last = false;
+}
+
+void CBabyHatchlingFollowAction::play_turn() {
+    if (!animation_of(*m_entity) || m_turns <= 0) return;
+    const int32_t number = another(m_turns, m_turned_last);
+    const CEntity* const her = game_entities().m_player.get();
+    const float to_her = her ? canonical(her->place.place().x - m_entity->place.place().x) : 0.0f;   // FIX (A): nobody plays
+    play(StringId((m_turn.c_str() + std::to_string(number) + (to_her >= 0 ? "l" : "r")).c_str()), 0.12f, 0);
+    m_last = number;
+    m_turned_last = true;
+}
+
+void CBabyHatchlingFollowAction::find_side() const {
+    CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
+    if (!ai || !ai->m_other_side) return;
+    bool stays = false;
+    if (m_state != State::kRuns) {
+        if (whole_speed(target_of(*m_entity)) > kFast) {
+            if (plays(m_turn)) play_rest();
+        } else {
+            stays = !aims_freely(game_entities().m_player.get());
+        }
+    }
+    ai->m_other_side = stays;
+}
+
+void CBabyHatchlingFollowAction::ends(BehaviorStatus) {
+    if (!m_entity) return;                           // FIX (A): the original reads through null
+    if (CAINavigationComponent* const navigation = goes_by(m_entity)) navigation->order(to_stand(*m_entity), true);
+    if (CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity)) ai->m_other_side = false;
+}
+
+void CBabyHatchlingChangeSnap::begin() {
+    CBabyHatchlingMovement* const movement = baby_movement_of(*m_entity);
+    m_goes = movement ? kRunning : kFailed;
+    if (!movement) return;
+    m_to = m_depth;
+    if (!m_depth_name.empty()) find_number(m_entity, m_depth_name, &m_to);
+    movement->m_depth_to = m_to;
+    movement->m_depth_speed = m_speed;
+}
+
+BehaviorStatus CBabyHatchlingChangeSnap::run(float) {
+    constexpr int32_t kHardly = 0x3DCCCCCD;          // 0.1
+    const CBabyHatchlingMovement* const movement = baby_movement_of(*m_entity);
+    if (!movement) return kFailed;
+    return plane::whole(std::fabs(canonical(m_to - movement->m_depth))) < kHardly ? kSuccess : m_goes;
+}
+
+void CBabyHatchlingTeleportOutOfFrustum::begin() {
+    CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
+    m_went = ai && ai->jump_out_of_view() ? kSuccess : kFailed;
+}
+
+BehaviorStatus CBabyHatchlingLockTargetBlock::run(float) { return baby_ai_of(m_entity) ? kSuccess : kFailed; }
+
+bool CBabyHatchlingIsSamusUsingCondition::holds() const {
+    const CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
+    return ai && ai->m_she_uses;
+}
+
+bool CBabyHatchlingDistanceToTargetPointLessThan::holds() const {
+    const CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
+    if (!ai || m_to_block || !ai->m_has_goal) return false;
+    const Vector2 way = plane::minus(ai->m_goal, xy(m_entity->place.place()));
+    return canonical(plane::dot(way, way)) < canonical(m_near * m_near);
+}
+
+BehaviorStatus CBabyHatchlingNavigateToTargetBlock::run(float) {
+    log_once("The Baby Metroid doesn't fly to walls of crystal: CBabyHatchlingNavigateToTargetBlock isn't ported");
+    return kFailed;
+}
+
+BehaviorStatus CBabyHatchlingDestroyTargetBlock::run(float) {
+    log_once("The Baby Metroid doesn't eat walls of crystal: CBabyHatchlingDestroyTargetBlock isn't ported");
+    return kFailed;
+}
+
+BehaviorStatus CBabyHatchlingOnUseAction::run(float) {
+    log_once("The Baby Metroid only waits while Samus uses something: CBabyHatchlingOnUseAction isn't ported");
+    return kRunning;
+}
+
+BehaviorStatus CBabyHatchlingSamusShipAction::run(float) {
+    log_once("The Baby Metroid only waits at the ship: CBabyHatchlingSamusShipAction isn't ported");
+    return kRunning;
+}
+
+}  // namespace msr::game
