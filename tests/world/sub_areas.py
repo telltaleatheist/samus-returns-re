@@ -79,6 +79,13 @@ def new_name(at, text):
     return at
 
 
+def name_text(at, text):
+    """A String of that text."""
+    its = allocate(len(text) + 1)
+    uc.mem_write(its, text + b"\0")
+    put(at, its, len(text), 0, 0, hash_of(text))
+
+
 def name_of_string():
     text, length, _, _, its_hash = words(arg(1), 5)
     if text and length and (length != len(text_at(text)) or its_hash != hash_of(text_at(text))):

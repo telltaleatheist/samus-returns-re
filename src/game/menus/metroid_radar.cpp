@@ -177,7 +177,7 @@ void MetroidRadar::met() {
     if (g_minimap && g_minimap->m_shown) g_minimap->m_shown->find_metroid(group->entity->name);
 }
 
-// Left out: that the mark goes which a husk's hint has put on the map (0x001F58B0), as ours has none.
+// Left out: that the mark goes which an amiibo has put on the map (0x001F58B0), as ours has none.
 void MetroidRadar::leave() {
     const CSpawnGroupComponent* const group = m_group.get();
     if (!group) return;

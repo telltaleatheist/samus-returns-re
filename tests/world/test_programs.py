@@ -108,6 +108,7 @@ program("spawns", target="spawns_probe", script="tests/world/spawns.py", needs=[
 program("metroid_radar", target="metroid_radar_probe", script="tests/world/metroid_radar.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/spawns.py", "tests/world/arenas.py", "tests/world/sounds_noted.py"])
 program("metroid_radar_in_play", target="metroid_radar_in_play_probe", needs=["MSR_DUMP"])
+program("husk_in_play", target="husk_in_play_probe", needs=["MSR_DUMP"])
 program("panels_lock_in_play", target="panels_lock_in_play_probe", needs=["MSR_DUMP"])
 program("arenas", target="arenas_probe", script="tests/world/arenas.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/spawns.py"])
 program("level_stopped", **IN_PLAY, arguments=["c10_samus", "s000_surface", "stopped"])

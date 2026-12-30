@@ -16,7 +16,7 @@ from menu_scripts import CUTSCENES, GAME, allocate, arg, call, out, put, sc, tex
 from unicorn import UC_HOOK_MEM_WRITE
 
 PLAYER, LIFE, HAS, GUN, AEION, TAKES, PARTS, NAMED = allocate(0x1C8), allocate(0xC0), allocate(0x10), allocate(0x10), allocate(0x3C), allocate(0x244), allocate(4), allocate(0xC)
-scene = {"cutscene": 0, "gun": 0, "aeion": 0}
+scene = {"cutscene": 0, "gun": 0, "aeion": 0, "husk": 0, "goes to": 0, "knows": 0, "flashes": 0, "checkpoint": ""}
 amounts = {}
 TOTAL = "ITEM_METROID_TOTAL_COUNT"
 KINDS = "MISSILE", "SUPER_MISSILE", "POWER_BOMB"
@@ -82,11 +82,49 @@ def bits(value):
     return struct.unpack("<I", struct.pack("<f", value))[0]
 
 
-LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x48AE28, 0x49C12C, 0x51002C, 0x16B914, 0x510704, 0x48A604, 0x47BB30, 0x475A00, 0x498900,
+def goes_to_husk():
+    if text_at(word(arg(1))) != "Husk_1":
+        raise SystemExit("the original has the map go to another husk")
+    scene["goes to"] = 1
+    return 0
+
+
+def flashes(what):
+    def does():
+        if arg(1):
+            raise SystemExit("the original's flash begins without its sound")
+        scene["flashes"] = int(what == "husk")         # the seal's doesn't begin in ours, which looks at how much DNA she has
+        if what == "husk":
+            out.append("call 16c948 gui/hud_eggfound.wav\n")
+        return 0
+    return does
+
+
+def was_shown():
+    scene["husk"] = 0
+    return 0
+
+
+def keeps():
+    sp = uc.reg_read(ms.arm.UC_ARM_REG_SP)
+    if text_at(word(arg(2))) or (arg(3), *(word(sp + 4 * i) for i in range(4))) != (1, 0, 1, 0, 1):
+        raise SystemExit("the original keeps a checkpoint in another way than ours")
+    scene["checkpoint"] = text_at(word(arg(1)))
+    return 1
+
+
+def knows():
+    if text_at(word(arg(2))) != "husk" or arg(3) != 1 or word(uc.reg_read(ms.arm.UC_ARM_REG_SP)):
+        raise SystemExit("the original's legend gets another sign than was thought")
+    scene["knows"] = 1
+    return 0
+
+
+LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x48AE28, 0x49C12C, 0x51002C, 0x510704, 0x48A604, 0x47BB30, 0x475A00, 0x498900,
             0x1F4978, 0x449CF8, 0x5089BC, 0x4F8930, 0x4FA808)
 STANDS = {**dict.fromkeys(LEFT_OUT, lambda: 0), 0x16C948: plays, 0x19BB6C: louder, 0x19BC68: pitched, 0x1E490C: fades, 0x1B237C: stops, 0x1A5654: lambda: PLAYER if word(PLAYER + 0x130) else 0,
           0x144C58: lambda: scene["aeion"], 0x1C895C: amount, 0x2A9274: lambda: scene["gun"], 0x13FA98: lambda: scene["cutscene"], 0x59C40C: lambda: scene["cutscene"],
-          0x186F58: whole_amount, 0x1A9FBC: takes}
+          0x186F58: whole_amount, 0x1A9FBC: takes, 0x51019C: goes_to_husk, 0x16B914: flashes("seal"), 0x16BD84: flashes("husk"), 0x335D70: was_shown, 0x1802E0: keeps, 0x1E472C: knows}
 
 
 def stand_in():
@@ -146,8 +184,19 @@ def aeion(amount, most, cost, there=1, alpha=0.0):
 
 def enough():
     """She has enough DNA for the seal, and her part waits."""
+    scene["flashes"] = 0
     put(TAKES + 0x240, 0)
     call(0x49B5D4, menu(), 0)
+
+
+def husk():
+    """The seal has lit the husk of the next Metroid."""
+    scene["husk"], scene["flashes"] = 1, 0
+    named = allocate(20)
+    text = allocate(8)
+    uc.mem_write(text, b"Husk_1\0")
+    put(named, text, 6, 0, 0, word(word(ms.name_id("Husk_1")) + 0x10))
+    call(0x499B74, menu(), named)
 
 
 def metroids(total=None, defeated=None):
@@ -221,7 +270,7 @@ def seen():
     for its in 0x164, 0x18C, 0x1B4, 0x1DC, 0x204, 0x33C, 0x364:
         number(at + its)
     out.append("aeion" + "".join(f" {word(at + o):08x}" for o in (0x255C, 0x2560, 0x2564)) + "\n")
-    out.append(f"enough {word(at + 0x24DC)} {word(at + 0x24E0):08x} {word(TAKES + 0x240):08x}\n")
+    out.append(f"enough {word(at + 0x24DC)} {word(at + 0x24E0):08x} {word(TAKES + 0x240):08x} {scene['husk']} {scene['goes to']}{scene['knows']} {scene['flashes']} '{scene['checkpoint']}'\n")
     out.append(lock_of(at))
     look(*SHOWN)
 
@@ -249,7 +298,7 @@ def steps(count):
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_pauses": pauses, "hud_harm": harm, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
 
 
 def script(number, line):
@@ -376,6 +425,15 @@ def commands():
     yield "hud_steps", 60
     yield "hud_enough",
     yield "hud_steps", 120
+    # The same for a husk; and one follows on the other before it is over, both ways.
+    yield "hud_husk",
+    yield "hud_steps", 125
+    yield "hud_husk",
+    yield "hud_steps", 60
+    yield "hud_enough",
+    yield "hud_steps", 125
+    yield "hud_husk",
+    yield "hud_steps", 125
     # The DNA she carries: none, some, more while it counts, less, by the item and by a script. A board that hasn't got it counts as none.
     for i, (dna, count) in enumerate(((None, 1), (1, 2), (3, 30), (2, 3), (39, 4), (39.5, 40), (0, 2), (40, 5), (10, 30), (10, 1))):
         if dna is not None:

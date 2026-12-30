@@ -107,7 +107,7 @@ bool is_led(const CEntity& her) {
     return !input || input->m_ignores_all || (input->m_is_deaf && is_at_station());
 }
 
-// It is said that the next seal has enough DNA: the map goes to its square and back, while she stands still.
+// It is said that the next seal has enough DNA, or a seal shows the husk of the next Metroid: the map goes to that square and back, while she stands still.
 bool shows_seal() { return static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get())->m_enough_step > 0; }
 
 // Which place of the map, in squares, the small one has in its middle.
@@ -158,7 +158,7 @@ void MapView::step(bool pressed, bool cancelled, const PadSample& pad) {
         is_open_ = true, from_pause_ = pins_asked;
         cursor_.open(squares_of(*g_minimap), pad);
     }
-    if (shows_small_ && settings_.small_behind < 100)
+    if (shows_small_ && settings_.small_behind < 100 && !shows_seal())   // what it shows then is what matters
         gives_way_.step(small_place());
     else
         gives_way_.forget();

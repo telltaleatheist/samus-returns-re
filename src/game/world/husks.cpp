@@ -10,6 +10,7 @@ namespace msr::game {
 
 std::deque<Husk> g_husks;
 Husk* g_husk_in_use = nullptr;
+bool g_husk_is_shown = false, g_husk_is_chosen = false;
 
 namespace {
 
@@ -52,7 +53,26 @@ void clear_husk_flags() {
     for (Husk& husk : g_husks) husk.m3C = false;
     if (g_husk_in_use) light_husk(*g_husk_in_use, false, true);
     g_husk_in_use = nullptr;
+    husk_was_shown();
 }
+
+bool choose_husk(const char* here) {
+    if (g_husk_is_chosen) return true;
+    const auto its = std::find_if(g_husks.begin(), g_husks.end(), [here](const Husk& husk) { return are_near(husk.map.c_str(), here) && !husk.m3C; });
+    if (its == g_husks.end()) return false;
+    g_husk_in_use = &*its;
+    return g_husk_is_chosen = true;
+}
+
+const Husk* light_chosen_husk(Blackboard& now) {
+    if (g_husk_is_shown || !g_husk_in_use) return nullptr;
+    g_husk_is_shown = true;
+    now.set(kGame.hash(), kCurrentHusk, String(g_husk_in_use->name.c_str()));
+    light_husk(*g_husk_in_use, true, true);
+    return g_husk_in_use;
+}
+
+void husk_was_shown() { g_husk_is_shown = g_husk_is_chosen = false; }
 
 void take_husks_back(Blackboard& from) {
     clear_husk_flags();
@@ -72,15 +92,16 @@ void keep_husks(Blackboard& to) {
     to.set(kGame.hash(), kCurrentHusk, String(g_husk_in_use ? g_husk_in_use->name.c_str() : ""));
 }
 
-void meet_metroid_of_husk(Blackboard& now, const char* map, const char* place) {
-    if (!*place) return;
+bool meet_metroid_of_husk(Blackboard& now, const char* map, const char* place) {
+    if (!*place) return false;
     const auto its = std::find_if(g_husks.begin(), g_husks.end(), [&](const Husk& husk) { return husk.place == place && are_near(husk.map.c_str(), map); });
-    if (its == g_husks.end() || its->m3C) return;
+    if (its == g_husks.end() || its->m3C) return false;
     its->m3C = true;
-    if (g_husk_in_use != &*its) return;
+    if (g_husk_in_use != &*its) return false;
     light_husk(*its, false, true);
     g_husk_in_use = nullptr;
     now.set(kGame.hash(), kCurrentHusk, String(""));
+    return true;
 }
 
 }  // namespace msr::game

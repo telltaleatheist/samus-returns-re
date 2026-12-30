@@ -58,6 +58,7 @@ class MinimapScenario {
     void find_metroid(const StringId& entity);                 // @ 0x001F6750
     void see_or_update(MinimapCell& cell);
     MinimapCell* cell_with(uint32_t kind, const StringId& entity);
+    MinimapCell* cell_with_husk(const StringId& entity);       // @ 0x0018D360
     // The player's pins. docs/minimap.md, "Pins"
     int32_t count_free_pins() const;                           // @ 0x004E6794
     uint8_t pin_at(int32_t column, int32_t row) const;         // its kind; 0: none. @ 0x004E665C
@@ -147,6 +148,7 @@ class Minimap {
     void follow_camera(float seconds);                         // it shows where the camera is, once it has gone there. @ 0x0051053C
     void go_back_to_her(float seconds);                        // @ 0x00510704
     void show_seal(const StringId& seal);                      // it goes to that one's square in two seconds, and stays there. @ 0x0051002C
+    void show_husk(const StringId& husk);                      // the same for a husk. @ 0x0051019C
     void show_square(int32_t column, int32_t row);             // in 0x0051002C
     // Where it looks: as her mark's place, of the square in its middle. Hers, but while it shows the camera or a square. Of 0x00506F30
     Vector2 looks_at() const;
@@ -156,8 +158,11 @@ class Minimap {
 
     std::optional<Vector2> middle_of_her_square() const;       // in the level; none without a square. @ 0x00204BF0
 
-    // The square of the seal that she has enough DNA for flashes, until the map is put away. Whether that begins now. @ 0x0016B914
+    // The square of the seal that she has enough DNA for flashes, until she uses it or the map is put away. Whether that begins now. @ 0x0016B914
     bool flash_seal();
+    bool flash_husk();                                         // that of the husk that shines, until its Metroid is met. @ 0x0016BD84
+    void end_flash(bool of_seal);                              // once it is at its faintest, if it is of that kind. @ 0x0050FF9C
+    const MinimapSign* flashing_sign() const;                  // whose place it is about, or null
 
     // The legend: which signs she knows.
     static void know(const StringId& sign, bool known, bool if_it_was_seen = false, bool if_it_was_used = false);   // @ 0x001E472C
@@ -180,8 +185,9 @@ class Minimap {
     int32_t m_mark_column = kNowhere;                          // ours alone: where her mark was as the map began to go back
     int32_t m_mark_row = kNowhere;                             // ours alone: the same, its row
     float m_flashes_for = -1;                                  // +0x208, in seconds; below 0: nothing does
-    const MinimapSquare* m_flashing = nullptr;                 // ours alone: whose first sign it is about. The original keeps that one's place, +0x20C
-    // +0x214 not kept, 2 bytes: that a husk's flash ends, and that it is a seal's
+    const MinimapSquare* m_flashing = nullptr;                 // ours alone: in which square. The original keeps the place of the sign there, +0x20C
+    bool m_flash_ends = false;                                 // +0x214
+    bool m_flash_is_seal = false;                              // +0x215, or a husk's. That of the last one, too
     const MinimapSquare* m_last = nullptr;                     // +0x184, where she was
     int32_t m_last_column = kNowhere;                          // +0x188
     int32_t m_last_row = kNowhere;                             // +0x18C

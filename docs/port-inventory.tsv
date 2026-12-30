@@ -2341,7 +2341,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00163A24	168	4			unknown	none	no evidence	src/game/world/entity_store.cpp EntityStore::let_go	entity_store entity_store_real	
 00163ACC	296	4			unknown	none	no evidence	src/game/world/entity_store.cpp EntityStore::EntityStore	entity_store entity_store_real	
 00163BF4	328				unknown	none	no evidence	src/game/world/husks.cpp clear_husk_flags	take_husks_back_0014A93C menu_scripts_of_the_dump	
-00163D3C	40				unknown	none	no evidence	src/game/world/level_loading_steps.cpp light_husk_in_use		
+00163D3C	40				unknown	none	no evidence	src/game/world/level_loading_steps.cpp light_husk_in_use	husk_in_play	
 00163D64	84	8			samus	likely	related code 0.94, strength 2.5: callers, shared data			
 00163DB8	40				unknown	none	no evidence	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::stop	camera_files camera_files_real	
 00163DE0	368	44			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::forget_motion	actions, actions_real	
@@ -2417,7 +2417,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016B774	396	4		820	gui	high	file 820: reads its variable 00755E78			
 0016B900	20				unknown	none	no evidence			0016B914
 0016B914	1136	56			gui	weak	related code 0.70, strength 4.8: callers, neighbors, shared data	src/game/minimap/minimap_signs.cpp flash_seal	minimap_drawing minimap_drawing_real alpha_dies_enough	
-0016BD84	472	16			gui	likely	related code 0.86, strength 3.7: callers, shared data, callees			
+0016BD84	472	16			gui	likely	related code 0.86, strength 3.7: callers, shared data, callees	src/game/minimap/minimap_signs.cpp flash_husk	minimap_drawing minimap_drawing_real husk_in_play	
 0016BF5C	976	176			gui	weak	related code 0.70, strength 5.1: shared data, neighbors, callers	src/game/minimap/minimap_signs.cpp find_poison	minimap_signs minimap_signs_real	
 0016C32C	476	24			gui	likely	related code 0.85, strength 3.4: callers, shared data, callees			
 0016C508	860	32			gui	weak	related code 0.75, strength 1.3: neighbors	src/game/resource/resource_manager.cpp	resource_requests	
@@ -2885,7 +2885,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018CF34	204	8			gui	likely	related code 0.97, strength 3.6: callers, neighbors	src/game/menus/main_menu.h		
 0018D000	816	76		815	gui	high	file 815: reads its variable 00794C54	src/game/minimap/minimap_drawing.cpp pin_place	minimap_pins	
 0018D330	48	4			gui	likely	related code 1.00, strength 2.5: callers, neighbors			
-0018D360	524				gui	likely	related code 0.91, strength 2.9: neighbors, callers			
+0018D360	524				gui	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/minimap/minimap_signs.cpp cell_with_husk	minimap_drawing minimap_drawing_real husk_in_play	
 0018D56C	448	8			gui	likely	related code 0.91, strength 2.3: callers, neighbors	src/game/minimap/minimap_scenario.cpp keep	minimap minimap_real	
 0018D72C	828	8			gui	likely	related code 1.00, strength 5.0: shared data, callers, neighbors	src/game/minimap/minimap_scenario.cpp take_back	minimap minimap_real	
 0018DA68	524				gui	likely	related code 0.94, strength 3.4: neighbors, callers	src/game/minimap/minimap_signs.cpp cell_with	minimap_signs minimap_signs_real minimap_drawing minimap_drawing_real	
@@ -2904,7 +2904,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018EFFC	728	44		820	gui	high	file 820: between 0018E534 and 0018F484			
 0018F2D4	284	8		820	gui	high	file 820: between 0018E534 and 0018F484	src/game/minimap/minimap.cpp put_away	elevator_in_play	
 0018F3F0	148	4		820	gui	high	file 820: between 0018E534 and 0018F484			
-0018F484	632	40		820	gui	high	file 820: reads its variable 00797EA0	src/game/minimap/minimap_drawing.cpp flash_size	minimap_drawing minimap_drawing_real	
+0018F484	632	40		820	gui	high	file 820: reads its variable 00797EA0	src/game/minimap/minimap_drawing.cpp flash_size	minimap_drawing minimap_drawing_real husk_in_play	
 0018F6FC	568	36		820	gui	high	file 820: reads its variable 00797EC0			
 0018F934	48				unknown	none	no evidence	src/game/minimap/minimap.cpp keep	elevator_in_play	
 0018F964	16	4			engine	high	read: the default allocator			
@@ -10041,15 +10041,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003351C4	52	4		715	world	high	class 00790ED0: constructor	src/game/world/item_life.h CItemLifeComponent	life registrations	
 003351F8	36	4		715	world	high	class 00790ED0: vtable			
 0033521C	32	4		715	world	high	class 00790ED0: vtable			
-0033523C	924	52			unknown	none	no evidence	src/game/world/husks.cpp are_near	meet_metroid_003355D8	
-003355D8	748	28			unknown	none	no evidence	src/game/world/husks.cpp meet_metroid_of_husk	meet_metroid_003355D8 boss_fight	
+0033523C	924	52			unknown	none	no evidence	src/game/world/husks.cpp are_near	meet_metroid_003355D8 choose_husk_00335BF4 seal	
+003355D8	748	28			unknown	none	no evidence	src/game/world/husks.cpp meet_metroid_of_husk	meet_metroid_003355D8 boss_fight husk_in_play	
 003358C4	8		create	846	world	high	class 00798D28: create			
 003358CC	608	20	fields	846	world	high	class 00798D28: fields	src/game/tunables/enemy_tunables.cpp CTunableHusks::declare	registrations	
 00335B2C	16			846	world	high	class 00798D28: vtable			
 00335B3C	4			846	world	high	class 00798D28: vtable			
-00335B40	180	12		846	world	high	file 846: between 00335B3C and 00335D80			
-00335BF4	380			846	world	high	file 846: between 00335B3C and 00335D80			
-00335D70	16			846	world	high	file 846: between 00335B3C and 00335D80			
+00335B40	180	12		846	world	high	file 846: between 00335B3C and 00335D80	src/game/world/husks.cpp light_chosen_husk	light_chosen_husk_00335B40 seal husk_in_play	
+00335BF4	380			846	world	high	file 846: between 00335B3C and 00335D80	src/game/world/husks.cpp choose_husk	choose_husk_00335BF4 seal husk_in_play	
+00335D70	16			846	world	high	file 846: between 00335B3C and 00335D80	src/game/world/husks.cpp husk_was_shown	take_husks_back_0014A93C seal husk_in_play	
 00335D80	456	12		846	world	high	file 846: reads its variable 00758188	src/game/world/husks.cpp add_husk	script_calls	
 00335F48	68	8			unknown	none	no evidence	src/game/engine/fades.cpp	transition_starts_00335F48	
 00335F8C	236	12			lua	weak	related code 0.68, strength 1.5: callers	src/game/script/script_host.cpp	script_calls	
@@ -12995,9 +12995,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F3E14	188	12	create	761	world	high	class 00792934: create	src/game/world/dna_seal.h	seal seal_in_play	
 003F3ED0	128	8		761	world	high	class 00792934: vtable	src/game/world/dna_seal.cpp pre_begin_play	seal seal_in_play	
 003F3F50	212	12		761	world	high	file 761: between 003F3ED0 and 003F4024	src/game/world/dna_seal.cpp glow	seal seal_in_play	
-003F4024	2152	176		761	world	high	file 761: reads its variable 00792A04	src/game/world/dna_seal.cpp use_steps	seal seal_in_play	
-003F488C	476	24		761	world	high	file 761: between 003F4024 and 003F4AB0	src/game/world/dna_seal.cpp end_steps	seal seal_in_play	
-003F4A68	72	4		761	world	high	file 761: between 003F4024 and 003F4AB0	src/game/world/dna_seal.cpp begin_begins	seal seal_in_play	
+003F4024	2152	176		761	world	high	file 761: reads its variable 00792A04	src/game/world/dna_seal.cpp use_steps	seal seal_in_play husk_in_play	
+003F488C	476	24		761	world	high	file 761: between 003F4024 and 003F4AB0	src/game/world/dna_seal.cpp end_steps	seal seal_in_play husk_in_play	
+003F4A68	72	4		761	world	high	file 761: between 003F4024 and 003F4AB0	src/game/world/dna_seal.cpp begin_begins	seal seal_in_play husk_in_play	
 003F4AB0	44	4		761	world	high	class 00792934: vtable	src/game/world/dna_seal.cpp renew	seal seal_in_play	
 003F4ADC	584	328	fields	761	world	high	class 00792934: fields	src/game/world/dna_seal.cpp declare	registrations	
 003F4D24	216	8		761	world	high	class 00792934: vtable	src/game/world/dna_seal.cpp set_scenario_params	seal seal_in_play	
@@ -15139,7 +15139,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0047F5E4	640	32		815	gui	high	file 815: between 0047F4C4 and 0047F864	src/game/menus/ingame_menu_status.cpp CIngameMenu::change_status_a	status_page_of_the_dump pause_in_play	
 0047F864	864	56		815	gui	high	file 815: reads its variable 00794CE4	src/game/menus/ingame_menu_play.cpp CIngameMenu::step_energy	hud_of_the_dump, drops_in_play	
 0047FBC4	1380	88		815	gui	high	file 815: reads its variable 0079544C	src/game/menus/ingame_menu_ammo.cpp CIngameMenu::step_ammo	hud_of_the_dump, drops_in_play	
-00480128	532	40		815	gui	high	file 815: between 0047FBC4 and 00481184	src/game/menus/ingame_menu_play.cpp CIngameMenu::step_enough_dna	hud_of_the_dump alpha_dies_enough	
+00480128	532	40		815	gui	high	file 815: between 0047FBC4 and 00481184	src/game/menus/ingame_menu_play.cpp CIngameMenu::step_enough_dna	hud_of_the_dump alpha_dies_enough husk_in_play	
 0048033C	636	44		815	gui	high	file 815: between 0047FBC4 and 00481184			
 004805B8	192	12		815	gui	high	file 815: between 0047FBC4 and 00481184	src/game/menus/ingame_menu_status.cpp CIngameMenu::blink_more_text	status_page_of_the_dump pause_in_play	
 00480678	52			815	gui	high	file 815: between 0047FBC4 and 00481184			
@@ -15296,7 +15296,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00498F50	2624	92		815	gui	high	file 815: reads its variable 007555C4			
 00499990	288	32		815	gui	high	file 815: reads its variable 00755560			
 00499AB0	196	36		815	gui	high	file 815: reads its variable 00755564			
-00499B74	176	12		815	gui	high	file 815: between 00499AB0 and 00499C24			
+00499B74	176	12		815	gui	high	file 815: between 00499AB0 and 00499C24	src/game/menus/ingame_menu_play.cpp CIngameMenu::say_husk	hud_of_the_dump husk_in_play	
 00499C24	272	32		815	gui	high	file 815: reads its variable 00755568			
 00499D34	16			815	gui	high	file 815: between 00499C24 and 0049A1F4	src/game/menus/ingame_menu.h CIngameMenu::tell_of_skip	ingame_menu_of_the_dump cutscene_skips_in_play	
 00499D44	480	4		815	gui	high	file 815: between 00499C24 and 0049A1F4	src/game/menus/ingame_menu_abilities.cpp CIngameMenu::step_abilities	new_item_pages_of_the_dump pause_in_play	
@@ -16303,10 +16303,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00508FF8	92	4			gui	likely	inside the block of GUI code			
 00509054	27896	168			world	high	read: called only by the hazard pool component			
 0050FD4C	572	8		820	gui	high	class 00797E50: vtable			
-0050FF88	20			820	gui	high	file 820: between 0050FD4C and 0051002C			0050FF9C
-0050FF9C	144	12		820	gui	high	file 820: between 0050FD4C and 0051002C			
+0050FF88	20			820	gui	high	file 820: between 0050FD4C and 0051002C	src/game/minimap/minimap_signs.cpp end_flash	minimap_drawing minimap_drawing_real seal	0050FF9C
+0050FF9C	144	12		820	gui	high	file 820: between 0050FD4C and 0051002C	src/game/minimap/minimap_signs.cpp end_flash	minimap_drawing minimap_drawing_real husk_in_play	
 0051002C	368	24		820	gui	high	file 820: reads its variable 00755E78	src/game/minimap/minimap.cpp show_seal	minimap_drawing minimap_drawing_real alpha_dies_enough	
-0051019C	368	24		820	gui	high	file 820: reads its variable 00755E78			
+0051019C	368	24		820	gui	high	file 820: reads its variable 00755E78	src/game/minimap/minimap.cpp show_husk	minimap_drawing minimap_drawing_real husk_in_play	
 0051030C	228			820	gui	high	file 820: between 0051019C and 0051053C	src/game/minimap/minimap_signs.cpp know_doors	minimap_signs minimap_signs_real	
 005103F0	332	4		820	gui	high	file 820: between 0051019C and 0051053C			
 0051053C	368	28		820	gui	high	file 820: reads its variable 00755E78	src/game/minimap/minimap.cpp follow_camera	minimap minimap_real minimap_drawing minimap_drawing_real	

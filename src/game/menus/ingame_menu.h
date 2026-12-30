@@ -125,6 +125,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void show_ride(bool by_a);                            // goes to state 26. @ 0x0049AEBC
     void end_ride();                                      // goes from there to state 2. @ 0x0049AE90
     void say_enough_dna(const StringId& seal);            // for that one: the map goes there. She waits for its end. @ 0x0049B5D4
+    void say_husk(const StringId& husk);                  // the same for one that shines, at the seal. @ 0x00499B74
     void show_new_item(bool ability);                     // goes to state 11 or 12, for what is in m_new_item. @ 0x0049AE04, 0x0047BC98
 
     // A button that is pressed while the new state comes is kept, and done once it is there. The numbers are the original's.
@@ -242,6 +243,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     bool m_abilities_dont_unlock = false;                  // +0x24D8, only what locked them does
     int32_t m_enough_step = 0;                            // +0x24DC, from 4 to 1; 0: nothing is said
     float m_enough_seconds = -1;                          // +0x24E0, until its end
+    bool m_enough_is_husk = false;                        // +0x24E4, where the original has 1 for a seal
     int32_t m_text_page = 0;                              // +0x24E8
     int32_t m_text_pages = 1;                             // +0x24EC
     float m_text_letters = 0;                             // +0x24F0, typed so far; -1: the page is whole

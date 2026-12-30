@@ -23,6 +23,7 @@
 #include "game/graphics/scene_layers.h"
 #include "game/world/ball_movement.h"
 #include "game/world/entity_lists.h"
+#include "game/world/husks.h"
 #include "game/world/inventory_component.h"
 #include "game/world/samus_movement.h"
 
@@ -196,7 +197,7 @@ int main() {
             map.m_shown->m_cells_changed = map.m_shown->m_pins_changed = false;
             map.m_last = nullptr, map.m_last_column = map.m_last_row = Minimap::kNowhere;
             map.m_jumps = map.m_follows_camera = map.m_is_locked = map.m_stays_there = map.m_shows_square = false, map.m_moves_for = map.m_moves_by = 0;
-            map.m_mark_column = map.m_mark_row = Minimap::kNowhere, map.m_flashes_for = -1, map.m_flashing = nullptr, sounds = 0;
+            map.m_mark_column = map.m_mark_row = Minimap::kNowhere, map.m_flashes_for = -1, map.m_flashing = nullptr, map.m_flash_ends = map.m_flash_is_seal = false, sounds = 0;
         } else if (what == "step") {
             const uint32_t moves = words.next(), has_player = words.next(), as_ball = words.next();
             CEntity& player = as_ball ? ball : samus;
@@ -223,6 +224,9 @@ int main() {
             ball.place.put_at(words.vector());
             view->m_now.position = words.vector();
             if (moves == 1) map.show_seal(StringId(seal.c_str()));
+            if (moves == 5) map.show_husk(StringId(seal.c_str()));
+            if (moves == 6) sounds += map.flash_husk();
+            if (moves == 7 || moves == 8) map.end_flash(moves == 8);
             if (moves == 2) map.go_back_to_her(1);
             if (moves == 3) sounds += map.flash_seal();
             if (moves == 4) map.follow_camera(1);
@@ -236,12 +240,27 @@ int main() {
             say({mark.x, mark.y});
             if ((map.m_follows_camera || map.m_shows_square) && map.m_moves_for > 0) say({middle.x, middle.y});
             if (map.m_flashes_for >= 0) {
-                const MinimapSign& sign = map.m_flashing->m_signs.front();
-                const Color color = flash_color(map.m_flashes_for);
-                const Vector2 size = flash_size(map.m_flashes_for), at = flash_place(sign_place(its, *map.m_flashing, sign, sizes[sign.m_placed_as.c_str()]), size);
+                const MinimapSign& sign = *map.flashing_sign();
+                const auto size_of = [&sizes](const MinimapSign& of) {
+                    const auto known = sizes.find(of.m_placed_as.c_str());
+                    return known == sizes.end() ? kMapSquare : known->second;
+                };
+                const Color color = flash_color(map.m_flashes_for, map.m_flash_is_seal);
+                const Vector2 size = flash_size(map.m_flashes_for), at = flash_place(sign_place(its, *map.m_flashing, sign, size_of(sign)), size);
                 say({map.m_flashes_for, color.r, color.g, color.b, color.a, size.x, size.y, at.x, at.y});
+                if (!map.m_flash_is_seal) {
+                    const Vector2 husk = sign_place(its, *map.m_flashing, sign, size_of(sign));
+                    say({husk.x, husk.y});
+                }
             }
+            int32_t in_legend = 0;
+            g_game->m_board.section(StringId("Legend").hash()).values.get(StringId("systemmechdna").hash(), &in_legend);
+            std::printf(" legend %d", in_legend);
             std::puts("");
+        } else if (what == "husk") {
+            const std::string name = words.text();
+            g_husks.resize(1), g_husks[0].name.set(name == "-" ? "" : name.c_str());
+            g_husk_in_use = words.next() ? &g_husks[0] : nullptr;
         } else if (what == "keep" || what == "back") {
             MinimapScenario& its = map.m_maps.at(words.next());
             Blackboard board;

@@ -4,8 +4,8 @@ found and lights up (0x3F4F70, 0x3F4FB0), explained (0x3F5A44), used, and takes 
 0x2FB07C. Compared after each: what both do, which of the parts of its model are there with which colors, its effects, how much DNA she has, the pools, what the blackboard has, and all that the part keeps.
 
 Stood in for: actions (0x1E1FF8, 0x203F64, 0x19E888), her inventory (0x1C895C, 0x1A9FE0), the model's own part (0x3AB26C, 0x3AB28C, 0x5BC3A0, 0x586048, 0x586214, 0x5E0D98, 0x1BD000), effects (0x17FF4C, 0x26A488, 0x1B6054, 0x577320), the pools' own part (0x3A7340, 0x3A72A4), what fills
-her up (0x2F9B90, 0x2F99FC, 0x2FAD44), the platform (0x519880) and the checkpoint (0x1802E0). The flash as one lights up is only looked at on the original's side: where it is, and how large. How the camera's file is played (0x2FA4A0) is only looked at, too, and compared in camera_around.py. What is heard is compared as both ask for it (sounds_noted.py), but not the piece of music. Left out, as in ours: the lower screen (0x478138,
-0x480BD8, 0x50FF88), and where the next Metroid is (0x335BF4, which finds none). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+her up (0x2F9B90, 0x2F99FC, 0x2FAD44), the platform (0x519880) and the checkpoint (0x1802E0). The flash as one lights up is only looked at on the original's side: where it is, and how large. How the camera's file is played (0x2FA4A0) is only looked at, too, and compared in camera_around.py. What is heard is compared as both ask for it (sounds_noted.py), but not the piece of music. Left out, as in ours: the lower screen's count (0x478138).
+While it wants more it chooses a husk and lights it (0x335BF4, 0x335B40), and goes on when that was shown (0x335D70). What the HUD does about it (0x499B74) and that a flash on the map ends (0x50FF88) is only noted that it is asked for. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path
@@ -24,10 +24,11 @@ import sounds_noted  # noqa: E402
 SEAL, POOLS = b"LE_Seal", ("LE_HazarousPool", "LE_B")
 FLASH = b"actors/props/systemmechdna/fx/systemflash.bcptl"
 PLACES = {at + 4 * i: text(i + 1) for at, text in ((0x792954, lambda i: b"dna%02d" % i), (0x79297C, lambda i: b"cristal0%d" % i), (0x7929A4, lambda i: b"empty%02d" % i), (0x7929CC, lambda i: b"MP_DNABubbleMtl00_04%d" % i)) for i in range(10)}
-NAMES = {**pools.NAMES, 0x750EE8: b"props/unlockarea/adn_orb.wav", 0x750EE0: b"props/unlockarea/adn_orb.wav", 0x750ED0: b"props/unlockarea/adn_insert.wav", 0x750ED8: b"props/unlockarea/adn_insert_loop.wav", **PLACES, 0x707C08: b"DNAMechIntroDone", 0x7086B8: b"ITEM_ADN", 0x708938: b"MP_FXMeshMtl00_00", 0x708D48: b"SMARTOBJECT", 0x707C94: b"relaxon", 0x707C90: b"activating", 0x7084D8: b"LE_HazarousPool", 0x7084D4: b"HAZAROUSPOOL", 0x708F3C: b"USABLE",
+NAMES = {**pools.NAMES, 0x750EE8: b"props/unlockarea/adn_orb.wav", 0x750EE0: b"props/unlockarea/adn_orb.wav", 0x750ED0: b"props/unlockarea/adn_insert.wav", 0x750ED8: b"props/unlockarea/adn_insert_loop.wav", **PLACES, 0x707C08: b"DNAMechIntroDone", 0x7086B8: b"ITEM_ADN", 0x708938: b"MP_FXMeshMtl00_00", 0x708D48: b"SMARTOBJECT", 0x707BF8: b"CurrentHusk", **{0x708C0C + 4 * i: each for i, each in enumerate((b"s020_area2", b"s025_area2b", b"s028_area2c", b"s030_area3", b"s033_area3b", b"s036_area3c", b"s040_area4", b"s050_area5", b"s060_area6", b"s065_area6b", b"s067_area6c"))}, 0x707C94: b"relaxon", 0x707C90: b"activating", 0x7084D8: b"LE_HazarousPool", 0x7084D4: b"HAZAROUSPOOL", 0x708F3C: b"USABLE",
          0x707D84: b"AfterDNAStatueEnable", 0x750EFC: FLASH, 0x708F48: b"useend", 0x708414: b"Grabber Track", 0x708230: b""}
-KEPT = ((b"", b"entity_LE_Seal_usedDNA"), (b"", b"|LE_Seal"), (b"GAME", b"DNAMechIntroDone"), (b"GAME", b"CurrentDNAMechID"), (b"GAME", b"CurrentDNAMechScenario"), (b"GAME", b"CurrentDNAMechMax"))
+KEPT = ((b"", b"entity_LE_Seal_usedDNA"), (b"", b"|LE_Seal"), (b"GAME", b"DNAMechIntroDone"), (b"GAME", b"CurrentDNAMechID"), (b"GAME", b"CurrentDNAMechScenario"), (b"GAME", b"CurrentDNAMechMax"), (b"GAME", b"CurrentHusk"))
 PLACED, SIZED, TURNED, NOTHING = (guest.RETURN + 0xA00 + 0x10 * i for i in range(4))
+HUSKS = (b"H0", b"H1", b"H2")
 now, found = {}, collections.Counter()
 
 
@@ -147,6 +148,7 @@ def finishes():
 def keeps():
     assert [guest.arg(3), *guest.words(uc.reg_read(guest.arm.UC_ARM_REG_SP), 4)] == [1, 0, 1, 0, 1]
     found["checkpoint"] += 1
+    now["keeps"] = 1
     return say(f"keeps {guest.text_at(word(guest.arg(1))).decode()} {guest.text_at(word(guest.arg(2))).decode()}", 1)
 
 
@@ -164,12 +166,30 @@ def camera():
     return say(f"camera '{guest.text_at(word(word(guest.arg(2)))).decode()}' '{guest.text_at(word(guest.arg(3))).decode()}' {uc.reg_read(S0):x} {other} {loops}")
 
 
+def lights():
+    assert (guest.arg(2), guest.arg(3)) == (1, 1) and guest.text_at(word(guest.arg(1))) in HUSKS
+    now["lit"].add(guest.text_at(word(guest.arg(1))))
+    return 0
+
+
+def shows_husk():
+    found["a husk is shown"] += 1
+    now["enough"] = 4
+    panels_noted.now.update(locked=1, lit=(0, 0, 0, 1))
+    return 0
+
+
+def flash_ends():
+    now["flash ends"] = 1
+    return 0
+
+
 nothing = lambda: 0                                                                                          # noqa: E731
 for at, its in {0x1E1FF8: starts, 0x203F64: can_do, 0x19E888: lambda: now["busy"], 0x3AB26C: shows(0), 0x3AB28C: shows(1), 0x5BC3A0: lambda: now["shown"].get(guest.said(guest.arg(1)), 0), 0x586048: sets_color, 0x586214: changes_color, 0x5E0D98: tells_color, 0x1BD000: joint,
                 PLACED: placed, SIZED: sized, TURNED: turned, NOTHING: nothing, 0x1D7510: lambda: now["flash"], 0x1C534C: nothing, 0x17FF4C: activates, 0x26A488: lambda: now["effects"][now["names"][guest.said(guest.arg(1))]], 0x1B6054: goes_on, 0x577320: nothing,
                 0x1C895C: lambda: real(now["dna"]), 0x1A9FE0: sets_item, 0x1A5654: lambda: now["samus"] if now["there"] else 0, 0x1C5E0C: finds_entity, 0x1E9878: finds_part, 0x1EB828: lambda: 1, 0x3A7340: with_pool("drains"), 0x3A72A4: with_pool("fills"), 0x519880: finishes,
                 0x2F9B90: lambda: say("she is filled up"), 0x2F99FC: nothing, 0x2FAD44: nothing, 0x1802E0: keeps, 0x2251B8: approaches, 0x2FA4A0: camera, 0x1B5CB0: nothing, 0x57ADB4: nothing, 0x1CF684: nothing, 0x307608: nothing,
-                0x335BF4: nothing, 0x478138: nothing, 0x50FF88: nothing, 0x1A4D30: nothing, 0x1AE614: nothing, 0x249974: nothing, 0x1ED404: lambda: guest.hash_of(b""), 0x1ED424: lambda: guest.hash_of(b""),
+                0x478138: nothing, 0x50FF88: flash_ends, 0x499B74: shows_husk, 0x179E9C: lights, 0x1A4D30: nothing, 0x1AE614: nothing, 0x249974: nothing, 0x1ED404: lambda: guest.hash_of(b""), 0x1ED424: lambda: guest.hash_of(b""),
                 0x1D9F34: lambda: guest.new_name(guest.arg(0), b"") and 0, 0x18F964: lambda: guest.ALLOCATOR, base.ASKED: lambda: say("the platform is told")}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
@@ -196,7 +216,13 @@ class Original:
         guest.put(guest.GAME + 0x318, scenario := room(0x400))
         guest.new_name(scenario + 0xC, b"")
         guest.call(0x114D0C, BOARD)
-        guest.put(0x76F278, room(0x98C))
+        guest.put(0x76F278, husks := room(0x98C))
+        self.husks = husks
+        guest.put(husks, len(HUSKS))
+        for i, name in enumerate(HUSKS):
+            guest.name_text(husks + 4 + 0x40 * i, b"s010_area1" if i == 1 else b"")
+            guest.name_text(husks + 4 + 0x40 * i + 0x28, name)
+        now.update({"lit": set(), "enough": 0, "flash ends": 0})
         guest.put(0x76F2C8, room(0x500))
         guest.put(0x76F218, shared := room(0x100))
         guest.put(shared + 0x6C, rows := room(4), 1, 1)
@@ -282,6 +308,11 @@ class Original:
             self.slot(0x54)
         elif what == "use":
             self.slot(0x84, now["samus"])
+        elif what == "husks":
+            for i, met in enumerate(given):
+                uc.mem_write(self.husks + 0x40 + 0x40 * i, bytes([met]))
+        elif what == "shown":
+            guest.call(0x335D70, self.husks)
         elif what == "approach":
             now["wants"] = given[0]
             guest.call(0x235A78, 0)
@@ -291,6 +322,8 @@ class Original:
             guest.call(0x3F5A44, self.part)
         else:
             self.slot({"renew": 0x34, "find": 0x94, "receive": 0xD0, "comes": 0x104}[what])
+        if now.pop("keeps", 0):
+            guest.call(0x1A89C8, self.husks, BOARD)       # with the rest that a checkpoint writes
         p = self.part
         texts = " ".join(f"'{guest.text_at(word(p + at)).decode() if word(p + at) else ''}'" for at in (0x214, 0x228, 0x23C))
         lines = [*base.out, *sounds_noted.said(), panels_noted.said()]
@@ -300,6 +333,9 @@ class Original:
                      + "".join(str(int(now["colors"].get(PLACES[0x7929CC + 4 * i].decode(), (0,) * 4)[3] != 0)) for i in range(10)))
         lines += sorted(f"changes {name} {which} " + " ".join(f"{each:x}" for each in values) for (name, which), values in now["changes"].items())
         lines.append("effects " + " ".join(f"{byte(at + 0xE5)}{byte(at + 0x112)}" for at in now["effects"]) + f" dna {now['dna']:x} drains {' '.join(sorted(now['drains']))} fills {' '.join(sorted(now['fills']))} finished {now['finished']}")
+        in_use = word(self.husks + 0x984)
+        lines.append(f"husks {''.join(str(int(each in now['lit'])) for each in HUSKS)} in use '{guest.text_at(word(in_use + 0x28)).decode() if in_use else ''}' {byte(self.husks + 0x989)}{byte(self.husks + 0x98A)} says {now['enough']} flash ends {now['flash ends']}")
+        now.update({"enough": 0, "flash ends": 0})
         lines.append("kept " + " ".join(value_of(guest.hash_of(section), name) for section, name in KEPT))
         return lines
 
@@ -323,8 +359,9 @@ def requests(rng, wants):
     a = rng.choice
     yield an_around(rng)
     yield ("begin", *kept(rng, wants))
+    yield ("husks", *(int(rng.random() < 0.4) for _ in HUSKS))
     for _ in range(rng.randrange(3, 9)):
-        what = a(("used", "used", "used", "used", "found", "around", "reset", "renew", "may", "can", "hint", "receive", "approach", "explained", "step", "comes"))
+        what = a(("used", "used", "used", "used", "found", "around", "reset", "renew", "may", "can", "hint", "receive", "approach", "explained", "step", "comes", "husks", "shown"))
         if what == "used":
             yield an_around(rng, 0)
             yield ("explained",)
@@ -334,6 +371,8 @@ def requests(rng, wants):
             for _ in range(rng.randrange(1, 40)):
                 if rng.random() < 0.05:
                     yield a((an_around(rng), ("receive",)))
+                if rng.random() < 0.04:
+                    yield ("shown",)
                 yield from steps(rng, 1)
         elif what == "found":
             yield ("find",)
@@ -346,6 +385,8 @@ def requests(rng, wants):
             yield "approach", a((1, 4))
         elif what == "step":
             yield from steps(rng, 3)
+        elif what == "husks":
+            yield ("husks", *(int(rng.random() < 0.4) for _ in HUSKS))
         else:
             yield (what,)
 
@@ -377,7 +418,7 @@ def main():
             found["all"] += now["finished"]
             if wanted != got:
                 raise SystemExit(f"wants {wants} {texts}, request {count}, after {asked[-12:]}\n  original {wanted}\n  ours     {got}")
-    for each, least in {"taken": 200, "flash": 200, "drains": 60, "fills": 10, "all": 100, "camera": 100, "checkpoint": 200, "state 2": 50, "state 4": 50, "state 5": 200, "state 7": 50, "approach": 50}.items():
+    for each, least in {"taken": 200, "flash": 200, "drains": 60, "fills": 10, "all": 100, "camera": 100, "checkpoint": 200, "state 2": 50, "state 4": 50, "state 5": 200, "state 7": 50, "approach": 50, "a husk is shown": 50}.items():
         if found[each] < least:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike, {found['taken']} times DNA was taken, {found['drains']} pools drained")

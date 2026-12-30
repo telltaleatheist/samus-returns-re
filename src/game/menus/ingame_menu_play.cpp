@@ -15,6 +15,7 @@
 #include "game/world/cutscene.h"
 #include "game/world/dna_taking.h"
 #include "game/world/entity_lists.h"
+#include "game/world/husks.h"
 
 namespace msr::game {
 
@@ -108,17 +109,31 @@ void CIngameMenu::say_enough_dna(const StringId& seal) {
     m_minimap.show_seal(seal);
     m_enough_step = 4;
     m_enough_seconds = 7;
+    m_enough_is_husk = false;
 }
 
-// Left out: its other use, for a husk that shines (0x00499B74).
+void CIngameMenu::say_husk(const StringId& husk) {
+    lock_panels({.map = true});
+    m_minimap.show_husk(husk);
+    m_enough_step = 4;
+    m_enough_seconds = 7;
+    m_enough_is_husk = true;
+    Minimap::know(StringId("husk"), true);
+}
+
 void CIngameMenu::step_enough_dna(float seconds) {
     if (m_enough_step < 1) return;
     m_enough_seconds -= seconds;
     constexpr float kUntil[] = {0, 2, 4.5f, 5};      // the map is back, it goes back, the square flashes, the map is there
     if (!(m_enough_seconds < kUntil[m_enough_step - 1]) || --m_enough_step > 2) return;
-    if (m_enough_step == 2 && m_minimap.flash_seal()) play_menu_sound("gui/hud_eggfound.wav");   // @ 0x0018C940
+    if (m_enough_step == 2 && (m_enough_is_husk ? m_minimap.flash_husk() : m_minimap.flash_seal())) play_menu_sound("gui/hud_eggfound.wav");   // @ 0x0018C940
     if (m_enough_step == 1) m_minimap.go_back_to_her(1);
     if (m_enough_step > 0) return;
+    if (m_enough_is_husk) {
+        husk_was_shown();
+        g_game->keep(String("DNAUsed"), String(""), {});
+        return;
+    }
     CEntity* const samus = game_entities().m_player.get();
     if (auto* const takes = samus ? dna_taking_of(*samus) : nullptr) takes->let_go();
 }

@@ -991,7 +991,11 @@ void step_hud(CIngameMenu& m, int count) {
         for (const float x : {m.m_aeion_before, m.m_aeion_blinks, m.m_aeion_cost_alpha}) show(x);
         std::printf("\nenough %d", m.m_enough_step);
         show(m.m_enough_seconds), show(hers_for_dna().m_goes_in);
-        std::printf("\n");
+        String checkpoint("");
+        g_game->m_board.get(StringId("PLAYER").hash(), StringId("CheckPointKey"), &checkpoint);
+        int32_t knows = 0;
+        g_game->m_board.get(StringId("Legend").hash(), StringId("husk"), &knows);
+        std::printf(" %d %d%d %d '%s'\n", g_husk_is_shown, m.m_minimap.m_square_column == 7, knows == 2, m.m_minimap.m_flashes_for >= 0, checkpoint.c_str());
         show_lock(m);
         for (const std::string& path : parts) show_ingame_part(path);
     }
@@ -1316,7 +1320,24 @@ int main() {
             take_guns(part);
         } else if (what == "hud_enough") {
             hers_for_dna().m_goes_in = 0;
+            ingame_menu(ingame).m_minimap.m_flashes_for = -1;
             ingame_menu(ingame).say_enough_dna(StringId("LE_Seal"));
+        } else if (what == "hud_husk") {
+            static MinimapScenario* its = nullptr;   // a map with that husk alone, in the last of eight squares
+            if (!its) {
+                MinimapData map;
+                map.m_columns = 8, map.m_rows = 1;
+                MinimapSquare& square = map.m_squares.emplace_back();
+                square.m_column = 7;
+                MinimapSign& sign = square.m_signs.emplace_back();
+                sign.m_entity.set("Husk_1"), sign.m_kind.set("husk"), sign.m_picture = StringId("husk");
+                its = new MinimapScenario(std::move(map));
+                g_husks[1].name.set("Husk_1");
+            }
+            CIngameMenu& m = ingame_menu(ingame);
+            m.m_minimap.m_shown = its, m.m_minimap.m_flashes_for = -1;
+            g_husk_in_use = &g_husks[1], g_husk_is_shown = g_husk_is_chosen = true;
+            m.say_husk(StringId("Husk_1"));
         } else if (what == "hud_cutscene") {
             const StringId name = abilities_class.name;
             abilities_class.name = StringId();       // the part isn't told: it is there for its one state alone

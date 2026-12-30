@@ -17,7 +17,7 @@ Places and sizes are settings, `[map]` in [config.md](config.md). They are in pe
 | the pause menu, once it is there | no | it is there |
 | a message that waits for an answer, another menu, a cutscene, another level coming | no | no |
 | a station, a ship or an elevator, from her way to its middle until she is free | no | no |
-| the HUD says that she has enough DNA for the seal: the small one goes to its square and back ([minimap.md](minimap.md)) | yes | no |
+| the HUD says that she has enough DNA for the seal, or a seal shows her a [husk](husks.md): the small one goes to that square and back ([minimap.md](minimap.md)) | yes | no |
 | another scene that takes the controls away (`m_ignores_all`) | no | no |
 | the picture goes black, or is | no | no |
 | she is dead | yes, until the picture goes black | no |
@@ -43,7 +43,7 @@ The list's heading, "remove all" and its question are the game's own texts; the 
 
 ## When a creature is behind it
 
-A creature that fights her can be behind the small one: the first Metroid begins its fight there. While one is, the map gives way (`src/upgrades/behind_map.h`): 40 percent of its background, its squares and its line are left (`small_behind` in `[map]`; 100: it never gives way). The mark of where she is stays as it is.
+A creature that fights her can be behind the small one: the first Metroid begins its fight there. While one is, the map gives way (`src/upgrades/behind_map.h`): 40 percent of its background, its squares and its line are left (`small_behind` in `[map]`; 100: it never gives way). The mark of where she is stays as it is. It gives way to nothing while the HUD has it show the square of a seal or a husk.
 
 - **Which creature:** a boss while its fight is on; any other that is alive and has her as its target.
 - **Where it is seen:** the box around those of its colliders that can be hit, put on the view by the world's camera. The size that a creature has of its own can be much less: 80 for the first Metroid, which is about 240 long. For one that can't be hit just then it has to do.

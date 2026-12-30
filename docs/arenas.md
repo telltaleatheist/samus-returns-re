@@ -50,7 +50,7 @@ As the level starts (0x15D704) each arena that isn't over goes back to the cave 
 
 ## Left out
 
-- That a husk's hint at the Metroid goes from the map as a cave changes (0x1F58B0): ours has no such hints. The sign for a Metroid nearby looks again then ([radar.md](radar.md)).
+- That the mark which an amiibo puts on the map for the Metroid goes as a cave changes (0x1F58B0): ours has no such marks. The sign for a Metroid nearby looks again then ([radar.md](radar.md)).
 
 ## Tests
 

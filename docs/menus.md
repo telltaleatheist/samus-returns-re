@@ -1024,7 +1024,7 @@ For a while the HUD's parts can't be used: as she rides an elevator, uses a stat
 | a seal as she comes, and the message that she has no DNA for it | the lower panel |
 | a seal's pool while it goes down | the upper panel and the map |
 | a Metroid's DNA as she takes it | the upper and the lower panel, then the lower one and the map |
-| the HUD as it says that she has enough DNA | the map |
+| the HUD as it says that she has enough DNA, or as a seal that wants more shows her a [husk](husks.md) | the map |
 | the message about a new ability | nothing, or the upper panel if a script shows it |
 | a script, `Game.HUDAvailabilityGoOff` | what it says |
 
@@ -1032,7 +1032,7 @@ For a while the HUD's parts can't be used: as she rides an elevator, uses a stat
 - An ordinary question, as an elevator's, and the Scan Pulse's messages lock nothing by themselves.
 - **After a ride inside an area** the script locks once more as she arrives (0x2427D0); her abilities end it as she steps off.
 
-**Left out:** the button for the menu, which goes out too (+0x29C, 0x492D74, 0x485F18) and which ours doesn't show; the lock of a reserve tank that fills her up (0x49989C) and of a husk's hint, which aren't ported.
+**Left out:** the button for the menu, which goes out too (+0x29C, 0x492D74, 0x485F18) and which ours doesn't show; the lock of a reserve tank that fills her up (0x49989C), which isn't ported.
 
 **Tests:** `hud`, `message_window` and `pause_menu` compare the lock itself, its light and the messages with the original's code; `usables`, `seal`, `pool`, `abilities`, `guns` and `player_life` who locks and unlocks. `panels_lock_in_play` goes through an elevator, a place for missiles, a save station, the messages of no DNA and of a tank, a script, a Metroid's DNA and her death, and presses START after each; `seal_in_play` and `teleporter_in_play` do so after theirs, and `new_game_in_play` sees her ship lock and unlock. No test covers the small map's dimming.
 

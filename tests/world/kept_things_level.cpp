@@ -86,10 +86,12 @@ void husks_of_case(const char* const* maps) {
     }
     const uint32_t in_use = said_of("in use");
     g_husk_in_use = in_use ? &g_husks[in_use - 1] : nullptr;
+    g_husk_is_shown = said_of("shown") != 0, g_husk_is_chosen = said_of("chosen") != 0;
 }
 void tell_husks() {
     for (const Husk& husk : g_husks) tell("husk %d", husk.m3C);
     tell("in use %s", g_husk_in_use ? g_husk_in_use->name.c_str() : "");
+    tell("shown %d chosen %d", g_husk_is_shown, g_husk_is_chosen);
     std::deque<Husk>().swap(g_husks);
 }
 void light_husk(const Husk& husk, bool on, bool restarts) { tell("light %s %d %d", husk.name.c_str(), on, restarts); }

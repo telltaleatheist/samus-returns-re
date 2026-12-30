@@ -48,12 +48,13 @@ void Minimap::show(const String& group, const StringId& level, const OpenFile& o
     find_poison(nullptr);
     its->make_pictures();
     flash_seal();
+    flash_husk();
 }
 
 void Minimap::put_away() {
     if (m_shown) m_shown->end_lights(), m_wave_is_on = false, keep(g_game->m_board);
     m_shown = nullptr;
-    m_flashes_for = -1, m_flashing = nullptr;
+    m_flashes_for = -1, m_flashing = nullptr, m_flash_ends = false;
     m_mark_column = m_mark_row = kNowhere;
 }
 
@@ -119,6 +120,11 @@ void Minimap::show_seal(const StringId& seal) {
     if (const MinimapCell* const its = m_shown ? m_shown->cell_with(MinimapSign::kSeal, seal) : nullptr) show_square(its->m_square->m_column, its->m_square->m_row);
 }
 
+// FIX (A): as in show_seal.
+void Minimap::show_husk(const StringId& husk) {
+    if (const MinimapCell* const its = m_shown ? m_shown->cell_with_husk(husk) : nullptr) show_square(its->m_square->m_column, its->m_square->m_row);
+}
+
 void Minimap::show_square(int32_t column, int32_t row) {
     m_shows_square = m_stays_there = true;
     m_moves_for = m_moves_by = 1;
@@ -140,9 +146,13 @@ void Minimap::go_back_to_her(float seconds) {
     m_goes_to = m_middle;
 }
 
-// In time, whether it is locked or not. @ 0x0018F484, less the end of a husk's
+// In time, whether it is locked or not. @ 0x0018F484
 void Minimap::step(float seconds, uint32_t level) {
-    if (m_flashes_for >= 0) m_flashes_for = crt::canonical(m_flashes_for + seconds);
+    if (m_flashes_for >= 0) {
+        const float before = flash_share(m_flashes_for);
+        m_flashes_for = crt::canonical(m_flashes_for + seconds);
+        if (m_flash_ends && flash_share(m_flashes_for) < before) m_flashes_for = -1, m_flash_ends = false;
+    }
     if ((m_is_locked && !m_instead.get()) || !g_game || g_game->m_request.m_asked) return;
     if (const CEntity* const player = game_entities().m_player.get()) look_around(*player, seconds, level);
     m_instead = EntityHandle();
@@ -198,7 +208,6 @@ Vector2 between(const Vector2& a, const Vector2& b, float share) {   // @ 0x001B
 }
 }  // namespace
 
-// Left out: a husk's square, which the HUD has it show as well (0x0051019C).
 void Minimap::look_around(const CEntity& player, float seconds, uint32_t level) {
     if (!m_shown || level == StringId().hash() || std::ranges::none_of(m_shown->m_data.m_levels, [&](const StringId& each) { return each.hash() == level; })) return;
     constexpr float kStands = 0x1.529fb2p+6f, kAbove = 100.0f;   // 84.656

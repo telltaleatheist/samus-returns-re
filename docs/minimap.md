@@ -75,7 +75,9 @@ What flashes (0x18F484) is a ring about the first sign of that square. It grows 
 - the seal is of the same level as that sign, and
 - her DNA and what the seal has already are as much as it asks for.
 
-The same is asked, without the sound (0x18C940), whenever a map is shown (0x150980). So the seal flashes from Continue or an elevator on, too, until the map is put away (0x18F2D4). The only other thing that ends a flash (0x50FF9C) leaves a seal's alone.
+The same is asked, without the sound (0x18C940), whenever a map is shown (0x150980). So the seal flashes from Continue or an elevator on, too, until the map is put away (0x18F2D4). It ends sooner only as she uses a seal (0x50FF88), and then once it is at its faintest.
+
+**The same for a [husk](husks.md):** as a seal shows her where the next Metroid is, the map goes to the square of the husk's sign (0x51019C, 0x18D360), and what flashes there (0x16BD84) is green and about that sign, with the husk's picture in it. Else a husk has no picture on the map. It is there from Continue or an elevator on as well, and ends as that Metroid is met (0x50FF9C). Only one of the two can flash, the seal's first.
 
 In ours the small map does all that ([map-view.md](map-view.md)), and the flash is on the whole one as well.
 
@@ -216,13 +218,13 @@ About 111 KB in all, by the functions' sizes; about half of them are what is des
 | What | KB | Where |
 |---|---|---|
 | **How it moves** on the lower screen, but for the way to a square and back: its edges, and the touch | 11 | the rest of 0x506F30, 0x16B774, 0x18EFFC |
-| **What flashes** as a Metroid or a husk is found | 2 | the end of 0x18F484, 0x50FF9C, 0x18F6FC, 0x508C7C, the rest of 0x18E534 |
+| **What flashes** about the Metroid that an amiibo marks | 2 | 0x18F6FC, 0x508C7C, the rest of 0x18E534 |
 | **The map in the pause menu** | 21 | 0x49D7E4, 0x4966CC, 0x5089BC |
 | **A faint ring** that goes out from her mark with the Scan Pulse | not measured | 0x508A5C, 0x18F3F0 |
-| **A husk's hint** at the next Metroid | 4 | 0x4E7034, 0x16C32C, 0x1F58B0, 0x204CD4 |
+| **An amiibo's mark** for the next Metroid, by the pause menu | 4 | 0x4E7034, 0x16C32C, 0x1F58B0, 0x204CD4 |
 | **A pool that goes down:** the squares lose its color one after another, and their items its look | 28 | 0x509054, 0x4E7D78 |
 
-Also left out: the square of a husk, which the HUD has the map show as well (0x51019C), the scripts' calls
+Also left out: the scripts' calls
 `minimap.SetScenarioSelected` and `SaveCurrentScenarioGameWithAllPreviousMapsCellsVisited` (0x245B90), the marks that lie on an ability's sign and go with it (0x1CEFCC, 0x1CF27C).
 The sign of the ball that Arachnus leaves is chosen when the camera of his death is done (0x37DBA8), in `src/game/world/arachnus.cpp`.
 
@@ -235,7 +237,7 @@ The sign of the ball that Arachnus leaves is chosen when the camera of his death
 - **`minimap_signs`:** about 180 made-up maps with a made-up blackboard and inventory, shown by both, and then all that can happen to their signs: squares seen and updated, doors, covers, items, blocks, seals, pools and the scripts. After each
   every sign, every way and the blackboard are compared. **`minimap_signs_real`:** the same with the nine maps of the player's dump.
 - **`minimap_drawing`**, **`minimap_drawing_real`:** the color and the picture of every square, the color of every way and sign, and where all of them are, on made-up maps and on the nine of the player's dump, in all states; and her mark's color and place
-  as time goes. Then the map goes to a seal or after the camera and back, step by step, while she goes on: where it looks, her mark, and the flash with its size, its color and its place, and whether there is one. The pictures' sizes are made up; with them the original works out the places itself.
+  as time goes. Then the map goes to a seal or after the camera and back, step by step, while she goes on: where it looks, her mark, and the flash with its size, its color and its place, and whether there is one, until it ends; and the same for a husk, with its picture. The pictures' sizes are made up; with them the original works out the places itself.
 - **`doors`** has what a door for a charged shot keeps for the map.
 - **`first_level`** counts the squares at the end of its way. That way, step by step, was once given to the original's 0x506F30, too: 11,229 steps, and the same squares after each. So were the 162 things of that way that change signs, with the blackboard of
   that moment: all signs were the same after each.

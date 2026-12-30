@@ -30,6 +30,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
 #include "game/world/hazardous_pool.h"
+#include "game/world/husks.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/life_component.h"
@@ -45,6 +46,7 @@ using namespace msr::game;
 namespace {
 
 const StringId kGame("GAME"), kPlayer("PLAYER"), kNoSection(""), kUsed("entity_LE_Seal_usedDNA"), kFound("|LE_Seal"), kExplained("DNAMechIntroDone"), kFinished("entity_P_finished"), kDna("ITEM_ADN");
+constexpr const char* kHusks[] = {"H0", "H1", "H2"};
 constexpr const char* kPools[] = {"LE_B", "LE_HazarousPool"};
 const CEntity* g_samus;
 bool g_busy;
@@ -115,6 +117,17 @@ struct Level {
             effects.m_kept.push_back({.m_effect = one, .m_name = StringId(each)});
         }
         effects.entity = &seal;
+        g_husks.clear(), g_husk_in_use = nullptr, g_husk_is_shown = g_husk_is_chosen = false;
+        for (int i = 0; i < 3; ++i) {
+            Husk& husk = g_husks.emplace_back();
+            husk.map.set(i == 1 ? "s010_area1" : ""), husk.name.set(kHusks[i]);
+            husks[i].name = StringId(kHusks[i]), husks[i].on = true, husks[i].waits_for_group = false;
+            game_entities().m_stepped.add(husks[i].name, &husks[i]);
+            husk_lights.push_back(std::make_unique<HeldEffect>(std::make_unique<Effect>(), HeldEffect::kOfParticles));
+            husk_lights.back()->m_object.m_on = false;
+            husk_effects[i].m_kept.push_back({.m_effect = husk_lights.back().get(), .m_name = StringId("husk")});
+            husk_effects[i].entity = &husks[i], husks[i].ways[size_t(Way::kFX)] = &husk_effects[i];
+        }
         for (auto [entity, animation] : {std::pair{&samus, &animations[0]}, std::pair{&seal, &animations[1]}}) {
             entity->ways[size_t(Way::kAnimation)] = animation;
             animation->entity = entity, animation->m_default = StringId("relax");
@@ -139,6 +152,7 @@ struct Level {
     }
     ~Level() {
         effects.m_kept.clear();
+        for (int i = 0; i < 3; ++i) husk_effects[i].m_kept.clear(), game_entities().m_stepped.forget(husks[i]), husks[i].ways.fill(nullptr);
         for (CEntity* const each : {&seal, &samus, &platform, &pools[0], &pools[1]}) game_entities().m_stepped.forget(*each), each->parts.clear(), each->ways.fill(nullptr);
         game_entities().m_player = game_entities().m_first_player = {};
         model.m_held = nullptr;
@@ -171,6 +185,8 @@ struct Level {
         } else if (what == "renew") part.renew();
         else if (what == "find") part.find();
         else if (what == "comes") part.player_comes();
+        else if (what == "shown") husk_was_shown();
+        else if (what == "husks") for (size_t i = 0; i < 3; ++i) g_husks[i].m3C = number(i + 1);
         else if (what == "receive") part.player_uses_it();
         if (String key(""); board.get(kPlayer.hash(), StringId("CheckPointKey"), &key)) {
             String start("[MANTAIN]");
@@ -212,6 +228,11 @@ struct Level {
         Blackboard& board = g_game->m_board;
         bool on = false;
         std::printf("%s fills %s finished %d\n", list(&CHazarousPoolComponent::m_drains).c_str(), list(&CHazarousPoolComponent::m_fills).c_str(), board.get(kNoSection.hash(), kFinished, &on) && on);
+        std::printf("husks ");
+        for (const auto& each : husk_lights) std::printf("%d", each->m_object.m_on);
+        CIngameMenu& menu = panels();
+        std::printf(" in use '%s' %d%d says %d flash ends %d\n", g_husk_in_use ? g_husk_in_use->name.c_str() : "", g_husk_is_shown, g_husk_is_chosen, menu.m_enough_is_husk ? menu.m_enough_step : 0, menu.m_minimap.m_flash_ends);
+        menu.m_enough_step = 0, menu.m_minimap.m_flash_ends = false, menu.m_minimap.m_flash_is_seal = true;
         std::printf("kept");
         const auto say_int = [&board](const StringId& section, const StringId& name) {
             int32_t value = 0;
@@ -226,10 +247,14 @@ struct Level {
             if (String text(""); board.get(kGame.hash(), StringId(name), &text)) std::printf(" s'%s'", text.c_str());
             else std::printf(" -");
         say_int(kGame, StringId("CurrentDNAMechMax"));
+        if (String text(""); board.get(kGame.hash(), StringId("CurrentHusk"), &text)) std::printf(" s'%s'", text.c_str());
+        else std::printf(" -");
         std::puts("");
     }
 
-    CEntity seal, samus, platform, pools[2];
+    CEntity seal, samus, platform, pools[2], husks[3];
+    CFXComponent husk_effects[3];
+    std::vector<std::unique_ptr<HeldEffect>> husk_lights;
     CAnimationComponent animations[2];
     CModelUpdaterComponent model;
     HeldModel& held = *new HeldModel;
@@ -277,7 +302,7 @@ int main() {
         std::vector<std::string> given;
         std::istringstream words(line);
         for (std::string word; std::getline(words, word, '\t');) given.push_back(word);
-        if (given[0] == "new") level.reset(), g_game->m_board.clear(), level = std::make_unique<Level>(given), begin_panels();
+        if (given[0] == "new") level.reset(), g_game->m_board.clear(), level = std::make_unique<Level>(given), begin_panels(), panels().m_minimap.m_flash_is_seal = true;
         else level->obey(given), level->show();
         std::puts(".");
         std::fflush(stdout);

@@ -12,6 +12,7 @@
 #include "game/graphics/model_object.h"
 #include "game/graphics/shared_effects.h"
 #include "game/menus/ingame_menu.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
@@ -22,6 +23,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
 #include "game/world/hazardous_pool.h"
+#include "game/world/husks.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/model_component.h"
@@ -263,6 +265,7 @@ void CMetroidDNAUsableComponent::player_comes() { lock_panels({.lower = true}); 
 
 void CMetroidDNAUsableComponent::begin_begins() {
     if (CFXComponent* const effects = effects_of(*entity)) effects->activate(m_blink_effect, false, false);
+    if (g_minimap) g_minimap->end_flash(true);       // @ 0x0050FF88
 }
 
 void CMetroidDNAUsableComponent::player_uses_it() {
@@ -286,11 +289,14 @@ void CMetroidDNAUsableComponent::take_one() {
     sound_of(*entity, orb(), {.volume = 1, .near = 500, .far = 2000, .pitch = 1});
 }
 
-void CMetroidDNAUsableComponent::around_samus(StringId Its::* file, StringId Its::* camera, float exit_seconds, bool loops, const StringId& instead) const {
+bool CMetroidDNAUsableComponent::around_samus(StringId Its::* file, StringId Its::* camera, float exit_seconds, bool loops, const StringId& instead) const {
     const Its* const its = own();
-    if (!its) return;
+    if (!its) return false;
     const StringId& played = instead.empty() ? its->*file : instead;
-    if (!played.empty()) play_camera_around(game_entities().m_first_player.get(), {.file = played, .camera = its->*camera, .exit_seconds = exit_seconds, .loops = loops});
+    CEntity* const samus = game_entities().m_first_player.get();
+    if (!samus || played.empty()) return false;
+    play_camera_around(samus, {.file = played, .camera = its->*camera, .exit_seconds = exit_seconds, .loops = loops});
+    return true;
 }
 
 void CMetroidDNAUsableComponent::takes_on(float before) {
@@ -310,7 +316,11 @@ void CMetroidDNAUsableComponent::takes_on(float before) {
     glow(0, 1);
     if (CFXComponent* const effects = effects_of(*entity)) effects->activate(m_receive_effect, false, true);
     m_has_all = m_wants == used;
-    if (!m_has_all) return around_samus(&Its::m_end_camera, &Its::m_end_camera_id, -1.0f, false);
+    if (!m_has_all) {
+        choose_husk(g_game->m_scenario.c_str());
+        around_samus(&Its::m_end_camera, &Its::m_end_camera_id, -1.0f, false);
+        return;
+    }
     play_music("k_matad_jinchozo", sound::kEvent, sound::kResumes, 0, 0, 2);
     CAnimationComponent* const animation = animation_of(*entity);
     if (!animation) return;
@@ -335,16 +345,27 @@ void CMetroidDNAUsableComponent::use_steps(float delta) {
     m_since = canonical(before + delta);
     if (m_takes) return takes_on(before);
     if (m_has_all) return has_all_steps(before);
-    if (!is_past(m_since, 0x1.ccccccp+0f)) return;
-    around_samus(&Its::m_checking_camera, &Its::m_checking_camera_id, 0, true);
-    m_since = 4.6f;
+    if (g_husk_is_shown || !is_past(m_since, 0x1.ccccccp+0f)) return;
+    if (!g_husk_is_chosen) around_samus(&Its::m_checking_camera, &Its::m_checking_camera_id, 0, true);
+    m_since = g_husk_is_chosen ? 0 : 4.6f;           // with one the camera waits until she has let go
     end_use(true);
 }
 
 void CMetroidDNAUsableComponent::end_steps(float delta) {
+    constexpr float kShows = 2.3f;
     m_since = canonical(m_since + delta);
-    CUsableComponent::end_steps(delta);
-    m_takes = false;
+    if (!g_husk_is_chosen && !g_husk_is_shown) {
+        CUsableComponent::end_steps(delta);
+        m_takes = false;
+        return;
+    }
+    if (is_past(kShows, m_since) && !m_takes) {
+        m_takes = around_samus(&Its::m_checking_camera, &Its::m_checking_camera_id, 0, true);
+    } else if (is_past(m_since, kShows)) {
+        const Husk* const its = light_chosen_husk(g_game->m_board);
+        auto* const menu = static_cast<CIngameMenu*>(g_game->m_menu_of_play.get());
+        if (its && menu) menu->say_husk(StringId(its->name.c_str()));
+    }
 }
 
 // FIX (A): what goes by the pool's name and isn't one is left alone; the original goes on with null.

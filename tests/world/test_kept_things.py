@@ -1,5 +1,5 @@
 """What a save keeps of a level against the original's: which blocks are broken for good and which shared covers are gone (0x0014C6A8, 0x001AB1F8), and which husks' Metroids were met and which one shines
-(0x0014A93C, 0x001A89C8, 0x003355D8, with 0x00163BF4, 0x0033523C and 0x00179E9C within them). The blackboard is each side's own.
+(0x0014A93C, 0x001A89C8, 0x003355D8, with 0x00163BF4, 0x0033523C and 0x00179E9C within them), and which one a seal chooses and lights (0x00335BF4, 0x00335B40). The blackboard is each side's own.
 
 Stood in for: how a block changes (0x0015D7AC), the scenery (0x001D6224, which at times isn't done yet), an entity by its name (0x001C5E0C) and its effect (0x001C5C40, 0x0017FF4C)."""
 import binascii
@@ -175,6 +175,7 @@ def husks_there(calls, case):
         calls.write(at + 0x3C, calls.given("met"))
     in_use = calls.given("in use")
     calls.write(LIST + 0x984, LIST + 4 + 0x40 * (in_use - 1) if in_use else 0)
+    calls.uc.mem_write(LIST + 0x989, bytes((calls.given("shown"), calls.given("chosen"))))
     calls.uc.mem_write(0x705100, b"\6")
     calls.write(ENTITY + 0x194, EFFECTS)
     calls.write(0x76F278, LIST)
@@ -186,6 +187,7 @@ def tell_husks(calls, _case):
         calls.note(f"husk {calls.byte(LIST + 4 + 0x40 * i + 0x3C)}")
     in_use = calls.word(LIST + 0x984)
     calls.note("in use " + (calls.string(in_use + 0x28) if in_use else ""))
+    calls.note(f"shown {calls.byte(LIST + 0x989)} chosen {calls.byte(LIST + 0x98A)}")
 
 
 def find(calls):
@@ -212,7 +214,8 @@ HUSKS = {0x1C5E0C: find, 0x1C5C40: enable, 0x17FF4C: activate}
 
 def husks_of(rng, count):
     return {"husks": [count], "map": [rng.randrange(len(MAPS)) for _ in range(count)] or [0], "place": [rng.randrange(3) for _ in range(count)] or [0],
-            "met": [rng.randrange(2) for _ in range(count)] or [0], "in use": [rng.choice((0, rng.randrange(count + 1)))]}
+            "met": [rng.randrange(2) for _ in range(count)] or [0], "in use": [rng.choice((0, rng.randrange(count + 1)))],
+            "shown": [int(rng.random() < 0.3)], "chosen": [int(rng.random() < 0.3)]}
 
 
 def husk_values(rng, count):
@@ -267,12 +270,12 @@ def met_there(calls, case):
     husks_there(calls, case)
 
 
-@differential(0x003355D8, takes=["pointer", "pointer"], returns="void", **used({**HUSKS, 0x1AE614: lambda calls: 1, 0x50FF9C: (None, "")}, 0x003355D8, met_there, tell_husks, ["src/game/reflection/class.cpp"]), glue=GLUE + """
+@differential(0x003355D8, takes=["pointer", "pointer"], returns="void", **used({**HUSKS, 0x1AE614: lambda calls: 1, 0x50FF9C: lambda calls: calls.note(f"the map is told {calls.reg('r1')}")}, 0x003355D8, met_there, tell_husks, ["src/game/reflection/class.cpp"]), glue=GLUE + """
 #include "game/engine/game_object.h"
 namespace msr::game { GameObject* g_game; }
 extern "C" void ours(GameObject* g, const char* place) {
     husks_of_case(maps);
-    meet_metroid_of_husk(g->m_board, maps[given("here")], place);
+    if (meet_metroid_of_husk(g->m_board, maps[given("here")], place)) told("the map is told 0");
     tell_husks();
 }""")
 def meet_metroid_003355D8(rng):
@@ -283,3 +286,59 @@ def meet_metroid_003355D8(rng):
                 answers["met"] = [int(rng.random() < 0.3) for _ in range(count)]
                 its = drawn_board(rng, GAME=rng.choice((None, [("CurrentHusk", "s", "Husk_0")])))
                 yield Case(game(m_menu_of_play=dict(link_=None), m_board=its), Block(b"SG_%d\0" % rng.randrange(3)), answers=answers, uses=[ID])
+
+
+def seal_there(calls, case):
+    calls.write(0x76F314, calls.object)
+    write_text(calls, SCENARIO + 0x100, SCENARIO + 0x120, MAPS[calls.given("here")])
+    calls.write(SCENARIO + 0xC, SCENARIO + 0x100)
+    calls.write(calls.object + 0x318, SCENARIO)
+    husks_there(calls, case)
+
+
+OF_SEAL = GLUE + """
+#include "game/engine/game_object.h"
+namespace msr::game { GameObject* g_game; }
+"""
+
+
+def seal_cases(rng):
+    for here in range(len(MAPS)):
+        for count in (0, 1, 3, 12, 38):
+            for _ in range(3):
+                answers = {**husks_of(rng, count), "here": [here]}
+                its = drawn_board(rng, GAME=rng.choice((None, [("CurrentHusk", "s", "Husk_0")])))
+                yield Case(game(m_menu_of_play=dict(link_=None), m_board=its), answers=answers, uses=[ID])
+
+
+@differential(0x00335BF4, takes=["pointer"], returns="u32", **used(HUSKS, 0x00335BF4, seal_there, tell_husks, ["src/game/reflection/class.cpp"]), glue=OF_SEAL + """
+extern "C" uint32_t ours(GameObject*) {
+    husks_of_case(maps);
+    const bool there = choose_husk(maps[given("here")]);
+    tell_husks();
+    return there;
+}""")
+def choose_husk_00335BF4(rng):
+    yield from seal_cases(rng)
+
+
+# Told last, though the original tells the menu before the husk shines: in ours that is the caller's to do, and neither knows of the other.
+def husk_for_menu(calls):
+    calls.for_menu = calls.string(calls.reg("r1"))
+
+
+def tell_shown(calls, case):
+    tell_husks(calls, case)
+    calls.note("the menu is told " + calls.__dict__.pop("for_menu", "nothing"))
+
+
+@differential(0x00335B40, takes=["pointer"], returns="void", **used({**HUSKS, 0x1A4D30: lambda calls: 1, 0x499B74: husk_for_menu}, 0x00335B40, seal_there, tell_shown, ["src/game/reflection/class.cpp"]), glue=OF_SEAL + """
+extern "C" void ours(GameObject* g) {
+    husks_of_case(maps);
+    const Husk* const its = light_chosen_husk(g->m_board);
+    const std::string name = its ? its->name.c_str() : "nothing";
+    tell_husks();
+    note("the menu is told %s", name.c_str());
+}""")
+def light_chosen_husk_00335B40(rng):
+    yield from seal_cases(rng)

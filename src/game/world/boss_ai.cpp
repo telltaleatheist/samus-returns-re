@@ -14,6 +14,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/menus/metroid_radar.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/sound/game_music.h"
@@ -369,7 +370,7 @@ void CBossAIComponent::is_found() {
     if (!g_game || m_found.empty()) return;
     const CSpawnPointComponent* const point = point_of(*entity);
     g_game->m_board.set(section_of_level(), m_found, true);
-    meet_metroid_of_husk(g_game->m_board, g_game->m_scenario.c_str(), point && point->spawn_group() ? point->group() : "");
+    if (meet_metroid_of_husk(g_game->m_board, g_game->m_scenario.c_str(), point && point->spawn_group() ? point->group() : "") && g_minimap) g_minimap->end_flash(false);
 }
 
 void CBossAIComponent::fight_changed() {

@@ -11,6 +11,7 @@
 #include "game/engine/game_steps.h"
 #include "game/minimap/minimap.h"
 #include "game/world/entity_lists.h"
+#include "game/world/husks.h"
 #include "game/world/inventory_component.h"
 
 namespace msr::game {
@@ -401,6 +402,14 @@ MinimapCell* MinimapScenario::cell_with(uint32_t kind, const StringId& entity) {
     return nullptr;
 }
 
+MinimapCell* MinimapScenario::cell_with_husk(const StringId& entity) {
+    for (const MinimapSquare& square : m_data.m_squares) {
+        if (std::ranges::none_of(square.m_signs, [](const MinimapSign& sign) { return sign.m_kind == kHusk.c_str(); })) continue;
+        if (MinimapCell* const its = cell(square.m_column, square.m_row); its && has_sign_of(*its, entity)) return its;
+    }
+    return nullptr;
+}
+
 // @ 0x005CB974. The tanks that the map's files have, and those of them that were taken.
 std::pair<uint32_t, uint32_t> MinimapScenario::count_items() const {
     uint32_t all = 0, taken = 0;
@@ -558,7 +567,31 @@ bool Minimap::flash_seal() {
     if (has + kept_number(level, StringId(of_entity(seal, "_usedDNA").c_str()), 0) < kept_number(StringId("GAME"), StringId("CurrentDNAMechMax"), 0)) return false;
     m_flashes_for = 0;
     m_flashing = its->m_square;
+    m_flash_is_seal = true, m_flash_ends = false;
     return true;
+}
+
+bool Minimap::flash_husk() {
+    if (!m_shown || m_flashes_for >= 0 || !g_husk_in_use || !*g_husk_in_use->name.c_str()) return false;
+    const MinimapCell* const its = m_shown->cell_with_husk(StringId(g_husk_in_use->name.c_str()));
+    if (!its) return false;
+    m_flashes_for = 0;
+    m_flashing = its->m_square;
+    m_flash_is_seal = m_flash_ends = false;
+    return true;
+}
+
+void Minimap::end_flash(bool of_seal) {
+    if (m_flash_is_seal != of_seal) return;
+    if (of_seal) know(kSeal, true);
+    m_flash_ends = true;
+}
+
+const MinimapSign* Minimap::flashing_sign() const {
+    if (m_flashes_for < 0 || !m_flashing) return nullptr;
+    if (m_flash_is_seal) return &m_flashing->m_signs.front();
+    const auto its = std::ranges::find_if(m_flashing->m_signs, [](const MinimapSign& sign) { return sign.m_picture == kHusk; });
+    return its == m_flashing->m_signs.end() ? nullptr : &*its;
 }
 
 void Minimap::station_has_changed(const StringId& name) {

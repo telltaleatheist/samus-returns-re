@@ -32,7 +32,9 @@ While the camera shows it, [the map](minimap.md) follows the camera (0x51053C, 0
 
 **What is heard:** a place that lights up, each piece of DNA, and a loop while it takes them, which fades over as long as those that are left will take (0x3F4024).
 
-**Left out:** that one that wants more shows her where the next Metroid is (a [husk](husks.md) that shines: 0x335BF4, 0x335B40, 0x499B74), without which it does as the original where there is none to show (with one, that second camera begins later, in 0x3F488C). That one ends on the lower screen, with a checkpoint (0x480128). The same function has a second kind of end, which the scanner's part begins as Samus has enough DNA (0x3C046C) and which tells that part that it is over (0x3C2004); no seal does that. That one is ported but for its picture ([alpha.md](alpha.md), "Its DNA").
+**Where the next Metroid is:** a seal that wants more chooses a [husk](husks.md) as it lets her go (0x335BF4). If there is one, the camera from its settings that goes on around her begins only then, and she is held until the map has shown the husk's square (0x3F488C, 0x480128). Without one she can go at once. As she uses a seal, a ring that flashes about it on the map ends (0x50FF88).
+
+The function that shows the husk's square has a second kind of end, which the scanner's part begins as Samus has enough DNA (0x3C046C) and which tells that part that it is over (0x3C2004); no seal does that. It is in [alpha.md](alpha.md), "Its DNA".
 
 ## Tests
 
@@ -42,3 +44,4 @@ While the camera shows it, [the map](minimap.md) follows the camera (0x51053C, 0
 - `level_functions` has `Game.IsPoolActivated`.
 - `seal_in_play` plays the first level: the pool hurts her, more and more; she steps onto the seal's platform, it takes her DNA, fills her up and drains the pool, which is gone, also after a save. The test puts the DNA in her inventory, and calls what leads her to the seal.
 - `elevator_in_play` has the pool drained before she goes to the elevator.
+- `husk_in_play` has the seal of Area 1, which wants more than she brings and shows her a husk.

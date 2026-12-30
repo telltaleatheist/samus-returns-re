@@ -48,7 +48,7 @@ Metroids. How far it is and on which side can't be heard: it sounds at Samus's o
 
 ## Missing in ours
 
-- **A husk's hint:** some husks have the map show the next Metroid (0x4E7034, 0x16C32C). The mark for that, and that the sign takes it away again as the Metroid is beaten or flees (0x1F58B0, 0x204CD4), aren't ported.
+- **An amiibo's mark:** in the pause menu an amiibo has the map show the next Metroid (0x4E7034, 0x16C32C). The mark for that, and that the sign takes it away again as the Metroid is beaten or flees (0x1F58B0, 0x204CD4), aren't ported.
 - The camera of the Queen's grapple (0x791B28), in which she has met the Queen too, comes with the Queen.
 - The larvae of the last level (0x36A338, 0x369788), which make it red as they come after her, come with them.
 

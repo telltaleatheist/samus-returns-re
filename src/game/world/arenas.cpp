@@ -35,7 +35,7 @@ void turn_trigger(const CSpawnGroupComponent& of, bool on) {
 
 }  // namespace
 
-// Left out: that the mark goes which a husk's hint has put on the map (0x001F58B0), as ours has none.
+// Left out: that the mark goes which an amiibo has put on the map (0x001F58B0), as ours has none.
 void forget_place(const CSpawnGroupComponent& group) {
     auto* const level = static_cast<Scenario*>(game_entities().m_scenario);
     if (const Arena* const its = level ? level->m_arenas.find(StringId(group.arena())) : nullptr; its && !its->m_all_dead && its->m_selected.get() != &group)
