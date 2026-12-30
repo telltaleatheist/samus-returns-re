@@ -1,0 +1,142 @@
+# From the seal of Area 9 to behind the drained bed by a gamepad's buttons alone: docs/area9.md, "On foot, the second half". How a line is written is said in first_level.buttons.
+# She begins at the seal, with what a walk through the areas before gives her and the DNA of all three Omegas.
+
+none 60
+begin s090_area9 ST_ChozoUnlockAreaDNA_Checkpoint ITEM_MORPH_BALL ITEM_WEAPON_BOMB ITEM_SPIDER_BALL ITEM_SPRING_BALL ITEM_HIGH_JUMP_BOOTS ITEM_SPACE_JUMP ITEM_SCREW_ATTACK ITEM_VARIA_SUIT ITEM_GRAVITY_SUIT ITEM_WEAPON_CHARGE_BEAM ITEM_WEAPON_ICE_BEAM ITEM_WEAPON_WAVE_BEAM ITEM_WEAPON_SPAZER_BEAM ITEM_WEAPON_PLASMA_BEAM ITEM_WEAPON_GRAPPLE_BEAM ITEM_WEAPON_POWER_BOMB_MAX=5 ITEM_WEAPON_POWER_BOMB_CURRENT=5 ITEM_MAX_LIFE=399 ITEM_CURRENT_LIFE=399 ITEM_WEAPON_MISSILE_MAX=87 ITEM_WEAPON_MISSILE_CURRENT=60 ITEM_MAX_SPECIAL_ENERGY=1300 ITEM_CURRENT_SPECIAL_ENERGY=1300 ITEM_METROID_COUNT=26 ITEM_ADN=3
+none 60
+none free 600
+none 30
+
+# The seal takes the DNA of all three, and the pool runs out
+left x<-16690 60
+none 90
+none free 2500
+none 200
+none free 1800
+expect ITEM_WEAPON_MISSILE_CURRENT 87
+
+# Down where the poison was, and to the left through three doors
+right x>-15450 200
+left x<-15900 100
+none 20
+none ground 90
+right x>-15480 100
+none 20
+left x<-16100 100
+l+@near+y* alone<700 300
+left x<-16900 100
+l+@near+y* alone<700 300
+left x<-17600 100
+l+@near+y* alone<700 300
+left x<-18100 60
+none 10
+left+b 16
+left+b 16
+none 5
+up 20
+none 20
+left x<-18950 60
+left+y* 20
+left x<-20600 120
+l+@near+y* alone<700 300
+left x<-22350 120
+left+y* 20
+left x<-23600 120
+l+@near+y* alone<700 300
+left x<-24400 120
+left+y* 20
+left x<-24850 60
+none 20
+l+@near+y* alone<700 300
+none 10
+
+# Up by the Space Jump, over a pillar and down to its edge behind
+left+b 10
+right 8
+right+b 8
+left 8
+left+b 8
+left x<-25560 40
+right 30
+
+# Hanging there she can fire a missile into the tunnel across, and is in it before the block is back
+none 24
+mark hangs
+l+@180+r 8
+l+@180+r+y 3
+none 14
+left+b 10
+left 20
+up 20
+left x<-26100 90
+left x<-26560 90
+none 22
+r 6                       # a Power Bomb for the creatures in the shaft above
+r+y 4
+none 200
+left x<-26630 60
+left+b 8
+l+right 4
+l+along x>-26320 60
+up 3
+none 3
+up stands 40
+l+@near+y* alone<700 200
+left 2
+
+# The big block is pulled over from here
+right x>-26190 60
+none 10
+right 2
+none 8
+l+@0 12
+mark aims
+l+@0+y 25
+l+y+left 60
+none 90
+
+# Down on the left, through a block for bombs at the bottom, and up again: now there is a way behind where the big block was
+left 24
+none 10
+down 3
+none 3
+down ball 20
+none 5
+left x<-26640 90
+none 30
+left x<-26800 90
+none y<-11400 90
+none 30
+right x>-26000 200
+right x>-25860 90
+none 10
+y 3
+none 45
+right x>-25720 90
+none 10
+up 3
+none 3
+up stands 40
+l+@near+y* alone<700 200
+right x>-24870 90
+none 20
+l+@near+y* alone<700 200
+left 2
+none 8
+left+b 10
+right 8
+right+b 8
+left 8
+left+b 8
+left 8
+left+b 8
+left 8
+up 20
+none 5
+left x<-25730 90
+none 25
+b 8
+l+left 4
+l+back y>-9480 60
+none 5
+mark through

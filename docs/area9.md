@@ -4,15 +4,15 @@ What Area 9 asks of Samus from the elevator that brings her down from Area 7 to 
 
 It is one level, `s090_area9`, and the last one before the Queen's, `s100_area10`. There is no Area 8 in the files.
 
-- **Walked** (2026-12-30): the first half, from the elevator to the second Omega, by key presses alone, with nothing set on the way ("On foot, the first half").
+- **Walked** (2026-12-30): from elevator to elevator by key presses alone, with nothing set on the way, in two halves ("On foot").
 - **Tried** (2026-12-30): ours ran without a window, with Samus put at one of the level's own starting points, or at a place on the way, and given what she would have.
-- **Read:** taken from the level's files, its script, the original's code, and a map of which places are joined, and by which doors and blocks. What doesn't say "tried" or "walked" is only read. **Nobody has walked the second half yet**, so its order below, from row 6 on, is the map's, not a player's.
+- **Read:** taken from the level's files, its script, the original's code, and a map of which places are joined, and by which doors and blocks. What doesn't say "tried" or "walked" is only read.
 
 ## In short
 
-**Everything that the area asks for is ported, and nothing was found that keeps her from going through.** It has three Omegas, one of them evolved, and one seal that wants the DNA of all three. Each Omega was fought with the keys from its first step to its death, the seal took the three DNA, the pool behind it went, and the elevator took her to Area 10 (tried). There are no scenes in this area. **The first half is walked**, and nothing in ours had to be mended for it.
+**Everything that the area asks for is ported, and nothing was found that keeps her from going through.** It has three Omegas, one of them evolved, and one seal that wants the DNA of all three. Each Omega was fought with the keys from its first step to its death, the seal took the three DNA, the pool behind it went, and the elevator took her to Area 10 (tried). There are no scenes in this area. **The whole area is walked**, and nothing in ours had to be mended for it.
 
-**She needs the Power Bomb.** On the map the evolved Omega can't be reached without it, and without its DNA the seal stays shut. She gets the Power Bomb in Area 7 once the Diggernaut is dead, so **a game from the beginning gets through here only when the Diggernaut can be beaten** ([area7.md](area7.md)).
+**She needs the Power Bomb and the Grapple Beam.** On the map the evolved Omega can't be reached without the Power Bomb, and without its DNA the seal stays shut. She gets the Power Bomb in Area 7 once the Diggernaut is dead, so **a game from the beginning gets through here only when the Diggernaut can be beaten** ([area7.md](area7.md)).
 
 All 18 starting points load without a crash and with less than 0.3 GB (tried). At the one before the elevator to Area 10 she dies, because it lies in the pool as long as that is full; no player comes to it like that. Two more lie inside the rooms of `Omega_001` and `Omega_003`, where the Omega is upon her at once.
 
@@ -47,23 +47,62 @@ The buttons were found by a program, stage by stage, with many tries from save s
 
 **Passed over:** all tanks, the energy recharges, the Teleport Stations, the save station `LE_SaveStation004`, and all that is pulled.
 
+## On foot, the second half
+
+Walked on 2026-12-30, rows 6 to 9 of the way, from where the first half ended to Area 10, in 9 minutes and a half of the game's time. The whole area took 19 minutes and a half. Played back in one go from the first elevator, the buttons end at the same step, in the same place, with the same energy and missiles.
+
+**She arrives in Area 10** with 332 energy, 84 of 87 missiles, all five Super Missiles and Power Bombs, 1300 Aeion and 26 Metroids counted.
+
+1. With 31 missiles left she first went back up through `Door003` to the ammo recharge, and down again. The door opens from the left as well once its plant is dead and it was opened from the right.
+2. Through `Door005` to `LE_SaveStation005`, and at the end of its room a Power Bomb breaks the block in the floor.
+3. In the cave below, up on the left, over the top past black wallfires, and down on the right to `Door006`. Its shield broke by the Plasma Beam, like that of `Door007`. Behind it: **`Omega_002`**, the evolved one.
+4. Back through `Door006` and up through blocks for the Screw Attack into a tunnel, which leads straight to the cave. Down and through `Door011`, `LE_SaveStation001`, and to **the seal**. It took the three DNA and filled up her energy and missiles.
+5. Down where the poison was, through `Door008`, `Door010` and `Door014`, and past **the big block behind the drained bed** (below).
+6. Up through the cave behind it, through two rows of blocks for the Power Beam or her weight, and to the left to **the elevator to Area 10**.
+
+**The evolved Omega** died at the first try of the program that looks ahead. She went in with 399 energy and 83 missiles, was never below 259, and had 12 missiles left once it was over. Nothing was given to her. With 31 missiles instead it wasn't tried.
+
+**The big block behind the drained bed**, `LE_GrappleMov_001`, closes the way up, and can only be pulled from its left. The way there is a small puzzle:
+
+- A tunnel for the ball leads there from a shaft. A block for missiles closes it, and there is no floor before it to fire from. She hangs at the edge across the shaft, aims behind her and fires. Then she has five seconds to jump over and roll through.
+- Beyond it, up a narrow shaft, she stands on the left of the block and pulls it over. Where it was there is a way up now.
+- Back she goes down through a block that gives way, and through one for bombs, to the bottom of the first shaft.
+
+The test `area9_drained_bed` does it from the seal on.
+
+**What this half needs:**
+
+- **The Power Bomb**, for the block in the floor.
+- **The Grapple Beam**, for the big block: the map knows no other way up.
+- **Missiles**, for the tunnel to it, and **bombs**, for the way back.
+- **Not** the Ice, Wave or Spazer Beam, nor any of the four abilities for Aeion: with each of these seven alone taken from her the same buttons lead from the first elevator to Area 10, to the same end.
+- The Screw Attack only saves a detour behind `Door006`: she can go back the way she came.
+
+**Save stations and Continue:** the game was saved at `LE_SaveStation005` and, after the last Omega, at `LE_SaveStation001`. After the Continue from each she stood there with the same energy, missiles, DNA and Metroids.
+
+**Death** in the fight with the evolved Omega: she came back before `Door006` with the energy, missiles and Aeion of the checkpoint, and it dropped anew as she went in.
+
+**The music** of the fight came, then that of the victory, then the area's, and at the seal another piece.
+
+**Passed over:** all tanks, the energy recharge, the Teleport Stations, and what is for the Baby.
+
 ## The way
 
-Rows 2 to 5 are one way that the map allows, and the one that was walked. The first two Omegas can also be fought in the other order.
+Rows 2 to 5 are one way that the map allows. The rows are the way that was walked. The first two Omegas can also be fought in the other order.
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
 | 1 | in the east, the elevator from Area 7; the great lower cave with `LE_SaveStation001`, stronger drivels, ramulkens, autracks and poison. **The seal** `LE_ChozoUnlockAreaDNA`, for three DNA, is at its west end | [seal.md](seal.md) | loads there and is right to look at (tried); walked |
 | 2 | to the west through `Door012`, for a charged shot, and up behind blocks for bombs, or for the Screw Attack: the first Teleport Station, a black autoad, `LE_SaveStation002` and an energy recharge | [doors.md](doors.md), [blocks.md](blocks.md) | the door opens, the black autoad gives its shocks (tried); walked |
 | 3 | up through `Door017` and `Door018` to the north-west, and through `Door016`: **Metroid** `Omega_001`, not evolved | [omega.md](omega.md) | beaten, leaves its DNA (tried, walked) |
-| 4 | back and east through `Door001`, for a charged shot, into the great northern cave with `LE_SaveStation003`; and through `Door003`, which a plant holds shut. It opens only from this side | [doors.md](doors.md) | both open, the plant dies by the Plasma Beam (tried, walked) |
+| 4 | back and east through `Door001`, for a charged shot, into the great northern cave with `LE_SaveStation003`; and through `Door003`, which a plant holds shut. The first time it opens only from this side | [doors.md](doors.md) | both open, the plant dies by the Plasma Beam (tried, walked) |
 | 5 | down past the second Teleport Station and through `Door007`, which has a shield for the Spazer Beam, and `Door015`: **Metroid** `Omega_003`, not evolved | [omega.md](omega.md) | the shield breaks, `Omega_003` is beaten and leaves its DNA (tried, walked) |
-| 6 | through `Door005`, for a charged shot, to `LE_SaveStation005`, and through **a block for a Power Bomb** | [shots.md](shots.md), "The power bomb" | the door opens, the bomb breaks the block and she gets through (tried) |
-| 7 | the eastern cave with black wallfires and gunzoos, and through `Door006`, which has a shield for the Spazer Beam: **the evolved Metroid** `Omega_002`. It drops from above as she comes in | [omega.md](omega.md) | the shield breaks, it drops, is beaten and leaves its DNA (tried) |
-| 8 | down through `Door011`, which opens only from this side, into the lower cave and to the seal | [seal.md](seal.md) | the door opens; the seal takes the three DNA and lets her go; where the poison was she is unhurt (tried) |
-| 9 | west through `Door008`, `Door010` and `Door014` over the drained bed, with black autoads and gunzoos, and up through two blocks for the Power Beam or her weight to **the elevator to Area 10** | [smart-objects.md](smart-objects.md), "The elevator" | the elevator asks, goes, and she stands in `s100_area10` (tried) |
+| 6 | through `Door005`, for a charged shot, to `LE_SaveStation005`, and through **a block for a Power Bomb** | [shots.md](shots.md), "The power bomb" | the door opens, the bomb breaks the block and she gets through (tried, walked) |
+| 7 | the eastern cave with black wallfires and gunzoos, and through `Door006`, which has a shield for the Spazer Beam: **the evolved Metroid** `Omega_002`. It drops from above as she comes in | [omega.md](omega.md) | the shield breaks, it drops, is beaten and leaves its DNA (tried, walked) |
+| 8 | down through `Door011`, which opens only from this side, into the lower cave and to the seal | [seal.md](seal.md) | the door opens; the seal takes the three DNA and lets her go; where the poison was she is unhurt (tried, walked) |
+| 9 | west through `Door008`, `Door010` and `Door014` over the drained bed, with black autoads and gunzoos, round a big block to pull, and up through two rows of blocks for the Power Beam or her weight to **the elevator to Area 10** | [smart-objects.md](smart-objects.md), "The elevator" | the elevator asks, goes, and she stands in `s100_area10` (tried, walked) |
 
-**What the way asks for, by the map:** bombs, charged shots, the Spazer and Plasma Beams, and the Power Bomb. The Plasma Beam does for the Spazer Beam at `Door007` (walked). Without the Screw Attack only a side place under the drained bed is shut, without the Baby two more. The map doesn't know how high she has to jump, so what else the second half needs is for whoever walks it.
+**What the way asks for, by the map:** bombs, charged shots, the Spazer and Plasma Beams, the Grapple Beam, and the Power Bomb. The Plasma Beam does for the Spazer Beam at `Door007` and `Door006` (walked). Without the Screw Attack only a side place under the drained bed is shut, without the Baby two more.
 
 **`Door004` and `Door011` open only from the east** (tried), so neither is a way round the block for the Power Bomb.
 
@@ -79,7 +118,7 @@ All of [omega.md](omega.md) holds here. The evolved one has the same attacks wit
 
 **A Power Bomb breaks the shell at once** (tried): that is the first area where she has one against an Omega. The leap back from it was not seen in play.
 
-**If she dies in there,** she is back before the door with the energy she had when the checkpoint was set (tried with `Omega_003`, and with both on the walk).
+**If she dies in there,** she is back before the door with the energy she had when the checkpoint was set (tried with `Omega_003`, and with all three on the walk).
 
 **What their deaths change,** by the script:
 
@@ -102,14 +141,11 @@ All of [omega.md](omega.md) holds here. The evolved one has the same attacks wit
 
 ## What is missing, in the order for making it
 
-No piece of the original's code that this area needs is known to be missing, but for event 151, so there are no sizes in KB. What is missing is the proof, on foot. Each row is one hand-in. The points are guesses.
+No piece of the original's code that this area needs is known to be missing, but for event 151, so there are no sizes in KB. The way itself is walked. What is left is one hand-in, and its points are a guess.
 
 | | what | how it shows | points | after |
 |---|---|---|---|---|
-| 1 | on foot, second half: the block for the Power Bomb, the evolved Omega, the seal, the drained bed and the elevator, rows 6 to 9 | played with a gamepad's buttons alone, up to `s100_area10`; with the Power Bomb from Area 7 | 5 | |
-| 2 | the side places: the tanks, the fan and what is pulled, a ride by a Teleport Station, the leap back from a Power Bomb, and a save and Continue after the Omegas | each is seen once | 3 | |
-
-8 points in all. The first half is done. None of it waits for the Diggernaut; only a game played from the beginning does.
+| 1 | the side places: the tanks, the fan and what else is pulled, a ride by a Teleport Station, and the leap back from a Power Bomb | each is seen once | 3 | |
 
 ## What comes after: Area 10
 

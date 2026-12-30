@@ -84,6 +84,7 @@ program("pulse_in_first_level", target="first_level_probe", arguments=["tests/wo
         files=["tests/world/first_level.buttons", "tests/world/scanning_pulse.buttons"], needs=["MSR_DUMP"])
 program("map_in_first_level", target="first_level_probe", arguments=["tests/world/map_in_first_level.buttons"], files=["tests/world/map_in_first_level.buttons"], needs=["MSR_DUMP"])
 program("area7_between_seals", target="first_level_probe", arguments=["tests/world/first_seal_of_area7.buttons"], files=["tests/world/first_seal_of_area7.buttons"], needs=["MSR_DUMP"])
+program("area9_drained_bed", target="first_level_probe", arguments=["tests/world/drained_bed_of_area9.buttons"], files=["tests/world/drained_bed_of_area9.buttons"], needs=["MSR_DUMP"])
 program("new_game_in_play", target="new_game_in_play_probe", needs=["MSR_DUMP"])
 program("door_shields_in_play", target="door_shields_in_play_probe", needs=["MSR_DUMP"])
 program("super_missiles_in_play", target="super_missiles_in_play_probe", needs=["MSR_DUMP"])
