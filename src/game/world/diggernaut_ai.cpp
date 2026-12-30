@@ -22,6 +22,7 @@
 #include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_sounds.h"
+#include "game/tunables/enemy_tunables.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
@@ -158,6 +159,8 @@ void CCharClassManicMinerBotAIComponent::add_attacks() {
     m_turning_laser_2.m_times = m_laser_rounds_2, m_turning_laser_2.m_way = 2;
     m_turning_laser_2.m_turns = StringId("attackrotatinglaserstage2"), m_turning_laser_2.m_ends = StringId("attackrotatinglaserstage2end");
     fill_attack(m_piercing_lasers, "MULTIPLEPIERCINGLASER", "attackpiercinglaserxinit", {false, false, true});   // 0x004412D4
+    fill_attack(m_vortex, "ABSORPTIONVORTEX", "attackabsorptionvortex", {false, true, true});   // 0x00440DCC
+    m_vortex.m_speed = m_vortex_bomb_speed;
 }
 
 void CCharClassManicMinerBotAIComponent::after_reading() {
@@ -210,6 +213,7 @@ void CManicMinerBotAIComponent::take_settings(CCharClassComponent* its, bool its
     add(m_turning_laser_1, own ? &own->m_turning_laser_1 : nullptr);
     add(m_turning_laser_2, own ? &own->m_turning_laser_2 : nullptr);
     add(m_piercing_lasers, own ? &own->m_piercing_lasers : nullptr);
+    add(m_vortex, own ? &own->m_vortex : nullptr);
 }
 
 void CManicMinerBotAIComponent::pre_begin_play() {
@@ -385,7 +389,16 @@ void CManicMinerBotAIComponent::happened(int16_t kind, NamedValues* arguments) {
     static const StringId kBombLeft("drillbombleft"), kBombRight("drillbombright"), kHead("C01_Head_Ch"), kBroken("C01_HeadBroken_Ch"), kCore("C02_HeadCore_Ch");
     CBossAIComponent::happened(kind, arguments);
     CFXComponent* const effects = effects_of(*entity);
-    if (kind == 122 && effects) {                    // where a bomb belongs is shown
+    if (kind == 158) {                               // she was drawn in by its vortex, and it has hold of her
+        const CEntity* const her = target_of(*entity);
+        CLifeComponent* const life = her ? life_of(*her) : nullptr;
+        if (!life) return;
+        Hit hit;
+        hit.m_damage_name = StringId("fDamageManicMinerBotGrab");
+        hit.m_damage = CTunableCharClassAttackComponent::s_tunable.manic_miner_bot_grab;
+        hit.m_by = entity;
+        life->hit(hit);
+    } else if (kind == 122 && effects) {                    // where a bomb belongs is shown
         if (!m_lost_left) effects->enable(kBombLeft, true, true);
         if (!m_lost_right) effects->enable(kBombRight, true, true);
     } else if (kind == 123 && effects) {

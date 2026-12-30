@@ -58,6 +58,7 @@
 #include "game/world/diggernaut_wall.h"
 #include "game/world/diggernaut_chase.h"
 #include "game/world/diggernaut_lasers.h"
+#include "game/world/diggernaut_vortex.h"
 #include "game/world/dna_movement.h"
 #include "game/world/dna_taking.h"
 #include "game/world/fake_physics_movement.h"
@@ -510,12 +511,14 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassManicMinerBotHiddenMovement::s_class,
         &game::CManicMinerBotHiddenMovement::s_class,
         &game::CTunableManicMinerBotHiddenMovement::s_class,
+        &game::CCharClassManicMinerBotAbsorptionVortexAttack::s_class,
         &game::CCharClassManicMinerBotCrushingDrillsAttack::s_class,
         &game::CCharClassManicMinerBotLaserAttack::s_class,
         &game::CCharClassManicMinerBotMultiplePiercingLaserAttack::s_class,
         &game::CCharClassManicMinerBotRotatingDrillsAttack::s_class,
         &game::CCharClassManicMinerBotRotatingLaserAttack::s_class,
         &game::CCharClassManicMinerBotWhippingDrillsAttack::s_class,
+        &game::CManicMinerBotAbsorptionVortexAttack::s_class,
         &game::CManicMinerBotCrushingDrillsAttack::s_class,
         &game::CManicMinerBotLaserAttack::s_class,
         &game::CManicMinerBotMultiplePiercingLaserAttack::s_class,

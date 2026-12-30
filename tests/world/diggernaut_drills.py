@@ -77,6 +77,9 @@ class Original(diggernaut_ai.Original):
         self.tables = {}
         for _, attack, at, *made in ATTACKS:
             guest.call(made[1] if made else PLAIN_SETTINGS, its + at)
+            if at == 0x508:                          # this one is only made in a place of its own
+                guest.call(0x51A474, guest.ALLOCATOR)
+                uc.mem_write(its + at, bytes(uc.mem_read(uc.reg_read(guest.R[0]), 0xA4)))
             guest.put(table := room(0x50), *guest.words(made[0] if made else PLAIN, 0x11))
             guest.put(table + 0x24, MAY)
             guest.put(a + attack, table, 0, self.entity, its + at)
@@ -94,7 +97,8 @@ class Original(diggernaut_ai.Original):
         if what == "attacks":
             guest.put(its + 0x60, bits(300), bits(600))
             guest.put(its + 0x750, *given[:3])
-            guest.put(its + 0x798, *given[3:])
+            guest.put(its + 0x75C, given[9])
+            guest.put(its + 0x798, *given[3:9])
             guest.call(0x43FA74, its)
             for _, _, at, *_ in ATTACKS:
                 at += its
@@ -105,7 +109,7 @@ class Original(diggernaut_ai.Original):
             out.append(f"{word(its + 0x194 + 0xA4)} {word(its + 0x2C0 + 0x84):x} " + " ".join(guest.said(its + 0x194 + each) for each in range(0x84, 0xA4, 4)))
             for at in (its + 0x348, its + 0x3E4):
                 out.append(" ".join(guest.said(at + each) for each in range(0x84, 0x94, 4)) + f" {word(at + 0x94)} {word(at + 0x98)}")
-            out.append(guest.said(its + 0x480 + 0x84))
+            out.append(f"{guest.said(its + 0x480 + 0x84)} {word(its + 0x508 + 0xA0):x}")
         elif what == "stands":
             there, x, hers, name = given
             now["target"] = self.target if there else 0
@@ -166,7 +170,7 @@ class Original(diggernaut_ai.Original):
 
 def requests(rng):
     a = rng.choice
-    yield "attacks", bits(rng.uniform(0.1, 3)), rng.randrange(1, 5), rng.randrange(1, 5), *(each for _ in range(3) for each in a(((2, 2), (2, 3), (1, 4))))
+    yield "attacks", bits(rng.uniform(0.1, 3)), rng.randrange(1, 5), rng.randrange(1, 5), *(each for _ in range(3) for each in a(((2, 2), (2, 3), (1, 4)))), bits(rng.uniform(100, 3000))
     chance = lambda: rng.randrange(1 << 31)          # noqa: E731
     for _ in range(300):
         x = rng.uniform(-900, 900)

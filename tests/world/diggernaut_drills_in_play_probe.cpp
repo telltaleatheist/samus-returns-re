@@ -77,9 +77,9 @@ const Part kParts[] = {
     {"an arm", 900, [](uint32_t since) { return loses_arm(since, first_left()); }},
     {"in the second stage", 4000, [](uint32_t since) { return goes_down(machine(), since, first_left() ? "stunstage2initright" : "stunstage2initleft", "drills_stunned_2"); }},
     {"the other arm", 900, [](uint32_t since) { return loses_arm(since, !first_left()); }},
-    {"the last stage", 7000, [](uint32_t since) {
+    {"the last stage", 9100, [](uint32_t since) {
         // First she stands beyond its drills, then she jumps over the waves.
-        constexpr uint32_t kStands = 3000, kJumpsOver = 3900;
+        constexpr uint32_t kStands = 3900, kJumpsOver = 5100;
         static const StringId kWave("SHOCKWAVE");
         static std::set<const CEntity*> known;
         static int32_t sent = 0, to_both = 0, hit_standing = 0, hit_beside = 0, hit_jumping = 0, blows_jumping = 0;
@@ -97,7 +97,7 @@ const Part kParts[] = {
         for (const auto* const each : now) begin += !known.contains(each->entity);
         known = there;
         if (begin) sent += begin, to_both += begin == 2, blows_jumping += jumps;
-        if (energy() < had && attacks_with(it) != &it.ai->m_piercing_lasers) {
+        if (energy() < had && attacks_with(it) != &it.ai->m_piercing_lasers && attacks_with(it) != &it.ai->m_vortex && !begins(plays(*it.own), "grab")) {   // the hold comes of the vortex
             const bool beside = std::ranges::any_of(now, [](const CFloorShockWaveComponent* each) { return each->m_far < 100; });   // that one began where she stood
             ++(!jumps ? hit_standing : beside ? hit_beside : hit_jumping);
         }
@@ -108,7 +108,7 @@ const Part kParts[] = {
         if (since < kStands + kJumpsOver) return false;
         press(kNone), tells();
         std::printf("  %d waves, %d pairs; hit %d times standing; jumping at %d blows %d times beside a drill and %d times farther off\n", sent, to_both, hit_standing, blows_jumping, hit_beside, hit_jumping);
-        check(came["CRUSHINGDRILLS"].often > 5 && came.contains("MULTIPLEPIERCINGLASER") && came.size() == 2, "in the last stage it drives them into the floor, between its eight lasers");
+        check(came["CRUSHINGDRILLS"].often > 5 && came.contains("MULTIPLEPIERCINGLASER") && came.contains("ABSORPTIONVORTEX") && came.size() == 3, "in the last stage it drives them into the floor, between its eight lasers and its vortex");
         check(showed && !it.ai->m_crushing_drills.m_shows.get() == (attacks_with(it) != &it.ai->m_crushing_drills), "what comes up from the floor is there for as long as that attack is");
         check(sent > 20 && to_both * 2 == sent, "at each blow a wave runs from either drill");
         check(hit_standing > 10, "they hit her where she stands, beyond the drills");
@@ -117,7 +117,7 @@ const Part kParts[] = {
     }},
 };
 const std::span<const Part> parts = kParts;
-const uint32_t kSteps = 19500;
+const uint32_t kSteps = 21600;
 const int kChecks = 22;
 
 }  // namespace

@@ -36,6 +36,14 @@ bool is_something(float x) {
     return crt::gt_or_nan(canonical(x - kHardly), 0) || crt::lt_or_nan(canonical(x + kHardly), 0);
 }
 
+// Hardly one long.
+Vector3 way_to(const Vector3& from, const Vector3& to) {
+    const Vector3 away{canonical(to.x - from.x), canonical(to.y - from.y), canonical(to.z - from.z)};
+    const float square = canonical(canonical(canonical(away.x * away.x) + canonical(away.y * away.y)) + canonical(away.z * away.z));
+    const float part = canonical(1.0f / canonical(canonical(std::sqrt(square)) + 0.0001f));
+    return {canonical(away.x * part), canonical(away.y * part), canonical(away.z * part)};
+}
+
 constexpr uint32_t kBlastLayers = kHittableEnemyNoAutoaim | kHittableProp | kHittableEnemy | kHittablePlayer;
 constexpr uint32_t kWaveLayers = kBlastLayers & ~kHittablePlayer;
 
@@ -156,14 +164,23 @@ void CBombMovement::blast_meets(CEntity& whom, const Touch& touch) {
 }
 
 // Whom it hurt it doesn't hurt again; one that it did no harm is hit in each step.
+void CBombMovement::go_off_now(CEntity* hurts) {
+    if (m_went_off) return;
+    go_off();
+    CLifeComponent* const life = hurts ? life_of(*hurts) : nullptr;
+    if (!life) return;
+    const Vector3 at = entity->place.place(), toward = way_to(at, hurts->place.place());
+    Hit hit = m_hit;
+    hit.m_touched = nullptr;
+    hit.m_edge = ShapeListener::kNoEdge;
+    hit.m_contact = {at, toward, {-toward.x, -toward.y, -toward.z}, 0, Contact::kAt | Contact::kNormal | Contact::kToward};
+    life->hit(hit);
+}
+
 void CBombMovement::blast_hits(CEntity& whom, const Touch& touch) {
     CLifeComponent* const life = life_of(whom);
     if (!life || m_met.has(whom, touch.m_collider.get())) return;
-    const Vector3 &from = entity->place.place(), &to = whom.place.place();
-    const Vector3 away{canonical(to.x - from.x), canonical(to.y - from.y), canonical(to.z - from.z)};
-    const float square = canonical(canonical(canonical(away.x * away.x) + canonical(away.y * away.y)) + canonical(away.z * away.z));
-    const float part = canonical(1.0f / canonical(canonical(std::sqrt(square)) + 0.0001f));
-    const Vector3 toward{canonical(away.x * part), canonical(away.y * part), canonical(away.z * part)};
+    const Vector3 toward = way_to(entity->place.place(), whom.place.place());
     Hit hit = m_hit;
     hit.m_touched = touch.m_collider.get();
     hit.m_edge = ShapeListener::kNoEdge;

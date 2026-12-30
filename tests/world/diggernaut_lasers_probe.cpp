@@ -18,9 +18,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/held_effect.h"
-#include "game/graphics/held_model.h"
 #include "game/graphics/model_effect_in_pass.h"
-#include "game/graphics/model_object.h"
 #include "game/graphics/particle_system.h"
 #include "game/reflection/class.h"
 #include "game/tunables/enemy_tunables.h"
@@ -33,8 +31,8 @@
 #include "game/world/fx_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
-#include "game/world/model_component.h"
 #include "made_up_actions.h"
+#include "made_up_joints.h"
 #include "no_actions.h"
 
 using namespace msr;
@@ -78,16 +76,8 @@ struct Life : CLifeComponent {
 
 // An entity with an animation, a model that is all joints, and effects of its own.
 struct Acts {
-    Acts(std::initializer_list<const char*> does, std::vector<std::string> joints, std::initializer_list<std::pair<const char*, int>> shows, const char* who) : actions(*new MadeUpActions(entity, does)) {
+    Acts(std::initializer_list<const char*> does, const std::vector<std::string>& joints, std::initializer_list<std::pair<const char*, int>> shows, const char* who) : actions(*new MadeUpActions(entity, does)), body(joints) {
         actions.m_node.m_who = who;
-        auto* const bones = static_cast<Skeleton*>(::operator new(sizeof(Skeleton)));   // it can only be made of a model's file
-        std::construct_at(&bones->m_joints, joints.size());
-        bones->m_settled = true;
-        for (size_t i = 0; i < joints.size(); ++i) bones->m_joints[i].m_name = StringId(joints[i].c_str());
-        skeleton = bones;
-        looks.m_skeleton.reset(bones);
-        held.m_object.m_item->m_drawn = &looks;
-        model.m_held = &held;
         for (const auto& [name, count] : shows)
             for (int i = 0; i < count; ++i) names.push_back(std::string(name) + "0" + std::to_string(i));
         model.entity = effects.entity = &entity;
@@ -123,21 +113,14 @@ struct Acts {
         }
     }
     void place_joints(Words& words) {
-        for (size_t i = 0; i < skeleton->m_joints.size(); ++i) {
-            Matrix joint = scale_matrix(1, 1, 1);
-            for (int row = 0; row < 3; ++row)
-                for (float& each : joint.rows[row]) each = words.real();
-            skeleton->m_joints[i].m_in_model = joint;
-        }
+        body.place([&] { return words.real(); });
     }
 
     CEntity entity;
     MadeUpActions& actions;
-    ModelObject looks;
-    HeldModel held;
-    CModelUpdaterComponent model;
+    MadeUpJoints body;
+    CModelUpdaterComponent& model = body.m_part;
     CFXComponent effects;
-    Skeleton* skeleton = nullptr;
     std::vector<std::string> names;
 };
 

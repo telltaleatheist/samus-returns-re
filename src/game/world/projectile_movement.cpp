@@ -32,6 +32,7 @@
 #include "game/world/faction_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
+#include "game/world/scenario_entities.h"
 #include "game/world/script_component.h"
 
 namespace msr::game {
@@ -478,6 +479,16 @@ void CMissileMovement::start() {
 }
 
 static CFXComponent* effects_of(const CEntity& entity) { return dynamic_cast<CFXComponent*>(entity.way(Way::kFX)); }
+
+void CMissileMovement::entered(ScenarioEntities& to) {
+    CProjectileMovement::entered(to);
+    to.m_missiles.push_back(this);
+}
+
+void CMissileMovement::left(ScenarioEntities& from) {
+    std::erase(from.m_missiles, this);
+    CProjectileMovement::left(from);
+}
 
 void CMissileMovement::renew() {
     CProjectileMovement::renew();

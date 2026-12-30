@@ -185,8 +185,10 @@ class CMissileMovement : public CProjectileMovement {
     // The speed, and after it, if the file has them, the slow one and the two times. @ 0x002F4150
     void set_speed_params(MemoryStream& given) override;
 
-    // Left out: the trail's color (0x002F4790); and the scenario's list of
-    // missiles (its +0x248), which it enters and leaves (0x002F45FC, 0x002F4674).
+    void entered(ScenarioEntities& to) override;                     // the Diggernaut's vortex finds it there. @ 0x002F45FC
+    void left(ScenarioEntities& from) override;                      // @ 0x002F4674
+
+    // Left out: the trail's color (0x002F4790).
 
     bool m_is_at_full_speed = false;                 // +0x348
     float m_flown = 0;                               // +0x34C, seconds
@@ -197,7 +199,7 @@ class CMissileMovement : public CProjectileMovement {
     float m_slow = 800.0f;                           // +0x360, its speed at first
     float m_slow_until = 0.2f;                       // +0x364, seconds
     float m_full_from = 0.4f;                        // +0x368, seconds
-    bool m_stands_still = false;                     // +0x36C; nothing ported sets it
+    bool m_stands_still = false;                     // +0x36C, nor meets anything: the Diggernaut's vortex has it
 
  private:
     void show_effects(bool on);                      // in 0x002F437C and 0x002F43F0

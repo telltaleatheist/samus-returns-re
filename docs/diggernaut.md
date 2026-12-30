@@ -1,8 +1,8 @@
 # The Diggernaut
 
-The mining machine that Samus fights in Area 7, and that has the Power Bomb behind it. It is the level's `SG_ManicMinerBot` in `s070_area7` ([area7.md](area7.md)); the machine that hunts her in Area 4 is another actor. `src/game/world/diggernaut_ai.h`, over what bosses share ([alpha.md](alpha.md)). Tests: `diggernaut_ai` compares it with the original by drawn requests; `diggernaut_in_play` is the game itself, from its door to the last stage, at three different moments, and with either arm first; it keeps the machine from attacking. `diggernaut_drills` and `diggernaut_drills_in_play` have the attacks with its drills and the order of all, in the same two ways, and `diggernaut_lasers` and `diggernaut_lasers_in_play` those with its lasers.
+The mining machine that Samus fights in Area 7, and that has the Power Bomb behind it. It is the level's `SG_ManicMinerBot` in `s070_area7` ([area7.md](area7.md)); the machine that hunts her in Area 4 is another actor. `src/game/world/diggernaut_ai.h`, over what bosses share ([alpha.md](alpha.md)). Tests: `diggernaut_ai` compares it with the original by drawn requests; `diggernaut_in_play` is the game itself, from its door to the last stage, at three different moments, and with either arm first; it keeps the machine from attacking. `diggernaut_drills` and `diggernaut_drills_in_play` have the attacks with its drills and the order of all, in the same two ways, `diggernaut_lasers` and `diggernaut_lasers_in_play` those with its lasers, and `diggernaut_vortex` and `diggernaut_vortex_in_play` the vortex.
 
-So far it comes, its head can be worn down, it goes down stunned, loses the drills of its two arms and reaches its last stage, and it attacks with its drills and its lasers. **The vortex and the rocks are still missing, and it can't be killed.**
+So far it comes, its head can be worn down, it goes down stunned, loses the drills of its two arms and reaches its last stage, and it attacks with its drills, its lasers and its vortex. **The rocks are still missing, and it can't be killed.**
 
 ## How it comes
 
@@ -43,11 +43,11 @@ It falls (0x3D9CF8) by one of several actions: one for each stage, in the second
 | drives them into the floor, `CRUSHINGDRILLS` | | | yes | yes |
 | the turning laser, `ROTATINGLASER1` and `2` | the first | the second | | yes |
 | several lasers through the room, `MULTIPLEPIERCINGLASER` | | | yes | yes |
-| the vortex, `ABSORPTIONVORTEX` | | yes | yes | |
+| the vortex, `ABSORPTIONVORTEX` | | yes | yes | yes |
 | throws rocks, `ROCKTHROWING` | yes | | | |
 | rocks and a laser, `ROCK+LASER` | | yes | | |
 
-So nothing asks which arm it has lost: an arm goes with a stage, and in the last one it uses both drills again, dark as they are. **In the second stage it only turns its laser so far, again and again**, as its other attacks there aren't ported.
+So nothing asks which arm it has lost: an arm goes with a stage, and in the last one it uses both drills again, dark as they are. In the second stage it has only its laser and its vortex so far, as its rocks aren't ported.
 
 **Which comes next** (0x3DBFD4):
 
@@ -68,22 +68,38 @@ An attack that is ported later is added to the settings (`add_attacks`) and to t
 **The turning laser** (0x43C3EC) comes from the ring at its head and turns with it. In the first stage there are two, one to either side; in the second there are three, one ahead and two turned away from it by nearly a third of a turn each. An action shows for some three seconds, with thin lines, where they begin. Then they burn and go round, as often as the settings say for each stage (`m_iAttackRotatingLaserNumLoopsStage1` and `2`: twice), in 16 seconds. Out of its drills it goes over into this attack with an action of its own, as it does between those (0x5CBD90).
 
 - Each is a line of 3,000 from the ring (0x43B7E0), up to the first thing in its way that isn't she. She stops none, and is hurt once a step at most, by `fDamageManicMinerBotRotatingLaser`. A collider that is nobody's lets it through. If nothing at all is in its way, the original takes the level's middle, 0, 0, for its end; so does ours. In its room there are always walls.
-- Being hit knocks her aside like most hits. It isn't one of those that throw her far.
+- Being hit knocks her aside like most hits. It isn't one of those that throw her far. The hit itself has no push of its own (0x43B7E0), and its armor gives no other reaction (0x5CABFC); how far she goes is up to her own reaction to it, which wasn't compared here.
 - **This is the attack in which its head can be hurt**, see above, and nothing else makes it go down in the first two stages.
 
 **Eight at once** (0x5179C8), in the last stage: an actor of its own, `manicminerbotlaser`, which is made where the machine is, plays three actions one after the other and is gone with the attack. Its eight joints move through the room, and what they carry hurts; the lines from the machine's ring to them are only drawn (0x517630). Where they will be is shown before they burn. They come in from both walls, the lowest ahead, go out again with room between the second and the third of each side, and come in once more with room under the highest. The machine's own action ends as the actor's second does (0x51781C).
 
 (Tried, at three different moments: where Samus stands she is hit, by all three. Moved between the turning ones, at sixteen units a step, and held at those heights between the eight, she isn't. That was done by placing her; nobody has played it with the buttons yet. Her missiles wear its head while the laser turns.)
 
-**It may choose an attack and be stunned before that begins.** What it chose is then kept, and if the next stage doesn't have that attack nothing would ever come again. In the game that can't happen as far as was seen: its head can be hurt only during an attack. A test that wears its head at any other moment runs into it.
+## Its vortex
+
+`src/game/world/diggernaut_vortex.h`.
+
+It lowers its head and draws in the air before its mouth, sweeping from the side she is on to the other and back, three times across (0x5CBFAC, 0x4469D4). What draws has a round collider of its own, of the kind "absorptionvortex", which goes along with its head.
+
+- **Samus** is held as soon as she touches it (0x447270): she is taken to its mouth, bitten, and dropped, with one of three holds for whether she is more than 400 to its left, more than 400 to its right, or under it. That takes `fDamageManicMinerBotGrab`, once (0x3DB64C with event 158). The value that has the vortex's own name isn't what counts here. As the ball she is made Samus again first. **The ball that holds on with the Spider Ball isn't taken.**
+- **Her bombs** that lie within 50 of its reach are held: they no longer burn down, and go to a place 200 before its mouth (0x446AC4), at 800 a second by the settings (`m_fAbsorptionVortexBombSpeed`), half as fast again once it no longer draws. There each goes off at once and hurts the machine's head, without the head's collider being asked. This is how its head is worn down in the last stage, and one of two ways in the second. A bomb that is still on its way as the attack ends goes off where it is and hurts nothing.
+- **Her missiles** are drawn in likewise, and vanish. They do nothing to it. Those that have already bounced off something are left alone.
+- As its head is worn down it falls in a way of its own for the side it was at.
+
+(Tried, at three different moments: she is held on either side and in the middle; bombs laid in its way are drawn in and stun it in the second and the last stage; missiles do nothing; after it got up it goes on attacking.)
+
+## A chosen attack that it can't begin
+
+**It may choose an attack and be stunned before that begins.** What it chose is then kept, in the original as in ours: neither the stun (0x3D9CF8), nor the change of stage (0x3DC6AC), nor the way to fight that comes with it (0x256C50, and what the old and the new one do there, 0x5A41B0 and 0x5A4110) lets go of it, as other creatures' stuns do (0x2570F0, 0x257F68, by 0x256B58). If the next stage doesn't have that attack, nothing would ever come again. The original can choose anew when an attack has waited too long (0x256930, 0x259B00), but only by a preset with `m_fAbuseTime`, and none of the Diggernaut's has one.
+
+**No player can bring that about.** Its head is worn down only in two ways: by shots while a laser turns, as its collider is off at any other time, and by bombs in the vortex, out of that attack's own step. Both are attacks that have begun, and beginning lets go of the choice. The stun ends the attack, and as long as it lies there it chooses none ("Ignore Attack"). (Tried for the vortex: from the stun on it has neither an attack nor a chosen one.) Only a test that wears its head at another moment runs into it.
 
 ## What is missing
 
-- **Three of its attacks**: the vortex, and the rocks with and without a laser (0x440894).
+- **Two of its attacks**: the rocks with and without a laser (0x440894).
 - **The ring of the last stage** with its three places for bombs, and the camera for it (in 0x3D9854, 0x3DB64C, 0x3DCF68 and 0x3DD86C; 0x3DAAA8, 0x3DC30C, 0x3DC9E0, 0x3D8F60).
 - **Its death** (0x3DCC0C) and the scene of it. What follows that scene is there: the level's script then calls `OnDeadCutsceneEnd` (0x3DAD48), which starts the wreck in the wall (`LE_ManicMinerWall`) on its action "demolish", makes one arm of it solid, tells the wall which machine it was, lets Samus be hurt again and marks the machine as dead. It is only compared with the original (`diggernaut_ai`), not tried in the game.
 - **What brings the wall down** (`src/game/world/diggernaut_wall.h`, 0x4438F0). It knows its machine, but takes no steps yet.
 - **What it does as a Power Bomb goes off** (0x3DA914).
 - **The flash of its head** as it is hurt is switched on, but can't be seen: it is one of the effects by `FXCreateCustomMaterial`, which aren't ported ([effects.md](effects.md)). So is what glows for a moment as it loses an arm (0x26694C).
-- **That a bomb which it sets off may hurt her** (in 0x2A4AEC).
-- Tried only in the test beside the original, not in the game: the fall while it draws her in; that a drill waits for a bomb, that bombs vanish, and that they go off under the arms.
+- Tried only in the test beside the original, not in the game: that a drill waits for a bomb, that bombs vanish, and that they go off under the arms.
