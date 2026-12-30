@@ -104,10 +104,4 @@ Some 3 KB and 13 points in all.
 
 ## What comes after: Area 7
 
-One level, `s070_area7`. All its 20 starting points load without a crash (tried); at six of them she is soon dead, and why wasn't looked at. What isn't ported there, from its files alone:
-
-- **the Diggernaut's fight,** the largest by far: 95 KB in 24 files, with its attacks, its laser, its rocks and the wall of its arena (2.4 KB more);
-- **the Omega Metroid:** 53 KB in 22 files, and with it a Zeta that has been met before;
-- **the black autoad** (1.4 KB), **the glowfly of a puzzle** (1.3 KB). The stronger drivel is there again.
-
-The Power Bomb is there, and two seals. It needs a page of its own.
+One level, `s070_area7`, with the last Zeta, the Omega Metroid, the Diggernaut and the Power Bomb: [area7.md](area7.md).

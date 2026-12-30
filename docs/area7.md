@@ -1,0 +1,145 @@
+# From the sixth elevator to the ninth area: Area 7
+
+What Area 7 asks of Samus from the elevator that brings her down from Area 6 to the one that takes her to Area 9, and which of the original's code does it. The page before this one is [area6.md](area6.md).
+
+It is one level, `s070_area7`, wide and high. The files know no area between 7 and 9: the second elevator leads to `s090_area9`, and after that comes `s100_area10`, the last one.
+
+- **Tried** (2026-12-29): ours ran without a window, with Samus put at one of the level's own starting points, or at a place on the way, and given what she would have.
+- **Read:** taken from the level's files, its script, the original's code, and a map of which places are joined, and by which doors and blocks. What doesn't say "tried" is only read. **Nobody has walked the area yet**, so the order below is the script's and the map's, not a player's.
+
+Sizes are of the original's code, in KB: what isn't ported of a class's file.
+
+## In short
+
+**It can't be finished yet, because of the Omega Metroid.** The area has two Metroids and two seals, and each seal wants the DNA of one. The Zeta can be beaten, so the first seal opens (tried). The Omega comes, but stands still and can't be fought (tried), so there is no DNA for the second.
+
+**The Diggernaut stands still too** (tried), and with it alive she can't have the Power Bomb. That ability itself works (tried).
+
+**All else that was tried works:** both seals and their pools, the doors with a shield for missiles and for Power Bombs, and the elevator to Area 9, which loads. Of the lesser creatures only the black autoad is missing.
+
+All 20 starting points load without a crash and with less than 0.3 GB. At six of them Samus is soon dead, because they lie in the pools as long as those are full (tried). No player comes to them like that.
+
+## The way
+
+| | what she meets | what it hangs on | ours |
+|---|---|---|---|
+| 1 | in the east, the elevator from Area 6; stronger ramulkens and gulluggs, three gawrons that hide in the rock; `LE_SaveStation001` | [ai.md](ai.md) | loads there and is right to look at (tried) |
+| 2 | up through the middle, past the husk of the Omega: **Metroid** `Zeta_001` between `Door021` and `Door022`, not Evolved | [zeta.md](zeta.md) | beaten, leaves its DNA (tried) |
+| 3 | **the first seal**, `LE_ChozoUnlockAreaDNA_001`, for one DNA. The first pool is gone, and a second, lower one is there instead | [seal.md](seal.md) | takes the DNA and lets her go (tried) |
+| 4 | **the Omega Metroid**, `Omega_001`, between `Door015` and `Door023`. Its room is another one once the first seal is open; before that it isn't there. Its scene plays the first time | "The Omega Metroid" | it is there and is right to look at, but stands still; its scene is passed over (tried) |
+| 5 | **the second seal**, `LE_ChozoUnlockAreaDNA_002`, for one DNA. The second pool is gone, and with it what closed the lower west | [seal.md](seal.md) | takes the DNA; where the poison was she is unhurt (tried) |
+| 6 | the lower west: two save stations, a Teleport Station, electric gulluggs, two **black autoads**, fans and blocks to pull | "The creatures" | the Teleport Station lets her go, the electric gulluggs fly (tried); the black autoads stand still (tried) |
+| 7 | through `DoorManicMinerBot`, for a charged shot: **the Diggernaut** | "The Diggernaut" | its room loads and it is there, but it stands still; its scene is passed over (tried) |
+| 8 | **the Power Bomb**, which is hidden from the scene until the Diggernaut is dead | [shots.md](shots.md), "The power bomb" | not to be had (tried); given it, she lays one and it goes off (tried) |
+| 9 | through `Door024`, locked for the fight: the ammo recharge, and up to `Door017` with a shield for Power Bombs | [doors.md](doors.md) | the shield breaks and the door opens (tried) |
+| 10 | a block for Power Bombs, `Door016`, and **the elevator to Area 9** | [smart-objects.md](smart-objects.md), "The elevator" | it asks, goes, and she stands in `s090_area9` (tried) |
+
+**Whether the way needs the Diggernaut isn't known.** On the map a shaft beside the elevator goes down to the bed of the pool, with a block for the Grapple Beam in it. If she can get up there she could leave without the Power Bomb. That is for whoever walks it.
+
+**Not on the way:** the upper west, with a scene in which the Diggernaut steals something (below), something big that goes by behind, stronger drivels, the second Teleport Station, and most of the tanks. Some need the Screw Attack, a Super Missile, a Power Bomb or the Baby.
+
+## The Omega Metroid
+
+It keeps to the floor of its arena. 54.9 KB aren't ported: 22 files, and the movement of its stalactites.
+
+**What hurts it** (0x3175A0, 0x31879C):
+
+- **It has a shell over its chest** with a life of its own. While it is whole, hits take from the shell only, each weapon by its own factor. When it breaks, the chest is open. It grows back after a time, or once it has taken so much damage (0x317BF0).
+- **Its mouth** can be hurt only while it is open, by an action's tag. A Super Missile at its head or neck may have it stagger.
+- **In the hold** that follows when she strikes it back, other factors count. The Grapple Beam does nothing to it: its AI keeps the empty functions for that ([grapple-beam.md](grapple-beam.md)).
+
+**What it does,** by its settings (file 516):
+
+| | attacks | KB |
+|---|---|---|
+| near | a bite with three kinds of warning, claws, its tail, a slap at places that the level names, and a leap that crushes her | 11.5 |
+| plasma | an arc from above or below, one along the front, a stream | 7.8 |
+| the ground | it beats the floor and stalactites come down; and pools of plasma | 9.7 |
+
+Which of them the Omega of this area has, and which only the evolved one of Area 9, wasn't looked up for the pools.
+
+**It jumps back from a Power Bomb** (0x296824, 0x29AF3C) if it has the room. She doesn't have one yet here, so that matters only for Area 9.
+
+### What it shares with the Zeta and the Gamma
+
+**Ported, and used as it is:**
+
+- `CBossAIComponent`: the arena, the fight that begins and ends, the doors that lock, the camera, the checkpoint, the music, and the death with its camera from afar or near by ([alpha.md](alpha.md), [zeta.md](zeta.md)). The errors that its script gives now are calls of just that class.
+- `CBossLifeComponent`, `CEnemyMovement` and `CGrabComponent`, all without a class of its own, so it walks as others do. It has none of the Zeta's walls and ceiling.
+- The DNA that comes out, the detector, which keeps the Omega secret until the first seal is open ([radar.md](radar.md)), and the places that a level names for an AI.
+- `CInitSelectorAttack`, which came with the Zeta's fire: the arc, the front, the stream, the stalactites and the pools are all built on it.
+- All but two of its behavior tree's nodes: the two for the Power Bomb.
+
+**Alike, but with code of its own:** the bite with its three warnings, the jump back from a player who stays out of reach.
+
+**New:** the shell, every attack's own part, the stalactites.
+
+## The Diggernaut
+
+97.4 KB in 26 files, the largest creature so far. The machine of the chase in Area 4 is another actor with a movement of its own ([area4.md](area4.md)), so that code doesn't serve here. Its behavior tree has only nodes that are ported.
+
+**The fight has three stages** (its AI's +0x1C0):
+
+1. **Its head has a life for each stage** (0x3D92B8). Missiles, Super Missiles, the Beam Burst, the Plasma Beam and bombs count; other shots don't. When it is used up the machine is stunned, and the head has some of it again (0x3D9CF8).
+2. **In the first two stages an arm lies on the floor meanwhile.** A bomb in its drill blows that arm off, and the next stage begins (0x3DD86C). It doesn't matter which arm is first. If she is too slow the machine gets up again.
+3. **In the last stage its head hangs there and a ring around it turns** (0x3DCF68), by a sixth at a time. It has three places that draw a bomb in (0x3D8F60). With all three gone the fight is over, a scene plays, and the wreck stays. (That the last bomb kills it by itself is a guess.)
+
+**What it does** (file 484):
+
+| | attacks | KB |
+|---|---|---|
+| its drills | whips them from one side to the other, turns them, or drives them into the floor, which sends a wave along it | 10.0 |
+| lasers | from its eye round the room, in a way for each of the first two stages; and eight at once that go through all | 18.7 |
+| a vortex | draws her in and holds her. Bombs are drawn in as well, and hurt it | 7.1 |
+| rocks | throws them in waves, alone or with a laser that aims at her | 15.6 |
+
+**After so many attacks comes one in which it is easy to hurt** (0x3DBFD4): the turning laser or the vortex. Its settings give the least and the most for each stage.
+
+**A Power Bomb** that goes off is told to it (0x3DA914). What it does then wasn't read; she can't have one in this fight.
+
+**The wall** `LE_ManicMinerWall` (0x4438F0) comes down with the machine's end. It waits for two notes in what the level remembers, `manicMinerDead`, which the script writes, and `manicMinerDisassembled`.
+
+## The other scenes
+
+Scenes are passed over until each is made ([cutscenes.md](cutscenes.md)). Here they are the Omega's; the Diggernaut's before the fight, in five takes; its death; and `manicminerbotstealorb`, as Samus goes through `Door012` in the upper west for the first time (tried: the door opens, the scene is passed over, she goes on).
+
+## The creatures
+
+**Ported:** stronger gullugg and the electric one; stronger ramulken; stronger hornoad; gawron; adamant gravitt; glowfly and the puzzle's; tsumuri with acid; stronger drivel; bee swarm; and the Zeta.
+
+Tried here: a stronger drivel bombs her and can be beaten; the puzzle's glowfly comes out of its hole and runs; the tsumuri walks and its acid stays; the adamant gravitts lie buried.
+
+**Not ported: the black autoad** (0x782808, 0x782894), 1.4 KB. It is the autoad with other numbers and another model, and two short functions of its own for each class.
+
+## Small things
+
+- **`AI.OnDeadCutsceneEnd`** is the only function that the level's script calls and ours doesn't have. It belongs to the Diggernaut's AI (0x3DAF40) and is called for its wreck too.
+- **An action's events 19 and 151** aren't ported. The second comes up in many places, as in [area3.md](area3.md).
+- **The second Teleport Station's starting point** doesn't let her go at the start of a new game, as in [area4.md](area4.md).
+
+## What is missing, in the order for making it
+
+Each row is one hand-in that can be shown to work by itself. Row 1 opens the way to the second seal. Rows 2 to 4 give her the Power Bomb. After row 1 or 2 the rows for the two bosses don't touch each other, so two can work side by side. The points are guesses, by the sizes and by what the Zeta took.
+
+| | what | how it shows | KB | points | after |
+|---|---|---|---|---|---|
+| 1 | the Omega, first part: its scene, AI and settings, the shell, the mouth, the hold, its death | it comes, walks to her, its shell breaks and grows back, it dies and the second seal opens | 23.2 | 8 | |
+| 2 | the Diggernaut, first part: its scene, AI and settings, the head's life, the stun, the two arms | its head can be hurt, it goes down, and a bomb takes off one arm and then the other | 32 | 8 | |
+| 3 | the Diggernaut, second part: the last stage, with the ring and the camera for it (0x419D38) | three bombs in the ring end the fight | 11.5 | 5 | 2 |
+| 4 | the Diggernaut, third part: its death's scene, the wall, the wreck | the Power Bomb lies there, `Door024` opens, and all is so after a save too | 2.4 | 3 | 3 |
+| 5 | the Omega, second part: bite, claws, slap, tail, leap; and the jump back from a Power Bomb | each one hits her | 14.2 | 5 | 1 |
+| 6 | the Omega, third part: the arc, the front and the stream of plasma | each one hits her | 7.8 | 3 | 1 |
+| 7 | the Omega, fourth part: the stalactites and the pools | they fall and hurt her | 9.7 | 3 | 1 |
+| 8 | the Diggernaut, fourth part: its drills | each one hits her, the wave too | 10 | 3 | 2 |
+| 9 | the Diggernaut, fifth part: its lasers | they go round the room, and she can get out of their way | 18.7 | 5 | 2 |
+| 10 | the Diggernaut, sixth part: the vortex | it holds her, and a bomb in it stuns the machine | 7.1 | 3 | 2 |
+| 11 | the Diggernaut, seventh part: the rocks, and the laser that goes with them | they fall in waves | 15.6 | 5 | 2 |
+| 12 | the black autoad | it walks and gives its shocks | 1.4 | 1 | |
+| 13 | the scene in the upper west | it plays once | | 2 | |
+| 14 | the area on foot, from elevator to elevator, in stretches: it also says whether the way needs the Diggernaut | | | 8 | 1; 4 if it does |
+
+Some 154 KB and 62 points in all: 19 for the Omega, 32 for the Diggernaut.
+
+## What comes after: Area 9
+
+`s090_area9` loads from this elevator (tried). By its files it asks for the evolved Omega, the same classes with other numbers, and black autoads. `s100_area10` has the Metroids themselves and the Queen. Each needs a page of its own.
