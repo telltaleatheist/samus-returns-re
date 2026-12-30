@@ -175,6 +175,8 @@ namespace {
 
 void look_at(CLookAtPosControl* neck, const Vector3& at, float comes_in) {
     if (!neck) return;
+    constexpr uint16_t kLooksAlong = 1, kUp = 5;
+    neck->m58 = kLooksAlong, neck->m5A = kUp;
     neck->look_at(at, -1.0f);
     neck->m28 = comes_in, neck->m2C = 0.66f;
     neck->m5C[3] = 0, neck->m5C[4] = -1.2f, neck->m5C[5] = 0.9f;
@@ -188,10 +190,7 @@ void COmegaPlasmaStreamAttack::event_148() {
     if (!her || !m_entity->way(Way::kModelUpdater)) return;
     if (m_looks) return ends();
     m_looks = true;
-    constexpr uint16_t kLooksAlong = 1, kUp = 5;
-    CLookAtPosControl* const its = neck();
-    if (its) its->m58 = kLooksAlong, its->m5A = kUp;
-    look_at(its, her->place.place(), 0.15f);
+    look_at(neck(), her->place.place(), 0.15f);
 }
 
 void COmegaPlasmaStreamAttack::event_142() {

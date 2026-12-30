@@ -33,7 +33,7 @@ namespace {
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 std::set<std::string> tags;
 std::string started;                                 // the last action
-bool on_screen_now = false, has_joint = false, plays_are_said = false;
+bool on_screen_now = false, has_joint = false, plays_are_said = false, it_starts = false;
 Vector3 joint_now{0, 0, 0};
 
 struct Words {
@@ -116,7 +116,7 @@ const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { ret
 bool msr::game::action_has(const CEntity&, const char* tag) { return tags.contains(tag); }
 bool msr::game::start_action(const CEntity&, const char* name, uint32_t when, int32_t speed) {
     if (plays_are_said) std::printf("plays '%s' %x %d\n", name, when, speed);
-    return started = name, false;
+    return started = name, it_starts;
 }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }

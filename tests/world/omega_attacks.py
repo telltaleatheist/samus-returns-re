@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """What an Omega Metroid attacks with from near by, ours (src/game/world/omega_attacks.h, omega_ai.h, attack_settings.h) against the original's: the settings and presets of its claws, bite, leap, slap and tail
-(0x3EBCEC, 0x3EBB18, 0x3ED074, 0x3EBFA4, 0x3EBE30), whether each may begin (0x5AC234, 0x5AC1A0, 0x5BF8C8, 0x5E19D4, 0x5AC284, with a preset's 0x5B9784: the places short of which it has to stand, and for how long
+(in 0x3ECA98), whether each may begin (0x5AC234, 0x5AC1A0, 0x5BF8C8, 0x5E19D4, 0x5AC284, with a preset's 0x5B9784: the places short of which it has to stand, and for how long
 a boss has been at the end of its arena), with which action a bite (0x5C0170) and a leap (0x5C97D0) begin, what is kept of an attack that began (0x316A64), what its claws and its tail listen to (0x2F526C, 0x2F5210,
 0x2F580C, 0x2F5778) and which strike comes next (0x2F4D60, 0x2F55A8), and for how long it has been at an end (in 0x2E941C). Places, paths, how she moves and what she touches are drawn.
 
 The same of its attacks with plasma (src/game/world/omega_plasma.h): the stream, the one along the front and the arc (0x3ED300, 0x3ECD8C, 0x3EC404; 0x5BF9B4, 0x5BD180, 0x5BB67C, with a preset's planes); from where
 an arc comes (0x39B440, 0x39B108), what each does when she is behind it or has left its arena (0x39B2B4, 0x3B8A38, 0x3B85E4, 0x3C9B40), where its neck turns to (0x3C9BB4, 0x3C9724, 0x3C9898, 0x3C9AC4); in which
-order all are tried, after its leap too (0x2584E4, 0x258794), and the arc that an action goes on with (0x316FE8).
+order all are tried, after its leap too (0x2584E4, 0x258794), and the arc that an action goes on with (0x316FE8). And of the last two (src/game/world/omega_stalactites.h) the settings (0x3EC7FC, in 0x3ECA98), whether they may begin (0x5C2DAC, 0x5BC47C) and the order; the rest of them has `omega_stalactites`.
 
 Stood in for: as in `omega_ai`, and what plays (0x5B3498), who is told of an action's end (0x3519B4) and no longer (0x353148), the level's points by name (0x59D3D8), walls (0x5DE3A4: none), the place of its mouth (0x19DFBC: 0, 0, 0), an effect (0x1A058C), its neck's
 turning on and off, the end and the start of an attack by its part (0x2E6820, 0x2E674C), who may attack (each attack's own answer) for the order, and random numbers (0x103580: ours).
@@ -27,15 +27,15 @@ from alpha_ai import BOSS, MOVES, real  # noqa: E402
 import effects_noted  # noqa: E402
 
 BALL, AI, PRESET = 0x791458, attack_choice.AI, attack_choice.PRESET
-CLAW, BITE, LEAP, SLAP, TAIL, STREAM, FRONT, ARC = range(8)
+CLAW, BITE, LEAP, SLAP, TAIL, STREAM, FRONT, ARC, QUAKE, POOL = range(10)
 # Their places in the AI and in the settings, and what says whether they may begin.
-ATTACKS = (0x3448, 0x1B0, 0x5AC234), (0x346C, 0x234, 0x5AC1A0), (0x34A8, 0x384, 0x5BF8C8), (0x34BC, 0x418, 0x5E19D4), (0x3558, 0x6B8, 0x5AC284), (0x3480, 0x2D0, 0x5BF9B4), (0x34CC, 0x49C, 0x5BD180), (0x34EC, 0x548, 0x5BB67C)
-CLASSES = 0x788448, 0x7883BC, 0x7884D4, 0x77BAC8, 0x788790, 0x788678, 0x77BD84, 0x788560
+ATTACKS = (0x3448, 0x1B0, 0x5AC234), (0x346C, 0x234, 0x5AC1A0), (0x34A8, 0x384, 0x5BF8C8), (0x34BC, 0x418, 0x5E19D4), (0x3558, 0x6B8, 0x5AC284), (0x3480, 0x2D0, 0x5BF9B4), (0x34CC, 0x49C, 0x5BD180), (0x34EC, 0x548, 0x5BB67C), (0x3520, 0x5FC, 0x5C2DAC), (0x357C, 0x740, 0x5BC47C)
+CLASSES = 0x788448, 0x7883BC, 0x7884D4, 0x77BAC8, 0x788790, 0x788678, 0x77BD84, 0x788560, 0x788704, 0x7885EC
 NECK, NECK_ON, NECK_OFF, MAY, ENDS, STARTS, MAY_START = 0x77A2C0, *range(0x7400, 0x7418, 4)
 BITES = ("-", "attackbiteinit", "attackbiteinitlonger", "attackbiteinitshorter")
 NAMES = {0x735C88: "attackclaw1", 0x735C8C: "attackclaw1end", 0x735C90: "attackclaw2", 0x735C94: "attackclaw2fast", 0x735C98: "attackclaw2end", 0x735C9C: "attackclaw3", 0x735CA0: "attackclaw3fast",
          0x736948: "attacktail1", 0x73694C: "attacktail1end", 0x736950: "attacktail2", 0x708354: "FullBody"}
-PLASMA_NAMES = {0x73603C: "attackplasmaarcturntail", 0x708B78: "relax", 0x708AA0: "PLASMAFRONT", 0x708E94: "Time", 0x708364: "FX Control", 0x70823C: "Enabled", 0x708EDC: "turntail", 0x70815C: "DC_Shot",
+PLASMA_NAMES = {0x73603C: "attackplasmaarcturntail", 0x708B78: "relax", 0x708AA0: "PLASMAFRONT", 0x708210: "EARTHQUAKE", 0x708AA4: "PLASMAPOOL", 0x708E94: "Time", 0x708364: "FX Control", 0x70823C: "Enabled", 0x708EDC: "turntail", 0x70815C: "DC_Shot",
                 0x73620C: "actors/characters/omega/fx/plasmablastend.bcptl", 0x708978: "neck", 0x707D40: "Action", 0x708B08: "Probability", 0x7370C8: "Check Player Min Distance", 0x7370CC: "Check NavPath Min Distance",
                 0x70891C: "MOVEMENT"}
 HER_TAGS = ("Crouch", "Hang")
@@ -101,7 +101,7 @@ class Original(omega_ai.Original):
         guest.put(self.ended, 1, self.other)
         now["is"].update({a: (BOSS, OMEGA, AI), self.samus: (MOVES, SAMUS), self.ball: (MOVES, BALL)})
         for (attack, at, _), kind in zip(ATTACKS, CLASSES):
-            now["is"][its + at] = (kind,)
+            now["is"][its + at] = kind, CLASSES[SLAP]      # the slap has the plain one, which all derive from
             guest.put(a + attack + 8, self.entity, its + at, its + at)
         now["parts"] = {(self.entity, "AI"): a, (self.entity, "ATTACK"): self.part}
         now.update(own=self, points={}, random=[])
@@ -122,12 +122,12 @@ class Original(omega_ai.Original):
         guest.put(self.entity + 0x11C, bits(0.5))
         now.update(fires=0, who=())
         guest.put(self.asks, *[MAY] * 0x18)
-        for (attack, at, _), table in zip(ATTACKS[STREAM:], (0x6D992C, 0x6D8514, 0x6D6218)):
+        for (attack, at, _), table in zip(ATTACKS[STREAM:], (0x6D992C, 0x6D8514, 0x6D6218, 0x6DBBF0, 0x6D744C)):
             guest.put(a + attack, table)
             guest.put(a + attack + 0x1C, its + at)
         guest.put(a + ATTACKS[STREAM][0] + 0x24, its + ATTACKS[STREAM][1])
         guest.put(a + ATTACKS[ARC][0] + 0x20, its + ATTACKS[ARC][1])
-        order = CLAW, BITE, STREAM, LEAP, SLAP, FRONT, ARC, TAIL
+        order = CLAW, BITE, STREAM, LEAP, SLAP, FRONT, ARC, QUAKE, TAIL, POOL
         guest.put(a + 0x818, len(order), *(a + ATTACKS[each][0] for each in order))
         guest.put(starts := room(0x100), *guest.words(word(self.part), 0x40))
         guest.put(starts + 0x80, STARTS, MAY_START, ENDS)
@@ -138,11 +138,11 @@ class Original(omega_ai.Original):
         a, its, entity, moves = self.omega, self.settings, self.entity, self.its_moves
         if what == "settings":
             guest.put(its + 0x60, bits(300), bits(600))
-            for make, (_, at, _) in zip((0x3EBCEC, 0x3EBB18, 0x3ED074, 0x3EBFA4, 0x3EBE30, 0x3ED300, 0x3ECD8C, 0x3EC404), ATTACKS):
-                guest.call(make, its)
+            guest.call(0x3ECA98, its)
+            for _, at, _ in ATTACKS:
                 at += its
                 out.append(f"'{guest.said(at + 0x24)}' '{guest.said(at + 0x20)}' " + " ".join(str(byte(at + each)) for each in (0x28, 0x29, 0x50, 0x51)) + "".join(
-                    f" {word(at + each):x}" for each in (0x2C, 0x48, 0x4C, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x74, 0x78, 0x7C, 0x80)))
+                    f" {word(at + each):x}" for each in (0x2C, 0x48, 0x4C, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x74, 0x78, 0x7C, 0x80)) + f" alike '{guest.said(at + 0x70)}'")
                 for preset in guest.words(word(at + 8), word(at + 0xC)):
                     now["is"][preset] = (PRESET,)
                     places = []
@@ -152,7 +152,7 @@ class Original(omega_ai.Original):
                             places.append(says + said_at(word(node)))
                             node = word(node + 0x14)
                     out.append("preset " + " ".join(f"{word(preset + each):x}" for each in (*range(0x18, 0x40, 4), 0x44, 0x50, 0x54)) + "".join(f" {byte(preset + each)}" for each in (0xC, 0x40, 0x41, 0x4C)) + "".join(f" {each}" for each in places))
-                if at >= its + ATTACKS[STREAM][1] and at in [its + ATTACKS[each][1] for each in (STREAM, FRONT, ARC)]:
+                if at >= its + ATTACKS[STREAM][1] and at in [its + ATTACKS[each][1] for each in (STREAM, FRONT, ARC, QUAKE, POOL)]:
                     out.append(f"near {word(at + 0x84):x} {word(at + 0x88):x} looks {word(at + 0xA4):x}")
                     node = word(at + 0x94)
                     while node:
@@ -163,6 +163,9 @@ class Original(omega_ai.Original):
             out.append(" ".join(f"'{guest.said(leap + each)}'" for each in (0x84, 0x88)) + f" {word(leap + 0x8C):x} {word(leap + 0x90):x}")
             arc, stream = its + ATTACKS[ARC][1], its + ATTACKS[STREAM][1]
             out.append(f"'{guest.said(arc + 0xAC)}' '{guest.said(arc + 0xB0)}' '{guest.said(stream + 0xB0)}' {word(stream + 0xAC):x}")
+            for wave in (its + ATTACKS[each][1] for each in (QUAKE, POOL)):
+                out.append(f"'{guest.said(wave + 0xAC)}' {word(wave + 0xB0):x} {word(wave + 0xB4):x}")
+            out.append(f"{word(wave + 0xBC):x} {word(wave + 0xC0):x}")
         elif what == "stands":
             follows, *matrix = given[:13]
             guest.put(entity + 0x64, *matrix)
@@ -402,8 +405,8 @@ def requests(rng):
             yield ("her", ball, there, bits(x + a((side,) * 6 + (-side,)) * far), bits(y + a((0, 0, 0, 199, 201, 590, 610, -50))), bits(a((0, 50))), a((0, 0, 0, 0, 1)), a((0, 0, 0, 0, 1, 2)), a((1, 2, 2, 2, 4)),
                    a((0, 1, 1, 1)), bits(normal), a((0, 1, 1, 1, 1, 2, 2, 3)))
             yield "spins", bits(a((0, 0.9, 1, 1.5)))
-            for which in range(8) if there else (CLAW, BITE, LEAP, TAIL):   # without a target the original reads through null for the slap's places
-                yield ("may", which, a((0, 1, 1, 2)), bits(far), a((0, 1, 1, 1)), a((0, 0, 1)), a((0, 1, 1, 1, 1)), bits(a((0, 0, 0, 0, 1.9, 2, 2.1))), a(("-", "-", "-", "-", ("CLAW", "BITE", "CRUSHINGJUMP", "SLAP", "TAIL", "PLASMASTREAM", "PLASMAFRONT", "PLASMAARC")[which], "SLAP")),
+            for which in range(10) if there else (CLAW, BITE, LEAP, TAIL):   # without a target the original reads through null for the slap's places
+                yield ("may", which, a((0, 1, 1, 2)), bits(far), a((0, 1, 1, 1)), a((0, 0, 1)), a((0, 1, 1, 1, 1)), bits(a((0, 0, 0, 0, 1.9, 2, 2.1))), a(("-", "-", "-", "-", ("CLAW", "BITE", "CRUSHINGJUMP", "SLAP", "TAIL", "PLASMASTREAM", "PLASMAFRONT", "PLASMAARC", "EARTHQUAKE", "PLASMAPOOL")[which], "SLAP")),
                        bits(a((60,) * 8 + (10,))))
             if there:
                 for _ in range(3):
@@ -424,8 +427,8 @@ def requests(rng):
                 room_to_end = min((abs(each - x) for each in ends), default=100)
                 yield "goes~on", a((7, 7, 7, 3, 1, 5, 6)) | a((0, 0, 0, 0x70, 0x20)), a(("attackplasmaarcinit", "attackother")), bits(a((1, 1, 1, 0.5, 0))), bits(a((0, 0, int(far) - 1.0, int(far) + 1.0, 500))), bits(a((0, 0, room_to_end - 1, room_to_end + 1, 400))), chance()
             for _ in range(3):
-                yield "done", bits(u(0, 100)), a((LEAP, LEAP, *range(8)))
-                yield "order", bits(a((100, 450, 900))), a((0, 1, 1)), a((255, 255, rng.randrange(1, 256), 0b11100100, 0b11100000)), a((0, 1)), a((0, 0, 1)), *(chance() for _ in range(48))
+                yield "done", bits(u(0, 100)), a((LEAP, LEAP, *range(10)))
+                yield "order", bits(a((100, 450, 900))), a((0, 1, 1)), a((1023, 1023, rng.randrange(1, 1024), 0b1111100100, 0b1111100000, 0b1100000100)), a((0, 1)), a((0, 0, 1)), *(chance() for _ in range(48))
             margin = a((0, 300, 300))
             near = lambda: bits(x + a((-1, 1)) * a((u(0, 900), 299, 300, 301)))     # noqa: E731
             yield "at~end", bits(margin), a((0, 1, 1, 1)), near(), a((0, 1, 1, 1)), near(), bits(a((0, 1.5))), bits(a((1 / 60, 0.5)))
@@ -458,12 +461,12 @@ def main():
             last[line[0]] = line
             if wanted != got:
                 raise SystemExit(f"request {count}: {last.get('stands')} {last.get('points')} {last.get('her')} {line}\n  original " + "\n           ".join(wanted) + "\n  ours     " + "\n           ".join(got))
-    for case in (*(f"may {which} {may}" for which in range(8) for may in (0, 1)), *(f"begins with '{each}'" for each in BITES[1:]), *(f"leaps 'attackcrushingjump{each}'" for each in ("", "shorter", "shortest")),
+    for case in (*(f"may {which} {may}" for which in range(10) for may in (0, 1)), *(f"begins with '{each}'" for each in BITES[1:]), *(f"leaps 'attackcrushingjump{each}'" for each in ("", "shorter", "shortest")),
                  *(f"plays {each}" for each in NAMES.values() if each not in ("attackclaw1", "attacktail1", "FullBody")), "stands short 0", "stands short 1", "listens", "no longer", "nearer to an end", "not near it", "plays attackplasmaarcup2down", "plays attackplasmaarcdown2up", "plays attackplasmaarcturntail",
                  "plays turntail", "plays relax", "plays attackplasmastreamend", "fired", "neck turned on", "neck turned off", "ends", "attacks", "a leap was the last"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found[case]}")
-    print(f"{count} requests alike; may begin: " + ", ".join(f"{name} {found[f'may {which} 1']}" for which, name in enumerate(("claws", "bite", "leap", "slap", "tail", "stream", "front", "arc"))))
+    print(f"{count} requests alike; may begin: " + ", ".join(f"{name} {found[f'may {which} 1']}" for which, name in enumerate(("claws", "bite", "leap", "slap", "tail", "stream", "front", "arc", "stalactites", "pool"))))
 
 
 if __name__ == "__main__":

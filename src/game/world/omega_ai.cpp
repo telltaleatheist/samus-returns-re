@@ -25,6 +25,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
 #include "game/world/attack_settings.h"
+#include "game/world/character_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -120,6 +121,17 @@ bool CCharClassOmegaAIComponent::ignores(const CEntity& own, const Hit& hit) con
     if (!part.chest && !part.mouth && !part.neck) return true;
     const auto* const ai = dynamic_cast<const COmegaAIComponent*>(own.way(Way::kAI));
     return ai && !ai->m_has_shell && !(hit.m_kinds & (kIceBeam | kMissile | kSuperMissile | kWeaponBoost));
+}
+
+Bounds3 CCharClassOmegaAIComponent::fight_box(const CEntity& own) const {
+    constexpr float kFalls = 800.0f;
+    Bounds3 box = CCharClassBossAIComponent::fight_box(own);
+    const auto* const ai = dynamic_cast<const COmegaAIComponent*>(own.way(Way::kAI));
+    if (!ai || ai->m_falling.empty()) return box;
+    const float y = own.place.place().y;
+    box.least.y = std::min(box.least.y, canonical(y - kFalls));
+    box.most.y = std::max(box.most.y, canonical(y + kFalls));
+    return box;
 }
 
 ElectrifiedReaction CCharClassOmegaAIComponent::reaction_to_armor(const Hit& hit) const {
@@ -224,14 +236,41 @@ void CCharClassOmegaAIComponent::add_attacks() {
     for (const char* const each : {"LM_PlasmaArcLeft", "LM_PlasmaArcRight"}) arcs.m_past.append(String(each));
     m_arc.add_preset(std::make_unique<CAttackPreset_Default>(arcs));
 
+    const auto fill_for_all = [](CCharClassOmegaStalactiteWaveAttack& attack, float seconds) {   // what the last two have in common
+        attack.m_seconds = seconds;
+        attack.m_alike = StringId("STALACTITES");
+    };
+    CAttackPreset_Default whole = plasma_preset(0.1f, 0.5f, 3);
+    whole.m_again_after = 30;
+    fill_plasma(m_quake, "EARTHQUAKE", "attackearthquakeinit", {{"attackearthquakejumpback3", 1500, -1}, {"attackearthquakejumpback2", 1125, -1}, {"attackearthquakejumpback1", 750, -1}});   // 0x003EC7FC
+    fill_for_all(m_quake, 9.5f);
+    m_quake.m_most = 500;
+    m_quake.m_end = StringId("attackearthquakeend"), m_quake.m_between = 0.25f;
+    for (int way = 0; way < 2; ++way) m_quake.add_preset(std::make_unique<CAttackPreset_Default>(whole));
+
     fill(m_tail, "TAIL", "attacktail1", 200, -1, 550, preset_of(0.1f, 0));   // 0x003EBE30
     m_tail.m_target_is = CCharClassAttack::kNotBall;
+
+    fill_plasma(m_pool, "PLASMAPOOL", "attackplasmapoolspinit", {{"attackplasmapoolspjumpback3", 1500, -1}, {"attackplasmapoolspjumpback2", 1125, -1}, {"attackplasmapoolspjumpback1", 750, -1}});   // in 0x003ECA98
+    fill_for_all(m_pool, 9);
+    m_pool.m_end = StringId("attackplasmapoolspend");
+    m_pool.m_fast = m_pool.m_most = 3300;
+    m_pool.add_preset(std::make_unique<CAttackPreset_Default>(none));
+    m_pool.add_preset(std::make_unique<CAttackPreset_Default>(whole));
 }
 
 void COmegaAIComponent::declare(Declare<COmegaAIComponent>& d) { d.property<&COmegaAIComponent::stalactites, &COmegaAIComponent::set_stalactites>("iNumStalactites", 38); }
 
 void COmegaAIComponent::set_stalactites(int32_t which) {
     if (37 <= which && which <= 40) m_stalactites = which;
+}
+
+float COmegaAIComponent::fell_at(int32_t place) const { return 0 <= place && place < m_stalactites ? m_fell_at[place] : -1.0f; }
+
+void COmegaAIComponent::fell(int32_t place, float at) {
+    constexpr int32_t kAround = 4;                   // so many before it, and one fewer after it
+    if (place < 0 || place >= m_stalactites) return;
+    for (int32_t i = std::max(place - kAround, 0); i < std::min(place + kAround, m_stalactites); ++i) m_fell_at[i] = at;
 }
 
 // In the order of the original's list, by which they are drawn.
@@ -246,7 +285,9 @@ void COmegaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     add(m_slap, own ? &own->m_slap : nullptr);
     add(m_front, own ? &own->m_front : nullptr);
     add(m_arc, own ? &own->m_arc : nullptr);
+    add(m_quake, own ? &own->m_quake : nullptr);
     add(m_tail, own ? &own->m_tail : nullptr);
+    add(m_pool, own ? &own->m_pool : nullptr);
 }
 
 void COmegaAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const {
@@ -256,7 +297,7 @@ void COmegaAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool b
     std::vector<CAttack*> from_far;
     for (uint32_t i = 0; i < may.size();) {
         CAttack* const each = may.begin()[i];
-        if (each != &m_stream && each != &m_front && each != &m_arc) { ++i; continue; }
+        if (each != &m_stream && each != &m_front && each != &m_arc && each != &m_quake && each != &m_pool) { ++i; continue; }
         from_far.push_back(each);
         may.remove_at(i);
     }
@@ -435,13 +476,12 @@ void COmegaAIComponent::step_abuse() {
     if (ahead <= behind && start_action(*entity, "abusejumpback")) m810 = 0;
 }
 
-void COmegaAIComponent::mark_where_plasma_hits() {
+bool COmegaAIComponent::mark_where_plasma_hits() {
     static const StringId kMark("plasmablasthit"), kEnabled("Enabled"), kActive("Active"), kFront("plasmablast"), kStream("plasmastreamblast"), kShot("DC_Shot"), kStreams("DC_Stream");
     constexpr float kReach = 6000.0f, kHardly = 1e-4f;
     constexpr uint32_t kMeets = 0x401;
     auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
     HeldEffect* const mark = effects ? effects->effect(kMark) : nullptr;
-    if (!mark) return;
     const ActionCall::Span* const says = action_tag(*entity, "FX Control");
     String shown, born;
     CComponent* const model = entity->way(Way::kModelUpdater);
@@ -457,22 +497,37 @@ void COmegaAIComponent::mark_where_plasma_hits() {
         const Vector3 end{canonical(begin.x + canonical(rows[0][0] * kReach)), canonical(begin.y + canonical(rows[1][0] * kReach)), canonical(begin.z + canonical(rows[2][0] * kReach))};
         const Vector2 a = plane::xy(begin), b = plane::xy(end);
         NearestTouch wall(begin);
-        if (hits = g_level_shapes->m_space.test_line(kMeets, Line{a, b, plane::minus(b, a)}, &wall); hits) {
+        if (hits = g_level_shapes->m_space.test_line(kMeets, Line{a, b, plane::minus(b, a)}, &wall); hits && mark) {
             const float x = canonical(begin.x - end.x), y = canonical(begin.y - end.y), z = canonical(begin.z - end.z);
             const float by = canonical(1.0f / canonical(canonical(std::sqrt(canonical(canonical(canonical(x * x) + canonical(y * y)) + canonical(z * z)))) + kHardly));
             mark->set_place(wall.m_touch.m_contact.m_at);
             mark->set_angles({0, 0, crt::f32_atan2(canonical(y * by), canonical(x * by))});
         }
     }
+    if (!mark) return hits;
     const ParticleSystem* const particles = mark->m_object.particles();
     const bool emits = particles && particles->m_emits;
     if (hits && !(emits && mark->m_object.m_on)) effects->enable(kMark, true, false), effects->activate(kMark, true, false);
     if (!hits && emits) effects->activate(kMark, false, true);
+    return hits;
+}
+
+void COmegaAIComponent::step_light(bool hits) {
+    const auto* const attacks = dynamic_cast<const CAIAttackComponent*>(entity->way(Way::kAIAttack));
+    const bool is_lit = hits && attacks && attacks->m_attack == &m_pool && m_path.lines() > 0;   // FIX (A): without a path the original reads before its points
+    if (is_lit) {
+        const auto* const moves = dynamic_cast<const CCharacterMovement*>(entity->way(Way::kEnemyMovement));
+        const float half = moves ? moves->half_side() : 0;
+        const Vector2 from = m_path.line(0).from, to = m_path.line(m_path.lines() - 1).to;
+        m_light.spread({canonical(from.x - half), from.y, entity->place.place().z}, {canonical(to.x + half), to.y});
+    }
+    m_light.step(is_lit, m_is_lit && !is_lit, entity->drift_factor);
+    m_is_lit = is_lit;
 }
 
 void COmegaAIComponent::step(float delta) {
     step_shell(delta);
-    mark_where_plasma_hits();
+    step_light(mark_where_plasma_hits());
     step_abuse();
     if (m_shell_flashes_for > 0) {
         m_shell_flashes_for = canonical(m_shell_flashes_for - delta);

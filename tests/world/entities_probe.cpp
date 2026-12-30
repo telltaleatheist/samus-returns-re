@@ -390,7 +390,7 @@ int main() {
         table.add(own);
         without_doubles.add(own);
     }
-    for (CClass* const own : std::initializer_list<CClass*>{&CBillboardCollisionComponent::s_class, &CBillboardLifeComponent::s_class, &CGlowflyAnimationComponent::s_class, &COmegaAttackComponent::s_class}) own->build(), without_doubles.add(own);   // their settings are of a class that isn't named after them
+    for (CClass* const own : std::initializer_list<CClass*>{&CBillboardCollisionComponent::s_class, &CBillboardLifeComponent::s_class, &CGlowflyAnimationComponent::s_class, &COmegaAttackComponent::s_class, &CStalactiteMovement::s_class}) own->build(), without_doubles.add(own);   // their settings are of a class that isn't named after them
     lua::g_state = luaL_newstate();
     std::map<std::string, std::unique_ptr<CCharClass>> actors;
     Kept rom, save;

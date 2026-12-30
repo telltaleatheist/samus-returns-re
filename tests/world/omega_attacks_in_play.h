@@ -6,6 +6,7 @@
 #include <set>
 
 #include "game/world/ai_attack_component.h"
+#include "game/world/attack_turns.h"
 
 namespace {
 
@@ -64,11 +65,14 @@ void begins() {
     life_of(her())->set_most(kEnergy), life_of(her())->set_life(kEnergy, false);
     press({});
 }
-// None of its attacks with plasma, in both ways to fight.
-[[maybe_unused]] void without_plasma(const Omega& it) {
-    for (const CAttack* const each : {static_cast<const CAttack*>(&it.ai->m_stream), static_cast<const CAttack*>(&it.ai->m_front), static_cast<const CAttack*>(&it.ai->m_arc)})
+// None of these attacks, in both ways to fight. It would wait for one that it had chosen before.
+[[maybe_unused]] void without(const Omega& it, std::initializer_list<const CAttack*> attacks) {
+    for (const CAttack* const each : attacks)
         for (CAttackPreset* const preset : each->m_its->m_presets) preset->m_enabled = false;
+    if (std::ranges::find(attacks, it.ai->m_chosen) != attacks.end()) AttackTurns::give_up(*it.own);
 }
+[[maybe_unused]] void without_stalactites(const Omega& it) { without(it, {&it.ai->m_quake, &it.ai->m_pool}); }
+[[maybe_unused]] void without_plasma(const Omega& it) { without(it, {&it.ai->m_stream, &it.ai->m_front, &it.ai->m_arc, &it.ai->m_quake, &it.ai->m_pool}); }
 [[maybe_unused]] void tell() {
     for (const auto& [name, each] : came) std::printf("  %s: %d times, %d hit\n", name.c_str(), each.often, each.hit);
 }

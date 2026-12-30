@@ -19,6 +19,7 @@ class CCharClassFleechSwarmAIComponent : public CCharClassBehaviorTreeAIComponen
     static constexpr uint32_t k3dsSize = 0x124;
     static CClass s_class;   // @ 0x00783E54
     static void declare(Declare<CCharClassFleechSwarmAIComponent>&) {}   // @ 0x00432E38
+    CCharClassFleechSwarmAIComponent() { m_follows = Follows::kGround; }       // though it flies. @ 0x00432DEC
     const CClass* get_class() const override { return &s_class; }
     void set_defaults() override;                                    // @ 0x00432D20
     void add_presets() override { ++m_presets; }                     // as CCharClassHornoadAIComponent's. @ 0x00432D48

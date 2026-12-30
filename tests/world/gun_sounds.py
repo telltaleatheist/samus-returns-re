@@ -4,6 +4,8 @@ be hurt (+0x74 to +0x80 of the tables of the power, ice, wave, plasma and spazer
 that ours has, each class by its table: 0x5BA5E8, 0x5BA7B0, 0x5C28D0, 0x5CA5CC, 0x5CA6F4) and those of doors and their shields (0x5B00E0, 0x5BF49C). Drawn kinds, places, times and numbers; the
 random numbers are each side's own, from the same seed, and the next one after each call is compared too.
 
+Before that, what a creature walks along (+0x99 of its settings, none, the ground or all walls) as each class has it when it is made, which no file says.
+
 Stood in for: beginning a sound (sounds_noted.py), and what class a part is of. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -12,13 +14,16 @@ import random
 import subprocess
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "tools")]
 from effects_noted import bits  # noqa: E402
+import reflection  # noqa: E402
 import sounds_noted  # noqa: E402
 import sub_areas as guest  # noqa: E402
 from sub_areas import uc  # noqa: E402
 
 GUNS = 0x6CCD80, 0x6CBCD0, 0x6CC7C4, 0x6CDBBC, 0x6CDDE4, 0x6CBDF4, 0x6CFAFC
+MAKES = 0x19E928
+NEED_MORE = {"CCharClassGawronAIComponent", "CCharClassTsumuriAIComponent"}      # made only once the lists of the whole game are there
 NUMBERS, DOOR, SHIELD, OTHER = 0x78FAC4, 0x790B34, 0x790CB8, 0x790778
 THREE, NOBODY, NOTHING, A_DOOR, A_SHIELD, A_THING, CREATURES = 0x80, 0, 1, 2, 3, 4, 5
 TABLES = {"Omega": 0x6DB2A8, "Zeta": 0x6DA244, "Alpha": 0x6DB100, "Ramulken": 0x6DDAC4, "BaseAlpha": 0x6DE26C, "ArachnusBall": 0x6DF494, "Arachnus": 0x6DD998, "AutrackBlack": 0x6DF528, "Autrack": 0x6DCC54, "BlobThrower": 0x6DF04C, "BlockingPlant": 0x6DF960, "": 0x6D5C08, "BehaviorTree": 0x6DF5B0, "Boss": 0x6DA094,
@@ -56,6 +61,22 @@ def original(tables, gun, what, kinds, seed, uncovers, now, hurt_at, lasts, volu
     return [*said, f"gun {guest.word(its + 0x24):x} next {uc.reg_read(guest.R[0]):x}"]
 
 
+def check_what_they_follow(ours):
+    classes = reflection.Reader(reflection.Image(os.environ["MSR_CODE_BIN"]))
+    classes.read()
+    create = {each["name"]: each["create"] for each in classes.classes}
+    guest.CALLED[MAKES] = lambda: room(guest.arg(0))
+    if MAKES in guest.HOOKS:
+        uc.hook_del(guest.HOOKS[MAKES])
+    guest.HOOKS[MAKES] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=MAKES, end=MAKES)
+    for name, follows in ours.items():
+        if name in NEED_MORE:
+            continue
+        guest.call(create[name], 0)
+        if (theirs := uc.mem_read(uc.reg_read(guest.R[0]) + 0x99, 1)[0]) != follows:
+            sys.exit(f"{name} follows {follows}, the original's {theirs}")
+
+
 def main():
     for at, its in {0x1E9878: lambda: 0, 0x1EB828: lambda: int(guest.word(guest.arg(0)) == guest.arg(1))}.items():
         guest.CALLED[at] = its
@@ -67,7 +88,9 @@ def main():
                      0x749FFC: b"weapons/ice_hit_03.wav"}.items():
         guest.new_name(at, text)
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-    tables = [TABLES[each.removeprefix("CCharClass").removesuffix("AIComponent")] for each in ours.stdout.readline().split()]
+    follows = {name: int(what) for name, what in (each.split(":") for each in ours.stdout.readline().split())}
+    check_what_they_follow(follows)
+    tables = [TABLES[each.removeprefix("CCharClass").removesuffix("AIComponent")] for each in follows]
     empty = guest.top
     rng = random.Random("gun sounds")
     for turn in range(9000):

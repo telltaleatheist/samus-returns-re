@@ -81,7 +81,7 @@ struct Creature {
     Part attacks;
     CGrabComponent holds;
     // In the order of the test.
-    CAttack* attack(uint32_t which) { return std::initializer_list<CAttack*>{&ai.m_claw, &ai.m_bite, &ai.m_crushing_jump, &ai.m_slap, &ai.m_tail, &ai.m_stream, &ai.m_front, &ai.m_arc}.begin()[which]; }
+    CAttack* attack(uint32_t which) { return std::initializer_list<CAttack*>{&ai.m_claw, &ai.m_bite, &ai.m_crushing_jump, &ai.m_slap, &ai.m_tail, &ai.m_stream, &ai.m_front, &ai.m_arc, &ai.m_quake, &ai.m_pool}.begin()[which]; }
 };
 
 std::set<std::string> her_tags;
@@ -93,7 +93,7 @@ void show(const CCharClassAttack& its) {
     for (const float each : {its.m_on_screen_for, its.m_after_begin, std::bit_cast<float>(its.m_target_is), its.m_after_2C4, its.m_near_enough, its.m_after_2C8, its.m_after_2CC, its.m_electrified_for, its.m_most_height,
                              its.m_least_distance, its.m_most_distance, its.m_after_hold})
         std::printf(" %x", bits(each));
-    std::puts("");
+    std::printf(" alike '%s'\n", its.m_alike.c_str());
     for (const CAttackPreset* const each : its.m_presets) {
         const auto& one = dynamic_cast<const CAttackPreset_Default&>(*each);
         std::printf("preset");
@@ -191,15 +191,17 @@ int main() {
             entity.ways[size_t(Way::kAI)] = &now->ai, entity.ways[size_t(Way::kAnimation)] = &animation, entity.ways[size_t(Way::kModelUpdater)] = &model;
             for (const Way each : {Way::kMovement, Way::kEnemyMovement}) entity.ways[size_t(each)] = &now->moves;
             for (const Way each : {Way::kAttack, Way::kAIAttack}) entity.ways[size_t(each)] = &now->attacks;
-            for (uint32_t i = 0; i < 8; ++i) now->attack(i)->m_entity = &entity;
+            for (uint32_t i = 0; i < 10; ++i) now->attack(i)->m_entity = &entity;
         } else if (what == "settings") {
             CCharClassOmegaAIComponent& its = now->settings;
             its.m_short_distance = 300, its.m_long_distance = 600;
-            for (uint32_t i = 0; i < 8; ++i) show(*now->attack(i)->m_its);
+            for (uint32_t i = 0; i < 10; ++i) show(*now->attack(i)->m_its);
             std::printf("'%s' '%s'\n", its.m_bite.m_longer.c_str(), its.m_bite.m_shorter.c_str());
             const CCharClassOmegaCrushingJumpAttack& leap = its.m_crushing_jump;
             std::printf("'%s' '%s' %x %x\n", leap.m_shorter.c_str(), leap.m_shortest.c_str(), bits(leap.m_shorter_within), bits(leap.m_shortest_within));
             std::printf("'%s' '%s' '%s' %x\n", its.m_arc.m_down.c_str(), its.m_arc.m_up.c_str(), its.m_stream.m_end.c_str(), bits(its.m_stream.m_far));
+            for (const CCharClassOmegaStalactiteWaveAttack* const each : {static_cast<const CCharClassOmegaStalactiteWaveAttack*>(&its.m_quake), static_cast<const CCharClassOmegaStalactiteWaveAttack*>(&its.m_pool)}) std::printf("'%s' %x %x\n", each->m_end.c_str(), bits(each->m_seconds), bits(each->m_between));
+            std::printf("%x %x\n", bits(its.m_pool.m_fast), bits(its.m_pool.m_most));
         } else if (what == "stands") {
             now->settings.m_follows = CCharClassAIComponent::Follows(words.next());
             Matrix at = scale_matrix(1, 1, 1);
@@ -369,7 +371,7 @@ int main() {
             const bool by_distance = words.next();
             asked.m_abused = words.next();
             for (CAttack* const each : now->ai.m_attacks)
-                for (uint32_t i = 0; i < 8; ++i)
+                for (uint32_t i = 0; i < 10; ++i)
                     if (each == now->attack(i) && who >> i & 1) asked.m_may.append(each);
             drawn.clear();
             while (!words.ends()) drawn.insert(drawn.begin(), int32_t(words.next()));
@@ -377,7 +379,7 @@ int main() {
             now->ai.order_attacks(asked, int32_t(preset), by_distance);
             std::printf("order ");
             for (const CAttack* const each : asked.m_may)
-                for (uint32_t i = 0; i < 8; ++i)
+                for (uint32_t i = 0; i < 10; ++i)
                     if (each == now->attack(i)) std::printf("%u", i);
             std::printf(" drawn %zu\n", before - drawn.size());
             drawn.clear();

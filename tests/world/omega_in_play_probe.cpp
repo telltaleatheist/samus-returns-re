@@ -44,6 +44,7 @@ const Part kParts[] = {
     {"through the door", 700, comes_in},
     {"it comes", 900, [](uint32_t since) {
         const Omega it = omega();
+        keep_from_attacks(it, true);
         if (since % 60 == 0) save("omega_comes_" + std::to_string(since));
         static float from = 0;
         static bool stands = true;
@@ -58,7 +59,6 @@ const Part kParts[] = {
         if (!it.ai->m_fights || !fight_camera()) return false;
         check(its_door_is(Door::kLocked) && fight_camera()->boss() == it.own, "the fight is on: the door is locked, and the camera is the fight's");
         check(it.ai->own()->m_presets == 2 && it.life->life() == 4000 && it.life->most() == 4000, "it has two ways to fight, and all its life");
-        keep_from_attacks(it, true);
         check(it.ai->m_has_shell && it.ai->m_shell_life == it.ai->settings().m_shell_life && it.ai->m_shell_life == 5000, "and a whole shell with a life of its own");
         return true;
     }},
@@ -69,7 +69,7 @@ const Part kParts[] = {
         const float now = std::fabs(it.at().x - here().x);
         if (since == 0) far = now;
         walked |= is(plays(*it.own), "walk");
-        if (now > 480 || is(plays(*it.own), "walk")) return false;
+        if (now > 495) return false;
         std::printf("  from %.0f to %.0f in %u steps\n", double(far), double(now), since);
         save("omega_whole");
         check(walked && far > 700 && it.own->place.angles().y < 0, "it walks to where she is, and looks at her");
@@ -215,8 +215,8 @@ const Part kParts[] = {
         const Omega it = omega();
         static float side = 0;
         static bool turned = false;
-        if (since < 60) return false;
-        if (since == 60) side = it.own->place.angles().y, stands_at(her(), it.at().x + (side > 0 ? -600.0f : 600.0f), 7650);
+        if (side == 0 && (since < 60 || is(plays(*it.own), "grabsamusomegarecoil") || dynamic_cast<CAIAttackComponent&>(*it.own->way(Way::kAIAttack)).m_attack)) return false;   // an attack that had begun goes on first
+        if (side == 0) side = it.own->place.angles().y, stands_at(her(), it.at().x + (side > 0 ? -600.0f : 600.0f), 7650);
         turned |= is(plays(*it.own), "turn180");
         if (it.own->place.angles().y * side >= 0) return false;
         check(turned && (it.at().x < here().x) == (it.own->place.angles().y > 0), "she is behind it, and it turns round to her");

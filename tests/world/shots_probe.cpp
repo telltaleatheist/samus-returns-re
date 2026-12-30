@@ -39,6 +39,7 @@
 #include "game/world/ball_movement.h"
 #include "game/world/electric_mine_movement.h"
 #include "game/world/hornoad_spit.h"
+#include "game/world/omega_stalactites.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/script_component.h"
 #include "game/world/audio_component.h"
@@ -281,6 +282,10 @@ struct DrivelsBomb : CDrivelStrongAcidBombMovement {
     void show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId&) override { said += "shows", say_vector(at), say_vector(angles), say_vector(scale), said += "\n"; }
 };
 
+struct Stalactite : CStalactiteMovement {
+    void show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId&) override { said += "shows", say_vector(at), say_vector(angles), say_vector(scale), said += "\n"; }
+};
+
 struct FireBall : CWallfireFireBall {
     void show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId&) override { said += "shows", say_vector(at), say_vector(angles), say_vector(scale), said += "\n"; }
 };
@@ -321,8 +326,8 @@ struct Flying {
     CScriptComponent script;
     Sounds sounds;
     std::unique_ptr<CProjectileMovement> moves;
-    Flying(bool missile, bool mine, bool spit, bool fire_ball, bool drivels_bomb, const Collider* like) {
-        if (missile) moves = std::make_unique<CMissileMovement>(); else if (mine) moves = std::make_unique<CAlphaElectricMineMovement>(); else if (spit) moves = std::make_unique<Spits>(); else if (fire_ball) moves = std::make_unique<FireBall>(); else if (drivels_bomb) moves = std::make_unique<DrivelsBomb>(); else moves = std::make_unique<CProjectileMovement>();
+    Flying(bool missile, bool mine, bool spit, bool fire_ball, bool drivels_bomb, bool stalactite, const Collider* like) {
+        if (missile) moves = std::make_unique<CMissileMovement>(); else if (mine) moves = std::make_unique<CAlphaElectricMineMovement>(); else if (spit) moves = std::make_unique<Spits>(); else if (fire_ball) moves = std::make_unique<FireBall>(); else if (drivels_bomb) moves = std::make_unique<DrivelsBomb>(); else if (stalactite) moves = std::make_unique<Stalactite>(); else moves = std::make_unique<CProjectileMovement>();
         moves->take_settings(&settings, false);
         moves->entity = shapes.entity = &entity;
         shapes.settings = &shapes_settings;
@@ -342,6 +347,7 @@ struct Flying {
         say_vector(m.m_hit.m_contact.m_at), say_vector(m.m_hit.m_contact.m_toward), say_vector(m.m_hit.m_contact.m_normal), say(m.m_hit.m_contact.m_share, m.m_hit.m_contact.m_says);
         if (const auto* const missile = dynamic_cast<const CMissileMovement*>(&m)) say(uint32_t(missile->m_bounces)), say_vector(ObjectPlace(entity.place).angles());
         if (const auto* const ball = dynamic_cast<const CWallfireFireBall*>(&m)) say(ball->m_through_walls);
+        if (const auto* const stone = dynamic_cast<const CStalactiteMovement*>(&m)) say(uint32_t(stone->m_comes_out), stone->m_falls_by);
         said += "\n";
     }
 };
@@ -554,15 +560,15 @@ int main() {
                 break;
             }
             case 'E': g_shots.end_all(); continue;
-            case 'm': {                                           // a missile leaves the gun; a: its layers; b, bits: a missile (128: an electric mine, 256: a spit, 512: a ball of fire, 1024: a stronger drivel's bomb), looks before, whose side it is on
+            case 'm': {                                           // a missile leaves the gun; a: its layers; b, bits: a missile (128: an electric mine, 256: a spit, 512: a ball of fire, 1024: a stronger drivel's bomb, 2048: a stalactite), looks before, whose side it is on
                 const Vector3 muzzle = read_one<Vector3>(), direction = read_one<Vector3>(), added = read_one<Vector3>();
                 const uint32_t kinds = read_one<uint32_t>(), breaks = read_one<uint32_t>();
                 game_entities().m_going.clear(), ++g_step_count;   // its collider is put where it is once in a step
-                flying = std::make_unique<Flying>(step.b & 1, step.b & 128, step.b & 256, step.b & 512, step.b & 1024, c);
+                flying = std::make_unique<Flying>(step.b & 1, step.b & 128, step.b & 256, step.b & 512, step.b & 1024, step.b & 2048, c);
                 CProjectileMovement& moves = *flying->moves;
                 flying->settings.m_looks_before = step.b & 2, flying->faction.m_side = Side(step.b >> 2 & 7);
                 actions_start = step.b & 32, started_action.clear();
-                moves.m_layers = uint16_t(step.a), moves.how_much = 2750, moves.m_usual_hit.m_kinds = kinds, moves.m_breaks = breaks, moves.m_farthest = 1400;
+                moves.m_layers = uint16_t(step.a), moves.how_much = step.b & 2048 ? 300 : 2750, moves.m_usual_hit.m_kinds = kinds, moves.m_breaks = breaks, moves.m_farthest = 1400;
                 if (auto* const missile = dynamic_cast<CMissileMovement*>(&moves)) missile->m_slow = 1000;
                 flying->entity.put_at(muzzle);
                 flying->entity.place.take_angles({0, step.b & 64 ? -0x1.921fb6p+0f : 0, 0});
@@ -577,14 +583,15 @@ int main() {
                 break;
             }
             case 'j': blow = c; continue;
-            case 'J': {                                           // the spit or ball is hit; a: it is going. Its life, the damage, which collider, and the contact
-                flying->entity.is_going = step.a, flying->life.entity = &flying->entity, flying->entity.ways[size_t(Way::kLife)] = step.b ? &flying->life : nullptr;
+            case 'J': {                                           // the spit or ball is hit; a, bits: it is going, by the Screw Attack. Its life, the damage, which collider, and the contact
+                flying->entity.is_going = step.a & 1, flying->life.entity = &flying->entity, flying->entity.ways[size_t(Way::kLife)] = step.b ? &flying->life : nullptr;
                 flying->life.m_life = read_one<float>(), flying->life.m_most = 100;
                 Hit hit;
-                hit.m_damage = read_one<float>(), hit.m_touched = c, hit.m_by = shooter ? &shooter->entity : nullptr;
+                hit.m_damage = read_one<float>(), hit.m_touched = c, hit.m_kinds = step.a & 2 ? kScrewAttack : 0, hit.m_by = shooter ? &shooter->entity : nullptr;
                 hit.m_contact.m_at = read_one<Vector3>(), hit.m_contact.m_normal = read_one<Vector3>(), hit.m_contact.m_says = read_one<uint32_t>();
                 auto* const ball = dynamic_cast<CWallfireFireBall*>(flying->moves.get());
-                const bool breaks = ball ? ball->breaks(hit) : dynamic_cast<CHornoadSpit&>(*flying->moves).breaks(hit);
+                auto* const stone = dynamic_cast<CStalactiteMovement*>(flying->moves.get());
+                const bool breaks = ball ? ball->breaks(hit) : stone ? stone->breaks(hit) : dynamic_cast<CHornoadSpit&>(*flying->moves).breaks(hit);
                 said += "breaks", say(uint32_t(breaks), flying->life.m_life), said += "\n";
                 flying->entity.is_going = false, flying->entity.ways[size_t(Way::kLife)] = nullptr;
                 break;

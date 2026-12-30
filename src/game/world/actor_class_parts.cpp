@@ -78,7 +78,6 @@ constexpr Known kKnown[] = {
     {"CSpawnGroupComponent", kPlain},
     {"CSpawnPointComponent", kPlain},
     {"CSpecialEnergyComponent", kPlain},
-    {"CStalactiteMovement", &CCharClassProjectileMovement::s_class},
     {"CStartPointComponent", kPlain},
     {"CSuperMissileMovement", &CCharClassProjectileMovement::s_class},
     {"CTsumuriAcidDroolCollision", &CCharClassCollisionComponent::s_class},

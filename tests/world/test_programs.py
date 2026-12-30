@@ -262,6 +262,7 @@ program("missiles_hurt", **SHOTS, arguments=["missiles_hurt"], needs=["MSR_CODE_
 program("spits", **SHOTS, arguments=["spits"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("fire_balls", **SHOTS, arguments=["fire_balls"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("acid_bombs", **SHOTS, arguments=["acid_bombs"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
+program("stalactites", **SHOTS, arguments=["stalactites"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("missiles_into_blocks", **SHOTS, arguments=["missiles_into_blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
 program("bombs_hurt", **SHOTS, arguments=["bombs_hurt"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("bombs_into_blocks", **SHOTS, arguments=["bombs_into_blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
@@ -271,7 +272,7 @@ program("shot_pictures", **PICTURES, arguments=["shots"])
 program("shot_picture_corners", **PICTURES, arguments=["corners"])
 program("shot_picture_boxes", **PICTURES, arguments=["boxes"])
 program("shot_hits", target="shots_probe", script="tests/world/shot_hits.py", needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, *(f"tests/world/{each}.py" for each in ("shots", "shot_pictures", "effects_noted"))])
-program("gun_sounds", target="gun_sounds_probe", script="tests/world/gun_sounds.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", *(f"tests/world/{each}.py" for each in ("sub_areas", "sounds_noted", "effects_noted"))])
+program("gun_sounds", target="gun_sounds_probe", script="tests/world/gun_sounds.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tools/reflection.py", *(f"tests/world/{each}.py" for each in ("sub_areas", "sounds_noted", "effects_noted"))])
 program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("phase_drift", target="phase_drift_probe", script="tests/world/phase_drift.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", *(f"tests/world/{each}" for each in ("sub_areas.py", "life.py", "abilities.py", "panels_noted.py", "sounds_noted.py", "sounds_noted.h"))])
@@ -352,6 +353,12 @@ program("omega_attacks_in_play_3", target="omega_attacks_in_play_probe", needs=[
 program("omega_plasma_in_play", target="omega_plasma_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("omega_plasma_in_play_2", target="omega_plasma_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("omega_plasma_in_play_3", target="omega_plasma_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("omega_stalactites_in_play", target="omega_stalactites_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("omega_stalactites_in_play_2", target="omega_stalactites_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("omega_stalactites_in_play_3", target="omega_stalactites_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("omega_fight_in_play", target="omega_fight_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("omega_fight_in_play_2", target="omega_fight_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("omega_fight_in_play_3", target="omega_fight_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("zeta_climbs_in_play", target="zeta_climbs_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_attacks_in_play", target="zeta_attacks_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_fire_in_play", target="zeta_fire_in_play_probe", needs=["MSR_DUMP"])
@@ -403,6 +410,9 @@ program("omega_ai", target="omega_ai_probe", script="tests/world/omega_ai.py", n
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py"])
 program("omega_attacks", target="omega_attacks_probe", script="tests/world/omega_attacks.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/omega_ai.py"])
+program("omega_stalactites", target="omega_stalactites_probe", script="tests/world/omega_stalactites.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/omega_ai.py", "tests/world/omega_attacks.py",
+               "tests/world/effects_noted.py"])
 program("zeta_behaviors", target="zeta_behaviors_probe", script="tests/world/zeta_behaviors.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/zeta_ai.py"])
 program("zeta_attacks", target="zeta_attacks_probe", script="tests/world/zeta_attacks.py", needs=["MSR_CODE_BIN"],

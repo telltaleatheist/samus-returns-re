@@ -33,7 +33,7 @@ int main() {
         if (!each->code || !each->code->create || !std::string(each->name).ends_with("AIComponent") || !std::string(each->name).starts_with("CCharClass")) continue;
         CTypedObject* const made = each->code->create();
         if (!made || !is_a(*made, &CCharClassAIComponent::s_class)) continue;
-        std::printf("%s ", each->name);
+        std::printf("%s:%d ", each->name, int(static_cast<CCharClassAIComponent*>(made)->m_follows));
         auto* const ai = new CComponent;
         ai->settings = static_cast<CCharClassComponent*>(made);
         creatures.push_back(ai);

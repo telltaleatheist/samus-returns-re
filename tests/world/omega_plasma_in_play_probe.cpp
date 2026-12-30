@@ -32,7 +32,7 @@ const Part kParts[] = {
     {"it comes", 900, [](uint32_t) { return !g_cutscenes.plays() && omega().ai->m_fights; }},
     {"stream and blast", 9000, [](uint32_t since) {
         const Omega it = omega();
-        if (since == 0) begins();
+        if (since == 0) begins(), without_stalactites(it);
         look(since), look_at_glow();
         if (stands(it) && since % 40 == 0) puts_before(it, 420 + 5 * float(first_number));
         if (!stands(it) || came["PLASMASTREAM"].hit == 0 || came["PLASMAFRONT"].hit == 0) return false;

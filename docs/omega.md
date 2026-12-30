@@ -1,8 +1,8 @@
 # The Omega Metroid
 
-The form after the Zeta ([zeta.md](zeta.md)). The first one, `Omega_001`, is in `s070_area7`, and that area can't be finished without its DNA ([area7.md](area7.md)). `src/game/world/omega_ai.h`, over what all Metroids share ([alpha.md](alpha.md)). Two nodes of its tree are its own, in `src/game/behavior/omega_behaviors.h`. Tests: `omega_ai` compares it with the original by drawn requests; `omega_in_play` is the game itself, from the first seal to the second, at three different moments. Its attacks are in `src/game/world/omega_attacks.h`; `omega_attacks` compares them with the original, and `omega_attacks_in_play` has it choose them in the game, from three different random numbers. Those with plasma are in `src/game/world/omega_plasma.h`; `omega_attacks` compares them too, and `omega_plasma_in_play` has them in the game.
+The form after the Zeta ([zeta.md](zeta.md)). The first one, `Omega_001`, is in `s070_area7`, and that area can't be finished without its DNA ([area7.md](area7.md)). `src/game/world/omega_ai.h`, over what all Metroids share ([alpha.md](alpha.md)). Two nodes of its tree are its own, in `src/game/behavior/omega_behaviors.h`. Tests: `omega_ai` compares it with the original by drawn requests; `omega_in_play` is the game itself, from the first seal to the second, at three different moments. Its attacks are in `src/game/world/omega_attacks.h`; `omega_attacks` compares them with the original, and `omega_attacks_in_play` has it choose them in the game, from three different random numbers. Those with plasma are in `src/game/world/omega_plasma.h`; `omega_attacks` compares them too, and `omega_plasma_in_play` has them in the game. The stalactites and the pool are in `src/game/world/omega_stalactites.h` and `src/game/world/omega_pool_light.h`: `omega_attacks`, `omega_stalactites` and `stalactites` compare them, and `omega_stalactites_in_play` has them in the game. **`omega_fight_in_play` plays the whole fight**, from the scene to the death, with Samus's keys alone and with all ten attacks.
 
-So far it comes, walks to Samus, turns round for her and attacks her from near by and with its plasma. Its shell breaks and grows back, its bite can be struck back and it can be held then, hurt and killed, and it leaves its DNA. **The stalactites and the pools are missing.**
+It comes, walks to Samus, turns round for her and attacks her from near by, with its plasma, with stalactites and with a pool of plasma. Its shell breaks and grows back, its bite can be struck back and it can be held then, hurt and killed, and it leaves its DNA.
 
 ## How it comes
 
@@ -50,6 +50,35 @@ It minds no distance for them, and they can come at the end of its arena. The bl
 - **The Screw Attack** doesn't keep it off (0x39AFF8).
 - **Where it meets the level** a glow burns (`plasmablasthit`, in 0x317BF0). While the action says that the plasma is out, by its tag "FX Control", a line of 6,000 goes from the joint at its mouth, and the glow is put where that comes to the first wall or floor.
 
+## The stalactites and the pool
+
+| | way to fight | how long | stalactites | the end |
+|---|---|---|---|---|
+| **beats the floor**, `EARTHQUAKE` (0x3EC7FC) | both | 9.5 seconds | one each 0.25 seconds | "attackearthquakeend" |
+| **pool**, `PLASMAPOOL` (in 0x3ECA98) | only the second | 9 seconds | one each 0.5 seconds | "attackplasmapoolspend" |
+
+Each is as likely to be drawn as the claws. After one of the two neither comes for 30 seconds: they are of one kind, `STALACTITES`. Like the plasma they have it leap back first, by three widths, if she is near. If its action has a jump in it all of it lasts a second longer (0x3F6520). They don't follow right after its crushing leap either (0x2584E4), and they end when she leaves the arena (0x3F6390).
+
+**Where a stalactite comes down** (0x5C2DF0). There is a place each 100 along the arena, the first 50 from its left end. So many as the script of the level sets count: `iNumStalactites`, 37 to 40 (0x5E5864). Area 7's scripts set nothing, and so it is 39. Those of Area 9 do.
+
+- It begins at the place over Samus, or by chance at any between the two and five beyond. When it beats the floor it is one or the other by the toss of a coin.
+- No place is taken again for 1.25 seconds, or 2 with the pool; and with it go the four before it and the three after it (0x316C44).
+- If the place is taken, one of three goes on, by chance: over her once more (with the pool, or beside it), 17 places on in the way that she looks (with the pool 7), or 4 to the right.
+
+**A stalactite** (`omegastalactite`, `CStalactiteMovement`) comes out of the ceiling, which is looked for above the Omega's height, at 300 a second. It slows down by 500 a second each second until it stands still, then falls by 1,000 a second each second (0x370788). Before that nothing breaks it (0x37064C). Then what she fires does, but not the Screw Attack. Whoever it touches, it is over, and so it is at the first wall or floor that doesn't lie the way it goes.
+
+**The camera** shows 800 above the arena and 800 below it while any hang or fall (0x5C2428).
+
+**The pool** (0x3ABF9C). While the action has the tag "Process Attack" its plasma runs down where its head points, up to 800, to the first floor. From there the pool spreads to both sides at 3,300 a second, up to 3,300: over all of the arena within a second. It hurts whoever isn't in the air and no farther from its middle than that, by left and right alone. So jumping is all that helps.
+
+**What burns** (0x316C98, 0x317BF0). Flames stand along the floor from the one end of the Omega's path to the other, one each 50 and at most a hundred, with a glow behind each. They grow and die down, each a little faster or slower than the next. When it is over an effect goes off in the middle.
+
+**Which attacks only the evolved one has: none.** The Omega of Area 9 gets the same ten by the same code (0x3ECA98) and the same two ways to fight. `m_bEvolved` changes only numbers: how much its pool hurts (`fDamageOmegaEvolvedPlasmaPool`, 0x3ABF9C) and by how much each weapon hurts it (0x3175A0). Its actor file names a stalactite of its own. How the levels differ is written in their scripts and points.
+
+## Its way along the ground
+
+Its settings say that it follows the ground (+0x99, set as they are made, 0x3EEE44). So it has [a path](ways.md) from one end of the floor to the other. The flames burn along it, and by it it knows how much room it has to leap away from a Power Bomb.
+
 ## What hurts it
 
 A hit counts by the kind of the collider that it touches (0x5C232C, 0x31879C, 0x3175A0): the chest, the mouth and the neck. Everywhere else it has armor.
@@ -80,8 +109,6 @@ It jumps back from her (in 0x317BF0, 0x5AEBD8) with "abusejumpback" if it has at
 
 ## What is missing
 
-- **Its other attacks** (in 0x3ECA98, 0x318CD8): the stalactites and the pools. A level's script can already set a number for the stalactites (`iNumStalactites`, 0x5E5864). With them come: that neither follows right after the leap if there is anything else to do (0x2584E4), and that the camera shows the height in which the stalactites hang (0x5C2428), which has to do with those alone.
-- **What its pools light up** (0x316C98, and the row of places in 0x317BF0): only while it attacks with those.
 - **The burst at its mouth** and the place of the glow weren't compared with the original, only written after it. The glow was looked at in play.
 - **The flash of its ribs** as the shell is hit is switched on and off, but can't be seen: it is one of the effects by `FXCreateCustomMaterial`, which aren't ported ([effects.md](effects.md)).
 - Its action for when it gets angry (0x5AEB78).
