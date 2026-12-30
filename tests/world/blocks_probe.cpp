@@ -191,6 +191,10 @@ int main() {
                             done = staying.empty() ? all.turn_group(id, on) : all.turn_group(id, on, StringId(staying.c_str()));
                             add("turned %d\n", done);
                         } while (!done && what == "TURN");
+                    } else if (what == "back") {
+                        uint32_t group = 0;
+                        from >> group;
+                        all.put_back(group);
                     } else if (what == "state") {
                         size_t group = 0, block = 0;
                         int state = 0, quiet = 0;

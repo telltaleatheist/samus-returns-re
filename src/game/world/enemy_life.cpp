@@ -114,6 +114,7 @@ void CEnemyLifeComponent::renew() {
     m_died_specially = m_died_charging = false;
     m_since_sound = -1.0f;
     m_next_sound = 0;
+    m_is_being_hit = false;
     if (CAIComponent* const ai = ai_of(*entity)) ai->m_values.set(CAIComponent::section(), damage_so_far(), 0.0f);
     end_flash();
 }
@@ -161,6 +162,13 @@ void CEnemyLifeComponent::turn_to_who_hit(Hit& hit) {
 // what the attack of who hit it does when the shield keeps it off (its vtable +0x8C, nothing in all), and what scripts are told: "LaunchDamageSound",
 // and Sound.BlockSound with the shield, which in the game's files plays a sound without a name.
 HitResult CEnemyLifeComponent::hit(Hit& hit) {
+    m_is_being_hit = true;
+    const HitResult result = take_hit(hit);
+    m_is_being_hit = false;
+    return result;
+}
+
+HitResult CEnemyLifeComponent::take_hit(Hit& hit) {
     static const StringId kImpacted("bImpacted"), kDamaged("bDamaged");
     CAIComponent* const ai = ai_of(*entity);
     const CCharClassAIComponent* const minds = ai ? ai->own() : nullptr;

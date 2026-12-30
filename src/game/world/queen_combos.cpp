@@ -194,6 +194,8 @@ void QueenCombos::let_go(bool given_up) {
     if (m_combo && m_combo->m_name == m_wanted) m_wanted = StringId();
 }
 
+void QueenCombos::end(bool forgets_last) { over(forgets_last ? nullptr : m_attack ? m_attack : m_last); }
+
 void QueenCombos::samus_was_hit() {
     m_samus_was_hit = true;
     if (m_attack && m_attack->m_abort_when_hit) m_aborts = true;

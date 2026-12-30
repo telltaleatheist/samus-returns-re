@@ -1,10 +1,11 @@
-// The AI of the Metroid Queen: her settings, and which attack comes next. docs/queen.md.
+// The AI of the Metroid Queen: her settings, her stages and staggers, what hurts her, and which attack comes next. docs/queen.md.
 #pragma once
 #include <cstdint>
 #include <vector>
 
 #include "game/base/list.h"
 #include "game/base/string_id.h"
+#include "game/world/ai_attack_component.h"
 #include "game/reflection/class.h"
 #include "game/world/boss_ai.h"
 #include "game/world/queen_attacks.h"
@@ -78,8 +79,9 @@ class CCharClassQueenAIComponent : public CCharClassBossAIComponent {
     float m_life_stagger_factor = -1.0f;             // +0x10F0
 };
 
-// Her fight isn't here yet: an entity gets no such part (make_component).
-// Left out: her states, what hurts her and how much, her stagger and her death, the camera of the fight and what is inside her. vtable 0x006D0918
+// Her script makes her combos. She comes to her next stage with a stagger that puts her back to the end of the room, and near her end staggers once more: from then on a Power Bomb kills her.
+// Left out: what she does while the Grapple Beam holds her, while she is stunned and with the ball inside her (0x0031CCD0 to 0x0031D648, 0x0031A7D4 to 0x0031B2E8, 0x0031BC70, 0x0031BC88), with the
+// harm that she takes meanwhile, and that the ground takes Samus away from her when the beam pulls (vtable +0x128, 0x0031D8A0); her own flash (vtable +0x160, 0x00319DEC); her death. vtable 0x006D0918
 class CQueenAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x1794;
@@ -89,14 +91,21 @@ class CQueenAIComponent : public CBossAIComponent {
 
     void take_settings(CCharClassComponent* its, bool its_own) override;   // @ 0x0031E474
     void pre_begin_play() override;                                  // her script makes the combos. @ 0x00319CC0
+    void begin_play() override;                                      // no weapon does anything to a block from now on. @ 0x0031E2A8
     void renew() override;                                           // @ 0x0031A994
     void put_away() override;                                        // @ 0x0031AB9C
     void step(float delta) override;                                 // @ 0x0031DF5C
+    HitResult met_hit(Hit& hit) override;                            // @ 0x0031E0C8
+    void was_hurt(const Hit& hit) override;                          // @ 0x0031B3C8
+    void happened(int16_t kind, NamedValues* arguments) override;    // @ 0x0031B5D8
+    void countered(CEntity& by) override;                            // she doesn't get free of that again for so long. @ 0x003198BC
+    void took_life(float much, CEntity& of, const Hit& hit) override;   // @ 0x0031A56C
+    void arc_took_life(float much, CEntity& of);                     // the same by one of her arcs, which are actors of their own. @ 0x0031D518
     void attack_ended(const CAttack* attack) override;               // @ 0x003197DC
     void let_attack_go(bool given_up) override;                        // @ 0x0031AB24
     void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // @ 0x0031BE2C
 
-    void reset_tile_group(float /*group*/);                          // of the level's blocks. Left out: what it does. @ 0x0031A518
+    void reset_tile_group(float group);                              // of the level's blocks. @ 0x0031A518
 
     // What her script calls. Null for a combo that is there already.
     CTypedObject* create_combo(float stage, const char* name);       // @ 0x0031965C
@@ -133,7 +142,43 @@ class CQueenAIComponent : public CBossAIComponent {
     ObjectRef m_balls;                               // +0x1514, her balls of plasma
     mutable QueenCombos m_combos;                    // +0x1518 to +0x16A4, +0x16A8 to +0x16B4, +0x16C0 to +0x16C4, +0x1778. Its choice changes it
     int32_t m_ahead = 0;                             // +0x16BC, 1 once she has walked ahead, 0 at the back of the room
+    enum class State : int32_t { kUsual = 1, kGrappled = 2, kStunned = 3 };
+    State m_state = State::kUsual;                   // +0xA84, there a machine of its own, with three states at +0x16F8. @ 0x0031D070
+    Vector3 m_place{0, 0, 0};                        // +0x16C8, at the back of the room, where she began
+    bool m_has_place = false;                        // +0x16D4
+    float m_fails_for = 0;                           // +0x16D8, seconds left of an attack that was countered
     float m_camera_ahead = 0;                        // +0x1774, the fight's camera, of her
+    EntityHandle m_inside;                           // +0x177C, the actor that is seen once the ball is inside her
+    bool m_staggered_last = false;                   // +0x178C, near her end
+    int32_t m_bites = 1;                             // +0x1790, since then
+
+ protected:
+    StringId angry_action() const override;          // the stagger. @ 0x005AEE28
+    bool may_get_angry() const override;             // @ 0x005AED9C
+    void got_angry() override;                       // @ 0x0031B904
+    float life_gone() const override;                // @ 0x0031D754
+
+ private:
+    float factor(uint32_t kinds) const;              // of a hit's harm. In 0x0031BA20
+    void stand_at(const Vector3& there);             // at once, and no part is told
+    bool is_far_from_place() const;                  // 300 or more
+    void end_combo(bool forgets_last);
+    void end_stun();                                 // Left out: that the camera of the grapple ends. @ 0x0031A6F8
+    void stagger_last();                             // the end of 0x0031B3C8, from 0x0031B444
+};
+
+// vtable 0x006D6474
+class CQueenAttackComponent : public CAIAttackComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1EC;
+    static CClass s_class;   // @ 0x00789FD8
+    static void declare(Declare<CQueenAttackComponent>&) {}          // @ 0x0039C738
+    const CClass* get_class() const override { return &s_class; }
+
+    HitResult hurt(CEntity& who, Hit& hit, Collider* theirs) override;   // her arc has a harm of its own; and Samus looks to the left then. @ 0x0039C760, 0x0039C73C
+    HitResult touched(CEntity& who, const Touch& touch, Collider* theirs, bool whatever) override;   // @ 0x0039C810
+    // Her body throws Samus back also while nothing can hurt her, unless she can't be steered. In 0x0039C810
+    bool throws_back(const CEntity& who, const Touch& touch) const;
 };
 
 }  // namespace msr::game

@@ -16,7 +16,6 @@
 #include "game/world/attack_turns.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
-#include "game/world/queen_ai.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/trigger_component.h"
 
@@ -106,7 +105,7 @@ bool is_of(const CComponent& part, const StringId& component) {
 
 std::unique_ptr<CComponent> make_component(const StringId& component) {
     const CClass* const type = class_table().find(component);
-    if (!type || type == &CQueenAIComponent::s_class) return std::make_unique<UnportedComponent>(component);   // Left out: the Queen's AI, whose own states aren't ported
+    if (!type) return std::make_unique<UnportedComponent>(component);
     if (!type->code->create) return nullptr;
     std::unique_ptr<CTypedObject> made(type->code->create());
     if (!made || !is_a(*made, &CComponent::s_class)) return nullptr;

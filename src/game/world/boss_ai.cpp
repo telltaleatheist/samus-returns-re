@@ -19,6 +19,7 @@
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/sound/game_music.h"
+#include "game/world/action_asked.h"
 #include "game/world/action_tags.h"
 #include "game/world/audio_component.h"
 #include "game/world/ball_movement.h"
@@ -156,6 +157,7 @@ void CBossAIComponent::renew() {
     m_is_inside = m_fights = false;
     m_inside_for = m_outside_for = m_fights_for = m_since_attack = 0;
     m_target_inside = m_waits_for_door = false;
+    m_angry_at = -1;
     m_target_inside_for = m_target_inside_ever = m_target_outside_for = 0;
     m_doors.clear();
 }
@@ -207,6 +209,7 @@ HitResult CBossAIComponent::met_hit(Hit& hit) {
 void CBossAIComponent::step(float delta) {
     m_since_attack = canonical(m_since_attack + delta);
     m_fights_for = m_fights ? canonical(m_fights_for + delta) : 0.0f;
+    still_get_angry();
     m_is_inside = is_inside_spawn_shape(*entity, false);
     float &now = m_is_inside ? m_inside_for : m_outside_for, &other = m_is_inside ? m_outside_for : m_inside_for;
     now = canonical(now + delta);
@@ -233,8 +236,36 @@ void CBossAIComponent::cry() {
 
 void CBossAIComponent::was_hurt(const Hit& hit) {
     CBehaviorTreeAIComponent::was_hurt(hit);
+    still_get_angry();
     if (m_cry_pause < 0 || !(hit.m_kinds & (kMissile | kSuperMissile)) || !entity->way(Way::kAnimation) || plays_action(*entity, "stagger")) return;
     if (settings().m_missile_sound_chance > 0 && !settings().m_missile_sound_1.empty() && !settings().m_missile_sound_2.empty()) m_cries_in = 0.1f;
+}
+
+void CBossAIComponent::preset_changed() {
+    if (m_preset > 0 && settings().m_gets_angry) m_angry_at = get_angry(-1.0f, m_preset) ? -1 : m_preset;
+}
+
+void CBossAIComponent::still_get_angry() {
+    if (settings().m_gets_angry && m_angry_at > 0 && get_angry(0.15f, m_angry_at)) m_angry_at = -1;
+}
+
+bool CBossAIComponent::get_angry(float seconds, int32_t stage) {
+    if (!settings().m_gets_angry || !may_get_angry() || !entity->way(Way::kAnimation)) return false;
+    StringId action;
+    const ActionCall::Span* const says = action_tag(*entity, "Tweak Angry Action");
+    if (!says) action = angry_action();
+    else if (says->arguments) names_action(*says->arguments, &action);
+    if (!start_action(*entity, ActionAsked{.name = action, .seconds = seconds})) {
+        m_angry_at = stage;
+        return false;
+    }
+    got_angry();
+    return true;
+}
+
+float CBossAIComponent::life_gone() const {
+    const CLifeComponent* const life = life_of(*entity);
+    return life ? canonical(1.0f - canonical(life->life() / life->most())) : 1.0f;
 }
 
 void CBossAIComponent::set_camera(MemoryStream& given) {

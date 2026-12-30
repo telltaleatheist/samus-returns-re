@@ -36,6 +36,7 @@ class Scenery : public LayerGroups {
     Turned turn(const StringId& group, bool on, const StringId& staying);
     // All of it now, after what still waits. 0x001D4D24 with its last argument 1
     void turn_at_once(const StringId& group, bool on);
+    bool is_on(const StringId& group) const;         // all that is in it; false without such a group. @ 0x005E0718, 0x005E07C8, 0x005E058C
     // Adds what one of the two groups has and the other hasn't: `of_second`, what the second has. Places have no name and are left out. @ 0x001D9968
     void add_differing(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names) const;
     void set_light_strength(uint32_t name, float strength);   // nothing without such a light. @ 0x001B7EC0

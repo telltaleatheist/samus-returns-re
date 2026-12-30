@@ -144,6 +144,21 @@ bool CQueenRoarAttack::may_be_chosen(const AttackAsked& asked, int32_t preset) c
     return CQueenAttack::may_be_chosen(asked, preset);
 }
 
+void CQueenRoarAttack::take_settings(const CCharClassAttack* its) {
+    CQueenAttack::take_settings(its);
+    if (its) m_roar = dynamic_cast<const CCharClassQueenRoarAttack*>(its);
+}
+
+// She roars for as long as the combo says, or for half a second after Samus was hit.
+void CQueenRoarAttack::step(float delta) {
+    if (!m_entity->way(Way::kAnimation) || !action_has(*m_entity, "Queen Roar Attack")) return;
+    m_seconds = canonical(m_seconds + delta);
+    const CQueenAIComponent* const queen = queen_of(*m_entity);
+    if (!queen) return;
+    const float wanted = queen->m_combos.m_attack ? queen->m_combos.m_attack->m_seconds : 0;
+    if ((wanted > 0 && wanted <= m_seconds) || plane::whole(queen->m_combos.m_since_hit) > plane::whole(0.5f)) start_action(*m_entity, m_roar->m_ends.c_str());
+}
+
 void CQueenShakingJumpAttack::take_settings(const CCharClassAttack* its) {
     CQueenAttack::take_settings(its);
     if (its) m_jump = dynamic_cast<const CCharClassQueenShakingJumpAttack*>(its);

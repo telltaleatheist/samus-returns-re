@@ -54,7 +54,7 @@ class CCharClassOmegaAIComponent : public CCharClassBossAIComponent {
 };
 
 // A shell covers its chest, with a life of its own. While it is whole nothing but a hit in its open mouth takes any of the Omega's life. It breaks, and grows back once.
-// Left out: its action for when it gets angry (0x005AEB78). vtable 0x006D0758
+// vtable 0x006D0758
 class COmegaAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x35CC;
@@ -111,6 +111,9 @@ class COmegaAIComponent : public CBossAIComponent {
     std::vector<const CEntity*> m_falling;           // +0x3400, the stalactites there are; a list there
     OmegaPoolLight m_light;                          // +0xB50
     bool m_is_lit = false;                           // +0xB4C, in the last step
+
+ protected:
+    bool may_get_angry() const override;                             // @ 0x005AEB78
 
  private:
     void harm_shell(float by);

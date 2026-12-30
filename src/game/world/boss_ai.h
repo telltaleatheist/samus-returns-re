@@ -75,7 +75,8 @@ class CCharClassBossAIComponent : public CCharClassBehaviorTreeAIComponent {
 
 // A script makes a fight of it: until it says that the creature is no placeholder, that does nothing and nothing touches it. The fight begins when Samus is in its place and it is in view: its doors
 // lock, and once all are its camera, BOSS, comes. Until then no hit takes any of its life. The fight ends when one of the two leaves its place.
-// Left out: that it gets angry (0x002E6A78), its colors by its life (0x002E86D4),
+// Some get angry as they come to another stage: they play an action for it, at once or as soon as they may.
+// Left out: its colors by its life (0x002E86D4),
 // that the map hears of a boss that is found (in 0x002E7488), and what its death does besides (0x002E9274). vtable 0x006CF048
 class CBossAIComponent : public CBehaviorTreeAIComponent {
  public:
@@ -133,7 +134,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     float m_target_inside_for = 0;                   // +0x978, seconds
     float m_target_inside_ever = 0;                  // +0x97C, all together
     float m_target_outside_for = 0;                  // +0x980
-    // +0x984 not kept, 4 bytes: whether it gets angry
+    int32_t m_angry_at = -1;                         // +0x984, the stage that it is still to get angry at; -1: none
     StringId m_found{""};                            // +0x988, on the blackboard in the level's section: this fight has begun once
     // +0x98C not kept, 204 bytes: what shows its life
     float m_since_attack = 0;                        // +0xA58, seconds since its last one ended
@@ -147,6 +148,12 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     // +0xA78 not kept, 12 bytes: its flashes, and its settings once more
 
  protected:
+    void preset_changed() override;                                  // @ 0x002E8CCC
+    virtual StringId angry_action() const { return StringId("angry"); }   // unless the one at play names another. vtable +0x180. @ 0x005ABC18
+    virtual bool may_get_angry() const { return true; }              // vtable +0x19C. @ 0x005ABB08
+    virtual void got_angry() {}                                      // its action has begun. vtable +0x184. @ 0x002E880C
+    // How much of its life in this stage is gone, 0 to 1. Only its colors ask. vtable +0x1AC. @ 0x002E8E34
+    virtual float life_gone() const;
     virtual bool changes_layer() const { return false; }             // of its arena, and is about to: then its fight pauses. vtable +0x1B0
     virtual void fight_changed();                                    // it began or ended. vtable +0x1B4. @ 0x002E79BC
     virtual float most_life() const;                                 // that it recovers to. vtable +0x1A4. @ 0x002E746C
@@ -157,6 +164,8 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
 
  private:
     const CCharClassBossAIComponent& settings() const { return *static_cast<const CCharClassBossAIComponent*>(own()); }
+    bool get_angry(float seconds, int32_t stage);                    // whether it did; else it is to, later. `seconds` to pass over in, below 0 the action's own. @ 0x002E6A78
+    void still_get_angry();                                          // in 0x002E941C and 0x002E97EC
     void keep_door(const char* name, bool until_death);              // @ 0x002E6C5C
     void cry();                                                      // or not, by chance. In 0x002E941C
     void look_for_player(float delta);                               // @ 0x002E9034

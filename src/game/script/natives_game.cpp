@@ -220,7 +220,7 @@ const std::vector<Native> kGameNatives = {
     {"HideScenarioItemByName", 0x23CBC8},
     {"SetScenarioItemEnabledByName", 0x2434A0},
     {"SetSceneGroupEnabledByName", 0x24038C, set_scene_group_enabled_by_name},
-    {"GetSceneGroupEnabledByName", 0x23FD4C},
+    {"GetSceneGroupEnabledByName", 0x23FD4C, get_scene_group_enabled_by_name},
     {"SetFreeCamLockSubAreas", 0x23D034},
     {"IsFreeCamLockSubAreasEnabled", 0x243180},
     {"SetForceRoundRobinForNonCulledEntities", 0x2457E4, does_nothing},

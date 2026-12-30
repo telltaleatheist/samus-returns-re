@@ -600,6 +600,7 @@ std::span<CClass* const> all_classes() {
         &game::CQueenCombo::s_class,
         &game::CQueenComboAttack::s_class,
         &game::CQueenAIComponent::s_class,
+        &game::CQueenAttackComponent::s_class,
         &game::CCharClassRamulkenRushAttack::s_class,
         &game::CRamulkenRushAttack::s_class,
         &game::CCharClassRamulkenAIComponent::s_class,

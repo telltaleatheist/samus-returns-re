@@ -308,6 +308,7 @@ float slow_camera();
 void use_level_walls(const StringId& name);                  // @ 0x00178FCC, which also keeps the name
 // `staying`: what that group has too isn't touched; null when there is none.
 bool turn_scenery_group(const StringId& name, bool on, const StringId* staying);   // 0x001D6224, 0x00175AF8: scenery or lights
+bool scenery_group_is_on(const StringId& name);      // @ 0x005E0718
 // The lights that one of the two groups has and the other hasn't, `of_second`: the second.
 void add_differing_lights(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names);   // 0x0017AC94
 void set_light_strength(uint32_t name, float strength);      // 0x00156AE4

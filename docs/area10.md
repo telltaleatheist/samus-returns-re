@@ -24,7 +24,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 | 3 | through `TG_Intro_Larva`: the scene `intrometroidboss`, in which the count of Metroids goes up by ten. `Door010` shuts behind her | the scene | plays (tried) |
 | 4 | **ten Metroids** in six rooms, `SG_Larva_001` to `SG_Larva_010`, one, one, two, two, one and three to a room, with a recharge room after the sixth. Each room's doors stay locked until they are dead | below, "The Metroids" | they fly after her, drain her, freeze and die, and the doors go by them (tried) |
 | 5 | `SaveStation_004`. With the tenth Metroid the valve before the Queen breaks, something roars, and creatures move in along the way back | the count in the script | all of it happens (tried) |
-| 6 | up through a block for bombs and one for the Screw Attack, or one for her weight: **the Queen** | below, "The Queen" | the scene is passed over, the Queen stands there and does nothing (tried) |
+| 6 | up through a block for bombs and one for the Screw Attack, or one for her weight: **the Queen** | below, "The Queen" | the scene plays, she comes, plays her combos and is hurt; her attacks do nothing yet and she can't die (tried) |
 | 7 | on to the left: the scene `metroidhatchlingintro`, and from then on **the Baby** follows her | below, "The Baby" | the scene is passed over, no Baby comes (tried) |
 | 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [blocks.md](blocks.md) | blocks load, nobody eats them |
 | 9 | the elevator up to `s110_surfaceb`; more walls for the Baby, then the open surface with `SaveStation_004` | the same | loads (tried) |
@@ -50,18 +50,18 @@ Ported: [larva.md](larva.md). `CMetroidAIComponent` (made at 0x369304) and its a
 
 ## The Queen
 
-Her AI is `CQueenAIComponent`, her tunable numbers 0x789D08. Her settings, and how her attacks follow each other, are ported: [queen.md](queen.md).
+Her AI is `CQueenAIComponent`, her tunable numbers 0x789D08. Her settings, her states, what hurts her and how her attacks follow each other are ported: [queen.md](queen.md).
 
 - **Three stages**, by how much of her life is left. Which attacks follow each other in a stage is written in **a script of her own**, `Queen.CreateComboTree`, called at 0x319CC0. 0x31BE2C (3,748 bytes) picks the next one. It also asks how many Power Bombs Samus has left.
 - **Her attacks:** she walks forward and back, crushes, lunges, stamps so that the ground shakes, roars so that Samus is blown away, throws balls of plasma, and sends arcs of plasma along the floor, the ceiling and the walls. "Abuse" kinds answer someone who stays where she shouldn't, by their name.
 - **What hurts her:** her head, and missiles into the open mouth (0x31E0C8). Beams and missiles have their own factors while she is staggered and while she is stunned (0x31BA20).
 - **The Grapple Beam pulls at her mouth**, seen by a camera of its own (0x791B28). Then the ball can roll in (0x31AABC, 0x306D4C).
 - **Inside her** (0x31AD1C) it is hurt again and again and has only so much time; the camera shakes 2.3 seconds before the end. Then she spits it out, by the scene `metroidqueenspit`. A ball that gets far enough is let go at the other end. A Power Bomb in there ends in a scene of its own, `metroidqueenspitpowerbomb` (0x31D3F8). Bombs, Power Bombs and the Energy Wave each move in their own way inside her.
-- **Near the end she staggers**, once, when little life is left (0x31B3C8). **A Power Bomb that hits her from then on kills her at once:** the hit is made as big as the life that she has (0x31E0C8).
+- **Near the end she staggers** for a last time, when little life is left (0x31B444). **A Power Bomb that hits her from then on kills her at once:** the hit is made as big as the life that she has (0x31E0C8).
 - **The Spider Boost** has an answer of its own (`staggerspiderimpulse`). The boost isn't ported ([movement.md](movement.md)), and whether the fight can be won without it: not tried.
 - **Her death** (0x31D924, with 0x31DF14 in it) takes one from the count of Metroids, notes in the save's section "Boss" whether a bomb did it (`QueenDeadByBomb`), and tells the script. The scene `metroidqueendeath` reads that note in an action's event 64 (0x35A604) and takes the ball out of the picture if none did.
 
-**Samus and the Queen get simpler bodies for the fight**, as in Area 7 with the Diggernaut. That works by the script and is ported. The scripts turn it on in `LaunchQueenIntro`.
+**Samus and the Queen get simpler bodies for the fight**, as in Area 7 with the Diggernaut ([diggernaut.md](diggernaut.md)), and here too only the Gravity Suit's model and those of Fusion Mode have one: in another suit only her arm cannon is seen. That works by the script and is ported. The scripts turn it on in `LaunchQueenIntro`.
 
 **What ported code leaves out for her:** the aim that locks (0x1203A0, 0x2A8A58), the ball held inside (+0x4A8 and +0x4E4 of the ball; `is_inside_queen()` always says no), and what bombs do in there.
 
@@ -96,9 +96,9 @@ After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08)
 
 ## Small things
 
-- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `introqueen`, `metroidqueenspit`, `metroidqueenspitpowerbomb`, `metroidqueendeath`, `metroidhatchlingintro`, `ridley1` to `ridley4`, `ridleydrained`, `postcredits`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
+- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `metroidqueenspit`, `metroidqueenspitpowerbomb`, `metroidqueendeath`, `metroidhatchlingintro`, `ridley1` to `ridley4`, `ridleydrained`, `postcredits`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
 - **Two things in the background** of Area 10, `LE_Event_1001` and `LE_Event_1002`, pass once each. Not looked at.
-- **Functions for scripts** that aren't ported and that only matter here: `SetSafeFarPlaneFactor`, `GetSceneGroupEnabledByName`, `HideScenarioItemByName`, `SetScenarioItemEnabledByName`. Each is under 140 bytes.
+- **Functions for scripts** that aren't ported and that only matter here: `SetSafeFarPlaneFactor`, `HideScenarioItemByName`, `SetScenarioItemEnabledByName`. Each is under 140 bytes.
 
 ## What is missing, in the order for making it
 
@@ -108,10 +108,10 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 |---|---|---|---|---|---|
 | 1 | the Metroids, first part: AI, flight, life, death with the count, the doors; the scene `intrometroidboss` | all ten can be frozen and killed, and the valve breaks | **done**, 20 with the steering | 8 | |
 | 2 | the Metroids, second part: they take hold and drain her (0x285B9C, 0x284D30, 0x285124, 0x253EA8, 0x253C50), and her panic | one holds her, and a bomb frees her | **done** | 5 | 1 |
-| 3 | the Queen, first part: her settings, her script's combos and the choice between them ([queen.md](queen.md)) | nothing shows yet; compared with the original | **done**, 25.4 | 5 | |
-| 3b | the Queen, second part: her states (0x31D070) and how she begins (0x31E2A8); what hurts her and how much (0x31E0C8, 0x31BA20), the hit that staggers her and the last stagger (0x31B3C8, 0x31B904), what her actions tell her (0x31B5D8), that she hit Samus (0x31A56C, 0x31D518), the change of stage and its share (0x31D754), the time after which an attack fails (0x3198BC), her touch (0x39C810), the blocks that her script puts back (0x31A518); the scene `introqueen`. Then the gate in `make_component` goes | she comes, walks, plays her combos with attacks that do nothing, is hurt and staggers | 6 | 5 | 3 |
+| 3 | the Queen, first part: her settings, her script's combos and the choice between them ([queen.md](queen.md)) | compared with the original | **done**, 25.4 | 5 | |
+| 3b | the Queen, second part: her states and how she begins; what hurts her and how much, her staggers, what her actions tell her, that she hit Samus, the stages, her touch, the blocks that her script puts back; the scene `introqueen` ([queen.md](queen.md)) | she comes, walks, plays her combos with attacks that do nothing, is hurt and staggers | **done**, 7.0 | 5 | 3 |
 | 4 | the Queen: crush, lunge and stamp | each one hits her | 0.8 | 2 | 3b |
-| 5 | the Queen: the roar | it blows her away | 4.6 | 3 | 3b |
+| 5 | the Queen: the roar, but for its ending, which is there | it blows her away | 4.5 | 3 | 3b |
 | 6 | the Queen: the arcs of plasma, with the list that her AI keeps of them (0x319904, 0x31A7D4) | floor, ceiling and walls | 12.5 | 5 | 3b |
 | 7 | the Queen: the balls of plasma | they fly and burst | 2.4 | 3 | 3b |
 | 8 | the Queen: grapple, camera, mouth and inside, with bombs, Power Bomb and Energy Wave there; both scenes of the spitting | in by the mouth, and out in each of the ways | 17.6, and 3.7 of her AI | 8 | 3b |

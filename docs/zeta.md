@@ -115,6 +115,5 @@ A hit counts by the kind of the collider that it touches (0x5C03C4, 0x2FF808): i
 
 ## What is missing
 
-- The actions that it chooses by whether it is angry (0x5ACAA4).
 - The test of the hold in the game starts "exhausted" itself rather than wait for the balls that bounce.
 - Tried only in the test beside the original, not in the game: the jump back.

@@ -174,6 +174,8 @@ The sign's item is `ITEM_FAKE_POWER_BOMB`, which no script or actor of the game 
 
 **The first Metroid of Area 10** (`intrometroidboss`), 267 steps, begun by the script of `s100_area10` as Samus comes through `TG_Intro_Larva`. She walks in, and the Metroid hangs there in the dark. As it ends the first of the level's ten is there ([larva.md](larva.md)).
 
+**The Queen** (`introqueen`), three takes, 568 steps in all, begun by the script of `s100_area10` as Samus comes into her room once all ten Metroids are dead. Meanwhile the script has the real Queen made, unseen; as it ends she is there and the fight's camera is on ([queen.md](queen.md)).
+
 **What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 140 and 165.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 

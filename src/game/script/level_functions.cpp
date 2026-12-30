@@ -437,6 +437,11 @@ int set_scene_group_enabled_by_name(lua_State* L) {
     return 0;
 }
 
+int get_scene_group_enabled_by_name(lua_State* L) {
+    const char* group = nullptr;
+    return push_values(L, {read_arguments(L, "s", &group) && game::scenery_group_is_on(StringId(group))});
+}
+
 // --- what is kept ---
 
 int get_from_game_blackboard(lua_State* L) {

@@ -390,6 +390,8 @@ void COmegaAIComponent::harm_shell(float by) {
     effects->enable(kRibs, true, ribs && !ribs->m_object.m_on);
 }
 
+bool COmegaAIComponent::may_get_angry() const { return !action_has(*entity, "Ignore Attack"); }
+
 HitResult COmegaAIComponent::met_hit(Hit& hit) {
     if (entity->sleeps) entity->sleeps = m_may_sleep = false;
     if (action_has(*entity, "Omega Ignore Impacts")) return HitResult::kNoHarm;

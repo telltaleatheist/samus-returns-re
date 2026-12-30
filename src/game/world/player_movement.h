@@ -74,10 +74,11 @@ class CPlayerMovement : public CCharacterMovement {
     EntityHandle m_uses;                             // +0x23C, whose smart object it stood on last
     Collider* m_hittable = nullptr;                  // +0x240, the first of its colliders that is marked and can be hit as a player's
 
- protected:
-    void stand_on(const Collider* which);                            // a smart object is told. @ 0x002DD420
     // The stick doesn't move it in the air. vtable +0x160. @ 0x005AB1C0
     virtual bool cannot_steer() const;
+
+ protected:
+    void stand_on(const Collider* which);                            // a smart object is told. @ 0x002DD420
     // It is the top of a block that breaks under its weight, so it doesn't hold it. While time is slow it does. @ 0x005AB214
     bool gives_way(const Touch& touch, Block** which = nullptr) const;
     void drop(float seconds);                                        // off the ground, as if since that long; inline in the original

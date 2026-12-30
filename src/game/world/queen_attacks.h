@@ -188,7 +188,13 @@ class CQueenRoarAttack : public CQueenAttack {
     static CClass s_class;   // @ 0x00789A18
     static void declare(Declare<CQueenRoarAttack>&) {}               // @ 0x002F5B18
     const CClass* get_class() const override { return &s_class; }
+    void take_settings(const CCharClassAttack* its) override;        // @ 0x002F6BD8
+    void begins() override { m_seconds = 0; }                        // @ 0x002F6B7C
+    void step(float delta) override;                                 // Left out: what the roar does to Samus, to the balls and to the picture. @ 0x002F601C
     bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // to Samus far away only with an arc of hers there. @ 0x005AC2EC
+
+    const CCharClassQueenRoarAttack* m_roar = nullptr;               // +0x14, its settings again
+    float m_seconds = 0;                                             // +0x18, that she has roared for
 };
 
 // vtable 0x006D874C

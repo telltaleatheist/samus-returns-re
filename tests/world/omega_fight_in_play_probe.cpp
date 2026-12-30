@@ -73,6 +73,7 @@ const Part kParts[] = {
         std::printf("  dead after %u steps: %u missiles, struck at %u bites, held %u times, her energy filled up %u times\n", since, fired, strikes, holds_of_it, fills);
         check(has_all(), "it makes all its ten attacks");
         check(broke && back && second, "its shell breaks and comes back once, and it goes over to its second way to fight");
+        check(did.contains("angry"), "it gets angry");
         check(strikes > 0 && holds_of_it > 0, "she strikes a bite back, and holds it");
         return true;
     }},
@@ -95,5 +96,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on), void(&bites), void(&after_tail);
-    return play(24000, 8);
+    return play(24000, 9);
 }

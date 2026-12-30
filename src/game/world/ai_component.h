@@ -205,6 +205,7 @@ class CAIComponent : public CComponent {
     virtual float speed_factor() const { return m_speed_factor; }    // of its settings' speed. vtable +0x8C. @ 0x005A1AD0
     virtual bool may_change_path() const { return true; }            // for a better one. vtable +0x108. @ 0x005A057C
     virtual void has_hurt(CEntity& who, const Hit& hit);             // someone, by its attack; until its next step. vtable +0xC4. @ 0x00256BA8
+    virtual void took_life(float /*much*/, CEntity& /*of*/, const Hit& /*hit*/) {}   // its touch hurt them. A function that it gives its attack part there
     virtual bool can_be_blocked() const { return true; }             // its attack, by a blow. vtable +0xA8. @ 0x005A0A20
     // It is thrown back by a blow in time, or pushed by another one: then its action is "crazypush", soon after the last push "pushshort", or "push", with "left" or
     // "right" before the name when there is one for that side. vtable +0xE0, +0xE4. Left out: that one that flies is brought to her height (0x00258418).
@@ -308,7 +309,7 @@ class CAIComponent : public CComponent {
 
  protected:
     static bool is_level_path(const char* name);
-    virtual void preset_changed() {}                                 // vtable +0x94. Left out: that a boss may get angry (0x002E8CCC)
+    virtual void preset_changed() {}                                 // vtable +0x94
 
  private:
     bool push(CEntity& by);                                          // whether it had an action for it. @ 0x0025BC64

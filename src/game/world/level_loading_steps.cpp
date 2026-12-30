@@ -649,6 +649,8 @@ bool turn_scenery_group(const StringId& name, bool on, const StringId* staying) 
     return !level->scenery || (staying ? level->scenery->turn(name, on, *staying) : level->scenery->turn(name, on)) != Scenery::Turned::kNotYet;
 }
 
+bool scenery_group_is_on(const StringId& name) { return level->scenery && level->scenery->is_on(name); }
+
 void add_differing_lights(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names) {
     if (level->scenery) level->scenery->add_differing(first, second, of_second, names);
 }

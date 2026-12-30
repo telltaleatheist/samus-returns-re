@@ -161,6 +161,7 @@ bool CAttackComponent::action_says(const Touch* touch, Said* said) const {
 HitResult CAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs) {
     CLifeComponent* const life = life_of(who);
     if (!life || life->is_dead()) return HitResult::kNothing;
+    const float before = life->life();
     auto* const gun = hit.m_kinds & kAntiScrewAttack ? nullptr : dynamic_cast<CSamusGunComponent*>(who.way(Way::kGun));
     if (gun && gun->strikes_in_spin() && hit.m_contact.m_says & Contact::kAt) {
         const Vector3& toward = hit.m_contact.m_toward;
@@ -174,9 +175,11 @@ HitResult CAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs) {
         if (answer != HitResult::kSurvived) return answer;
         if (gun->has_screw()) return HitResult::kHurt;   // though it didn't
     }
-    const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
+    auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI));
     const HitResult result = !ai || ai->may_hurt() ? life->hit(hit) : HitResult::kCannotBeHurt;
-    if (result == HitResult::kHurt) has_hurt();
+    if (result != HitResult::kHurt) return result;
+    has_hurt();
+    if (ai) ai->took_life(canonical(before - life->life()), who, hit);
     return result;
 }
 

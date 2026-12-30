@@ -420,6 +420,11 @@ void CZetaAIComponent::preset_changed() {
     write_attacks();
 }
 
+StringId CZetaAIComponent::angry_action() const {
+    const CZetaMovement* const moves = movement();
+    return StringId(moves && moves->surface == Surface::kWall ? "angrywall" : "angry");
+}
+
 void CZetaAIComponent::begin_play() {
     CBossAIComponent::begin_play();
     if (!m_placeholder) {

@@ -79,6 +79,7 @@ struct QueenCombos {
     float pause() const;                             // after the attack at play. In 0x003197DC
     void attack_ended();                             // the same
     void let_go(bool given_up);                      // the attack that was chosen, or it is over. In 0x0031AB24
+    void end(bool forgets_last);                     // the one at play. In 0x0031E0C8, 0x0031B3C8, and 0x0031B904, which forgets the last attack too
     void samus_was_hit();                            // in 0x0031A56C and 0x0031D518
     bool step(float delta, bool attacks);            // whether the combo is over, as Samus was hit. In 0x0031DF5C
 

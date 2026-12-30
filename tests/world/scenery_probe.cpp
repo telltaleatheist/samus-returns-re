@@ -195,6 +195,9 @@ int main() {
             const StringId group(name.c_str());
             const auto turned = staying.empty() ? world.scenery->turn(group, on) : world.scenery->turn(group, on, StringId(staying.c_str()));
             std::printf("turned %u\n", uint32_t(turned));
+        } else if (what == "ison") {
+            words >> name;
+            std::printf("on %d\n", world.scenery->is_on(StringId(name.c_str())));
         } else if (what == "once") {
             int on = 0;
             words >> name >> on;

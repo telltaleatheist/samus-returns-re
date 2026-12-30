@@ -51,7 +51,7 @@ class CCharClassZetaAIComponent : public CCharClassBossAIComponent {
 // Where it goes from one surface to another, and how many attacks it makes on each, are numbers for its tree: it writes them where that looks.
 // The Grapple Beam at its core pulls it: from the floor it only stands up to that, from a wall or the ceiling it falls and lies stunned.
 // Balls of fire that bounce exhaust it for a time, in which that beam holds it longer.
-// Left out: its action for when it gets angry (0x005ACAA4). vtable 0x006CFDB8
+// vtable 0x006CFDB8
 class CZetaAIComponent : public CBossAIComponent,    // +0x00
                          public ActionEndListener {   // +0xBA0, there three words
  public:
@@ -141,6 +141,7 @@ class CZetaAIComponent : public CBossAIComponent,    // +0x00
 
  protected:
     void preset_changed() override;                                  // @ 0x002FE12C
+    StringId angry_action() const override;                          // which no file asks for. @ 0x005ACAA4
 
  private:
     void listen_to(CAnimationComponent* animation);

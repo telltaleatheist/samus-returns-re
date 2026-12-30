@@ -445,6 +445,13 @@ Block* Blocks::find(uint32_t group, uint32_t number) {
     return its && number < its->m_blocks.size() ? &its->m_blocks[number] : nullptr;
 }
 
+void Blocks::put_back(uint32_t group) {
+    BlockGroup* const its = group - 1 < m_groups.size() ? m_groups[group - 1].get() : nullptr;
+    if (!its || its->m_blocks.empty()) return;
+    for (Block& each : its->m_blocks) set_state(each, each.m_cover.empty() ? BlockState::kStanding : BlockState::kCovered, false);
+    its->find_walls();
+}
+
 BlockGroup* Blocks::group_of(const Collider& collider) {
     if (collider.m_whose != Whose::kBlocks) return nullptr;
     const auto at = std::find_if(m_groups.begin(), m_groups.end(), [&](const auto& group) { return &group->m_collider == &collider; });

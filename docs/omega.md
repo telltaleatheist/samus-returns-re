@@ -8,7 +8,7 @@ It comes, walks to Samus, turns round for her and attacks her from near by, with
 
 Its room is another one once the area's first seal is open. As Samus comes through `Door015` the level's script plays the scene `introomega` once ([cutscenes.md](cutscenes.md)). Then the door is locked and the fight's camera is on. It walks to within some 430 of her as fast as its action "walk" carries it, some 700 a second.
 
-It has two ways to fight: the second once it has less than 0.66 of its life (0x3EBAA8). What differs in them is said by its attacks.
+It has two ways to fight: the second once it has less than 0.66 of its life (0x3EBAA8). What differs in them is said by its attacks. As the second begins **it gets angry** ("angry", 0x2E6A78 with 0x5AEB78), as soon as what it does lets it; until then it tries again at every step. Of the bosses only the two Omegas and the Queen do so, by their settings (`m_bUseAngry`).
 
 **It turns round** (0x5C2244) with "attackturn180" when she is nearer than 400, else with "turn180". Within a second after its plasma arc it is always "turn180".
 
@@ -110,5 +110,4 @@ It jumps back from her (in 0x317BF0, 0x5AEBD8) with "abusejumpback" if it has at
 ## What is missing
 
 - **The burst at its mouth** and the place of the glow weren't compared with the original, only written after it. The glow was looked at in play.
-- Its action for when it gets angry (0x5AEB78).
 - Tried only in the test beside the original, not in the game: both jumps back and the stagger; that the bite and the tail leave a ball alone, the leap a clinging one, and the slap's places.

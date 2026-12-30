@@ -75,7 +75,7 @@ class CAttackComponent : public CComponent {
     float m_least_x = 0;                             // +0x3C
     // +0x40 not kept, 8 bytes: a pointer and a table, not known
     // +0x48 not kept, 76 bytes: who hears that it hurt someone, and who joins and leaves meanwhile (0x002E53B4, 0x002E55BC)
-    // +0x94 not kept, 8 bytes: a function that is told how much life that took; nothing ported gives one
+    // +0x94 not kept, 8 bytes: a function that is told how much life that took: CAIComponent::took_life
     const CCharClassAttackComponent* m_its = nullptr;   // +0x9C, its settings
 
  protected:

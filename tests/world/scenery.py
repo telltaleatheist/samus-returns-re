@@ -108,6 +108,11 @@ def once(group, on):
     call(0x1D4D24, the["layer"], on, files.SCRATCH + 0x700, 1)
 
 
+def is_on(group):
+    """Whether all that is in it is on."""
+    out.append(f"on {call(0x5E07C8, the['layer'], name_hash(group)) & 0xFF}")
+
+
 def differing(first, second, of_second):
     """What only one of the two groups has. It is appended to a list, with room for all."""
     room = 0x4000
@@ -205,7 +210,7 @@ def read():
     out.append(f"read {len(data)} of {len(data)}: {' '.join(str(len(each)) for each in names_in(data))}, lights{''.join(f' {kind}' for kind in kinds_in(lights))}")
 
 
-files.COMMANDS.update({"read": read, "new": new, "things": begin, "level": level, "turn": turn, "once": once, "look": look, "differing": differing, "strength": strength, "step": step, "go": go})
+files.COMMANDS.update({"read": read, "new": new, "things": begin, "level": level, "turn": turn, "once": once, "ison": is_on, "look": look, "differing": differing, "strength": strength, "step": step, "go": go})
 files.show = show
 
 
@@ -410,6 +415,7 @@ def a_run(rng):
         if its_own.random() < 0.6:   # now and then in the middle of another
             yield "turn", its_own.choice(names), its_own.getrandbits(1)
         yield "once", its_own.choice((*names, "sg_none")), its_own.getrandbits(1)
+        yield "ison", its_own.choice((*names, "sg_none"))
         yield "turn", its_own.choice(names), its_own.getrandbits(1)
         yield "differing", *its_own.choices((*names, "sg_none"), k=2), of_second
         yield "strength", its_own.choice((*lamps, "dark", "rock0")), its_own.choice((0.0, 0.25, 1.0))

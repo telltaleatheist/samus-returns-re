@@ -69,10 +69,11 @@ class CEnemyLifeComponent : public CCharacterLifeComponent {
     // +0xE0 not kept, 4 bytes: a handle to its part that freezes: frozen_of
     // +0xE4 not kept, 4 bytes: the same to its shield: shield_of
     // +0xE8 not kept, 4 bytes: its settings once more
-    // +0xEC not kept, 1 byte: it is being hit
+    bool m_is_being_hit = false;                     // +0xEC, within hit()
     float m_flash_left = 0;                          // +0xF0, seconds
 
  private:
+    HitResult take_hit(Hit& hit);                                    // in 0x003648F8
     const CCharClassEnemyLifeComponent* own() const;                 // null without settings of that class
     void take_from_ai();                                             // as much life as its AI's settings name. @ 0x005BABC8
     bool is_behind(float x) const;                                   // that place, by the side it looks to

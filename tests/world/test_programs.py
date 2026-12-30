@@ -398,6 +398,9 @@ program("drained_in_play_3", target="drained_in_play_probe", needs=["MSR_DUMP"],
 program("larvae_in_play", target="larvae_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("larvae_in_play_2", target="larvae_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("larvae_in_play_3", target="larvae_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("queen_in_play", target="queen_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("queen_in_play_2", target="queen_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("queen_in_play_3", target="queen_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("zeta_climbs_in_play", target="zeta_climbs_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_attacks_in_play", target="zeta_attacks_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_fire_in_play", target="zeta_fire_in_play_probe", needs=["MSR_DUMP"])
@@ -462,6 +465,8 @@ program("diggernaut_drills", target="diggernaut_drills_probe", script="tests/wor
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/diggernaut_ai.py"])
 program("queen_combos", target="queen_combos_probe", script="tests/world/queen_combos.py", needs=["MSR_CODE_BIN", "MSR_DUMP"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py"])
+program("queen_ai", target="queen_ai_probe", script="tests/world/queen_ai.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py", "tests/world/queen_attacks.py"])
 program("queen_attacks", target="queen_attacks_probe", script="tests/world/queen_attacks.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py"])
 program("diggernaut_lasers", target="diggernaut_lasers_probe", script="tests/world/diggernaut_lasers.py", needs=["MSR_CODE_BIN"],

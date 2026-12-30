@@ -113,6 +113,7 @@ class CAbilityComponent : public CComponent {
     static constexpr float kAgainAtOnce = -0x1.fffffep127f;
 
     void allow(bool allowed, bool turns_off = false);                // @ 0x00306410
+    CAbilityEnergyShield* armor() const;                             // null: she can't have it
 
  private:
     void hear_of(CEntity* next);                                     // her input part from now on
@@ -134,7 +135,6 @@ class CAbilityComponent : public CComponent {
     void hit_thing(CEntity& who, Collider* hers, const Touch& touch);   // @ 0x003041C8
     // Who touches the collider of such a blow while she strikes: that collider, or null. @ 0x003096A0
     Collider* touches_with(CEntity& who, uint32_t blow, Touch* touch = nullptr) const;
-    CAbilityEnergyShield* armor() const;                             // null: she can't have it
     uint32_t kinds_of_blow() const;                                  // a DamageSource for each
     void call_script(const char* function, CScriptComponent::Values values = {}) const;   // of hers, which sounds
     void show_trail(bool on, bool end) const;                        // of the blow, and what comes at its end

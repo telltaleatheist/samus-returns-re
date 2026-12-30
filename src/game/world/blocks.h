@@ -141,6 +141,7 @@ class Blocks {
     void stand_on(Block& block);                     // by one who is heavy enough. @ 0x002B3654
     // Of all groups that are on. In 0x001218EC, and 0x00135480
     void step(float delta);
+    void put_back(uint32_t group);                   // all of the group of that id, as the level began with them. @ 0x00391EBC, 0x002B36B4
     BlockGroup* group_of(const Collider& collider);  // null when it is none's
     Block* find(uint32_t group, uint32_t number);    // of the group of that id, null when there is none. @ 0x001BCF98, 0x001D8540
 

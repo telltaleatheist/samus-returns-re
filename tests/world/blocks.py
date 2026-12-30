@@ -258,6 +258,8 @@ def original(data, commands):
         elif what == "state":
             group, block, state, quiet = rest
             call(0x15D7AC, word(groups()[group] + 0x3C) + 0x50 * block, state, quiet)
+        elif what == "back":
+            call(0x391EBC, BLOCKS, rest[0], 1)
         elif what == "grown":
             group, block, left = rest
             put(word(groups()[group] + 0x3C) + 0x50 * block + 0x20, bits(left))
@@ -359,8 +361,10 @@ def a_life(rng, commands, places, full, sizes):
             commands.append(("body", rng.randrange(8), int(rng.random() < 0.6), *near()))
             if rng.random() < 0.7:
                 commands.append(("sort",))
-        else:
+        elif what < 0.97:
             commands.append(("samus", rng.choice((1, 3, 7, 7, 7, 15, 15, 39, 39, 47, 5, 0, 23)), *near()))
+        else:                                        # a boss's script asks for a whole group, and may name one that isn't there
+            commands.append(("back", rng.choice((group + 1, group + 1, 0, 99))))
 
 
 def beside_samus():

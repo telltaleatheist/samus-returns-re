@@ -212,6 +212,15 @@ void Scenery::turn_at_once(const StringId& name, bool on) {
     while (!m_turning.empty()) turn_some();
 }
 
+bool Scenery::is_on(const StringId& name) const {
+    const Group* const group = find(name);
+    return group && std::ranges::all_of(group->members, [this](const Member& one) {
+        if (one.place) return one.place->m_used_index >= 0;
+        const auto named = std::find_if(m_names.begin(), m_names.end(), [&](const Named& other) { return other.name == one.file.id; });
+        return named != m_names.end() && named->thing->m_on;
+    });
+}
+
 bool Scenery::turn_some() {
     const size_t share = std::max<size_t>(m_turning.size() / 3, 0x100) - 1;
     for (const size_t end = std::min(m_turning.size(), m_turned + share); m_turned < end; ++m_turned) turn(m_turning[m_turned]);
