@@ -314,6 +314,8 @@ half minutes take about a second. Everything drawn by chance is the same each ti
 
 `pulse_in_first_level` goes the same way up to the mark `scan_message` and on by `scanning_pulse.buttons`: the program takes a second file and the mark after which it is read.
 
+`area7_between_seals` begins elsewhere: the line `begin` of `tests/world/first_seal_of_area7.buttons` names a level, a starting point and what she has, in place of the title and a new game. The rest is buttons alone, from the first seal of Area 7 to the second. It waits for places and not for numbers of steps, so it held at each of ten different moments of the beginning. The view's parts aren't looked at in it, as those are the first level's.
+
 A line of the file is what is pressed and for how many steps, or until when; its head says how. To mend or lengthen it, give the lines one by one: `build/first_level_probe -` (under `capped.py`, as every program) reads them as they are typed, says after each where she is and which
 creature is near, and doesn't stop when a condition isn't reached. More words work there:
 

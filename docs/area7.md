@@ -4,14 +4,15 @@ What Area 7 asks of Samus from the elevator that brings her down from Area 6 to 
 
 It is one level, `s070_area7`, wide and high. The files know no area between 7 and 9: the second elevator leads to `s090_area9`, and after that comes `s100_area10`, the last one.
 
+- **Walked** (2026-12-30): from elevator to elevator by key presses alone, with nothing set on the way ("On foot").
 - **Tried** (2026-12-29): ours ran without a window, with Samus put at one of the level's own starting points, or at a place on the way, and given what she would have.
-- **Read:** taken from the level's files, its script, the original's code, and a map of which places are joined, and by which doors and blocks. What doesn't say "tried" is only read. **Nobody has walked the area yet**, so the order below is the script's and the map's, not a player's.
+- **Read:** taken from the level's files, its script, the original's code, and a map of which places are joined, and by which doors and blocks. What doesn't say "tried" or "walked" is only read.
 
 Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 ## In short
 
-**It can be gone through up to the second seal and behind it.** The area has two Metroids and two seals, and each seal wants the DNA of one. The Zeta can be beaten, so the first seal opens (tried). The Omega comes, can be hurt and killed, and with its DNA the second seal opens (tried). It has all its attacks, and the whole fight was played with the keys, from the scene to the death (tried).
+**The area can be played through** from the elevator out of Area 6 to the one to Area 9 (walked), and nothing in ours had to be mended for it. It has two Metroids and two seals, and each seal wants the DNA of one: the Zeta opens the first, the Omega the second.
 
 **The Diggernaut comes, can be stunned and loses the drills of both arms** (tried), and attacks in all of its nine ways. Three bombs in the ring around its head kill it, its last scene plays, Samus takes the Power Bomb, and with it she blows the wreck out of the way and goes on through `Door024` (tried, with a Continue on the way too). The whole of it can be played with the buttons alone (tried).
 
@@ -19,12 +20,49 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 All 20 starting points load without a crash and with less than 0.3 GB. At six of them Samus is soon dead, because they lie in the pools as long as those are full (tried). No player comes to them like that.
 
+## On foot
+
+Walked on 2026-12-30, in 31 minutes of the game's time, some seven of them the fight with the Diggernaut. She began at the elevator with what Area 6's walk ends with: 399 energy, 84 missiles, 1300 Aeion and all that a player must have found by then. The five Super Missiles that she had as well are a guess; she fired none. She ended in Area 9 with 399 energy, 85 of 87 missiles, three of five Power Bombs, and 23 Metroids counted. Played back in one go the buttons end at the same step, in the same place, with the same energy and missiles.
+
+The buttons were found by a program, stage by stage, with many tries from save states: 19,322 for the Zeta and 31,485 for the Omega. The Diggernaut was fought once, without tries, by the player made of rules in [diggernaut.md](diggernaut.md). So the walk shows that the area can be played through, not how hard it is for a player at the first try.
+
+It was walked on the builds of commits 181d9d02 and 1e65021b, and the same buttons lead through that of 7216a3ee from beginning to end, to the same end.
+
+1. From the elevator to the left, `LE_SaveStation001`, `Door020`, and up through the tunnels of a glowfly's puzzle to the room of the first seal. The poison closes its right side.
+2. Up on the left to `LE_SaveStation005`, `Door010`, through blocks for the Screw Attack and `Door012`, where **the Diggernaut steals the sphere**. Over the top to the right, down through blocks that give way into the Omega's room, which is empty still, and through `Door015` and `Door021` to **`Zeta_001`**.
+3. Back through `Door021`, `Door015` and `Door023`, down on the left and through `Door009`, which opens from this side, to the save station and **the first seal**.
+4. Down where the poison was, and through **the blocks between the seals** (below). To the right and up past the husk of the Omega, down through blocks that give way to a glowfly's pit and the missile tank `LE_Item_009`, which lies on the way, and through `Door022`, `Door021` and `Door015` to **`Omega_001`**.
+5. The same way back, now with the Phase Drift over the blocks that give way, and down to **the second seal**.
+6. Back through the tunnels, `LE_GrappleDest_015` pulled off, and down to the lower west: `LE_SaveStation006`, `Door001`, `Door002`, `LE_SaveStation004`, past the black autoads to `DoorManicMinerBot`.
+7. **The Diggernaut, the Power Bomb**, the wreck, `Door024`, the ammo recharge, and up the shaft to `Door017`. A Power Bomb breaks its shield, another the blocks behind it.
+8. `Door016`, two blocks to pull, and round from below to **the elevator to Area 9**.
+
+**At `DoorManicMinerBot` she had 324 of 399 energy, 80 of 87 missiles and all her Aeion.** With that the player made of rules won at the first try and wasn't hit once. At six other moments it won as well, and was hit in one of them, for 150. Missiles get few: it ended with 10 to 23, and picked up on the way what the machine left.
+
+**The way needs the Diggernaut.** `LE_GrappleMov_001` closes the shaft to the elevator, and it can only be pulled from its left. That side is reached through `Door016` or from below past `LE_GrappleDest_012`, which can only be pulled from inside. From the lower west neither came off. The first has a collider for the beam on its left only, and the second takes the beam only when it comes nearly level ([grapple-beam.md](grapple-beam.md)), while from there she can only stand below it. The map knows no other way. So the elevator asks for the Power Bomb.
+
+**The blocks between the seals** are a puzzle with one answer, as far as the tries go. The Spider Ball leads round to a block for bombs from above. She falls through, and has to fire a missile up through the hole at once, before the block is back. Up there, and only there, `LE_GrappleDest_005` can be pulled off through a slit. It closed the way round behind it. The test `area7_between_seals` does it from the first seal to the second.
+
+**What else the way needs:**
+
+- **The Phase Drift**, for the blocks that give way above the Omega's husk, on the way back to the second seal: 3,865 tries without it found no way over.
+- **The Spider Ball, the Grapple Beam and bombs**, for the blocks between the seals.
+- **The Screw Attack**, by the kind of the blocks below `Door012`; nothing else was tried on them.
+
+**Save stations and Continue:** the game was saved at four stations. After the Continue from each, she stood there with the same energy, missiles, DNA and Metroids, and the pool that was gone stayed gone.
+
+**Death** was tried in each of the three fights. Each time she came back before the fight, with the energy, missiles and Aeion of the checkpoint. With the Zeta and the Omega the fight began anew as she went in; for the Diggernaut that was tried apart from this walk ([diggernaut.md](diggernaut.md)).
+
+**The music** of all three fights came, then that of the victory, then the area's.
+
+**Passed over:** all tanks but that one, the Teleport Stations, `EnergyCharge`, and what is for the Baby.
+
 ## The way
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
 | 1 | in the east, the elevator from Area 6; stronger ramulkens and gulluggs, three gawrons that hide in the rock; `LE_SaveStation001` | [ai.md](ai.md) | loads there and is right to look at (tried) |
-| 2 | up through the middle, past the husk of the Omega: **Metroid** `Zeta_001` between `Door021` and `Door022`, not Evolved | [zeta.md](zeta.md) | beaten, leaves its DNA (tried) |
+| 2 | up on the left, through the upper west and the Omega's empty room: **Metroid** `Zeta_001` between `Door021` and `Door022`, not Evolved | [zeta.md](zeta.md) | beaten, leaves its DNA (tried) |
 | 3 | **the first seal**, `LE_ChozoUnlockAreaDNA_001`, for one DNA. The first pool is gone, and a second, lower one is there instead | [seal.md](seal.md) | takes the DNA and lets her go (tried) |
 | 4 | **the Omega Metroid**, `Omega_001`, between `Door015` and `Door023`. Its room is another one once the first seal is open; before that it isn't there. Its scene plays the first time | [omega.md](omega.md) | its scene plays, it walks to her, its shell breaks and grows back, it has all its ten attacks, it dies and leaves its DNA (tried) |
 | 5 | **the second seal**, `LE_ChozoUnlockAreaDNA_002`, for one DNA. The second pool is gone, and with it what closed the lower west | [seal.md](seal.md) | takes the DNA; where the poison was she is unhurt (tried) |
@@ -34,9 +72,9 @@ All 20 starting points load without a crash and with less than 0.3 GB. At six of
 | 9 | through `Door024`, gone for the fight, and behind the wreck until a Power Bomb goes off: the ammo recharge, and up to `Door017` with a shield for Power Bombs | [doors.md](doors.md) | the wreck goes, and she walks through `Door024`; the shield of `Door017` breaks and it opens (tried) |
 | 10 | a block for Power Bombs, `Door016`, and **the elevator to Area 9** | [smart-objects.md](smart-objects.md), "The elevator" | it asks, goes, and she stands in `s090_area9` (tried) |
 
-**Whether the way needs the Diggernaut isn't known.** On the map a shaft beside the elevator goes down to the bed of the pool, with a block for the Grapple Beam in it. If she can get up there she could leave without the Power Bomb. That is for whoever walks it.
+**On the way too, before row 2:** the upper west, with the scene in which the Diggernaut steals something (below). Until the first pool is gone there is no other way to the Zeta. The way up past the Omega's husk is that from row 3 on.
 
-**Not on the way:** the upper west, with a scene in which the Diggernaut steals something (below), something big that goes by behind, stronger drivels, the second Teleport Station, and most of the tanks. Some need the Screw Attack, a Super Missile, a Power Bomb or the Baby.
+**Not on the way:** the second Teleport Station and most of the tanks. Some need a Super Missile, a Power Bomb or the Baby.
 
 ## The Omega Metroid
 
@@ -101,7 +139,7 @@ It has all of them, as the evolved one of Area 9 has.
 
 ## The other scenes
 
-Scenes are passed over until each is made ([cutscenes.md](cutscenes.md)). Here it is only the Diggernaut's death.
+All of this area's scenes are made ([cutscenes.md](cutscenes.md)).
 
 `manicminerbotstealorb` plays, as Samus goes through `Door012` in the upper west for the first time: the machine draws a sphere out of a statue's hands, the Power Bomb by its sign on the map.
 
@@ -135,7 +173,7 @@ Each row is one hand-in that can be shown to work by itself. Row 1 opened the wa
 | 11 | **done:** the Diggernaut, seventh part: the rocks, and the laser that goes with them | they fall in waves | 15.6 | 5 | 2 |
 | 12 | **done:** the black autoad | it walks and gives its shocks | 0.3 | 1 | |
 | 13 | **done:** the scene in the upper west | it plays once | | 2 | |
-| 14 | the area on foot, from elevator to elevator, in stretches: it also says whether the way needs the Diggernaut | | | 8 | 1; 4 if it does |
+| 14 | **done:** the area on foot, from elevator to elevator; the way needs the Diggernaut | it was walked | | 8 | 4 |
 
 Some 154 KB and 62 points in all: 19 for the Omega, 32 for the Diggernaut.
 

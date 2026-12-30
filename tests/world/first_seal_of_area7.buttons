@@ -1,0 +1,136 @@
+# Between the two seals of Area 7 by a gamepad's buttons alone: docs/area7.md, "On foot". How a line is written is said in first_level.buttons.
+# She begins before the first seal, with what a walk through the areas before gives her and one Metroid's DNA.
+
+none 60
+begin s070_area7 ST_ChozoUnlockAreaDNA_Checkpoint_001 ITEM_MORPH_BALL ITEM_WEAPON_BOMB ITEM_SPIDER_BALL ITEM_SPRING_BALL ITEM_HIGH_JUMP_BOOTS ITEM_SPACE_JUMP ITEM_SCREW_ATTACK ITEM_VARIA_SUIT ITEM_GRAVITY_SUIT ITEM_WEAPON_CHARGE_BEAM ITEM_WEAPON_ICE_BEAM ITEM_WEAPON_WAVE_BEAM ITEM_WEAPON_SPAZER_BEAM ITEM_WEAPON_PLASMA_BEAM ITEM_WEAPON_GRAPPLE_BEAM ITEM_MAX_LIFE=399 ITEM_CURRENT_LIFE=399 ITEM_WEAPON_MISSILE_MAX=84 ITEM_WEAPON_MISSILE_CURRENT=60 ITEM_MAX_SPECIAL_ENERGY=1300 ITEM_CURRENT_SPECIAL_ENERGY=1300 ITEM_METROID_COUNT=22 ITEM_ADN=1
+none 60
+none free 600
+none 30
+
+# On to the seal. It takes the DNA, fills her up, and the first pool runs out
+right x>-240 60
+none 90
+none free 2500
+none 200
+none free 1800
+expect off LE_HazarousPool_001
+expect ITEM_WEAPON_MISSILE_CURRENT 84
+
+# Down where the poison was
+right x>1100 120
+none ground 90
+l+@near+y* alone<700 300
+right x>1500 120
+none ground 90
+l+@near+y* alone<700 300
+left x<900 120
+none ground 90
+l+@near+y* alone<700 300
+none 10
+mark down
+
+# Through the tunnel as the ball, up its end, round by the Spider Ball and over the block that a bomb breaks. She falls through
+right x>1840 200
+down 5
+none 5
+down ball 30
+none 5
+l+along x>2750 200
+l+along x>2920 90
+l+along x>3500 200
+none 8
+b 10
+l+right 12
+l+along y>90 60
+l+along x<2985 120
+none 10
+mark on_block
+y 3
+none y<-200 90
+none 20
+up 5
+none 5
+up stands 40
+none 5
+mark block_is_open
+
+# At once a missile up through the hole, before the block is back, and up
+l+r+@90 6
+l+r+@90+y 4
+l+r+@90 8
+mark missile
+b 13
+down 3
+none 3
+down 3
+l+right 10
+l+up y>650 90
+l+up 10
+l+right x>3180 60
+none 40
+
+# From there alone the block in the way can be pulled off
+up 5
+none 5
+up stands 40
+none 10
+right 2
+none 8
+l+@0 12
+mark aims
+l+@0+y 25
+l+y+left 40
+none 60
+expect off LE_GrappleDest_005
+expect ITEM_WEAPON_MISSILE_CURRENT 83
+
+# Back down through a block for bombs, and on to the right
+down 5
+none 5
+down ball 30
+none 5
+left x<3225 60
+none 20
+y 3
+none y<450 90
+none y<150 120
+none 10
+right y<-200 120
+right y<-540 120
+right x>4100 40
+none 5
+up 5
+none 5
+up stands 40
+l+@near+y* alone<700 400
+none 20
+left x<4110 60
+none 15
+right x>4262 60
+none 20
+
+# Up at the grapple point, round behind the block that is gone now, and over the top to where the second seal is
+b 16
+l+@90 4
+l+@90+y 22
+mark hangs
+left+b 10
+none 10
+left+b 10
+left 14
+none ground 40
+left x<3560 120
+none 10
+l+left 5
+l+up y>740 90              # the block was here
+l+up 10
+l+right x>3660 60
+none 20
+right x>4880 400
+none ground 90
+up 5
+none 5
+up stands 40
+right x>5600 200
+none 30
+mark second_seal

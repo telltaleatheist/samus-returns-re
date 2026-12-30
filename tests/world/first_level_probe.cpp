@@ -51,6 +51,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
+#include "game/world/ball_movement.h"
 #include "game/world/scanning_pulse.h"
 #include "platform/fs/storages.h"
 #include "platform/gfx/settings_renderer.h"
@@ -256,6 +257,7 @@ struct Command {
     std::string text;
     float x = 0, y = 0;                              // the stick
     bool at_nearest = false;                         // it follows the nearest creature
+    float along = 0;                                 // the Spider Ball, along what it holds on to: 1 is to the right on a floor
     std::vector<std::pair<int, bool>> buttons;       // each held, or pressed again and again
     std::string until;                               // empty: for `most` steps
     char than = 0;
@@ -275,6 +277,7 @@ bool read_controls(const std::string& text, Command& to) {
         if (one == "left" || one == "right") to.x = one == "left" ? -1 : 1;
         else if (one == "up" || one == "down") to.y = one == "down" ? -1 : 1;
         else if (one == "@near") to.at_nearest = true;
+        else if (one == "along" || one == "back") to.along = one == "along" ? 1 : -1;
         else if (one[0] == '@') {
             const float angle = std::strtof(one.c_str() + 1, nullptr) * 0.017453292f;
             to.x = std::cos(angle), to.y = std::sin(angle);
@@ -329,9 +332,15 @@ std::ifstream lines;
 std::string goes_on_in, goes_on_after;               // another file, and the mark that it is read from
 
 void expect(std::istringstream& words) {
-    std::string what;
+    std::string what, name;
     float least = 0;
-    words >> what >> least;
+    words >> what;
+    if (what == "off") {                             // a thing of the level
+        words >> name;
+        const CEntity* const its = game_entities().find(StringId(name.c_str()), 0xFF);
+        return its && !its->on ? void(std::printf("ok: step %u: %s is off\n", step_now, name.c_str())) : fail("step " + std::to_string(step_now) + ": " + name + " isn't off");
+    }
+    words >> least;
     if (what == "gone") return blocks_shown() ? fail("step " + std::to_string(step_now) + ": hidden blocks are still shown") : void(std::printf("ok: step %u: no hidden blocks are shown\n", step_now));
     const bool is_light = !g_game->m_first_fade.m_is_out && !g_game->m_first_fade.m_fade_in_waits;
     const bool good = what == "light" ? is_light : what == "area" ? !(g_game->m_scenario == StringId("s000_surface")) : what == "energy" ? energy() >= least : what == "seen" ? squares_seen() >= least : what == "lit" ? float(squares_lit()) >= least : what == "shown" ? float(blocks_shown()) >= least : amount(what.c_str()) >= least;
@@ -357,12 +366,13 @@ struct Lies {
 constexpr Lies kLies[] = {{"nothing", {}, {}, 0}, {"hud", {52, 0, 198, 64}, {78, 22, 668, 216}, 0}, {"title", {0, 100, 320, 40}, {240, 796, 1440, 180}, 0},
                           {"menu", {0, 0, 320, 240}, {240, 0, 1440, 1080}, 0.7f}, {"ride", {0, 0, 320, 240}, {1176, 32, 648, 486}, 0.55f}, {"loading", {0, 0, 320, 240}, {240, 0, 1440, 1080}, 0}};
 constexpr ViewRect kRideAsked{1349, 32, 475, 356};    // smaller, so that it is clear of the elevator's question, from there to the ride's end
+bool is_new_game = true;                             // else the HUD has more parts than the first level's
 std::string came;                                    // which came one after another since it was last asked for
 
 void look_at_view() {
     static int before = -1;
     static uint32_t since_then = 0;
-    if (!g_one_view) return;
+    if (!g_one_view || !is_new_game) return;
     const int now_shown = int(g_one_view->shown());
     Lies wanted = kLies[now_shown];
     static bool asked = false;
@@ -389,6 +399,24 @@ void expect_came(std::istringstream& words) {
     came.clear();
 }
 
+// In place of the title and a new game: that level from that starting point, with these items.
+void begin_in(std::istringstream& words) {
+    std::string level, start;
+    words >> level >> start;
+    is_new_game = false;
+    GameObject& game = *g_game;
+    game.begin_profile(String("profile0"));
+    if (!script::call("Init.InitGameBlackboard") || !script::call("Game.SaveNewGame")) fail("the game's scripts begin a new game");
+    game.m_board.set(String("GAME").hash(), StringId("DNAMechIntroDone"), true);   // the first seal of all has been seen
+    for (std::string one; words >> one;) {
+        const size_t is = one.find('=');
+        game.m_board.set(String("PLAYER_INVENTORY").hash(), StringId(one.substr(0, is).c_str()), is == std::string::npos ? 1.0f : std::strtof(one.c_str() + is + 1, nullptr));
+    }
+    game.ask_for_mode(String("INGAME"));
+    game.ask_for_scenario(String("c10_samus"), String(level.c_str()), String(start.c_str()), StringId("samus"), 0, String(""), String(""));
+    game.m_skip_recovery_once = true;                // the game would restart first
+}
+
 // Words that take no step. False for one that isn't known.
 bool obeys(const std::string& line) {
     std::istringstream words(line);
@@ -403,6 +431,7 @@ bool obeys(const std::string& line) {
     if (what == "sees") return words >> name, sees(name), done.push_back(line), true;
     if (what == "came") return expect_came(words), done.push_back(line), true;
     if (what == "expect") return expect(words), done.push_back(line), true;
+    if (what == "begin") return begin_in(words), done.push_back(line), true;
     if (!asks) return false;
     float across = 2000, up = 900, wide = 50;
     if (what == "map") words >> across >> up >> wide, draw_map(across, up, wide);
@@ -451,6 +480,11 @@ void at_step(uint32_t frame) {
         if (wrong && !asks) return tell_state(), draw_map(2000, 900, 50), request_close();
     }
     if (!now && !next_command()) return request_close();
+    if (now->along != 0) {
+        const auto* const ball = who() ? dynamic_cast<const CMorphBallMovement*>(who()->way(Way::kMovement)) : nullptr;
+        now->x = now->along, now->y = 0;
+        if (ball && ball->moves_as != BallWay::kRolls) now->x = now->along * ball->m_normal.y, now->y = -now->along * ball->m_normal.x;
+    }
     if (float angle = 0; now->at_nearest) {
         const bool there = who() && find_nearest(&angle);
         now->x = there ? std::cos(angle * 0.017453292f) : 0, now->y = there ? std::sin(angle * 0.017453292f) : 0;
