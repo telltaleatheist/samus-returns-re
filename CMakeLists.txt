@@ -134,6 +134,7 @@ add_library(msr_game STATIC
   src/game/behavior/wallfire_behaviors.cpp
   src/game/behavior/omega_behaviors.cpp
   src/game/behavior/zeta_behaviors.cpp
+  src/game/behavior/ridley_behaviors.cpp
   src/game/camera/animated_camera.cpp
   src/game/camera/boss_camera.cpp
   src/game/camera/boundary_camera.cpp
@@ -392,6 +393,7 @@ add_library(msr_game STATIC
   src/game/world/queen_ai.cpp
   src/game/world/queen_inside.cpp
   src/game/world/queen_mouth.cpp
+  src/game/world/ridley_ai.cpp
   src/game/world/ridley_room.cpp
   src/game/world/ridley_storm.cpp
   src/game/world/queen_attacks.cpp
@@ -1138,6 +1140,9 @@ add_executable(babies_probe EXCLUDE_FROM_ALL tests/world/babies_probe.cpp)
 target_link_libraries(babies_probe PRIVATE msr_game)
 add_executable(larva_ai_probe EXCLUDE_FROM_ALL tests/world/larva_ai_probe.cpp)
 target_link_libraries(larva_ai_probe PRIVATE msr_game)
+add_executable(ridley_in_play_probe EXCLUDE_FROM_ALL tests/world/ridley_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(ridley_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(ridley_in_play_probe PRIVATE tests/graphics)
 add_executable(queen_in_play_probe EXCLUDE_FROM_ALL tests/world/queen_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(queen_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(queen_in_play_probe PRIVATE tests/graphics)
@@ -1401,6 +1406,10 @@ add_executable(diggernaut_drills_probe EXCLUDE_FROM_ALL tests/world/diggernaut_d
 target_link_libraries(diggernaut_drills_probe PRIVATE msr_game)
 add_executable(queen_combos_probe EXCLUDE_FROM_ALL tests/world/queen_combos_probe.cpp)
 target_link_libraries(queen_combos_probe PRIVATE msr_game)
+add_executable(hung_model_probe EXCLUDE_FROM_ALL tests/world/hung_model_probe.cpp)
+target_link_libraries(hung_model_probe PRIVATE msr_game)
+add_executable(ridley_ai_probe EXCLUDE_FROM_ALL tests/world/ridley_ai_probe.cpp)
+target_link_libraries(ridley_ai_probe PRIVATE msr_game)
 add_executable(queen_ai_probe EXCLUDE_FROM_ALL tests/world/queen_ai_probe.cpp)
 target_link_libraries(queen_ai_probe PRIVATE msr_game)
 add_executable(queen_mouth_probe EXCLUDE_FROM_ALL tests/world/queen_mouth_probe.cpp)

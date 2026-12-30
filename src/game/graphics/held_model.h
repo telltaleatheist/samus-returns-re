@@ -17,8 +17,8 @@ struct HeldModel {
 
     void set_on(bool on) { if (m_object.m_on != on) if (m_object.set_on(on); on) m_attachment.carry(); }   // @ 0x00173314
     void set_shown(bool shown) { if (m_object.m_shown != shown) if (m_object.set_shown(shown); shown) m_attachment.carry(); }   // @ 0x0017334C
-    void set_place(const Vector3& place) { m_object.set_place(place), m_attachment.carry(); }      // @ 0x001733B0
-    void set_angles(const Vector3& angles) { m_object.set_angles(angles), m_attachment.carry(); }  // @ 0x00173384, in radians
+    void set_place(const Vector3& place) { if (!m_attachment.m_carrier) m_object.set_place(place), m_attachment.carry(); }      // @ 0x001733B0
+    void set_angles(const Vector3& angles) { if (!m_attachment.m_carrier) m_object.set_angles(angles), m_attachment.carry(); }  // @ 0x00173384, in radians
     void set_scale(const Vector3& scale) { m_object.set_scale(scale), m_attachment.carry(); }      // @ 0x0057D368
     void step_at_once(float seconds, bool hidden_too) { m_object.step_at_once(seconds, hidden_too), m_attachment.carry(); }   // @ 0x001D42CC
     void show_part(const StringId& name, bool shown);                        // @ 0x00553F20, nothing without a part of that name

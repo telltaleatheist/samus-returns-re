@@ -1,5 +1,5 @@
 // The game itself, without a window, with the storm over the surface as Samus comes back up: at the last save station it is far off, its lightning goes with one light, and it thunders softly. She walks into
-// the place where Ridley's scene begins, and stands beside her ship below the storm, whose lightning brightens the whole level and thunders loudly. A script turns it off, and the level is as before.
+// the place where Ridley's scene begins, and after it stands beside her ship below the storm, whose lightning brightens the whole level and thunders loudly. A script turns it off, and the level is as before.
 // Its pictures go into the folder MSR_PICTURES, if that is set. The program's argument is the first random number.
 #include "with_the_baby.h"
 
@@ -11,6 +11,7 @@
 #include "game/graphics/light_in_pass.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/surroundings.h"
+#include "game/world/cutscene.h"
 #include "game/world/ridley_storm.h"
 #include "game/world/sound_there.h"
 #include "game/world/sub_areas.h"
@@ -104,7 +105,7 @@ const Part kParts[] = {
          press({kRight});
          return false;
      }},
-    {"the scene ends", 900, [](uint32_t since) { return since > 60 && !is_ignored(); }},
+    {"the scene ends", 900, [](uint32_t since) { return since > 60 && !g_cutscenes.plays() && !is_ignored(); }},
     {"by the ship", 1300,
      [](uint32_t since) {
          look("ship", since, storm());

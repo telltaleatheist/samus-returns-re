@@ -87,7 +87,14 @@ void Attachment::carry_on() {
 }
 
 bool Attachment::follow() {
-    if (!m_effect) return false;
+    if (m_model) {                                     // it keeps its own size
+        ModelInPass& its = m_model->m_object;
+        if (!its.m_on || !its.m_shown) return false;
+        find_place(of_matrix(m_carrier->m_place.matrix()));
+        its.set_angles(m_place.angles());
+        its.set_place(m_place.place());
+        return true;
+    }
     EffectObject& its = m_effect->m_object;
     if (!its.m_on || !its.m_shown) return false;
     ObjectPlace whole = m_carrier->m_place;            // a model as an effect takes the angles and the size with it, particles only the matrix

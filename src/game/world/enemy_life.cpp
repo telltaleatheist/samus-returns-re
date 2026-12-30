@@ -344,7 +344,7 @@ void CEnemyLifeComponent::show_block(NamedValues& tag) {
 }
 
 // Left out: the spark of a hit, that its effects part can name a blood of its own (its +0x5C), the effect that some have in place of the flash
-// (0x26694C), and that a boss flashes its own way (its AI's vtable +0x160, 0x002E7228).
+// (0x26694C).
 void CEnemyLifeComponent::flash(const Hit& hit) {
     static const StringId kEffects("FX"), kBlood("system/fx/generic/blood.bcptl");
     if (!entity->part(kEffects)) return;
@@ -353,7 +353,8 @@ void CEnemyLifeComponent::flash(const Hit& hit) {
         shared_effects().fire(kBlood, hit.m_contact.m_at, angles_to({toward.x, -toward.y, toward.z}), entity->drift_factor, {1, 1, 1});
     }
     const CCharClassEnemyLifeComponent* const its = own();
-    if (!its) return;
+    CAIComponent* const ai = ai_of(*entity);
+    if (!its || (ai && ai->flashes(its->m_flash_for))) return;
     if (!its->m_immune_effect) {
         m_flash_left = its->m_flash_for;
         if (m_flash_left > 0) show_flash(true);

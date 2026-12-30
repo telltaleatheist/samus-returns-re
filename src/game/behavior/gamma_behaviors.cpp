@@ -95,9 +95,11 @@ bool is_none(float x) { return plane::near(x, 0, 0.001f); }
 
 void CChaseTargetAction::find_distances(CAIComponent& ai, const CAttack* attack) {
     if (!ai.own()) return;
+    float least = 0, most = 0;
+    ai.own()->chase_distances(*m_entity, &least, &most);
     const auto by_class = [&] {
-        m_goes_least = m_least < 0 ? ai.own()->m_least_chase : m_least;
-        m_goes_most = m_most < 0 ? ai.own()->m_most_chase : m_most;
+        m_goes_least = m_least < 0 ? least : m_least;
+        m_goes_most = m_most < 0 ? most : m_most;
     };
     by_class();
     if (!attack) return;
@@ -108,7 +110,8 @@ void CChaseTargetAction::find_distances(CAIComponent& ai, const CAttack* attack)
 void CChaseTargetAction::begin() {
     m_time = 0;
     m_does = Does::kStands;
-    m_goal = {0, 0, 0};
+    m_how_much = 0;
+    m_look = m_goal = {0, 0, 0};
     if (CAIComponent* const ai = m_entity ? ai_of(m_entity) : nullptr) find_distances(*ai, ai->m_chosen);
 }
 
@@ -187,6 +190,8 @@ BehaviorStatus CChaseTargetAction::run(float delta) {
         order.place = goal;
         navigation->order(order, true);
         m_goal = goal;
+        m_how_much = how_much;
+        m_look = look;
     }
     return kRunning;
 }

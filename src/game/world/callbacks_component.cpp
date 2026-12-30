@@ -282,6 +282,16 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 16: case 17: case 24: case 27: case 32: case 34: case 58: case 61: case 69: case 70: case 73: case 92: case 98: case 99: case 119: case 122: case 123: case 141: case 146: case 158: case 189: case 190: case 191: case 193: case 225: case 243:   // 0x00357DA8. Left out: the other kinds that come there
             if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->happened(kind, arguments);
             return;
+        case 152: {   // 0x003591B4
+            static const StringId kItem("Item Name"), kHide("Hide Item"), kAgain("Reset Material Animation");
+            String item;
+            bool out = true, again = true;
+            arguments->get(kItem.hash(), &item);
+            arguments->get(kHide.hash(), &out);
+            arguments->get(kAgain.hash(), &again);
+            leave_out_scenery(StringId(item.c_str()), out, again);
+            return;
+        }
         case 153: {   // 0x00359804
             static const StringId kPreset("Preset"), kWay[] = {StringId("DirX"), StringId("DirY"), StringId("DirZ")};
             String preset;
@@ -448,7 +458,7 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         // Nothing in the original either.
         case 26: case 36: case 39: case 41: case 46: case 52: case 53: case 63: case 65: case 75: case 97: case 102: case 103: case 104: case 105:
         case 107: case 110: case 125: case 126: case 133: case 134: case 135: case 136: case 139: case 143: case 144: case 145: case 149: case 150:
-        case 159: case 160: case 166: case 168: case 194: case 195: case 196: case 198: case 200: case 201: case 202: case 211: case 226: case 227:
+        case 157: case 159: case 160: case 166: case 168: case 194: case 195: case 196: case 198: case 200: case 201: case 202: case 211: case 226: case 227:
             return;
         default: log_once("What an action sets off with number " + std::to_string(kind) + " isn't ported");
     }

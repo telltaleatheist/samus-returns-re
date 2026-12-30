@@ -62,6 +62,9 @@ class CCharClassAIComponent : public CCharClassComponent {
     virtual bool asks_about(const CEntity& /*own*/, const Hit& hit) const { return !(hit.m_kinds & kScrewAttack); }
     virtual bool ignores(const CEntity& /*own*/, const Hit&) const { return false; }
 
+    // How far from its target that creature stays as it goes after it, where neither its attack nor its tree says so. vtable +0x44. @ 0x005BAA30
+    virtual void chase_distances(const CEntity& /*own*/, float* least, float* most) const { *least = m_least_chase, *most = m_most_chase; }
+
     // What a blow does to its creature. vtable +0x3C. @ 0x005BAA44
     virtual Struck struck(const CEntity& /*own*/) const { return Struck::kNothing; }
     // The same when she strikes back at that hit of its: in the original one function, with a null there for any other blow.
@@ -191,6 +194,9 @@ class CAIComponent : public CComponent {
     // And was hurt by it. vtable +0xA4. Left out: that its state hears of it (the state's vtable +0x48), which does nothing in any that is ported. @ 0x0025BBA0
     virtual void was_hurt(const Hit& /*hit*/) { m_since_hurt = 0; }
 
+    // Its creature shows for so long that it was hurt; false: not in a way of its own. vtable +0x160. Left out: a boss's own (0x002E7228). @ 0x00255EF4
+    virtual bool flashes(float /*seconds*/) { return false; }
+
     // The Beam Burst did, or was kept off by its shield, and it lives. vtable +0x148. @ 0x00259564, 0x002E8D1C
     virtual void met_beam_burst(const Hit& /*hit*/, bool /*kept_off*/) {}
 
@@ -312,11 +318,11 @@ class CAIComponent : public CComponent {
  protected:
     static bool is_level_path(const char* name);
     virtual void preset_changed() {}                                 // vtable +0x94
+    virtual void ignored_changed() {}                                // vtable +0x164. @ 0x00256D24
 
  private:
     bool push(CEntity& by);                                          // whether it had an action for it. @ 0x0025BC64
     int32_t nearest_path(const List<String>& names) const;           // -1 for none. @ 0x005A1AFC
-    virtual void ignored_changed() {}                                // vtable +0x164. @ 0x00256D24
 
  public:
     bool m_placeholder = true;                       // +0x2D

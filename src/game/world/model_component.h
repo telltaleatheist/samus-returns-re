@@ -50,8 +50,9 @@ class CModelUpdaterComponent : public CComponent {
     void set_angle_offset(float x, float y, float z);                // @ 0x003A87A0
     void load_by_fusion(const char* file, const char* fusion_file);  // @ 0x003A839C
 
-    void link_to(MemoryStream& given);                               // @ 0x003AAC48, not ported: it says so in the log
-    void unlink(MemoryStream& given);                                // @ 0x003AAD80, not ported
+    // Its model hangs from now on on a joint of another entity's, so far from it and turned so. Left out: that it stays where it is by that joint, which no level asks for. @ 0x003AAC48, 0x003AA630
+    void link_to(MemoryStream& given);
+    void unlink();                                                   // @ 0x003AADE8, 0x003AAD80
 
     HeldModel* m_held = nullptr;                     // +0x30
     int32_t m_pass = -1;                             // +0x34, below 0: the world
@@ -66,7 +67,8 @@ class CModelUpdaterComponent : public CComponent {
     Vector3 m_place_offset{0, 0, 0};                 // +0x54
     Vector3 m_angle_offset{0, 0, 0};                 // +0x60
     bool m_turned_around = false;                    // +0x6C; nothing ported sets it
-    // +0x70 not kept, 624 bytes: what an action does to it: where it looks, joints that are pulled, its materials' colors; and what it hangs on
+    // +0x70 not kept, 620 bytes: what an action does to it: where it looks, joints that are pulled, its materials' colors
+    ObjectRef m_hangs_on;                            // +0x2DC, the same part of another entity
     bool m_steps_at_once = false;                    // +0x2E0, its joints are there as soon as it has stepped, not when the scene steps
 
  protected:

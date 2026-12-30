@@ -6,7 +6,6 @@
 
 namespace msr::game {
 
-// None: the last boss that came out isn't Ridley. Left out: the original takes +0xA90 to +0xA9C of his AI, which isn't ported (0x001208B0, 0x0034A990), so there is never one, and the log says so once.
-std::optional<Bounds2> ridleys_room();
+std::optional<Bounds2> ridleys_room();               // none: the last boss that came out isn't Ridley
 
 }  // namespace msr::game

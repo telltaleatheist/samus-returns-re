@@ -180,7 +180,9 @@ The sign's item is `ITEM_FAKE_POWER_BOMB`, which no script or actor of the game 
 
 **The Queen's death** (`metroidqueendeath`), 528 steps, begun by the same script as she dies. She rears up, bursts and dissolves, and Samus stands before what is left. If a bomb or a Power Bomb killed her the ball flies out of her mouth first; an action's event 64 (0x35A604) hides it if none did.
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; 140, which gives a boss's model in the scene the colors for its life (0x35A700; [alpha.md](alpha.md), "Not ported") and is missing in the two in which the Queen spits the ball out; and 165.
+**Ridley comes** (`ridley1`), 621 steps, begun by the script of `s110_surfaceb` through `TG_Ridley1`. Samus and the Baby reach her ship, he drops out of the storm, and he has the Baby. As it ends he is there with it in his hand, and the fight's camera is on ([ridley.md](ridley.md)). By event 152 it hides two things of the scenery for a while, and shows the storm's two models.
+
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 140, which gives a boss's model in the scene the colors for its life (0x35A700; [alpha.md](alpha.md), "Not ported") and is missing in the two in which the Queen spits the ball out; and 165.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is

@@ -30,7 +30,7 @@ struct DeathCameras {
     bool m_is_named = false;                         // +0x00, which nothing found asks for
     bool m_other_way = false;                        // +0x01, "InvertAng"
     bool m_other_side = false;                       // +0x02, "InvertSide"
-    float m_goes_for = 0;                            // +0x04, seconds
+    float m_goes_for = 1.0f;                         // +0x04, seconds
     Camera m_from_afar;                              // +0x08
     Camera m_close;                                  // +0x1C
 };

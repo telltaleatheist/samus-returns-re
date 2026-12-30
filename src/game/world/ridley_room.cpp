@@ -1,12 +1,12 @@
 #include "game/world/ridley_room.h"
 
-#include "game/world/component.h"
+#include "game/world/ridley_ai.h"
 
 namespace msr::game {
 
 std::optional<Bounds2> ridleys_room() {
-    log_once("The Baby Metroid doesn't go along its path in Ridley's fight: his room is his AI's, which isn't ported");
-    return std::nullopt;
+    const CRidleyAIComponent* const his = ridley();
+    return his ? std::optional(his->m_room) : std::nullopt;
 }
 
 }  // namespace msr::game

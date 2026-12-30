@@ -320,7 +320,7 @@ dissolving material on Samus in the first level, which the game never does, and 
 **Who has one:** every creature that dissolves, for its death. And kind 4 of an effect (0x2657FC), 8 calls in the actor files and 4 events: on Samus and the Morph Ball (`ShieldImmuneFX`), as she becomes the ball, and in cutscenes. Such a one is laid on its entity's own model as it is switched on (0x1E0858),
 wherever its `LinkType` would put it, and taken off as it is switched off or its entity is turned off. It isn't hidden with its entity.
 
-**Not ported:** lights and models that hang on a model (0x3AA630 has the models').
+**A model** can hang on another as well: [entities.md](entities.md), "The model". **Not ported:** lights that hang on a model.
 
 **Not ported:** what waits for an effect to end, the damage numbers that the same object has, the Spider Ball's boost (0x341EC8), a second part of a creature that blocks (the end of 0x3648F8), and blood of a creature's own (its effects part's +0x5C).
 

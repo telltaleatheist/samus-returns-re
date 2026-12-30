@@ -65,7 +65,8 @@ class CChaseTargetAction : public CGotoAction {
     BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x0028297C
     void ends(BehaviorStatus how) override;                          // it stands. @ 0x00282C7C
 
-    // +0x18 not kept, 16 bytes: how fast it goes and where it looks
+    float m_how_much = 0;                            // +0x18, of its speed
+    Vector3 m_look{0, 0, 0};                         // +0x1C, where it is to look
     Vector3 m_goal{0, 0, 0};                         // +0x28
     float m_near = 50.0f;                            // +0x34, without an attack, or where it can't get to it
     bool m_keeps_look = false;                       // +0x38, once it is there

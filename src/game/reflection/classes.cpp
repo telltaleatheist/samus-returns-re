@@ -19,6 +19,7 @@
 #include "game/behavior/value_behaviors.h"
 #include "game/behavior/wallfire_behaviors.h"
 #include "game/behavior/omega_behaviors.h"
+#include "game/behavior/ridley_behaviors.h"
 #include "game/behavior/zeta_behaviors.h"
 #include "game/behavior/composites.h"
 #include "game/behavior/target_distance_condition.h"
@@ -189,6 +190,7 @@
 #include "game/world/robot_ai.h"
 #include "game/world/persistence_component.h"
 #include "game/world/omega_ai.h"
+#include "game/world/ridley_ai.h"
 #include "game/world/zeta_ai.h"
 #include "game/world/zeta_movement.h"
 
@@ -628,7 +630,12 @@ std::span<CClass* const> all_classes() {
         &game::CRamulkenRushAttack::s_class,
         &game::CCharClassRamulkenAIComponent::s_class,
         &game::CRamulkenAIComponent::s_class,
+        &game::CRidleyChaseTargetAction::s_class,
+        &game::CRidleyFlyingChaseTargetAction::s_class,
+        &game::CCharClassRidleyAIComponent::s_class,
         &game::CTunableCharClassRidleyAIComponent::s_class,
+        &game::CRidleyAIComponent::s_class,
+        &game::CRidleyAttackComponent::s_class,
         &game::CCharClassRockIcicleAIComponent::s_class,
         &game::CRockIcicleAIComponent::s_class,
         &game::CRobotAIComponent::s_class,

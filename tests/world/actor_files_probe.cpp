@@ -68,6 +68,7 @@
 #include "game/world/wallfire_ball_ai.h"
 #include "game/world/diggernaut_ai.h"
 #include "game/world/queen_ai.h"
+#include "game/world/ridley_ai.h"
 #include "game/world/queen_plasma_balls.h"
 #include "game/world/diggernaut_rock.h"
 #include "game/world/diggernaut_lasers.h"
@@ -306,6 +307,17 @@ void show_part(const CCharClassComponent& part) {
         const auto show = [](const auto&... each) { (show_one(each), ...); };
         show(p->m_arc_lasts, p->m_arc_goes_at, p->m_time_to_fail, p->m_most_grappled, p->m_most_stun_damage, p->m_most_stunned, p->m_least_camera_ahead, p->m_most_camera_ahead, p->m_camera_speed,
              p->m_camera_speed_back, p->m_inside_damage_every, p->m_most_inside, p->m_life_stagger_value, p->m_life_stagger_factor, p->m_death_camera, p->m_death_close_camera);
+        const DeathCameras& cameras = p->m_death_cameras;
+        show(cameras.m_is_named, cameras.m_other_way, cameras.m_other_side, cameras.m_goes_for);
+        for (const DeathCameras::Camera* const one : {&cameras.m_from_afar, &cameras.m_close}) show(one->m_frame, one->m_comes, one->m_factor, one->m_comes_for, one->m_file);
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassRidleyAIComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_least_flying, p->m_most_flying, p->m_least_flying_high, p->m_most_flying_high, p->m_high_from, p->m_flies_at, p->m_least_flies_2, p->m_most_flies_2, p->m_least_walks_2,
+             p->m_most_walks_2, p->m_least_flies_3, p->m_most_flies_3, p->m_least_walks_3, p->m_most_walks_3, p->m_walks_after_forced, p->m_forced_after, p->m_stage_2_from, p->m_stage_3_from,
+             p->m_drained_first, p->m_drained_second, p->m_sweep_least_to_wall, p->m_sweep_stops_from_wall, p->m_sweep_goes_past, p->m_shock_wave_radius, p->m_fire_balls_air_speed,
+             p->m_fire_balls_ground_speed, p->m_grab_stops_from_wall, p->m_grab_goes_past, p->m_sweep_forced_from, p->m_hurt_sound_1, p->m_hurt_sound_2, p->m_least_between_sounds,
+             p->m_most_between_sounds);
         const DeathCameras& cameras = p->m_death_cameras;
         show(cameras.m_is_named, cameras.m_other_way, cameras.m_other_side, cameras.m_goes_for);
         for (const DeathCameras::Camera* const one : {&cameras.m_from_afar, &cameras.m_close}) show(one->m_frame, one->m_comes, one->m_factor, one->m_comes_for, one->m_file);

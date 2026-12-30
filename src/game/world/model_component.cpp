@@ -9,6 +9,7 @@
 #include "game/base/named_values.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_in_pass.h"
@@ -19,6 +20,7 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/grab_component.h"
 #include "game/world/interpolation_component.h"
 #include "game/world/texture_folders.h"
@@ -34,7 +36,7 @@ void CModelUpdaterComponent::declare(Declare<CModelUpdaterComponent>& d) {
     using C = CModelUpdaterComponent;
     d.function<&C::set_mesh_visible>("SetMeshVisible");
     d.told<&C::link_to>("LinkTo", "ssbfffbfff");
-    d.told<&C::unlink>("Unlink", "");
+    d.function<&C::unlink>("Unlink");
     d.function<&C::set_place_offset>("SetPosWorldOffset");
     d.function<&C::set_angle_offset>("SetAngWorldOffset");
     d.function<&C::load_by_fusion>("LoadModelByFusion");
@@ -102,12 +104,13 @@ void CModelUpdaterComponent::pre_begin_play() {
     m_angle_offset = its.angle_offset;
 }
 
-// Left out: what its entity's grapple part has to say, what an action calls, and a model that hangs on another. docs/entities.md, "The model".
+// Left out: what its entity's grapple part has to say, and what an action calls. docs/entities.md, "The model".
 void CModelUpdaterComponent::step(float delta) {
     CComponent::step(delta);
     if (!m_held) return;
-    Vector3 at = shown_place(*entity), angles = shown_angles(*entity);
-    if (m_turned_around) angles.y = canonical(entity->place.angles().y - 0x1.921fb6p1f);
+    const bool hangs = m_hangs_on.get();
+    Vector3 at = hangs ? Vector3{0, 0, 0} : shown_place(*entity), angles = hangs ? Vector3{0, 0, 0} : shown_angles(*entity);
+    if (!hangs && m_turned_around) angles.y = canonical(entity->place.angles().y - 0x1.921fb6p1f);
     if (m_shakes_for > 0) {
         m_since_shake = canonical(m_since_shake + delta);
         if (std::bit_cast<int32_t>(m_since_shake) > std::bit_cast<int32_t>(kShakesEach)) {
@@ -206,8 +209,32 @@ void CModelUpdaterComponent::turned(const Vector3& angles) {
 
 bool CModelUpdaterComponent::is_out_of_view() const { return m_held && m_held->m_object.m_unseen; }
 
-void CModelUpdaterComponent::link_to(MemoryStream&) { log_once("A model that is hung on another stays where it is, as that isn't ported"); }
-void CModelUpdaterComponent::unlink(MemoryStream&) {}
+// What it is registered with has a yes or no before the angles (0x003A86E8), and here they are read as if it weren't there (0x003AAD6C): so what a script says of them is lost.
+void CModelUpdaterComponent::link_to(MemoryStream& given) {
+    Text other, joint;
+    uint8_t stays = 0;
+    Vector3 place{0, 0, 0}, angles{0, 0, 0};
+    given.read_text(other);
+    given.read_text(joint);
+    given.read(&stays, 1);
+    for (float* const each : {&place.x, &place.y, &place.z, &angles.x, &angles.y, &angles.z}) given.read(each, sizeof *each);
+    const CEntity* const whose = m_held ? game_entities().find(StringId(other), EntityLists::kAsScripts) : nullptr;
+    auto* const its = whose ? dynamic_cast<CModelUpdaterComponent*>(whose->way(Way::kModelUpdater)) : nullptr;
+    if (!its || !its->m_held) return;
+    if (stays) log_once("A model that is hung on another where it is hangs elsewhere, as that isn't ported");
+    unlink();
+    Matrix at;
+    const StringId name(joint);
+    if (!its->m_held->m_object.m_item->joint_place(name, at)) return;
+    m_hangs_on = ObjectRef(its);
+    m_held->m_attachment.hang_on(its->m_held->m_attachment, its->m_held->m_object.m_item->joint_number(name), place_turn_and_scale(place, angles, {1, 1, 1}));
+}
+
+void CModelUpdaterComponent::unlink() {
+    if (!m_hangs_on.get()) return;
+    m_held->m_attachment.let_go();
+    m_hangs_on.clear();
+}
 
 void animate_materials_again(const CEntity& entity) {
     CComponent* const its = entity.way(Way::kModelUpdater);

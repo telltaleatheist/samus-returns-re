@@ -10,11 +10,11 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 ## In short
 
-**Nobody can finish the game yet.** Ridley is missing whole, and so are most of the scenes and the credits. That is some 240 KB of the original's code.
+**Nobody can finish the game yet.** Ridley comes, flies and can be hurt, but he never attacks and can't be beaten. Most of the scenes and the credits are missing too. That is some 200 KB of the original's code.
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
-**Where a game stops today:** beside the ship on the surface, where Ridley does nothing yet. The Queen can be beaten ([queen.md](queen.md), "Played with the buttons alone"). The ten Metroids are as in the original, and the valve breaks with the tenth ([larva.md](larva.md), tried).
+**Where a game stops today:** beside the ship on the surface, where Ridley flies after her and never attacks ([ridley.md](ridley.md)). The Queen can be beaten ([queen.md](queen.md), "Played with the buttons alone"). The ten Metroids are as in the original, and the valve breaks with the tenth ([larva.md](larva.md), tried).
 
 ## The way
 
@@ -29,7 +29,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 | 7 | on to the left: the scene `metroidhatchlingintro`, and from then on **the Baby** follows her | below, "The Baby" | the scene plays, and it follows her from then on (tried, walked) |
 | 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [baby.md](baby.md), "It eats walls of crystal" | it eats them (tried, walked) |
 | 9 | the elevator up to `s110_surfaceb`; more walls for the Baby, then the open surface with `SaveStation_004` | the same | all of it works (tried, walked) |
-| 10 | up to `TG_Ridley1`. The picture goes dark, she stands beside her ship, and **Ridley** comes | below, "Ridley and the surface" | she stands by the ship; he does nothing (tried, walked) |
+| 10 | up to `TG_Ridley1`. The picture goes dark, she stands beside her ship, and **Ridley** comes | below, "Ridley and the surface" | his scene plays, and he flies after her with the Baby in his hand; he never attacks (tried; the way there is walked) |
 | 11 | the scene `ridley4`, the credits, the scene `postcredits`, and the title screen or, the first time, a screen of its own | below, "The ending" | `ridley4` is passed over, then nothing more happens (tried) |
 
 Row 4's rooms lie in a line: the doors `Door011` to `Door017` follow each other.
@@ -129,18 +129,18 @@ It is ported, but for what it does to Ridley: [baby.md](baby.md). Its actor come
 - It **follows her** around walls and through doors, plays while she stands, and jumps to a place out of the picture when Phase Drift leaves it behind.
 - It **looks for walls of crystal** in the picture (0x3CDD7C), and while she stands still it flies there and eats them (0x29AD9C).
 - **While she uses something** it waits beside her hand, and it rides along in an elevator.
-- **In the second part of Ridley's fight** it flies to and fro behind the ship. It needs his room for that, which his AI has to give (`ridleys_room`, row 15).
+- **In the second part of Ridley's fight** it flies to and fro behind the ship. His AI gives it his room for that.
 - **Ridley's fight needs it**: it drains him.
 
 ## Ridley and the surface
 
-**The storm** is ported, below. His fight comes next.
+**The storm** is ported, below. Of Ridley, what he is and what is there of him: [ridley.md](ridley.md).
 
 - **The clouds** at the top (`LE_RidleyClouds`) are drawn (tried). By the level's file whoever goes into them is hurt, without being thrown; that wasn't tried.
 - **Three parts of the fight.** After the first comes the scene `ridley2`, after the second `ridley3`, each by a camera of its own (0x5BF6C8 and the class of file 737).
 - **His attacks:** claws, a stamp, the tail in four ways, a landing and a take-off, balls of fire, a sweep of fire, and a grab. 0x5A2448 picks the next one by conditions.
 - **The Baby drains him**, seen in `ridleydrained`, in four takes for the sides and the hands.
-- **Action events that ours doesn't know**: 152 (0x3591B4), 165 (0x35A684). 187 and 188 (0x359CA4, 0x359CE8), which say how near the camera may come, are ported.
+- **An action event that ours doesn't know**: 165 (0x35A684). 152 (0x3591B4), which hides or shows a thing of the scenery, and 187 and 188 (0x359CA4, 0x359CE8), which say how near the camera may come, are ported.
 
 ### The storm
 
@@ -168,7 +168,7 @@ After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08)
 
 ## Small things
 
-- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `ridley1` to `ridley4`, `ridleydrained`, `postcredits`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
+- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `ridley2` to `ridley4`, `ridleydrained`, `postcredits`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
 - **Two things in the background** of Area 10, `LE_Event_1001` and `LE_Event_1002`, pass once each. Not looked at.
 - **A function for scripts** that isn't ported and that only matters here: `SetSafeFarPlaneFactor`, under 140 bytes.
 
@@ -194,18 +194,19 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 12 | the Baby, second part: the walls of crystal | the way back is open up to the elevator, and on the surface | **done**, 4.0 | 3 | 11 |
 | 13 | the Baby, third part: what it does as she uses something, and behind the ship in Ridley's fight | it does so at a save station, a recharge, a Teleport Station and an elevator, and behind the ship | **done**, 3.2 | 3 | 11 |
 | 14 | the storm, with its lights and clouds | the surface's script runs through; lightning, light and thunder, far off and at the ship ("The storm") | **done**, 7.0 | 5 | |
-| 15 | Ridley, first part: `ridley1`, settings, AI, the two chases, the choice of attacks | he comes, flies and is hurt | 33.1 | 8 | 14 |
-| 16 | Ridley: claws, stamp, tail, landing and take-off | each one hits her | 20.0 | 5 | 15 |
-| 17 | Ridley: the balls and the sweep of fire | each one hits her | 12.9 | 5 | 15 |
-| 18 | Ridley: the grab, and the Baby that drains him; `ridleydrained` | all four takes | 4.5 | 5 | 11, 15 |
-| 19 | Ridley: the change from part to part, with the cameras, `ridley2`, `ridley3` and `ridley4`; the whole fight played | he is beaten | 4.7 | 3 | 16 to 18 |
+| 15 | Ridley, first part: `ridley1`, settings, AI, the two chases, his touch, what hurts him ([ridley.md](ridley.md)) | he comes, flies and is hurt | **done**, 10.1 | 8 | 14 |
+| 16 | Ridley: what his attacks share and which comes next; landing, take-off, the swipes, the stomp | each one hits her, and he comes to the ground | 15 | 5 | 15 |
+| 16b | Ridley: the tail, in its four ways | each one hits her | 3.5 | 3 | 16 |
+| 17 | Ridley: the balls and the sweep of fire | each one hits her | 6.6 | 5 | 16 |
+| 18 | Ridley: the grab, and the Baby that drains him; `ridleydrained` | all four takes | 2.4 and part of the AI | 5 | 11, 16 |
+| 19 | Ridley: the change from part to part, with the cameras, `ridley2`, `ridley3` and `ridley4`; the whole fight played | he is beaten | 3.3 and part of the AI | 3 | 16 to 18 |
 | 20 | the credits: the mode, the names, the small scenes | they run through and can end | 28.6 | 8 | |
 | 21 | the end: saved as complete, `postcredits`, the way to the title screen | a finished game is one in the menu | 1.4 | 3 | 19, 20 |
 | 22 | on foot, Area 10 up to the Queen | with a gamepad's buttons alone | **done** | 5 | 1, 2 |
 | 23 | on foot, from the Queen to Ridley | the same | **done** with row 12, but not from her death on | 5 | 9, 12 |
 
-**Rows 3 to 7 and 9 were measured anew** (2026-12-30) without each class's registration, which was more than half of rows 3 and 4. Of row 3's 48.8 KB there are some 6 left to do for 3b, and 7.4 belong to rows 6, 8 and 9. Row 8 still has its first size.
+**Rows 3 to 7, 9 and 15 to 19 were measured anew** (2026-12-30) without each class's registration, which was more than half of rows 3 and 4. Of row 3's 48.8 KB there are some 6 left to do for 3b, and 7.4 belong to rows 6, 8 and 9. Row 8 still has its first size.
 
-Some 114 points in all, row 1 with it: 13 for the Metroids, 34 for the Queen, 14 for the Baby, 26 for Ridley, 11 for the ending, 16 for the rest.
+Some 117 points in all, row 1 with it: 13 for the Metroids, 34 for the Queen, 14 for the Baby, 29 for Ridley, 11 for the ending, 16 for the rest.
 
 **What can go side by side:** the Metroids, the Queen, the Baby, the storm with Ridley, the Spider Boost and the credits don't wait for each other. The levels' own starting points lead to each of them.

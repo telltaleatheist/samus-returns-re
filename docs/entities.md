@@ -208,6 +208,8 @@ takes the pointer, or empties it.
   "DC_Floor", where the file has it at rest, gives +0x38, turned around: how far the floor is below.
 - **Where it stands:** as the entity is moved and turned, the model is at once (the table above). In the part's step (0x3AAE4C) it gets both again with what is added to them: the settings' `m_vInitPosWorldOffset` and `m_vInitAngWorldOffset`,
   which the functions `SetPosWorldOffset` and `SetAngWorldOffset` change; half a turn less around y while +0x6C is set; and a **shake** (0x3A8388), which each 0.1 s moves it for one step by a random number along x and y.
+- **It can hang on another's joint** (`LinkTo`, 0x3AAC48, 0x3AA630; `Unlink`, 0x3AADE8). Then it goes and turns with that joint, with a place and angles of its own from there, and keeps its own size. While it hangs, where its entity stands doesn't
+  count (0x1733B0, 0x173384), nor in the part's step. In the game Ridley's hand holds the Baby so ([ridley.md](ridley.md)). `hung_model` compares it with the original.
 - **It steps in the scene.** Its joints also step with the entity, before that (0x1D42CC), so that what asks for a joint gets this step's, when any of these is so (0x3AB160 to 0x3AB1D0):
   - `SetSynchronousUpdate` was called for it (+0x2E0);
   - something hangs on it (the held model's +0xF8; [effects.md](effects.md), "What hangs on a model")
@@ -228,7 +230,7 @@ of the 127 actors with both calls has one `LoadModel`, before its `LoadAnimTree`
 given it (`AnimationTree::belong_to`), as in the original.
 
 **Left out of the step:** what the animation part says ("Look At Target", "Material Property Transition" and "Invert Model Rotation" of an action, 0x3A9714, 0x3A9DF8), joints that scripts pull (0x3A9B9C)
-(+0x168), and what is marked above. **Not ported:** a model that hangs on another's joint (`LinkTo`, 0x3AA630), and tints and blinking (0x3A8B74).
+(+0x168), and what is marked above. **Not ported:** tints and blinking (0x3A8B74).
 
 ### Samus's model
 
