@@ -512,6 +512,10 @@ program("queen_arcs", target="queen_arcs_probe", script="tests/world/queen_arcs.
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py", "tests/world/queen_attacks.py", "tests/world/queen_ai.py"])
 program("queen_balls", target="queen_balls_probe", script="tests/world/queen_balls.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py", "tests/world/queen_attacks.py", "tests/world/queen_ai.py"])
+program("storm_in_play", target="storm_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("storm_in_play_2", target="storm_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("storm_in_play_3", target="storm_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("ridley_storm", target="ridley_storm_probe", script="tests/world/ridley_storm.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/script/script_calls.py"])
 program("queen_attacks", target="queen_attacks_probe", script="tests/world/queen_attacks.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py"])
 program("diggernaut_lasers", target="diggernaut_lasers_probe", script="tests/world/diggernaut_lasers.py", needs=["MSR_CODE_BIN"],

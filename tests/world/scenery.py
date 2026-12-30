@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A level's scenery, ours (src/game/world/scenery.h) against the original's: a made-up .bmssd is read (0x195EA4) with made-up models, of which now and
 then one isn't there, and its groups are turned on and off a portion at a time (0x1D4D24, 0x1D4E18), or at once; what only one of two groups has is asked for (0x1D9968), and a light's strength set by its name (0x1B7EC0); then a camera looks at what stands in many places
-(0x1B9958). Its lights come from a made-up .bclgt (0x1B749C), with curves, and take steps (0x57E05C). After each command every model's switches, every place and which are on, in order, are compared. With "real": each of the player's own .bmssd
+(0x1B9958). A thing is turned on or off by its name (0x1E8F58) or left out of the picture (0x581F94), and a color of a material is asked for (0x582298). Its lights come from a made-up .bclgt (0x1B749C), with curves, and take steps (0x57E05C). After each command every model's switches, every place and which are on, in order, are compared. With "real": each of the player's own .bmssd
 is read by ours to its last byte, and two are gone through as above, with one small made-up model for all of their names. Run by the test ledger, which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
@@ -131,6 +131,53 @@ def strength(light, value):
     call(0x1B7EC0, the["layer"], files.SCRATCH + 0x700)
 
 
+def things_of_the_layer():
+    objects = word(the["layer"] + 4)
+    return [word(objects + 4 + 4 * i) for i in range(word(objects + 0x8004))]
+
+
+def thing(its, on):
+    put(files.SCRATCH + 0x700, name_hash(its))
+    call(0x1E8F58, the["layer"], on, files.SCRATCH + 0x700)
+
+
+def later(seconds):
+    """The models' materials have moved by then."""
+    for item in (word(each + 0xD8) for each in things_of_the_layer()):
+        if word(item) & 0xFFFF != 0x10:
+            table = word(word(item + 0x44) + 0x38)
+            for k in range(word(word(item + 0x44) + 0x24)):
+                if word(table + 4 * k):
+                    put(word(table + 4 * k) + 0xC, bits(seconds))
+
+
+def hide(its, out_of_it, again):
+    put(files.SCRATCH + 0x700, name_hash(its))
+    call(0x581F94, the["layer"], out_of_it, files.SCRATCH + 0x700, again)
+    out.append("hidden" + "".join(f" {byte(each + 0xCC)}" for each in things_of_the_layer()))
+
+
+def materials_there():
+    """The names of all the models' materials, as their files have them."""
+    found = set()
+    for item in (word(each + 0xD8) for each in things_of_the_layer()):
+        if word(item) & 0xFFFF != 0x10:
+            its = word(item + 0x44)
+            names = [word(word(word(word(its + 0x34) + 4 * i))) for i in range(word(its + 0x20))]
+            found |= {bytes(uc.mem_read(at, 16)).split(b"\0")[0].decode() for at in names if at}
+    return sorted(found - {""})
+
+
+def color(model, material, which):
+    """What 0x582298 answers, with its last argument on the stack: where the four numbers go."""
+    at, names = files.SCRATCH + 0x700, files.SCRATCH + 0x740
+    for i, each in enumerate((model, material)):
+        call(0x1B2D94, at + 4 * i, text(names, each))
+    put(files.STACK_TOP - 64, at + 0x10)
+    there = call(0x582298, the["layer"], at, at + 4, which)
+    out.append("color" + (f" {hexed(at + 0x10, 4)}" if there else " none"))
+
+
 def look(*eye):
     """From there against z."""
     view = call(0x1B94C4, allocate(0x1F0))
@@ -210,7 +257,7 @@ def read():
     out.append(f"read {len(data)} of {len(data)}: {' '.join(str(len(each)) for each in names_in(data))}, lights{''.join(f' {kind}' for kind in kinds_in(lights))}")
 
 
-files.COMMANDS.update({"read": read, "new": new, "things": begin, "level": level, "turn": turn, "once": once, "ison": is_on, "look": look, "differing": differing, "strength": strength, "step": step, "go": go})
+files.COMMANDS.update({"read": read, "new": new, "things": begin, "level": level, "turn": turn, "once": once, "ison": is_on, "look": look, "differing": differing, "strength": strength, "thing": thing, "later": later, "hide": hide, "color": color, "step": step, "go": go})
 files.show = show
 
 
@@ -419,6 +466,11 @@ def a_run(rng):
         yield "turn", its_own.choice(names), its_own.getrandbits(1)
         yield "differing", *its_own.choices((*names, "sg_none"), k=2), of_second
         yield "strength", its_own.choice((*lamps, "dark", "rock0")), its_own.choice((0.0, 0.25, 1.0))
+    for _ in range(3):
+        yield "later", 1.5
+        yield "thing", its_own.choice((*models, *repeated, *lamps, "nobody")), its_own.getrandbits(1)
+        yield "hide", its_own.choice((*models, *models, *repeated, *lamps, "nobody")), int(its_own.random() < 0.7), its_own.getrandbits(1)
+        yield "color", its_own.choice((*models, *models, *repeated, *lamps, "nobody")), its_own.choice((*3 * materials_there(), "nothing")), its_own.randrange(3)
     yield ("go",)
 
 

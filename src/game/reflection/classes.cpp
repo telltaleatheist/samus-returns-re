@@ -90,6 +90,7 @@
 #include "game/world/baby_movement.h"
 #include "game/world/larva_ai.h"
 #include "game/world/moto_ai.h"
+#include "game/world/ridley_storm.h"
 #include "game/world/rock_icicle.h"
 #include "game/world/moheek_ai.h"
 #include "game/world/ai_navigation.h"
@@ -801,6 +802,7 @@ std::span<CClass* const> all_classes() {
         &game::CPickableSpringBallComponent::s_class,
         &game::CPickableSuitComponent::s_class,
         &game::CQueenGrappleCameraCtrl::s_class,
+        &game::CRidleyStormComponent::s_class,
         &game::CSamusMovement::s_class,
         &game::CCharClassSceneModelAnimationComponent::s_class,
         &game::CSceneModelAnimationComponent::s_class,

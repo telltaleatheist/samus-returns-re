@@ -24,6 +24,8 @@ class CPositionalSoundComponent : public CComponent {                // @ 0x003D
     void step(float delta) override;                                 // @ 0x003E00F8
     void turned_off() override;                                      // @ 0x003DFA54
 
+    uint32_t play_once();                            // one of its files, as if its turn had come; its handle. In 0x0039EAB8
+
     static constexpr int kSounds = 4;
     String m_sound1;                                 // +0x30, files; which of them is heard is drawn
     String m_sound2;                                 // +0x44

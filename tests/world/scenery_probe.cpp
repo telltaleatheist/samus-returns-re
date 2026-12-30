@@ -215,6 +215,34 @@ int main() {
             float strength = 0;
             words >> name >> strength;
             world.scenery->set_light_strength(StringId(name.c_str()).hash(), strength);
+        } else if (what == "thing") {
+            int on = 0;
+            words >> name >> on;
+            world.scenery->turn_thing(StringId(name.c_str()), on);
+        } else if (what == "later") {
+            float seconds = 0;
+            words >> seconds;
+            const auto& objects = static_cast<const WorldObjects&>(*world.layer->m_objects);
+            for (uint32_t i = 0; i < objects.m_count; ++i)
+                if (const auto* const thing = dynamic_cast<const ModelInPass*>(objects.m_all[i]))
+                    for (const auto& animation : thing->m_item->model()->m_material_animations)
+                        if (animation) animation->m_time = seconds;
+        } else if (what == "hide") {
+            int hidden = 0, again = 0;
+            words >> name >> hidden >> again;
+            world.scenery->leave_out(StringId(name.c_str()), hidden, again);
+            const auto& objects = static_cast<const WorldObjects&>(*world.layer->m_objects);
+            std::printf("hidden");
+            for (uint32_t i = 0; i < objects.m_count; ++i) std::printf(" %d", objects.m_all[i]->m_left_out);
+            std::puts("");
+        } else if (what == "color") {
+            std::string material;
+            uint32_t which = 0;
+            words >> name >> material >> which;
+            std::printf("color ");
+            if (const float* const its = world.scenery->color_of(StringId(name.c_str()), StringId(material.c_str()), which)) say(its, 16);
+            else std::printf("none");
+            std::puts("");
         } else if (what == "look") {
             double number[5];
             for (double& each : number) words >> each;

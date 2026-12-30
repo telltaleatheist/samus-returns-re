@@ -175,6 +175,23 @@ void Scenery::have_light_follow(uint32_t name, const ModelObject* model, const S
     if (found >= 0 && color < 3) light.follow(model, model->m_materials[size_t(found)].m_mix[color] + 3);   // FIX (A): the original takes what lies behind the third color
 }
 
+const float* Scenery::color_of(const StringId& model, const StringId& material, uint32_t color) const {
+    for (const Named& one : m_names) {
+        const auto* const its = one.name == model.hash() ? dynamic_cast<const ModelInPass*>(one.thing) : nullptr;
+        const ModelObject* const object = its && its->m_item ? its->m_item->model() : nullptr;
+        if (!object) continue;
+        const int32_t found = object->find_material(material);
+        return found >= 0 && color < 3 ? object->m_materials[size_t(found)].m_mix[color] : nullptr;   // FIX (A): the original takes what lies behind the third color
+    }
+    return nullptr;
+}
+void Scenery::leave_out(const StringId& name, bool out, bool again) {
+    const auto named = std::find_if(m_names.begin(), m_names.end(), [&](const Named& one) { return one.name == name.hash(); });
+    if (named == m_names.end()) return;
+    const auto* const its = dynamic_cast<const ModelInPass*>(named->thing);
+    if (ModelObject* const object = again && its && its->m_item ? its->m_item->model() : nullptr) object->animate_materials_again();
+    named->thing->m_left_out = out;
+}
 void Scenery::turn_thing(const StringId& name, bool on) {
     const auto named = std::find_if(m_names.begin(), m_names.end(), [&](const Named& one) { return one.name == name.hash(); });
     if (named != m_names.end()) named->thing->set_on(on);

@@ -88,6 +88,8 @@ uint32_t CPositionalSoundComponent::begin(const char* name, bool repeats, bool e
     return begin_area_sound(asked);
 }
 
+uint32_t CPositionalSoundComponent::play_once() { return begin(draw_sound(), false, m_near > m_far); }
+
 void CPositionalSoundComponent::end_loop() {
     end_area_sound(m_loop, 0);
     m_loop = 0;

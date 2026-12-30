@@ -65,10 +65,18 @@ four colors, a direction, and curves by which it moves: one for each distance, a
 
 The cartridge's 20 files have 868 points, none that moves, and one light of kind 4 in each of 19, which is passed over. 41 have a pulse.
 
+## What a script does to one thing
+
+By its name, and nothing without one of that name:
+
+- **On or off** (`SetScenarioItemEnabledByName`, 0x2434A0, 0x1E8F58): a light, or a model with its steps.
+- **Left out of the picture** (`HideScenarioItemByName`, 0x23CBC8, 0x581F94): it goes on, but isn't drawn (+0xCC). A model's materials begin their animations again, unless the third argument says no.
+- **A color of a model's material** as it is now (0x582298): the storm reads its lightning there ([area10.md](area10.md)).
+
 ## Left out
 
 - 0x145B90 also clears seven numbers of the surroundings (+0x1E4 to +0x1F0), which ours doesn't have.
 - The size of the console's lists: the original stops for ever at a list that it can't make larger. Ours grows them.
 
-**Tests:** `scenery` (made-up files, models and lights through 0x195EA4, 0x1B749C, 0x57E05C, 0x1D4D24, 0x1D4E18, 0x1B9958 and 0x173608), `scenery_real` (the player's 20 files read to their last byte, with the 20 files of lights, and two of them gone through as the made-up ones),
+**Tests:** `scenery` (made-up files, models and lights through 0x195EA4, 0x1B749C, 0x57E05C, 0x1D4D24, 0x1D4E18, 0x1B9958, 0x1E8F58, 0x581F94, 0x582298 and 0x173608), `scenery_real` (the player's 20 files read to their last byte, with the 20 files of lights, and two of them gone through as the made-up ones),
 `draw_repeated_0058F59C` (the drawing), `world_objects_...` (the layer), and `actors_in_scene`, which draws the surface.

@@ -168,6 +168,8 @@ int set_sub_area_enabled(lua_State* L);              // @ 0x002331FC
 int set_sub_area_locked(lua_State* L);               // @ 0x002303D8
 int set_sub_areas_preferred_transition_type(lua_State* L); // @ 0x00245014
 int set_scene_group_enabled_by_name(lua_State* L);   // @ 0x0024038C
+int set_scenario_item_enabled_by_name(lua_State* L); // @ 0x002434A0
+int hide_scenario_item_by_name(lua_State* L);        // @ 0x0023CBC8
 int get_scene_group_enabled_by_name(lua_State* L);   // @ 0x0023FD4C
 int get_from_game_blackboard(lua_State* L);          // @ 0x0023A320
 int write_to_game_blackboard(lua_State* L);          // @ 0x0023B0E8

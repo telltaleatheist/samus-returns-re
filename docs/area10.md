@@ -10,7 +10,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 ## In short
 
-**Nobody can finish the game yet.** Ridley is missing whole, and so are most of the scenes, the storm over the surface and the credits. That is some 250 KB of the original's code.
+**Nobody can finish the game yet.** Ridley is missing whole, and so are most of the scenes and the credits. That is some 240 KB of the original's code.
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
@@ -134,13 +134,27 @@ It is ported, but for what it does to Ridley: [baby.md](baby.md). Its actor come
 
 ## Ridley and the surface
 
-**The storm** (`CRidleyStormComponent`) comes first. Without it the level's own `OnLoaded` and `LaunchRidleyIntro` fail in ours (tried), because they give it lights and ask it for quiet.
+**The storm** is ported, below. His fight comes next.
 
-- **The clouds** at the top hurt her.
+- **The clouds** at the top (`LE_RidleyClouds`) are drawn (tried). By the level's file whoever goes into them is hurt, without being thrown; that wasn't tried.
 - **Three parts of the fight.** After the first comes the scene `ridley2`, after the second `ridley3`, each by a camera of its own (0x5BF6C8 and the class of file 737).
 - **His attacks:** claws, a stamp, the tail in four ways, a landing and a take-off, balls of fire, a sweep of fire, and a grab. 0x5A2448 picks the next one by conditions.
 - **The Baby drains him**, seen in `ridleydrained`, in four takes for the sides and the hands.
 - **Action events that ours doesn't know**: 152 (0x3591B4), 165 (0x35A684). 187 and 188 (0x359CA4, 0x359CE8), which say how near the camera may come, are ported.
+
+### The storm
+
+There are two, both a `CRidleyStormComponent` (0x6C bytes, `src/game/world/ridley_storm.h`): `LE_PreRain`, far off over the first half of the surface, and `LE_RidleyStorm` over the ship. `OnLoaded` tells each of them what its lightning is (`AddConstant`).
+
+- **The lightning is the clouds' own.** It is a color of a material of the scenery's model `ridleystormpre` or `ridleystorm`, whose fourth number the model's own animation moves. The storm only reads that number in each step (0x39EAB8); the strongest one counts. So the rhythm is always the same: every 200 steps far off, every 600 at the ship. Each strike flashes twice.
+- **It thunders** with the flash, when a strength is above 0.95 and that lightning has been quiet for a second. So of the two flashes only the first is heard. The sound is one of the files of an entity that the script names ([placed-sounds.md](placed-sounds.md)): far off at a tenth of the loudness from two places, at the ship in full from three.
+- **With lights of its own** (`AddLight`) it makes these as strong as the lightning. The far one has `preray01`, the ship's has `ray03` in Ridley's scenes.
+- **Without any it brightens the level:** the depth's color goes from the look's toward white, and the light from the sky toward a pale green, by the strength. That is how it is in the fight.
+- **Turned off** (0x39DF48) it turns its lights off, ends its thunder and gives the level its look back. A new or a removed light gives the look back too.
+- **`SetSoundEnabled`** makes it quiet: `LaunchRidleyIntro` asks for that, and the fifth take of the scene `ridley1` for the thunder again. `ResetConstants` is never called.
+- **The script turns off `ray01` and `ray02`** at each change of the sub-area (`SetScenarioItemEnabledByName`), and hides or shows the storm's two models (`HideScenarioItemByName`; [scenery.md](scenery.md)). With those two lights on, the ground at the ship is burnt out to plain yellow (tried).
+
+**Tests:** `ridley_storm` compares all of it with the original over some 10,000 drawn requests, the drawing of the thunder's file included. Stood in for: the colors, the lights, the look, the finding of an entity and the sounds. `storm_in_play`, `_2`, `_3`: the game itself. She stands at the last save station, walks into the place where Ridley's scene begins and stands by her ship; there the storm is told to be quiet, and is turned off as it flashes. Ridley's scene is still passed over, and he does nothing. Nobody has set the pictures beside a 3DS or the emulator.
 
 ## The ending
 
@@ -156,7 +170,7 @@ After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08)
 
 - **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `ridley1` to `ridley4`, `ridleydrained`, `postcredits`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
 - **Two things in the background** of Area 10, `LE_Event_1001` and `LE_Event_1002`, pass once each. Not looked at.
-- **Functions for scripts** that aren't ported and that only matter here: `SetSafeFarPlaneFactor`, `HideScenarioItemByName`, `SetScenarioItemEnabledByName`. Each is under 140 bytes.
+- **A function for scripts** that isn't ported and that only matters here: `SetSafeFarPlaneFactor`, under 140 bytes.
 
 ## What is missing, in the order for making it
 
@@ -179,7 +193,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 11 | the Baby, first part: its scene, how it is made, AI and following ([baby.md](baby.md)) | it follows her, through a door and after a Continue | **done**, some 15 | 8 | |
 | 12 | the Baby, second part: the walls of crystal | the way back is open up to the elevator, and on the surface | **done**, 4.0 | 3 | 11 |
 | 13 | the Baby, third part: what it does as she uses something, and behind the ship in Ridley's fight | it does so at a save station, a recharge, a Teleport Station and an elevator, and behind the ship | **done**, 3.2 | 3 | 11 |
-| 14 | the storm, with its lights and clouds | the surface's script runs through | 6.9 | 3 | |
+| 14 | the storm, with its lights and clouds | the surface's script runs through; lightning, light and thunder, far off and at the ship ("The storm") | **done**, 7.0 | 5 | |
 | 15 | Ridley, first part: `ridley1`, settings, AI, the two chases, the choice of attacks | he comes, flies and is hurt | 33.1 | 8 | 14 |
 | 16 | Ridley: claws, stamp, tail, landing and take-off | each one hits her | 20.0 | 5 | 15 |
 | 17 | Ridley: the balls and the sweep of fire | each one hits her | 12.9 | 5 | 15 |

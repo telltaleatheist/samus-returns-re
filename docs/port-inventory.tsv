@@ -1134,7 +1134,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00122F10	12	4	returns constant	543	bosses	high	file 543: reads its variable 00789FD8			
 00122F1C	12	4	returns constant	532	bosses	high	file 532: reads its variable 00789900			
 00122F28	12	4	returns constant	538	bosses	high	file 538: reads its variable 00789C48			
-00122F34	12	4	returns constant	738	bosses	high	file 738: reads its variable 00791C40			
+00122F34	12	4	returns constant	738	bosses	high	file 738: reads its variable 00791C40	src/game/world/ridley_storm.cpp CRidleyStormComponent::s_class	registrations	
 00122F40	12	4	returns constant	792	samus	high	file 792: reads its variable 00793AF4			
 00122F4C	12	4	returns constant	656	enemies	high	file 656: reads its variable 0078E0B8			
 00122F58	12	4	returns constant	812	bosses	high	file 812: reads its variable 007945E8	src/game/world/zeta_fire.h CZetaFireBallMovement	registrations	
@@ -3318,7 +3318,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A96F4	12	4	returns constant	908	engine	high	file 908: reads its variable 0079ABD4			
 001A9700	12	4	returns constant	704	collision	high	file 704: reads its variable 00790778			
 001A970C	12	4	returns constant	915	enemies	high	file 915: reads its variable 0079AFC0			
-001A9718	256	4			unknown	none	no evidence	src/game/world/level_loading_steps.cpp choose_look	title_in_play	
+001A9718	256	4			unknown	none	no evidence	src/game/world/level_loading_steps.cpp look_named	title_in_play storm_in_play	
 001A9818	544	12			unknown	none	no evidence	src/game/world/level_music.cpp music_of	level_music level_music_in_play	
 001A9A38	136	8			graphics-engine	weak	related code 0.82, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001A9AC0	112	4			graphics-engine	weak	related code 0.86, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
@@ -3554,7 +3554,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B7B1C	32				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pass_object_enters_0057E948	
 001B7B3C	32				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pass_object_enters_0057E948	
 001B7B5C	868	4			unknown	none	no evidence			
-001B7EC0	124				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::set_light_strength	scenery	
+001B7EC0	124				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::set_light_strength	scenery storm_in_play	
 001B7F3C	484	4			world	weak	related code 1.00, strength 1.5: callers			
 001B8120	196				world	weak	related code 1.00, strength 1.5: callers			
 001B81E4	1344	20			world	weak	related code 0.90, strength 1.5: callers	src/game/graphics/scene_objects.cpp	fill_pass_00175B10	
@@ -4300,7 +4300,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E8B30	720	52			unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp EffectInPass	effect_in_pass, effect_in_pass_real	
 001E8E00	28				unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001E8E1C	316	4			unknown	none	no evidence			
-001E8F58	148				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::turn_thing	arrival_in_play scenery scenery_real	
+001E8F58	148				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::turn_thing	arrival_in_play scenery scenery_real storm_in_play	
 001E8FEC	608	8			unknown	none	no evidence	src/game/world/scenery.cpp Scenery::turn_some	scenery scenery_real	
 001E924C	220	12			unknown	none	no evidence			
 001E9328	244	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp step_changes	callbacks callbacks_real	
@@ -5669,7 +5669,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023C7F0	860	104			lua	high	in the script function table 006C6BE8			
 0023CB4C	84	8			lua	high	in the script function table 006C6BE8			
 0023CBA0	40	8			lua	high	in the script function table 006C6BE8			
-0023CBC8	132	12			lua	high	in the script function table 006C6BE8			
+0023CBC8	132	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp hide_scenario_item_by_name	level_functions storm_in_play	
 0023CC4C	384	36			lua	high	in the script function table 006C6BE8			
 0023CDCC	32	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp does_nothing	varia_suit_in_play	
 0023CDEC	268	16			lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp play_music_from_loop_start	music_functions	
@@ -5813,7 +5813,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002433EC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002433F4	104	8			lua	high	in the script function table 006C6BE8			
 0024345C	68	8			lua	high	in the script function table 006C6BE8			
-002434A0	104	8			lua	high	in the script function table 006C6BE8			
+002434A0	104	8			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp set_scenario_item_enabled_by_name	level_functions storm_in_play	
 00243508	60	8			lua	high	in the script function table 006C6BE8			
 00243544	44	8			lua	high	in the script function table 006C6BE8			
 00243570	312	12			lua	high	in the script function table 006C6BE8			
@@ -11563,18 +11563,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039DF14	32	4		538	bosses	high	class 00789C48: sets its vtable			
 0039DF34	16			538	bosses	high	class 00789C48: vtable			
 0039DF44	4			538	bosses	high	class 00789C48: vtable			
-0039DF48	824	16		738	bosses	high	class 00791C40: vtable			
-0039E280	248	12		738	bosses	high	class 00791C40: accessor			
-0039E378	376	12		738	bosses	high	class 00791C40: accessor			
-0039E4F0	168	4	create	738	bosses	high	class 00791C40: create			
-0039E598	24			738	bosses	high	class 00791C40: accessor			
-0039E5B0	688	12		738	bosses	high	class 00791C40: accessor			
-0039E860	600	128	fields	738	bosses	high	class 00791C40: fields			
-0039EAB8	1836	48		738	bosses	high	class 00791C40: vtable			
-0039F1E4	588	12		738	bosses	high	class 00791C40: accessor			
-0039F430	16	4		738	bosses	high	class 00791C40: vtable			
-0039F440	16			738	bosses	high	class 00791C40: vtable			
-0039F450	212	4		738	bosses	high	class 00791C40: vtable			
+0039DF48	824	16		738	bosses	high	class 00791C40: vtable	src/game/world/ridley_storm.cpp CRidleyStormComponent::turned_off	ridley_storm storm_in_play	
+0039E280	248	12		738	bosses	high	class 00791C40: accessor	src/game/world/ridley_storm.cpp CRidleyStormComponent::add_lightning	ridley_storm storm_in_play	
+0039E378	376	12		738	bosses	high	class 00791C40: accessor	src/game/world/ridley_storm.cpp CRidleyStormComponent::remove_light	ridley_storm	
+0039E4F0	168	4	create	738	bosses	high	class 00791C40: create	src/game/world/ridley_storm.cpp CRidleyStormComponent::s_class	registrations ridley_storm	
+0039E598	24			738	bosses	high	class 00791C40: accessor	src/game/world/ridley_storm.h CRidleyStormComponent::forget_lightnings	ridley_storm	
+0039E5B0	688	12		738	bosses	high	class 00791C40: accessor	src/game/world/ridley_storm.cpp CRidleyStormComponent::set_thunders	ridley_storm storm_in_play	
+0039E860	600	128	fields	738	bosses	high	class 00791C40: fields	src/game/world/ridley_storm.cpp CRidleyStormComponent::declare	registrations	
+0039EAB8	1836	48		738	bosses	high	class 00791C40: vtable	src/game/world/ridley_storm.cpp CRidleyStormComponent::step	ridley_storm storm_in_play	
+0039F1E4	588	12		738	bosses	high	class 00791C40: accessor	src/game/world/ridley_storm.cpp CRidleyStormComponent::add_light	ridley_storm storm_in_play	
+0039F430	16	4		738	bosses	high	class 00791C40: vtable	src/game/world/ridley_storm.h CRidleyStormComponent::turned_on	ridley_storm	
+0039F440	16			738	bosses	high	class 00791C40: vtable	src/game/world/ridley_storm.h CRidleyStormComponent	registrations	
+0039F450	212	4		738	bosses	high	class 00791C40: vtable	src/game/world/ridley_storm.h CRidleyStormComponent	registrations	
 0039F524	16				unknown	none	no evidence	src/game/world/smart_object.h start_use	level_start	
 0039F534	4				unknown	none	no evidence	src/game/world/smart_object.cpp	platforms	
 0039F538	8				unknown	none	no evidence	src/game/world/smart_object.cpp	platforms	
@@ -17568,7 +17568,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057DE28	20				unknown	none	no evidence	src/game/world/scenery.cpp animate	plants_in_play	
 0057DE3C	28				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::have_light_follow	area_scenes_in_play	
 0057DE58	28				unknown	none	no evidence			
-0057DE74	40				unknown	none	no evidence			
+0057DE74	40				unknown	none	no evidence	src/game/world/level_loading_steps.cpp scenery_color	storm_in_play	
 0057DE9C	20				unknown	none	no evidence			
 0057DEB0	40	4			unknown	none	no evidence			
 0057DED8	16				unknown	none	no evidence			
@@ -17691,22 +17691,22 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00581CC8	56				lua	weak	related code 1.00, strength 1.5: callers			
 00581D00	68				unknown	none	no evidence			
 00581D44	12				unknown	none	no evidence			
-00581D50	76				unknown	none	no evidence			
+00581D50	76				unknown	none	no evidence	src/game/world/level_loading_steps.cpp leave_out_scenery	storm_in_play	
 00581D9C	68				unknown	none	no evidence			
 00581DE0	68				graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/world/level_loading_steps.cpp animate_scenery	plants_in_play	
 00581E24	84				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::have_light_follow	area_scenes_in_play	
 00581E78	84				unknown	none	no evidence			
-00581ECC	96				unknown	none	no evidence			
+00581ECC	96				unknown	none	no evidence	src/game/world/level_loading_steps.cpp scenery_color	storm_in_play	
 00581F2C	56				lua	weak	related code 1.00, strength 1.5: callers	src/game/world/scenery.cpp Scenery::have_light_follow	area_scenes_in_play	
 00581F64	12				unknown	none	no evidence	src/game/graphics/flat_objects.cpp leave_out_all	layer_leave_out_001D4F3C	
 00581F70	12				unknown	none	no evidence			
 00581F7C	12				unknown	none	no evidence	src/game/graphics/flat_objects.cpp leave_out_all	layer_leave_out_001D4F3C	
 00581F88	12				unknown	none	no evidence			
-00581F94	188				unknown	none	no evidence			
+00581F94	188				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::leave_out	scenery storm_in_play	
 00582050	124	4			unknown	none	no evidence	src/game/world/scenery.cpp animate	plants_in_play	
 005820CC	192				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::have_light_follow	area_scenes_in_play	
 0058218C	268				unknown	none	no evidence			
-00582298	204				unknown	none	no evidence			
+00582298	204				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::color_of	scenery storm_in_play	
 00582364	112				unknown	none	no evidence			
 005823D4	16				unknown	none	no evidence			
 005823E4	1020	16			unknown	none	no evidence	src/game/graphics/scene_objects.h	pass_delete_layer_00173608	
@@ -17971,13 +17971,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005915AC	60	8			graphics-engine	weak	related code 1.00, strength 1.5: shared data, neighbors	src/game/graphics/item_pools.cpp		
 005915E8	20				unknown	none	no evidence			
 005915FC	112	12			graphics-engine	weak	related code 1.00, strength 1.2: shared data, neighbors	src/game/graphics/item_pools.cpp		
-0059166C	24				lua	weak	related code 0.88, strength 1.5: callers			
+0059166C	24				lua	weak	related code 0.88, strength 1.5: callers	src/game/world/level_loading_steps.cpp leave_out_scenery	storm_in_play	
 00591684	68				unknown	none	no evidence	src/game/graphics/frame_drawing.cpp	step_world_00591684	
 005916C8	100				gui	weak	related code 1.00, strength 1.8: callers			
 0059172C	16				gui	weak	related code 1.00, strength 1.8: callers			
 0059173C	40				unknown	none	no evidence	src/game/world/level_loading_steps.cpp have_light_follow	area_scenes_in_play	
 00591764	36				lua	weak	related code 1.00, strength 1.5: callers			
-00591788	36				bosses	weak	related code 1.00, strength 1.5: callers			
+00591788	36				bosses	weak	related code 1.00, strength 1.5: callers	src/game/world/level_loading_steps.cpp scenery_color	storm_in_play	
 005917AC	108	8			unknown	none	no evidence			
 00591818	88	4			unknown	none	no evidence			
 00591870	160	8			graphics-engine	weak	related code 0.90, strength 1.5: callers	src/game/graphics/bounds.cpp grow	effect_in_pass, effect_in_pass_real	
@@ -19197,7 +19197,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BB8FC	12	4	returns constant	532	bosses	high	class 00789900: vtable			
 005BB908	232	16		538	bosses	high	class 00789C48: vtable	src/game/world/queen_attacks.cpp CQueenWalkFrontAttack::may_be_chosen	queen_attacks	
 005BB9F0	12	4	returns constant	538	bosses	high	class 00789C48: vtable			
-005BB9FC	12	4	returns constant	738	bosses	high	class 00791C40: vtable			
+005BB9FC	12	4	returns constant	738	bosses	high	class 00791C40: vtable	src/game/world/ridley_storm.h CRidleyStormComponent::get_class	registrations	
 005BBA08	368	24		743	world	high	file 743: reads its variable 00791F08	src/game/world/smart_object.cpp	platforms	
 005BBB78	12	4	returns constant	743	world	high	class 00791F08: vtable			
 005BBB84	12	4	returns constant	792	samus	high	class 00793AF4: vtable			
@@ -21805,7 +21805,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006520D4	732	180	initializer	532	bosses	high	initializer of file 532			
 006523B0	688	160	initializer	538	bosses	high	initializer of file 538			
 00652660	544	48	initializer	89	graphics-engine	high	initializer of file 89			
-00652880	644	128	initializer	738	bosses	high	initializer of file 738			
+00652880	644	128	initializer	738	bosses	high	initializer of file 738	src/game/world/ridley_storm.cpp CRidleyStormComponent::s_class	registrations	
 00652B04	880	232	initializer	227	enemies	high	initializer of file 227			
 00652E74	644	140	initializer	743	world	high	initializer of file 743			
 006530F8	592	112	initializer	178	enemies	high	initializer of file 178			

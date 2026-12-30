@@ -437,6 +437,20 @@ int set_scene_group_enabled_by_name(lua_State* L) {
     return 0;
 }
 
+int set_scenario_item_enabled_by_name(lua_State* L) {
+    const char* item = nullptr;
+    bool on = false;
+    if (read_arguments(L, "sb", &item, &on)) game::turn_level_thing(StringId(item), on);
+    return 0;
+}
+
+int hide_scenario_item_by_name(lua_State* L) {
+    const char* item = nullptr;
+    bool hidden = false, again = true;
+    if (read_arguments(L, "sb|b", &item, &hidden, &again)) game::leave_out_scenery(StringId(item), hidden, again);
+    return 0;
+}
+
 int get_scene_group_enabled_by_name(lua_State* L) {
     const char* group = nullptr;
     return push_values(L, {read_arguments(L, "s", &group) && game::scenery_group_is_on(StringId(group))});

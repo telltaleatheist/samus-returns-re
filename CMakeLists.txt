@@ -393,6 +393,7 @@ add_library(msr_game STATIC
   src/game/world/queen_inside.cpp
   src/game/world/queen_mouth.cpp
   src/game/world/ridley_room.cpp
+  src/game/world/ridley_storm.cpp
   src/game/world/queen_attacks.cpp
   src/game/world/queen_combos.cpp
   src/game/world/queen_plasma_arc.cpp
@@ -1167,6 +1168,9 @@ target_include_directories(queen_inside_in_play_probe PRIVATE tests/graphics)
 add_executable(queen_beaten_in_play_probe EXCLUDE_FROM_ALL tests/world/queen_beaten_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(queen_beaten_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(queen_beaten_in_play_probe PRIVATE tests/graphics)
+add_executable(storm_in_play_probe EXCLUDE_FROM_ALL tests/world/storm_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(storm_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(storm_in_play_probe PRIVATE tests/graphics)
 add_executable(larvae_in_play_probe EXCLUDE_FROM_ALL tests/world/larvae_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(larvae_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(larvae_in_play_probe PRIVATE tests/graphics)
@@ -1405,6 +1409,8 @@ add_executable(queen_strikes_probe EXCLUDE_FROM_ALL tests/world/queen_strikes_pr
 target_link_libraries(queen_strikes_probe PRIVATE msr_game)
 add_executable(queen_arcs_probe EXCLUDE_FROM_ALL tests/world/queen_arcs_probe.cpp)
 target_link_libraries(queen_arcs_probe PRIVATE msr_game)
+add_executable(ridley_storm_probe EXCLUDE_FROM_ALL tests/world/ridley_storm_probe.cpp)
+target_link_libraries(ridley_storm_probe PRIVATE msr_game)
 add_executable(queen_balls_probe EXCLUDE_FROM_ALL tests/world/queen_balls_probe.cpp)
 target_link_libraries(queen_balls_probe PRIVATE msr_game)
 add_executable(queen_attacks_probe EXCLUDE_FROM_ALL tests/world/queen_attacks_probe.cpp)

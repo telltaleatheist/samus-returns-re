@@ -31,8 +31,8 @@ every 0.05 seconds, and `SCRIPT`; an area has `TRIGGER`, every 0.1 seconds. Two 
 - **One that doesn't** is heard once each time its seconds have passed; with 0 seconds never.
 - **When the far distance is below the near one** it is the same everywhere (0x16C948), though its reach still counts.
 
-Which of its files is heard is drawn each time (0x3DFB24). The number drawn starts at 0 and the files are counted from 1, so the first has two chances and the last none: of two always the first. Of the 203 on the cartridge seven name more than one: one in `s028_area2c`, of two, and the six thunders of the last level. These are off, and it is the storm (`CRidleyStormComponent`, 0x39EAB8, not ported) that asks
-for a drawn one of theirs.
+Which of its files is heard is drawn each time (0x3DFB24). The number drawn starts at 0 and the files are counted from 1, so the first has two chances and the last none: of two always the first. Of the 203 on the cartridge seven name more than one.
+One is in `s028_area2c`, whose second is only a placeholder. The six others are the thunders of the last level. These never begin by themselves: it is the storm that asks for a drawn one of theirs (`play_once`; [area10.md](area10.md), "The storm"). All six have the same four files, but not in the same order, so each of the four is heard somewhere.
 
 Turned off it ends what it has begun (0x3DFA54). Scripts may set its numbers (`InitSoundParams`, `SetLoop`, `SetLaunchEvery`, `SetCandidates`; 0x3E0558).
 

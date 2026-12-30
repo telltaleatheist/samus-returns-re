@@ -537,12 +537,19 @@ void set_input_on() { g_input_devices->set_enabled(true); }
 // --- entering a sub-area (sub_areas.h) ---
 
 // With 0x001A9718, which gives the first one for a name that isn't there.
-void choose_look(const StringId& look, bool again, bool at_once) {
-    if (!g_surroundings || (g_surroundings->m_name == look && !again) || !level || !level->looks.size()) return;
+namespace {
+const SurroundingsPreset* look_named(const StringId& look) {
+    if (!level || !level->looks.size()) return nullptr;
     const SurroundingsPreset* its = level->looks.begin();
     while (its != level->looks.end() && !(its->m_name == look)) ++its;
-    g_surroundings->apply(its != level->looks.end() ? its : level->looks.begin(), at_once);
+    return its != level->looks.end() ? its : level->looks.begin();
 }
+}  // namespace
+void choose_look(const StringId& look, bool again, bool at_once) {
+    if (!g_surroundings || (g_surroundings->m_name == look && !again)) return;
+    if (const SurroundingsPreset* const its = look_named(look)) g_surroundings->apply(its, at_once);
+}
+const SurroundingsPreset* look_there_is() { return g_surroundings ? look_named(g_surroundings->m_name) : nullptr; }
 
 StringId look_of_sub_area() {
     const SubAreaState* const now = g_sub_areas ? g_sub_areas->now() : nullptr;
@@ -671,8 +678,14 @@ void have_light_follow(const StringId& light, const ModelObject* model, const St
     if (level->scenery) level->scenery->have_light_follow(light.hash(), model, material, color);
 }
 
+const float* scenery_color(const StringId& model, const StringId& material, uint32_t color) {
+    return level && level->scenery ? level->scenery->color_of(model, material, color) : nullptr;
+}
+void leave_out_scenery(const StringId& name, bool out, bool again) {
+    if (level && level->scenery) level->scenery->leave_out(name, out, again);
+}
 void turn_level_thing(const StringId& name, bool on) {
-    if (level->scenery) level->scenery->turn_thing(name, on);
+    if (level && level->scenery) level->scenery->turn_thing(name, on);
 }
 void set_light_strength(uint32_t name, float strength) {
     if (level->scenery) level->scenery->set_light_strength(name, strength);
