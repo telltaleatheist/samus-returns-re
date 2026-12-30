@@ -18828,7 +18828,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AE788	24			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.h CGammaAIComponent::speed_factor		
 005AE7A0	8			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.h CGammaAIComponent::may_be_held		
 005AE7A8	60			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.cpp CGammaAIComponent::ground_touch	gamma_ai gamma_in_play	
-005AE7E4	44			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.h CGammaAIComponent::may_be_held		
+005AE7E4	44			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.cpp CGammaAIComponent::may_be_held_by	gamma_ai	
 005AE810	12	4	returns constant	422	bosses	high	class 00785828: vtable			
 005AE81C	612	28		401	bosses	high	class 00784B0C: vtable	src/game/world/gamma_attacks.cpp CGammaClimbAttack::may_be_chosen		
 005AEA80	12	4	returns constant	401	bosses	high	class 00784B0C: vtable			

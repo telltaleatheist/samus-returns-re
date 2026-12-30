@@ -482,6 +482,8 @@ void CGammaAIComponent::thrown_by_super_missile(const Hit& hit) {
     else m_thrown_for = thrown_for;
 }
 
+bool CGammaAIComponent::may_be_held_by(const Hit& hit) const { return hit.m_touched && dynamic_cast<const CCollisionComponent*>(entity->way(Way::kCollision)); }
+
 void CGammaAIComponent::died(const Hit& hit) {
     CBaseAlphaAIComponent::died(hit);
     if (m_is_frozen) thaw(true);

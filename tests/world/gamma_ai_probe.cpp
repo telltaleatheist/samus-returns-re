@@ -187,6 +187,7 @@ int main() {
             const HitResult answer = now->ai.met_hit(hit);
             entity.ways[size_t(Way::kGrab)] = nullptr;
             std::printf("hit %d %x %d\n", int(answer), bits(hit.m_damage), now->ai.m_was_impacted);
+            std::printf("held %d\n", now->ai.may_be_held_by(hit));
         } else if (what == "hurts") {
             entity.ways[size_t(Way::kCollision)] = &colliders;
             colliders.m_rows[0].m_kind = StringId(words.text().c_str());

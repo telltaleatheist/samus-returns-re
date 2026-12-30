@@ -3,7 +3,7 @@
 cameras of its death (0x3E8D84), which of them counts (0x5C2008), the action that turns it round (0x5C1DF4), what a hit comes to (0x3141A8 with 0x312728), whether it goes as fast as its action
 moves and which ground is under it (0x5AE75C, 0x5AE7A8), how far under it that is looked for (0x313A94), what it plays when it meets something as it falls (0x2BD204), which contacts of its front count
 (0x2BD4F0), that its lightning goes through the Screw Attack (0x396EC0),
-when it cries in its lair (0x313A94) and which block's going lets it out of there (0x311068), when it wants to land (0x311AC4), to take off (0x313794) and, frozen, to flee or to thaw (0x3135B0), and how a hit has it go faster for a time (0x313468). Hits, numbers, places and what its action says are drawn.
+when it cries in its lair (0x313A94) and which block's going lets it out of there (0x311068), when it wants to land (0x311AC4), to take off (0x313794) and, frozen, to flee or to thaw (0x3135B0), how a hit has it go faster for a time (0x313468), and by which hit it may be held (0x5AE7E4). Hits, numbers, places and what its action says are drawn.
 
 Stood in for: as in `alpha_ai`, and the inventory (0x186F58), the start of an action (0x1E1FF8) and what every creature's contacts and attacks do (0x2B705C, 0x326564), which `enemy_contacts` and `ai_attack` have, that
 it is found (0x2E7488, which `boss_fight` has) and calling a script (0x18406C).
@@ -128,6 +128,8 @@ class Original(alpha_ai.Original):
             guest.put(hit + 0x64, kinds)
             guest.call(0x3141A8, a, hit)
             out.append(f"hit {uc.reg_read(guest.R[0])} {word(hit + 4):x} {byte(a + 0x48)}")
+            guest.call(0x5AE7E4, a, 0, 0, hit)
+            out.append(f"held {uc.reg_read(guest.R[0])}")
         elif what == "hurts":
             part, kinds, given_one = given
             guest.put(entity + 0x1A0, self.colliders)

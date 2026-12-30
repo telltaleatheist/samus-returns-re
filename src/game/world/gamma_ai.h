@@ -136,7 +136,8 @@ class CGammaAIComponent : public CBaseAlphaAIComponent,           // +0x000
     bool goes_by_motion_speed() const override;                      // while it flies. @ 0x005AE75C
     HitResult met_hit(Hit& hit) override;                            // @ 0x003141A8
     void died(const Hit& hit) override;                              // it is thrown away from her. @ 0x003138FC
-    bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // @ 0x005AE7E4, 0x005AE7A0
+    bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // @ 0x005AE7A0
+    bool may_be_held_by(const Hit& hit) const override;              // any that touched a collider of its. @ 0x005AE7E4
     void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x00315498
     void block_was_uncovered(const Block& block) override;           // the one that hides its lair. @ 0x00311068
     void was_hurt(const Hit& hit) override;                          // an ice beam may freeze it, and enough of all has it stagger on the ground. @ 0x00314004
