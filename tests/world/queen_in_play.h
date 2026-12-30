@@ -10,6 +10,7 @@
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
+#include "game/world/ball_movement.h"
 #include "game/world/cutscene.h"
 #include "game/world/inventory_component.h"
 #include "game/world/queen_ai.h"
@@ -91,5 +92,62 @@ void at_step(uint32_t frame) {
     std::printf("-- %s: %u steps\n", part.name, frame - began);
     now = std::min(now + 1, parts.size()), began = frame + 1;
 }
+
+// From now on this is the one combo that she has.
+[[maybe_unused]] void no_attacks(const Queen& it) {
+    it.ai->m_combos.end(true);
+    for (auto& each : it.ai->m_combos.m_of_stage) each.clear();
+}
+[[maybe_unused]] void only(const Queen& it, CAttack& attack, float seconds = 0) {
+    QueenCombos& all = it.ai->m_combos;
+    no_attacks(it);
+    all.create(0, "test")->m_can_repeat = true;
+    all.add(0, "test", &attack, nullptr)->m_seconds = seconds;
+}
+
+// She rests at the back of the room and attacks no more.
+[[maybe_unused]] bool goes_back(uint32_t since) {
+    static uint32_t rests = 0;
+    const Queen it = queen();
+    keeps_her_well(), press(kNone);
+    if (since == 0) no_attacks(it), rests = 0;
+    if (!plays(it, "relax")) return rests = 0, false;
+    if (!is_at(it, 0)) return only(it, it.ai->m_walk_back), false;
+    no_attacks(it);
+    return ++rests > 30;
+}
+
+[[maybe_unused]] constexpr float kWall = 1458;                        // where the far one of her room stops Samus
+[[maybe_unused]] float shifted() { return 12 * float(first_number); }
+[[maybe_unused]] CMorphBallMovement* ball() { return is_ball() ? dynamic_cast<CMorphBallMovement*>(her().way(Way::kMorphBallMovement)) : nullptr; }
+[[maybe_unused]] bool is_thrown() { return plays(her()).rfind("impact", 0) == 0; }
+
+// One attack from its beginning to its end.
+struct Strike {
+    bool began = false, thrown = false;
+    uint32_t at = 0;                                 // steps since it began
+    float energy_before = 0, x = 0;
+
+    // Whether it is over. `stands`: where Samus is as it begins; `runs`: what she holds from then on.
+    bool goes(uint32_t since, CAttack& attack, const char* action, float stands, const std::vector<SDL_Scancode>& runs, const char* picture, float seconds = 0) {
+        const Queen it = queen();
+        if (since == 0) *this = {}, only(it, attack, seconds), keeps_her_well(), press(kNone), stands_at(her(), stands, 11330);
+        return goes_on(action, runs, picture);
+    }
+    bool goes_on(const char* action, const std::vector<SDL_Scancode>& runs, const char* picture) {
+        const Queen it = queen();
+        if (!began) {
+            if (!plays(it, action)) return false;
+            began = true, energy_before = energy(), x = here().x;
+        }
+        press(runs);
+        thrown |= is_thrown();
+        if (at % 5 == 0) save(std::string(picture) + "_" + std::to_string(1000 + at));
+        return ++at > 3 && !plays(it, action);
+    }
+    float harm() const { return energy_before - energy(); }
+    void tell() const { std::printf("  %u steps, %.0f harm, from %.0f to %.0f\n", at, double(harm()), double(x), double(here().x)); }
+};
+[[maybe_unused]] Strike strike;
 
 }  // namespace

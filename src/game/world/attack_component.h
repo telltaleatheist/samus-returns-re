@@ -75,10 +75,11 @@ class CAttackComponent : public CComponent {
     float m_least_x = 0;                             // +0x3C
     // +0x40 not kept, 8 bytes: a pointer and a table, not known
     // +0x48 not kept, 76 bytes: who hears that it hurt someone, and who joins and leaves meanwhile (0x002E53B4, 0x002E55BC)
-    // +0x94 not kept, 8 bytes: a function that is told how much life that took: CAIComponent::took_life
+    // +0x94 not kept, 8 bytes: a function that is told how much life that took: took_life
     const CCharClassAttackComponent* m_its = nullptr;   // +0x9C, its settings
 
  protected:
+    virtual void took_life(float much, CEntity& of, const Hit& hit);   // its AI's hears of it. Part of 0x002E58C4
     // What its action says of the damage: which of its colliders do it, how much, and how hard it hits.
     struct Said {
         StringId damage;                             // +0x00, a tunable number's name

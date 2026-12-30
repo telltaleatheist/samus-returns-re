@@ -179,8 +179,12 @@ HitResult CAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs) {
     const HitResult result = !ai || ai->may_hurt() ? life->hit(hit) : HitResult::kCannotBeHurt;
     if (result != HitResult::kHurt) return result;
     has_hurt();
-    if (ai) ai->took_life(canonical(before - life->life()), who, hit);
+    took_life(canonical(before - life->life()), who, hit);
     return result;
+}
+
+void CAttackComponent::took_life(float much, CEntity& of, const Hit& hit) {
+    if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->took_life(much, of, hit);
 }
 
 // FIX (A): the original reads settings through null.

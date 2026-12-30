@@ -222,7 +222,7 @@ void CQueenAIComponent::begin_play() {
     static const StringId kInside("queeninside");
     constexpr uint8_t kFlags = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;   // 0x00706AF0, set by 0x0062D000
     CBossAIComponent::begin_play();
-    log_once("The Metroid Queen's plasma and her giant bite do nothing yet, nor can she die: they aren't ported");
+    log_once("The Metroid Queen's plasma balls do nothing yet, nor can she die: they aren't ported");
     g_block_rules.m_hits_are_locked = true;
     m_has_place = true;
     m_place = entity->place.place();
@@ -279,6 +279,18 @@ void CQueenAIComponent::order_attacks(AttackAsked& asked, int32_t, bool) const {
     const CEntity* const her = target_of(*entity);
     const auto* const inventory = her ? dynamic_cast<const CInventoryComponent*>(her->way(Way::kInventory)) : nullptr;
     m_combos.choose(asked.m_may, m_preset, m_done, inventory ? crt::to_s32(inventory->amount(kPowerBombs)) : 0, m_nothing);
+}
+
+void CQueenAIComponent::arc_is_there(CTypedObject& arc) {
+    for (auto each = m_arcs.begin(); each != m_arcs.end();) {
+        if (each->get() == &arc) return;
+        each = each->get() ? each + 1 : m_arcs.erase(each);
+    }
+    if (m_arcs.size() < kMostArcs) m_arcs.emplace_back(&arc);
+}
+
+void CQueenAIComponent::arc_is_gone(const CTypedObject& arc) {
+    std::erase_if(m_arcs, [&arc](const ObjectRef& each) { return !each.get() || each.get() == &arc; });
 }
 
 void CQueenAIComponent::reset_tile_group(float group) {

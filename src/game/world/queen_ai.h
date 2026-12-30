@@ -105,6 +105,10 @@ class CQueenAIComponent : public CBossAIComponent {
     void let_attack_go(bool given_up) override;                        // @ 0x0031AB24
     void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // @ 0x0031BE2C
 
+    // Her arcs of plasma, each once, and no fourth. Those that don't exist any more go from the list meanwhile.
+    static constexpr size_t kMostArcs = 3;
+    void arc_is_there(CTypedObject& arc);                            // @ 0x00319904
+    void arc_is_gone(const CTypedObject& arc);                       // @ 0x0031A7D4
     void reset_tile_group(float group);                              // of the level's blocks. @ 0x0031A518
 
     // What her script calls. Null for a combo that is there already.

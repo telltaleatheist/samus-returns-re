@@ -2,7 +2,7 @@
 
 The last Metroid, in `s100_area10` ([area10.md](area10.md), "The Queen"). `src/game/world/queen_ai.h`, over what bosses share ([alpha.md](alpha.md)).
 
-**In the game** she comes with her scene, walks, plays her combos, is hurt, staggers and goes from stage to stage. Her body, her crushing and her lunge hurt Samus, her stamp shakes a Spider Ball off, and her roar blows Samus and her missiles away. **Two things are missing, and a player notices both:** her arcs and balls of plasma don't come, though she moves as if they did, and she can't die; at no life she just stands there. The game says so once in its log. Nobody has played against her by hand; what follows is read from the code and her files, and what "Tests" names was compared with the original or seen in play.
+**In the game** she comes with her scene, walks, plays her combos, is hurt, staggers and goes from stage to stage. Her body, her crushing and her lunge hurt Samus, her stamp shakes a Spider Ball off, her roar blows Samus and her missiles away, and her arcs of plasma lie along the floor, the ceiling and the far wall. **Two things are missing, and a player notices both:** her balls of plasma don't come, though she moves as if they did, and she can't die; at no life she just stands there. The game says so once in its log. Nobody has played against her by hand; what follows is read from the code and her files, and what "Tests" names was compared with the original or seen in play.
 
 ## Three stages
 
@@ -23,7 +23,7 @@ By her settings (0x5C2644) only these count at all: the Ice Beam, missiles, Supe
 
 **The last stagger** comes once her life is at `final_stagger_life` or below (0x31B444), and only once. Whether it began or not, the game remembers it from then on.
 
-**She may bite in it.** Event 16 (0x31B5D8) lets her do so if Samus is before her, no more than 1,575 ahead and not higher than she is. After the last stagger event 61 has her stagger again after such a bite, up to `final_stagger_max_bites` times.
+**She may bite in it.** Event 16 (0x31B5D8) lets her do so if Samus is before her, no more than 1,575 ahead and not higher than she is. After the last stagger event 61 has her stagger again after such a bite, up to `final_stagger_max_bites` times. The bite hits by itself, as her crushing does: its action says when, and that it does `fDamageQueenGiantBite`. Who stands some 1,200 ahead or nearer is hit and thrown, and who stands 1,350 ahead isn't (tried).
 
 **Struck back,** she fails for `m_fTimeToFail` seconds (0x3198BC); event 34 ends that once they are over.
 
@@ -33,7 +33,7 @@ By her settings (0x5C2644) only these count at all: the Ice Beam, missiles, Supe
 
 Her body throws Samus back even while nothing can hurt her, as right after a hit or in the Lightning Armor (0x39C810), unless Samus can't be steered just then. After any hit of hers Samus looks to the left, away from her (0x39C760). An arc of plasma that is a part of her has a damage of its own.
 
-**That she hit Samus** counts for her combos only if it was an arc, without the Lightning Armor and not in an action that says "Queen Ignore Plasma Arc Damage" (0x31A56C; for the arcs that are actors 0x31D518, which nothing calls yet).
+**That she hit Samus** counts for her combos only if it was an arc, without the Lightning Armor and not in an action that says "Queen Ignore Plasma Arc Damage" (0x31A56C; for the arcs that are actors 0x31D518, by 0x3CA0E0).
 
 ## How she comes
 
@@ -79,7 +79,7 @@ Unlike other creatures, she doesn't take the best of her attacks but **plays com
 - **After walking forward she nearly always crushes**, if Samus is where that can hit; otherwise she may jump and then crush.
 - **In the first stage** the arcs come one at a time, now and then two after each other.
 - **In the second** the balls come too, with an arc after them and then a jump or a second arc, and an arc down the wall with the roar after it. That last one has the largest chance of them.
-- **In the third** the balls come most of the time, and one of four things after them: an arc down the wall and the roar, an arc that takes the floor away and one along the ceiling, an arc that takes the ceiling away and a slow one along the floor, or the jump that shakes someone off the ceiling. The third of those only if Samus has a Power Bomb.
+- **In the third** the balls come most of the time, and one of four things after them: an arc down the wall and the roar, an arc along the floor and up the wall that soon leaves the floor and one along the ceiling, an arc along the ceiling and down the wall that soon leaves the ceiling and a slow one along the floor, or the jump that shakes someone off the ceiling. The third of those only if Samus has a Power Bomb.
 
 ## Near her
 
@@ -96,13 +96,33 @@ Unlike other creatures, she doesn't take the best of her attacks but **plays com
 - **It holds her missiles and Super Missiles** that fly toward her or up and down. Three shapes of the level say where: in `LS_QueenRoar`, right before her, all of those; in `LS_QueenRoarAll`, farther off, only those that fly slantwise. Such a missile stands still for all others, slows down to nothing within half a second or a second (0x2F5CD0), and then, or before her mouth (`LS_QueenRoarMouth`), it is turned around and tumbles away in its action "blownaway". At the end of the roar all that it still holds go at once (0x2F5B1C).
 - **It does nothing to the arcs and the balls of plasma.** Nothing in this code asks for them.
 
+## Her arcs
+
+**A beam draws them.** While her action has the tag "Queen Plasma Arc Attack" plasma comes out of her mouth, from the joint `DC_Shot` toward `DC_FX`, and sweeps along as she turns her head. The beam itself is a part of her body and hurts whoever is in it. At each step the game looks where its line meets the shape that she stays within, the one of her spawn point (0x39D0E0). At the first such place it makes an actor, `queenplasmaarc`, and from then on that actor's line gets longer with the beam, 30 away from the edge. Around a corner it only goes on to the next edge, in the direction that the attack is for; with an edge skipped the arc waits.
+
+**It stays** as an obstacle after the beam is over (0x5BFA58):
+
+- for the seconds that her script gives that attack, or without any as long as the combo is played;
+- no longer than that combo: once it is over, or the next is drawn, all its arcs go;
+- 0.3 seconds after an arc hit Samus, if the attack at play is one that is over when she is hit. Then the beam ends as well.
+
+It goes all at once, and its flames in the second after, each at a time of its own.
+
+**The kinds:** along the floor, along the ceiling, up and down the far wall, from the floor up the wall, from the ceiling down the wall, five of those as ones that come alone, and a slow one along the floor, which is the first with a slower action. Two are named "FloorDisappear" and "CeilingDisappear". **Nothing of the room goes away with them, neither floor nor ceiling.** As the beam gets to the wall, event 148 ends the first arc and begins another (0x39CD3C). The first goes by itself after its seconds, so the floor or the ceiling is free again, and the one on the wall stays until the combo is over (tried).
+
+**What it does to Samus:** `fDamageQueenPlasmaArc`, half of it with both suits, and she is thrown. She looks to the left after it, but to the right when a wall's arc was touched on its left side (0x42D2C8). The Screw Attack is no help. **Where she is safe** (tried, by the buttons): near the Queen for those of the ceiling and the far wall, as the beam goes over her there; under the ceiling as a Spider Ball for those of the floor. The arcs that come alone hit whoever stays where they were sent.
+
+**What is seen** (0x3CA6AC, 0x3CAA08): a flame every 50 along the way, 100 at most, each with a red glow and with a height and a depth by chance, and at the arc's end the Queen's effect `plasmaarchit`. The last flame isn't handed to the picture, so one less is seen than there are. An arc hums as long as it is there.
+
+**Her AI keeps a list of them** (0x319904, 0x31A7D4), three at most. By it the camera goes further ahead, and the roar comes at any distance.
+
 ## The camera
 
 It looks further ahead of her while arcs are there and comes back when they are gone, at the same speed both ways (in 0x31DF5C). Her settings have a speed of its own for the way back, which nothing reads. The box of the fight is from her place at the top of her to so far ahead (0x5C2700).
 
 ## Not ported
 
-The arcs and the balls of plasma; the Grapple Beam at her mouth, the stun and the ball inside her; her flash (0x319DEC); her death. The pieces with their sizes are in [area10.md](area10.md), "What is missing".
+The balls of plasma; the Grapple Beam at her mouth, the stun and the ball inside her; her flash (0x319DEC); her death. The pieces with their sizes are in [area10.md](area10.md), "What is missing".
 
 ## Tests
 
@@ -111,6 +131,8 @@ The arcs and the balls of plasma; the Grapple Beam at her mouth, the stun and th
 - `queen_ai`: some 14,000 drawn hits, stages, events, touches and ends of the roar, each with her place, her action's tags and her life drawn too. What her parents do is stood in for.
 - `queen_strikes`: the roar with drawn shapes, missiles, times and wind, and the stamp with a drawn ball and Samus. How a missile's turn and the end of its effects are shown is stood in for. `held_player` has what the wind does to a speed; `samus_falls`, `ball_rolls` and `spider_ball` blow it through whole steps.
 - `queen_strikes_in_play`, for three random starts: she crushes, lunges, stamps and roars as the test asks, at a Samus who stands and at one who gets away by the buttons, at a Spider Ball on the wall and under the ceiling, at a Spin Jump, at the ball and at missiles.
+- `queen_arcs`: some 21,000 drawn requests: the beam along rooms with drawn corners, both parts of an arc, its flames from the first to the last with all their numbers, when it goes, the Queen's list, and what its hit says. What the beam touches is taken from ours, and that the actor is made and gets longer is stood in for. How many flames are handed to the picture isn't compared.
+- `queen_arcs_in_play`, for three random starts: all fourteen kinds as the test asks, where each lies and for how long, at a Samus whom it hits and at one who is safe; a fall onto an arc, the wall's after the floor's is gone, the camera, and her giant bite.
 - `queen_in_play`, for three random starts: the scene, three stages of combos, what hurts her and what doesn't, all staggers, the Power Bomb at the end, and a death of Samus. Its hits are made up but for those of one part, in which Samus shoots at her mouth by the buttons.
 - `blocks` and `scenery` have the blocks that are put back and whether a group of the scenery is on, which her level's script asks.
 - `actor_files`: her settings

@@ -1,15 +1,24 @@
 #include "game/world/queen_attacks.h"
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <utility>
 
 #include "crt/arm_float.h"
+#include "crt/float_math.h"
 #include "crt/random.h"
+#include "game/collision/collider.h"
 #include "game/collision/edges.h"
+#include "game/collision/find_contact.h"
+#include "game/collision/plane.h"
 #include "game/collision/polygon_tests.h"
+#include "game/collision/space.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
 #include "game/world/ball_movement.h"
@@ -20,6 +29,7 @@
 #include "game/world/queen_ai.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
+#include "game/world/spawn_point.h"
 
 namespace msr::game {
 
@@ -61,6 +71,8 @@ const CMorphBallMovement* holding_ball(const CEntity* her) {
 
 int32_t normal_y(const Touch& of) { return plane::whole(of.m_contact.m_normal.y); }
 float ahead_of(const CEntity& own, const CEntity& her) { return canonical(her.place.place().x - own.place.place().x); }
+constexpr float kOff = 30;                           // so far an arc's line is off the wall
+Vector3 off(const Vector3& at, const Vector3& normal) { return {canonical(at.x + canonical(normal.x * kOff)), canonical(at.y + canonical(normal.y * kOff)), canonical(at.z + canonical(normal.z * kOff))}; }
 float over_feet(const CEntity& own, const CEntity& her) { return canonical(her.place.place().y - canonical(own.place.place().y - kFeet)); }
 
 }  // namespace
@@ -142,6 +154,111 @@ bool CQueenPlasmaArcAttack::may_be_chosen(const AttackAsked& asked, int32_t pres
         }
     }
     return CAttack::may_be_chosen(asked, preset);
+}
+
+void CQueenPlasmaArcAttack::begins() {
+    CTrailAttack::begins();
+    m_pours = false;
+    m_wall = {};
+    m_edge = 0;
+    m_first_part = {};
+}
+
+void CQueenPlasmaArcAttack::event_148() {
+    if (!m_arc->m_first_part_goes || m_first_part) return;
+    m_first_part = std::exchange(m_trail, EntityHandle());
+    m_wall = {};
+    m_seen = {};
+    m_pours = false;
+}
+
+CQueenPlasmaArcComponent* CQueenPlasmaArcAttack::seen() const {
+    static const StringId kPlasma("QUEENPLASMARC");  // @ 0x00738BE0
+    return m_seen ? dynamic_cast<CQueenPlasmaArcComponent*>(m_seen->part(kPlasma)) : nullptr;
+}
+
+void CQueenPlasmaArcAttack::make_trail(const Vector3& at, const float* lasts, const float* goes_at) {
+    CTrailAttack::make_trail(at, lasts, goes_at);
+    if (!m_trail) return;
+    m_trail->drift_factor = CTunableAbilityPhaseDisplacement::s_tunable.queen_factor;
+    if (auto* const its = dynamic_cast<CQueenPlasmaArcCollision*>(m_trail->way(Way::kCollision))) its->m_queen = ObjectRef(queen_of(*m_entity));
+    if (m_seen) return;
+    m_seen = m_trail;
+    if (CQueenPlasmaArcComponent* const its = seen()) its->m_of = EntityHandle(m_entity);
+    else m_seen = {};
+}
+
+void CQueenPlasmaArcAttack::step(float) {
+    static const StringId kFrom("DC_Shot"), kTo("DC_FX");   // @ 0x0070815C, 0x00708140
+    constexpr float kAfterHit = 0.3f, kFar = 3000.0f;
+    if (!m_entity->way(Way::kAnimation) || !action_has(*m_entity, "Queen Plasma Arc Attack")) {
+        m_pours = false;
+        return;
+    }
+    const CQueenAIComponent* const queen = queen_of(*m_entity);
+    if (queen && plane::whole(queen->m_combos.m_since_hit) > plane::whole(kAfterHit)) start_action(*m_entity, m_arc->m_ends.c_str(), 2);
+    CComponent* const model = m_entity->way(Way::kModelUpdater);
+    DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
+    Matrix mouth = scale_matrix(1, 1, 1), before_it = mouth;
+    if (!drawn || !drawn->joint_place(kFrom, mouth) || !drawn->joint_place(kTo, before_it)) return;
+    const CSpawnPointComponent* const made_by = point_of(*m_entity);
+    if (!made_by || !made_by->m_within) return;
+    const Vector3 from{mouth.rows[0][3], mouth.rows[1][3], mouth.rows[2][3]};
+    Vector3 way{canonical(before_it.rows[0][3] - from.x), canonical(before_it.rows[1][3] - from.y), canonical(before_it.rows[2][3] - from.z)};
+    const float share = canonical(1.0f / canonical(canonical(std::sqrt(way.x * way.x + way.y * way.y + way.z * way.z)) + 0.0001f));
+    way = {canonical(way.x * share), canonical(way.y * share), canonical(way.z * share)};
+    const Vector2 a{from.x, from.y}, b{canonical(from.x + canonical(way.x * kFar)), canonical(from.y + canonical(way.y * kFar))};
+    NearestTouch hit(from);
+    if (!made_by->m_within->test_line(kAi, {a, b, plane::minus(b, a)}, &hit) || !hit.m_touch.m_collider) return;
+    const Vector3 at = hit.m_touch.m_contact.m_at, normal = hit.m_touch.m_contact.m_normal;
+    if (!m_wall) {
+        m_wall = hit.m_touch.m_collider;
+        if (!m_pours) {
+            const CQueenComboAttack* const its = queen ? queen->m_combos.m_attack : nullptr;
+            if (its && its->m_attack == this) {
+                const float lasts = m_first_part ? 0.0f : its->m_seconds, goes_at = 0;
+                make_trail(off(at, normal), &lasts, &goes_at);
+                m_pours = true;
+            }
+            if (seen()) seen()->begins_at({canonical(at.x + normal.x), canonical(at.y + normal.y), canonical(at.z + normal.z)});
+        }
+    } else if (m_wall.get() == hit.m_touch.m_collider.get() && m_leaves) {
+        goes_on(hit.m_touch);
+    }
+    m_edge = hit.m_touch.m_edge;
+    m_last = at;
+}
+
+// Only when the beam is on the next edge now, or still on the same: with more than one between, the arc waits.
+void CQueenPlasmaArcAttack::goes_on(const Touch& hit) {
+    using Goes = CCharClassQueenPlasmaArcAttack::Goes;
+    constexpr float kQuarter = 1.57f, kSmall = 0.025f;
+    const auto* const shape = dynamic_cast<const PolygonsShape*>(m_wall->m_shape.get());
+    const Polygon* const room = shape ? polygon_of(*shape, m_edge) : nullptr;
+    if (!room || room->m_corners.empty()) return;    // FIX (A): of one without corners the original reads what isn't there
+    const bool onward = m_arc->m_goes == Goes::kFloor || m_arc->m_goes == Goes::kFloorToWall || m_arc->m_goes == Goes::kWallUp;
+    const uint32_t corners = room->m_corners.size(), edges = room->m_closed ? corners : corners - 1;
+    const auto next_to = [&](uint32_t edge) { return onward ? (edge == edges - 1 ? 0 : edge + 1) : (edge == 0 ? edges - 1 : edge - 1); };
+    const auto edge_at = [&](uint32_t edge) {
+        const Vector2 from = room->m_corners.begin()[edge].at, to = room->m_corners.begin()[edge == corners - 1 ? 0 : edge + 1].at;
+        return Line{from, to, plane::minus(to, from)};
+    };
+    const Vector3 along = hit.m_contact.m_normal;
+    const Vector3 angles{0, 0, canonical(crt::f32_atan2(along.y, along.x) - kQuarter)};
+    const uint32_t edge = m_edge & 0xFFFF, next = next_to(edge);
+    const bool turns = m_edge != hit.m_edge;
+    if (turns && hit.m_edge != next) return;
+    if (turns) {
+        const Line own = edge_at(edge), other = edge_at(next);
+        const Vector2 one = plane::left_of(own.along), two = plane::left_of(other.along), corner = onward ? own.to : own.from;
+        const auto both = [](float p, float q) { return std::clamp(canonical(canonical(p * kOff) + canonical(q * kOff)), -kOff, kOff); };
+        const float x = both(one.x, two.x), y = both(one.y, two.y);
+        extend({canonical(canonical(corner.x + x) - m_began.x), canonical(canonical(corner.y + y) - m_began.y), canonical(0.0f - m_began.z)}, false, *m_entity);
+        if (seen()) seen()->extend({canonical(corner.x + canonical(x * kSmall)), canonical(corner.y + canonical(y * kSmall)), 0}, angles);
+    }
+    const Vector3 at = hit.m_contact.m_at, there = off(at, along);
+    extend({canonical(there.x - m_began.x), canonical(there.y - m_began.y), canonical(there.z - m_began.z)}, turns, *m_entity);
+    if (seen()) seen()->extend({canonical(at.x + along.x), canonical(at.y + along.y), canonical(at.z + along.z)}, angles);
 }
 
 bool CQueenPlasmaBallsAttack::may_be_chosen(const AttackAsked& asked, int32_t preset) const {

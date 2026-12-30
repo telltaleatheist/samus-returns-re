@@ -120,7 +120,7 @@ void QueenCombos::over(CQueenComboAttack* last) {
     m_since_hit = 0;
 }
 
-void QueenCombos::begin_anew() { over(nullptr); }
+void QueenCombos::begin_anew() { over(nullptr), m_count = 0; }
 
 void QueenCombos::draw_combo(const List<CAttack*>& may, int32_t stage, const List<AttackDone>& done, int32_t power_bombs) {
     static const std::vector<std::unique_ptr<CQueenCombo>> kNone;
@@ -153,6 +153,7 @@ void QueenCombos::draw_combo(const List<CAttack*>& may, int32_t stage, const Lis
     }
     if (could.empty() && before && may_come(*before, may, power_bombs)) could.push_back(m_last->m_combo), all = canonical(before->m_chance + all);
     m_combo = draw(could, all);
+    if (m_combo) ++m_count;
 }
 
 void QueenCombos::draw_next(const List<CAttack*>& may, int32_t power_bombs) {

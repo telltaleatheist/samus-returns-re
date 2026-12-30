@@ -389,6 +389,7 @@ add_library(msr_game STATIC
   src/game/world/queen_ai.cpp
   src/game/world/queen_attacks.cpp
   src/game/world/queen_combos.cpp
+  src/game/world/queen_plasma_arc.cpp
   src/game/world/diggernaut_ring.cpp
   src/game/world/diggernaut_wall.cpp
   src/game/world/diggernaut_death.cpp
@@ -1126,6 +1127,9 @@ target_include_directories(queen_in_play_probe PRIVATE tests/graphics)
 add_executable(queen_strikes_in_play_probe EXCLUDE_FROM_ALL tests/world/queen_strikes_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(queen_strikes_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(queen_strikes_in_play_probe PRIVATE tests/graphics)
+add_executable(queen_arcs_in_play_probe EXCLUDE_FROM_ALL tests/world/queen_arcs_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(queen_arcs_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(queen_arcs_in_play_probe PRIVATE tests/graphics)
 add_executable(larvae_in_play_probe EXCLUDE_FROM_ALL tests/world/larvae_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(larvae_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(larvae_in_play_probe PRIVATE tests/graphics)
@@ -1360,6 +1364,8 @@ add_executable(queen_ai_probe EXCLUDE_FROM_ALL tests/world/queen_ai_probe.cpp)
 target_link_libraries(queen_ai_probe PRIVATE msr_game)
 add_executable(queen_strikes_probe EXCLUDE_FROM_ALL tests/world/queen_strikes_probe.cpp)
 target_link_libraries(queen_strikes_probe PRIVATE msr_game)
+add_executable(queen_arcs_probe EXCLUDE_FROM_ALL tests/world/queen_arcs_probe.cpp)
+target_link_libraries(queen_arcs_probe PRIVATE msr_game)
 add_executable(queen_attacks_probe EXCLUDE_FROM_ALL tests/world/queen_attacks_probe.cpp)
 target_link_libraries(queen_attacks_probe PRIVATE msr_game)
 add_executable(diggernaut_lasers_probe EXCLUDE_FROM_ALL tests/world/diggernaut_lasers_probe.cpp)

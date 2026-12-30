@@ -25,7 +25,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 | 3 | through `TG_Intro_Larva`: the scene `intrometroidboss`, in which the count of Metroids goes up by ten. `Door010` shuts behind her | the scene | plays (tried, walked) |
 | 4 | **ten Metroids** in six rooms, `SG_Larva_001` to `SG_Larva_010`, one, one, two, two, one and three to a room, with a recharge room after the sixth. Each room's doors stay locked until they are dead | below, "The Metroids" | they fly after her, drain her, freeze and die, and the doors go by them (tried, walked) |
 | 5 | `SaveStation_004`. With the tenth Metroid the valve before the Queen breaks, something roars, and creatures move in along the way back | the count in the script | all of it happens (tried, walked) |
-| 6 | up through a block for bombs and one for the Screw Attack, or one for her weight: **the Queen** | below, "The Queen" | the scene plays, she comes, plays her combos and is hurt; she crushes, lunges, stamps and roars, her plasma doesn't come yet and she can't die (tried) |
+| 6 | up through a block for bombs and one for the Screw Attack, or one for her weight: **the Queen** | below, "The Queen" | the scene plays, she comes, plays her combos and is hurt; she crushes, lunges, stamps, roars and sends her arcs of plasma, the balls of plasma don't come yet and she can't die (tried) |
 | 7 | on to the left: the scene `metroidhatchlingintro`, and from then on **the Baby** follows her | below, "The Baby" | the scene is passed over, no Baby comes (tried) |
 | 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [blocks.md](blocks.md) | blocks load, nobody eats them |
 | 9 | the elevator up to `s110_surfaceb`; more walls for the Baby, then the open surface with `SaveStation_004` | the same | loads (tried) |
@@ -150,7 +150,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 3b | the Queen, second part: her states and how she begins; what hurts her and how much, her staggers, what her actions tell her, that she hit Samus, the stages, her touch, the blocks that her script puts back; the scene `introqueen` ([queen.md](queen.md)) | she comes, walks, plays her combos with attacks that do nothing, is hurt and staggers | **done**, 7.0 | 5 | 3 |
 | 4 | the Queen: crush, lunge and stamp ([queen.md](queen.md), "Near her") | the first two hit her, the stamp shakes her off | **done**, 0.3 | 2 | 3b |
 | 5 | the Queen: the roar ([queen.md](queen.md), "Near her") | it blows her and her missiles away | **done**, 4.4 | 3 | 3b |
-| 6 | the Queen: the arcs of plasma, with the list that her AI keeps of them (0x319904, 0x31A7D4) | floor, ceiling and walls | 12.5 | 5 | 3b |
+| 6 | the Queen: the arcs of plasma, with the list that her AI keeps of them (0x319904, 0x31A7D4) ([queen.md](queen.md), "Her arcs") | floor, ceiling and walls. Her giant bite was tried with it: it is part of 3b and hits by its action alone | **done**, 12.5 | 5 | 3b |
 | 7 | the Queen: the balls of plasma | they fly and burst | 2.4 | 3 | 3b |
 | 8 | the Queen: grapple, camera, mouth and inside, with bombs, Power Bomb and Energy Wave there; both scenes of the spitting | in by the mouth, and out in each of the ways | 17.6, and 3.7 of her AI | 8 | 3b |
 | 9 | the Queen: the end, with the Power Bomb that kills at once, the scene of her death and event 64; the whole fight played | she is beaten, and it is so after a save | 1.6 | 3 | 4 to 8 |

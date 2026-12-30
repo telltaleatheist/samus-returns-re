@@ -6591,7 +6591,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002750DC	56			164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::end_effect	tsumuri_in_play	
 00275114	360	8		164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::extend	tsumuri_in_play	
 0027527C	72			164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::event_148		
-002752C4	4			532	bosses	high	class 00789900: vtable			002752C8
+002752C4	4			532	bosses	high	class 00789900: vtable	src/game/world/queen_attacks.h CQueenPlasmaArcAttack	queen_arcs_in_play	002752C8
 002752C8	112			164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::ends	tsumuri_in_play	
 00275338	4			584	enemies	high	class 0078B714: vtable			0027533C
 0027533C	516	8		164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::step	tsumuri_in_play	
@@ -9607,7 +9607,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0031965C	384	12		542	bosses	high	class 00789F4C: accessor	src/game/world/queen_combos.cpp QueenCombos::create	queen_combos	
 003197DC	224	8		542	bosses	high	file 542: between 0031965C and 00319B6C	src/game/world/queen_ai.cpp CQueenAIComponent::attack_ended	queen_combos	
 003198BC	72	4		542	bosses	high	file 542: between 0031965C and 00319B6C	src/game/world/queen_ai.cpp CQueenAIComponent::countered	queen_ai	
-00319904	616	4		542	bosses	high	file 542: between 0031965C and 00319B6C			
+00319904	616	4		542	bosses	high	file 542: between 0031965C and 00319B6C	src/game/world/queen_ai.cpp CQueenAIComponent::arc_is_there	queen_arcs queen_arcs_in_play	
 00319B6C	272	24		542	bosses	high	file 542: reads its variable 00739E10			
 00319C7C	68	4	create	542	bosses	high	class 00789F4C: create			
 00319CC0	300	28		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::pre_begin_play	queen_combos	
@@ -9616,7 +9616,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0031A518	84	12		542	bosses	high	class 00789F4C: accessor	src/game/world/queen_ai.cpp CQueenAIComponent::reset_tile_group	queen_in_play	
 0031A56C	396	24		542	bosses	high	file 542: reads its variable 00739E50	src/game/world/queen_ai.cpp CQueenAIComponent::took_life	queen_ai	
 0031A6F8	220	16		542	bosses	high	file 542: reads its variable 00739E1C	src/game/world/queen_ai.cpp CQueenAIComponent::end_stun	queen_ai	
-0031A7D4	388			542	bosses	high	file 542: between 0031A6F8 and 0031A958			
+0031A7D4	388			542	bosses	high	file 542: between 0031A6F8 and 0031A958	src/game/world/queen_ai.cpp CQueenAIComponent::arc_is_gone	queen_arcs queen_arcs_in_play	
 0031A958	60			542	bosses	high	class 00789F4C: vtable			
 0031A994	296	4		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::renew	queen_combos	
 0031AABC	104	4		542	bosses	high	file 542: between 0031A994 and 0031AB9C			
@@ -9641,7 +9641,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0031D070	416	24		542	bosses	high	file 542: between 0031CF98 and 0031D518	src/game/world/queen_ai.h CQueenAIComponent	queen_in_play	
 0031D210	488	20		542	bosses	high	file 542: between 0031CF98 and 0031D518			
 0031D3F8	288	64		542	bosses	high	file 542: between 0031CF98 and 0031D518			
-0031D518	304	20		542	bosses	high	file 542: reads its variable 00739E50	src/game/world/queen_ai.cpp CQueenAIComponent::arc_took_life	queen_ai	
+0031D518	304	20		542	bosses	high	file 542: reads its variable 00739E50	src/game/world/queen_ai.cpp CQueenAIComponent::arc_took_life	queen_ai queen_arcs queen_arcs_in_play	
 0031D648	268	16		542	bosses	high	file 542: reads its variable 00739E14			
 0031D754	332	12		539	bosses	high	file 539: reads its variable 00789D08	src/game/world/queen_ai.cpp CQueenAIComponent::life_gone	queen_ai	
 0031D8A0	132	16			bosses	likely	related code 1.00, strength 2.0: neighbors			
@@ -11543,16 +11543,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039C760	176	16		543	bosses	high	file 543: reads its variable 0073A068	src/game/world/queen_ai.cpp CQueenAttackComponent::hurt	queen_ai queen_in_play	
 0039C810	292	8		543	bosses	high	file 543: between 0039C760 and 0039C934	src/game/world/queen_ai.cpp CQueenAttackComponent::touched	queen_ai queen_in_play	
 0039C934	16			543	bosses	high	class 00789FD8: vtable			
-0039C944	64		create	532	bosses	high	class 00789900: create			
-0039C984	948	16		532	bosses	high	class 00789900: vtable			
+0039C944	64		create	532	bosses	high	class 00789900: create	src/game/world/queen_attacks.h CQueenPlasmaArcAttack	registrations queen_arcs_in_play	
+0039C984	948	16		532	bosses	high	class 00789900: vtable	src/game/world/queen_attacks.cpp CQueenPlasmaArcAttack::make_trail	queen_arcs queen_arcs_in_play	
 0039CD38	4		fields	532	bosses	high	class 00789900: fields	src/game/world/queen_attacks.h CQueenPlasmaArcAttack	registrations	
-0039CD3C	932	8		532	bosses	high	class 00789900: vtable			
-0039D0E0	2732	76		532	bosses	high	class 00789900: vtable			
-0039DB8C	272	4		532	bosses	high	class 00789900: vtable			
+0039CD3C	932	8		532	bosses	high	class 00789900: vtable	src/game/world/queen_attacks.cpp CQueenPlasmaArcAttack::event_148	queen_arcs queen_arcs_in_play	
+0039D0E0	2732	76		532	bosses	high	class 00789900: vtable	src/game/world/queen_attacks.cpp CQueenPlasmaArcAttack::step	queen_arcs queen_arcs_in_play	
+0039DB8C	272	4		532	bosses	high	class 00789900: vtable	src/game/world/queen_attacks.cpp CQueenPlasmaArcAttack::begins	queen_arcs queen_arcs_in_play	
 0039DC9C	56			532	bosses	high	class 00789900: vtable	src/game/world/queen_attacks.cpp CQueenPlasmaArcAttack::take_settings	queen_attacks	
-0039DCD4	108	8		532	bosses	high	class 00789900: constructor			
-0039DD40	16			532	bosses	high	class 00789900: vtable			
-0039DD50	232	4		532	bosses	high	class 00789900: vtable			
+0039DCD4	108	8		532	bosses	high	class 00789900: constructor	src/game/world/queen_attacks.h CQueenPlasmaArcAttack	registrations queen_arcs_in_play	
+0039DD40	16			532	bosses	high	class 00789900: vtable	src/game/world/queen_attacks.h CQueenPlasmaArcAttack	queen_arcs_in_play	
+0039DD50	232	4		532	bosses	high	class 00789900: vtable	src/game/world/queen_attacks.h CQueenPlasmaArcAttack	queen_arcs_in_play	
 0039DE38	76	4	create	538	bosses	high	class 00789C48: create			
 0039DE84	4		fields	538	bosses	high	class 00789C48: fields	src/game/world/queen_attacks.h CQueenWalkFrontAttack	registrations	
 0039DE88	4			538	bosses	high	class 00789C48: vtable			
@@ -12373,31 +12373,31 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C9C04	36	4		511	bosses	high	class 00788B64: sets its vtable	src/game/world/omega_plasma.h	omega_plasma_in_play	
 003C9C28	16			511	bosses	high	class 00788B64: vtable	src/game/world/omega_plasma.h	omega_plasma_in_play	
 003C9C38	4			511	bosses	high	class 00788B64: vtable	src/game/world/omega_plasma.h	omega_plasma_in_play	
-003C9C3C	104	4	create	797	bosses	high	class 00793DB0: create			
-003C9CA4	364	8		797	bosses	high	class 00793DB0: vtable			
-003C9E10	100			797	bosses	high	class 00793DB0: vtable			
-003C9E74	4		fields	797	bosses	high	class 00793DB0: fields			
-003C9E78	88			797	bosses	high	class 00793DB0: vtable			
-003C9ED0	144	4		797	bosses	high	class 00793DB0: vtable			
-003C9F60	20			798	bosses	high	class 00793E3C: vtable			
-003C9F74	68	4	create	798	bosses	high	class 00793E3C: create			
-003C9FB8	296	12		798	bosses	high	file 798: between 003C9F74 and 003CA158			
-003CA0E0	120			798	bosses	high	file 798: between 003C9F74 and 003CA158			
-003CA158	48			798	bosses	high	class 00793E3C: vtable			
-003CA188	176			798	bosses	high	file 798: between 003CA158 and 003CA238			
-003CA238	144	4		798	bosses	high	class 00793E3C: vtable			
-003CA2C8	572	24		798	bosses	high	file 798: reads its variable 0075407C			
-003CA504	72			798	bosses	high	file 798: between 003CA2C8 and 003CA54C			
-003CA54C	4		fields	798	bosses	high	class 00793E3C: fields			
-003CA550	236	4		798	bosses	high	file 798: between 003CA54C and 003CA63C			
-003CA63C	112	4		798	bosses	high	class 00793E3C: vtable			
-003CA6AC	468			798	bosses	high	file 798: between 003CA63C and 003CA880			
-003CA880	392	72		798	bosses	high	class 00793E3C: vtable			
-003CAA08	892	64		798	bosses	high	file 798: reads its variable 007540B0			
-003CAD84	180	20		798	bosses	high	file 798: between 003CAA08 and 003CAE38			
-003CAE38	1300	76		798	bosses	high	class 00793E3C: constructor			
-003CB34C	16			798	bosses	high	class 00793E3C: vtable			
-003CB35C	436	16		798	bosses	high	class 00793E3C: vtable			
+003C9C3C	104	4	create	797	bosses	high	class 00793DB0: create	src/game/world/queen_plasma_arc.h CQueenPlasmaArcCollision	registrations queen_arcs_in_play	
+003C9CA4	364	8		797	bosses	high	class 00793DB0: vtable	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcCollision::prepare	queen_arcs queen_arcs_in_play	
+003C9E10	100			797	bosses	high	class 00793DB0: vtable	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcCollision::put_away	queen_arcs queen_arcs_in_play	
+003C9E74	4		fields	797	bosses	high	class 00793DB0: fields	src/game/world/queen_plasma_arc.h CQueenPlasmaArcCollision	registrations queen_arcs_in_play	
+003C9E78	88			797	bosses	high	class 00793DB0: vtable	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcCollision::begin_play	queen_arcs queen_arcs_in_play	
+003C9ED0	144	4		797	bosses	high	class 00793DB0: vtable	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcCollision::~CQueenPlasmaArcCollision	queen_arcs queen_arcs_in_play	
+003C9F60	20			798	bosses	high	class 00793E3C: vtable	src/game/world/queen_plasma_arc.h CQueenPlasmaArcComponent	queen_arcs queen_arcs_in_play	
+003C9F74	68	4	create	798	bosses	high	class 00793E3C: create	src/game/world/queen_plasma_arc.h CQueenPlasmaArcComponent	registrations queen_arcs_in_play	
+003C9FB8	296	12		798	bosses	high	file 798: between 003C9F74 and 003CA158	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::go_out	queen_arcs queen_arcs_in_play	
+003CA0E0	120			798	bosses	high	file 798: between 003C9F74 and 003CA158	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::took_life	queen_arcs queen_arcs_in_play	
+003CA158	48			798	bosses	high	class 00793E3C: vtable	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcAttackComponent::took_life	queen_arcs queen_arcs_in_play	
+003CA188	176			798	bosses	high	file 798: between 003CA158 and 003CA238	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::extend	queen_arcs queen_arcs_in_play	
+003CA238	144	4		798	bosses	high	class 00793E3C: vtable	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::put_away	queen_arcs queen_arcs_in_play	
+003CA2C8	572	24		798	bosses	high	file 798: reads its variable 0075407C	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::extend	queen_arcs queen_arcs_in_play	
+003CA504	72			798	bosses	high	file 798: between 003CA2C8 and 003CA54C	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::begins_at	queen_arcs queen_arcs_in_play	
+003CA54C	4		fields	798	bosses	high	class 00793E3C: fields	src/game/world/queen_plasma_arc.h CQueenPlasmaArcComponent	registrations queen_arcs_in_play	
+003CA550	236	4		798	bosses	high	file 798: between 003CA54C and 003CA63C	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::begin_anew	queen_arcs queen_arcs_in_play	
+003CA63C	112	4		798	bosses	high	class 00793E3C: vtable	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::step	queen_arcs queen_arcs_in_play	
+003CA6AC	468			798	bosses	high	file 798: between 003CA63C and 003CA880	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::step_flames	queen_arcs queen_arcs_in_play	
+003CA880	392	72		798	bosses	high	class 00793E3C: vtable	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::begin_play	queen_arcs queen_arcs_in_play	
+003CAA08	892	64		798	bosses	high	file 798: reads its variable 007540B0	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::Flame::step	queen_arcs queen_arcs_in_play	
+003CAD84	180	20		798	bosses	high	file 798: between 003CAA08 and 003CAE38	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::Flame::Flame	queen_arcs queen_arcs_in_play	
+003CAE38	1300	76		798	bosses	high	class 00793E3C: constructor	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::CQueenPlasmaArcComponent	queen_arcs_in_play	
+003CB34C	16			798	bosses	high	class 00793E3C: vtable	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::~CQueenPlasmaArcComponent	queen_arcs_in_play	
+003CB35C	436	16		798	bosses	high	class 00793E3C: vtable	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcComponent::~CQueenPlasmaArcComponent	queen_arcs_in_play	
 003CB510	76	4	create	536	bosses	high	class 00789B30: create			
 003CB55C	4		fields	536	bosses	high	class 00789B30: fields	src/game/world/queen_attacks.h CQueenShortAssaultAttack	registrations	
 003CB560	4			536	bosses	high	class 00789B30: vtable			
@@ -14174,11 +14174,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042D010	380	8			bosses	weak	related code 1.00, strength 1.3: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::step	fx_component	
 0042D18C	196	12			bosses	weak	related code 0.69, strength 1.0: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::Follower	fx_component	
 0042D250	52	4			bosses	weak	related code 0.80, strength 1.3: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::~Follower	fx_component	
-0042D284	64	4	create	796	bosses	high	class 00793D24: create			
-0042D2C4	4		fields	796	bosses	high	class 00793D24: fields			
-0042D2C8	108	20		796	bosses	high	file 796: between 0042D2C4 and 0042D364			
-0042D334	48	4		796	bosses	high	file 796: between 0042D2C4 and 0042D364			
-0042D364	16			796	bosses	high	class 00793D24: vtable			
+0042D284	64	4	create	796	bosses	high	class 00793D24: create	src/game/world/queen_plasma_arc.h CQueenPlasmaArcAttackComponent	registrations queen_arcs_in_play	
+0042D2C4	4		fields	796	bosses	high	class 00793D24: fields	src/game/world/queen_plasma_arc.h CQueenPlasmaArcAttackComponent	registrations queen_arcs_in_play	
+0042D2C8	108	20		796	bosses	high	file 796: between 0042D2C4 and 0042D364	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcAttackComponent::hurt	queen_arcs queen_arcs_in_play	
+0042D334	48	4		796	bosses	high	file 796: between 0042D2C4 and 0042D364	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcAttackComponent::hurt	queen_arcs queen_arcs_in_play	
+0042D364	16			796	bosses	high	class 00793D24: vtable	src/game/world/queen_plasma_arc.h CQueenPlasmaArcAttackComponent	queen_arcs_in_play	
 0042D374	68	8	create	595	enemies	high	class 0078BD14: create			
 0042D3B8	4		fields	595	enemies	high	class 0078BD14: fields	src/game/world/wallfire_ai.h	wallfires wallfires_in_play	
 0042D3BC	20			595	enemies	high	file 595: between 0042D3B8 and 0042D3D0	src/game/world/wallfire_ai.cpp CWallfireFlameBlackAIComponent::met_hit	wallfires wallfires_in_play	
@@ -19352,9 +19352,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BF9A8	12	4	returns constant	507	bosses	high	class 00788934: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 005BF9B4	152	4		511	bosses	high	class 00788B64: vtable	src/game/world/omega_plasma.cpp COmegaPlasmaStreamAttack::may_be_chosen	omega_attacks omega_plasma_in_play	
 005BFA4C	12	4	returns constant	511	bosses	high	class 00788B64: vtable	src/game/world/omega_plasma.h	omega_plasma_in_play	
-005BFA58	136	4			bosses	likely	related code 1.00, strength 3.0: neighbors, callees			
-005BFAE0	12	4	returns constant	797	bosses	high	class 00793DB0: vtable			
-005BFAEC	12	4	returns constant	798	bosses	high	class 00793E3C: vtable			
+005BFA58	136	4			bosses	likely	related code 1.00, strength 3.0: neighbors, callees	src/game/world/queen_plasma_arc.cpp CQueenPlasmaArcCollision::goes	queen_arcs queen_arcs_in_play	
+005BFAE0	12	4	returns constant	797	bosses	high	class 00793DB0: vtable	src/game/world/queen_plasma_arc.h CQueenPlasmaArcCollision	queen_arcs_in_play	
+005BFAEC	12	4	returns constant	798	bosses	high	class 00793E3C: vtable	src/game/world/queen_plasma_arc.h CQueenPlasmaArcComponent	queen_arcs_in_play	
 005BFAF8	104	4		536	bosses	high	class 00789B30: vtable	src/game/world/queen_attacks.cpp CQueenShortAssaultAttack::may_be_chosen	queen_attacks	
 005BFB60	12	4	returns constant	536	bosses	high	class 00789B30: vtable			
 005BFB6C	12	4	returns constant	751	world	high	class 007923CC: vtable	src/game/world/tutorial_component.h CTutorialAimingComponent::get_class	tutorials scripts_in_play	
@@ -19683,7 +19683,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C7C90	12	4	returns constant	528	bosses	high	class 007896D0: vtable			
 005C7C9C	12	4	returns constant	651	enemies	high	class 0078DE28: vtable			
 005C7CA8	12	4	returns constant	811	bosses	high	class 00794568: vtable	src/game/world/zeta_fire.h CCharClassZetaFireBallMovement	registrations	
-005C7CB4	12	4	returns constant	796	bosses	high	class 00793D24: vtable			
+005C7CB4	12	4	returns constant	796	bosses	high	class 00793D24: vtable	src/game/world/queen_plasma_arc.h CQueenPlasmaArcAttackComponent	queen_arcs_in_play	
 005C7CC0	12	4	returns constant	595	enemies	high	class 0078BD14: vtable			
 005C7CCC	72	4		618	bosses	high	class 0078C9A8: vtable	src/game/world/zeta_fire.h CZetaFireBurstAttack	zeta_fire zeta_fire_in_play	
 005C7D14	1576	48		1062	bosses	high	file 1062: reads its variable 007C36E0	src/game/world/zeta_fire.cpp ZetaBurst::aim	zeta_fire zeta_fire_in_play	

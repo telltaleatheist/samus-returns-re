@@ -30,7 +30,7 @@ class CQueenComboAttack : public CTypedObject {
 
     CAttack* m_attack = nullptr;                     // +0x08, of the Queen; null for a name that she has none of
     float m_chance = 1.0f;                           // +0x0C, beside the others under the same one
-    float m_seconds = 0;                             // +0x10, of one that does nothing
+    float m_seconds = 0;                             // +0x10, that she waits for in one that does nothing, that she roars for, or that an arc is there
     float m_least_pause = 0;                         // +0x14, after it, in seconds; below 0: none
     float m_most_pause = 0;                          // +0x18
     bool m_abort_when_hit = false;                   // +0x1C, once Samus was hit the combo is over
@@ -83,11 +83,13 @@ struct QueenCombos {
     void samus_was_hit();                            // in 0x0031A56C and 0x0031D518
     bool step(float delta, bool attacks);            // whether the combo is over, as Samus was hit. In 0x0031DF5C
 
+    int32_t number() const { return m_combo ? m_count : -1; }   // of the one at play. In 0x003C9E78 and others
+
     std::array<std::vector<std::unique_ptr<CQueenCombo>>, kStages> m_of_stage;   // +0x1518, there with room for 32 each
     std::vector<std::unique_ptr<CQueenComboAttack>> m_attacks;   // ours alone: whose they are
     CQueenCombo* m_combo = nullptr;                  // +0x16A8, at play
     CQueenComboAttack* m_attack = nullptr;           // +0x16AC, the same
-    // +0x16B0 not kept, 4 bytes: how many combos began, which nothing found reads
+    int32_t m_count = 0;                             // +0x16B0, how many combos began
     CQueenComboAttack* m_last = nullptr;             // +0x16B4
     bool m_aborts = false;                           // +0x16C0, once the attack at play is over
     bool m_samus_was_hit = false;                    // +0x16C1

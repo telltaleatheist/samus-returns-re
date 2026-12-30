@@ -4,8 +4,10 @@
 #include <vector>
 
 #include "game/base/string_id.h"
+#include "game/collision/contact.h"
 #include "game/world/attack.h"
 #include "game/world/attack_settings.h"
+#include "game/world/queen_plasma_arc.h"
 #include "game/world/trail_attack.h"
 
 namespace msr::game {
@@ -55,7 +57,7 @@ class CCharClassQueenPlasmaArcAttack : public CCharClassTrailAttack {
     Goes m_goes = Goes::kUnset;                      // +0x9C
     StringId m_ends{"attackplasmaarcend"};           // +0xA0, an action
     bool m_is_single = false;                        // +0xA4, it comes only where Samus is in its way
-    bool m_first_part_goes = false;                  // +0xA5, once the arc is on the wall
+    bool m_first_part_goes = false;                  // +0xA5, by itself after its seconds; the wall's is an arc of its own and stays
 };
 
 // vtable 0x006DF15C
@@ -131,7 +133,6 @@ class CQueenAttack : public CAttack {
     const CCharClassQueenAttack* m_queens = nullptr;   // +0x10, its settings again. Each class here keeps them a third time, at +0x14
 };
 
-// Left out here and in the classes after it: what the attack does.
 // vtable 0x006D5058
 class CQueenCrushingAttack : public CQueenAttack {
  public:
@@ -168,11 +169,27 @@ class CQueenPlasmaArcAttack : public CTrailAttack {
     void take_settings(const CCharClassAttack* its) override;        // @ 0x0039DC9C
     // Only from the back of the room; one that is single, only while Samus is where it goes. @ 0x005BB714
     bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;
+    void begins() override;                                          // @ 0x0039DB8C
+    // While her action pours plasma: where its beam meets the shape that she stays within (CSpawnPointComponent::m_within) an arc begins, and goes along with it from corner to corner. @ 0x0039D0E0
+    void step(float delta) override;
+    void event_148() override;                                       // of one whose first part goes: what follows is an arc of its own. @ 0x0039CD3C
+    void make_trail(const Vector3& at, const float* lasts, const float* goes_at) override;   // @ 0x0039C984
 
     const CCharClassQueenPlasmaArcAttack* m_arc = nullptr;   // +0x5C, its settings again
+    EntityHandle m_seen;                             // +0x60, the arc that is seen: its CQueenPlasmaArcComponent there (docs/entities.md, "The store")
+    bool m_pours = false;                            // +0x64, the arc is there
+    // +0x68 not kept, 36 bytes: where the beam comes from and goes to in this step, and where it met the edge
+    Handle<Collider> m_wall;                         // +0x8C, that shape's
+    uint32_t m_edge = 0;                             // +0x90, a step ago
+    EntityHandle m_first_part;                       // +0x94
+    // +0x98 not kept, 8 bytes: the wall and what is seen of that part, which nothing found reads
+
+ private:
+    CQueenPlasmaArcComponent* seen() const;
+    void goes_on(const Touch& hit);                  // from the edge of a step ago to that
 };
 
-// vtable 0x006D8700
+// Left out: the balls. vtable 0x006D8700
 class CQueenPlasmaBallsAttack : public CQueenAttack {
  public:
     static constexpr uint32_t k3dsSize = 0x14;
