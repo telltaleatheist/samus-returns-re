@@ -998,7 +998,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00120394	12	4	returns constant	517	bosses	high	file 517: reads its variable 007890CC	src/game/world/omega_ai.h	omega_in_play	
 001203A0	12	4	returns constant	542	bosses	high	file 542: reads its variable 00789F4C			
 001203AC	12	4	returns constant	541	bosses	high	file 541: reads its variable 00789EC0			
-001203B8	12	4	returns constant	800	bosses	high	file 800: reads its variable 00793F48			
+001203B8	12	4	returns constant	800	bosses	high	file 800: reads its variable 00793F48	src/game/world/queen_plasma_balls.h CQueenPlasmaBalls	registrations	
 001203C4	12	4	returns constant	565	bosses	high	file 565: reads its variable 0078ABE0			
 001203D0	12	4	returns constant	581	enemies	high	file 581: reads its variable 0078B570			
 001203DC	12	4	returns constant	749	enemies	high	file 749: reads its variable 007922B4			
@@ -1179,7 +1179,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012312C	12	4	returns constant	460	enemies	high	file 460: reads its variable 00786D20			
 00123138	12	4	returns constant	509	bosses	high	file 509: reads its variable 00788A4C	src/game/world/omega_plasma.h COmegaPlasmaFrontAttack	registrations	
 00123144	12	4	returns constant	777	bosses	high	file 777: reads its variable 007932FC			
-00123150	12	4	returns constant	533	bosses	high	file 533: reads its variable 0078998C			
+00123150	12	4	returns constant	533	bosses	high	file 533: reads its variable 0078998C	src/game/world/queen_attacks.h CQueenPlasmaBallsAttack	registrations	
 0012315C	12	4	returns constant	535	bosses	high	file 535: reads its variable 00789AA4			
 00123168	12	4	returns constant	802	bosses	high	file 802: reads its variable 00794094			
 00123174	12	4	returns constant	571	bosses	high	file 571: reads its variable 0078AF28			
@@ -1257,7 +1257,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00125CD4	12	4	returns constant	396	bosses	high	file 396: reads its variable 00784850			
 00125CE0	12	4	returns constant	516	bosses	high	file 516: reads its variable 00788E20	src/game/world/omega_ai.h	omega_in_play	
 00125CEC	12	4	returns constant	539	bosses	high	file 539: reads its variable 00789CE8			
-00125CF8	12	4	returns constant	799	bosses	high	file 799: reads its variable 00793EC8			
+00125CF8	12	4	returns constant	799	bosses	high	file 799: reads its variable 00793EC8	src/game/world/queen_plasma_balls.h CCharClassQueenPlasmaBalls	registrations	
 00125D04	12	4	returns constant	552	bosses	high	file 552: reads its variable 0078A4C4			
 00125D10	12	4	returns constant	368	enemies	high	file 368: reads its variable 007837D0			
 00125D1C	12	4	returns constant	748	enemies	high	file 748: reads its variable 00792234			
@@ -5042,7 +5042,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021FCB4	28	8		482	bosses	high	file 482: reads its variable 00787ADC			
 0021FCD0	28	8		830	world	high	file 830: reads its variable 00798498			
 0021FCEC	28	8		845	world	high	file 845: reads its variable 00798BC0			
-0021FD08	28	8		800	bosses	high	file 800: reads its variable 00793FD4			
+0021FD08	28	8		800	bosses	high	file 800: reads its variable 00793FD4	src/game/world/queen_plasma_balls.cpp CQueenPlasmaBalls::step	queen_balls_in_play	
 0021FD24	28	8			enemies	weak	related code 0.65, strength 2.5: callers, shared data			
 0021FD40	28	8			enemies	weak	related code 0.71, strength 2.5: callers, shared data			
 0021FD5C	28	8			bosses	weak	related code 0.75, strength 1.3: neighbors			
@@ -9659,19 +9659,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0031F924	108	16		541	bosses	high	class 00789EC0: sets its vtable			
 0031F990	16			541	bosses	high	class 00789EC0: vtable			
 0031F9A0	252	4		541	bosses	high	class 00789EC0: vtable			
-0031FA9C	8			800	bosses	high	class 00793F48: vtable			
-0031FAA4	136	16	create	800	bosses	high	class 00793F48: create			
-0031FB2C	4			800	bosses	high	class 00793F48: vtable			
-0031FB30	204	40		800	bosses	high	file 800: between 0031FB2C and 0031FBFC			
-0031FBFC	44			800	bosses	high	class 00793F48: vtable			
-0031FC28	80	4		800	bosses	high	class 00793F48: vtable			
-0031FC78	148			800	bosses	high	class 00793F48: vtable			
-0031FD0C	4		fields	800	bosses	high	class 00793F48: fields			
-0031FD10	268	12		800	bosses	high	class 00793F48: vtable			
-0031FE1C	252	4		800	bosses	high	file 800: between 0031FD10 and 0031FF18			
-0031FF18	348	8		800	bosses	high	class 00793F48: vtable			
-00320074	24			800	bosses	high	class 00793F48: vtable			
-0032008C	108	4		800	bosses	high	class 00793F48: vtable			
+0031FA9C	8			800	bosses	high	class 00793F48: vtable	src/game/world/queen_plasma_balls.h CQueenPlasmaBalls	queen_balls_in_play	
+0031FAA4	136	16	create	800	bosses	high	class 00793F48: create	src/game/world/queen_plasma_balls.h CQueenPlasmaBalls	registrations queen_balls_in_play	
+0031FB2C	4			800	bosses	high	class 00793F48: vtable	src/game/world/queen_plasma_balls.h CQueenPlasmaBalls	queen_balls_in_play	
+0031FB30	204	40		800	bosses	high	file 800: between 0031FB2C and 0031FBFC	src/game/world/queen_plasma_balls.h CQueenPlasmaBalls	queen_balls_in_play	
+0031FBFC	44			800	bosses	high	class 00793F48: vtable	src/game/world/queen_plasma_balls.h CQueenPlasmaBalls	queen_balls_in_play	
+0031FC28	80	4		800	bosses	high	class 00793F48: vtable	src/game/world/queen_plasma_balls.cpp CQueenPlasmaBalls::renew	queen_balls queen_balls_in_play	
+0031FC78	148			800	bosses	high	class 00793F48: vtable	src/game/world/queen_plasma_balls.cpp CQueenPlasmaBalls::put_away	queen_balls queen_balls_in_play	
+0031FD0C	4		fields	800	bosses	high	class 00793F48: fields	src/game/world/queen_plasma_balls.h CQueenPlasmaBalls	registrations	
+0031FD10	268	12		800	bosses	high	class 00793F48: vtable	src/game/world/queen_plasma_balls.cpp CQueenPlasmaBalls::step	queen_balls queen_balls_in_play	
+0031FE1C	252	4		800	bosses	high	file 800: between 0031FD10 and 0031FF18	src/game/world/queen_plasma_balls.h CQueenPlasmaBalls::set_owner	queen_balls queen_balls_in_play	
+0031FF18	348	8		800	bosses	high	class 00793F48: vtable	src/game/world/queen_plasma_balls.cpp CQueenPlasmaBalls::begin_play	queen_balls queen_balls_in_play	
+00320074	24			800	bosses	high	class 00793F48: vtable	src/game/world/queen_plasma_balls.h CQueenPlasmaBalls	queen_balls_in_play	
+0032008C	108	4		800	bosses	high	class 00793F48: vtable	src/game/world/queen_plasma_balls.h CQueenPlasmaBalls	queen_balls_in_play	
 003200F8	20				bosses	likely	related code 1.00, strength 3.5: neighbors, callers			
 0032010C	92	4	create	565	bosses	high	class 0078ABE0: create			
 00320168	4		fields	565	bosses	high	class 0078ABE0: fields			
@@ -12076,15 +12076,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B9EAC	196	56		736	bosses	high	class 00791B28: vtable			
 003B9F70	124	12		736	bosses	high	class 00791B28: constructor			
 003B9FEC	120	8		736	bosses	high	class 00791B28: vtable			
-003BA064	64	4	create	533	bosses	high	class 0078998C: create			
+003BA064	64	4	create	533	bosses	high	class 0078998C: create	src/game/world/queen_attacks.h CQueenPlasmaBallsAttack	registrations	
 003BA0A4	4		fields	533	bosses	high	class 0078998C: fields	src/game/world/queen_attacks.h CQueenPlasmaBallsAttack	registrations	
-003BA0A8	472	28		533	bosses	high	class 0078998C: vtable			
-003BA280	4			533	bosses	high	class 0078998C: vtable			
-003BA284	4			533	bosses	high	class 0078998C: vtable			
-003BA288	4			533	bosses	high	class 0078998C: vtable			
-003BA28C	24	4		533	bosses	high	class 0078998C: sets its vtable			
-003BA2A4	16			533	bosses	high	class 0078998C: vtable			
-003BA2B4	4			533	bosses	high	class 0078998C: vtable			
+003BA0A8	472	28		533	bosses	high	class 0078998C: vtable	src/game/world/queen_attacks.cpp CQueenPlasmaBallsAttack::event_148	queen_balls queen_balls_in_play	
+003BA280	4			533	bosses	high	class 0078998C: vtable	src/game/world/queen_attacks.h CQueenPlasmaBallsAttack	queen_attacks	
+003BA284	4			533	bosses	high	class 0078998C: vtable	src/game/world/queen_attacks.h CQueenPlasmaBallsAttack	queen_attacks	
+003BA288	4			533	bosses	high	class 0078998C: vtable	src/game/world/queen_attacks.h CQueenPlasmaBallsAttack	queen_attacks	
+003BA28C	24	4		533	bosses	high	class 0078998C: sets its vtable	src/game/world/queen_attacks.h CQueenPlasmaBallsAttack	queen_attacks	
+003BA2A4	16			533	bosses	high	class 0078998C: vtable	src/game/world/queen_attacks.h CQueenPlasmaBallsAttack	queen_balls_in_play	
+003BA2B4	4			533	bosses	high	class 0078998C: vtable	src/game/world/queen_attacks.h CQueenPlasmaBallsAttack	queen_balls_in_play	
 003BA2B8	64	4	create	535	bosses	high	class 00789AA4: create			
 003BA2F8	4		fields	535	bosses	high	class 00789AA4: fields	src/game/world/queen_attacks.h CQueenShakingJumpAttack	registrations	
 003BA2FC	212	8		535	bosses	high	class 00789AA4: vtable	src/game/world/queen_attacks.cpp CQueenShakingJumpAttack::event_148	queen_strikes queen_strikes_in_play	
@@ -12932,10 +12932,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F25FC	588	60		539	bosses	high	class 00789CE8: constructor	src/game/world/queen_ai.h CCharClassQueenAIComponent	actor_files queen_attacks	
 003F2848	16			539	bosses	high	class 00789CE8: vtable			
 003F2858	244	4		539	bosses	high	class 00789CE8: vtable			
-003F294C	84	8	create	799	bosses	high	class 00793EC8: create			
-003F29A0	120	68	fields	799	bosses	high	class 00793EC8: fields			
-003F2A18	40	8		799	bosses	high	class 00793EC8: sets its vtable			
-003F2A40	36	4		799	bosses	high	class 00793EC8: vtable			
+003F294C	84	8	create	799	bosses	high	class 00793EC8: create	src/game/world/queen_plasma_balls.h CCharClassQueenPlasmaBalls	registrations queen_balls_in_play	
+003F29A0	120	68	fields	799	bosses	high	class 00793EC8: fields	src/game/world/queen_plasma_balls.cpp CCharClassQueenPlasmaBalls::declare	registrations queen_balls_in_play	
+003F2A18	40	8		799	bosses	high	class 00793EC8: sets its vtable	src/game/world/queen_plasma_balls.h CCharClassQueenPlasmaBalls	queen_balls_in_play	
+003F2A40	36	4		799	bosses	high	class 00793EC8: vtable	src/game/world/queen_plasma_balls.h CCharClassQueenPlasmaBalls	queen_balls_in_play	
 003F2A64	108	16	create	552	bosses	high	class 0078A4C4: create			
 003F2AD0	4		fields	552	bosses	high	class 0078A4C4: fields			
 003F2AD4	64	16		552	bosses	high	class 0078A4C4: sets its vtable			
@@ -18850,7 +18850,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AEF4C	12	4	returns constant	542	bosses	high	class 00789F4C: vtable			
 005AEF58	152	4			bosses	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/world/queen_combos.cpp CQueenComboAttack::forbids	queen_combos	
 005AEFF0	12	4	returns constant	541	bosses	high	class 00789EC0: vtable			
-005AEFFC	12	4	returns constant	800	bosses	high	class 00793F48: vtable			
+005AEFFC	12	4	returns constant	800	bosses	high	class 00793F48: vtable	src/game/world/queen_plasma_balls.h CQueenPlasmaBalls	registrations	
 005AF008	280	8		565	bosses	high	class 0078ABE0: vtable			
 005AF120	208	12		565	bosses	high	class 0078ABE0: vtable			
 005AF1F0	12	4	returns constant	565	bosses	high	class 0078ABE0: vtable			
@@ -19288,7 +19288,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BD1E8	12	4	returns constant	777	bosses	high	class 007932FC: vtable			
 005BD1F4	12	4	returns constant	736	bosses	high	class 00791B28: vtable			
 005BD200	112			533	bosses	high	class 0078998C: vtable	src/game/world/queen_attacks.cpp CQueenPlasmaBallsAttack::may_be_chosen	queen_attacks	
-005BD270	12	4	returns constant	533	bosses	high	class 0078998C: vtable			
+005BD270	12	4	returns constant	533	bosses	high	class 0078998C: vtable	src/game/world/queen_attacks.h CQueenPlasmaBallsAttack	registrations	
 005BD27C	272	16		535	bosses	high	class 00789AA4: vtable	src/game/world/queen_attacks.cpp CQueenShakingJumpAttack::may_be_chosen	queen_attacks	
 005BD38C	12	4	returns constant	535	bosses	high	class 00789AA4: vtable			
 005BD398	12	4	returns constant	802	bosses	high	class 00794094: vtable			
@@ -19456,7 +19456,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C286C	52	4		539	bosses	high	class 00789CE8: vtable			
 005C28A0	12	4	returns constant	539	bosses	high	class 00789DA8: vtable			
 005C28AC	12	4	returns constant	539	bosses	high	class 00789CE8: vtable			
-005C28B8	12	4	returns constant	799	bosses	high	class 00793EC8: vtable			
+005C28B8	12	4	returns constant	799	bosses	high	class 00793EC8: vtable	src/game/world/queen_plasma_balls.h CCharClassQueenPlasmaBalls	registrations	
 005C28C4	12	4	returns constant	552	bosses	high	class 0078A4C4: vtable			
 005C28D0	424	156		368	enemies	high	class 007837D0: vtable	src/game/world/robot_ai.cpp CCharClassRobotAIComponent::hit_sound	gun_sounds	
 005C2A78	8			368	enemies	high	class 007837D0: vtable	src/game/world/robot_ai.h	wallfires wallfires_in_play	
@@ -20812,8 +20812,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E76EC	12			539	bosses	high	class 00789CE8: accessor			
 005E76F8	12			539	bosses	high	class 00789CE8: accessor			
 005E7704	12			539	bosses	high	class 00789CE8: accessor			
-005E7710	8			799	bosses	high	class 00793EC8: accessor			
-005E7718	48			799	bosses	high	class 00793EC8: accessor			
+005E7710	8			799	bosses	high	class 00793EC8: accessor	src/game/world/queen_plasma_balls.h CCharClassQueenPlasmaBalls	queen_balls_in_play	
+005E7718	48			799	bosses	high	class 00793EC8: accessor	src/game/world/queen_plasma_balls.h CCharClassQueenPlasmaBalls	queen_balls_in_play	
 005E7748	12			761	world	high	class 00792934: accessor	src/game/world/dna_seal.cpp declare		
 005E7754	12			761	world	high	class 00792934: accessor	src/game/world/dna_seal.cpp declare		
 005E7760	8			427	enemies	high	class 00785B04: accessor	src/game/world/gawron_ai.cpp CCharClassGawronAIComponent::declare	registrations actor_files_real	

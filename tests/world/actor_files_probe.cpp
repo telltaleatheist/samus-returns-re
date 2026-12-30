@@ -67,6 +67,7 @@
 #include "game/world/wallfire_ball_ai.h"
 #include "game/world/diggernaut_ai.h"
 #include "game/world/queen_ai.h"
+#include "game/world/queen_plasma_balls.h"
 #include "game/world/diggernaut_rock.h"
 #include "game/world/diggernaut_lasers.h"
 #include "game/world/omega_ai.h"
@@ -223,6 +224,7 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassMotoAIComponent*>(&part)) std::printf(" %08x", bits(p->m_near_after_push));
     if (const auto* const p = dynamic_cast<const CCharClassMotoStrongerAIComponent*>(&part)) std::printf(" %08x", bits(p->m_near_after_push));
     if (const auto* const p = dynamic_cast<const CCharClassManicMinerBotLaserComponent*>(&part)) std::printf(" %s", p->m_camera_on_impact.c_str());
+    if (const auto* const p = dynamic_cast<const CCharClassQueenPlasmaBalls*>(&part)) std::printf(" %s", p->m_camera_on_impact.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassContinuousDroolComponent*>(&part)) std::printf(" %s %s %08x", p->m_effect.c_str(), p->m_actor.c_str(), bits(p->m_begins_anew_after));
     if (const auto* const p = dynamic_cast<const CCharClassBlockingPlantAIComponent*>(&part)) std::printf(" %08x", bits(p->m_deactivated_for));
     if (const auto* const p = dynamic_cast<const CCharClassWallfireFlameAIComponent*>(&part))

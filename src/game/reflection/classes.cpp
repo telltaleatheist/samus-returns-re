@@ -58,6 +58,7 @@
 #include "game/world/ball_movement.h"
 #include "game/world/diggernaut_ai.h"
 #include "game/world/queen_ai.h"
+#include "game/world/queen_plasma_balls.h"
 #include "game/world/diggernaut_wall.h"
 #include "game/world/diggernaut_chase.h"
 #include "game/world/diggernaut_lasers.h"
@@ -831,6 +832,8 @@ std::span<CClass* const> all_classes() {
         &game::CQueenPlasmaArcAttackComponent::s_class,
         &game::CQueenPlasmaArcCollision::s_class,
         &game::CQueenPlasmaArcComponent::s_class,
+        &game::CCharClassQueenPlasmaBalls::s_class,
+        &game::CQueenPlasmaBalls::s_class,
         &game::CStalactiteMovement::s_class,
         &game::CTrailCollision::s_class,
         &game::CTsumuriAcidDroolCollision::s_class,

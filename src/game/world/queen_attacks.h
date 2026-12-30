@@ -189,7 +189,7 @@ class CQueenPlasmaArcAttack : public CTrailAttack {
     void goes_on(const Touch& hit);                  // from the edge of a step ago to that
 };
 
-// Left out: the balls. vtable 0x006D8700
+// vtable 0x006D8700
 class CQueenPlasmaBallsAttack : public CQueenAttack {
  public:
     static constexpr uint32_t k3dsSize = 0x14;
@@ -197,6 +197,7 @@ class CQueenPlasmaBallsAttack : public CQueenAttack {
     static void declare(Declare<CQueenPlasmaBallsAttack>&) {}        // @ 0x003BA0A4
     const CClass* get_class() const override { return &s_class; }
     bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // not while others are there. @ 0x005BD200
+    void event_148() override;                                       // there they are, where she is. @ 0x003BA0A8
 };
 
 // vtable 0x006CFA04

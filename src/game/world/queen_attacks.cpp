@@ -16,6 +16,7 @@
 #include "game/collision/space.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/held_model.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/samus_tunables.h"
@@ -23,10 +24,13 @@
 #include "game/world/ai_component.h"
 #include "game/world/ball_movement.h"
 #include "game/world/entity.h"
+#include "game/world/diggernaut_drills.h"
 #include "game/world/entity_lists.h"
 #include "game/world/held_player.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/model_component.h"
 #include "game/world/queen_ai.h"
+#include "game/world/queen_plasma_balls.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_point.h"
@@ -264,6 +268,21 @@ void CQueenPlasmaArcAttack::goes_on(const Touch& hit) {
 bool CQueenPlasmaBallsAttack::may_be_chosen(const AttackAsked& asked, int32_t preset) const {
     const CQueenAIComponent* const queen = queen_of(*m_entity);
     return !(queen && queen->m_balls.get()) && CQueenAttack::may_be_chosen(asked, preset);
+}
+
+void CQueenPlasmaBallsAttack::event_148() {
+    static const StringId kActor("queenplasmaballs"), kPart("PLASMABALLS");   // @ 0x00738DB0, 0x007088D4
+    const CQueenAIComponent* const queen = queen_of(*m_entity);
+    CEntity* const balls = queen ? make_where_it_is(*m_entity, kActor) : nullptr;
+    if (!balls) return;
+    balls->drift_factor = CTunableAbilityPhaseDisplacement::s_tunable.queen_factor;
+    balls->face(m_entity->place.angles());           // 0x001D7200
+    if (auto* const model = dynamic_cast<CModelUpdaterComponent*>(balls->way(Way::kModelUpdater)); model && model->m_held) model->m_held->step_at_once(0, true);
+    auto* const its = dynamic_cast<CQueenPlasmaBalls*>(balls->part(kPart));
+    const CQueenComboAttack* const now = queen->m_combos.m_attack;
+    if (!its || !now || now->m_attack != this) return;
+    its->set_owner(m_entity);
+    its->m_seconds = now->m_seconds;
 }
 
 bool CQueenRoarAttack::may_be_chosen(const AttackAsked& asked, int32_t preset) const {
