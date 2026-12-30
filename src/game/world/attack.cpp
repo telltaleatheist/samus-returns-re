@@ -8,6 +8,7 @@
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
 #include "game/world/attack_settings.h"
+#include "game/world/ball_movement.h"
 #include "game/world/boss_ai.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
@@ -117,6 +118,7 @@ bool CAttack::target_is_right() const {
     using C = CCharClassAttack;
     const auto* const moves = dynamic_cast<const CMovementComponent*>(target->way(Way::kMovement));
     if (moves && (((wanted & C::kInAir) && !moves->in_air) || ((wanted & C::kOnGround) && moves->in_air))) return false;
+    if ((wanted & C::kNotBall) && dynamic_cast<const CMorphBallMovement*>(moves)) return false;
     if (!target->way(Way::kSamusMovement)) return true;
     return !((wanted & C::kNotHanging) && action_has(*target, "Hang")) && !((wanted & C::kNotCrouched) && action_has(*target, "Crouch"));
 }

@@ -14,11 +14,13 @@
 #include "game/world/animation_component.h"
 #include "game/world/attack.h"
 #include "game/world/attack_turns.h"
+#include "game/world/boss_ai.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/interpolation_component.h"
 #include "game/world/player_movement.h"
+#include "game/world/scenario.h"
 
 namespace msr::game {
 
@@ -135,7 +137,43 @@ bool distance_is_right(const CCharClassAttack& its, const CEntity& own, const CE
     return !(least > 0 && away < least) && !(most > 0 && away > most);
 }
 
+// Where it will stand to attack: no farther off than the most, and no nearer than the least.
+bool stands_short_of(const CAttackPreset_Default& preset, const CCharClassAttack& its, const CEntity& own, const CEntity& target) {
+    const auto* const ai = dynamic_cast<const CAIComponent*>(own.way(Way::kAI));
+    if (!ai) return false;                           // FIX (A): the original reads through null
+    float least = its.least_distance(own), most = its.most_distance(own);
+    least = least >= 0 ? canonical(least + target.mC0) : -1.0f;
+    most = most >= 0 ? canonical(most + target.mC0) : -1.0f;
+    const float there = target.place.place().x;
+    float x = own.place.place().x;
+    if (there > x) {
+        if (most > 0 && canonical(there - most) > x) x = canonical(there - most);
+        if (least > 0 && !(canonical(there - least) > x)) x = canonical(there - least);
+    } else {
+        if (most > 0 && !(canonical(there + most) > x)) x = canonical(there + most);
+        if (least > 0 && canonical(there + least) > x) x = canonical(there + least);
+    }
+    for (const String& each : preset.m_short_of)
+        if (const LevelPoint* const point = *each.c_str() ? ai->landmark(each) : nullptr; point && is_ahead(own, x, point->at.x)) return true;
+    return false;
+}
+
+bool is_long_enough_at_end(const CAttackPreset_Default& preset, const CEntity& own) {
+    const auto* const ai = dynamic_cast<const CBossAIComponent*>(own.way(Way::kAI));
+    if (!ai) return true;
+    if (preset.m_at_end_for >= 0 && preset.m_at_end_for > ai->m_at_end_for) return false;
+    return !(preset.m_at_end_less_than >= 0 && preset.m_at_end_less_than <= ai->m_at_end_for);
+}
+
 }  // namespace
+
+bool is_ahead(const CEntity& own, float from, float there) {
+    const auto* const moves = dynamic_cast<const CMovementComponent*>(own.way(Way::kMovement));
+    if (!moves) return false;
+    ObjectPlace its_place = own.place;               // a copy, as its angles may have to be found first
+    const float look = moves->look.x, angle = its_place.angles().y;
+    return (look > 0 && angle > 0 && there > from) || (look < 0 && angle < 0 && there < from);
+}
 
 bool CAttackPreset_Default::allows(const AttackAsked& asked, const CCharClassAttack& its) const {
     if (!CAttackPreset::allows(asked, its) || is_too_soon(asked, *this)) return false;
@@ -143,7 +181,10 @@ bool CAttackPreset_Default::allows(const AttackAsked& asked, const CCharClassAtt
     if (m_player_is && !player_is_right(m_player_is, target)) return false;
     if (asked.m_minds_look && target && m_looks_to_target && !looks_to(*asked.m_own, *target)) return false;
     if (asked.m_minds_look && target && !m_looks_to_target && m_looks_away && !looks_away(*asked.m_own, *target)) return false;
-    return !m_minds_distance || !target || distance_is_right(its, *asked.m_own, *target);
+    // FIX (A): without a target the original reads through null.
+    if (!m_short_of.empty() && target && asked.m_own->way(Way::kMovement) && !stands_short_of(*this, its, *asked.m_own, *target)) return false;
+    if (m_minds_distance && target && !distance_is_right(its, *asked.m_own, *target)) return false;
+    return !asked.m_own || is_long_enough_at_end(*this, *asked.m_own);
 }
 
 float CAttackPreset_Default::chance(const AttackAsked& asked) const {

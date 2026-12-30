@@ -6,9 +6,9 @@ are made with (0x2EC3FC, 0x390538, 0x25C504) is the original's own. Numbers are 
 
 Stood in for: the action's tags (0x1ED38C, 0x1ED304), the target (0x19E80C), a part by its name (0x1E9878) and what a thing is (0x1EB828), a setting's text by its name (0x5A4BCC),
 whether an action may start and its start (0x2E45CC, 0x2E674C), random numbers (0x103580: ours). Not run, as ours leaves it out: the turns to
-attack (an AI's +0xD9, the object at 0x76F228 but for who is in it, 0x255EA8), whether an action with "Ignore Attack" is over (0x5B37F8: no), who holds the target (0x5A991C), a boss's attacks (+0x68, a preset's +0x50),
-what goes along walls, a free line to the target (0x5A39D4), Samus as a ball, and of a preset the places (+0x5C, +0x74, +0x8C) and the room behind
-(+0x48). Which attack comes next (0x256CC4, 0x257BE4, 0x258794, a preset's 0x5BA428) goes by who is among those that may attack and how far off
+attack (an AI's +0xD9, the object at 0x76F228 but for who is in it, 0x255EA8), whether an action with "Ignore Attack" is over (0x5B37F8: no), who holds the target (0x5A991C), a boss's attacks (+0x68),
+what goes along walls, a free line to the target (0x5A39D4), and of a preset the places (+0x5C, +0x8C) and the room behind
+(+0x48). `omega_attacks` has Samus as a ball, the places at +0x74 and how long a boss has been at an end (+0x50, +0x54). Which attack comes next (0x256CC4, 0x257BE4, 0x258794, a preset's 0x5BA428) goes by who is among those that may attack and how far off
 (0x274AB8, 0x180B24, 0x5A4A78); the distances are drawn. A boss's own way to order them (0x2584E4) isn't run.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections

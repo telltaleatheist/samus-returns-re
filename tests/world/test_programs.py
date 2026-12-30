@@ -346,6 +346,9 @@ program("zeta_in_play", target="zeta_in_play_probe", needs=["MSR_DUMP"])
 program("omega_in_play", target="omega_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("omega_in_play_2", target="omega_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("omega_in_play_3", target="omega_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("omega_attacks_in_play", target="omega_attacks_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("omega_attacks_in_play_2", target="omega_attacks_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("omega_attacks_in_play_3", target="omega_attacks_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("zeta_climbs_in_play", target="zeta_climbs_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_attacks_in_play", target="zeta_attacks_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_fire_in_play", target="zeta_fire_in_play_probe", needs=["MSR_DUMP"])
@@ -395,6 +398,8 @@ program("zeta_ai", target="zeta_ai_probe", script="tests/world/zeta_ai.py", need
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py"])
 program("omega_ai", target="omega_ai_probe", script="tests/world/omega_ai.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py"])
+program("omega_attacks", target="omega_attacks_probe", script="tests/world/omega_attacks.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/omega_ai.py"])
 program("zeta_behaviors", target="zeta_behaviors_probe", script="tests/world/zeta_behaviors.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/zeta_ai.py"])
 program("zeta_attacks", target="zeta_attacks_probe", script="tests/world/zeta_attacks.py", needs=["MSR_CODE_BIN"],

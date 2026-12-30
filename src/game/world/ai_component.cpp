@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <memory>
 #include <string>
 
@@ -900,6 +901,13 @@ bool CAIComponent::next_preset() {
     ++m_preset;
     if (!is_dead(entity)) preset_changed();          // in 0x005A4118
     return true;
+}
+
+const LevelPoint* CAIComponent::landmark(const String& name) const {
+    const auto same = [&name](const Landmark& each) { return std::strcmp(each.name.c_str(), name.c_str()) == 0; };
+    const auto its = std::find_if(m_landmarks.begin(), m_landmarks.end(), same);
+    const LevelPoint* const given = its != m_landmarks.end() ? point_of_level(its->place.c_str()) : nullptr;
+    return given ? given : point_of_level(name.c_str());
 }
 
 std::optional<float> CAIComponent::path_end(bool to_left) const {

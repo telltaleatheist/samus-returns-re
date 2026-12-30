@@ -121,7 +121,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     float m_arena_margin = 0;                        // +0x924
     std::optional<Vector3> m_arena_left;             // +0x928, those two places, when there are any. @ 0x005ABC2C
     std::optional<Vector3> m_arena_right;            // +0x938. @ 0x005ABC5C
-    // +0x948 not kept, 4 bytes: for how long it is near one
+    float m_at_end_for = 0;                          // +0x948, seconds that it is nearer to the end on its target's side than the margin
     String m_camera;                                 // +0x94C, the level's camera for the fight
     const LevelPoint* m_floor = nullptr;             // +0x960, the camera's, while it has the fight
     const LevelPoint* m_ceiling = nullptr;           // +0x964
@@ -159,12 +159,12 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void keep_door(const char* name, bool until_death);              // @ 0x002E6C5C
     void cry();                                                      // or not, by chance. In 0x002E941C
     void look_for_player(float delta);                               // @ 0x002E9034
+    bool is_at_end() const;                                          // in 0x002E941C
     void ask_for_fight(bool wanted, bool at_once);                   // @ 0x002E7E78
     void set_fights(bool on);                                        // @ 0x002E6DF4
     void lock_doors(bool at_once);
     void unlock_doors();                                             // those that wait for its death only then
     static void give_her_back();                                     // in 0x002E7B58
-    const LevelPoint* landmark(const String& name) const;            // the level's point that a script gave it by that name, or else of that name. @ 0x005A0384
     void find_names();                                               // inline at 0x002E98F8 and 0x002E7488
     void forget_life();                                              // it begins whole. In 0x002E9174, 0x002E8810
     void keep_life();                                                // for when she comes back. @ 0x002E88C4

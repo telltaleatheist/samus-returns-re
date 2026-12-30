@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "game/base/list.h"
+#include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/reflection/class.h"
 #include "game/world/attack.h"
@@ -40,8 +41,7 @@ class CAttackPreset_Default : public CAttackPreset {
     static void declare(Declare<CAttackPreset_Default>& d);          // @ 0x003900D4
     const CClass* get_class() const override { return &s_class; }
 
-    // Left out: places that the target must be past (+0x5C, +0x74, +0x8C, with
-    // 0x005A0384); how much room must be behind it (+0x48); and in which phase a boss is (+0x50, +0x54). @ 0x005B9784
+    // Left out: planes that its creature (+0x5C) and the target (+0x8C) must be past, and how much room must be behind the creature (+0x48). @ 0x005B9784
     bool allows(const AttackAsked& asked, const CCharClassAttack& its) const override;
     float chance(const AttackAsked& asked) const override;           // by how far its creature is from its target. @ 0x005BA428
     float pause() const;                                             // after the attack, in seconds. vtable +0x1C. @ 0x005BA3EC
@@ -61,6 +61,9 @@ class CAttackPreset_Default : public CAttackPreset {
     enum Player : uint32_t { kOnFloor = 1, kInAir = 2 };
     uint32_t m_player_is = 0;                        // +0x44, of Player: where she must be
     bool m_minds_distance = false;                   // +0x4C, the attack's distances count here too, with the height
+    float m_at_end_for = -1.0f;                      // +0x50, seconds that a boss must have been at the end of its arena, with the target beyond it; below 0 for any
+    float m_at_end_less_than = -1.0f;                // +0x54, and only for less than this
+    List<String> m_short_of;                         // +0x70, points of the level by the names that its AI knows: to attack it must come to stand short of one of them, as it looks. None: anywhere
 };
 
 // vtable 0x006CF294
@@ -114,6 +117,8 @@ class CCharClassAttack : public CTypedObject {
 
 // It looks to its target, or away from it while it turns; what stands straight above or below counts either way. In 0x005B9784, 0x005BB040
 bool looks_to(const CEntity& own, const CEntity& target);
+// The way from one x to another is the way that it looks and is turned. In 0x002F4D60, 0x002F55A8, 0x005B9784
+bool is_ahead(const CEntity& own, float from, float there);
 bool is_turning(const CEntity& entity);              // an action plays that has turned it round if it is cut short. @ 0x00354068
 
 }  // namespace msr::game

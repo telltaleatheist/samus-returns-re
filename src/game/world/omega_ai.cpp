@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 #include <optional>
 #include <utility>
 
@@ -15,6 +16,7 @@
 #include "game/reflection/declare.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
+#include "game/world/animation_component.h"
 #include "game/world/attack_settings.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
@@ -118,14 +120,85 @@ ElectrifiedReaction CCharClassOmegaAIComponent::reaction_to_armor(const Hit& hit
     return is_pool || (hit.m_by_collider && (hit.m_by_collider->m_name == kStream || hit.m_by_collider->m_name == kPlasma)) ? ElectrifiedReaction::kNoneFromHer : m_electrified_reaction;
 }
 
+namespace {
+
+// What all have in common that it does from near by: it stands, was on the screen for a moment, and she isn't higher above it than that.
+CAttackPreset_Default preset_of(float near, float far) {
+    CAttackPreset_Default its;
+    its.set_defaults();
+    its.m_least_pause = 0, its.m_most_pause = 0.5f, its.m_abuse_time = 3.0f;
+    its.m_player_is = CAttackPreset_Default::kOnFloor;
+    its.m_at_end_less_than = 2.0f;
+    its.m_near = its.m_medium = its.m_abused_near = its.m_abused_medium = near;
+    its.m_far = its.m_abused_far = far;
+    return its;
+}
+
+void fill(CCharClassAttack& attack, const char* name, const char* action, float most_height, float least, float most, const CAttackPreset_Default& preset) {
+    attack.m_name = StringId(name), attack.m_action = StringId(action);
+    attack.m_flying = CCharClassAttack::Flying::kNot;
+    attack.m_on_screen_for = 0.03f;
+    attack.m_most_height = most_height, attack.m_least_distance = least, attack.m_most_distance = most;
+    for (int way = 0; way < 2; ++way) attack.add_preset(std::make_unique<CAttackPreset_Default>(preset));
+}
+
+}  // namespace
+
+void CCharClassOmegaAIComponent::add_attacks() {
+    fill(m_claw, "CLAW", "attackclaw1", 200, -1, 500, preset_of(0.1f, 0));   // 0x003EBCEC
+    fill(m_bite, "BITE", "attackbiteinit", 200, 300, 425, preset_of(1, 1));  // 0x003EBB18
+    m_bite.m_longer = StringId("attackbiteinitlonger"), m_bite.m_shorter = StringId("attackbiteinitshorter");
+    m_bite.m_target_is = CCharClassAttack::kNotCrouched | CCharClassAttack::kNotBall;
+    m_bite.m_after_hold = 50;
+
+    CAttackPreset_Default leaps;                     // 0x003ED074
+    leaps.set_defaults();
+    leaps.m_least_pause = 0, leaps.m_most_pause = 0.5f, leaps.m_abuse_time = 0.5f;
+    leaps.m_minds_distance = true;
+    leaps.m_medium = leaps.m_far = leaps.m_abused_medium = leaps.m_abused_far = 0.1f;
+    fill(m_crushing_jump, "CRUSHINGJUMP", "attackcrushingjump", 600, 550, 1650, leaps);
+    m_crushing_jump.m_after_begin = 3;
+
+    CAttackPreset_Default slaps = preset_of(0.1f, 0);   // 0x003EBFA4
+    slaps.m_abuse_time = 5;
+    slaps.m_short_of.append(String("LM_SlapLeft")), slaps.m_short_of.append(String("LM_SlapRight"));
+    fill(m_slap, "SLAP", "attackslap", 200, -1, 450, slaps);
+
+    fill(m_tail, "TAIL", "attacktail1", 200, -1, 550, preset_of(0.1f, 0));   // 0x003EBE30
+    m_tail.m_target_is = CCharClassAttack::kNotBall;
+}
+
 void COmegaAIComponent::declare(Declare<COmegaAIComponent>& d) { d.property<&COmegaAIComponent::stalactites, &COmegaAIComponent::set_stalactites>("iNumStalactites", 38); }
 
 void COmegaAIComponent::set_stalactites(int32_t which) {
     if (37 <= which && which <= 40) m_stalactites = which;
 }
 
+// In the order of the original's list, by which they are drawn.
+void COmegaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
+    CBossAIComponent::take_settings(its, its_own);
+    const auto* const own = dynamic_cast<const CCharClassOmegaAIComponent*>(its);
+    const auto add = [this](CAttack& attack, const CCharClassAttack* of) { m_attacks.append(&attack), attack.take_settings(of); };
+    add(m_claw, own ? &own->m_claw : nullptr);
+    add(m_bite, own ? &own->m_bite : nullptr);
+    add(m_crushing_jump, own ? &own->m_crushing_jump : nullptr);
+    add(m_slap, own ? &own->m_slap : nullptr);
+    add(m_tail, own ? &own->m_tail : nullptr);
+}
+
+void COmegaAIComponent::attack_begun(const CAttack& attack) {
+    CBossAIComponent::attack_begun(attack);
+    if (&attack != &m_bite) return;
+    const CAnimationComponent* const animation = animation_of(*entity);
+    if (!animation) return;
+    const Action* const plays = animation->action_in("FullBody");
+    m_last_bite = StringId(plays ? plays->name.c_str() : "");
+}
+
 void COmegaAIComponent::renew() {
     CBossAIComponent::renew();
+    m_last_bite = StringId("");
+    m_used_tail = false;
     m_has_shell = true;
     m_shell_life = settings().m_shell_life;
     m_shell_is_to_break = false;

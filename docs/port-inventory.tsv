@@ -971,9 +971,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011F9A0	252	8		933	gui	high	file 933: reads its variable 0079BF68			
 0011FA9C	12	4	returns constant	791	samus	high	file 791: reads its variable 00793A68			
 0011FAA8	12	4	returns constant	496	enemies	high	file 496: reads its variable 00788330			
-0011FAB4	12	4	returns constant	505	bosses	high	file 505: reads its variable 0078881C			
-0011FAC0	12	4	returns constant	506	bosses	high	file 506: reads its variable 007888A8			
-0011FACC	12	4	returns constant	513	bosses	high	file 513: reads its variable 00788C7C			
+0011FAB4	12	4	returns constant	505	bosses	high	file 505: reads its variable 0078881C	src/game/world/omega_attacks.h COmegaBiteAttack	registrations	
+0011FAC0	12	4	returns constant	506	bosses	high	file 506: reads its variable 007888A8	src/game/world/omega_attacks.h COmegaClawAttack	registrations	
+0011FACC	12	4	returns constant	513	bosses	high	file 513: reads its variable 00788C7C	src/game/world/omega_attacks.h COmegaTailAttack	registrations	
 0011FAD8	12	4	returns constant	534	bosses	high	file 534: reads its variable 00789A18			
 0011FAE4	12	4	returns constant	852	samus	high	file 852: reads its variable 00799010			
 0011FAF0	16				engine	weak	related code 0.60, strength 1.5: callers	src/game/engine/system_steps.cpp	saves	0011FB00
@@ -1207,7 +1207,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001255F8	144	8			engine	weak	related code 0.75, strength 1.5: callers	src/game/world/drops_in_play.cpp FlyingDrops::step	drops_taken drops_in_play	
 00125688	144	4			unknown	none	no evidence			
 00125718	12	4	returns constant	494	enemies	high	file 494: reads its variable 00788218			
-00125724	12	4	returns constant	507	bosses	high	file 507: reads its variable 00788934			
+00125724	12	4	returns constant	507	bosses	high	file 507: reads its variable 00788934	src/game/world/omega_attacks.h COmegaCrushingJumpAttack	registrations	
 00125730	12	4	returns constant	511	bosses	high	file 511: reads its variable 00788B64			
 0012573C	12	4	returns constant	797	bosses	high	file 797: reads its variable 00793DB0			
 00125748	12	4	returns constant	798	bosses	high	file 798: reads its variable 00793E3C			
@@ -1223,9 +1223,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001257C0	12	4	returns constant	366	bosses	high	file 366: reads its variable 007836C4			
 001257CC	12	4	returns constant	680	enemies	high	file 680: reads its variable 0078F264			
 001257D8	12	4	returns constant	495	enemies	high	file 495: reads its variable 007882A4			
-001257E4	12	4	returns constant	497	bosses	high	file 497: reads its variable 007883BC			
-001257F0	12	4	returns constant	498	bosses	high	file 498: reads its variable 00788448			
-001257FC	12	4	returns constant	504	bosses	high	file 504: reads its variable 00788790			
+001257E4	12	4	returns constant	497	bosses	high	file 497: reads its variable 007883BC	src/game/world/omega_attacks.h CCharClassOmegaBiteAttack	registrations	
+001257F0	12	4	returns constant	498	bosses	high	file 498: reads its variable 00788448	src/game/world/omega_attacks.h CCharClassOmegaClawAttack	registrations	
+001257FC	12	4	returns constant	504	bosses	high	file 504: reads its variable 00788790	src/game/world/omega_attacks.h CCharClassOmegaTailAttack	registrations	
 00125808	12	4	returns constant	524	bosses	high	file 524: reads its variable 007894A0			
 00125814	12	4	returns constant	756	world	high	file 756: reads its variable 0079269C			
 00125820	12	4	returns constant	630	bosses	high	file 630: reads its variable 0078D038	src/game/world/zeta_ai.h	zeta_in_play	
@@ -1432,7 +1432,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00126870	12	4	returns constant	708	world	high	file 708: reads its variable 007909A8	src/game/world/door_shield_life.cpp CCharClassDoorShieldLifeComponent	door_shields_in_play	
 0012687C	12	4	returns constant	757	world	high	file 757: reads its variable 0079271C			
 00126888	12	4	returns constant	493	enemies	high	file 493: reads its variable 0078818C			
-00126894	12	4	returns constant	499	bosses	high	file 499: reads its variable 007884D4			
+00126894	12	4	returns constant	499	bosses	high	file 499: reads its variable 007884D4	src/game/world/omega_attacks.h CCharClassOmegaCrushingJumpAttack	registrations	
 001268A0	12	4	returns constant	502	bosses	high	file 502: reads its variable 00788678			
 001268AC	12	4	returns constant	526	bosses	high	file 526: reads its variable 007895B8			
 001268B8	12	4	returns constant	653	enemies	high	file 653: reads its variable 0078DF34			
@@ -8690,7 +8690,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E9174	252	16		302	bosses	high	file 302: between 002E8E60 and 002E941C	src/game/world/boss_ai.cpp CBossAIComponent::put_away	boss_fight	
 002E9270	4			302	bosses	high	file 302: between 002E8E60 and 002E941C			002E9274
 002E9274	424	24		302	bosses	high	file 302: between 002E8E60 and 002E941C	src/game/world/boss_ai.cpp CBossAIComponent::died	boss_fight	
-002E941C	972	32		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::step	alpha_ai boss_fight	
+002E941C	972	32		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::step	alpha_ai boss_fight omega_attacks	
 002E97E8	4			302	bosses	high	file 302: between 002E941C and 002E98F8			002E97EC
 002E97EC	244	20		302	bosses	high	file 302: between 002E941C and 002E98F8	src/game/world/boss_ai.cpp CBossAIComponent::was_hurt	boss_fight	
 002E98E0	24	4		302	bosses	high	file 302: between 002E941C and 002E98F8	src/game/world/boss_ai.cpp CBossAIComponent::met_hit	alpha_ai	
@@ -8843,30 +8843,30 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F49C4	484	16		496	enemies	high	file 496: between 002F49C0 and 002F4BA8	src/game/world/moto_ai.cpp CMotoAIComponent::met_hit	motos moto_in_play	
 002F4BA8	100			496	enemies	high	class 00788330: vtable	src/game/world/moto_ai.cpp CMotoAIComponent::take_settings	moto_in_play	
 002F4C0C	40	4		496	enemies	high	class 00788330: vtable			
-002F4C34	76	4	create	505	bosses	high	class 0078881C: create			
-002F4C80	4		fields	505	bosses	high	class 0078881C: fields			
-002F4C84	56			505	bosses	high	class 0078881C: vtable			
-002F4CBC	32	4		505	bosses	high	class 0078881C: sets its vtable			
-002F4CDC	16			505	bosses	high	class 0078881C: vtable			
-002F4CEC	4			505	bosses	high	class 0078881C: vtable			
-002F4CF0	108	8	create	506	bosses	high	class 007888A8: create			
-002F4D5C	4		fields	506	bosses	high	class 007888A8: fields			
-002F4D60	1200	48		506	bosses	high	file 506: reads its variable 00735CA0			
-002F5210	92			506	bosses	high	class 007888A8: vtable			
-002F526C	380	8		506	bosses	high	class 007888A8: vtable			
-002F53E8	56			506	bosses	high	class 007888A8: vtable			
-002F5420	56	8		506	bosses	high	class 007888A8: sets its vtable			
-002F5458	116	8		506	bosses	high	class 007888A8: vtable			
-002F54CC	108	8		506	bosses	high	class 007888A8: vtable			
-002F5538	108	8	create	513	bosses	high	class 00788C7C: create			
-002F55A4	4		fields	513	bosses	high	class 00788C7C: fields			
-002F55A8	464	28		513	bosses	high	file 513: reads its variable 00736950			
-002F5778	148	4		513	bosses	high	class 00788C7C: vtable			
-002F580C	380	8		513	bosses	high	class 00788C7C: vtable			
-002F5988	56			513	bosses	high	class 00788C7C: vtable			
-002F59C0	56	8		513	bosses	high	class 00788C7C: sets its vtable			
-002F59F8	116	8		513	bosses	high	class 00788C7C: vtable			
-002F5A6C	108	8		513	bosses	high	class 00788C7C: vtable			
+002F4C34	76	4	create	505	bosses	high	class 0078881C: create	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F4C80	4		fields	505	bosses	high	class 0078881C: fields	src/game/world/omega_attacks.h COmegaBiteAttack::declare	registrations	
+002F4C84	56			505	bosses	high	class 0078881C: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F4CBC	32	4		505	bosses	high	class 0078881C: sets its vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F4CDC	16			505	bosses	high	class 0078881C: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F4CEC	4			505	bosses	high	class 0078881C: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F4CF0	108	8	create	506	bosses	high	class 007888A8: create	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F4D5C	4		fields	506	bosses	high	class 007888A8: fields	src/game/world/omega_attacks.h COmegaClawAttack::declare	registrations	
+002F4D60	1200	48		506	bosses	high	file 506: reads its variable 00735CA0	src/game/world/omega_attacks.cpp COmegaClawAttack::action_ended	omega_attacks omega_attacks_in_play	
+002F5210	92			506	bosses	high	class 007888A8: vtable	src/game/world/omega_attacks.cpp COmegaStrikes::ends	omega_attacks omega_attacks_in_play	
+002F526C	380	8		506	bosses	high	class 007888A8: vtable	src/game/world/omega_attacks.cpp COmegaStrikes::begins	omega_attacks omega_attacks_in_play	
+002F53E8	56			506	bosses	high	class 007888A8: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F5420	56	8		506	bosses	high	class 007888A8: sets its vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F5458	116	8		506	bosses	high	class 007888A8: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F54CC	108	8		506	bosses	high	class 007888A8: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F5538	108	8	create	513	bosses	high	class 00788C7C: create	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F55A4	4		fields	513	bosses	high	class 00788C7C: fields	src/game/world/omega_attacks.h COmegaTailAttack::declare	registrations	
+002F55A8	464	28		513	bosses	high	file 513: reads its variable 00736950	src/game/world/omega_attacks.cpp COmegaTailAttack::action_ended	omega_attacks omega_attacks_in_play	
+002F5778	148	4		513	bosses	high	class 00788C7C: vtable	src/game/world/omega_attacks.cpp COmegaTailAttack::ends	omega_attacks omega_attacks_in_play	
+002F580C	380	8		513	bosses	high	class 00788C7C: vtable	src/game/world/omega_attacks.cpp COmegaStrikes::begins	omega_attacks omega_attacks_in_play	
+002F5988	56			513	bosses	high	class 00788C7C: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F59C0	56	8		513	bosses	high	class 00788C7C: sets its vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F59F8	116	8		513	bosses	high	class 00788C7C: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+002F5A6C	108	8		513	bosses	high	class 00788C7C: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 002F5AD8	64		create	534	bosses	high	class 00789A18: create			
 002F5B18	4		fields	534	bosses	high	class 00789A18: fields			
 002F5B1C	436	16		534	bosses	high	file 534: reads its variable 00738F8C			
@@ -9586,8 +9586,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0031698C	32	4			bosses	weak	related code 0.75, strength 1.0: neighbors	src/game/script/delayed_calls.cpp	script_calls	
 003169AC	68	4	create	517	bosses	high	class 007890CC: create	src/game/world/omega_ai.h	omega_in_play	
 003169F0	116			517	bosses	high	file 517: between 003169AC and 00316AB4			
-00316A64	80	4		517	bosses	high	file 517: between 003169AC and 00316AB4			
-00316AB4	144	12		517	bosses	high	class 007890CC: vtable	src/game/world/omega_ai.cpp COmegaAIComponent::renew	omega_ai omega_in_play	
+00316A64	80	4		517	bosses	high	file 517: between 003169AC and 00316AB4	src/game/world/omega_ai.cpp COmegaAIComponent::attack_begun	omega_attacks omega_attacks_in_play	
+00316AB4	144	12		517	bosses	high	class 007890CC: vtable	src/game/world/omega_ai.cpp COmegaAIComponent::renew	omega_ai omega_in_play omega_attacks_in_play	
 00316B44	176			517	bosses	high	file 517: between 00316AB4 and 00316BF4			
 00316BF4	80	28	fields	517	bosses	high	class 007890CC: fields	src/game/world/omega_ai.cpp COmegaAIComponent::declare	registrations	
 00316C44	84			517	bosses	high	file 517: between 00316BF4 and 00316C98			
@@ -12356,12 +12356,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C93A4	484	16		494	enemies	high	file 494: between 003C93A0 and 003C9588	src/game/world/moto_ai.cpp CMotoStrongerAIComponent::met_hit	motos acid_tsumuri_in_play	
 003C9588	100			494	enemies	high	class 00788218: vtable	src/game/world/moto_ai.cpp CMotoStrongerAIComponent::take_settings	acid_tsumuri_in_play	
 003C95EC	40	4		494	enemies	high	class 00788218: vtable			
-003C9614	76	4	create	507	bosses	high	class 00788934: create			
-003C9660	4		fields	507	bosses	high	class 00788934: fields			
-003C9664	56			507	bosses	high	class 00788934: vtable			
-003C969C	32	4		507	bosses	high	class 00788934: sets its vtable			
-003C96BC	16			507	bosses	high	class 00788934: vtable			
-003C96CC	4			507	bosses	high	class 00788934: vtable			
+003C9614	76	4	create	507	bosses	high	class 00788934: create	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003C9660	4		fields	507	bosses	high	class 00788934: fields	src/game/world/omega_attacks.h COmegaCrushingJumpAttack::declare	registrations	
+003C9664	56			507	bosses	high	class 00788934: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003C969C	32	4		507	bosses	high	class 00788934: sets its vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003C96BC	16			507	bosses	high	class 00788934: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003C96CC	4			507	bosses	high	class 00788934: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 003C96D0	80	4	create	511	bosses	high	class 00788B64: create			
 003C9720	4		fields	511	bosses	high	class 00788B64: fields			
 003C9724	372	28		511	bosses	high	class 00788B64: vtable			
@@ -12525,21 +12525,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D3A18	96	4	create	495	enemies	high	class 007882A4: create	src/game/world/moto_ai.h CCharClassMotoAIComponent	actor_files	
 003D3A78	116	84	fields	495	enemies	high	class 007882A4: fields	src/game/world/moto_ai.cpp CCharClassMotoAIComponent::declare		
 003D3AEC	36	4		495	enemies	high	class 007882A4: vtable			
-003D3B10	140	20	create	497	bosses	high	class 007883BC: create			
-003D3B9C	4		fields	497	bosses	high	class 007883BC: fields			
-003D3BA0	96	20		497	bosses	high	class 007883BC: sets its vtable			
-003D3C00	44	4		497	bosses	high	class 007883BC: vtable			
-003D3C2C	40	4		497	bosses	high	class 007883BC: vtable			
-003D3C54	64	4	create	498	bosses	high	class 00788448: create			
-003D3C94	4		fields	498	bosses	high	class 00788448: fields			
-003D3C98	24	4		498	bosses	high	class 00788448: sets its vtable			
-003D3CB0	16			498	bosses	high	class 00788448: vtable			
-003D3CC0	4			498	bosses	high	class 00788448: vtable			
-003D3CC4	80	8	create	504	bosses	high	class 00788790: create			
-003D3D14	4		fields	504	bosses	high	class 00788790: fields			
-003D3D18	36	8		504	bosses	high	class 00788790: sets its vtable			
-003D3D3C	16			504	bosses	high	class 00788790: vtable			
-003D3D4C	4			504	bosses	high	class 00788790: vtable			
+003D3B10	140	20	create	497	bosses	high	class 007883BC: create	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003D3B9C	4		fields	497	bosses	high	class 007883BC: fields	src/game/world/omega_attacks.h CCharClassOmegaBiteAttack::declare	registrations	
+003D3BA0	96	20		497	bosses	high	class 007883BC: sets its vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003D3C00	44	4		497	bosses	high	class 007883BC: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003D3C2C	40	4		497	bosses	high	class 007883BC: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003D3C54	64	4	create	498	bosses	high	class 00788448: create	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003D3C94	4		fields	498	bosses	high	class 00788448: fields	src/game/world/omega_attacks.h CCharClassOmegaClawAttack::declare	registrations	
+003D3C98	24	4		498	bosses	high	class 00788448: sets its vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003D3CB0	16			498	bosses	high	class 00788448: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003D3CC0	4			498	bosses	high	class 00788448: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003D3CC4	80	8	create	504	bosses	high	class 00788790: create	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003D3D14	4		fields	504	bosses	high	class 00788790: fields	src/game/world/omega_attacks.h CCharClassOmegaTailAttack::declare	registrations	
+003D3D18	36	8		504	bosses	high	class 00788790: sets its vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003D3D3C	16			504	bosses	high	class 00788790: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+003D3D4C	4			504	bosses	high	class 00788790: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 003D3D50	84	8	create	524	bosses	high	class 007894A0: create			
 003D3DA4	4		fields	524	bosses	high	class 007894A0: fields			
 003D3DA8	40	8		524	bosses	high	class 007894A0: sets its vtable			
@@ -12871,17 +12871,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003EBA80	40	4		396	bosses	high	class 00784850: vtable			
 003EBAA8	44	4		516	bosses	high	class 00788E20: vtable	src/game/world/omega_ai.h CCharClassOmegaAIComponent::add_presets	omega_in_play	
 003EBAD4	68	4	create	516	bosses	high	class 00788E20: create	src/game/world/omega_ai.h	omega_in_play	
-003EBB18	468	112		516	bosses	high	file 516: between 003EBAD4 and 003EBF84			
-003EBCEC	324	56		516	bosses	high	file 516: between 003EBAD4 and 003EBF84			
-003EBE30	340	56		516	bosses	high	file 516: between 003EBAD4 and 003EBF84			
+003EBB18	468	112		516	bosses	high	file 516: between 003EBAD4 and 003EBF84	src/game/world/omega_ai.cpp CCharClassOmegaAIComponent::add_attacks	omega_attacks omega_attacks_in_play	
+003EBCEC	324	56		516	bosses	high	file 516: between 003EBAD4 and 003EBF84	src/game/world/omega_ai.cpp CCharClassOmegaAIComponent::add_attacks	omega_attacks omega_attacks_in_play	
+003EBE30	340	56		516	bosses	high	file 516: between 003EBAD4 and 003EBF84	src/game/world/omega_ai.cpp CCharClassOmegaAIComponent::add_attacks	omega_attacks omega_attacks_in_play	
 003EBF84	32			516	bosses	high	class 00788E20: vtable	src/game/world/omega_ai.cpp CCharClassOmegaAIComponent::after_reading	registrations actor_files actor_files_real omega_in_play	
-003EBFA4	496	84		516	bosses	high	file 516: between 003EBF84 and 003EC194			
+003EBFA4	496	84		516	bosses	high	file 516: between 003EBF84 and 003EC194	src/game/world/omega_ai.cpp CCharClassOmegaAIComponent::add_attacks	omega_attacks omega_attacks_in_play	
 003EC194	624	396	fields	516	bosses	high	class 00788E20: fields	src/game/world/omega_ai.cpp CCharClassOmegaAIComponent::declare	registrations actor_files actor_files_real	
 003EC404	1016	336		516	bosses	high	file 516: between 003EC194 and 003ECA98			
 003EC7FC	668	196		516	bosses	high	file 516: between 003EC194 and 003ECA98			
 003ECA98	756	208		516	bosses	high	class 00788E20: vtable			
 003ECD8C	744	200		516	bosses	high	file 516: between 003ECA98 and 003ED1D4			
-003ED074	352	76		516	bosses	high	file 516: between 003ECA98 and 003ED1D4			
+003ED074	352	76		516	bosses	high	file 516: between 003ECA98 and 003ED1D4	src/game/world/omega_ai.cpp CCharClassOmegaAIComponent::add_attacks	omega_attacks omega_attacks_in_play	
 003ED1D4	300	12		516	bosses	high	class 00788E20: vtable	src/game/world/omega_ai.cpp CCharClassOmegaAIComponent::name_death_cameras	registrations actor_files actor_files_real omega_in_play	
 003ED300	908	296		516	bosses	high	file 516: between 003ED1D4 and 003ED68C			
 003ED68C	8		create	516	bosses	high	class 00789020: create			
@@ -14551,11 +14551,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00438F54	112	8	create	493	enemies	high	class 0078818C: create	src/game/world/moto_ai.h CCharClassMotoStrongerAIComponent	actor_files	
 00438FC4	116	84	fields	493	enemies	high	class 0078818C: fields	src/game/world/moto_ai.cpp declare	actor_files actor_files_real	
 00439038	36	4		493	enemies	high	class 0078818C: vtable			
-0043905C	120	20	create	499	bosses	high	class 007884D4: create			
-004390D4	4		fields	499	bosses	high	class 007884D4: fields			
-004390D8	128	68		499	bosses	high	class 007884D4: sets its vtable			
-00439158	44	4		499	bosses	high	class 007884D4: vtable			
-00439184	40	4		499	bosses	high	class 007884D4: vtable			
+0043905C	120	20	create	499	bosses	high	class 007884D4: create	src/game/world/omega_attacks.h	omega_attacks_in_play	
+004390D4	4		fields	499	bosses	high	class 007884D4: fields	src/game/world/omega_attacks.h CCharClassOmegaCrushingJumpAttack::declare	registrations	
+004390D8	128	68		499	bosses	high	class 007884D4: sets its vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+00439158	44	4		499	bosses	high	class 007884D4: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+00439184	40	4		499	bosses	high	class 007884D4: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 004391AC	100	12	create	502	bosses	high	class 00788678: create			
 00439210	4		fields	502	bosses	high	class 00788678: fields			
 00439214	56	12		502	bosses	high	class 00788678: sets its vtable			
@@ -18272,7 +18272,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A0280	236	4		613	bosses	high	file 613: between 005A00B0 and 005A036C	src/game/world/zeta_attacks.cpp CZetaAttack::gets_to_her	zeta_attacks zeta_attacks_in_play	
 005A036C	12	4	returns constant	613	bosses	high	class 0078C6EC: vtable	src/game/world/zeta_attacks.h CZetaAttack	registrations	
 005A0378	12	4	returns constant	107	enemies	high	class 00779C10: vtable			
-005A0384	160	4			unknown	none	no evidence	src/game/world/boss_ai.cpp CBossAIComponent::landmark	arachnus_in_play	
+005A0384	160	4			unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::landmark	arachnus_in_play omega_attacks	
 005A0424	208	8			unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::target_is_over	ai	
 005A04F4	136				enemies	weak	related code 0.73, strength 2.4: callers, neighbors	src/game/world/ai_component.cpp CAIComponent::path_end	patrol attack_choice	
 005A057C	8				unknown	none	no evidence	src/game/behavior/behaviors.cpp CFollowPathAction::run	ai	
@@ -18742,12 +18742,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AC17C	12	4	returns constant	719	graphics-engine	high	class 00791118: vtable			
 005AC188	12	4	returns constant	791	samus	high	class 00793A68: vtable			
 005AC194	12	4	returns constant	496	enemies	high	class 00788330: vtable			
-005AC1A0	136	4		505	bosses	high	class 0078881C: vtable			
-005AC228	12	4	returns constant	505	bosses	high	class 0078881C: vtable			
-005AC234	68			506	bosses	high	class 007888A8: vtable			
-005AC278	12	4	returns constant	506	bosses	high	class 007888A8: vtable			
-005AC284	92			513	bosses	high	class 00788C7C: vtable			
-005AC2E0	12	4	returns constant	513	bosses	high	class 00788C7C: vtable			
+005AC1A0	136	4		505	bosses	high	class 0078881C: vtable	src/game/world/omega_attacks.cpp COmegaBiteAttack::may_be_chosen	omega_attacks omega_attacks_in_play	
+005AC228	12	4	returns constant	505	bosses	high	class 0078881C: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+005AC234	68			506	bosses	high	class 007888A8: vtable	src/game/world/omega_attacks.cpp COmegaClawAttack::may_be_chosen	omega_attacks omega_attacks_in_play	
+005AC278	12	4	returns constant	506	bosses	high	class 007888A8: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+005AC284	92			513	bosses	high	class 00788C7C: vtable	src/game/world/omega_attacks.cpp COmegaTailAttack::may_be_chosen	omega_attacks omega_attacks_in_play	
+005AC2E0	12	4	returns constant	513	bosses	high	class 00788C7C: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 005AC2EC	156	8		534	bosses	high	class 00789A18: vtable			
 005AC388	12	4	returns constant	534	bosses	high	class 00789A18: vtable			
 005AC394	84	4		852	samus	high	class 00799010: vtable			
@@ -19134,7 +19134,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B9760	12	4	returns constant	132	samus	high	class 0077B238: vtable			
 005B976C	12	4	returns constant	132	samus	high	class 0077B198: vtable			
 005B9778	12	4	returns constant	331	bosses	high	class 00782204: vtable			
-005B9784	3176	40		162	enemies	high	class 0077C4A0: vtable	src/game/world/attack_settings.cpp CAttackPreset_Default::allows	attack_choice tsumuri_trail	
+005B9784	3176	40		162	enemies	high	class 0077C4A0: vtable	src/game/world/attack_settings.cpp CAttackPreset_Default::allows	attack_choice tsumuri_trail omega_attacks	
 005BA3EC	60	4		162	enemies	high	class 0077C4A0: vtable	src/game/world/attack_settings.cpp CAttackPreset_Default::pause	attack_choice	
 005BA428	304	8		162	enemies	high	class 0077C4A0: vtable	src/game/world/attack_settings.cpp CAttackPreset_Default::chance	attack_choice	
 005BA558	12	4	returns constant	162	enemies	high	class 0077C4A0: vtable			
@@ -19348,8 +19348,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BF6BC	12	4	returns constant	845	world	high	class 00798C64: vtable			
 005BF6C8	500	8			unknown	none	no evidence			
 005BF8BC	12	4	returns constant	494	enemies	high	class 00788218: vtable			
-005BF8C8	224	8		507	bosses	high	class 00788934: vtable			
-005BF9A8	12	4	returns constant	507	bosses	high	class 00788934: vtable			
+005BF8C8	224	8		507	bosses	high	class 00788934: vtable	src/game/world/omega_attacks.cpp COmegaCrushingJumpAttack::may_be_chosen	omega_attacks omega_attacks_in_play	
+005BF9A8	12	4	returns constant	507	bosses	high	class 00788934: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 005BF9B4	152	4		511	bosses	high	class 00788B64: vtable			
 005BFA4C	12	4	returns constant	511	bosses	high	class 00788B64: vtable			
 005BFA58	136	4			bosses	likely	related code 1.00, strength 3.0: neighbors, callees			
@@ -19381,10 +19381,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C0108	12	4	returns constant	680	enemies	high	class 0078F264: vtable			
 005C0114	80	4		495	enemies	high	class 007882A4: vtable	src/game/world/moto_ai.h struck	motos moto_in_play	
 005C0164	12	4	returns constant	495	enemies	high	class 007882A4: vtable			
-005C0170	452	16		497	bosses	high	class 007883BC: vtable			
-005C0334	12	4	returns constant	497	bosses	high	class 007883BC: vtable			
-005C0340	12	4	returns constant	498	bosses	high	class 00788448: vtable			
-005C034C	12	4	returns constant	504	bosses	high	class 00788790: vtable			
+005C0170	452	16		497	bosses	high	class 007883BC: vtable	src/game/world/omega_attacks.cpp CCharClassOmegaBiteAttack::action	omega_attacks omega_attacks_in_play	
+005C0334	12	4	returns constant	497	bosses	high	class 007883BC: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+005C0340	12	4	returns constant	498	bosses	high	class 00788448: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
+005C034C	12	4	returns constant	504	bosses	high	class 00788790: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 005C0358	12	4	returns constant	524	bosses	high	class 007894A0: vtable			
 005C0364	12	4	returns constant	756	world	high	class 0079269C: vtable			
 005C0370	84	12		630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::turn_action	zeta_ai zeta_in_play	
@@ -19767,8 +19767,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C9770	4			493	enemies	high	class 0078818C: vtable			
 005C9774	80	4		493	enemies	high	class 0078818C: vtable	src/game/world/moto_ai.h struck	acid_tsumuri_in_play	
 005C97C4	12	4	returns constant	493	enemies	high	class 0078818C: vtable			
-005C97D0	96			499	bosses	high	class 007884D4: vtable			
-005C9830	12	4	returns constant	499	bosses	high	class 007884D4: vtable			
+005C97D0	96			499	bosses	high	class 007884D4: vtable	src/game/world/omega_attacks.cpp CCharClassOmegaCrushingJumpAttack::action	omega_attacks omega_attacks_in_play	
+005C9830	12	4	returns constant	499	bosses	high	class 007884D4: vtable	src/game/world/omega_attacks.h	omega_attacks_in_play	
 005C983C	12	4	returns constant	502	bosses	high	class 00788678: vtable			
 005C9848	12	4	returns constant	526	bosses	high	class 007895B8: vtable			
 005C9854	1780	20			enemies	weak	related code 0.67, strength 2.0: callers, neighbors	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::wishes	swarm_controller parabites_in_play	
@@ -20223,7 +20223,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E1378	288	4			enemies	weak	related code 0.61, strength 1.4: callers, neighbors	src/game/world/animation_component.cpp CAnimationComponent::motion	actions, actions_real	
 005E1498	1336	36			unknown	none	no evidence	src/game/graphics/action_clock.cpp own_seconds	actions, actions_real	
 005E19D0	4			164	enemies	high	class 0077C5B8: vtable			005E19D4
-005E19D4	3328	24		140	enemies	high	class 0077B898: vtable	src/game/world/attack.cpp CAttack::may_be_chosen	attack_choice	
+005E19D4	3328	24		140	enemies	high	class 0077B898: vtable	src/game/world/attack.cpp CAttack::may_be_chosen	attack_choice omega_attacks	
 005E26D4	36	4		140	enemies	high	class 0077B898: vtable	src/game/world/attack.cpp CAttack::action	attack_choice	
 005E26F8	20			140	enemies	high	file 140: between 005E26D4 and 005E270C			
 005E270C	240	8		140	enemies	high	class 0077B898: vtable	src/game/world/attack.cpp CAttack::distances		

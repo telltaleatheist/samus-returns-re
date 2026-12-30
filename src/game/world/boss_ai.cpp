@@ -167,18 +167,19 @@ void CBossAIComponent::begin_play() {
     find_names();
 }
 
-const LevelPoint* CBossAIComponent::landmark(const String& name) const {
-    const auto same = [&name](const Landmark& each) { return std::strcmp(each.name.c_str(), name.c_str()) == 0; };
-    const auto its = std::find_if(m_landmarks.begin(), m_landmarks.end(), same);
-    const LevelPoint* const given = its != m_landmarks.end() ? point_of_level(its->place.c_str()) : nullptr;
-    return given ? given : point_of_level(name.c_str());
-}
-
 bool CBossAIComponent::target_in_arena() const {
     const CEntity* const target = target_of(*entity);
     if (!target) return false;
     const float there = target->place.place().x;
     return !(m_arena_right && there > m_arena_right->x) && !(m_arena_left && m_arena_left->x > there);
+}
+
+bool CBossAIComponent::is_at_end() const {
+    const CEntity* const target = target_of(*entity);
+    if (!target) return false;
+    const float at = entity->place.place().x;
+    const std::optional<Vector3>& end = target->place.place().x > at ? m_arena_right : m_arena_left;
+    return end && m_arena_margin > std::fabs(canonical(at - end->x));
 }
 
 // By the group of the point that made it, or empty without one.
@@ -212,6 +213,7 @@ void CBossAIComponent::step(float delta) {
     other = 0;
     look_for_player(delta);
     ask_for_fight(m_target_inside, false);
+    m_at_end_for = is_at_end() ? canonical(m_at_end_for + delta) : 0.0f;
     if (m_cry_pause > 0) m_cry_pause = std::max(canonical(m_cry_pause - delta), 0.0f);
     if (m_cries_in > 0) {
         m_cries_in = canonical(m_cries_in - delta);

@@ -25,6 +25,7 @@ namespace msr::game {
 
 class CMovementComponent;
 struct Grab;
+struct LevelPoint;
 struct LevelPath;
 struct LevelShape;
 struct Touch;
@@ -262,6 +263,7 @@ class CAIComponent : public CComponent {
     const LevelPath* choose_idle_path() const;                       // any of those; null without one. In 0x005A54CC
     // Where its path along the ground ends to that side; none for one that doesn't walk along the ground, or without a path. @ 0x005A04F4, 0x005A0714
     std::optional<float> path_end(bool to_left) const;
+    const LevelPoint* landmark(const String& name) const;            // the level's point that a script gave it by that name, or else of that name. @ 0x005A0384
     const LevelPath* path_in_front() const;                          // the one whose middle is nearest, on the side that it looks to. @ 0x005A51CC
     bool target_is_over(const LevelPath& path) const;                // or under it; false for a path of several lines. @ 0x005A0424
 
