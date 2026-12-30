@@ -82,4 +82,4 @@ No piece of the original's code that this area needs is known to be missing, but
 
 ## What comes after: Area 10
 
-`s100_area10` loads from this elevator (tried). It has the Metroids themselves and the Queen, whose classes aren't ported. It needs a page of its own.
+`s100_area10` loads from this elevator (tried). It has the Metroids themselves and the Queen, whose classes aren't ported: [area10.md](area10.md), which goes on to the ending.
