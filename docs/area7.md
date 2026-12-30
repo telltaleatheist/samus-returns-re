@@ -101,7 +101,9 @@ It has all of them, as the evolved one of Area 9 has.
 
 ## The other scenes
 
-Scenes are passed over until each is made ([cutscenes.md](cutscenes.md)). Here they are the Diggernaut's before the fight, in five takes; its death; and `manicminerbotstealorb`, as Samus goes through `Door012` in the upper west for the first time (tried: the door opens, the scene is passed over, she goes on).
+Scenes are passed over until each is made ([cutscenes.md](cutscenes.md)). Here they are the Diggernaut's before the fight, in five takes, and its death.
+
+`manicminerbotstealorb` plays, as Samus goes through `Door012` in the upper west for the first time: the machine draws a sphere out of a statue's hands, the Power Bomb by its sign on the map.
 
 ## The creatures
 
@@ -133,7 +135,7 @@ Each row is one hand-in that can be shown to work by itself. Row 1 opened the wa
 | 10 | the Diggernaut, sixth part: the vortex | it holds her, and a bomb in it stuns the machine | 7.1 | 3 | 2 |
 | 11 | the Diggernaut, seventh part: the rocks, and the laser that goes with them | they fall in waves | 15.6 | 5 | 2 |
 | 12 | **done:** the black autoad | it walks and gives its shocks | 0.3 | 1 | |
-| 13 | the scene in the upper west | it plays once | | 2 | |
+| 13 | **done:** the scene in the upper west | it plays once | | 2 | |
 | 14 | the area on foot, from elevator to elevator, in stretches: it also says whether the way needs the Diggernaut | | | 8 | 1; 4 if it does |
 
 Some 154 KB and 62 points in all: 19 for the Omega, 32 for the Diggernaut.

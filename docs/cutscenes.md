@@ -164,6 +164,10 @@ In `manicminerbotchaseend` the machine comes after her once more, gets stuck, bu
 
 **The Omega** (`introomega`), 348 steps, begun by the script of `s070_area7` as Samus comes into its room. She walks in and finds it standing there. It is the level's own that is seen, and the fight begins as the scene ends.
 
+**The sphere in the upper west of Area 7** (`manicminerbotstealorb`), 439 steps, begun by the level's script the first time that Samus comes through `Door012`, and skippable once it was seen. The camera is there at once and goes back in a second. Samus stands for the player; the machine, the sphere and the sand stand for nobody.
+A statue holds a sphere. The Diggernaut, behind the windows, draws it in with its vortex and drives on to the left. As with the machine's other scenes nothing of the level itself is in it: the statue stays, and no sphere of the level's is taken away. The script notes that it was seen, before it begins, and has the map take back the sphere's sign as it ends.
+The sign's item is `ITEM_FAKE_POWER_BOMB`, which no script or actor of the game names: the real one lies where the machine is beaten. The take names a function of the scripts for its beginning that the level doesn't have.
+
 **What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 123, 140, 141, 165, 189 and 191.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
@@ -258,6 +262,7 @@ Besides the sounds of its actors (0, 45), what an action sets off (0x357854):
 - `area_scenes_in_play`: that of the Teleport Station: how long each take is, in which steps each actor is seen, the surroundings of each take, that she knows the station after it and not before, and where she stands. That of the first Gamma: who is seen when, when the light of the level is on and that it flickers, and where she stands; then once more, skipped with the light on, which goes by nobody afterwards. `varia_suit_in_play` sees that of the Varia Suit, and `gravity_suit_in_play` that of the Gravity Suit, whole and then skipped.
 - `ability_statues_in_play`: those of the Lightning Armor, the Beam Burst and the Phase Drift, begun by taking the ability: who is seen when, where she stands by the files, and the message after it.
 - `digger_seen_in_play`: the Diggernaut's: Samus pulls the plate off, the scene is seen whole, she stands where the files say, the room's music goes on until she walks out to the right, and the rock is gone when the level is loaded again. Then it is skipped, once her actor is there: she must stay on the floor.
+- `orb_scene_in_play`: that of the sphere in Area 7. She breaks the door's shield and walks through, and the scene is seen whole: how long it is, who is seen, its three long sounds, where she stands by the last key of her actor's animation, and that the sign is gone from the map. Then through the door again, and once more after a save and Continue: nothing comes. Then it is skipped in the middle.
 - `diggernaut_chase_in_play`: both scenes of the Diggernaut's chase, seen whole, with the chase between them.
 - `scene_ends_in_play`: six cutscenes of the first level, all of them played: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
 - `arrival_in_play`: the arrival is seen whole: how long each take is, who is seen, the looks, the lights of space and the dark between; Samus stands on the ship after it and can walk. Then it is seen again and skipped with START.

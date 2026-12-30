@@ -219,6 +219,7 @@ program("wallfire_balls_in_play", target="wallfire_balls_in_play_probe", needs=[
 program("wallfires_in_play", target="wallfires_in_play_probe", needs=["MSR_DUMP"])
 program("glowfly_in_play", target="glowfly_in_play_probe", needs=["MSR_DUMP"])
 program("digger_seen_in_play", target="digger_seen_in_play_probe", needs=["MSR_DUMP"])
+program("orb_scene_in_play", target="orb_scene_in_play_probe", needs=["MSR_DUMP"])
 CALLBACKS = dict(target="model_component_probe", script="tests/world/callbacks.py")
 CALLBACK_FILES = [*MODEL_FILES, "tests/world/model_component.py", "tests/world/action_events.py", "tests/world/actor_files.py", "tools/reflection.py"]
 program("callbacks", **CALLBACKS, needs=["MSR_CODE_BIN"], files=CALLBACK_FILES)
