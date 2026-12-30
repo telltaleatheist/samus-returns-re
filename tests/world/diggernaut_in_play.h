@@ -7,10 +7,13 @@
 
 #include "crt/random.h"
 #include "game/collision/collider.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/model_object.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
 #include "game/world/cutscene.h"
 #include "game/world/diggernaut_ai.h"
+#include "game/world/samus_model.h"
 
 namespace {
 
@@ -136,6 +139,16 @@ const Part kToItsDoor = {"to its door", 900, [](uint32_t since) {
     return true;
 }};
 
+// The level's script changes her body for a simpler one before the scene. Only the Gravity Suit's model has that one: in another she would have none.
+bool has_simpler_body() {
+    static const StringId kUsual("C01_Body_Ch"), kSimpler("C01_Combat_Ch");
+    const HeldModel* const model = dynamic_cast<CSamusModelUpdaterComponent*>(her().way(Way::kModelUpdater))->m_held;
+    ModelObject* const drawn = model && model->m_object.m_shown ? model->m_object.m_item->model() : nullptr;
+    const ObjectMeshId* const usual = drawn ? drawn->find_id(kUsual.hash()) : nullptr;
+    const ObjectMeshId* const simpler = drawn ? drawn->find_id(kSimpler.hash()) : nullptr;
+    return usual && simpler && !usual->m_shown && simpler->m_shown;
+}
+
 const Part kItComes = {"it comes", 1500, [](uint32_t since) {
     static uint32_t there = 0;
     if (since % 60 == 0) save("diggernaut_comes_" + std::to_string(since));
@@ -143,6 +156,7 @@ const Part kItComes = {"it comes", 1500, [](uint32_t since) {
     if (g_cutscenes.plays()) return false;
     const Machine it = machine();
     check(since > 600 && it, "the scene plays to its end, and the machine is there");
+    check(has_simpler_body(), "she is seen in it, in the simpler body that the level's script gives her");
     std::printf("  the scene: %u steps, the machine from %u on; she at %.0f %.0f, it at %.0f %.0f\n", since, there, double(here().x), double(here().y), double(it.at().x), double(it.at().y));
     return true;
 }};
@@ -162,10 +176,12 @@ void at_step(uint32_t frame) {
         game.m_skip_recovery_once = true;            // the game would restart first
     }
     if (frame == kPut) g_renderer = &keeper;
-    if (static bool has_all = false; game_entities().m_player.get() && !std::exchange(has_all, true))   // at once: without the suits the heat kills her
-    for (const auto& [item, how_many] : std::initializer_list<std::pair<const char*, float>>{{"ITEM_WEAPON_MISSILE_MAX", 200.0f}, {"ITEM_WEAPON_MISSILE_CURRENT", 200.0f}, {"ITEM_WEAPON_CHARGE_BEAM", 1.0f},
+    if (static bool has_all = false; game_entities().m_player.get() && !std::exchange(has_all, true)) {   // at once: without the suits the heat kills her
+        for (const auto& [item, how_many] : std::initializer_list<std::pair<const char*, float>>{{"ITEM_WEAPON_MISSILE_MAX", 200.0f}, {"ITEM_WEAPON_MISSILE_CURRENT", 200.0f}, {"ITEM_WEAPON_CHARGE_BEAM", 1.0f},
                                                                                                 {"ITEM_WEAPON_PLASMA_BEAM", 1.0f}, {"ITEM_VARIA_SUIT", 1.0f}, {"ITEM_GRAVITY_SUIT", 1.0f}, {"ITEM_MORPH_BALL", 1.0f}, {"ITEM_WEAPON_BOMB", 1.0f}})
             script::call("Game.SetItemAmount", {"Samus", item, how_many});
+        dynamic_cast<CSamusModelUpdaterComponent*>(her().way(Way::kModelUpdater))->choose_model();   // an item alone doesn't change what she wears
+    }
     static size_t now = 0;
     static uint32_t began = kPut;
     keeper.told.clear();

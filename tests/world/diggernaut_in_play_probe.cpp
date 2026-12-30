@@ -104,6 +104,6 @@ const Part kParts[] = {
 };
 const std::span<const Part> parts = kParts;
 const uint32_t kSteps = 9500;
-const int kChecks = 26;
+const int kChecks = 27;
 
 }  // namespace

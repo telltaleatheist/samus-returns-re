@@ -8,6 +8,8 @@ So far it comes, its head can be worn down, it goes down stunned, loses the dril
 
 As Samus comes through `DoorManicMinerBot`, which takes a charged shot, the level's script plays the scene of the fight once ([cutscenes.md](cutscenes.md)). The door shuts in it. The script doesn't lock it, nor does it name it to the machine as the Metroids' doors are; the fight's camera is on as the scene ends. The Power Bomb behind the machine is hidden from then on (0x3DE640).
 
+**Samus has a simpler body in this fight.** Before the scene the level's script hides `C01_Body_Ch` of her model and shows `C01_Combat_Ch`, and turns that back once she dies or the scene of its death is over. It doesn't ask which suit she wears. The Gravity Suit's model has that part, and so have all three of Fusion Mode's; the Power Suit's and the Varia Suit's don't, so in one of those only her arm cannon would be seen, in the original too. By her items she wears the Gravity Suit here; a test that gives it to her must also let her model follow ([entities.md](entities.md)). The scripts of Area 10 and of the last level on the surface name the same part; how they use it: not looked at.
+
 It stays where it is, in the background. The fight's camera has more room around it than around a Metroid: 500 to the sides and below and 700 above, and while it is stunned 2,000 to the sides, so that both arms can be seen (0x5CAAC0).
 
 ## The head
