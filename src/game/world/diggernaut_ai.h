@@ -9,6 +9,7 @@
 #include "game/world/boss_ai.h"
 #include "game/world/diggernaut_drills.h"
 #include "game/world/diggernaut_lasers.h"
+#include "game/world/diggernaut_ring.h"
 #include "game/world/diggernaut_vortex.h"
 
 namespace msr::game {
@@ -18,7 +19,7 @@ struct JointControl;
 // What all attacks of the machine have in common: a preset for each stage, off or as likely as any other, near and far. In 0x0043FA74
 void fill_attack(CCharClassAttack& attack, const char* name, const char* action, std::initializer_list<bool> stages);
 
-// Left out: of its nine attacks (0x0043FA74) the last two, ROCKTHROWING (+0x5AC, 0x00440894) and ROCK+LASER (+0x67C, 0x00440ECC); and how far a bomb is put in the last stage (+0x7B0, 220, which 0x003D8F60 reads). vtable 0x006DFA5C
+// Left out: of its nine attacks (0x0043FA74) the last two, ROCKTHROWING (+0x5AC, 0x00440894) and ROCK+LASER (+0x67C, 0x00440ECC). vtable 0x006DFA5C
 class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x7CC;
@@ -69,6 +70,7 @@ class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
     int32_t m_most_attacks_2 = 0;                    // +0x7A4
     int32_t m_least_attacks_3 = 0;                   // +0x7A8
     int32_t m_most_attacks_3 = 0;                    // +0x7AC
+    float m_bomb_goes_to = 220;                      // +0x7B0, so far from the ring's middle
     StringId m_stunned_sound;                        // +0x7B4
     StringId m_lightning_sound_1;                    // +0x7B8
     StringId m_lightning_sound_2;                    // +0x7BC
@@ -79,8 +81,8 @@ class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
 
 // Its head has a life of its own in each of three stages, and all that hits it counts for that alone. Used up, the machine lies stunned for a while with the drills of its arms on the floor; a bomb in one blows
 // that arm off, and the next stage begins.
-// Left out: two of its attacks, which only have to be added where the settings and take_settings have the others; of the last stage the ring with its three bombs and the camera for it (in 0x003D9854, 0x003DB64C, 0x003DCF68 and 0x003DD86C; 0x003DAAA8, 0x003DC30C,
-// 0x003DC9E0, 0x003D8F60); its death (0x003DCC0C); and the flash of what the model lost or kept (0x0026694C). vtable 0x006DA848
+// In the last stage a ring turns around its head meanwhile, whose three contacts bombs blow off one by one; with the last one it dies. That part is in diggernaut_ring.cpp.
+// Left out: two of its attacks, which only have to be added where the settings and take_settings have the others; the scene of its death (in 0x003DB64C); and the flash of what the model lost or kept (0x0026694C). vtable 0x006DA848
 class CManicMinerBotAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xF08;
@@ -98,6 +100,8 @@ class CManicMinerBotAIComponent : public CBossAIComponent {
     void has_hurt(CEntity& who, const Hit& hit) override;            // @ 0x003DA0D4
     void happened(int16_t kind, NamedValues* arguments) override;    // @ 0x003DB64C
     void attack_begun(const CAttack& attack) override;               // @ 0x003D94F4
+    void bomb_laid(CEntity& bomb) override;                          // near one of the ring's places it is drawn in there. @ 0x003D8F60
+    void died(const Hit& hit) override;                              // the ring and its arms are let go, and all bombs go off. @ 0x003DCC0C
     // After so many attacks one comes in which it can be hurt, if any may, and no turning laser before that; in the last stage no vortex either. In the first stage no rocks until its drills were whipped and turned. @ 0x003DBFD4
     void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;
     CAttack* next_after(const CAttack& attack) const;                // as if that one were over, whichever way it looks. @ 0x003DAFF0
@@ -120,6 +124,7 @@ class CManicMinerBotAIComponent : public CBossAIComponent {
     bool m_lost_right = false;                       // +0xB1D
     float m_drills_pass_for = 0;                     // +0xB20, seconds left in which its drills on the floor stop no one, as they hurt her
     int32_t m_last_stuns = 0;                        // +0xB28, how often it was stunned in the last stage
+    DiggernautRing m_ring;                           // +0xB24, +0xB2C to +0xBA4, +0xBAC to +0xBBC, +0xC10 to +0xC30, +0xC3C
     bool m_has_whipped = false;                      // +0xBA8, its drills
     bool m_has_turned_drills = false;                // +0xBA9
     EntityHandle m_power_bomb;                       // +0xBEC, the item that is hidden until it is dead
@@ -151,6 +156,17 @@ class CManicMinerBotAIComponent : public CBossAIComponent {
     void harm_head(float by);                                        // @ 0x003D92B8
     HitResult hit_stunned(const Hit& hit);                           // in 0x003DD86C
     void lose_arm(bool left);                                        // the same
+    HitResult hit_ring(const Hit& hit);                              // the same
+    void step_lightning(float delta);                                // of the ring: it warns, and comes and goes. In 0x003D9854
+    void hold_ring() const;                                          // where the camera has it. The same
+    void turn_ring(float delta);                                     // by a sixth, and then it rests. In 0x003DCF68
+    void step_drills(float delta);                                   // those on the floor stop her again. The same
+    void find_ring();                                                // where its contacts are. The same
+    void darken_contacts(float delta);                               // @ 0x003DC9E0
+    void contact_bursts(const Vector3& at, const Vector3& from);     // @ 0x003DAAA8
+    void contact_holds(const Vector3& at, const Vector3& from) const;   // the bomb was at one that has none of the small ring's behind it. @ 0x003DC30C
+    void step_ring(float delta);                                     // a contact's explosion, and its end once all are gone. In 0x003DCF68
+    void ring_happened(int16_t kind);                                // its camera begins, and she looks at it. In 0x003DB64C
     void draw_attacks(int32_t least, int32_t most);                  // in 0x003DE640 and 0x003D94F4
     JointControl* joint_control(const StringId& name) const;         // of its tree, or null
     void begin_stunned_sound(float volume);

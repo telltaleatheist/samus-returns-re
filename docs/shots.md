@@ -259,7 +259,9 @@ The Morph Ball has a gun part of its own, of the plain class. Its primary gun is
 - **Creatures and things** (0x2A5100): their life part is hit away from the bomb, by its damage. One that was hurt isn't hit again; one that answers anything else is hit again in the next step.
 - **Whoever plays** isn't hurt (0x2A58FC), but the ball is thrown, once by each bomb: [movement.md](movement.md), "The bomb jump".
 
-**Left out:** that it goes round with ground that turns itself (0x2A52E0), a list of bombs that nothing ported goes through (0x2A59C4, 0x2A4818), and one of all that is fired (0x59DAB4), a creature that sets one off early (0x2A4AEC), what a boss's AI (its vtable +0x16C) hears of one laid and gone off,
+**On ground that turns itself** it goes round with it (0x2A52E0), as on the ring around the Diggernaut's head ([diggernaut.md](diggernaut.md)); and a boss hears of each one laid (its AI's vtable +0x16C).
+
+**Left out:** a list of bombs that nothing ported goes through (0x2A59C4, 0x2A4818), and one of all that is fired (0x59DAB4), a creature that sets one off early (0x2A4AEC), what a boss's AI hears of a power bomb that goes off (0x3DA914),
 the effect on the bomb itself (0x1C5C40), and the queen's bombs, for which the ball's action names another actor.
 
 ### The power bomb

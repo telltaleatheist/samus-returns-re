@@ -34,6 +34,8 @@ class CBombMovement : public CWeaponMovement {
     virtual bool breaks(BlockKind kind) const;                       // vtable +0x114. @ 0x005A8538
     void go_off_now(CEntity* hurts = nullptr);                       // a creature sets it off before its time, and may be hurt by that at once. @ 0x002A4AEC
 
+    void ride(Collider* ground);                                     // null: none. @ 0x002A52E0
+
     // Left out: another list of all bombs, that it enters and leaves as it is turned on and off (0x002A59C4, 0x002A4818), which nothing ported goes through.
 
     StringId m_effect{""};                           // +0x2AC, as it goes off; a power bomb's isn't ported
@@ -47,7 +49,12 @@ class CBombMovement : public CWeaponMovement {
     float m_waited = 0;                              // +0x2CC
     float m_stayed = 0;                              // +0x2D0, since it went off
     float m_turns = 0;                               // +0x2D4, about z in a second; a fan sets it
-    // +0x2D8 not kept, 8 bytes: the ground that turns itself under it, and that one's angle, with which it would go round
+    Handle<Collider> m_rides;                        // +0x2D8, ground that turns itself, with which it goes round
+    float m_ground_angle = 0;                        // +0x2DC, that one's before
+
+ private:
+    void count_down(float delta);                                    // until it goes off, and then its blast. In 0x002A4C24
+    void go_round();                                                 // the same
 };
 
 // vtable 0x006D251C. As it goes off its blast is a wave that grows far beyond the screen.

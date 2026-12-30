@@ -24,6 +24,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/bomb_movement.h"
+#include "game/world/boss_ai.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
@@ -304,7 +305,6 @@ bool CBombGun::can_fire() const {
     return items && items->amount(kItem) >= 1.0f;
 }
 
-// Left out: on ground that turns itself the bomb goes round with it (0x002A52E0), and the boss of the place hears of it (its AI's vtable +0x16C).
 bool CBombGun::fire(const FireKind&) {
     static const StringId kMovement("MOVEMENT");
     if (!can_fire()) return false;
@@ -313,6 +313,10 @@ bool CBombGun::fire(const FireKind&) {
     auto* const its = dynamic_cast<CBombMovement*>(bomb->part(kMovement));
     if (!its) return tell(), true;
     lay(*its, *m_entity, CTunableBomb::s_tunable);
+    const auto* const ball = dynamic_cast<const CMovementComponent*>(m_entity->way(Way::kMovement));
+    if (Collider* const ground = ball ? ball->kept_touch.m_collider.get() : nullptr; ground && ground->m_layers & kRotating) its->ride(ground);
+    if (const CEntity* const boss = game_entities().m_boss.get())
+        if (auto* const ai = dynamic_cast<CBossAIComponent*>(boss->way(Way::kAI))) ai->bomb_laid(*bomb);
     tell();
     return true;
 }

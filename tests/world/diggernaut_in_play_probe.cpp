@@ -1,6 +1,6 @@
 // The game itself, without a window, with the Diggernaut of Area 7. Samus shoots its door open and walks in, and the scene in which it comes plays to its end. Only missiles, the Plasma Beam and beams with the weapon boost
 // count, and not at its drills. Once its head's life is used up it goes down and lies stunned, with the drills of its arms on the floor; she is too slow, and it gets up again. The next time she rolls into a drill and lays bombs: it
-// loses that arm, and the next stage begins. Then it loses the other one, and in the last stage it is only stunned. It is kept from attacking, which `diggernaut_drills_in_play` has. The argument is what the random numbers begin with, moves when she comes, and says which
+// loses that arm, and the next stage begins. Then it loses the other one, and in the last stage it is stunned and gets up again: `diggernaut_ring_in_play` has the bombs there. It is kept from attacking, which `diggernaut_drills_in_play` has. The argument is what the random numbers begin with, moves when she comes, and says which
 // arm goes first.
 #include "diggernaut_in_play.h"
 
@@ -96,7 +96,7 @@ const Part kParts[] = {
         if (it.ai->is_stunned() && since == 150) down = begins(plays(*it.own), "finalstun"), save("diggernaut_stunned_3");
         if (since < 150 || it.ai->is_stunned()) return false;
         up |= begins(plays(*it.own), "finalstunend");
-        if (!begins(plays(*it.own), "relax")) return false;
+        if (!begins(plays(*it.own), "relax") || !fight_camera()) return false;   // the camera for its stun ends a step later
         check(down && up && it.ai->m_last_stuns == 1 && it.ai->m_preset == 2 && !it.life->is_dead(), "without arms it is stunned too, and gets up again");
         check(it.ai->m_fights && fight_camera(), "and the fight goes on");
         return true;

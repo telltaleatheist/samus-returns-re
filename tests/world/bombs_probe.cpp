@@ -14,6 +14,7 @@
 #include "effects_noted.h"
 #include "game/base/memory_stream.h"
 #include "game/collision/collider.h"
+#include "game/collision/shape.h"
 #include "game/combat/guns.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_object.h"
@@ -115,6 +116,7 @@ void show(Lying& all) {
     say("speed", m.speed), say("added", m.added), say("air", {m.in_air, bits(m.seconds_in_air), bits(m.seconds_on_ground)});
     say("numbers", {bits(m.m_farthest), bits(m.m_grows_for), bits(m.m_stays_for), bits(m.m_waits_for)});
     say("bomb", {m.m_is_held, m.m_went_off, bits(m.m_radius), bits(m.m_waited), bits(m.m_stayed), bits(m.m_turns)});
+    say("rides", {bool(m.m_rides), bits(m.m_ground_angle)});
     say("hits", {bits(m.m_hit.m_damage), m.m_hit.m_kinds, bits(m.m_hit.m6C), bits(m.m_hit.m70), bool(m.m_shooter)});
     say("at", all.entity.place.place()), say("angles", all.entity.place.angles());
     say("going", {all.entity.is_going, all.model.seen});
@@ -143,7 +145,10 @@ int main() {
     constexpr float kWhite[3] = {1, 1, 1};
     g_game->m_first_fade.fade_in(0, 0, 0.15f, kWhite);
     Ball& ball = *new Ball;
+    ball.floor.m_shape = std::make_unique<CircleShape>();
     std::unique_ptr<Lying> all;
+    Collider& ground = *new Collider;
+    ground.m_shape = std::make_unique<CircleShape>();
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream words(line);
         std::string what;
@@ -174,6 +179,13 @@ int main() {
             all->moves->m_effect = StringId(given[0] ? "boom" : ""), all->entity.drift_factor = number(1);
         } else if (what == "speed") {
             all->moves->speed = place(0), all->moves->m_turns = number(3);
+        } else if (what == "ground") {
+            for (Matrix* const its : {&ground.m_place, &ground.m_shape->m_place}) {
+                *its = Matrix{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};
+                for (size_t i = 0; i < 12; ++i) its->rows[i / 4][i % 4] = number(i + (its == &ground.m_place ? 0 : 12));
+            }
+        } else if (what == "rides") {
+            all->moves->ride(given[0] ? &ground : nullptr);
         } else if (what == "held") {
             all->moves->m_is_held = given[0] != 0;
         } else if (what == "laid") {
@@ -195,12 +207,14 @@ int main() {
             auto& kept = *store.kept().find(StringId(is_power ? "powerbomb" : "bomb"))->value;
             const int32_t at_rest = kept.at_rest;
             if (!given[15]) kept.at_rest = 0;
+            ball.floor.m_place = ground.m_place, ball.floor.m_shape->m_place = ground.m_shape->m_place, ball.floor.m_layers = uint16_t(given[16]);
             const bool can = gun.can_fire(), left = gun.fire({});
             say("fires", {can, left});
             if (left) {
                 say("left", {bits(ball.items.amount(item))});
                 CEntity& bomb = *kept.rows[0].entity;
                 const auto& its = *static_cast<const CBombMovement*>(bomb.way(Way::kMovement));
+                say("goes round", {bool(its.m_rides), bits(its.m_ground_angle)});
                 say("shot", {its.m_shooter.get() == &ball.entity, bits(its.m_hit.m_damage), its.m_hit.m_kinds, bits(its.m_hit.m6C), bits(its.m_hit.m70)});
                 say("at", bomb.place.place()), say("angles", bomb.place.angles());
                 store.put_back(bomb);

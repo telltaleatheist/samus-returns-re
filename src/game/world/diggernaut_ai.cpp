@@ -50,7 +50,6 @@ constinit CClass CManicMinerBotAttackComponent::s_class = a_class<CManicMinerBot
 namespace {
 
 constexpr int32_t kLastStage = 2;
-constexpr float kWhite[4] = {1, 1, 1, 1};            // 0x00787D00
 constexpr float kFades = 0.3f;                       // seconds
 
 const StringId kLight("MP_ManicMtl00_15"), kRingLight("MP_ManicMtl00_21"), kDrillsOnFloor("drillstundownin"), kDrillOfLeft("drillleftstundownin"), kDrillOfRight("drillrightstundownin"), kDrills("drillstun"),
@@ -231,6 +230,7 @@ void CManicMinerBotAIComponent::renew() {
     m_lost_left = m_lost_right = false;
     m_last_stuns = 0;
     m_has_whipped = m_has_turned_drills = false;
+    m_ring.renew();
     change_to(State::kActs);
 }
 
@@ -262,6 +262,7 @@ JointControl* CManicMinerBotAIComponent::joint_control(const StringId& name) con
 void CManicMinerBotAIComponent::put_away() {
     CBossAIComponent::put_away();
     end_sound(*entity, m_stunned_sound, 0);
+    end_sound(*entity, m_ring.m_sound, 0);
 }
 
 void CManicMinerBotAIComponent::preset_changed() {
@@ -357,6 +358,14 @@ void CManicMinerBotAIComponent::step_state(float delta) {
 void CManicMinerBotAIComponent::step(float delta) {
     CBossAIComponent::step(delta);
     step_state(delta);
+    darken_contacts(delta);
+    turn_ring(delta);
+    step_drills(delta);
+    find_ring();
+    step_ring(delta);
+}
+
+void CManicMinerBotAIComponent::step_drills(float delta) {
     if (!(m_drills_pass_for > 0)) return;
     m_drills_pass_for = canonical(m_drills_pass_for - delta);
     if (!(m_drills_pass_for < 0)) return;
@@ -384,10 +393,10 @@ void CManicMinerBotAIComponent::has_hurt(CEntity& who, const Hit& hit) {
     m_drills_pass_for = kPassFor;
 }
 
-// Left out of 123: the marks of the last stage's three bombs. 69 and 99 are that stage's camera, and that Samus turns to it.
 void CManicMinerBotAIComponent::happened(int16_t kind, NamedValues* arguments) {
     static const StringId kBombLeft("drillbombleft"), kBombRight("drillbombright"), kHead("C01_Head_Ch"), kBroken("C01_HeadBroken_Ch"), kCore("C02_HeadCore_Ch");
     CBossAIComponent::happened(kind, arguments);
+    ring_happened(kind);
     CFXComponent* const effects = effects_of(*entity);
     if (kind == 158) {                               // she was drawn in by its vortex, and it has hold of her
         const CEntity* const her = target_of(*entity);
@@ -452,7 +461,9 @@ HitResult CManicMinerBotAIComponent::met_hit(Hit& hit) {
 
 HitResult CManicMinerBotAIComponent::hit_stunned(const Hit& hit) {
     CCollisionComponent* const colliders = colliders_of(*entity);
-    if (!hit.m_touched || !(hit.m_kinds & kBomb) || stage() >= kLastStage || !action_has(*entity, "Manic Miner Bot Allow Bomb Damage") || !colliders || !hit.m_by) return HitResult::kCannotBeHurt;
+    if (!hit.m_touched || !(hit.m_kinds & kBomb)) return HitResult::kCannotBeHurt;
+    if (stage() >= kLastStage) return hit_ring(hit);
+    if (!action_has(*entity, "Manic Miner Bot Allow Bomb Damage") || !colliders || !hit.m_by) return HitResult::kCannotBeHurt;
     for (Collider* const each : colliders->all_of_kind(kDrillsOnFloor)) {
         const bool left = each->m_name == kDrillOfLeft, right = each->m_name == kDrillOfRight;
         if (!(left || right) || !is_in_box(*each, *hit.m_by)) continue;
@@ -478,6 +489,8 @@ void CManicMinerBotAIComponent::begin_stunned_sound(float volume) {
 
 void CManicMinerBotAIComponent::stun_begins() {
     m_stunned_for = 0;
+    m_ring.m_camera_began = false;
+    m_ring.m_bombs.clear();
     if (entity->way(Way::kAnimation) && !action_has(*entity, "Stunned")) {
         if (stage() >= kLastStage) {
             start_action(*entity, "finalstuninit");
@@ -496,11 +509,15 @@ void CManicMinerBotAIComponent::stun_begins() {
     }
     if (DrawnModel* const model = model_of(*entity)) {
         model->set_mix_color(kLight, 0, m_own_light);
-        model->change_mix_color(kLight, 0, kWhite, kFades);
+        model->change_mix_color(kLight, 0, kDiggernautLit, kFades);
     }
 }
 
 void CManicMinerBotAIComponent::stun_ends() {
+    static const StringId kHeld("headringdc");
+    if (JointControl* const its = m_ring.m_camera_began && stage() == kLastStage ? joint_control(kHeld) : nullptr) its->m04 = 0;
+    m_ring.m_camera_began = false;
+    m_ring.m_lightning_clock = 0;
     if (action_has(*entity, "Stunned")) start_action(*entity, stage() == kLastStage ? "finalstunend" : "stunend");
     set_lightning(false, true);
     if (DrawnModel* const model = model_of(*entity)) {
@@ -519,7 +536,7 @@ void CManicMinerBotAIComponent::set_lightning(bool on, bool shown) {
         effects->activate(kLightning, on, false);
         effects->enable(kLightning, on, true);
     }
-    if (DrawnModel* const model = model_of(*entity)) model->set_mix_color(kRingLight, 0, on ? kWhite : m_own_ring_light);
+    if (DrawnModel* const model = model_of(*entity)) model->set_mix_color(kRingLight, 0, on ? kDiggernautLit : m_own_ring_light);
     if (on) begin_stunned_sound(0.6f);
     else end_sound(*entity, m_stunned_sound, 0.1f);
 }
@@ -563,20 +580,36 @@ void CManicMinerBotAIComponent::wait_for_bombs() const {
     });
 }
 
-// In the last stage it goes on as if the ring didn't turn yet, as there until the ring's camera begins.
 void CManicMinerBotAIComponent::step_stunned(float delta) {
-    if (stage() == kLastStage) {
-        set_lightning(false, true);
-        if (DrawnModel* const model = model_of(*entity)) model->set_mix_color(kLight, 0, m_own_light);
-    }
-    if (action_has(*entity, "Stunned")) {
+    const bool dies = m_ring.m_dies_in != 0;
+    if (stage() == kLastStage && !dies) step_lightning(delta);
+    if (!action_has(*entity, "Stunned")) {
+        change_to(State::kActs);
+    } else if (!dies) {
         const float seconds = stun_seconds();
         burst_bombs_at_arms();
         wait_for_bombs();
         m_stunned_for = canonical(m_stunned_for + delta);
-        if (!(seconds <= m_stunned_for)) return;
+        if (seconds <= m_stunned_for) change_to(State::kActs);
     }
-    change_to(State::kActs);
+    hold_ring();
+}
+
+void CManicMinerBotAIComponent::died(const Hit& hit) {
+    static const StringId kHeld("headringdc");
+    constexpr float kSoundFades = 0.2f;
+    CBossAIComponent::died(hit);
+    end_sound(*entity, m_ring.m_sound, kSoundFades);
+    const auto let_go = [this](std::span<const StringId> controls) {
+        for (const StringId& each : controls)
+            if (JointControl* const its = joint_control(each)) its->m04 = 0;
+    };
+    if (stage() == kLastStage) let_go({&kHeld, 1}), let_go(kRings);
+    if (const ScenarioEntities* const level = game_entities().m_scenario) {
+        const std::vector<CBombMovement*> bombs(level->m_bombs.begin(), level->m_bombs.end());
+        for (CBombMovement* const each : bombs) each->go_off_now();
+    }
+    let_go(kLeftDrills), let_go(kRightDrills);
 }
 
 void CManicMinerBotAIComponent::declare(Declare<CManicMinerBotAIComponent>& d) { d.function<&CManicMinerBotAIComponent::dead_scene_ends>("OnDeadCutsceneEnd"); }

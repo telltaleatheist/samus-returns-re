@@ -1,4 +1,4 @@
-// The Diggernaut's AI, on the requests of tests/world/diggernaut_ai.py, which has the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
+// The Diggernaut's AI, on the requests of tests/world/diggernaut_ai.py and diggernaut_ring.py, which have the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
 #include <algorithm>
 #include <bit>
 #include <cstdio>
@@ -19,6 +19,12 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/effect_in_pass.h"
+#include "game/graphics/held_effect.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_object.h"
+#include "game/graphics/particle_system.h"
 #include "game/reflection/class.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
@@ -31,6 +37,9 @@
 #include "game/world/diggernaut_wall.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
+#include "game/world/model_component.h"
+#include "game/world/model_joint.h"
 #include "game/world/player_life.h"
 #include "game/world/scenario_entities.h"
 
@@ -39,8 +48,11 @@ using namespace msr::game;
 
 namespace {
 
-constexpr const char* kTags[] = {"Stunned", "Manic Miner Bot Allow Bomb Damage", "Manic Miner Bot Destroy Stun Bombs", "Manic Miner Bot Absorption Vortex", "Modify Collider State"};
-constexpr const char* kControls[] = {"headringsmall", "headringbig", "leftarm01", "leftarm02", "leftarm03", "rightarm01", "rightarm02", "rightarm03"};
+constexpr const char* kTags[] = {"Stunned", "Manic Miner Bot Allow Bomb Damage", "Manic Miner Bot Destroy Stun Bombs", "Manic Miner Bot Absorption Vortex", "Modify Collider State", "Manic Miner Bot Stop Head Rotation"};
+constexpr const char* kControls[] = {"headringsmall", "headringbig", "leftarm01", "leftarm02", "leftarm03", "rightarm01", "rightarm02", "rightarm03", "headringdc"};
+constexpr const char* kEffects[] = {"headbombup", "headbombright", "headbombleft", "headlightning", "headexplosion", "headlightningfail", "elecrays", "drillbombleft", "drillbombright"};
+constexpr const char* kMaterials[] = {"MP_ManicMtl00_07", "MP_ManicMtl00_08", "MP_ManicMtl00_09", "MP_ManicMtl00_12", "MP_ManicMtl00_13", "MP_ManicMtl00_14", "MP_ManicMtl00_15",
+                                      "MP_ManicMtl00_16", "MP_ManicMtl00_17", "MP_ManicMtl00_18", "MP_ManicMtl00_21"};
 constexpr const char* kActions[] = {"stunstage1init", "stunstage1", "stunstage2initleft", "stunstage2left", "finalstuninit"};
 struct Row { const char *name, *kind; bool box; };
 constexpr Row kRows[] = {{"drillleftstundownin", "drillstundownin", true}, {"drillleftstundownin", "drillstundownin", false}, {"other", "drillstundownin", true}, {"drillrightstundownin", "drillstundownin", true},
@@ -58,15 +70,17 @@ struct Words {
 };
 
 uint32_t tags = 0;
-bool goes_on = false;
+int goes_on = 0;                                     // 1: "stunrelax", 2: "finalstun"
+Matrix joints[2];                                    // of the small and the big ring
 const CEntity* wreck_plays = nullptr;
 
 struct Sounds : EntitySounds {
+    bool are_heard = false;
     uint32_t play(const SoundAsked& of) override {
-        return std::printf("sounds %s %x %x %x %x %d\n", of.sound.c_str(), bits(of.volume), bits(of.nearest), bits(of.farthest), bits(of.pitch), of.loops), 0;
+        return std::printf("sounds %s %x %x %x %x %d\n", of.sound.c_str(), bits(of.volume), bits(of.nearest), bits(of.farthest), bits(of.pitch), of.loops), are_heard;
     }
     void stop(const StringId&, float, float) override {}
-    void stop_later(uint32_t, float, float) override {}
+    void stop_later(uint32_t, float fade_out, float) override { std::printf("ends a sound %x\n", bits(fade_out)); }
 };
 
 struct Bomb : CBombMovement {
@@ -74,12 +88,59 @@ struct Bomb : CBombMovement {
     void go_off() override { m_went_off = true, std::printf("goes off %d\n", which); }
 };
 
+struct Life : CEnemyLifeComponent {
+    void die(bool with_action, bool by_player) override { std::printf("dies %d %d\n", with_action, by_player); }
+};
+
+// What the ring's test has besides: effects, and a model of which only materials' colors are there. These stay to the end.
+struct Looks {
+    CFXComponent& effects = *new CFXComponent;
+    CModelUpdaterComponent& model = *new CModelUpdaterComponent;
+    HeldModel& held = *new HeldModel;
+    ModelObject& object = *new ModelObject;
+    std::vector<resource::ModelMaterial>& materials = *new std::vector<resource::ModelMaterial>(std::size(kMaterials));
+
+    explicit Looks(CEntity& of) {
+        effects.entity = model.entity = &of;
+        object.m_materials.reserve(materials.size());
+        for (uint32_t i = 0; i < materials.size(); ++i) {
+            materials[i].name = kMaterials[i], object.m_materials.emplace_back().m_from = &materials[i];
+            object.m_materials[i].take_file_colors();
+            object.set_mix_color(i, 0, {1, 1, 1, 1});
+        }
+        held.m_object.m_item->m_drawn = &object, model.m_held = &held;
+        of.ways[size_t(Way::kFX)] = &effects, of.ways[size_t(Way::kModelUpdater)] = &model;
+        of.on = true, of.waits_for_group = false;
+    }
+    void show() const {
+        std::printf("effects");
+        for (const CFXComponent::Kept& each : effects.m_kept) {
+            auto& its = static_cast<EffectInPass&>(each.m_effect->m_object);
+            const Vector3 at = its.m_place.place(), angles = its.m_place.angles();
+            std::printf(" %s %d %d %x %x %x %x %x %x", each.m_name.c_str(), its.m_on, its.m_first, bits(at.x), bits(at.y), bits(at.z), bits(angles.x), bits(angles.y), bits(angles.z));
+        }
+        std::puts("");
+        DrawnModel& drawn = *held.m_object.m_item;
+        for (uint32_t i = 0; i < materials.size(); ++i)
+            for (const MixChange& each : std::span(drawn.m_changes, drawn.m_change_count))
+                if (each.m_material == i) {
+                    std::printf("change %s", kMaterials[i]);
+                    for (const float one : each.m_to) std::printf(" %x", bits(one));
+                    std::printf(" %x\n", bits(each.m_seconds));
+                }
+        std::printf("colors");
+        for (size_t i = 0; i < materials.size(); ++i)
+            for (const float each : object.m_mix[i][0]) std::printf(" %x", bits(each));
+        std::puts("");
+    }
+};
+
 // The machine, with a tree that has only its controls.
 struct Machine {
     CCharClassManicMinerBotAIComponent settings;
     CManicMinerBotAIComponent ai;
     CManicMinerBotAttackComponent attacks;
-    CEnemyLifeComponent life;
+    Life life;
     CCollisionComponent colliders;
     CAnimationComponent animation;
     Sounds sounds;
@@ -90,7 +151,7 @@ void show(const Machine& its, const std::vector<std::unique_ptr<CEntity>>& bombs
     const CManicMinerBotAIComponent& ai = its.ai;
     std::printf("is %d %d %x %x %x %x %d %d %x %x %x\nshares", int(ai.m_state), int(ai.m_wanted), bits(ai.m_head_life), bits(ai.m_stunned_for), uint32_t(ai.m_attacks_before_open), uint32_t(ai.m_attacks_begun), ai.m_lost_left,
                 ai.m_lost_right, bits(ai.m_drills_pass_for), uint32_t(ai.m_last_stuns), uint32_t(ai.m_preset));
-    for (const char* const each : std::span(kControls).subspan(2)) std::printf(" %x", bits(its.animation.m_tree->control(StringId(each))->m_control->m04));
+    for (const char* const each : std::span(kControls).subspan(2, 6)) std::printf(" %x", bits(its.animation.m_tree->control(StringId(each))->m_control->m04));
     std::printf("\nlayers");
     for (const ColliderRow& row : its.colliders.m_rows) std::printf(" %x", row.m_collider->m_layers);
     std::printf("\ngone");
@@ -99,7 +160,38 @@ void show(const Machine& its, const std::vector<std::unique_ptr<CEntity>>& bombs
     std::puts("");
 }
 
+void show_ring(const Machine& its, const std::vector<std::unique_ptr<CEntity>>& bombs) {
+    const DiggernautRing& ring = its.ai.m_ring;
+    std::printf("ring %d %x", ring.m_camera_began, bits(ring.m_lightning_clock));
+    for (const auto* const each : {&ring.m_small, &ring.m_big})
+        for (const bool there : each->m_there) std::printf(" %d", there);
+    std::printf("\nplaces");
+    for (const auto* const each : {&ring.m_small, &ring.m_big})
+        for (const Vector3& at : {each->m_at, each->m_toward[0], each->m_toward[1], each->m_toward[2]}) std::printf(" %x %x %x", bits(at.x), bits(at.y), bits(at.z));
+    std::printf("\nturned %x %x %d %x %x %x\ndarkens", bits(ring.m_angle), bits(ring.m_rests_for), ring.m_is_stopped, uint32_t(ring.m_lightning_step), bits(ring.m_dies_in), bits(ring.m_bursts_in));
+    for (const auto* const each : {&ring.m_small, &ring.m_big})
+        for (const float left : each->m_darkens_in) std::printf(" %x", bits(left));
+    std::printf("\nheard %d\nbombs", ring.m_sound != 0);
+    for (const CEntity* const each : ring.m_bombs) std::printf(" %td", std::ranges::find(bombs, each, &std::unique_ptr<CEntity>::get) - bombs.begin());
+    std::puts("");
+    for (const char* const name : {"headringsmall", "headringbig", "headringdc"}) {
+        const JointControl& each = *its.animation.m_tree->control(StringId(name))->m_control;
+        std::printf("%s %x", name, bits(each.m04));
+        for (int row = 0; row < 3; ++row)
+            for (int column = 0; column < 4; ++column) std::printf(" %x", bits(each.m0C.rows[row][column]));
+        std::puts("");
+    }
+}
+
 }  // namespace
+
+bool msr::game::place_of_joint(const CEntity&, const StringId&, Vector3*) { return false; }
+bool msr::game::matrix_of_joint(const CEntity&, const StringId& name, Matrix* out) {
+    const std::string which = name.c_str();
+    if (which != "small" && which != "big") return false;
+    return *out = joints[which == "big"], true;
+}
+const StringId* msr::game::second_joint(const CEntity&) { return nullptr; }
 
 // In place of the game's, whose start would need the actions of a file.
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
@@ -114,7 +206,7 @@ bool msr::game::start_action(const CEntity& entity, const char* name, uint32_t f
 }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
-bool msr::game::action_goes_on(const CEntity&, const StringId&) { return goes_on; }
+bool msr::game::action_goes_on(const CEntity&, const StringId& name) { return goes_on && name == StringId(goes_on == 1 ? "stunrelax" : "finalstun"); }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
@@ -136,6 +228,8 @@ int main() {
     CAttack attack;
     attack.m_its = &attack_settings;
     std::unique_ptr<Machine> now;
+    std::unique_ptr<Looks> looks;
+    CComponent her_moves;
     std::vector<std::unique_ptr<CEntity>> bombs;
     std::vector<std::unique_ptr<Bomb>> bomb_moves;
     for (std::string line; std::getline(std::cin, line);) {
@@ -194,7 +288,7 @@ int main() {
             all->sets.add(set->name, set);
             now->animation.m_actions = all;
         } else if (what == "says") {
-            tags = words.next(), goes_on = words.next();
+            tags = words.next(), goes_on = int(words.next());
             now->life.m_state = CLifeComponent::State(words.next());
         } else if (what == "is") {
             CManicMinerBotAIComponent& ai = now->ai;
@@ -209,13 +303,14 @@ int main() {
         } else if (what == "layers") {
             for (const ColliderRow& row : now->colliders.m_rows) row.m_collider->m_layers = uint16_t(words.next());
         } else if (what == "bombs") {
-            level.m_bombs.clear(), bomb_moves.clear();
+            level.m_bombs.clear(), bomb_moves.clear(), now->ai.m_ring.m_bombs.clear();
             for (auto& each : bombs) void(each.release());   // the game's list of those that go may still have them
             bombs.clear();
             for (uint32_t enabled; words.line >> std::hex >> enabled;) {
                 CEntity& its = *bombs.emplace_back(std::make_unique<CEntity>());
                 Bomb& moves = *bomb_moves.emplace_back(std::make_unique<Bomb>());
                 moves.entity = &its, moves.is_enabled = enabled, moves.which = int(bombs.size()) - 1;
+                its.ways[size_t(Way::kMovement)] = &moves;
                 its.waits_for_group = false, its.on = words.next(), moves.m_went_off = words.next();
                 const float x = words.real(), y = words.real();
                 its.place.put_at({x, y, 0});
@@ -288,6 +383,58 @@ int main() {
             if (there) level.m_actors.pop_back();
             wreck->parts.clear(), wreck->ways = {}, wreck_plays = nullptr;   // the parts are of this block
             delete wreck;
+        } else if (what == "ringed") {               // after "new": the ring's test
+            looks = std::make_unique<Looks>(entity);
+            now->settings.m_lightning_sound_1 = StringId("spark1"), now->settings.m_lightning_sound_2 = StringId("spark2"), now->settings.m_head_turns_sound = StringId("turns");
+            for (size_t i : {0, 1}) static_cast<CBoneControl*>(now->animation.m_tree->m_controls[i].get())->m_joint = StringId(i ? "big" : "small");
+        } else if (what == "effects") {
+            const uint32_t there = words.next(), on = words.next();
+            now->sounds.are_heard = words.next();
+            for (float* const its : {now->ai.m_own_light, now->ai.m_own_ring_light})
+                for (int i = 0; i < 4; ++i) its[i] = words.real();
+            looks->effects.m_kept.clear();
+            for (size_t i = 0; i < std::size(kEffects); ++i) {
+                if (!(there >> i & 1)) continue;
+                auto* const its = new HeldEffect;
+                auto& object = static_cast<EffectInPass&>(its->m_object);
+                object.m_item->m_drawn = std::calloc(1, sizeof(ParticleSystem));   // without any particles
+                object.m_on = on >> i & 1, object.m_first = false;
+                looks->effects.m_kept.push_back({.m_effect = its, .m_name = StringId(kEffects[i])});
+            }
+        } else if (what == "joints") {
+            const auto read = [&words](Matrix& its) {
+                its = Matrix{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};
+                for (int i = 0; i < 12; ++i) its.rows[i / 4][i % 4] = words.real();
+            };
+            read(joints[0]), read(joints[1]);
+            for (const char* const name : {"headringsmall", "headringbig"}) read(now->animation.m_tree->control(StringId(name))->m_control->m0C);
+            now->animation.m_tree->control(StringId("headringdc"))->m_control->m04 = words.real();
+        } else if (what == "ring") {
+            DiggernautRing& ring = now->ai.m_ring;
+            ring.m_camera_began = words.next(), ring.m_lightning_clock = words.real(), ring.m_lightning_step = int32_t(words.next());
+            for (auto* const each : {&ring.m_small, &ring.m_big})
+                for (bool& there : each->m_there) there = words.next();
+            ring.m_angle = words.real(), ring.m_rests_for = words.real(), ring.m_is_stopped = words.next(), ring.m_dies_in = words.real(), ring.m_bursts_in = words.real();
+            for (auto* const each : {&ring.m_small, &ring.m_big})
+                for (float& left : each->m_darkens_in) left = words.real();
+        } else if (what == "depth") {
+            player->place.put_at({0, 0, words.real()});
+        } else if (what == "laid") {
+            CEntity& bomb = *bombs[words.next()];
+            now->ai.bomb_laid(bomb);
+            const Vector3 at = bomb.place.place();
+            std::printf("lies %x %x %x\n", bits(at.x), bits(at.y), bits(at.z));
+        } else if (what == "event") {
+            const auto kind = int16_t(words.next());
+            player->ways[size_t(Way::kSamusMovement)] = words.next() ? &her_moves : nullptr;
+            player->place.put_at({words.real(), 0, player->place.place().z}), player->face({0, 0, 0});
+            now->ai.happened(kind, nullptr);
+            player->ways[size_t(Way::kSamusMovement)] = nullptr;
+            if (const Vector3 now_at = player->place.angles(); now_at.y != 0) std::printf("faces %x %x %x\n", bits(now_at.x), bits(now_at.y), bits(now_at.z));
+        } else if (what == "died") {
+            now->ai.died(Hit{});
+        } else if (what == "shown") {
+            show(*now, bombs), show_ring(*now, bombs), looks->show();
         } else if (what == "renew") {
             now->ai.renew();
             show(*now, bombs);

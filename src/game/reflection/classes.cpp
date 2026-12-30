@@ -25,6 +25,7 @@
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
 #include "game/camera/death_camera.h"
+#include "game/camera/diggernaut_camera.h"
 #include "game/camera/dna_camera.h"
 #include "game/camera/melee_camera.h"
 #include "game/camera/metroid_camera.h"
@@ -720,6 +721,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableEnemyShield::s_class,
         &game::CItemLifeComponent::s_class,
         &game::CPowerUpLifeComponent::s_class,
+        &game::CManicMinerBotStunCameraCtrl::s_class,
         &game::CMeleeCameraCtrl::s_class,
         &game::CCharClassMenuAnimationChangeComponent::s_class,
         &game::CMetroidCameraCtrl::s_class,

@@ -6,7 +6,7 @@ and by which collider it hurts no one (0x420D30, 0x420C60); and what follows the
 
 Stood in for: as in `alpha_ai`, and an action's start (0x1E1FF8), whether one goes on (0x19E888), an action by its name (0x1BBCD4), a control of its tree (0x59C0BC) and where its joint is and is at rest (0x19DFBC, 0x5E0D10), a sound's start
 (0x593378), a thing by its name (0x1C5E0C), a bomb that goes off or into the store (0x2A48C4, 0x1D71EC), and what a boss does at each step, as it is renewed, begins and hurt someone (0x2E941C, 0x2E7284, 0x2E98F8, 0x256BA8, 0x326564).
-Not compared: the shares of its ring's two joints, which the last stage turns, as that is left out. Not run, as there is neither a model nor an effect here: colors, parts of the model, effects, and the sound that comes with its lightning. They are looked at in `diggernaut_in_play`.
+Not compared: the shares of its ring's two joints, and a bomb in the last stage, which counts by where the ring is: `diggernaut_ring` does. Not run, as there is neither a model nor an effect here: colors, parts of the model, effects, and the sound that comes with its lightning. They are looked at in `diggernaut_in_play`.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
 import os
@@ -172,7 +172,7 @@ class Original(alpha_ai.Original):
         elif what == "says":
             now["tags"][0].clear()
             now["tags"][0].update(each for i, each in enumerate(TAGS) if given[0] >> i & 1)
-            now["goes_on"] = "stunrelax" if given[1] else ""
+            now["goes_on"] = ("", "stunrelax", "finalstun")[given[1]]
             uc.mem_write(self.its_life + 0x51, bytes([given[2]]))
         elif what == "is":
             guest.put(a + 0xA8C, a + (0xAC0 if given[0] == 1 else 0xAE4))

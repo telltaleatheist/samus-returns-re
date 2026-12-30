@@ -148,6 +148,7 @@ program("boss_camera", **BOSS_CAMERA, arguments=["drawn"], needs=["MSR_CODE_BIN"
 program("boss_camera_real", **BOSS_CAMERA, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tools/packs.py"])
 program("boss_camera_fall", **BOSS_CAMERA, arguments=["fall"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tools/packs.py"])
 program("melee_camera", target="melee_camera_probe", script="tests/world/melee_camera.py", needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tests/world/metroid_camera.py"])
+program("stun_camera", target="stun_camera_probe", script="tests/world/stun_camera.py", needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tests/world/metroid_camera.py"])
 program("dna", target="dna_probe", script="tests/world/dna.py", needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tests/world/metroid_camera.py"])
 STEPS = dict(target="entities_probe", script="tests/world/entity_steps.py")
 STEP_FILES = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py"]
@@ -372,6 +373,9 @@ program("diggernaut_lasers_in_play_3", target="diggernaut_lasers_in_play_probe",
 program("diggernaut_vortex_in_play", target="diggernaut_vortex_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("diggernaut_vortex_in_play_2", target="diggernaut_vortex_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("diggernaut_vortex_in_play_3", target="diggernaut_vortex_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("diggernaut_ring_in_play", target="diggernaut_ring_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("diggernaut_ring_in_play_2", target="diggernaut_ring_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("diggernaut_ring_in_play_3", target="diggernaut_ring_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("zeta_climbs_in_play", target="zeta_climbs_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_attacks_in_play", target="zeta_attacks_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_fire_in_play", target="zeta_fire_in_play_probe", needs=["MSR_DUMP"])
@@ -428,6 +432,8 @@ program("omega_stalactites", target="omega_stalactites_probe", script="tests/wor
                "tests/world/effects_noted.py"])
 program("diggernaut_ai", target="diggernaut_ai_probe", script="tests/world/diggernaut_ai.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py"])
+program("diggernaut_ring", target="diggernaut_ai_probe", script="tests/world/diggernaut_ring.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/diggernaut_ai.py"])
 program("diggernaut_drills", target="diggernaut_drills_probe", script="tests/world/diggernaut_drills.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/diggernaut_ai.py"])
 program("diggernaut_lasers", target="diggernaut_lasers_probe", script="tests/world/diggernaut_lasers.py", needs=["MSR_CODE_BIN"],

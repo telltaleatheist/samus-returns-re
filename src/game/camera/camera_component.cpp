@@ -9,6 +9,7 @@
 #include "game/camera/boss_camera.h"
 #include "game/camera/camera_fx.h"
 #include "game/camera/death_camera.h"
+#include "game/camera/diggernaut_camera.h"
 #include "game/camera/dna_camera.h"
 #include "game/camera/melee_camera.h"
 #include "game/camera/metroid_camera.h"
@@ -52,7 +53,7 @@ const Kind& kind(size_t i) {
         {StringId("RIDLEYPRESETCHANGE"), 3, true, kInRounds, 0, 1.0f},   // @ 0x00421EDC
         {StringId("SYNCRONIZEDBLOCK"), 3, true, kInRounds, 0, 1000.0f, [] () -> CCameraCtrl* { return new CSynchronizedBlockCameraCtrl; }},   // @ 0x0041BC20
         {StringId("MELEE"), 3, true, kInRounds, 0, 1000.0f, [] () -> CCameraCtrl* { return new CMeleeCameraCtrl; }},   // @ 0x002F4010
-        {StringId("MANICMINERBOTSTUN"), 3, true, kByTime, 0, 20.0f},     // @ 0x0041A810
+        {StringId("MANICMINERBOTSTUN"), 3, true, kByTime, 0, 20.0f, [] () -> CCameraCtrl* { return new CManicMinerBotStunCameraCtrl; }},   // @ 0x0041A810
         {StringId("QUEENGRAPPLE"), 3, true, kByTime, 0, 5.0f},           // @ 0x003B9F70
         {StringId("BOSS"), 2, false, kByTime, 0, -1.0f, [] () -> CCameraCtrl* { return new CBossCameraCtrl; }},   // @ 0x002D473C
         {StringId("death"), 100, false, kByTime, kRound, -1.0f, [] () -> CCameraCtrl* { return new CDeathCameraCtrl; }},   // @ 0x002EECB4

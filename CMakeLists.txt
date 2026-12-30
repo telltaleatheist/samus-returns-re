@@ -141,6 +141,7 @@ add_library(msr_game STATIC
   src/game/camera/camera_fx.cpp
   src/game/camera/camera_presets.cpp
   src/game/camera/death_camera.cpp
+  src/game/camera/diggernaut_camera.cpp
   src/game/camera/dna_camera.cpp
   src/game/camera/melee_camera.cpp
   src/game/camera/metroid_camera.cpp
@@ -384,6 +385,7 @@ add_library(msr_game STATIC
   src/game/world/movement.cpp
   src/game/world/player_movement.cpp
   src/game/world/diggernaut_ai.cpp
+  src/game/world/diggernaut_ring.cpp
   src/game/world/diggernaut_wall.cpp
   src/game/world/diggernaut_drills.cpp
   src/game/world/diggernaut_lasers.cpp
@@ -488,6 +490,7 @@ add_library(msr_game STATIC
   src/game/world/ai_navigation.cpp
   src/game/world/ai_path_following.cpp
   src/game/world/ai_within_path.cpp
+  src/game/world/joint_matrix.cpp
   src/game/world/model_joint.cpp
   src/game/world/ai_states.cpp
   src/game/world/enemy_life.cpp
@@ -808,6 +811,8 @@ add_executable(boundary_camera_probe EXCLUDE_FROM_ALL tests/world/boundary_camer
 target_link_libraries(boundary_camera_probe PRIVATE msr_data)
 add_executable(melee_camera_probe EXCLUDE_FROM_ALL tests/world/melee_camera_probe.cpp)
 target_link_libraries(melee_camera_probe PRIVATE msr_data)
+add_executable(stun_camera_probe EXCLUDE_FROM_ALL tests/world/stun_camera_probe.cpp)
+target_link_libraries(stun_camera_probe PRIVATE msr_game)
 add_executable(dna_probe EXCLUDE_FROM_ALL tests/world/dna_probe.cpp)
 target_link_libraries(dna_probe PRIVATE msr_data)
 add_executable(boss_camera_probe EXCLUDE_FROM_ALL tests/world/boss_camera_probe.cpp)
@@ -985,6 +990,9 @@ target_include_directories(omega_fight_in_play_probe PRIVATE tests/graphics)
 add_executable(diggernaut_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(diggernaut_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(diggernaut_in_play_probe PRIVATE tests/graphics)
+add_executable(diggernaut_ring_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_ring_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(diggernaut_ring_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(diggernaut_ring_in_play_probe PRIVATE tests/graphics)
 add_executable(diggernaut_drills_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_drills_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(diggernaut_drills_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(diggernaut_drills_in_play_probe PRIVATE tests/graphics)

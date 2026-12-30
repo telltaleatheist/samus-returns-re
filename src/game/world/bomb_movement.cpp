@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "crt/float_math.h"
 #include "game/camera/camera_presets.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
@@ -44,6 +45,9 @@ Vector3 way_to(const Vector3& from, const Vector3& to) {
     return {canonical(away.x * part), canonical(away.y * part), canonical(away.z * part)};
 }
 
+Matrix whole_place(const Collider& of) { return of.m_shape ? product(of.m_place, of.m_shape->m_place) : of.m_place; }   // 0x001FDFD0
+float angle_of(const Matrix& its) { return crt::f32_atan2(its.rows[1][1], its.rows[0][1]); }   // of its upward side
+
 constexpr uint32_t kBlastLayers = kHittableEnemyNoAutoaim | kHittableProp | kHittableEnemy | kHittablePlayer;
 constexpr uint32_t kWaveLayers = kBlastLayers & ~kHittablePlayer;
 
@@ -62,7 +66,8 @@ void CBombMovement::renew() {
     set_speed({0, 0, 0});
     added = {0, 0, 0};
     m_went_off = m_is_held = false;
-    m_radius = m_waited = m_stayed = m_turns = 0;
+    m_radius = m_waited = m_stayed = m_turns = m_ground_angle = 0;
+    m_rides = {};
 }
 
 void CBombMovement::entered(ScenarioEntities& to) {
@@ -75,7 +80,6 @@ void CBombMovement::left(ScenarioEntities& from) {
     CWeaponMovement::left(from);
 }
 
-// Left out: it goes round with ground that turns itself (its last part).
 void CBombMovement::take_step(float delta) {
     CMovementComponent::take_step(delta);
     if (m_is_held) {
@@ -94,15 +98,19 @@ void CBombMovement::take_step(float delta) {
         entity->place.take_angles({canonical(angles.x + 0.0f), canonical(angles.y + 0.0f), canonical(angles.z + canonical(m_turns * delta))});
         entity->was_turned = true;
     }
+    count_down(delta);
+}
+
+void CBombMovement::count_down(float delta) {
     if (m_went_off) {
         m_waited = m_waits_for;
     } else {
         const float before = m_waited;
         m_waited = canonical(before + delta);
-        if (!(m_waits_for > before) || crt::gt_or_nan(m_waits_for, m_waited)) return;
+        if (!(m_waits_for > before) || crt::gt_or_nan(m_waits_for, m_waited)) return go_round();
         m_waited = m_waits_for;
         go_off();
-        if (!m_went_off) return;                     // a power bomb
+        if (!m_went_off) return go_round();          // a power bomb
     }
     static const StringId kAura("BlueAura");
     constexpr float kAuraStays = 0.14f;
@@ -115,6 +123,28 @@ void CBombMovement::take_step(float delta) {
         blast(m_radius, kBlastLayers, &CBombMovement::blast_meets);
     }
     if (m_stayed >= m_stays_for) game_entities().delete_later(*entity);
+    go_round();
+}
+
+void CBombMovement::ride(Collider* ground) {
+    m_rides = ground ? Handle<Collider>(ground) : Handle<Collider>();
+    if (ground) m_ground_angle = angle_of(whole_place(*ground));
+}
+
+void CBombMovement::go_round() {
+    const Collider* const ground = m_rides.get();
+    if (!ground) return;
+    const Matrix its = whole_place(*ground);
+    const float angle = angle_of(its), by = canonical(angle - m_ground_angle);
+    m_ground_angle = angle;
+    const Vector3 at = entity->place.place();
+    const float x = canonical(at.x - its.rows[0][3]), y = canonical(at.y - its.rows[1][3]);
+    const float far = canonical(std::sqrt(canonical(canonical(canonical(x * x) + canonical(y * y)) + 0.0f)));
+    const float part = canonical(1.0f / canonical(far + 0.0001f));
+    const float now = canonical(crt::f32_atan2(canonical(y * part), canonical(x * part)) + by);
+    const float across = canonical(crt::f32_cos(now) * far), up = canonical(crt::f32_sin(now) * far);
+    entity->place.put_at({canonical(its.rows[0][3] + across), canonical(its.rows[1][3] + up), at.z});
+    entity->was_placed = true;
 }
 
 void CBombMovement::where_laid(const CEntity& by, Vector3* at, Vector3* angles) const {

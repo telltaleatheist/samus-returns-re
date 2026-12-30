@@ -1,8 +1,8 @@
 # The Diggernaut
 
-The mining machine that Samus fights in Area 7, and that has the Power Bomb behind it. It is the level's `SG_ManicMinerBot` in `s070_area7` ([area7.md](area7.md)); the machine that hunts her in Area 4 is another actor. `src/game/world/diggernaut_ai.h`, over what bosses share ([alpha.md](alpha.md)). Tests: `diggernaut_ai` compares it with the original by drawn requests; `diggernaut_in_play` is the game itself, from its door to the last stage, at three different moments, and with either arm first; it keeps the machine from attacking. `diggernaut_drills` and `diggernaut_drills_in_play` have the attacks with its drills and the order of all, in the same two ways, `diggernaut_lasers` and `diggernaut_lasers_in_play` those with its lasers, and `diggernaut_vortex` and `diggernaut_vortex_in_play` the vortex.
+The mining machine that Samus fights in Area 7, and that has the Power Bomb behind it. It is the level's `SG_ManicMinerBot` in `s070_area7` ([area7.md](area7.md)); the machine that hunts her in Area 4 is another actor. `src/game/world/diggernaut_ai.h`, over what bosses share ([alpha.md](alpha.md)). Tests: `diggernaut_ai` compares it with the original by drawn requests; `diggernaut_in_play` is the game itself, from its door to the last stage, at three different moments, and with either arm first; it keeps the machine from attacking. `diggernaut_drills` and `diggernaut_drills_in_play` have the attacks with its drills and the order of all, in the same two ways, `diggernaut_lasers` and `diggernaut_lasers_in_play` those with its lasers, `diggernaut_vortex` and `diggernaut_vortex_in_play` the vortex, and `diggernaut_ring`, `stun_camera` and `diggernaut_ring_in_play` the last stage until it dies.
 
-So far it comes, its head can be worn down, it goes down stunned, loses the drills of its two arms and reaches its last stage, and it attacks with its drills, its lasers and its vortex. **The rocks are still missing, and it can't be killed.**
+So far it comes, its head can be worn down, it goes down stunned, loses the drills of its two arms, and dies in its last stage by bombs in the ring around its head; and it attacks with its drills, its lasers and its vortex. **The rocks and the scene of its death are still missing.**
 
 ## How it comes
 
@@ -30,7 +30,29 @@ It falls (0x3D9CF8) by one of several actions: one for each stage, in the second
 - **Bombs that lie where the arms come down** go off as they do (0x3DC45C).
 - **The drills on the floor hurt her** and are solid. For 0.3 seconds after that they aren't, so that she isn't caught between them (0x3DA0D4, 0x3DCF68).
 
-**In the last stage** it has no arm to lose. Here it is stunned for the time that its settings give for one and a half turns of its head, and gets up again. In the original the ring around its head begins to turn then; see below.
+**In the last stage** it has no arm to lose. Here it is stunned for the time that its settings give for one and a half turns of its head, and gets up again. Meanwhile the ring around its head turns.
+
+## The ring
+
+`src/game/world/diggernaut_ring.cpp`, all of it part of the machine's AI.
+
+- **Two rings turn against each other**, a small one and a big one around it, by a sixth at a time. Then they rest for 1.2 seconds (0x3DCF68). Each has three contacts, a third of a turn apart. So whenever the rings rest, each contact of the big one has one of the small one behind it, and another one at the next rest.
+- **A bomb near a contact is drawn in** (0x3D8F60): one laid less than 262 from the middle and within some 18 degrees of one of the big ring's is put onto that, 220 from the middle. It then goes round with the ring (0x2A52E0). This goes by where the contact is, also when that is lost already.
+- **As it goes off it takes both contacts**, the big ring's and the small one's behind it, if both are still there (0x3DD86C). While the rings turn there is mostly none behind it, and then there is only a spark (0x3DC30C). A bomb whose contact has a lost one behind it does nothing at all.
+- **What is lost stays lost** when the machine gets up. The action itself marks the contacts that are left, and takes the marks away again (events 122 and 123, which do the same for the drills on the floor).
+- **With all six gone it dies**, 0.3 seconds later: its life ends as if by a hit, however much of it is left. The last bomb does kill it by itself.
+- **The lightning** on the ring comes and goes by a clock of 23.4 seconds: on after 1.35, 9.15 and 16.95 seconds, each time for 3.9. It flickers for a second before. While it is on, the machine's colliders named `stundamage` hurt her. The part that is lit has the color (0, 0.9, 1), which the code makes as the game starts (0x787D00).
+- **As the Spider Ball Samus holds on to the ring and goes round with it** ([movement.md](movement.md)), and her bombs don't throw her off. Tried so: she takes hold at a contact and lays a bomb just before the ring rests with one of the small ring's behind it.
+
+**How it can be done.** The order matters: the last pair stands together at only two of the six rests, half a turn apart. Whoever is unlucky has it at the bottom of the ring, or on its lower side, and has to ride there.
+
+## The ring's camera
+
+The controller MANICMINERBOTSTUN ([scene.md](scene.md)), `src/game/camera/diggernaut_camera.h`. Two events of the machine's actions belong to it: 69 begins it, in all three stages, and in the last one the ring is held in the middle from then on; 99 turns Samus to the machine, only the first time in the last stage.
+
+- **With an arm left** it stands to one side of the machine or the other, by where she is, so that the drill there is seen. On the side of an arm that is gone, and between the two, it is the fight's own camera, more of it the nearer she is to the machine's middle. High above the machine it gives way to that too.
+- **In the last stage, while Samus isn't on the ring,** the picture is that of the fight's own camera, which comes after it. As she comes to be on the ring as a ball it goes near and to the ring's middle, in two seconds, and back in half a second (0x419D38).
+- It is over as soon as the machine isn't stunned.
 
 ## What it attacks with
 
@@ -97,9 +119,9 @@ It lowers its head and draws in the air before its mouth, sweeping from the side
 ## What is missing
 
 - **Two of its attacks**: the rocks with and without a laser (0x440894).
-- **The ring of the last stage** with its three places for bombs, and the camera for it (in 0x3D9854, 0x3DB64C, 0x3DCF68 and 0x3DD86C; 0x3DAAA8, 0x3DC30C, 0x3DC9E0, 0x3D8F60).
-- **Its death** (0x3DCC0C) and the scene of it. What follows that scene is there: the level's script then calls `OnDeadCutsceneEnd` (0x3DAD48), which starts the wreck in the wall (`LE_ManicMinerWall`) on its action "demolish", makes one arm of it solid, tells the wall which machine it was, lets Samus be hurt again and marks the machine as dead. It is only compared with the original (`diggernaut_ai`), not tried in the game.
+- **The scene of its death.** Dead, it hangs where it was with its ring standing still, the fight goes on, and Samus can move. What follows that scene is there: the level's script then calls `OnDeadCutsceneEnd` (0x3DAD48), which starts the wreck in the wall (`LE_ManicMinerWall`) on its action "demolish", makes one arm of it solid, tells the wall which machine it was, lets Samus be hurt again and marks the machine as dead. It is only compared with the original (`diggernaut_ai`), not tried in the game.
 - **What brings the wall down** (`src/game/world/diggernaut_wall.h`, 0x4438F0). It knows its machine, but takes no steps yet.
 - **What it does as a Power Bomb goes off** (0x3DA914).
+- **The effects of a contact that goes off** aren't looked at one by one; their places are compared with the original.
 - **The flash of its head** as it is hurt is switched on, but can't be seen: it is one of the effects by `FXCreateCustomMaterial`, which aren't ported ([effects.md](effects.md)). So is what glows for a moment as it loses an arm (0x26694C).
 - Tried only in the test beside the original, not in the game: that a drill waits for a bomb, that bombs vanish, and that they go off under the arms.

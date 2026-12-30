@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The Morph Ball's bombs, ours (src/game/world/bomb_movement.h, CBombGun in src/game/combat/guns.h) against the original's: whether one can be laid (0x5E3468, 0x5CC408), laid (0x5959C4, with
-0x5E3438, 0x5E3448, 0x5E3458, 0x5CC3EC) where the ball is (0x2A5488), made (0x2A4A44, 0x2A5A38), begun anew (0x2A5060, 0x2E27F4), and its steps (0x345E24, 0x2A4C24, 0x344458) until it goes off
+0x5E3438, 0x5E3448, 0x5E3458, 0x5CC3EC) where the ball is (0x2A5488), made (0x2A4A44, 0x2A5A38), begun anew (0x2A5060, 0x2E27F4), that it goes round with ground that turns itself (0x2A52E0), and its steps (0x345E24, 0x2A4C24, 0x344458) until it goes off
 (0x2A48C4), its blast has grown and it is gone. Drawn bombs; after each call all that is kept is compared bit by bit. And the power bomb in the same way (0x5A87B8, 0x2B17E8, 0x347A84, 0x347C34,
 0x347C5C, 0x347AF4, 0x347718), with the flash that it asks for. And the effects that both fire (effects_noted.py).
 
@@ -84,6 +84,8 @@ class Original:
         guest.new_name(self.gun + 0x15AC, b"left")
         guest.put(self.gun + 0xC, self.ball)
         guest.put(self.gun + 0x3C, room(4))
+        self.ground = room(0x90)
+        guest.put(self.ground + 0x74, room(0x54))
         self.entity, self.at = self.bomb()
         settings = room(0x74)
         guest.put(settings + 0x5C, 0x5A)
@@ -144,6 +146,11 @@ class Original:
         elif what == "speed":
             guest.put(at + 0x128, *given[:3])
             guest.put(at + 0x2D4, given[3])
+        elif what == "ground":
+            guest.put(self.ground + 0x34, *given[:12], 0, 0, 0, 0x3F800000)
+            guest.put(word(self.ground + 0x74) + 4, *given[12:], 0, 0, 0, 0x3F800000)
+        elif what == "rides":
+            guest.call(0x2A52E0, at, self.ground if given[0] else 0)
         elif what == "held":
             uc.mem_write(at + 0x2B0, bytes(given))
         elif what == "laid":
@@ -160,7 +167,10 @@ class Original:
             guest.put(guest.GAME + 0x1860, given[11])
             guest.put(self.gun + 0x18, given[13])
             guest.put(self.gun + 0x20, given[12])
-            amount[0], at_rest[0] = given[14:]
+            amount[0], at_rest[0] = given[14:16]
+            lies = word(self.floor + 8)                  # the ground under the ball
+            guest.put(lies + 0x34, *words(self.ground + 0x34, 16), word(self.ground + 0x74))
+            guest.put(lies + 0x88, given[16])
             laid[:] = self.bomb()
             entity, its = laid
             out = []
@@ -171,8 +181,9 @@ class Original:
                 return [f"fires {out[0]:x} 0"]
             shooter = word(its + 0x178)
             line = lambda what, *all: " ".join([what, *(f"{each:x}" for each in all)])
+            goes_round = line("goes round", int(word(its + 0x2D8) != 0), word(its + 0x2DC))
             guest.call(word(word(its) + 0x38), its)           # and back in the store at once
-            return [line("fires", *out), line("left", amount[0]), line("shot", int(shooter != 0 and word(shooter + 8) == self.ball), word(its + 0x208), word(its + 0x268), *words(its + 0x270, 2)),
+            return [line("fires", *out), line("left", amount[0]), goes_round, line("shot", int(shooter != 0 and word(shooter + 8) == self.ball), word(its + 0x208), word(its + 0x268), *words(its + 0x270, 2)),
                     line("at", *(word(entity + 0x70 + 0x10 * i) for i in range(3))), line("angles", *words(entity + 0xA4, 3))]
         elif what == "step":
             self.slot(0x54, seconds=given[0])
@@ -185,7 +196,7 @@ class Original:
         if not word(entity + 0xBC) & 1:
             raise SystemExit("the original's angles aren't known")
         return [*effects_noted.said(), line("speed", *words(at + 0x128, 3)), line("added", *words(at + 0x150, 3)), line("air", byte(at + 0x81), *words(at + 0x148, 2)), line("numbers", *words(at + 0x2B4, 4)),
-                line("bomb", byte(at + 0x2B0), byte(at + 0x2C4), *words(at + 0x2C8, 4)), line("hits", word(at + 0x208), word(at + 0x268), *words(at + 0x270, 2), int(shooter != 0)),
+                line("bomb", byte(at + 0x2B0), byte(at + 0x2C4), *words(at + 0x2C8, 4)), line("rides", int(word(at + 0x2D8) != 0), word(at + 0x2DC)), line("hits", word(at + 0x208), word(at + 0x268), *words(at + 0x270, 2), int(shooter != 0)),
                 line("at", *(word(entity + 0x70 + 0x10 * i) for i in range(3))), line("angles", *words(entity + 0xA4, 3)), line("going", byte(entity + 0x40), word(word(entity + 0x160) + 0x34)),
                 line("flash", *flash), *([line("wave", byte(at + 0x2E0), byte(at + 0x2E1), *words(at + 0x2E4, 4))] if self.power else [])]
 
@@ -204,6 +215,15 @@ def main():
     floats = lambda *values: [bits(value) for value in values]
     ball = lambda: floats(rng.uniform(-9000, 9000), rng.uniform(-9000, 9000), 0, rng.choice((42, 42, 30))) + [int(rng.random() < 0.7)] + floats(*rng.choice(((0, -1, 0), (0, -1, 0), (0.6, -0.8, 0),
                                                                                                                                                        (-1, 0, 0), (0, 1, 0))))
+    def ground():
+        """Where it is, and its shape on it, each turned about z."""
+        out = []
+        for far in (900, rng.choice((0, 0, 50))):
+            angle = rng.uniform(-4, 4)
+            x, y = (rng.uniform(-far, far) for _ in range(2))
+            out += floats(math.cos(angle), -math.sin(angle), 0, x, math.sin(angle), math.cos(angle), 0, y, 0, 0, 1, rng.choice((0, 30)))
+        return out
+
     for turn in range(180):
         power = turn >= 120
         theirs = Original(power)
@@ -216,12 +236,19 @@ def main():
             if turn % 2:
                 steps.append(("numbers", floats(rng.choice((100, 60, 0)), rng.choice((0.35, 0.1, 0.02, 0, math.nan, math.nan)), rng.choice((0.5, 0.2, 0)), rng.choice((0.81, 0.1, 0)),
                                                rng.choice((1500, 300, 0, math.nan)), rng.choice((1500, 4000, 700, 700, math.nan)))))
+            steps.append(("ground", ground()))
             steps += [("fire", ball() + floats(rng.uniform(0, 90)) + [rng.randrange(0x400000)] + floats(rng.random(), 5, rng.choice((0, 4.9, 5)), rng.choice((0, 0, 0.1, 0.5)),
-                       rng.choice((1, 1, 1, 0, 0.5, 2))) + [rng.choice((0, 1, 1, 1))]) for _ in range(3)]
+                       rng.choice((1, 1, 1, 0, 0.5, 2))) + [rng.choice((0, 1, 1, 1)), rng.choice((1, 0x8000, 0x8001))]) for _ in range(3)]
             if rng.random() < 0.3:
                 steps.append(("speed", floats(*rng.choice(((0, 0, 0), (100, 0, 0), (0, -300, 0), (0, 0, 40), (5e-6, -5e-6, 0), (20, 30, 40))), rng.choice((0, 0, 3, -2, 5e-6)))))
             length = rng.choice((1 / 60, 1 / 30, 0))
+            if rides := rng.random() < 0.4:
+                steps += [("ground", ground()), ("rides", [1])]
             for i in range(rng.choice((50, 90, 140) if power else (50, 90))):
+                if rides and rng.random() < 0.3:
+                    steps.append(("ground", ground()))
+                if rides and rng.random() < 0.01:
+                    steps.append(("rides", [rng.choice((0, 1))]))
                 if rng.random() < 0.004:
                     steps.append(("held", [rng.choice((0, 1))]))
                 steps.append(("step", [bits(length or rng.uniform(0, 0.06))] if rng.random() < 0.99 else [0]))
@@ -233,6 +260,7 @@ def main():
                 sys.exit(f"turn {turn}, {step}: differs\n  before " + "\n         ".join(before) + "\n  theirs " + "\n         ".join(more + said) + "\n  ours   " + "\n         ".join(mine))
             found[step[0]] += 1
             if step[0] == "fire":
+                found["laid to go round"] += any(each.startswith("goes round 1") for each in more)
                 found[("power bombs " if power else "") + ("laid by the gun" if len(more) > 1 else "not laid")] += 1
             now, was = ({each.split()[0]: each.split() for each in lines} for lines in (said, before))
             if step[0] == "step":
@@ -247,6 +275,7 @@ def main():
                 found["times that the radius isn't a number"] += now["bomb"][3] != was["bomb"][3] and int(now["bomb"][3], 16) & 0x7FFFFFFF > 0x7F800000
                 found["steps in which it moves"] += now["at"] != was["at"]
                 found["steps in which it turns"] += now["angles"] != was["angles"]
+                found["steps in which it goes round"] += now["rides"][2] != was["rides"][2]
                 found["ends"] += now["going"][1] != was["going"][1]
     if min(found.values()) < 10:
         sys.exit(f"too few of a kind: {dict(found)}")
