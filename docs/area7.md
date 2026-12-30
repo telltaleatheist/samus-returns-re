@@ -11,7 +11,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 ## In short
 
-**It can be gone through up to the second seal and behind it.** The area has two Metroids and two seals, and each seal wants the DNA of one. The Zeta can be beaten, so the first seal opens (tried). The Omega comes, can be hurt and killed, and with its DNA the second seal opens (tried). It attacks from near by; its plasma, the stalactites and the pools are missing.
+**It can be gone through up to the second seal and behind it.** The area has two Metroids and two seals, and each seal wants the DNA of one. The Zeta can be beaten, so the first seal opens (tried). The Omega comes, can be hurt and killed, and with its DNA the second seal opens (tried). It attacks from near by and with its plasma; the stalactites and the pools are missing.
 
 **The Diggernaut stands still** (tried), and with it alive she can't have the Power Bomb. That ability itself works (tried).
 
@@ -26,7 +26,7 @@ All 20 starting points load without a crash and with less than 0.3 GB. At six of
 | 1 | in the east, the elevator from Area 6; stronger ramulkens and gulluggs, three gawrons that hide in the rock; `LE_SaveStation001` | [ai.md](ai.md) | loads there and is right to look at (tried) |
 | 2 | up through the middle, past the husk of the Omega: **Metroid** `Zeta_001` between `Door021` and `Door022`, not Evolved | [zeta.md](zeta.md) | beaten, leaves its DNA (tried) |
 | 3 | **the first seal**, `LE_ChozoUnlockAreaDNA_001`, for one DNA. The first pool is gone, and a second, lower one is there instead | [seal.md](seal.md) | takes the DNA and lets her go (tried) |
-| 4 | **the Omega Metroid**, `Omega_001`, between `Door015` and `Door023`. Its room is another one once the first seal is open; before that it isn't there. Its scene plays the first time | [omega.md](omega.md) | its scene plays, it walks to her, its shell breaks and grows back, it attacks her from near by, it dies and leaves its DNA (tried) |
+| 4 | **the Omega Metroid**, `Omega_001`, between `Door015` and `Door023`. Its room is another one once the first seal is open; before that it isn't there. Its scene plays the first time | [omega.md](omega.md) | its scene plays, it walks to her, its shell breaks and grows back, it attacks her from near by and with its plasma, it dies and leaves its DNA (tried) |
 | 5 | **the second seal**, `LE_ChozoUnlockAreaDNA_002`, for one DNA. The second pool is gone, and with it what closed the lower west | [seal.md](seal.md) | takes the DNA; where the poison was she is unhurt (tried) |
 | 6 | the lower west: two save stations, a Teleport Station, electric gulluggs, two **black autoads**, fans and blocks to pull | "The creatures" | the Teleport Station lets her go, the electric gulluggs fly (tried); a black autoad walks, sees her and strikes the ground (tried) |
 | 7 | through `DoorManicMinerBot`, for a charged shot: **the Diggernaut** | "The Diggernaut" | its room loads and it is there, but it stands still; its scene is passed over (tried) |
@@ -40,7 +40,7 @@ All 20 starting points load without a crash and with less than 0.3 GB. At six of
 
 ## The Omega Metroid
 
-It keeps to the floor of its arena. [omega.md](omega.md) says what is ported. 35 KB aren't: its plasma, its stalactites and its pools.
+It keeps to the floor of its arena. [omega.md](omega.md) says what is ported. What isn't: its stalactites and its pools.
 
 **What hurts it** (0x3175A0, 0x31879C):
 
@@ -126,8 +126,8 @@ Each row is one hand-in that can be shown to work by itself. Row 1 opened the wa
 | 3 | the Diggernaut, second part: the last stage, with the ring and the camera for it (0x419D38) | three bombs in the ring end the fight | 11.5 | 5 | 2 |
 | 4 | the Diggernaut, third part: its death's scene, the wall, the wreck | the Power Bomb lies there, `Door024` opens, and all is so after a save too | 2.4 | 3 | 3 |
 | 5 | **done:** the Omega, second part: bite, claws, slap, tail and leap | each one hits her, and the bite can be struck back | 8.0 | 5 | 1 |
-| 6 | the Omega, third part: the arc, the front and the stream of plasma; and the arc that an action goes on with (in 0x316FE8) | each one hits her | 7.8 | 3 | 1 |
-| 7 | the Omega, fourth part: the stalactites and the pools | they fall and hurt her | 9.7 | 3 | 1 |
+| 6 | **done:** the Omega, third part: the arc, the front and the stream of plasma; and the arc that an action goes on with (in 0x316FE8) | each one hits her | 7.8 | 3 | 1 |
+| 7 | the Omega, fourth part: the stalactites and the pools, with what the pools light up (0x316C98) and what the camera shows for the stalactites (0x5C2428) | they fall and hurt her | 9.7 | 3 | 1 |
 | 8 | the Diggernaut, fourth part: its drills | each one hits her, the wave too | 10 | 3 | 2 |
 | 9 | the Diggernaut, fifth part: its lasers | they go round the room, and she can get out of their way | 18.7 | 5 | 2 |
 | 10 | the Diggernaut, sixth part: the vortex | it holds her, and a bomb in it stuns the machine | 7.1 | 3 | 2 |

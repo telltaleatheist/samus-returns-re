@@ -3,16 +3,23 @@
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <initializer_list>
 #include <optional>
 #include <utility>
 
 #include "crt/arm_float.h"
+#include "crt/float_math.h"
+#include "crt/random.h"
+#include "game/base/named_values.h"
 #include "game/collision/collider.h"
+#include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
 #include "game/combat/damage_source.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/held_effect.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/particle_system.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
@@ -23,6 +30,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
 #include "game/world/grab_component.h"
+#include "game/world/level_shapes.h"
 
 namespace msr::game {
 
@@ -144,12 +152,44 @@ void fill(CCharClassAttack& attack, const char* name, const char* action, float 
 
 }  // namespace
 
+namespace {
+
+// What its plasma has in common: with her within 550 it first leaps back, as far as there is room for, and another way when she has been in a Space Jump's spin for a second.
+struct LeapsBack {
+    const char* action;
+    float behind, spins;
+};
+void fill_plasma(CCharClassInitSelectorAttack& attack, const char* name, const char* action, std::initializer_list<LeapsBack> leaps) {
+    attack.m_name = StringId(name), attack.m_action = StringId(action);
+    attack.m_flying = CCharClassAttack::Flying::kNot;
+    attack.m_on_screen_for = 0.03f;
+    attack.m_least = -1, attack.m_most = 550;
+    attack.m_least_distance = attack.m_most_distance = -1;
+    for (const LeapsBack& each : leaps) attack.add_choice(StringId(each.action), -1, each.behind, each.spins);
+}
+CAttackPreset_Default plasma_preset(float chance, float most_pause, float abuse) {
+    CAttackPreset_Default its;
+    its.set_defaults();
+    its.m_least_pause = 0, its.m_most_pause = most_pause, its.m_abuse_time = abuse;
+    its.m_near = its.m_medium = its.m_far = its.m_abused_near = its.m_abused_medium = its.m_abused_far = chance;
+    return its;
+}
+
+}  // namespace
+
 void CCharClassOmegaAIComponent::add_attacks() {
     fill(m_claw, "CLAW", "attackclaw1", 200, -1, 500, preset_of(0.1f, 0));   // 0x003EBCEC
     fill(m_bite, "BITE", "attackbiteinit", 200, 300, 425, preset_of(1, 1));  // 0x003EBB18
     m_bite.m_longer = StringId("attackbiteinitlonger"), m_bite.m_shorter = StringId("attackbiteinitshorter");
     m_bite.m_target_is = CCharClassAttack::kNotCrouched | CCharClassAttack::kNotBall;
     m_bite.m_after_hold = 50;
+
+    fill_plasma(m_stream, "PLASMASTREAM", "attackplasmastreaminit",           // 0x003ED300
+                {{"attackplasmastreamabuse3", 1500, 1}, {"attackplasmastreamjumpback3", 1500, -1}, {"attackplasmastreamabuse2", 1125, 1}, {"attackplasmastreamjumpback2", 1125, -1},
+                 {"attackplasmastreamabuse1", 750, 1}, {"attackplasmastreamjumpback1", 750, -1}, {"attackcrushingjump", 0, 1}});
+    m_stream.m_end = StringId("attackplasmastreamend");
+    m_stream.m_after_begin = 3;
+    for (int way = 0; way < 2; ++way) m_stream.add_preset(std::make_unique<CAttackPreset_Default>(plasma_preset(0.1f, 0.5f, 1)));
 
     CAttackPreset_Default leaps;                     // 0x003ED074
     leaps.set_defaults();
@@ -163,6 +203,26 @@ void CCharClassOmegaAIComponent::add_attacks() {
     slaps.m_abuse_time = 5;
     slaps.m_short_of.append(String("LM_SlapLeft")), slaps.m_short_of.append(String("LM_SlapRight"));
     fill(m_slap, "SLAP", "attackslap", 200, -1, 450, slaps);
+
+    fill_plasma(m_front, "PLASMAFRONT", "attackplasmafront", {{"attackplasmafrontjumpback3", 1500, -1}, {"attackplasmafrontjumpback2", 1125, -1}, {"attackplasmafrontjumpback1", 750, -1}});   // 0x003ECD8C
+    m_front.m_target_is = CCharClassAttack::kNotCrouched | CCharClassAttack::kNotBall;
+    m_front.m_most_height = 200;
+    CAttackPreset_Default fronts = plasma_preset(0.1f, 0.5f, 1);
+    fronts.m_player_is = CAttackPreset_Default::kOnFloor;
+    for (const char* const each : {"LM_PlasmaArcLeft", "LM_PlasmaArcRight"}) fronts.m_past.append(String(each));
+    for (int way = 0; way < 2; ++way) m_front.add_preset(std::make_unique<CAttackPreset_Default>(fronts));
+
+    fill_plasma(m_arc, "PLASMAARC", "attackplasmaarcinit",                    // 0x003EC404
+                {{"attackplasmaarcabuse3", 1600, 1}, {"attackplasmaarcjumpback3", 1600, -1}, {"attackplasmaarcabuse2", 1225, 1}, {"attackplasmaarcjumpback2", 1225, -1},
+                 {"attackplasmaarcabuse1", 850, 1}, {"attackplasmaarcjumpback1", 850, -1}, {"attackcrushingjump", 0, 1}});
+    m_arc.m_down = StringId("attackplasmaarcup2down"), m_arc.m_up = StringId("attackplasmaarcdown2up");
+    CAttackPreset_Default none;
+    none.set_defaults();
+    none.m_enabled = false;                          // only in its second way to fight
+    m_arc.add_preset(std::make_unique<CAttackPreset_Default>(none));
+    CAttackPreset_Default arcs = plasma_preset(0.1f, 0.5f, 1);
+    for (const char* const each : {"LM_PlasmaArcLeft", "LM_PlasmaArcRight"}) arcs.m_past.append(String(each));
+    m_arc.add_preset(std::make_unique<CAttackPreset_Default>(arcs));
 
     fill(m_tail, "TAIL", "attacktail1", 200, -1, 550, preset_of(0.1f, 0));   // 0x003EBE30
     m_tail.m_target_is = CCharClassAttack::kNotBall;
@@ -181,9 +241,31 @@ void COmegaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     const auto add = [this](CAttack& attack, const CCharClassAttack* of) { m_attacks.append(&attack), attack.take_settings(of); };
     add(m_claw, own ? &own->m_claw : nullptr);
     add(m_bite, own ? &own->m_bite : nullptr);
+    add(m_stream, own ? &own->m_stream : nullptr);
     add(m_crushing_jump, own ? &own->m_crushing_jump : nullptr);
     add(m_slap, own ? &own->m_slap : nullptr);
+    add(m_front, own ? &own->m_front : nullptr);
+    add(m_arc, own ? &own->m_arc : nullptr);
     add(m_tail, own ? &own->m_tail : nullptr);
+}
+
+void COmegaAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const {
+    const uint32_t done = asked.m_done ? asked.m_done->size() : 0;
+    if (!done || asked.m_done->begin()[done - 1].m_attack != &m_crushing_jump) return CBossAIComponent::order_attacks(asked, preset, by_distance);
+    List<CAttack*>& may = asked.m_may;
+    std::vector<CAttack*> from_far;
+    for (uint32_t i = 0; i < may.size();) {
+        CAttack* const each = may.begin()[i];
+        if (each != &m_stream && each != &m_front && each != &m_arc) { ++i; continue; }
+        from_far.push_back(each);
+        may.remove_at(i);
+    }
+    if (!from_far.empty()) {
+        CBossAIComponent::order_attacks(asked, preset, by_distance);
+        if (!may.empty() && may.begin()[0] != &m_crushing_jump) return;
+        for (CAttack* const each : from_far) may.append(each);
+    }
+    CBossAIComponent::order_attacks(asked, preset, by_distance);
 }
 
 void COmegaAIComponent::attack_begun(const CAttack& attack) {
@@ -217,12 +299,33 @@ void COmegaAIComponent::begin_play() {
 void COmegaAIComponent::happened(int16_t kind, NamedValues* arguments) {
     static const StringId kActive("Active");
     CBossAIComponent::happened(kind, arguments);
-    if (kind != 119 || !arguments) return;           // FIX (A): the original reads through null without them
+    if (!arguments) return;                          // FIX (A): the original reads through null without them
+    if (kind == 146) return go_on_with_arc(*arguments);
+    if (kind != 119) return;
     m_has_shell = false;
     arguments->get(kActive.hash(), &m_has_shell);
     if (m_has_shell) m_shell_life = settings().m_shell_life;
     m_without_shell_for = m_hurt_without_shell = 0;
     m_shell_recovers = false;
+}
+
+void COmegaAIComponent::go_on_with_arc(NamedValues& says) {
+    static const StringId kAction("Action"), kProbability("Probability"), kFarther("Check Player Min Distance"), kRoom("Check NavPath Min Distance");
+    constexpr float kShare = 0x1.0002p-15f;
+    const CEntity* const her = target_of(*entity);
+    auto* const attacks = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack));
+    if (!her || !attacks) return;
+    String action;
+    float probability = 0, farther = 0, room = 0;
+    says.get(kAction.hash(), &action);
+    says.get_number(kProbability, &probability), says.get_number(kFarther, &farther), says.get_number(kRoom, &room);
+    if (!(canonical(float(crt::random() & 0x7FFF) * kShare) < probability)) return;
+    const float at = entity->place.place().x, hers = her->place.place().x;
+    if (!is_ahead(*entity, at, hers) || (farther > 0 && !(farther < std::fabs(canonical(hers - at))))) return;
+    if (room > 0)
+        if (const std::optional<float> end = path_end(!(entity->place.angles().y > 0)); end && std::fabs(canonical(*end - at)) <= room) return;
+    attacks->end_attack();
+    attacks->begin(-1.0f, &m_arc, kOnlyAfter, StringId(action.c_str()), 0);
 }
 
 void COmegaAIComponent::was_hurt(const Hit& hit) {
@@ -332,8 +435,44 @@ void COmegaAIComponent::step_abuse() {
     if (ahead <= behind && start_action(*entity, "abusejumpback")) m810 = 0;
 }
 
+void COmegaAIComponent::mark_where_plasma_hits() {
+    static const StringId kMark("plasmablasthit"), kEnabled("Enabled"), kActive("Active"), kFront("plasmablast"), kStream("plasmastreamblast"), kShot("DC_Shot"), kStreams("DC_Stream");
+    constexpr float kReach = 6000.0f, kHardly = 1e-4f;
+    constexpr uint32_t kMeets = 0x401;
+    auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+    HeldEffect* const mark = effects ? effects->effect(kMark) : nullptr;
+    if (!mark) return;
+    const ActionCall::Span* const says = action_tag(*entity, "FX Control");
+    String shown, born;
+    CComponent* const model = entity->way(Way::kModelUpdater);
+    const bool fires = model && says && says->arguments && says->arguments->get(kEnabled.hash(), &shown) && says->arguments->get(kActive.hash(), &born);
+    const auto both = [&](const StringId& name) { return fires && StringId(shown.c_str()) == name && StringId(born.c_str()) == name; };
+    const StringId* const from = both(kFront) ? &kShot : both(kStream) ? &kStreams : nullptr;
+    bool hits = false;
+    if (from && g_level_shapes) {
+        Matrix joint = scale_matrix(1, 1, 1);
+        if (DrawnModel* const drawn = model->drawn_model()) drawn->joint_place(*from, joint);
+        const auto& rows = joint.rows;
+        const Vector3 begin{rows[0][3], rows[1][3], rows[2][3]};
+        const Vector3 end{canonical(begin.x + canonical(rows[0][0] * kReach)), canonical(begin.y + canonical(rows[1][0] * kReach)), canonical(begin.z + canonical(rows[2][0] * kReach))};
+        const Vector2 a = plane::xy(begin), b = plane::xy(end);
+        NearestTouch wall(begin);
+        if (hits = g_level_shapes->m_space.test_line(kMeets, Line{a, b, plane::minus(b, a)}, &wall); hits) {
+            const float x = canonical(begin.x - end.x), y = canonical(begin.y - end.y), z = canonical(begin.z - end.z);
+            const float by = canonical(1.0f / canonical(canonical(std::sqrt(canonical(canonical(canonical(x * x) + canonical(y * y)) + canonical(z * z)))) + kHardly));
+            mark->set_place(wall.m_touch.m_contact.m_at);
+            mark->set_angles({0, 0, crt::f32_atan2(canonical(y * by), canonical(x * by))});
+        }
+    }
+    const ParticleSystem* const particles = mark->m_object.particles();
+    const bool emits = particles && particles->m_emits;
+    if (hits && !(emits && mark->m_object.m_on)) effects->enable(kMark, true, false), effects->activate(kMark, true, false);
+    if (!hits && emits) effects->activate(kMark, false, true);
+}
+
 void COmegaAIComponent::step(float delta) {
     step_shell(delta);
+    mark_where_plasma_hits();
     step_abuse();
     if (m_shell_flashes_for > 0) {
         m_shell_flashes_for = canonical(m_shell_flashes_for - delta);

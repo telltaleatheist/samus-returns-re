@@ -440,6 +440,7 @@ add_library(msr_game STATIC
   src/game/world/wallfire_ball_ai.cpp
   src/game/world/omega_ai.cpp
   src/game/world/omega_attacks.cpp
+  src/game/world/omega_plasma.cpp
   src/game/world/zeta_ai.cpp
   src/game/world/zeta_attacks.cpp
   src/game/world/zeta_fire.cpp
@@ -965,6 +966,9 @@ target_include_directories(omega_in_play_probe PRIVATE tests/graphics)
 add_executable(omega_attacks_in_play_probe EXCLUDE_FROM_ALL tests/world/omega_attacks_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(omega_attacks_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(omega_attacks_in_play_probe PRIVATE tests/graphics)
+add_executable(omega_plasma_in_play_probe EXCLUDE_FROM_ALL tests/world/omega_plasma_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(omega_plasma_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(omega_plasma_in_play_probe PRIVATE tests/graphics)
 add_executable(zeta_climbs_in_play_probe EXCLUDE_FROM_ALL tests/world/zeta_climbs_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(zeta_climbs_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(zeta_climbs_in_play_probe PRIVATE tests/graphics)

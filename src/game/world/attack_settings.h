@@ -41,7 +41,7 @@ class CAttackPreset_Default : public CAttackPreset {
     static void declare(Declare<CAttackPreset_Default>& d);          // @ 0x003900D4
     const CClass* get_class() const override { return &s_class; }
 
-    // Left out: planes that its creature (+0x5C) and the target (+0x8C) must be past, and how much room must be behind the creature (+0x48). @ 0x005B9784
+    // Left out: planes that the target must be past (+0x8C), and how much room must be behind the creature (+0x48). @ 0x005B9784
     bool allows(const AttackAsked& asked, const CCharClassAttack& its) const override;
     float chance(const AttackAsked& asked) const override;           // by how far its creature is from its target. @ 0x005BA428
     float pause() const;                                             // after the attack, in seconds. vtable +0x1C. @ 0x005BA3EC
@@ -63,6 +63,7 @@ class CAttackPreset_Default : public CAttackPreset {
     bool m_minds_distance = false;                   // +0x4C, the attack's distances count here too, with the height
     float m_at_end_for = -1.0f;                      // +0x50, seconds that a boss must have been at the end of its arena, with the target beyond it; below 0 for any
     float m_at_end_less_than = -1.0f;                // +0x54, and only for less than this
+    List<String> m_past;                             // +0x58, points of the level as in the next: it must come to stand in front of the plane through each, which looks as the point does
     List<String> m_short_of;                         // +0x70, points of the level by the names that its AI knows: to attack it must come to stand short of one of them, as it looks. None: anywhere
 };
 

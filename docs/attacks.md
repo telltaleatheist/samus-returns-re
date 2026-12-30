@@ -82,7 +82,7 @@ AI's +0x1C0). The attack is asked with how far off the target is, from middle to
   nearer than what it lacks is let alone.
 - **The target** (+0x4C): in the air or on the ground, not hanging, not crouched, not a ball.
 - **The preset** (0x5B9784): it is enabled; the creature looks to its target (`m_bCheckViewDirection`), or away from it while an action plays that has a note of kind 0x93 for when it is cut short (0x354068); the same attack wasn't made in the last `m_fRepeatAttackTime` seconds; the player is on the floor or in the air (+0x44); and with +0x4C the distance counts once more, now with the depth
-  as well, and with no exception. A list of places that the level names (+0x74) keeps an attack within them: from where the creature would stand to make it, one of them has to lie ahead. For a boss
+  as well, and with no exception. A list of places that the level names (+0x74) keeps an attack within them: from where the creature would stand to make it, one of them has to lie ahead. Another list (+0x5C) names planes: each point's place, and the way that the point is turned. From where the creature would stand it has to be in front of all of them, or right on one. For a boss
   it also counts for how long it has been at an end of its arena with its target on that side (its AI's +0x948, in 0x2E941C): at least +0x50, or less than +0x54.
 
 After an attack its AI pauses for a time between `m_fMinNextAttackTime` and `m_fMaxNextAttackTime` by chance (0x5BA3EC). It remembers its last ten attacks and when they ended (0x25794C).
@@ -469,9 +469,9 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball"), and the autoad.
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it.
 - That a wall ends the charge of a moto, or a stronger one, that doesn't keep to its path (in 0x5A9018).
 - Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; that a script (0x23E20C) and a cutscene (0x1BA3F4) have all choose; and that a creature gives up its turn when its preset changes (0x257F68, 0x2570F0).
-- That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that. One boss puts its attacks in an order of its own (0x2584E4, in the vtable at 0x6D0758).
+- That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that. One boss puts its attacks in an order of its own ([omega.md](omega.md)).
 - In 0x5E19D4: that "Ignore Attack" may end with the action (in 0x5E2D70).
-- In 0x5B9784: places that the target must be past (+0x5C, +0x8C) and room behind (+0x48, 0x5DE3A4).
+- In 0x5B9784: planes that the target must be in front of (+0x8C) and room behind (+0x48, 0x5DE3A4).
 - Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the charges of both motos, the gawron's ram, the autoad's shock wave, the wallfire's flame and its ball of fire, the ramulken's rush, the halzyn's stomps, the autrack's shot, the stronger drivel's bombs, the gunzoo's laser and the Omega's from near by ([omega.md](omega.md)): its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), an Omega's from near by and with plasma ([omega.md](omega.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the charges of both motos, the gawron's ram, the autoad's shock wave, the wallfire's flame and its ball of fire, the ramulken's rush, the halzyn's stomps, the autrack's shot, the stronger drivel's bombs, the gunzoo's laser and the Omega's from near by ([omega.md](omega.md)): its list is empty, and no attack begins.

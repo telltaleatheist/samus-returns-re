@@ -1,8 +1,8 @@
 # The Omega Metroid
 
-The form after the Zeta ([zeta.md](zeta.md)). The first one, `Omega_001`, is in `s070_area7`, and that area can't be finished without its DNA ([area7.md](area7.md)). `src/game/world/omega_ai.h`, over what all Metroids share ([alpha.md](alpha.md)). Two nodes of its tree are its own, in `src/game/behavior/omega_behaviors.h`. Tests: `omega_ai` compares it with the original by drawn requests; `omega_in_play` is the game itself, from the first seal to the second, at three different moments. Its attacks are in `src/game/world/omega_attacks.h`; `omega_attacks` compares them with the original, and `omega_attacks_in_play` has it choose them in the game, from three different random numbers.
+The form after the Zeta ([zeta.md](zeta.md)). The first one, `Omega_001`, is in `s070_area7`, and that area can't be finished without its DNA ([area7.md](area7.md)). `src/game/world/omega_ai.h`, over what all Metroids share ([alpha.md](alpha.md)). Two nodes of its tree are its own, in `src/game/behavior/omega_behaviors.h`. Tests: `omega_ai` compares it with the original by drawn requests; `omega_in_play` is the game itself, from the first seal to the second, at three different moments. Its attacks are in `src/game/world/omega_attacks.h`; `omega_attacks` compares them with the original, and `omega_attacks_in_play` has it choose them in the game, from three different random numbers. Those with plasma are in `src/game/world/omega_plasma.h`; `omega_attacks` compares them too, and `omega_plasma_in_play` has them in the game.
 
-So far it comes, walks to Samus, turns round for her and attacks her from near by. Its shell breaks and grows back, its bite can be struck back and it can be held then, hurt and killed, and it leaves its DNA. **Its plasma, the stalactites and the pools are missing.**
+So far it comes, walks to Samus, turns round for her and attacks her from near by and with its plasma. Its shell breaks and grows back, its bite can be struck back and it can be held then, hurt and killed, and it leaves its DNA. **The stalactites and the pools are missing.**
 
 ## How it comes
 
@@ -12,7 +12,7 @@ It has two ways to fight: the second once it has less than 0.66 of its life (0x3
 
 **It turns round** (0x5C2244) with "attackturn180" when she is nearer than 400, else with "turn180". Within a second after its plasma arc it is always "turn180".
 
-## What it attacks with
+## What it attacks with from near by
 
 All that follows is for both ways to fight (0x3ECA98). Which one comes is chosen as for any creature ([attacks.md](attacks.md), "Which attack comes next"). Between two it waits up to half a second. The distances are to the side, and her size comes on top.
 
@@ -24,12 +24,31 @@ All that follows is for both ways to fight (0x3ECA98). Which one comes is chosen
 | **tail** (0x3EBE30) | | 550 | not at a ball |
 | **leap** (0x3ED074) | 550 | 1650 | not in its first three seconds. Not at a Spider Ball that holds on to a wall or a ceiling (0x5BF8C8) |
 
-All but the leap want her on the floor and no more than 200 above. They stop once it has been at the end of its arena for two seconds, with her on that side; it is there for its plasma to follow, and as long as that is missing it only stands. While its chest is open the bite is ten times as likely to be drawn as each of the others, but as none comes twice in a row, and what it did lately goes back every second time, that is far less than ten times as often.
+All but the leap want her on the floor and no more than 200 above. They stop once it has been at the end of its arena for two seconds, with her on that side. Then only its plasma is left, for which it leaps back out of the corner, and the leap if she is far enough off. While its chest is open the bite is ten times as likely to be drawn as each of the others, but as none comes twice in a row, and what it did lately goes back every second time, that is far less than ten times as often.
 
 - **The bite** warns her in one of three ways, of different length, and never in the one that it began with the last time (0x5C0170, 0x316A64). It can be struck back. After that a shot in the open chest begins the hold.
 - **The claws** strike up to three times (0x2F4D60). Another stroke comes only if she is still before it, within 800, and it has more than 50 left to go; the third only if she is farther off than 200. While she can be hurt the next stroke is a faster one.
 - **The tail** strikes once the first time. From then on a second blow follows if she is still before it, within 1,000 (0x2F55A8).
 - **The leap** has three widths, by how far off she is: up to 850, up to 1,250, and beyond (0x5C97D0). It carries it over her, and what is under it is hurt.
+
+## Its plasma
+
+| | way to fight | when |
+|---|---|---|
+| **stream** (0x3ED300, 0x5BF9B4) | both | not in its first three seconds. Farther off than 550 only while she is in the air |
+| **blast along the front** (0x3ECD8C, 0x5BD180) | both | she is on the floor and no more than 200 above; not at a ball, nor when she crouches |
+| **arc** (0x3EC404, 0x5BB67C) | only the second | |
+
+It minds no distance for them, and they can come at the end of its arena. The blast and the arc only come if it stands on the right side of two planes, through the level's points `LM_PlasmaArcLeft` and `LM_PlasmaArcRight` ([attacks.md](attacks.md), the preset's +0x5C). Each of the three is as likely to be drawn as the claws.
+
+- **It leaps back first** if she is within 550 ([attacks.md](attacks.md), `CCharClassInitSelectorAttack`). There are three widths, and it takes the widest that there is room for behind it: 1,500, 1,125 or 750 for the stream and the blast, a hundred more for the arc. If she has been in a Space Jump's spin for a second it leaps in another way, and without any room it does its crushing leap instead. That one the blast doesn't have: without room it doesn't come from so near.
+- **Never right after its leap** (0x2584E4), unless there is nothing else to do.
+- **The stream:** its neck turns to where she is as the action's event 148 comes, and back at the next one (0x3C9724). It doesn't follow her. Only for a Spider Ball that rolls along a wall or a ceiling does it aim once more (event 142, 0x3C9898), 150 ahead of her if she rolls the way that it looks. It stops when she leaves its arena (0x3C9B40), as the other two do.
+- **The arc** comes from above or from below (0x39B108). When she is within 550 as it begins it is always from above. Else it is by chance, but after two the same in a row the other.
+- **Get behind it,** and it stops: a second behind it, or 0.2 seconds if the arc came from below or she was near, and it turns its tail to her (0x39B2B4, 0x3B85E4). How long she was behind it during the blast is kept among its AI's values, "Time" of `PLASMAFRONT`, which nothing else that was found reads. A blast that is cut short so bursts at its mouth.
+- **An action goes on with an arc** by its event 146 (0x316FE8), with a probability, a least distance to her and a least room ahead that the action names. She must still be before it. So a slap and a stroke of its tail can be followed by an arc, in its first way to fight as well (seen in play).
+- **The Screw Attack** doesn't keep it off (0x39AFF8).
+- **Where it meets the level** a glow burns (`plasmablasthit`, in 0x317BF0). While the action says that the plasma is out, by its tag "FX Control", a line of 6,000 goes from the joint at its mouth, and the glow is put where that comes to the first wall or floor.
 
 ## What hurts it
 
@@ -61,8 +80,9 @@ It jumps back from her (in 0x317BF0, 0x5AEBD8) with "abusejumpback" if it has at
 
 ## What is missing
 
-- **Its other attacks** (in 0x3ECA98, 0x318CD8): the plasma, the stalactites and the pools. A level's script can already set a number for the stalactites (`iNumStalactites`, 0x5E5864). With them come: that none of those follows right after the leap if there is anything else to do (0x2584E4); that the camera shows the height in which the stalactites hang (0x5C2428); and the arc of plasma that an action goes on with by its event 146 (in 0x316FE8). None of these three touches the attacks above.
-- **What its plasma lights up** (in 0x317BF0, 0x316C98, 0x318C60).
+- **Its other attacks** (in 0x3ECA98, 0x318CD8): the stalactites and the pools. A level's script can already set a number for the stalactites (`iNumStalactites`, 0x5E5864). With them come: that neither follows right after the leap if there is anything else to do (0x2584E4), and that the camera shows the height in which the stalactites hang (0x5C2428), which has to do with those alone.
+- **What its pools light up** (0x316C98, and the row of places in 0x317BF0): only while it attacks with those.
+- **The burst at its mouth** and the place of the glow weren't compared with the original, only written after it. The glow was looked at in play.
 - **The flash of its ribs** as the shell is hit is switched on and off, but can't be seen: it is one of the effects by `FXCreateCustomMaterial`, which aren't ported ([effects.md](effects.md)).
 - Its action for when it gets angry (0x5AEB78).
 - Tried only in the test beside the original, not in the game: both jumps back and the stagger; that the bite and the tail leave a ball alone, the leap a clinging one, and the slap's places.

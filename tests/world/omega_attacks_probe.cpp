@@ -1,4 +1,5 @@
 // What an Omega attacks with from near by, on the requests of tests/world/omega_attacks.py, which has the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
+#include <algorithm>
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -23,16 +24,22 @@
 #include "game/world/actor_actions.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/attack_turns.h"
 #include "game/world/ball_movement.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/grab_component.h"
+#include "game/world/level_shapes.h"
+#include "game/world/model_component.h"
 #include "game/world/omega_ai.h"
 #include "game/world/omega_attacks.h"
+#include "game/world/omega_plasma.h"
 #include "game/world/player_life.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
+
+#include "effects_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -54,18 +61,31 @@ struct Node : CAnimatedNode {
     bool begins = false;
 };
 
+struct Part : CAIAttackComponent {
+    bool may_start(const StringId&, uint32_t) const override { return true; }
+    bool start_attack(float seconds, const StringId& action, uint32_t flags, bool, int32_t frame) override { return std::printf("attacks %s %x %x %d\n", action.c_str(), bits(seconds), flags, frame), false; }
+    void end_attack() override { std::puts("ends"); }
+};
+
+struct Neck : CLookAtPosControl {
+    Neck() { m_control = std::make_unique<JointControl>(); }
+    void started() override { m_control->m04 = 1, std::puts("neck turned on"); }
+    void stopped() override { m_control->m04 = 0, std::puts("neck turned off"); }
+};
+
 struct Creature {
     CCharClassOmegaAIComponent settings;
     COmegaAIComponent ai;
     CCharClassEnemyMovement moves_settings;
     CEnemyMovement moves;
-    CAIAttackComponent attacks;
+    Part attacks;
     CGrabComponent holds;
     // In the order of the test.
-    CAttack* attack(uint32_t which) { return std::initializer_list<CAttack*>{&ai.m_claw, &ai.m_bite, &ai.m_crushing_jump, &ai.m_slap, &ai.m_tail}.begin()[which]; }
+    CAttack* attack(uint32_t which) { return std::initializer_list<CAttack*>{&ai.m_claw, &ai.m_bite, &ai.m_crushing_jump, &ai.m_slap, &ai.m_tail, &ai.m_stream, &ai.m_front, &ai.m_arc}.begin()[which]; }
 };
 
 std::set<std::string> her_tags;
+const ActionCall::Span* fires = nullptr;               // what its action says of its plasma
 std::vector<int32_t> drawn;                          // what comes next of random numbers
 
 void show(const CCharClassAttack& its) {
@@ -81,9 +101,14 @@ void show(const CCharClassAttack& its) {
                                   std::bit_cast<float>(one.m_player_is), one.m_at_end_for, one.m_at_end_less_than})
             std::printf(" %x", bits(value));
         std::printf(" %d %d %d %d", one.m_enabled, one.m_looks_to_target, one.m_looks_away, one.m_minds_distance);
+        for (const String& place : one.m_past) std::printf(" past %s", place.c_str());
         for (const String& place : one.m_short_of) std::printf(" %s", place.c_str());
         std::puts("");
     }
+    const auto* const chooses = dynamic_cast<const CCharClassInitSelectorAttack*>(&its);
+    if (!chooses) return;
+    std::printf("near %x %x looks %x\n", bits(chooses->m_least), bits(chooses->m_most), bits(chooses->m_looks_for));
+    for (const auto& each : chooses->m_choices) std::printf("choice '%s' %x %x %x\n", each.m_action.c_str(), bits(each.m_ahead), bits(each.m_behind), bits(each.m_target_spins));
 }
 
 }  // namespace
@@ -97,8 +122,8 @@ void msr::crt::seed_random(uint32_t) {}
 
 // In place of the game's, which would need the actions of a file.
 bool msr::game::action_has(const CEntity& who, const char* tag) { return game_entities().m_player.get() == &who && her_tags.contains(tag); }
-const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
-bool msr::game::start_action(const CEntity&, const char*, uint32_t, int32_t) { return false; }
+const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) { return std::string(tag) == "FX Control" ? fires : nullptr; }
+bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t frame) { return std::printf("plays %s bf800000 %x %d\n", name, flags, frame), true; }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
@@ -137,9 +162,20 @@ int main() {
     named->nodes.push_back(&node), named->name = set->name;
     tree.m_named.push_back(std::move(named));
     animation.entity = &entity, animation.m_tree = &tree, animation.m_actions = &group;
-    entity.on = player->on = true, entity.waits_for_group = false;
+    entity.drift_factor = 0.5f, entity.on = player->on = true, entity.waits_for_group = false;
     auto& level = *new Scenario(game_entities(), StringId("a"), StringId("b"));
     game_entities().m_scenario = &level;
+    auto& neck = *new Neck;
+    static const AnimationTreeFile::Part its_neck{.name = StringId("neck")};
+    neck.m_part = &its_neck;
+    tree.m_controls.push_back(std::unique_ptr<CBoneControl>(&neck));
+    g_level_shapes = new LevelShapes;                // without a wall
+    ActionCall::Span spans[3];                       // nothing of its plasma, a text, and something else
+    for (ActionCall::Span& each : spans) each.arguments = std::make_unique<NamedValues>();
+    spans[1].arguments->set(StringId("Enabled"), "plasmablast"), spans[2].arguments->set(StringId("Enabled"), true);
+    CCharClassMovementComponent her_settings;
+    her_settings.name = StringId("MOVEMENT"), samus.settings = &her_settings;
+    auto& model = *new CModelUpdaterComponent;        // without a model
     Creature* now = nullptr;
     for (std::string line; std::getline(std::cin, line);) {
         Words words{std::istringstream(line)};
@@ -147,20 +183,23 @@ int main() {
         if (what == "new") {
             entity.ways = {};
             now = new Creature;
+            neck.m28 = neck.m2C = 0, neck.m58 = neck.m5A = 0, neck.m74 = neck.m78 = 10;
+            std::ranges::fill(neck.m40, 0), std::ranges::fill(neck.m5C, 0);
             now->settings.set_defaults(), now->settings.after_reading();
             now->ai.take_settings(&now->settings, false), now->moves.take_settings(&now->moves_settings, false);
             for (CComponent* const each : {static_cast<CComponent*>(&now->ai), static_cast<CComponent*>(&now->moves), static_cast<CComponent*>(&now->attacks), static_cast<CComponent*>(&now->holds)}) each->entity = &entity;
-            entity.ways[size_t(Way::kAI)] = &now->ai, entity.ways[size_t(Way::kAnimation)] = &animation;
+            entity.ways[size_t(Way::kAI)] = &now->ai, entity.ways[size_t(Way::kAnimation)] = &animation, entity.ways[size_t(Way::kModelUpdater)] = &model;
             for (const Way each : {Way::kMovement, Way::kEnemyMovement}) entity.ways[size_t(each)] = &now->moves;
             for (const Way each : {Way::kAttack, Way::kAIAttack}) entity.ways[size_t(each)] = &now->attacks;
-            for (uint32_t i = 0; i < 5; ++i) now->attack(i)->m_entity = &entity;
+            for (uint32_t i = 0; i < 8; ++i) now->attack(i)->m_entity = &entity;
         } else if (what == "settings") {
             CCharClassOmegaAIComponent& its = now->settings;
             its.m_short_distance = 300, its.m_long_distance = 600;
-            for (uint32_t i = 0; i < 5; ++i) show(*now->attack(i)->m_its);
+            for (uint32_t i = 0; i < 8; ++i) show(*now->attack(i)->m_its);
             std::printf("'%s' '%s'\n", its.m_bite.m_longer.c_str(), its.m_bite.m_shorter.c_str());
             const CCharClassOmegaCrushingJumpAttack& leap = its.m_crushing_jump;
             std::printf("'%s' '%s' %x %x\n", leap.m_shorter.c_str(), leap.m_shortest.c_str(), bits(leap.m_shorter_within), bits(leap.m_shortest_within));
+            std::printf("'%s' '%s' '%s' %x\n", its.m_arc.m_down.c_str(), its.m_arc.m_up.c_str(), its.m_stream.m_end.c_str(), bits(its.m_stream.m_far));
         } else if (what == "stands") {
             now->settings.m_follows = CCharClassAIComponent::Follows(words.next());
             Matrix at = scale_matrix(1, 1, 1);
@@ -176,13 +215,14 @@ int main() {
             }
         } else if (what == "points") {
             level.m_points.clear(), now->ai.m_landmarks.clear();
-            for (const std::string name : {"LM_SlapLeft", "LM_SlapRight"}) {
+            for (const std::string name : {"LM_SlapLeft", "LM_SlapRight", "LM_PlasmaArcLeft", "LM_PlasmaArcRight"}) {
                 const bool there = words.next();
                 const float x = words.real();
+                const float angle = words.real();
                 const bool renamed = words.next();
                 const auto add = [&](const std::string& its_name, float its_x) {
                     LevelPoint point;
-                    point.name = StringId(its_name.c_str()), point.at = {its_x, 0, 0};
+                    point.name = StringId(its_name.c_str()), point.at = {its_x, 0, 0}, point.angles = {0, angle, 0};
                     level.m_points.push_back(point);
                 };
                 if (there) add(renamed ? name + "_001" : name, x);
@@ -194,6 +234,8 @@ int main() {
             CPlayerMovement& hers = is_a_ball ? static_cast<CPlayerMovement&>(ball) : samus;
             for (const Way each : {Way::kMovement, Way::kPlayerMovement}) player->ways[size_t(each)] = &hers;
             player->ways[size_t(Way::kSamusMovement)] = is_a_ball ? nullptr : &samus, player->ways[size_t(Way::kMorphBallMovement)] = is_a_ball ? &ball : nullptr;
+            player->parts.clear();
+            if (!is_a_ball) player->parts.append(&samus);
             game_entities().m_player = EntityHandle(words.next() ? player : nullptr);
             const float x = words.real(), y = words.real();
             player->place.put_at({x, y, 0});
@@ -264,6 +306,81 @@ int main() {
             const bool stays = its.action_ended(ended);
             if (std::exchange(node.begins, false)) std::printf(" %d\n", int(node.m_playing.m10 * 30 + 0.5f));
             std::printf("stays %d drawn %zu\n", stays, 1 - drawn.size());
+        } else if (what == "spins") {
+            samus.spin_seconds = words.real();
+        } else if (what == "arc") {
+            COmegaPlasmaArcAttack& its = now->ai.m_arc;
+            its.begins();
+            for (uint32_t times = words.next(); times--;) {
+                drawn = {int32_t(words.next())};
+                its.event_148();
+                std::printf("from %d %x %d %d\n", int(its.m_from), bits(its.m_behind_for), its.m_from_below, its.m_from_above);
+            }
+            drawn.clear();
+        } else if (what == "behind") {
+            const uint32_t which = words.next();
+            now->ai.m_target_inside = words.next();
+            const uint32_t from = words.next(), tag = words.next();
+            fires = tag ? &spans[tag - 1] : nullptr;
+            CAttack& its = *now->attack(which);
+            its.begins();
+            now->ai.m_arc.m_from = COmegaPlasmaArcAttack::From(int32_t(from) - 1);
+            while (!words.ends()) its.step(words.real()), say_effects(), std::puts("step");
+            std::printf("behind for %x\n", which == 7 ? bits(now->ai.m_arc.m_behind_for) : 0);
+            fires = nullptr;
+        } else if (what == "looks") {
+            COmegaPlasmaStreamAttack& its = now->ai.m_stream;
+            its.begins();
+            neck.m_control->m04 = 0;
+            ball.real_speed.x = words.real();
+            while (!words.ends()) {
+                const uint32_t does = words.next();
+                const float x = words.real();
+                player->place.put_at({x, player->place.place().y, 0});
+                does == 0 ? its.event_148() : does == 1 ? its.event_142() : its.ends();
+                std::printf("looks %d neck", its.m_looks);
+                for (const float each : {neck.m28, neck.m2C, neck.m40[0], neck.m40[1], neck.m40[2], neck.m5C[3], neck.m5C[4], neck.m5C[5], neck.m78}) std::printf(" %x", bits(each));
+                std::printf(" %x\n", uint32_t(neck.m58) | uint32_t(neck.m5A) << 16);
+            }
+        } else if (what == "goes~on") {
+            NamedValues given;
+            const uint32_t how = words.next();
+            const std::string action = words.text();
+            const auto set = [&](uint32_t bit, const char* name) {
+                const float value = words.real();
+                if (!(how >> bit & 1)) return;
+                if (how >> (bit + 4) & 1) given.set(StringId(name), int32_t(value));
+                else given.set(StringId(name), value);
+            };
+            given.set(StringId("Action"), action.c_str());
+            set(0, "Probability"), set(1, "Check Player Min Distance"), set(2, "Check NavPath Min Distance");
+            drawn = {int32_t(words.next())};
+            now->ai.happened(146, &given);
+            drawn.clear();
+        } else if (what == "done") {
+            g_game->m_game_time = words.real();
+            now->ai.remember(*now->attack(words.next()));
+        } else if (what == "order") {
+            attack_turns().join(entity);
+            for (AttackTurns::Member& member : attack_turns().m_members) member.m_distance = words.real();
+            AttackAsked asked;
+            asked.m_own = &entity, asked.m_done = &now->ai.m_done;
+            const uint32_t preset = words.next(), who = words.next();
+            const bool by_distance = words.next();
+            asked.m_abused = words.next();
+            for (CAttack* const each : now->ai.m_attacks)
+                for (uint32_t i = 0; i < 8; ++i)
+                    if (each == now->attack(i) && who >> i & 1) asked.m_may.append(each);
+            drawn.clear();
+            while (!words.ends()) drawn.insert(drawn.begin(), int32_t(words.next()));
+            const size_t before = drawn.size();
+            now->ai.order_attacks(asked, int32_t(preset), by_distance);
+            std::printf("order ");
+            for (const CAttack* const each : asked.m_may)
+                for (uint32_t i = 0; i < 8; ++i)
+                    if (each == now->attack(i)) std::printf("%u", i);
+            std::printf(" drawn %zu\n", before - drawn.size());
+            drawn.clear();
         } else if (what == "at~end") {
             now->ai.m_arena_margin = words.real();
             for (std::optional<Vector3>* const each : {&now->ai.m_arena_left, &now->ai.m_arena_right}) {

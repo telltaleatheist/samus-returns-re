@@ -137,8 +137,8 @@ bool distance_is_right(const CCharClassAttack& its, const CEntity& own, const CE
     return !(least > 0 && away < least) && !(most > 0 && away > most);
 }
 
-// Where it will stand to attack: no farther off than the most, and no nearer than the least.
-bool stands_short_of(const CAttackPreset_Default& preset, const CCharClassAttack& its, const CEntity& own, const CEntity& target) {
+// Where it will stand to attack: no farther off than the most, and no nearer than the least. Whether that is right by the preset's points.
+bool stands_well(const CAttackPreset_Default& preset, const CCharClassAttack& its, const CEntity& own, const CEntity& target) {
     const auto* const ai = dynamic_cast<const CAIComponent*>(own.way(Way::kAI));
     if (!ai) return false;                           // FIX (A): the original reads through null
     float least = its.least_distance(own), most = its.most_distance(own);
@@ -153,6 +153,14 @@ bool stands_short_of(const CAttackPreset_Default& preset, const CCharClassAttack
         if (most > 0 && !(canonical(there + most) > x)) x = canonical(there + most);
         if (least > 0 && canonical(there + least) > x) x = canonical(there + least);
     }
+    const Vector3 at = own.place.place();
+    for (const String& each : preset.m_past) {
+        const LevelPoint* const point = *each.c_str() ? ai->landmark(each) : nullptr;
+        if (!point) continue;
+        const Vector3 looks = turned(Vector3{0, 0, 1}, point->angles);
+        if (canonical(canonical(canonical(looks.x * canonical(x - point->at.x)) + canonical(looks.y * canonical(at.y - point->at.y))) + canonical(looks.z * canonical(at.z - point->at.z))) < 0) return false;
+    }
+    if (preset.m_short_of.empty()) return true;
     for (const String& each : preset.m_short_of)
         if (const LevelPoint* const point = *each.c_str() ? ai->landmark(each) : nullptr; point && is_ahead(own, x, point->at.x)) return true;
     return false;
@@ -182,7 +190,7 @@ bool CAttackPreset_Default::allows(const AttackAsked& asked, const CCharClassAtt
     if (asked.m_minds_look && target && m_looks_to_target && !looks_to(*asked.m_own, *target)) return false;
     if (asked.m_minds_look && target && !m_looks_to_target && m_looks_away && !looks_away(*asked.m_own, *target)) return false;
     // FIX (A): without a target the original reads through null.
-    if (!m_short_of.empty() && target && asked.m_own->way(Way::kMovement) && !stands_short_of(*this, its, *asked.m_own, *target)) return false;
+    if (!(m_past.empty() && m_short_of.empty()) && target && asked.m_own->way(Way::kMovement) && !stands_well(*this, its, *asked.m_own, *target)) return false;
     if (m_minds_distance && target && !distance_is_right(its, *asked.m_own, *target)) return false;
     return !asked.m_own || is_long_enough_at_end(*this, *asked.m_own);
 }

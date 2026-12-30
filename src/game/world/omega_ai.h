@@ -6,10 +6,11 @@
 #include "game/world/ai_attack_component.h"
 #include "game/world/boss_ai.h"
 #include "game/world/omega_attacks.h"
+#include "game/world/omega_plasma.h"
 
 namespace msr::game {
 
-// Left out: its attacks with plasma, stalactites and pools (in 0x003ECA98), and that the camera shows the height in which stalactites hang (in 0x005C2428). vtable 0x006DB2A8
+// Left out: its attacks with stalactites and pools (in 0x003ECA98), and that the camera shows the height in which stalactites hang (in 0x005C2428). vtable 0x006DB2A8
 class CCharClassOmegaAIComponent : public CCharClassBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x804;
@@ -36,17 +37,18 @@ class CCharClassOmegaAIComponent : public CCharClassBossAIComponent {
     bool m_is_evolved = false;                       // +0x1AC
     CCharClassOmegaClawAttack m_claw;                // +0x1B0
     CCharClassOmegaBiteAttack m_bite;                // +0x234
-    // +0x2D0 not kept, 180 bytes: settings of an attack that is left out
+    CCharClassOmegaPlasmaStreamAttack m_stream;      // +0x2D0
     CCharClassOmegaCrushingJumpAttack m_crushing_jump;   // +0x384
     CCharClassAttack m_slap;                         // +0x418
-    // +0x49C not kept, 540 bytes: settings of attacks that are left out
+    CCharClassInitSelectorAttack m_front;            // +0x49C
+    CCharClassOmegaPlasmaArcAttack m_arc;            // +0x548
+    // +0x5FC not kept, 188 bytes: settings of an attack that is left out
     CCharClassOmegaTailAttack m_tail;                // +0x6B8
-    // +0x740 not kept, 196 bytes: settings of attacks that are left out
+    // +0x740 not kept, 196 bytes: settings of an attack that is left out
 };
 
 // A shell covers its chest, with a life of its own. While it is whole nothing but a hit in its open mouth takes any of the Omega's life. It breaks, and grows back once.
-// Left out: its attacks with plasma, stalactites and pools (in 0x00318CD8); that none of those comes right after its crushing leap, if it can do anything else (in 0x002584E4); the plasma arc
-// that an action goes on with (146, in 0x00316FE8); what its plasma lights up (in 0x00317BF0, 0x00316C98, 0x00318C60); and its action for when it gets angry (0x005AEB78). vtable 0x006D0758
+// Left out: its attacks with stalactites and pools (in 0x00318CD8); what its pools light up (in 0x00317BF0, 0x00316C98); and its action for when it gets angry (0x005AEB78). vtable 0x006D0758
 class COmegaAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x35CC;
@@ -56,12 +58,13 @@ class COmegaAIComponent : public CBossAIComponent {
 
     void take_settings(CCharClassComponent* its, bool its_own) override;   // @ 0x00318CD8
     void renew() override;                                           // @ 0x00316AB4
+    void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // none from far off right after its leap, if it can do anything else. @ 0x002584E4
     void attack_begun(const CAttack& attack) override;               // @ 0x00316A64
     void begin_play() override;                                      // @ 0x00318C60
     void step(float delta) override;                                 // @ 0x00317BF0
     HitResult met_hit(Hit& hit) override;                            // @ 0x0031879C, 0x003175A0
     void was_hurt(const Hit& hit) override;                          // @ 0x00318768
-    void happened(int16_t kind, NamedValues* arguments) override;    // its action takes its shell away, or gives it back. @ 0x00316FE8
+    void happened(int16_t kind, NamedValues* arguments) override;    // its action takes its shell away, or gives it back; or goes on with its plasma's arc. @ 0x00316FE8
     bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // @ 0x005AECC8
     bool may_be_held_by(const Hit& hit) const override;              // hit in the chest, without its shell. @ 0x005AECD0
 
@@ -85,8 +88,11 @@ class COmegaAIComponent : public CBossAIComponent {
     StringId m_last_bite{""};                        // +0xB40, the action with which its last one began
     COmegaClawAttack m_claw;                         // +0x3448
     COmegaBiteAttack m_bite;                         // +0x346C
+    COmegaPlasmaStreamAttack m_stream;               // +0x3480
     COmegaCrushingJumpAttack m_crushing_jump;        // +0x34A8
     CAttack m_slap;                                  // +0x34BC
+    COmegaPlasmaFrontAttack m_front;                 // +0x34CC
+    COmegaPlasmaArcAttack m_arc;                     // +0x34EC
     COmegaTailAttack m_tail;                         // +0x3558
     bool m_used_tail = false;                        // +0x343C, its first attack with the tail is over
     int32_t m_stalactites = 39;                      // +0x3440, one of 37 to 40. A level's script sets it for an attack that isn't ported
@@ -96,6 +102,8 @@ class COmegaAIComponent : public CBossAIComponent {
     void break_shell();
     void step_shell(float delta);
     void step_abuse();
+    void go_on_with_arc(NamedValues& says);          // its action's event 146
+    void mark_where_plasma_hits();                   // what it fires meets the level
     bool is_abused() const;                          // she stays where nothing gets at her
 };
 

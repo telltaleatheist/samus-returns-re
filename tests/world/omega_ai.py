@@ -6,7 +6,7 @@ its stagger; what counts toward the shell's coming back (0x318768); by which hit
 times and what its action says are drawn; NaN are among them where a time or a place is compared.
 
 Stood in for: as in `alpha_ai`, and an action's start (0x1E1FF8) and whether it may start (0x3512D0), what a boss does at each step, as it is renewed, hurt and told of an event (0x2E941C, 0x2E7284, 0x2E97EC, 0x258084).
-Not run, as ours leaves it out: what its plasma lights up (0x316C98, and in 0x317BF0 with a model), and that its order of attacks begins anew. The ribs that light up as its shell is hit are looked at in `omega_in_play`.
+Not run: what its pools light up (0x316C98), which ours leaves out, and where its plasma meets the level (in 0x317BF0 with a model), which `omega_plasma_in_play` looks at. The ribs that light up as its shell is hit are looked at in `omega_in_play`.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
 import os
