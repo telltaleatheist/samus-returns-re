@@ -29,6 +29,7 @@
 #include "game/world/fx_component.h"
 #include "game/world/grapple_beam.h"
 #include "game/world/gun_component.h"
+#include "game/world/held_player.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
@@ -162,7 +163,7 @@ void CSamusGunComponent::begin_charged_spin() {
 }
 
 // As the spin ends the charge stays. Whoever attacks by touch is met through its own attack, which asks meets(); one that doesn't isn't struck.
-// Left out: that the game's +0x130 forbids it (docs/movement.md).
+// While a Metroid drains her nobody is struck.
 void CSamusGunComponent::step(float delta) {
     CGunComponent::step(delta);
     const auto* const items = dynamic_cast<const CInventoryComponent*>(entity->way(Way::kInventory));
@@ -190,7 +191,7 @@ void CSamusGunComponent::step(float delta) {
     }
     static const StringId kKind("spinattack");
     Collider* const hers = colliders->find_kind(kKind);
-    if (!hers || !hers->m_shape || !g_level_shapes) return;   // FIX (A): the original reads through null
+    if (!hers || !hers->m_shape || !g_level_shapes || holds_player()) return;   // FIX (A): the original reads through null
     NearestOfEach touches({hers->m_place.rows[0][3], hers->m_place.rows[1][3], hers->m_place.rows[2][3]});
     g_level_shapes->m_space.test_shape(kHittableEnemyNoAutoaim | kHittableEnemy, *hers->m_shape, hers->m_place, &touches);
     for (uint32_t i = 0; i < touches.m_count; ++i) {

@@ -160,7 +160,7 @@ Kind 88 is for the part that holds another creature (0x3587DC; [smart-objects.md
 
 Kind 60 has the entity itself go (0x358998): after "Time To Delete" seconds, or at once for 0. The dead go this way, by the action of their death; one that already goes isn't put off or hurried (0x593180).
 
-Kind 234 calls a script (0x359328): the function "LUA Function" with the text "Param1", or with a yes when that has "true" in it, so also for "untrue". The seal in the first level is found by it.
+Kind 234 calls a script (0x359328): the function "LUA Function" with the text "Param1", or with a yes when that has "true" in it, so also for "untrue". The seal in the first level is found by it. Kind 235 (0x3593F4) gives the function two of them, "Param1" and "Param2", each always a yes or a no; Samus's buttons come back by it ([larva.md](larva.md)).
 
 Mostly in cutscenes: 56 has the picture go to a color, "R", "G" and "B", in "Time" seconds, and 57 brings it back from one, a tenth of a second later (0x358804, 0x358894; the first screen fade). 79 calls the script's function "LUA Function" (0x3592F0).
 80 shows and 81 hides (0x359504, 0x359648): the actor of the take that plays that has "Actor Name Like" in its name before the first `_`, the main one looked at last (0x59C930), or without such a text the entity itself. 85 shows or hides the entity's own model, by "Visible" (0x3A8B74). With "Reset Material Animation"

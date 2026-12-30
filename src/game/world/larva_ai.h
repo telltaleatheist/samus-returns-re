@@ -1,5 +1,6 @@
 // The Metroids of Area 10, which are still larvae: their AI, and the life part of theirs. docs/larva.md.
 #pragma once
+#include <utility>
 #include <vector>
 
 #include "game/world/ai_component.h"
@@ -19,7 +20,7 @@ class CCharClassMetroidAIComponent : public CCharClassBehaviorTreeAIComponent {
     void add_presets() override { ++m_presets; }                     // a CEnemyPreset, as a hornoad's. @ 0x00412EF8
     bool asks_about(const CEntity&, const Hit&) const override { return true; }   // @ 0x005C5404
     bool ignores(const CEntity&, const Hit& hit) const override { return hit.m_kinds & kScrewAttack; }   // @ 0x005C53B8
-    // Left out: that none is pushed while one has hold of Samus, as nothing ported takes hold of her (the game's +0x130). @ 0x005C53C8
+    // None is pushed while one has hold of Samus. @ 0x005C53C8
     Struck struck(const CEntity& own) const override;
 };
 
@@ -65,9 +66,12 @@ class CLarvaMetroidLifeComponent : public CEnemyLifeComponent {
     static void declare(Declare<CLarvaMetroidLifeComponent>&) {}     // @ 0x003F3748
     const CClass* get_class() const override { return &s_class; }
 
-    // Nothing but bombs even meets one that drains Samus.
-    // Left out: that it notes a bomb that met it (+0xF4, read by 0x003F374C), which makes it let go of her. @ 0x003F36DC
+    // Nothing but bombs even meets one that drains Samus. A bomb that does is noted, which makes it let go of her. @ 0x003F36DC
     Passes lets_through(uint32_t kinds, const Collider* touched) const override;
+    bool was_bombed() { return std::exchange(m_was_bombed, false); }   // since it was asked last. @ 0x003F374C
+
+ private:
+    mutable bool m_was_bombed = false;               // +0xF4
 };
 
 // The group that it came from is known to the map as one of a Metroid from now on. In 0x002868FC and 0x00369788

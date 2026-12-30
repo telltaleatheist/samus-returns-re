@@ -282,6 +282,7 @@ class Original(base.Original):
             guest.put(gun + 0xC0, bits(0.5), full)
             guest.put(gun + 0xCC, charge)
         elif what in ("step", "hurts"):
+            found["held"] += what == "step" and bool(word(word(0x76F314) + 0x130))
             uc.reg_write(S0, given[0])
             guest.call(*((0x34D41C, gun) if what == "step" else (0x2EDFC8, self.part)))
         elif what == "touch":                            # one of a creature's colliders that touches her: with it none, one of hers or its own
@@ -298,6 +299,8 @@ class Original(base.Original):
         elif what == "stops":                            # the ball plays from now on
             guest.put(gun + 0xB8, guest.name(b""))         # no gun comes back
             guest.call(0x34CA88, gun, 0)
+        elif what == "holds":                            # whether a Metroid has hold of her
+            guest.put(word(0x76F314) + 0x130, hers if given[0] else 0)
         elif what == "waits":
             self.waits(*given)
         if self.entities:
@@ -349,6 +352,7 @@ def requests(rng):
                 if rng.random() < 0.5:
                     yield "at", which, each, bits(near()), bits(near()), 0 if which == 0 else a((0, bits(-20)))
             yield ("life", which, a((1, 1, 1, 1, 1, 2)), points(), a((bits(5), bits(5), 0, bits(-1), NAN)), a((1, 1, 1, 0, 2, 4, 7)), a((0, 0, 1, 1, 2)), int(rng.random() < 0.06), a((0, bits(30), bits(-30), NAN)))
+        yield "holds", int(rng.random() < 0.1)
         full, charges = bits(1.2), int(rng.random() < 0.9)
         yield ("hers", a((7, 7, 7, 7, 7, 6, 5, 3)), int(rng.random() < 0.85), a((bits(1), bits(1), bits(1), bits(2), 0, NAN) if with_screw else (0, 0, 0, bits(0.5), bits(-1))), rng.randrange(2), int(rng.random() < (0.1 if with_screw else 0.6)), charges,
                a((full, full, full, bits(1.199), bits(1.1985), bits(1.2015), bits(1.19), bits(0.7), NAN)), full, rng.randrange(2), int(rng.random() < (0.6 if with_screw else 0.03)), rng.randrange(2), a((0, 0, bits(0.1), bits(1))))
@@ -368,7 +372,7 @@ def main():
     rng = random.Random("spin attack")
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     theirs, count = Original(), 0
-    for _ in range(500):
+    for _ in range(650):
         was = had = 0
         for line in requests(rng):
             print(*(each if isinstance(each, str) else f"{each:x}" for each in line), file=ours.stdin, flush=True)

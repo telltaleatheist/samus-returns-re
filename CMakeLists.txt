@@ -443,6 +443,7 @@ add_library(msr_game STATIC
   src/game/world/trigger_component.cpp
   src/game/world/triggered_action.cpp
   src/game/world/player_change.cpp
+  src/game/world/held_player.cpp
   src/game/world/player_info.cpp
   src/game/world/player_in_water.cpp
   src/game/world/sound_there.cpp
@@ -1109,6 +1110,11 @@ target_include_directories(stronger_in_play_probe PRIVATE tests/graphics)
 add_executable(diggernaut_chase_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_chase_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(diggernaut_chase_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(diggernaut_chase_in_play_probe PRIVATE tests/graphics)
+add_executable(held_player_probe EXCLUDE_FROM_ALL tests/world/held_player_probe.cpp)
+target_link_libraries(held_player_probe PRIVATE msr_data)
+add_executable(drained_in_play_probe EXCLUDE_FROM_ALL tests/world/drained_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(drained_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(drained_in_play_probe PRIVATE tests/graphics)
 add_executable(larva_ai_probe EXCLUDE_FROM_ALL tests/world/larva_ai_probe.cpp)
 target_link_libraries(larva_ai_probe PRIVATE msr_game)
 add_executable(larvae_in_play_probe EXCLUDE_FROM_ALL tests/world/larvae_in_play_probe.cpp src/app/run_game.cpp)

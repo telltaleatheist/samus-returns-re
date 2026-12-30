@@ -56,6 +56,8 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     bool is_samus() const { return false; }                          // @ 0x005E569C
     bool is_ball() const { return true; }                            // @ 0x005E5694
     bool is_inside_queen() const { return false; }                   // what +0x4A8 leads to
+    void taken_hold_of() { move_as(BallWay::kRolls, Looks::kFlashes); }   // the Spider Ball lets go
+    void use_collider_of_held(bool held);                            // a taller one, or its own again. In 0x001437CC
 
     float running_x = 560;                           // +0x248, speeds
     float walking_x = 400;                           // +0x24C
@@ -158,7 +160,8 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     StringId impulse_shake;                          // +0x4B0
     // +0x4B4 not kept, 8 bytes: a function that nothing gives it
     uint32_t throws_since_ground = 0;                // +0x4BC, by bombs. It counts only while the player is slowed
-    // +0x4C0 not kept, 16 bytes: the speed before a touch, which nothing reads
+    // +0x4C0 not kept, 12 bytes: the speed before a touch, which nothing reads
+    Collider* m_waits_for_room = nullptr;            // +0x4CC, the collider that it takes once there is room for it
     bool rises_off_wall = false;                     // +0x4D0, as Samus did before: the stick does nothing
     // +0x4D1 not kept, 7 bytes: padding, and how long it doesn't rise, which nothing reads
     float falling_seconds = 0;                       // +0x4D8
@@ -174,6 +177,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     // To another way of going about.
     void move_as(BallWay to, Looks how);                             // @ 0x003431A4
     void begin_moving_as(BallWay to, Looks how);                     // @ 0x0033B1D0
+    void use_when_room(Collider& to);                                // @ 0x00185804
     void go_on_from_ceiling();                                       // @ 0x00342864
     void lose_speed_again();                                         // a part of several
     void ask_for_nothing();                                          // @ 0x0033AE0C

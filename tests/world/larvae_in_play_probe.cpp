@@ -9,16 +9,29 @@
 #include "crt/random.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_object.h"
+#include "game/camera/camera_component.h"
+#include "game/camera/camera_fx.h"
 #include "game/menus/ingame_menu.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
 #include "game/world/boss_checkpoints.h"
 #include "game/world/cutscene.h"
 #include "game/world/frozen_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/held_player.h"
 #include "game/world/larva_ai.h"
+#include "game/world/level_loading.h"
 #include "game/world/model_component.h"
 #include "game/world/samus_model.h"
+
+struct msr::sound::StreamPlayerLook {
+    static bool plays(const StreamPlayer& of, const char* name) {
+        for (const auto& each : of.m_streams)
+            if (of.goes(each) && std::string(each.name.c_str()).find(name) != std::string::npos) return true;
+        return false;
+    }
+};
 
 namespace {
 
@@ -90,6 +103,23 @@ bool is_shown(const CEntity& thing, const char* mesh) {
 bool valve_is(bool whole) {
     const CEntity* const valve = thing("LE_ValveQueen");
     return valve && valve->way(Way::kCollision)->is_enabled == whole && is_shown(*valve, "Valve") == whole && is_shown(*valve, "Valve_Break") != whole;
+}
+
+// What comes to the way back once the ten are dead: whether those groups have begun.
+bool creatures_have_begun(bool begun) {
+    int all = 0;
+    for (const CSpawnGroupComponent* const group : groups())
+        for (const char* const name : {"SpawnGroup029", "SpawnGroup030", "SpawnGroup031", "SpawnGroup032", "SpawnGroup033", "SpawnGroup070"}) all += group->entity->name == StringId(name) && group->m_on == begun;
+    return all == 6;
+}
+bool said_in_level(const char* what) {
+    bool its = false;
+    g_game->m_board.get(section_of_level(), StringId(what), &its);
+    return its;
+}
+void sees_valve() {
+    const Vector3 at = thing("LE_ValveQueen")->place.place();
+    stands_at(her(), at.x + 150, at.y + 200);
 }
 
 HitResult hits(const Larva& it, uint32_t kinds, float damage) {
@@ -271,18 +301,33 @@ const Part kParts[] = {
     {"the fourth room", 1500, [](uint32_t since) { return clears(kRooms[2], since); }},
     {"the fifth room", 1500, [](uint32_t since) { return clears(kRooms[3], since); }},
     {"the last room", 1500, [](uint32_t since) {
-        if (since == 0) check(valve_is(true), "the valve is whole while one of the ten lives");
-        return clears(kRooms[4], since);
+        if (since == 0) check(valve_is(true) && creatures_have_begun(false), "the valve is whole while one of the ten lives, and nothing is on the way back"), sees_valve();
+        if (since < 60) return press(kNone), false;
+        if (since == 60) save("valve_whole");
+        return clears(kRooms[4], since - 60);
     }},
     {"the valve", 200, [](uint32_t since) {
         keeps_her_well();
-        if (since == 0) {
-            const Vector3 at = thing("LE_ValveQueen")->place.place();
-            stands_at(her(), at.x + 150, at.y + 200);
-        }
+        static bool is_heard = false, shakes = false;
+        if (since == 0) sees_valve();
+        is_heard |= sound::StreamPlayerLook::plays(g_sounds->streams(), "queen_eventroar");
+        shakes |= !game_camera(game_entities())->m_shakes.empty();
+        if (since == 60) save("valve_broken");
         if (since < 120) return false;
-        save("valve");
+        check(is_heard && shakes && said_in_level("QueenRoarLaunched"), "a roar is heard some seconds later, and the picture shakes");
         check(killed() == 10 && still_to_kill() == 40 && valve_is(false), "with the tenth the valve before the Queen breaks");
+        return true;
+    }},
+    {"the way back", 600, [](uint32_t since) {
+        keeps_her_well(), press(kNone);
+        if (since == 0) check(creatures_have_begun(true), "creatures come to the way back"), stands_at(her(), 2300, 9200);
+        if (since % 60 == 59) save("back_" + std::to_string(1000 + since));
+        size_t there = 0;
+        for (const CSpawnGroupComponent* const group : groups())
+            if (group->entity->name == StringId("SpawnGroup029")) there = group->m_made.size();
+        if (since < 120 || !there) return false;
+        std::printf("  %zu of them are there\n", there);
+        check(!holds_player() && g_game->m_metroids_after_her == 0, "she meets them in the first Metroid's room");
         return true;
     }},
     {"goes on with all killed", 400, [](uint32_t since) {
@@ -290,13 +335,13 @@ const Part kParts[] = {
         tells("goes on", 10);
         bool none = true;
         for (int i = 1; i <= 10; ++i) none = none && !larva(i);
-        check(none && killed() == 10 && still_to_kill() == 40 && valve_is(false) && doors_are(kRooms[4], false), "all stay dead, the valve stays broken, and no door is shut");
+        check(none && killed() == 10 && still_to_kill() == 40 && valve_is(false) && doors_are(kRooms[4], false) && creatures_have_begun(true), "all stay dead, the valve stays broken, no door is shut, and the creatures stay");
         return true;
     }},
 };
 const std::span<const Part> parts = kParts;
 const uint32_t kSteps = 14000;
-const int kChecks = 30;
+const int kChecks = 33;
 
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;

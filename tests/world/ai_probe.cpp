@@ -40,7 +40,10 @@
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
+#include "game/world/attack_component.h"
 #include "game/world/gullugg_ai.h"
+#include "game/world/held_player.h"
+#include "game/world/player_info.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_path_following.h"
 #include "game/world/ai_steering.h"
@@ -77,7 +80,15 @@ struct Looks : CComponent {
     bool is_out_of_view() const override { return out; }
 };
 struct Life : CCharacterLifeComponent {
-    HitResult hit(Hit&) override { return {}; }
+    HitResult hit([[maybe_unused]] Hit& by) override {
+#ifdef LARVAE
+        std::printf("hurt %x %x '%s' %d by %d %d edge %x at", by.m_kinds, std::bit_cast<uint32_t>(by.m_damage), by.m_damage_name.c_str(), by.m_without_reaction, by.m_by != nullptr, by.m_touched != nullptr, by.m_edge);
+        for (const Vector3& each : {by.m_contact.m_at, by.m_contact.m_toward, by.m_contact.m_normal})
+            for (const float value : {each.x, each.y, each.z}) std::printf(" %x", std::bit_cast<uint32_t>(value));
+        std::printf(" %x\n", unsigned(by.m_contact.m_says));
+#endif
+        return {};
+    }
 };
 
 #ifdef AUTOADS                                        // for autoad_probe.cpp: an autoad with its settings, its movement and Samus's
@@ -267,7 +278,7 @@ void show_tree(const CBehaviorTree& tree) {
         if (const auto* its = dynamic_cast<const CFollowTargetAction*>(each)) {
             std::printf(" '%s' '%s' %d '%s' %d %x %x", its->m_joint.c_str(), its->m_damage.c_str(), its->m_is_ready, its->m_is_ready_name.c_str(), int(its->m_state), its->m_own_polygon, its->m_goal_polygon);
             for (const float value : {its->m_change_after, its->m_above, its->m_above_without_joint, its->m_speed, its->m_change_a_second, its->m_goal.x, its->m_goal.y, its->m_hurts_every, its->m_first_speed, its->m_first_change,
-                                      its->m_grows_after, its->m_speed_draining, its->m_ignores_bombs, its->m_speed_now, its->m_change_now, its->m_for})
+                                      its->m_grows_after, its->m_speed_draining, its->m_ignores_bombs, its->m_speed_now, its->m_change_now, its->m_for, its->m_since_hurt, its->m_circles_for, its->m_turns_first ? 1.0f : 0.0f, its->m_heeds_no_bomb})
                 std::printf(" %x", bits(value));
             std::printf(" way");
             for (const auto& line : its->m_way.lines) for (const Vector3& at : line) std::printf(" %x %x", bits(at.x), bits(at.y));
@@ -365,7 +376,7 @@ const ActionCall::Span* msr::game::action_tag(const CEntity& entity, const char*
 }
 #ifdef LARVAE                                         // two more tags of the test's own
 bool msr::game::action_goes_on(const CEntity& entity, const StringId& name) { return entity.way(Way::kAnimation) && tags.contains(std::string("Plays ") + name.c_str()); }
-bool msr::game::place_of_joint(const CEntity&, const StringId&, Vector3* out) { return *out = joint_now, tags.contains("Has Joint"); }
+bool msr::game::place_of_joint(const CEntity&, const StringId&, Vector3* out) { return tags.contains("Has Joint") && (*out = joint_now, true); }
 #else
 bool msr::game::place_of_joint(const CEntity&, const StringId&, Vector3* out) { return *out = joint_now, true; }
 #endif
@@ -422,7 +433,8 @@ int main() {
     wall.m8A = true;
     level.m_space.add(wall);
 #ifdef LARVAE
-    new (&g_game->m_board) Blackboard, new (&g_game->m_scenario) StringId("a");
+    CTunableCharClassAttackComponent::s_tunable.set_defaults();
+    new (&g_game->m_board) Blackboard, g_game->m_board.lock(true), new (&g_game->m_scenario) StringId("a");
     LevelShapes cave;                                // a rock, and circles that fly about; its own part has the first of them
     auto& own_circle = *new Collider;                // the row's from then on
     Collider rock, one_of_its, small_one, another;
@@ -447,6 +459,10 @@ int main() {
         const auto next = [&words] { uint32_t value = 0; return words >> value, value; };
         const auto real = [&next] { return std::bit_cast<float>(next()); };
         if (what == "new") {
+#ifdef LARVAE
+            CPlayerInfo& kept = player_info();
+            kept.m_held_by = nullptr, kept.m_free_for = 0, kept.m_panics = kept.m_is_drained = false, kept.m_drains_from = -1;
+#endif
             ai = std::make_unique<TheAI>(), walks = std::make_unique<Walks>();
             if (hers) game_entities().m_stepped.forget(*hers);
             entity = std::make_unique<CEntity>(), hers = std::make_unique<CEntity>();
@@ -477,6 +493,9 @@ int main() {
             const uint32_t who = next();
             game_entities().m_player = who == 0 ? EntityHandle() : EntityHandle(who == 1 ? hers.get() : entity.get());
             entity->steps_taken = next();
+#ifdef LARVAE
+            its_life.m_state = life->m_state, entity->ways[size_t(Way::kLife)] = &its_life;
+#endif
             const float x = real(), y = real(), z = real();
             entity->place.put_at({x, y, z});
             const float her_x = real(), her_y = real(), her_z = real();
@@ -598,6 +617,10 @@ int main() {
             }
             std::puts("."), std::fflush(stdout);
             continue;
+        } else if (what == "damage") {
+            words >> text;
+            std::printf("%x\n.\n", bits(attack_damage(text.c_str()))), std::fflush(stdout);
+            continue;
         } else if (what == "line") {
             const uint32_t layers = next();
             const Vector2 from{real(), real()}, to{real(), real()};
@@ -623,6 +646,13 @@ int main() {
             }
             for (Collider* const each : all) each->m_bounds_are_old = true, each->find_bounds();
             cave.m_space.sort();
+        } else if (what == "held") {             // who holds her: 1 itself, 2 another; since when nobody does, whether she panics, from when on she is drained, whether she was told that she is, the time, and whether a bomb met it
+            forget_kept_player();
+            const uint32_t by = next();
+            CPlayerInfo& kept = player_info();
+            kept.m_held_by = by == 1 ? entity.get() : by ? hers.get() : nullptr, kept.m_free_for = real(), kept.m_panics = next(), kept.m_drains_from = real(), kept.m_is_drained = next();
+            g_game->m_game_time = real(), its_life.was_bombed();
+            if (next()) its_life.lets_through(kBomb, nullptr);
         } else if (what == "larva") {            // whether it is frozen, what its class says, what its movement stops at, whether its target may be somewhere else than its point says, and the Metroids after her
             ice.m_state = CFrozenComponent::State(next()), kind.mE8 = real(), walks->stopping_too = uint16_t(next());
             entity->made_by = StringId(next() ? "its point" : "");
@@ -823,6 +853,8 @@ int main() {
 #endif
 #ifdef LARVAE
         std::printf("larva %d %d %d %d drifts %x moves %x %x\n", ai->m_doors_are_shut, ai->m_is_counted, ai->m_is_after_her, g_game->m_metroids_after_her, bits(entity->drift_factor), bits(walks->real_speed.x), bits(walks->real_speed_length));
+        const CPlayerInfo& kept = player_info();
+        std::printf("held %d %x %d %x %d\n", !holds_player() ? 0 : holds_player() == entity.get() ? 1 : 2, bits(kept.m_free_for), kept.m_panics, bits(kept.m_drains_from), kept.m_is_drained);
 #endif
         show_values(*ai, names);
         std::puts(".");

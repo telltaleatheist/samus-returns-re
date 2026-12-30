@@ -50,6 +50,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/flying_drops.h"
+#include "game/world/held_player.h"
 #include "game/world/input_component.h"
 #include "game/world/level_music.h"
 #include "game/world/level_shapes.h"
@@ -345,7 +346,6 @@ void read_scenery(const String& level_name, const String& scenario) {
     });
 }
 
-void forget_kept_player() { leave_out("what is kept of the player (0x001438B8)"); }
 void tell_player_of_level() { game::tell_player_of_level(game_entities()); }
 void drop_sub_areas() {
     if (sub_areas->now()) leave_out("the sub-area before turned off (in 0x001619AC)");

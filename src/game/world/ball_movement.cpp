@@ -20,7 +20,9 @@
 #include "game/world/actor_class.h"
 #include "game/world/audio_component.h"
 #include "game/world/blocks.h"
+#include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/held_player.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/player_in_water.h"
@@ -126,8 +128,11 @@ void CMorphBallMovement::shaken_off() {
 
 void CMorphBallMovement::begin_moving_as(BallWay to, Looks how) {
     end_rolling_sound();
-    const BallWay before = std::exchange(moves_as, to);
-    if (how != Looks::kStays) look_like_spider(is_on_surface(), how == Looks::kFlashes);
+    const BallWay before = moves_as;
+    if (to == BallWay::kRolls || !holds_player()) {
+        moves_as = to;
+        if (how != Looks::kStays) look_like_spider(is_on_surface(), how == Looks::kFlashes);
+    }
     slides_back = false;
     use_collider(usual_collider());
     m_hittable = usual_collider();
@@ -195,6 +200,7 @@ void CMorphBallMovement::turned_on() {
     takes_stick = true;
     begin_moving_as(BallWay::kRolls, Looks::kFlashes);
     show_part_of_spider(false);
+    set_holder(nullptr);
     use_collider(usual_collider());
     m_hittable = usual_collider();
 }
@@ -282,7 +288,30 @@ void CMorphBallMovement::fall_ended() {
 void CMorphBallMovement::find_collider() {
     if (!collider())
         if (Collider* const usual = usual_collider()) m_hittable = usual;
+    if (m_waits_for_room) use_when_room(*m_waits_for_room);
     CPlayerMovement::find_collider();
+}
+
+void CMorphBallMovement::use_when_room(Collider& to) {
+    constexpr float kSame = 0x1.0624dep-10f;         // 0.001
+    if (collider() == &to) return;
+    const Vector3 before = entity->place.place();
+    Vector3 at = before;
+    if (!find_room(at, stopping, to.m_shape.get())) {
+        m_waits_for_room = &to;
+        return;
+    }
+    use_collider(&to);
+    m_hittable = &to;
+    const auto is_same = [](float was, float now) { return !(was < canonical(now - kSame)) && !(canonical(now + kSame) < was); };
+    if (!is_same(before.x, at.x) || !is_same(before.y, at.y) || !is_same(before.z, at.z)) entity->place.put_at(at);
+    m_waits_for_room = nullptr;
+}
+
+void CMorphBallMovement::use_collider_of_held(bool held) {
+    static const StringId kOwn("Character"), kHeld("CharacterAbsorbing");
+    auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
+    if (Collider* const its = colliders ? colliders->find(held ? kHeld : kOwn) : usual_collider()) use_when_room(*its);   // FIX (A): without one the original reads through null
 }
 
 void CMorphBallMovement::ask_for_nothing() {
@@ -354,7 +383,7 @@ void CMorphBallMovement::hear_forced_stick() {
     }
 }
 
-// Left out: that something forbids the Spider Ball (the game's +0x144), which nothing ported does; and the free aim's stick, which only its boost goes by.
+// Left out: the free aim's stick, which only its boost goes by.
 void CMorphBallMovement::hear(float delta) {
     const auto* const input = dynamic_cast<const CInputComponent*>(entity->way(Way::kInput));
     if (!input || input->m_is_deaf) {
@@ -379,7 +408,7 @@ void CMorphBallMovement::hear(float delta) {
             if (message.event == InputEvent::kHeld && !is_on_surface()) held = true;
         }
         if (message.action == PlayerAction::kAim) {
-            if (message.event == InputEvent::kHeld) set_holds_on(true);
+            if (message.event == InputEvent::kHeld) set_holds_on(!is_player_drained());
             if (message.event == InputEvent::kPressed || (message.event == InputEvent::kHeld && takes_button)) m_asks_to_hold = true;
             if (message.event == InputEvent::kReleased) m_asks_to_hold = false;
         }
@@ -512,11 +541,11 @@ void CMorphBallMovement::end_rolling_sound() {
 }
 
 // Away from the ground that it lies on, straight up without any, and to the side when the bomb isn't under its middle.
-// Left out: that something forbids it (the game's +0x130 and +0x134), which nothing ported does; and one part of a boss,
+// Left out: one part of a boss,
 // on which a bomb does nothing to the Spider Ball (0x005B4BCC).
 void CMorphBallMovement::thrown_by_bomb(const Vector3& from) {
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS");
-    if (moves_as == BallWay::kRidesAlong) return;
+    if (moves_as == BallWay::kRidesAlong || !may_bomb_throw_ball()) return;
     ++throws_since_ground;
     constexpr float kAside = 600, kFastestFall = 880, kNoStick = 0.2f;
     const Vector3& toward = kept_touch.m_contact.m_toward;
@@ -845,7 +874,7 @@ void CMorphBallMovement::change_or_hold() {
     if (asks_for_samus == StandsUp::kNothing && whole(m_stick_y) >= whole(0.65f)) asks_for_samus = StandsUp::kCrouched;
     const StandsUp how = std::exchange(asks_for_samus, StandsUp::kNothing);
     if (before_samus_seconds <= 0 && how != StandsUp::kNothing && !m_holds_on) ask_for_samus(*g_game, true, false, how, StringId(), false);
-    if (!is_on_surface() && !was_thrown_now && m_asks_to_hold && has_spider_ball()) {
+    if (!is_on_surface() && !was_thrown_now && m_asks_to_hold && has_spider_ball() && !holds_player()) {
         look_for_something_to_hold();
     } else {
         was_thrown_now = false;

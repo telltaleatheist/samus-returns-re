@@ -32,6 +32,7 @@
 #include "game/world/damage_component.h"
 #include "game/world/enemy_shield_component.h"
 #include "game/world/entity.h"
+#include "game/world/player_info.h"
 #include "game/world/fx_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
@@ -357,6 +358,9 @@ int main() {
             gun->stops_playing(nullptr);
         } else if (what == "cutscene") {
             gun->cutscene_begins();
+        } else if (what == "holds") {            // whether a Metroid has hold of her
+            static CEntity one;
+            player_info().m_held_by = next() ? &one : nullptr;
         } else if (what == "waits") {
             g_game->m_game_time = crt::canonical(g_game->m_game_time + real());
         }

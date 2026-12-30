@@ -46,7 +46,7 @@ void take_husks_from_board();                  // 0x0014A93C, INGAME: the list a
 void show_minimap_level(const String& level, const String& scenario);   // 0x001BB780, 0x00150980, when there is a minimap
 void set_magnetic(bool on);                    // 0x001741D0, "Magnetic" of the renderer
 void read_scenery(const String& level, const String& scenario);   // 0x00175B10, .bmssd
-void forget_kept_player();                     // 0x001438B8, on the game's +0x100
+void forget_kept_player();                     // 0x001438B8, on the game's +0x100: held_player.h
 void tell_player_of_level();                   // @ 0x00156BB8, on the player, or the first: each part's table +0x50
 void drop_sub_areas();                         // 0x00145B6C
 bool load_level_script(const String& path, const String& name);   // @ 0x00134F7C, without calling its main

@@ -6,6 +6,7 @@
 #include "game/world/attack_turns.h"
 #include "game/world/audio_component.h"
 #include "game/world/entity_store.h"
+#include "game/world/held_player.h"
 #include "game/world/scenario_entities.h"
 
 namespace msr::game {
@@ -234,7 +235,7 @@ CEntity* EntityLists::camera() {
 
 void EntityLists::step(float delta, bool with_camera, bool in_main_menu, bool (*cutscene_is_playing)(), void (*change_player)(),
                        void (*place_ear)(const CEntity& camera, const CEntity& player)) {
-    // Left out: the timers of what is kept of the player between scenarios (0x00254300).
+    count_free_time(delta);                          // left out there: how long a boss's wind blows
     CEntity* const camera_entity = camera();
     // Left out: 0x0026E0E8, which deletes those without an actor file when the byte +0x139C asks for it.
     m_player_is_stepping = true;

@@ -59,6 +59,7 @@
 #include "game/world/model_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/player_in_water.h"
+#include "game/world/player_info.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/ball_movement.h"
@@ -682,6 +683,7 @@ int main() {
             case '8': {
                 const Vector3 off = read_one<Vector3>(), toward = read_one<Vector3>(), at = entity->place.place();
                 if (step.a && movement->kept_touch.m_collider) movement->kept_touch.m_contact.m_toward = toward;
+                if (g_game) player_info().m_free_for = 1.0f;       // as the original's has it here
                 dynamic_cast<CMorphBallMovement&>(*movement).thrown_by_bomb({crt::canonical(at.x + off.x), crt::canonical(at.y + off.y), crt::canonical(at.z + off.z)});
                 break;
             }

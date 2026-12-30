@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """One of Area 10's Metroids, ours (src/game/world/larva_ai.h, ai_steering.h and src/game/behavior/larva_behaviors.h) against the original's: how it steers along a path (0x445EF8, 0x445BF4, 0x445438, 0x445F28,
-0x444CDC, 0x444E2C, 0x4456B8, 0x5CDD30), the nodes of its tree (0x2868FC, 0x285B9C, 0x285124, 0x285A08, 0x284D30, 0x28547C, 0x2865D8, 0x296680, 0x297DE8, 0x291074), its AI's step (0x36A338), and what comes of a hit
+0x444CDC, 0x444E2C, 0x4456B8, 0x5CDD30), the nodes of its tree (0x2868FC, 0x285B9C, 0x2855EC, 0x285FC8, 0x287278, 0x285124, 0x285A08, 0x284D30, 0x28547C, 0x2865D8, 0x296680, 0x297DE8, 0x291074), its AI's step (0x36A338), and what comes of a hit
 (0x36A4BC, 0x36A60C, 0x5C53B8, 0x5C53C8, 0x5C5404, 0x3F36DC). Trees of these nodes are read from drawn files and run by the original's own code, as `ai` has it, with ways through drawn polygons. The rock and the
 circles that it keeps off, orders, actions, places and times are drawn, and between two steps it goes about where its navigation wants it. What its parts and its nodes keep is compared after each call, bit by bit.
 
 Stood in for: what `crawl` names; what its circle touches (0x1BD84C) and whether a line is free (0x20B438), for which ours is asked, so that both are told of the same; that its circle is found (0x19DEA4), which actions
 play (0x19E888, 0x1BECA4), her joint (0x5BC420), its point's shape (0x25B574), the minimap, the blackboard's section, the radar (0x1AE614, 0x1ED424, 0x1A4D30) and the doors (0x3A4164: `boss_checkpoints` has them).
-Not in it: that it takes hold of her, which ours leaves out: a step that would is taken without her. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+The number of the damage is asked of ours too (0x3D2264). What is kept of her while one holds her is drawn; the blackboard is locked, so she was never held before, and she has no part for her movement: `held_player` has what
+comes of that (0x253C50, 0x1437CC, 0x59FF8C). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
 import os
 from pathlib import Path
@@ -21,13 +22,14 @@ from crawl import S0, ai, bits, byte, found, guest, nan, node, real, room, said,
 
 f = lambda at, *all: [f"{word(at + each):x}" for each in all]                   # noqa: E731
 CIRCLE, POLYGONS, TOUCHES, LARVA, LARVA_SETTINGS = 0x6E74E0, 0x6E7610, 0x6E7638, 0x787ED0, 0x787DDC
+HURT = 0x2C0F40                               # a function of a life part; here in the place of the one that hurts her
 WAY = 0x3C                                    # in the node that follows: its way
 
 
 def follows(at, b, text):
     way = [f"{each:x}" for i in range(word(at + WAY + 0xC)) for each in guest.words(at + WAY + 0x18 + 0x18 * i, 2)]
     return [text(at + 0x1C), text(word(at + 0x103C)), *b(0x1070), text(word(at + 0x1074)), *b(0xF9C), *(f"{guest.words(at + 0xFB4, 1)[0] >> each & 0xFFFF:x}" for each in (0, 16)),
-            *f(at, 0x18, 0x34, 0x38, 0xF8C, 0xF90, 0xF94, 0xF98, 0x1034, 0x1040, 0x1044, 0x1050, 0x1058, 0x106C, 0x1048, 0x104C, 0x1054), "way", *way]
+            *f(at, 0x18, 0x34, 0x38, 0xF8C, 0xF90, 0xF94, 0xF98, 0x1034, 0x1040, 0x1044, 0x1050, 0x1058, 0x106C, 0x1048, 0x104C, 0x1054, 0x1038, 0x105C, 0x1064, 0x1068), "way", *way]
 
 
 KINDS = {
@@ -38,7 +40,7 @@ KINDS = {
 }
 for its, (table, record, base, makes, declares, keeps) in KINDS.items():
     ai.TABLES[its], ai.VTABLES[its], ai.BY_HASH[guest.hash_of(its.encode())], ai.NAME_AT[record], ai.MORE[its] = (record, base, makes, declares), table, record, its, keeps
-ai.NAMES.update({0x707C44: "entity_", 0x707C30: "_discovered", 0x708BE8: "run", 0x708BF8: "runinit", 0x708230: "", 0x708BF4: "runend", 0x7087D8: "LIFE", 0x7085F0: "impact", 0x708348: "frozen", 0x7087D0: "leftpush", 0x708BE4: "rightpush", 0x708B78: "relax", 0x708164: "death", 0x7181AC: "Stunned", 0x733C38: "leftpushshort", 0x733C34: "rightpushshort", 0x707D38: "Absorb", 0x708DE4: "SteeringRepulsion", 0x70855C: "Ignore Follow Path"})
+ai.NAMES.update({0x707C44: "entity_", 0x707C30: "_discovered", 0x708BE8: "run", 0x708BF8: "runinit", 0x708230: "", 0x708BF4: "runend", 0x7087D8: "LIFE", 0x7085F0: "impact", 0x708348: "frozen", 0x7087D0: "leftpush", 0x708BE4: "rightpush", 0x708B78: "relax", 0x708164: "death", 0x7181AC: "Stunned", 0x733C38: "leftpushshort", 0x733C34: "rightpushshort", 0x707D38: "Absorb", 0x707D34: "absorb", 0x707D3C: "absorbwithoutbone", 0x708AAC: "PLAYER", 0x758AA0: "PlayerHasBeenAbsorbedPreviously", 0x758AA4: "larvapanic", 0x708DE4: "SteeringRepulsion", 0x70855C: "Ignore Follow Path"})
 ours = None
 
 
@@ -79,11 +81,29 @@ def section_of_game(*_):
         uc.reg_write(guest.arm.UC_ARM_REG_PC, uc.reg_read(guest.arm.UC_ARM_REG_LR))
 
 
+def c_text(at):
+    return bytes(uc.mem_read(at, 64)).split(b"\0")[0].decode()
+
+
+def damage():
+    uc.reg_write(S0, int(send("damage", c_text(guest.arg(0)))[0], 16))
+    return 0
+
+
+def hurt():
+    hit = guest.arg(1)
+    if guest.arg(0) != ai.theirs.her_life:
+        raise SystemExit("another one is hurt")
+    said.append(" ".join(("hurt", *f(hit, 0x64, 4), f"'{guest.said(hit + 0x68)}'", str(byte(hit + 0xE)), "by", str(int(word(hit + 8) == ai.theirs.entity)), str(int(word(hit + 0x20) != 0)), "edge", *f(hit, 0x24), "at",
+                          *f(hit, *range(0x28, 0x4C, 4)), *f(hit, 0x50))))
+    return 0
+
+
 plays = lambda: int("Plays_" + guest.said(guest.arg(1)) in ai.now["tags"])       # noqa: E731
 STANDS = {
     0x1BD84C: touches, 0x20B438: crosses, 0x19DEA4: lambda: ai.theirs.colliders[1] if guest.said(guest.arg(1)) == "SteeringRepulsion" else 0, 0x19E888: plays, 0x1BECA4: plays, 0x5BC420: lambda: int("Has_Joint" in ai.now["tags"]),
-    0x25B574: lambda: int(word(ai.theirs.ai + 0x814) != 0 and ai.now["player"] != 0 and not ai.now["outside"]), 0x1AE614: lambda: 0, 0x1ED424: lambda: 0, 0x1A4D30: lambda: 0, 0x3A4164: lambda: 0, 0x3D2264: lambda: 0,
-    0x1EB828: lambda: int(guest.arg(0) == ai.theirs.movement or guest.arg(0) == ai.theirs.ai and guest.arg(1) == LARVA), 0x2C1148: lambda: 0,
+    0x25B574: lambda: int(word(ai.theirs.ai + 0x814) != 0 and ai.now["player"] != 0 and not ai.now["outside"]), 0x1AE614: lambda: 0, 0x1ED424: lambda: 0, 0x1A4D30: lambda: 0, 0x3A4164: lambda: 0, 0x3D2264: damage, 0x1E9878: lambda: word(guest.arg(0) + 0x12C), HURT: hurt,
+    0x1EB828: lambda: int(guest.arg(0) == ai.theirs.movement or guest.arg(0) == ai.theirs.ai and guest.arg(1) == LARVA or guest.arg(0) == ai.theirs.life), 0x2C1148: lambda: 0,
 }
 for at, its in STANDS.items():
     if at in guest.HOOKS:
@@ -117,11 +137,15 @@ class Original(crawl.Original):
         guest.put(self.entity + 0x5C, self.kind)
         guest.put(self.entity + 0x11C, bits(1.0))
         guest.put(self.hers + 0x160, self.model)
-        self.its_life = room(0x100)
-        guest.put(self.its_life + 8, self.entity)
+        self.its_life = self.life = room(0x100)
+        guest.put(self.life + 8, self.entity)
+        guest.put(self.life + 0x30, handle)
+        guest.put(self.entity + 0x12C, self.life)
+        guest.put(self.her_life, table := room(0x100))
+        guest.put(table + 0x8C, HURT)
+        self.keep_held(0, 0, 0, bits(-1.0), 0)
         guest.put(0x787DFC + 0x38, *map(bits, (3, 0.3, 1.7, 5)))
         guest.put(0x76F2C4, 0)                    # what does the tests, made once: its memory was taken back
-        guest.put(guest.GAME + 0x130, 0)
         self.part, self.colliders, self.handles = room(0x60), [], []
         guest.put(self.entity + 0x1A0, self.part)
         for i in range(5):
@@ -135,6 +159,12 @@ class Original(crawl.Original):
             guest.put(its + 0x74, shape)
             guest.put(its + 8, self.part if i in (1, 2) else 0)
 
+    def keep_held(self, who, free, panics, since, drained):
+        guest.put(guest.GAME + 0x130, (0, self.entity, self.hers)[who], free)
+        uc.mem_write(guest.GAME + 0x138, bytes([panics]))
+        guest.put(guest.GAME + 0x140, since)
+        uc.mem_write(guest.GAME + 0x144, bytes([drained]))
+
     def put_circle(self, which, x, y):
         guest.put(self.colliders[which] + 0x40, x)
         guest.put(self.colliders[which] + 0x50, y)
@@ -142,7 +172,7 @@ class Original(crawl.Original):
     def do(self, what, *given):
         if what == "there":
             self.paths = Paths(self.paths)
-        if what not in ("cave", "larva", "repels", "met", "step"):
+        if what not in ("cave", "larva", "held", "repels", "met", "step"):
             return super().do(what, *given)
         said.clear()
         if what == "cave":
@@ -155,6 +185,12 @@ class Original(crawl.Original):
                 x, y, radius = rest[3 * i:3 * i + 3]
                 self.put_circle(1 + i, x, y)
                 guest.put(word(self.colliders[1 + i] + 0x74) + 0x4C, radius)
+        elif what == "held":
+            *kept, time, bombed = given
+            self.keep_held(*kept)
+            guest.put(guest.GAME + 0x148, 0)
+            guest.put(guest.GAME + 0x1860, time)
+            uc.mem_write(self.life + 0xF4, bytes([bombed]))
         elif what == "larva":
             ice, factor, layers, ai.now["outside"], count = given
             uc.mem_write(self.frozen + 0x44, bytes([ice]))
@@ -203,6 +239,8 @@ class Original(crawl.Original):
         yield from lines
         a = self.ai
         yield " ".join(("larva", *(str(byte(a + at)) for at in (0x8F9, 0x8FA, 0x8FB)), str(ai.signed(guest.GAME + 0x148)), "drifts", *f(self.entity, 0x11C), "moves", *f(self.movement, 0x90, 0x9C)))
+        who, free = guest.words(guest.GAME + 0x130, 2)
+        yield f"held {0 if not who else 1 if who == self.entity else 2} {free:x} {byte(guest.GAME + 0x138)} {word(guest.GAME + 0x140):x} {byte(guest.GAME + 0x144)}"
 
 
 def some_tree(rng):
@@ -210,7 +248,7 @@ def some_tree(rng):
     some = lambda *all: [each for each in all if rng.random() < 0.6]                # noqa: E731
     follow = node("CFollowTargetAction", some(("sBoneToAttach", a(("DC_Grab", ""))), ("fSpeedMultiplierWhenFollow", a((2.5, 1.0))), ("fAcelerationWhenFollow", a((4.5, 20.0))), ("fVerticalTargetOffset", a((0.0, 30.0))),
                                               ("fVerticalOffsetWhenNoBone", a((17.0, 500.0))), ("fTimeToImproveWhenInFrustum", a((0.2, 1.0))), ("fSpeedMultiplierWhenSucking", 250.0), ("bShouldStartWithoutPreparation", a((0, 1))),
-                                              ("sShouldStartWithoutPreparation", a(("bYes", "bMissing"))), ("fTimeToChangePath", 3.0), ("sDamageID", "other"), ("fTimeToApplyDamage", 0.1), ("fTimeIgnoringBombs", 2.0)))
+                                              ("sShouldStartWithoutPreparation", a(("bYes", "bMissing"))), ("fTimeToChangePath", 3.0), ("sDamageID", a(("other", "fDamageMetroidDefault"))), ("fTimeToApplyDamage", 0.1), ("fTimeIgnoringBombs", 2.0)))
     attack = node("CCanMetroidAttackCondition", some(("bNegate", a((0, 0, 1))), ("fTimeInFrustum", a((0.4, 0.05))), ("sTimeInFrustum", a(("fLeft", "fNowhere")))))
     relax, has = node("CForceRelaxWhenTargetIsClose", []), node("CHasAttackOrderCondition", some(("bNegate", 1)))
     wait = node("CWaitAction", [("fTime", a((0.05, 0.5)))])
@@ -251,21 +289,22 @@ def requests(rng):
     rock = [bits(middle[i] + size * (math.sin, math.cos)[i](2 * math.pi * corner / corners)) for corner in range(corners) for i in (0, 1)]
     sizes = [u(20, 90) for _ in range(4)]
     yield ("cave", corners, *rock, *(bits(each) for i in range(4) for each in (u(-200, 200), u(-200, 200), sizes[i])))
-    frozen, plays_now, first = 0, [], True
+    frozen, plays_now, first, time, near = 0, [], True, u(0, 50), rng.random() < 0.5
     for turn in range(26):
         if rng.random() < 0.15:
             there = [each + u(-200, 200) for each in there]
-        if rng.random() < 0.04:
+        if rng.random() < (0.3 if near else 0.04):
             there = [each + u(-20, 20) for each in at]
         if rng.random() < 0.3:
-            plays_now = [each for each in ("runinit", "death", "impact", "frozen", "leftpush", "rightpush") if rng.random() < 0.15]
+            plays_now = [each for each in ("runinit", "death", "impact", "frozen", "leftpush", "rightpush", "absorb", "absorbwithoutbone") if rng.random() < 0.15]
             frozen = a((0, 0, 0, 2, 3))
-        tags = [*("Plays_" + each for each in plays_now), *(each for each, often in (("Has_Joint", 0.5), ("Stunned", 0.1), ("Absorb", 0.1), ("Ignore_AI", 0.05), ("Ignore_Follow_Path", 0.05)) if rng.random() < often)]
-        alone = math.dist(at, there) < 101 and struct.pack("<I", guest.hash_of(b"CFollowTargetAction")) in tree   # it would take hold of her
-        yield ("there", 1, 1, 0, 1, a((0, 1)), 0, a((0, 1, 1)), 1 if first or rng.random() < 0.97 else 2, 1, 0 if alone else int(first or rng.random() < 0.97), a((0, 1, 2, 9)), *map(bits, (*at, 0, *there, 0)), *tags)
-        found["alone"] += alone
+        tags = [*("Plays_" + each for each in plays_now), *(each for each, often in (("Has_Joint", 0.5), ("Stunned", 0.1), ("Absorb", 0.3), ("Ignore_AI", 0.05), ("Ignore_Follow_Path", 0.05)) if rng.random() < often)]
+        yield ("there", 1, 1, 0, 1, a((0, 1)), 0, a((0, 1, 1)), 1 if first or rng.random() < 0.97 else 2, 1, int(first or rng.random() < 0.97), a((0, 1, 2, 9)), *map(bits, (*at, 0, *there, 0)), *tags)
         yield ("at", *map(bits, (*at, 0, a((math.pi / 2, -math.pi / 2)), a((0, 60)), 0, 0, 0)))
         yield "larva", frozen, bits(a((0.5, -1.0))), a((0x09, 0x09, 0x20)), int(rng.random() < 0.05), a((0, 3))
+        time += 1 / 30
+        if first or rng.random() < 0.2:
+            yield "held", a((0, 0, 1, 2)), bits(u(0, 2)), int(rng.random() < 0.1), bits(a((-1.0, time - 1, time - 1, time + 0.05))), a((0, 1)), bits(time), int(rng.random() < 0.3)
         if by_order and (turn == 1 or rng.random() < 0.2):
             yield an_order(rng, paths, int(turn == 1 or rng.random() < 0.5))
         yield "goes", bits(a((1 / 30, 1 / 30, 1 / 60, 0.0)))
@@ -297,9 +336,14 @@ def main():
                 words = each.split()
                 if words[0] == "node" and words[2] in KINDS and line[0] == "step":
                     found[words[2]] += 1
+                    if words[2] == "CFollowTargetAction":
+                        state, *_, turns, _ = words[7], *each.split(" way")[0].split()
+                        found["drains"] += state == "3"
+                        found["circles"] += state == "4"
+                        found["waits to turn"] += turns == "3f800000"
                     found["on its way"] += words[2] == "CFollowTargetAction" and words[-1] != "way"
                     found["around a corner"] += words[2] == "CFollowTargetAction" and len(each.split(" way ")[-1].split()) > 4
-                elif words[0] in ("plays", "answers", "struck", "passes"):
+                elif words[0] in ("plays", "answers", "struck", "passes", "hurt", "held"):
                     found[" ".join(words[:2])] += 1
                 elif words[0] == "goes" and " by 4 " in each:
                     found["steers"] += 1
@@ -309,7 +353,7 @@ def main():
                 pairs = [(a, b) for a, b in zip(wanted, got) if a != b] or [(wanted, got)]
                 raise SystemExit(f"request {count}: {past[-6:]}" + "".join(f"\n  original {one}\n  ours     {other}" for one, other in pairs[:5]))
     cases = ("steers", "turns back", "keeps off the rock", "keeps off another", "with a normal", "a wall is between", "nothing is between", "on its way", "around a corner", "counted", "plays run", "plays runinit", "plays relax", "plays leftpush",
-             "plays leftpushshort", "plays rightpush", "plays rightpushshort", "answers 0", "answers 2", *KINDS)
+             "plays leftpushshort", "plays rightpush", "plays rightpushshort", "plays runend", "plays absorb", "plays absorbwithoutbone", "plays impact", "hurt 4000000", "held 1", "held 2", "drains", "circles", "waits to turn", "answers 0", "answers 2", *KINDS)
     if min(found[each] for each in cases) < 20:
         raise SystemExit(f"hardly any of something: {found}")
     print(f"{count} requests alike: " + ", ".join(f"{found[each]} {each}" for each in cases))

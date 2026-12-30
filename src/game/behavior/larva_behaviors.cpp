@@ -1,22 +1,29 @@
 #include "game/behavior/larva_behaviors.h"
 
+#include <cmath>
 #include <string>
 
 #include "crt/arm_float.h"
+#include "crt/float_math.h"
 #include "game/behavior/node_values.h"
 #include "game/behavior/target_conditions.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
 #include "game/collision/space.h"
+#include "game/combat/damage_source.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class.h"
+#include "game/world/attack_component.h"
+#include "game/world/ball_movement.h"
+#include "game/world/collision_component.h"
 #include "game/world/ai_steering.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
+#include "game/world/held_player.h"
 #include "game/world/larva_ai.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_shapes.h"
@@ -82,12 +89,18 @@ bool goes_through_blocks(const CEntity* entity) {
     return ai && ai->own() && ai->own()->m_through_blocks;
 }
 
+CLarvaMetroidLifeComponent* larva_life_of(const CEntity& larva) { return dynamic_cast<CLarvaMetroidLifeComponent*>(larva.way(Way::kLife)); }
+
+float squared_between(const CEntity& a, const CEntity& b) {
+    const Vector3 &one = a.place.place(), &other = b.place.place();
+    const float x = canonical(one.x - other.x), y = canonical(one.y - other.y), z = canonical(one.z - other.z);
+    return x * x + y * y + z * z;
+}
+
 // As the original compares it.
 bool is_near(const CEntity& a, const CEntity& b) {
     constexpr int32_t kNear = 0x461C4000;            // 100, squared
-    const Vector3 &one = a.place.place(), &other = b.place.place();
-    const float x = canonical(one.x - other.x), y = canonical(one.y - other.y), z = canonical(one.z - other.z);
-    return plane::whole(x * x + y * y + z * z) < kNear;
+    return plane::whole(squared_between(a, b)) < kNear;
 }
 
 bool was_found(const CEntity& larva) {
@@ -101,6 +114,11 @@ bool was_found(const CEntity& larva) {
 
 void CFollowTargetAction::begin() {
     CAIComponent* const ai = ai_of(m_entity);
+    m_hit = Hit();
+    m_hit.m_kinds = kAbsorbing;
+    m_hit.m_without_reaction = true;
+    m_hit.m_damage_name = m_damage;
+    m_hit.m_damage = attack_damage(m_damage.c_str());
     if (ai) {
         m_speed = 0;
         m_goal = {0, 0};
@@ -114,9 +132,127 @@ void CFollowTargetAction::begin() {
 }
 
 BehaviorStatus CFollowTargetAction::run(float delta) {
+    if (m_heeds_no_bomb > 0) m_heeds_no_bomb = canonical(m_heeds_no_bomb - delta);
     if (m_state == State::kBegins) set_off();
+    const CEntity* const target = target_of(*m_entity);
+    const CEntity* const holds = holds_player();
+    if (target && m_state == State::kFollows) {
+        if (holds) begin_to_circle();
+        else if (is_near(*target, *m_entity)) take_hold();
+    } else if (m_state == State::kCircles && !holds) {
+        m_turns_first = true;
+        set_off();
+    } else if (m_state == State::kDrains && holds && holds != m_entity) {
+        let_go(false);
+        begin_to_circle();
+    }
     if (m_state == State::kFollows) follow(delta);
+    else if (m_state == State::kDrains) drain(delta);
+    else if (m_state == State::kCircles) circle(delta);
     return kRunning;
+}
+
+void CFollowTargetAction::begin_to_circle() {
+    constexpr uint16_t kCirclersKeepOff = 0xA0;
+    m_state = State::kCircles;
+    m_speed_now = m_first_speed, m_change_now = m_first_change;
+    m_for = m_circles_for = 0;
+    m_keeps_off = kCirclersKeepOff;
+}
+
+// It hurts her at once.
+void CFollowTargetAction::take_hold() {
+    start_action(*m_entity, "runend");
+    m_state = State::kDrains;
+    m_speed = m_first_speed;
+    const CEntity* const player = game_entities().m_player.get();
+    if (auto* const ball = player ? dynamic_cast<CMorphBallMovement*>(player->way(Way::kMorphBallMovement)) : nullptr) ball->taken_hold_of();
+    m_since_hurt = m_hurts_every;
+    if (auto* const life = larva_life_of(*m_entity)) life->was_bombed();
+    m_entity->drift_factor = 1.0f;
+    hold_player(true);
+}
+
+void CFollowTargetAction::let_go(bool hit) {
+    start_action(*m_entity, hit ? "impact" : "relax");
+    set_holder(nullptr);
+    hold_player(false);
+    if (m_entity->actor_class) m_entity->drift_factor = m_entity->actor_class->mE8;
+}
+
+// It stays at that joint of hers, or over her when she has none, as the ball.
+void CFollowTargetAction::drain(float delta) {
+    constexpr float kFasterBySecond = 10.0f;
+    constexpr int32_t kThere = 0x44610000;           // 30, squared
+    static const StringId kAtJoint("absorb"), kOverHer("absorbwithoutbone");
+    if (auto* const life = larva_life_of(*m_entity); life && life->was_bombed() && m_heeds_no_bomb <= 0) return let_go(true);
+    hold_player(true);
+    CAINavigationComponent* const navigation = goes_by(m_entity);
+    CEntity* const target = target_of(*m_entity);
+    if (navigation && target) {
+        Vector3 to = target->place.place();
+        if (m_entity->way(Way::kAnimation)) {
+            if (!action_has(*m_entity, "Absorb")) start_action(*m_entity, "runend");
+            const bool drains = action_goes_on(*m_entity, kAtJoint) || action_goes_on(*m_entity, kOverHer);
+            const bool at_joint = *m_joint.c_str() && target->way(Way::kModelUpdater) && place_of_joint(*target, StringId(m_joint.c_str()), &to);
+            if (!at_joint) to.y = canonical(to.y + m_above_without_joint);
+            if (drains) start_action(*m_entity, at_joint ? kAtJoint.c_str() : kOverHer.c_str(), kOnlyAfter);
+            to.y = canonical(to.y + m_above);
+            set_holder(m_entity);
+            if (drains || plane::whole(squared_between(*target, *m_entity)) <= kThere) {
+                m_speed = m_speed_draining;
+            } else {
+                m_speed = canonical(m_speed + canonical(delta * kFasterBySecond));
+                if (m_speed <= m_first_speed) m_speed = m_first_speed;
+                else if (m_speed_draining <= m_speed) m_speed = m_speed_draining;
+            }
+        }
+        NavigationOrder order;
+        order.kind = NavigationOrder::Kind::kStand;
+        order.look = Vector3{0, 0, 0};
+        order.how_much = m_speed;
+        order.place = to;
+        navigation->order(order, true);
+    }
+    m_since_hurt = canonical(m_since_hurt + delta);
+    if (m_hurts_every <= m_since_hurt && !is_drain_put_off()) {
+        if (target) hurt(*target);
+        m_since_hurt = 0;
+    }
+}
+
+void CFollowTargetAction::hurt(CEntity& her) {
+    auto* const life = dynamic_cast<CLifeComponent*>(her.way(Way::kLife));
+    if (!life) return;
+    Hit hit = m_hit;
+    auto* const own = dynamic_cast<CCollisionComponent*>(m_entity->way(Way::kCollision));   // FIX (A): the original reads through null
+    hit.m_touched = own ? own->find_marked(0x80) : nullptr;   // its own, not that of who is hit
+    hit.m_by = m_entity;
+    const Vector3 &from = m_entity->place.place(), &at = her.place.place();
+    const float x = canonical(from.x - at.x), y = canonical(from.y - at.y), z = canonical(from.z - at.z);
+    const float by = canonical(1.0f / canonical(canonical(std::sqrt(canonical(canonical(canonical(x * x) + canonical(y * y)) + canonical(z * z)))) + 0x1.a36e2ep-14f));
+    const Vector3 way{canonical(x * by), canonical(y * by), canonical(z * by)};
+    hit.m_edge = ShapeListener::kNoEdge;
+    hit.m_contact = {at, way, {-way.x, -way.y, -way.z}, 0, Contact::kAt | Contact::kNormal | Contact::kToward};
+    life->hit(hit);
+}
+
+// Up and down, and to and fro, over her. The farther the faster.
+void CFollowTargetAction::circle(float delta) {
+    constexpr float kOver = 250.0f, kNear = 1.5f;
+    constexpr int32_t kFar = 0x48742400, kThere = 0x461C4000;   // 500 and 100, squared
+    const CEntity* const target = target_of(*m_entity);
+    if (!target) return;
+    m_circles_for = canonical(m_circles_for + delta);
+    Vector2 to = xy(target->place.place());
+    to.y = canonical(canonical(kOver + canonical(crt::f32_sin(canonical(m_circles_for * 3.0f)) * 50.0f)) + to.y);
+    to.x = canonical(to.x + canonical(crt::f32_sin(canonical(m_circles_for * 1.2f)) * 200.0f));
+    const Vector2 way = plane::minus(to, xy(m_entity->place.place()));
+    const int32_t square = plane::whole(plane::dot(way, way));
+    const bool is_far = kFar < square;
+    m_speed = is_far ? m_speed_now : kNear;
+    m_change_a_second = is_far ? m_change_now : square <= kThere ? 0.0f : 1.0f;
+    go_to(to);
 }
 
 bool CFollowTargetAction::find_way_there(const Vector2& from, float radius, bool through_blocks) {
@@ -154,6 +290,8 @@ void CFollowTargetAction::set_off() {
 void CFollowTargetAction::follow(float delta) {
     constexpr float kTurnsBackBelow = 0.3f;
     constexpr int32_t kOutOfView = 0x3FC00000;       // 1.5 seconds
+    if (m_turns_first && action_goes_on(*m_entity, StringId("runinit"))) return;
+    m_turns_first = false;
     const CAIComponent* const ai = ai_of(m_entity);
     const CAINavigationComponent* const navigation = goes_by(m_entity);
     const SteeringMode* const steers = navigation ? steering_of(*navigation) : nullptr;
@@ -227,6 +365,7 @@ void CFollowTargetAction::go_to(const Vector2& there) {
 
 void CFollowTargetAction::ends(BehaviorStatus) {
     if (!m_entity) return;                           // FIX (A): the original reads through null
+    if (m_state == State::kDrains) let_go(false);
     if (m_entity->actor_class) m_entity->drift_factor = m_entity->actor_class->mE8;
     if (CAINavigationComponent* const navigation = goes_by(m_entity)) {
         NavigationOrder stops;

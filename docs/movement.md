@@ -210,7 +210,7 @@ looks to the wall, unless she aims down on a slant.
 
 Then her speed goes, and in the next step (0x36E3D4) she is put there, turned to the edge, plays "borderup" and counts as landed. The bosses' fights and the triggers' switch don't forbid it.
 
-**Left out by name:** what forbids the ball's way from an edge (the game's +0x130).
+While a Metroid drains her she can't go on from an edge as the ball ([larva.md](larva.md)).
 
 ## Samus crouches
 
@@ -447,8 +447,8 @@ along x goes along the floor.
 - **Aside:** when the ball's middle is more than half its size (+0xC0) to one side of the bomb, it also gets 600 to that side, and 600 more on a wall when that is up or down. What it had along there stays.
 - **Nothing slows it** without the stick (+0x306) until it is on the ground or the stick turns it round in the air (+0x307, +0x308).
 
-While the player is slowed the speed is 0.72 of that, and less with each throw before the ball is on the ground again (+0x4BC, `CTunableMorphBallMovement`'s five factors). Left out: that something may forbid it (the game's +0x130 and +0x134, which hold off the Spider Ball too; what sets them wasn't
-found). The Spider Ball lets go when the bomb is near enough, and is thrown like any other.
+While the player is slowed the speed is 0.72 of that, and less with each throw before the ball is on the ground again (+0x4BC, `CTunableMorphBallMovement`'s five factors). While a Metroid drains her
+no bomb throws it ([larva.md](larva.md)). The Spider Ball lets go when the bomb is near enough, and is thrown like any other.
 
 **The Spring Ball.** With the item "ITEM_SPRING_BALL" the jump button (0x342FD0, 0x342B48) sends the ball up at 1510, or at 1740 with the High Jump Boots: some 300 and 400 high while the button is held, and much less when it is let go early. It must be on the ground, and not on
 a block that gives way under it. While the player is slowed it jumps at 0.72 of that. The jump has two sounds, of which chance takes one. Where it jumped and how far it came (+0x340 to +0x350) is kept by the original, and nothing in the ball's own code reads it.
@@ -480,7 +480,7 @@ In Area 1 it climbs the shaft to the last save station: up the left wall, along 
 - **A puff** as it takes hold after the air, half as large, of dust or of oil (in 0x341EC8), and **a splash** as it comes to oil that it can't hold on to (0x34034C).
 
 **Left out:** the boost, way 3; that the hits of one boss, of the class `CManicMinerBotAIComponent`, throw it off
-walls too (0x34093C), and that a bomb does nothing on a part named as that one's stunned head (0x5B23C0); the game's +0x130, the Energy Shield's state, which forbids it; and the game's +0x144, which does too and wasn't looked into.
+walls too (0x34093C), and that a bomb does nothing on a part named as that one's stunned head (0x5B23C0). While a Metroid drains her it can't hold on ([larva.md](larva.md)).
 
 
 ## Samus walks and runs

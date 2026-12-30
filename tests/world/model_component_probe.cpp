@@ -197,6 +197,7 @@ void add_told() {
         lua_pushcclosure(L, [](lua_State* state) {
             std::printf("call Told.%s ", lua_tostring(state, lua_upvalueindex(1)));
             const bool is_flag = lua_isboolean(state, 1);
+            if (lua_isboolean(state, 2)) return std::printf("%s %s\n", lua_toboolean(state, 1) ? "yes" : "no", lua_toboolean(state, 2) ? "yes" : "no"), 0;
             std::printf(is_flag ? "%s\n" : "[%s]\n", is_flag ? lua_toboolean(state, 1) ? "yes" : "no" : lua_gettop(state) && !lua_isnil(state, 1) ? lua_tostring(state, 1) : "");
             return 0;
         }, 1);

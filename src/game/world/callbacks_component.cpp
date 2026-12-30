@@ -328,6 +328,15 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             else script::call(function.c_str(), {first.c_str()});
             return;
         }
+        case 235: {   // 0x003593F4, with two texts, of which each is a yes if it has "true" in it
+            static const StringId kFunction("LUA Function"), kFirst("Param1"), kSecond("Param2");
+            String function, first, second;
+            arguments->get(kFunction.hash(), &function);
+            arguments->get(kFirst.hash(), &first);
+            arguments->get(kSecond.hash(), &second);
+            script::call(function.c_str(), {std::strstr(first.c_str(), "true") != nullptr, std::strstr(second.c_str(), "true") != nullptr});
+            return;
+        }
         case 79: {   // 0x003592F0
             static const StringId kFunction("LUA Function");
             String function;

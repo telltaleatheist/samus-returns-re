@@ -2,11 +2,14 @@
 #pragma once
 #include <cstdint>
 
+#include "game/base/handle.h"
 #include "game/input/button_layout.h"
 #include "game/reflection/class.h"
 #include "game/reflection/declare.h"
 
 namespace msr::game {
+
+class CEntity;
 
 // vtable 0x006CBEA8
 class CPlayerInfo : public CTypedObject {
@@ -18,7 +21,14 @@ class CPlayerInfo : public CTypedObject {
 
     // +0x04 not kept, 28 bytes: the two button layouts: input/button_layout.h
     const ButtonLayout* m_layout = nullptr;                          // +0x20, the one in use
-    // +0x24 not kept, 49 bytes: some of it is in the game object (game_object.h, from +0x124 on)
+    // +0x24 not kept, 12 bytes: in the game object (game_object.h, from +0x124 on), and so what comes at +0x48
+    Handle<CEntity> m_held_by;                                       // +0x30, a Metroid that drains her: held_player.h. There a plain pointer
+    float m_free_for = 0;                                            // +0x34, seconds since none has hold of her
+    bool m_panics = false;                                           // +0x38
+    // +0x3C not kept, 4 bytes: a number that stays 0
+    float m_drains_from = -1;                                        // +0x40, the game's time from which on she is drained, once she was taken hold of for the first time
+    bool m_is_drained = false;                                       // +0x44
+    // +0x48 not kept, 13 bytes: see above; and the wind of a boss
     bool m_ice_first = false;                                        // +0x55, an enemy that is hit may freeze before its AI is asked about the hit
     int32_t m_hazards = 0;                                           // +0x58, how many places of hazard she is in, by the level's scripts
     int32_t m_heat_zones = 0;                                        // +0x5C, how many hot ones

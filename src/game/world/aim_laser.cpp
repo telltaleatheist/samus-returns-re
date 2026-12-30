@@ -18,6 +18,7 @@
 #include "game/world/fx_component.h"
 #include "game/world/grapple_point.h"
 #include "game/world/gun_component.h"
+#include "game/world/held_player.h"
 #include "game/world/level_shapes.h"
 #include "game/world/projectile_movement.h"
 
@@ -37,13 +38,13 @@ float product(const Vector3& a, const Vector3& b) { return canonical(canonical(c
 float length(const Vector3& of) { return canonical(std::sqrt(product(of, of))); }
 Line line(const Vector3& from, const Vector3& to) { return {{from.x, from.y}, {to.x, to.y}, {canonical(to.x - from.x), canonical(to.y - from.y)}}; }
 
-// The contact that is nearest to a place, its z too. vtable 0x006E7704. Left out: a collider that it passes, "bodyAbsorb" of the entity at the game object's +0x130,
-// which nothing ported sets.
+// The contact that is nearest to a place, its z too. vtable 0x006E7704. It passes one collider: that of the Metroid that drains her.
 class NearestOfAll : public FirstTouch {
  public:
     static constexpr uint32_t k3dsSize = 0x64;
-    explicit NearestOfAll(const Vector3& from) : m_from(from) {}
+    NearestOfAll(const Vector3& from, const Collider* passes) : m_from(from), m_passes(passes) {}
     uint32_t touched(const Touch& touch) override {   // @ 0x006BAFBC
+        if (m_passes && touch.m_collider.get() == m_passes) return 0;
         const auto squared_to = [&](const Touch& of) { const Vector3 way = apart(m_from, of.m_contact.m_at); return product(way, way); };
         if (m_any && !(canonical(squared_to(m_touch) - squared_to(touch)) > 0)) return 0;
         m_any = true;
@@ -54,7 +55,7 @@ class NearestOfAll : public FirstTouch {
     // +0x3C not kept, 20 bytes: the same three once more
     bool m_any = false;                              // +0x50
     Vector3 m_from;                                  // +0x54
-    // +0x60 not kept, 4 bytes: the collider that it passes
+    const Collider* m_passes;                        // +0x60
 };
 
 void color(HeldEffect& effect, uint32_t which, const Vector3& color, float alpha) {
@@ -130,7 +131,10 @@ void CAimComponent::step_laser(float delta) {
         from = at_back.m_touch.m_contact.m_at;
         behind = length(apart(from, muzzle));
     }
-    NearestOfAll touches(from);
+    static const StringId kBody("bodyAbsorb");
+    const CEntity* const drains = holds_player();
+    auto* const its_colliders = drains ? dynamic_cast<CCollisionComponent*>(drains->way(Way::kCollision)) : nullptr;
+    NearestOfAll touches(from, its_colliders ? its_colliders->find(kBody) : nullptr);
     bool hits = space.test_line(kGeneric | kPlayerCollisions | kHittableEnemy | kHittableProp | kHittableEnemyNoAutoaim, line(from, end), &touches);
     const Vector3 at = touches.m_touch.m_contact.m_at;
     const Collider* const struck = hits ? touches.m_touch.m_collider.get() : nullptr;

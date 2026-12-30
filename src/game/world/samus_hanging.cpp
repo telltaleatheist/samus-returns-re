@@ -19,6 +19,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
+#include "game/world/held_player.h"
 #include "game/world/level_shapes.h"
 #include "game/world/player_change.h"
 #include "game/world/life_component.h"
@@ -340,7 +341,7 @@ bool CSamusMovement::has_room_after(const StringId& action, Shape* shape, uint16
     return true;
 }
 
-// Where only the Morph Ball has room she becomes it: the action's own event asks for the change. Left out: that something forbids it (the game's +0x130), which nothing ported does.
+// Where only the Morph Ball has room she becomes it: the action's own event asks for the change. Not while a Metroid drains her.
 bool CSamusMovement::climb(StepFrame& frame) {
     static const StringId kClimb("hangclimb"), kClimbAsBall("hangclimb2mb"), kBall("ITEM_MORPH_BALL");
     CAnimationComponent* const its = animation_of(*entity);
@@ -356,7 +357,7 @@ bool CSamusMovement::climb(StepFrame& frame) {
     }
     CEntity* const ball = g_game->m_entities ? g_game->m_entities->m_second_player.get() : nullptr;
     auto* const balls = ball ? dynamic_cast<CCharacterMovement*>(ball->way(Way::kPlayerMovement)) : nullptr;
-    if (!balls || !has(kBall)) return false;
+    if (!balls || !has(kBall) || holds_player()) return false;
     balls->find_collider();
     const Collider* const round = balls->m_by_action ? balls->m_by_action : balls->m_usual;
     if (!has_room_after(kClimbAsBall, round ? round->m_shape.get() : nullptr, m1C8, frame.from.place(), &there)) return false;

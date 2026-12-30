@@ -22,6 +22,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
+#include "game/world/held_player.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/spawn_point.h"
@@ -55,7 +56,7 @@ void is_found(const CEntity& larva) {
     if (g_minimap && g_minimap->m_shown) g_minimap->m_shown->find_metroid(StringId(group));
 }
 
-Struck CCharClassMetroidAIComponent::struck(const CEntity& own) const { return is_frozen(own) ? Struck::kBlocked : Struck::kPushed; }
+Struck CCharClassMetroidAIComponent::struck(const CEntity& own) const { return holds_player() || is_frozen(own) ? Struck::kBlocked : Struck::kPushed; }
 
 void CMetroidAIComponent::declare(Declare<CMetroidAIComponent>& d) {
     using C = CMetroidAIComponent;
@@ -163,7 +164,8 @@ void CMetroidAIComponent::died(const Hit& hit) {
 }
 
 Passes CLarvaMetroidLifeComponent::lets_through(uint32_t kinds, const Collider*) const {
-    if (!(kinds & (kBomb | kPowerBomb)) && entity && action_has(*entity, "Absorb")) return Passes::kUnmet;
+    if (kinds & (kBomb | kPowerBomb)) m_was_bombed = true;
+    else if (entity && action_has(*entity, "Absorb")) return Passes::kUnmet;
     return kinds & kPlasmaBeam ? Passes::kYes : Passes::kNo;
 }
 

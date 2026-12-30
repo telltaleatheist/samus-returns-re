@@ -37,9 +37,11 @@ Everything not named otherwise starts at 0, empty or "no name".
 | +0x0F0, +0x0F4 | handles: the first and second player | `GetDefaultPlayer`, `GetSecondaryPlayer` |
 | +0x0F8 | handle: a third entity, shown in the player's place in 0x24FD90 | 0x24FD90, 0x130668 |
 | +0x0FC | handle: the player now. `GetPlayer`, 275 callers | 0x1A5654 |
-| +0x100 | the button layouts, at +0x20 the one in use ([input.md](input.md)); then what is kept about where the player is (0x94 bytes in all). Scripts know it as `CPlayerInfo`, from `Game.GetPlayerInfo` ([lua.md](lua.md)): | 0x115674, 0x115B40, 0x1437CC |
+| +0x100 | the button layouts, at +0x20 the one in use ([input.md](input.md)); then what is kept about where the player is (0x94 bytes in all). Scripts know it as `CPlayerInfo`, from `Game.GetPlayerInfo` ([lua.md](lua.md)): | 0x115674, 0x115B40 |
 | +0x124, +0x128 | how many waters the player is in, and how many places slow them ([triggers.md](triggers.md)) | 0x252EDC, 0x15C97C, 0x3239B0 |
 | +0x12C, +0x12D | the player's chest is under, and the ears | 0x253ACC, 0x253290 |
+| +0x130 to +0x144 | the Metroid that drains the player, and how that goes ([larva.md](larva.md)) | 0x1437CC, 0x253C50 |
+| +0x148 | how many Metroids are after her (the same) | 0x36A338 |
 | +0x194, +0x1D4, +0x214 | three pooled lists: entities to delete; handles of those to take out; entities to add | 0x18002C; 0x1A5528; 0x1C5CE8 |
 | +0x410 | handle: the camera entity, found again by 0x144CE8 when empty | 0x144CE8 |
 | +0x7B9 | entities' AI is on | `EnableAI`, 0x26CDA8 |

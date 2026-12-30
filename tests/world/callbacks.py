@@ -20,7 +20,7 @@ from model_component import FOLDER, ONE, SHADERS, at, byte, call, files, hexed, 
 
 CUTSCENES, PLAYER_OF, GAME = 0x76F320, 0x1A5654, 0x76F314
 STEP = struct.unpack("<f", bytes.fromhex("8988083d"))[0]   # a 30th
-SOUNDS, OF_MODEL, GOES, SCRIPT, PLAIN_SCRIPT, FADES, SEEN, SHOWN, MUSIC, HOLDS, ENDS, SHAKES, SLOWS = (0, 45), (77, 78, 162, 163, 224), 60, 234, 79, (56, 57), (80, 81), 85, 232, 233, 55, 153, 229
+SOUNDS, OF_MODEL, GOES, SCRIPT, TWO_FLAGS, PLAIN_SCRIPT, FADES, SEEN, SHOWN, MUSIC, HOLDS, ENDS, SHAKES, SLOWS = (0, 45), (77, 78, 162, 163, 224), 60, 234, 235, 79, (56, 57), (80, 81), 85, 232, 233, 55, 153, 229
 MATERIALS = 0x14   # of a model's file
 NAMES = 0x603B8C   # the initializer of the names that code compares with
 TRUE = 0x75D8DC
@@ -61,7 +61,11 @@ def goes():
 
 
 def script():
-    given, is_flag = files.arg(2), files.text_at(files.arg(1)) == "b"
+    given, kinds = files.arg(2), files.text_at(files.arg(1))
+    if kinds == "bb":
+        out.append(f"call {files.text_at(files.arg(0))} {('no', 'yes')[given & 1]} {('no', 'yes')[files.arg(3) & 1]}")
+        return 1
+    is_flag = kinds == "b"
     value = ("no", "yes")[given & 1] if is_flag else bytes(uc.mem_read(given, 16)).split(b"\0")[0].decode() if given else ""   # it is on the stack
     out.append(f"call {files.text_at(files.arg(0))} " + (value if is_flag else f"[{value}]"))
     return 1
@@ -252,6 +256,8 @@ def of_model(rng, kind, parts, materials):
         return [("Node", "s", rng.choice((*parts, "none")))] if rng.random() < 0.95 else []
     if kind == SCRIPT:
         return [("LUA Function", "s", rng.choice(("Told.One", "Told.Two"))), ("Param1", "s", rng.choice(("LE_One", "true", "untrue", "True", "tru", "", "false")))]
+    if kind == TWO_FLAGS:
+        return [("LUA Function", "s", rng.choice(("Told.One", "Told.Two"))), *((each, "s", rng.choice(("true", "true", "untrue", "True", "tru", "", "false"))) for each in ("Param1", "Param2") if rng.random() < 0.9)]
     if kind == PLAIN_SCRIPT:
         return [("LUA Function", "s", rng.choice(("Told.One", "Told.Two")))]
     if kind in FADES:
@@ -315,12 +321,12 @@ def drawn(rng):
             yield "sounds", hears
         if rng.random() < 0.1:
             yield "ask", "SetVisible", 1, rng.choice(("00", "01"))
-        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, *SEEN, SHOWN, SHOWN, MUSIC, HOLDS, SHAKES, SHAKES, SLOWS, *([ENDS] if hears != "none" else []), rng.choice((-1, 26, 0xF9, 0x7FFF))))
+        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, TWO_FLAGS, TWO_FLAGS, PLAIN_SCRIPT, *FADES, *SEEN, *SEEN, SHOWN, SHOWN, MUSIC, HOLDS, SHAKES, SHAKES, SLOWS, *([ENDS] if hears != "none" else []), rng.choice((-1, 26, 0xF9, 0x7FFF))))
         if rng.random() < 0.1:   # the time is always said: without it the original takes what its stack holds
             yield "happens", GOES, values([("Time To Delete", "f", rng.choice((0.0, -0.0, 0.0, 0.5, 2.0, -1.0, float("nan"))))]), rng.choice(("bf800000", "bf800000", "00000000", "3f000000", "7fc00000"))
         if kind in SEEN:
             yield "times", rng.randrange(1, 60)
-        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, SHOWN, MUSIC, HOLDS, ENDS, SHAKES, SLOWS) else sound(rng, kind))
+        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT, TWO_FLAGS, PLAIN_SCRIPT, *FADES, *SEEN, SHOWN, MUSIC, HOLDS, ENDS, SHAKES, SLOWS) else sound(rng, kind))
         yield ("colors",)
         if rng.random() < 0.1:
             yield ("away",)
