@@ -78,7 +78,7 @@ One use goes through numbered states (`src/game/base/numbered_states.h`, 0x6A65F
 
 **It may hold the player** as both actions play, so that Samus goes along with it: "Held by a thing", below.
 
-**Left out** of it: what the lower screen's menu is told (0x2FAED4).
+As she comes the HUD's panels are locked (0x2FAED4; [menus.md](menus.md), "The lock of the panels").
 
 ## The ship
 
@@ -105,7 +105,7 @@ The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE
 
 Ours waits by the same: `music_stream_is_there` in `src/game/world/sound_there.cpp`, for the ship too.
 
-**Left out:** what the lower screen's menu is told (0x480BD8, 0x49ADC8).
+The HUD's panels are locked meanwhile ([menus.md](menus.md), "The lock of the panels"). **Left out:** what else the lower screen's menu is told (0x49ADC8).
 
 ## The places that fill up missiles or energy
 
@@ -116,7 +116,7 @@ Ours waits by the same: `music_stream_is_there` in `src/game/world/sound_there.c
 - **Its sign is in the map's legend** from the first time that Samus tried it, as a save station's: "ammorecharge" or "energyrecharge" becomes 2.
 - **An event of Samus's action, 37, lights it up** (0x2DD5A8, then the platform's 0x519C94): three effects of its own shine once, two at the eyes and one around it (0x3A2434, 0x3A7C84). Their names are fields of the class, "eyeglowr", "eyeglowl" and "recharge".
 
-**Left out:** what the lower screen's menu is told (0x480BD8, by 0x3A2404 and 0x3A7C54).
+The HUD's panels are locked meanwhile (0x3A2404, 0x3A7C54; [menus.md](menus.md), "The lock of the panels").
 
 ## The elevator
 
@@ -146,7 +146,7 @@ Ours waits by the same: `music_stream_is_there` in `src/game/world/sound_there.c
 
 Who begins at a station's starting point without knowing another station stays in it: it can't be used then (0x5C3744), so its use never comes to the end that lets her go. Only a try that puts her there comes to that; a ride goes to one that she knows from one that she knows.
 
-**Left out:** what the HUD is told (0x480BD8), and the first time's lesson about touching the map (state 0x16 of the menu), which says nothing that is true here.
+**Left out:** the first time's lesson about touching the map (state 0x16 of the menu), which says nothing that is true here.
 
 ## Held by a thing
 

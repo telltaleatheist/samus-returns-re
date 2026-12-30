@@ -211,6 +211,29 @@ void play_with_hud_again(const ObjectRef& menu) {
     if (auto* const there = static_cast<CIngameMenu*>(menu.get())) there->play_with_hud();
 }
 
+static CIngameMenu* menu_of_play() { return g_game ? static_cast<CIngameMenu*>(g_game->m_menu_of_play.get()) : nullptr; }
+
+void lock_panels(const LitPanels& stay_lit) {
+    if (CIngameMenu* const menu = menu_of_play()) menu->lock_panels(stay_lit);
+}
+
+void unlock_panels() {
+    if (CIngameMenu* const menu = menu_of_play()) menu->unlock_panels();
+}
+
+void unlock_panels_for_abilities() {
+    if (CIngameMenu* const menu = menu_of_play()) menu->unlock_for_abilities();
+}
+
+bool panels_are_locked() {
+    const CIngameMenu* const menu = menu_of_play();
+    return menu && menu->m_is_locked;
+}
+
+void let_abilities_unlock(bool let) {
+    if (CIngameMenu* const menu = menu_of_play()) menu->m_abilities_dont_unlock = !let;
+}
+
 void cover_upper_screen(const ObjectRef& menu, const Color& color) {
     if (auto* const there = static_cast<CIngameMenu*>(menu.get())) there->color_top(color);
 }

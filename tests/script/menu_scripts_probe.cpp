@@ -618,6 +618,12 @@ void show_ingame_part(const std::string& path) {
 }
 
 // The window that asks, on the requests of message_window.py.
+void show_lock(const CIngameMenu& m) {
+    std::printf("lock %d%d%d%d%d %d", m.m_is_locked, m.m_stay_lit.upper, m.m_stay_lit.lower, m.m_stay_lit.side, m.m_stay_lit.map, m.m_abilities_dont_unlock);
+    for (const float light : m.m_panel_light) show(light);
+    std::printf("\n");
+}
+
 void show_message(const CIngameMenu& menu) {
     show_ingame_part("LowerComposition.LowerInfoComposition.DNAFlare");
     for (const char* const part : {"", ".USMComposition"}) show_ingame_part(std::string("USSEF") + part);
@@ -631,6 +637,7 @@ void show_message(const CIngameMenu& menu) {
     std::printf("message %d%d%d", m.m_is_open, m.m_is_moving, m.m_comes);
     show(m.m_seconds);
     std::printf(" %x %d %d '%s' '%s'\n", m.m_said_yes | m.m_said_no << 8, menu.m_kept_input, g_menus->m_pauses_game, m.m_yes_function.c_str(), m.m_no_function.c_str());
+    show_lock(menu);
     for (const MenuButton* const button : {&m.m_yes, &m.m_no}) {
         std::printf("button %x", button->m_is_on | button->m_is_pressed << 8);
         show(button->m_seconds_left);
@@ -985,6 +992,7 @@ void step_hud(CIngameMenu& m, int count) {
         std::printf("\nenough %d", m.m_enough_step);
         show(m.m_enough_seconds), show(hers_for_dna().m_goes_in);
         std::printf("\n");
+        show_lock(m);
         for (const std::string& path : parts) show_ingame_part(path);
     }
 }
@@ -1298,6 +1306,12 @@ int main() {
             look_at_weapons(ingame_menu(ingame));
         } else if (what == "weapon_steps") {
             for (int i = std::stoi(part[1]); i > 0; --i) ingame_menu(ingame).step(0.0625f), look_at_weapons(ingame_menu(ingame));
+        } else if (what == "hud_lock") {
+            CIngameMenu& m = ingame_menu(ingame);
+            if (!part[4].empty()) m.lock_panels({part[1] == "1", part[2] == "1", part[3] == "1", part[4] == "1"});
+            else if (!part[1].empty()) m.unlock_for_abilities();
+            else m.unlock_panels();
+            show_lock(m);
         } else if (what == "hud_fires") {
             take_guns(part);
         } else if (what == "hud_enough") {
@@ -1372,6 +1386,8 @@ int main() {
                 for (size_t i = 0; i < MinimapScenario::kPins; ++i) map.m_shown->m_pin_kinds[i] = uint8_t(std::stoi(part[3 + i]));
                 g_game->m_board.set(StringId("GAME").hash(), StringId((part[1] + "_PROGRESS").c_str()), std::stoi(part[2]));
             }
+        } else if (what == "pause_alone_unlocks") {
+            ingame_menu(ingame).m_abilities_dont_unlock = part[1] == "1";
         } else if (what == "pause_alone") {          // this one has no parts to be put back
             game_entities().m_player = {};
         } else if (what == "pause_side") {

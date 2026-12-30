@@ -144,7 +144,7 @@ Ported of it are its AI, its settings, its movement and what its tree does with 
 
 ## Small things
 
-- **Scripts:** `GUI.ElevatorStartUseActionStep1InnerArea` 0x2450A8 for the lower screen in a ride. It doesn't stop her. The scripts of the creatures that aren't ported fail as they are made.
+- **Scripts:** `GUI.ElevatorStartUseActionStep1InnerArea` 0x2450A8 locks the lower screen in a ride ([menus.md](menus.md), "The lock of the panels"). The scripts of the creatures that aren't ported fail as they are made.
 - **A fan that is stopped by a block:** `LE_Fan_002` of `s040_area4` blows until the Grapple Beam has pulled `LE_GrappleMov_003` before it, and then stands still (walked). As long as it blows it carries a bomb up from the block below, which stays whole.
 - **An action's event 151** and the effects' `FXCreateCustomMaterial` come up here too, as in [area3.md](area3.md).
 - **The Teleport Stations' starting points:** put there at the start of a new game, Samus is never free to move, as the station doesn't let out who knows no other one ([smart-objects.md](smart-objects.md), "Teleport Stations"). No player meets that: who comes by a ride knows two. With two known she can go after 193 steps (tried).

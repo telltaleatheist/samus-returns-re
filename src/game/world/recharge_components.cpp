@@ -2,6 +2,7 @@
 
 #include "game/engine/game_object.h"
 #include "game/graphics/held_effect.h"
+#include "game/menus/panels_lock.h"
 #include "game/reflection/declare.h"
 #include "game/world/audio_component.h"
 #include "game/world/fx_component.h"
@@ -41,6 +42,9 @@ void show_effects(const Of& part) {
 
 void CAmmoRechargeComponent::declare(Declare<CAmmoRechargeComponent>& d) { declare_effects(d); }
 void CLifeRechargeComponent::declare(Declare<CLifeRechargeComponent>& d) { declare_effects(d); }
+
+void CAmmoRechargeComponent::player_comes() { lock_panels({.upper = true}); }
+void CLifeRechargeComponent::player_comes() { lock_panels({.upper = true}); }
 
 bool CAmmoRechargeComponent::can_be_used() const {
     if (!m_player.get()) return false;

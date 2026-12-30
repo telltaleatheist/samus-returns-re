@@ -8,6 +8,7 @@
 #include "game/collision/plane.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/menus/panels_lock.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/world/action_by_name.h"
@@ -176,7 +177,8 @@ bool looks_right(const CEntity& player) {
 
 }  // namespace
 
-// Left out: what the lower screen's menu is told by all but the elevator (0x00480BD8).
+void CUsableComponent::player_comes() { lock_panels(); }
+
 void CUsableComponent::prepare_use(CEntity& player) {
     m_player = EntityHandle(&player);
     if (!can_be_used()) {

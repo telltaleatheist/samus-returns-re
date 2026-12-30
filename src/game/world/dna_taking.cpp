@@ -148,7 +148,6 @@ void CADNScannerUserComponent::step_state(float delta) {
     }
 }
 
-// Left out: the HUD is as it was (0x0047BD2C, 0x0049DFD0).
 void CADNScannerUserComponent::begin_idle(State before) {
     m_creature = m_dna = EntityHandle();
     if (before != State::kNone)
@@ -159,14 +158,17 @@ void CADNScannerUserComponent::begin_idle(State before) {
         input->ignore_all(false, first);
         input->ignore_all_for(first ? 1.0f : 0.1f, false);
     }
+    unlock_panels();
+    let_abilities_unlock(true);
     if (auto* const effects = part_of<CFXComponent>(*entity, Way::kFX)) effects->activate(kTakesIn, false, true);
 }
 
-// Left out: the HUD goes (0x00480BD8, 0x0049DFD0).
 void CADNScannerUserComponent::end_idle() {
     if (g_game) ask_for_samus(*g_game, true, true, StandsUp::kCrouched, StringId(""), false);
     if (CLifeComponent* const life = life_of(*entity)) life->m_cannot_be_hurt = true;
     if (auto* const input = part_of<CInputComponent>(*entity, Way::kInput)) input->ignore_all(true, false);
+    lock_panels({.upper = true, .lower = true});
+    let_abilities_unlock(false);
 }
 
 void CADNScannerUserComponent::creature_dies(CTypedObject* creature) {
@@ -395,7 +397,7 @@ void CADNScannerUserComponent::begin_seeing_seal() {
     if (g_sub_areas) g_sub_areas->keep(kAreaOfSeal, kAllSubAreaParts, true);
 }
 
-// Left out: the HUD (0x00480BD8, 0x0016B900, 0x0018C940).
+// Left out: the map's square that flashes (0x0016B900, 0x0018C940).
 void CADNScannerUserComponent::step_seeing_seal(float delta) {
     const auto& settings = CTunableADNScannerUserComponent::s_tunable;
     const float dark = settings.first_time_fade_step_time, stays_dark = settings.first_time_faded_idle_time;
@@ -410,6 +412,7 @@ void CADNScannerUserComponent::step_seeing_seal(float delta) {
             g_minimap->follow_camera(kMapGoes);
             Minimap::know(kOtherSeals, true);
         }
+        lock_panels({.lower = true, .map = true});
         const CCameraComponent* const camera = game_camera(game_entities());
         const auto* const file = camera ? dynamic_cast<const CAnimatedCameraCtrl*>(camera->first()) : nullptr;
         if (file && file->m_animation) m_seal_seconds = file->m_animation->m_seconds, m_seal_for = 0;   // FIX (A): the original reads through null without a file

@@ -64,6 +64,7 @@ class CMetroidDNAUsableComponent : public CUsableComponent {
     StringId found_name() const override;                            // @ 0x005C2BA8
     void found_begins() override;                                    // @ 0x003F4F70
     void found_steps(float delta) override;                          // what it wants lights up, one after another. @ 0x003F4FB0
+    void player_comes() override;                                    // @ 0x003F5BF4
     void begin_begins() override;                                    // @ 0x003F4A68
     void use_begins() override { m_takes = true, m_since = 0; }      // @ 0x003F3DFC
     void use_steps(float delta) override;                            // @ 0x003F4024

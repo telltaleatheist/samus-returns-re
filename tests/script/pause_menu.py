@@ -87,7 +87,7 @@ def shows(area, found, *marks):
         call(0x1DB444, word(ms.GAME) + 0x4A8, at, name_id(area + "_PROGRESS"), value)
 
 
-ms.COMMANDS.update({"pause_map": shows, "pause": make, "pause_knows": knows, "pause_side": side, "pause_alone": lambda: None})
+ms.COMMANDS.update({"pause_map": shows, "pause": make, "pause_knows": knows, "pause_side": side, "pause_alone": lambda: None, "pause_alone_unlocks": lambda alone: uc.mem_write(im.menu() + 0x24D8, bytes([alone]))})
 
 
 def commands():
@@ -121,6 +121,18 @@ def commands():
         yield "pause_side", forward
         yield "ingame_steps", 3
     yield from presses("b")
+    yield from everything
+    # While the panels are locked it isn't opened. What locks them as the pause menu is there is over with it, whoever was to unlock them.
+    for lit in (0, 0, 0, 0), (1, 1, 1, 1):
+        yield "hud_lock", *lit
+        yield from presses("start", then=3)
+        yield from everything
+        yield "hud_lock",
+    yield from presses("start")
+    yield "hud_lock", 0, 1, 0, 0
+    yield "pause_alone_unlocks", 1
+    yield from presses("start")
+    yield "hud_lock", 1
     yield from everything
     # Each area, from nothing found to all of it.
     counts = 14, 14, 18, 21, 21, 23, 12, 13, 14

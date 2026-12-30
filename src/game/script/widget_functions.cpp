@@ -189,6 +189,34 @@ int come_back_to_hud(lua_State*) {
     return 0;
 }
 
+int come_back_from_ride(lua_State* L) {
+    come_back_to_hud(L);
+    game::lock_panels();
+    return 0;
+}
+
+int lock_all_panels(lua_State*) {
+    game::lock_panels();
+    return 0;
+}
+
+int lock_panels(lua_State* L) {
+    game::LitPanels lit;
+    if (read_arguments(L, "bbbb", &lit.upper, &lit.lower, &lit.side, &lit.map)) game::lock_panels(lit);
+    return 0;
+}
+
+int unlock_panels(lua_State*) {
+    game::unlock_panels();
+    return 0;
+}
+
+int keep_lock_from_abilities(lua_State* L) {
+    bool keeps = false;
+    if (read_arguments(L, "b", &keeps)) game::let_abilities_unlock(!keeps);
+    return 0;
+}
+
 int show_aeion_at_once(lua_State*) {
     if (game::CIngameMenu* const menu = menu_of_play()) menu->show_aeion_at_once();
     return 0;

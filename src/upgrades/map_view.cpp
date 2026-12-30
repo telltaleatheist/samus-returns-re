@@ -196,6 +196,7 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
     Vector2 middle{0, 0};
     int solid = 0;
     float stays = 1;                                 // of it all, but her mark
+    float light = 1;                                 // of its pictures: it is dimmed while the original's lower screen is
     if (is_open() || shows_in_pause_) {
         at = {0, 0, part_of(view.width, settings_.whole_width), part_of(view.height, settings_.whole_height)};
         at.x = view.x + (view.width - at.width) / 2, at.y = view.y + (view.height - at.height) / 2;
@@ -220,6 +221,7 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
         square = float(view.height) / kOriginalHeight * 10 * float(settings_.small_zoom) / 100;
         middle = small_middle(*g_minimap);
         solid = settings_.small_ground;
+        if (const auto* const menu = static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get())) light = menu->m_panel_light[kMapPanel];
         stays = 1 - gives_way_.share() * (1 - float(settings_.small_behind) / 100);
     }
     if (at.width < 1 || at.height < 1) return;
@@ -228,15 +230,16 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
 
     const bool hers = is_hers(*g_minimap);
     draw_ground(renderer, at, float(solid) / 100 * stays, height);
-    Panel map(at), light(at);
+    Panel map(at), glow(at);
     for (const MapPicture& each : map_pictures(*g_minimap, seconds_)) {
         if (each.m_is_her && !hers) continue;
         Color color = each.m_color;
+        color.a *= light;
         if (!each.m_is_her) color.a *= stays;
-        (each.m_is_light ? light : map).add(left + each.m_place.x / kMapSquare.x * square, top + each.m_place.y / kMapSquare.y * square, each.m_size.x / kMapSquare.x * square, each.m_size.y / kMapSquare.y * square, each.m_part, color);
+        (each.m_is_light ? glow : map).add(left + each.m_place.x / kMapSquare.x * square, top + each.m_place.y / kMapSquare.y * square, each.m_size.x / kMapSquare.x * square, each.m_size.y / kMapSquare.y * square, each.m_part, color);
     }
     map.draw(renderer, texture, height);
-    light.draw(renderer, texture, height, true);
+    glow.draw(renderer, texture, height, true);
     if (choice_.is_open() && !choice_.stations().empty()) {
         const StationChoice::Station& its = choice_.chosen();
         const float light = 0.5f + 0.5f * std::fabs(std::fmod(seconds_, 1.0f) * 2 - 1), line = std::max(2.0f, std::round(square / 8)), side = square + 4 * line;

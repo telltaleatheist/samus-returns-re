@@ -28,11 +28,13 @@
 #include "game/world/frozen_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
+#include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/player_life.h"
 #include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
 #include "game/world/triggered_action.h"
+#include "panels_noted.h"
 #include "sounds_noted.h"
 
 using namespace msr;
@@ -148,6 +150,8 @@ int main() {
     of_melee.name = StringId("ABILITY"), melee.entity = &entity, melee.settings = &of_melee;
     entity.parts.append(&melee);
     Moves moves;
+    static CInputComponent input;
+    input.entity = &entity;
     moves.entity = &entity;
     Told other_life;
     static Looks looks, others_looks;
@@ -168,6 +172,7 @@ int main() {
         words.line >> what;
         if (what == "new") {
             part = std::make_unique<Told>();
+            begin_panels();
             part->entity = &entity, part->settings = &settings, entity.ways[size_t(Way::kLife)] = part.get();
             action = TriggeredAction();
             action.m_since = 0;                  // as the test's room for the original's is
@@ -183,6 +188,7 @@ int main() {
             tags = words.next();
             entity.ways[size_t(Way::kInventory)] = how & 16 ? items.get() : nullptr;
             for (const Way way : {Way::kMovement, Way::kPlayerMovement, Way::kSamusMovement}) entity.ways[size_t(way)] = how & 32 ? &moves : nullptr;
+            entity.ways[size_t(Way::kInput)] = how & 32 ? &input : nullptr;
             moves.speed = {1, 2, 3}, moves.in_air = how & 64, moves.on_ground = how & 128;
             g_game->m_fusion = how & 256, g_game->m_hard = how & 512;
             other.ways[size_t(Way::kLife)] = how & 1024 ? &other_life : nullptr;
@@ -293,7 +299,9 @@ int main() {
         for (int i = 0; i < 2; ++i)
             if (items && items->knows(kItems[i])) std::printf(" %x", bits(items->amount(kItems[i])));
             else std::printf(" -");
-        std::puts("\n.");
+        std::printf("\nignores %d\n", std::exchange(input.m_ignores_all, false));
+        say_panels();
+        std::puts(".");
         std::fflush(stdout);
     }
     std::_Exit(0);                               // the parts lie on the stack

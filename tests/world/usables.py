@@ -17,6 +17,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
+import panels_noted  # noqa: E402
 import sounds_noted  # noqa: E402
 from life import NAN, S0, bits, byte, guest, room, say, uc, word  # noqa: E402
 from unicorn import UcError  # noqa: E402
@@ -174,14 +175,15 @@ def part_of():
 for at, its in {0x586048: mixes, 0x5E0D98: mix_of, 0x586214: mix_changes, 0x499C24: asks, 0x270C3C: lambda: 0, 0x1E1FF8: starts, 0x203F64: can_do, 0x19E888: plays, 0x20F0F0: calls_script,
                 0x18406C: calls_any_script, 0x1C895C: lambda: base.real(now["items"].get(guest.said(guest.arg(1)), 0)), 0x1A9FE0: set_item,
                 SET_LIFE: lambda: say(f"life {uc.reg_read(S0):x} {guest.arg(1)}"), 0x145164: ignores, 0x1B21C0: music_is_there, 0x365CF4: own_music, 0x49ADC8: lambda: 0, 0x1AE614: lambda: 0, 0x18F964: lambda: guest.ALLOCATOR, SWITCHED: switches, 0x1B6054: switches, RESTARTED: lambda: say(f"effect {now['effects'][guest.arg(0)]} begins again"), 0x581568: lambda: say(f"effect {now['effects'][guest.arg(0) - 0x14]} begins again"), 0x26F074: saves, 0x1802E0: keeps, 0x3A03CC: lambda: now["there"] and say("script All"), 0x172CA4: lambda: 0, 0x508660: lambda: 0, 0x50885C: lambda: 0, 0x270EA8: lambda: 0, 0x1A4D30: lambda: now["screen"],
-                0x470424: lambda: 0, 0x49C9F8: lambda: 0, 0x49BAF4: lambda: 0, 0x49D358: lambda: 0, 0x3BC410: fills, 0x2A7CE4: lambda: 0,
-                0x1802CC: lambda: now["camera"], 0x1344BC: lambda: 0, 0x1C5428: section, 0x480BD8: lambda: 0, 0x1A5654: lambda: now["there"],
+                0x49C9F8: lambda: 0, 0x49BAF4: lambda: 0, 0x49D358: lambda: 0, 0x3BC410: fills, 0x2A7CE4: lambda: 0,
+                0x1802CC: lambda: now["camera"], 0x1344BC: lambda: 0, 0x1C5428: section, 0x1A5654: lambda: now["there"],
                 0x1E9878: part_of, 0x1EB828: lambda: 1, FOUND: lambda: say("the thing is told")}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 sounds_noted.listen()
+panels_noted.listen()
 
 
 def string(at, text):
@@ -201,6 +203,7 @@ class Original:
         for at, text in NAMES.items():
             guest.new_name(at, text)
         uc.mem_write(guest.GAME, bytes(0x1C00))
+        panels_noted.begin()
         create, size = KINDS[kind]
         self.part, self.thing, self.player, its = room(size), room(0x1C8), room(0x1C8), room(0xD0)
         self.kind = kind
@@ -397,6 +400,7 @@ class Original:
         if what in ("use", "leave", "may", "can"):
             lines.append(f"answer {answers}")
         lines.extend(sounds_noted.said())
+        lines.append(panels_noted.said())
         part = self.part
         lines.append(f"state {word(word(part + 0xD0) + 8) if word(part + 0xD0) else 8} moves {byte(part + 0x9C)} {word(part + 0xA0):x} {word(part + 0xA4):x} " + " ".join(f"{word(part + at):x}" for at in (0xA8, 0xAC, 0xB0))
                      + f" player {int(word(part + 0xB8) != 0)} timed {byte(part + 0xBC)} {word(part + 0xC0):x} found {byte(part + 0xC4)} active {byte(part + 0xC5)}" + self.more())
@@ -576,6 +580,7 @@ def requests(rng, kind):
 
 
 def main(kind="usable", also=()):
+    panels_noted.now["count"] = 0                        # ours begins anew
     rng = random.Random("usables " + kind)
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 

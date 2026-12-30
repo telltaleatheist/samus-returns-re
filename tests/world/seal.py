@@ -18,6 +18,7 @@ import pool as pools  # noqa: E402
 from pool import BOARD, value_of  # noqa: E402
 from life import NAN, S0, bits, byte, guest, real, room, say, uc, word  # noqa: E402
 import life as base  # noqa: E402
+import panels_noted  # noqa: E402
 import sounds_noted  # noqa: E402
 
 SEAL, POOLS = b"LE_Seal", ("LE_HazarousPool", "LE_B")
@@ -132,6 +133,8 @@ def with_pool(what):
         if guest.arg(0):
             now[what].add(next(name for name, at in now["pools"].items() if at == guest.arg(0)))
             found[what] += 1
+            if what == "drains":                           # as the pool does, which `pool` compares
+                panels_noted.now.update(locked=1, lit=(1, 0, 0, 1))
         return 0
     return does
 
@@ -166,13 +169,14 @@ for at, its in {0x1E1FF8: starts, 0x203F64: can_do, 0x19E888: lambda: now["busy"
                 PLACED: placed, SIZED: sized, TURNED: turned, NOTHING: nothing, 0x1D7510: lambda: now["flash"], 0x1C534C: nothing, 0x17FF4C: activates, 0x26A488: lambda: now["effects"][now["names"][guest.said(guest.arg(1))]], 0x1B6054: goes_on, 0x577320: nothing,
                 0x1C895C: lambda: real(now["dna"]), 0x1A9FE0: sets_item, 0x1A5654: lambda: now["samus"] if now["there"] else 0, 0x1C5E0C: finds_entity, 0x1E9878: finds_part, 0x1EB828: lambda: 1, 0x3A7340: with_pool("drains"), 0x3A72A4: with_pool("fills"), 0x519880: finishes,
                 0x2F9B90: lambda: say("she is filled up"), 0x2F99FC: nothing, 0x2FAD44: nothing, 0x1802E0: keeps, 0x2251B8: approaches, 0x2FA4A0: camera, 0x1B5CB0: nothing, 0x57ADB4: nothing, 0x1CF684: nothing, 0x307608: nothing,
-                0x335BF4: nothing, 0x478138: nothing, 0x480BD8: nothing, 0x50FF88: nothing, 0x1A4D30: nothing, 0x1AE614: nothing, 0x249974: nothing, 0x1ED404: lambda: guest.hash_of(b""), 0x1ED424: lambda: guest.hash_of(b""),
+                0x335BF4: nothing, 0x478138: nothing, 0x50FF88: nothing, 0x1A4D30: nothing, 0x1AE614: nothing, 0x249974: nothing, 0x1ED404: lambda: guest.hash_of(b""), 0x1ED424: lambda: guest.hash_of(b""),
                 0x1D9F34: lambda: guest.new_name(guest.arg(0), b"") and 0, 0x18F964: lambda: guest.ALLOCATOR, base.ASKED: lambda: say("the platform is told")}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 sounds_noted.listen()
+panels_noted.listen()
 
 
 def keep(section, name, kind, value):
@@ -185,6 +189,7 @@ def keep(section, name, kind, value):
 class Original:
     def __init__(self, wants, *texts):
         guest.begin()
+        panels_noted.begin()
         for at, text in NAMES.items():
             guest.new_name(at, text)
         uc.mem_write(guest.GAME, bytes(0x1C00))
@@ -285,10 +290,10 @@ class Original:
         elif what == "explained":
             guest.call(0x3F5A44, self.part)
         else:
-            self.slot({"renew": 0x34, "find": 0x94, "receive": 0xD0}[what])
+            self.slot({"renew": 0x34, "find": 0x94, "receive": 0xD0, "comes": 0x104}[what])
         p = self.part
         texts = " ".join(f"'{guest.text_at(word(p + at)).decode() if word(p + at) else ''}'" for at in (0x214, 0x228, 0x23C))
-        lines = [*base.out, *sounds_noted.said()]
+        lines = [*base.out, *sounds_noted.said(), panels_noted.said()]
         base.out.clear()
         lines.append(f"state {word(word(p + 0xD0) + 8) if word(p + 0xD0) else 8} {byte(p + 0x204)} {byte(p + 0x205)} {byte(p + 0x206)} {word(p + 0x208):x} {word(p + 0x20C):x} wants {word(p + 0x210)} found {byte(p + 0xC4)} {texts} default {guest.said(self.animation + 0x34)}")
         lines.append("model " + "".join(str(now["shown"].get(PLACES[at + 4 * i].decode(), 0)) for at in (0x792954, 0x79297C, 0x7929A4) for i in range(10)) + " "
@@ -319,7 +324,7 @@ def requests(rng, wants):
     yield an_around(rng)
     yield ("begin", *kept(rng, wants))
     for _ in range(rng.randrange(3, 9)):
-        what = a(("used", "used", "used", "used", "found", "around", "reset", "renew", "may", "can", "hint", "receive", "approach", "explained", "step"))
+        what = a(("used", "used", "used", "used", "found", "around", "reset", "renew", "may", "can", "hint", "receive", "approach", "explained", "step", "comes"))
         if what == "used":
             yield an_around(rng, 0)
             yield ("explained",)

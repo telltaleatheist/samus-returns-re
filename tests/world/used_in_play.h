@@ -179,6 +179,19 @@ SDL_Joystick* pad = nullptr;
     SDL_UpdateJoysticks();
 }
 
+// What became of the lock of the HUD's panels: which of the four stay lit each time that it changed, and "-" as it was over. It has to be over again wherever START is to open the pause menu.
+std::string locks;
+void look_at_lock() {
+    static std::string before = "-";
+    const LitPanels& lit = menu().m_stay_lit;
+    std::string now = "-";
+    if (menu().m_is_locked) now = {char('0' + lit.upper), char('0' + lit.lower), char('0' + lit.side), char('0' + lit.map)};
+    if (now != before) locks += (locks.empty() ? "" : " ") + now;
+    before = now;
+}
+// Since it was asked last.
+[[maybe_unused]] std::string locks_seen() { return std::exchange(locks, {}); }
+
 struct Part {
     const char* name;
     uint32_t most;
@@ -199,6 +212,7 @@ void at_step(uint32_t frame) {
         game.m_skip_recovery_once = true;            // the game would restart first
     }
     if (frame < kPut || !game_entities().m_player.get()) return;
+    look_at_lock();
     each_step();
     static size_t now = 0;
     static uint32_t began = kPut;
@@ -211,6 +225,7 @@ void at_step(uint32_t frame) {
     const bool over = late || part.step(frame - began);
     send_stick();
     if (!over) return;
+    if (std::getenv("MSR_TRACE")) std::printf("%u %s is over, locks so far: %s\n", frame, part.name, locks.c_str());
     ++now, began = frame + 1;
 }
 

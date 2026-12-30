@@ -20,6 +20,7 @@
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/held_effect.h"
 #include "game/graphics/shared_effects.h"
+#include "game/menus/panels_lock.h"
 #include "game/menus/placement.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
@@ -299,7 +300,8 @@ void CAbilityComponent::see_whether_allowed(float delta) {
 
 void CAbilityComponent::allow(bool allowed, bool turns_off) {
     if (m_can_be_used == allowed) return;
-    if (!allowed) m_button_seconds = 0, m_button_is_down = false;
+    if (allowed) unlock_panels_for_abilities();
+    else m_button_seconds = 0, m_button_is_down = false;
     m_can_be_used = allowed;
     for (const auto& each : m_abilities)
         if (each->settle(); turns_off) each->turn_off(true);

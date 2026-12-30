@@ -87,7 +87,7 @@ There is a shorter way from `s067_area6c` to the far left of `s060_area6`: the l
 
 ## Small things
 
-- **Scripts:** `Game.HUDAvailabilityGoOff` 0x237674, `Game.SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C and `GUI.ElevatorStartUseActionStep1InnerArea` 0x2450A8 do nothing yet. They are for the lower screen, and none of them stops her.
+- **Scripts:** `Game.HUDAvailabilityGoOff` 0x237674, `Game.SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C and `GUI.ElevatorStartUseActionStep1InnerArea` 0x2450A8 lock the lower screen ([menus.md](menus.md), "The lock of the panels").
 - **What the Plasma Beam does to an Alpha or a Gamma** whose skin keeps it off should be seen as an effect of its own ([alpha.md](alpha.md), "Left out"). She has that beam from here on.
 - **The Teleport Stations' starting points** don't let her go at the start of a new game, as in [area4.md](area4.md).
 

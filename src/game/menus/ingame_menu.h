@@ -12,6 +12,7 @@
 #include "game/menus/menu_parts.h"
 #include "game/menus/message_window.h"
 #include "game/menus/metroid_radar.h"
+#include "game/menus/panels_lock.h"
 #include "game/menus/tutorial_window.h"
 #include "game/menus/world_map_areas.h"
 #include "game/minimap/minimap.h"
@@ -91,6 +92,10 @@ class CIngameMenu : public CDisplayObjectContainer {
     void let_play_follow(bool follows);                   // in state 1. @ 0x0049B630, 0x0049BAD8
     void tell_of_skip(bool tells) { m_tells_of_skip = tells; }   // @ 0x0049A2C8, 0x00499D34
     void play_with_hud();                                 // goes from state 1 to state 2. @ 0x00470424
+    // The HUD's parts can't be used for a while: they are dimmed but for some, START opens nothing, and her guns hear nothing. docs/menus.md, "The lock of the panels"
+    void lock_panels(const LitPanels& stay_lit);          // @ 0x00480BD8
+    void unlock_panels();                                 // @ 0x0047BD2C
+    void unlock_for_abilities();                          // as she may use her abilities again. @ 0x0047BD24, in 0x00306410
     void set_energy(float energy, float most);            // the HUD counts to it. @ 0x0044F788, with 0x00478D54
     void set_ammo(size_t kind, float has, float most);    // the same, of kAmmo. @ 0x00478E88, 0x00479354, 0x0046FE20, with 0x00478E98
     void set_dna(float amount);                           // the same, of what she carries. @ 0x0049E3DC
@@ -231,6 +236,10 @@ class CIngameMenu : public CDisplayObjectContainer {
     float m_list_speed = 0;                               // +0x24BC, of the legend, for a step
     bool m_play_follows = false;                          // +0x24C1, state 2 comes after state 1 as soon as no cutscene plays
     bool m_amiibo_is_unlocked = false;                    // +0x2534
+    bool m_is_locked = false;                             // +0x24C2
+    LitPanels m_stay_lit = kAllLit;                       // +0x24C3, meanwhile
+    std::array<float, 4> m_panel_light{1, 1, 1, 1};       // +0x24C8, how clear each is, of LitPanels: to 0.5
+    bool m_abilities_dont_unlock = false;                  // +0x24D8, only what locked them does
     int32_t m_enough_step = 0;                            // +0x24DC, from 4 to 1; 0: nothing is said
     float m_enough_seconds = -1;                          // +0x24E0, until its end
     int32_t m_text_page = 0;                              // +0x24E8
@@ -307,6 +316,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     void change_hud(float seconds);                       // @ 0x00472264
     void change_hud_and_pause(float seconds);             // @ 0x0046FEAC, to and from state 7
     void move_panels(float shown);
+    void settle_lock();                                   // in 0x0049E70C
+    void step_lock(float seconds);                        // @ 0x0049BB2C
     void show_hud_again();                                // in 0x0049E70C, after state 7
     void step_energy(float seconds);                      // @ 0x0047F864
     void write_energy(float energy, bool without_alarm);  // @ 0x0049CE54

@@ -1,7 +1,7 @@
 // The game itself, without a window: the pool of acid above the first elevator, and the seal beside it. In the pool Samus loses energy each half second, from 1 to 14. She steps onto the seal's platform and gives it the DNA of the first Metroid, which is put in her inventory here; it takes it, and the
 // pool drains, goes down and is gone, with the rooms around it as they are without it. Then she can stand where it was, on the way to the elevator. A checkpoint is kept, and a save goes on with the seal full and without the pool. What leads the player to the seal is called by the test.
 // Its pictures: pool, seal_takes, seal_has, pool_drains.
-#include "used_in_play.h"
+#include "panels_in_play.h"
 
 #include "game/graphics/held_effect.h"
 #include "game/graphics/model_object.h"
@@ -163,6 +163,13 @@ const std::vector<Part> kParts = {
         put_below();
         return true;
     }},
+    {"the pause menu", 300, [](uint32_t since) {
+        if (!since) {
+            const std::string seen = locks_seen();
+            check(seen == "0100 1001 -", "the seal locked the HUD's panels, and the pool those that it leaves lit: " + seen);
+        }
+        return comes_out(since, "after the seal");
+    }},
     {"where it was", 100, [](uint32_t since) { return is_unhurt(since, 60, "she can stand where it was"); }},
     {"a save", 100, [](uint32_t since) {
         if (!since) check(g_game->save(String("AProbe"), String("[MANTAIN]"), true, {}), "the game is saved");
@@ -187,4 +194,4 @@ void each_step() {}
 
 }  // namespace
 
-int main() { return play("seal-in-play", 2400, 28); }
+int main() { return play("seal-in-play", 2600, 31); }

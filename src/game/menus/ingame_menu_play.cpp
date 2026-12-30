@@ -53,9 +53,10 @@ void CIngameMenu::go_on_to_play() {
     m_play_follows = false;
 }
 
-// From states 1 and 26: the numbers stand still at what they were to count to. Left out: the map and its hints, the numbers that aren't here, the reserve tanks (0x001E2FEC, 0x0048A420, 0x0048EB2C), and that a part of the panels is locked (+0x24C2).
+// From states 1 and 26: the numbers stand still at what they were to count to. Left out: the map and its hints, the numbers that aren't here, the reserve tanks (0x001E2FEC, 0x0048A420, 0x0048EB2C).
 void CIngameMenu::enter_hud() {
     m_radar.look(false);
+    settle_lock();
     if (m_state_before != kResting && m_state_before != kRide) return show_hud_again();
     settle_hud();
     show_weapons(true);
@@ -102,8 +103,8 @@ void CIngameMenu::step_message(float seconds) {
     m_message.step_buttons(seconds);
 }
 
-// Left out: that the lower screen's other panels are locked meanwhile (0x00480BD8), which ours doesn't have.
 void CIngameMenu::say_enough_dna(const StringId& seal) {
+    lock_panels({.map = true});
     m_minimap.show_seal(seal);
     m_enough_step = 4;
     m_enough_seconds = 7;
@@ -122,7 +123,7 @@ void CIngameMenu::step_enough_dna(float seconds) {
     if (auto* const takes = samus ? dna_taking_of(*samus) : nullptr) takes->let_go();
 }
 
-// Left out: the map, the panels' lock (0x0049BB2C), a sign for what was found (0x0047BB30), and the
+// Left out: the map, a sign for what was found (0x0047BB30), and the
 // reserve tanks (0x00498900, and all the steps of +0x25B8, in which one fills up what it is for).
 void CIngameMenu::step_hud(float seconds) {
     if (in_cutscene() && g_cutscenes.plays() && g_cutscenes.take().m_can_be_skipped && !m_is_changing) {   // through one that can't be skipped the HUD stays
@@ -130,6 +131,7 @@ void CIngameMenu::step_hud(float seconds) {
         m_play_follows = true;
         return;
     }
+    step_lock(seconds);
     step_weapon_groups(seconds);
     step_enough_dna(seconds);
     step_message(seconds);
@@ -162,7 +164,7 @@ void CIngameMenu::change_hud(float seconds) {
     end_change();
 }
 
-// The upper screen gets dark meanwhile, or light again. Left out: how clear each panel is while it is locked, and that START isn't kept while a sign for what was found is there.
+// The upper screen gets dark meanwhile, or light again. Left out: that START isn't kept while a sign for what was found is there.
 void CIngameMenu::change_hud_and_pause(float seconds) {
     if (m_change_seconds == 0 && m_goes_by_a) stop_alarm();
     const float shown = step_change(seconds);
@@ -182,11 +184,47 @@ void CIngameMenu::change_hud_and_pause(float seconds) {
 void CIngameMenu::move_panels(float shown) {
     const auto& [upper, lower, side] = m_of_play;
     place(lower.get(), {0, interpolate(1, 0.875f, shown)});
-    set_alpha_of(lower, shown);
+    set_alpha_of(lower, shown * m_panel_light[kLowerPanel]);
     place(upper.get(), {0, interpolate(-0.125f, 0, shown)});
-    set_alpha_of(upper, shown);
+    set_alpha_of(upper, shown * m_panel_light[kUpperPanel]);
     place(side.get(), {interpolate(0.875f, 0.78125f, shown), 0});
-    set_alpha_of(side, shown);
+    set_alpha_of(side, shown * m_panel_light[kSidePanel]);
+}
+
+// Left out, in all of the lock: the button for the menu, which goes out (+0x29C, 0x00492D74, 0x00485F18). Ours doesn't show it.
+void CIngameMenu::lock_panels(const LitPanels& stay_lit) {
+    m_is_locked = true;
+    m_stay_lit = stay_lit;
+    choose_alarm(whole_energy(m_energy.m_shown));
+}
+
+// Left out: that a reserve tank that fills her up keeps the lock (+0x25B8), which ours doesn't have.
+void CIngameMenu::unlock_panels() {
+    m_is_locked = false;
+    m_stay_lit = kAllLit;
+    choose_alarm(whole_energy(m_energy.m_shown));
+}
+
+void CIngameMenu::unlock_for_abilities() {
+    if (!m_abilities_dont_unlock) unlock_panels();
+}
+
+// The pages of the pause menu end a lock, as does the page of a new thing. One that comes before play does stays.
+void CIngameMenu::settle_lock() {
+    const bool from_page = m_state_before == kPause || m_state_before == kAbilitiesPage || m_state_before == kStatusPage || m_state_before == kNewAbilityPage || m_state_before == kNewItemPage;
+    if (m_is_locked && from_page) m_is_locked = m_abilities_dont_unlock = false, m_stay_lit = kAllLit;
+    for (size_t i = 0; i < m_panel_light.size(); ++i) m_panel_light[i] = !m_is_locked || m_stay_lit[i] ? 1 : 0.5f;
+}
+
+void CIngameMenu::step_lock(float seconds) {
+    const std::array<CDisplayObject*, 3> panels{m_of_play[0].get(), m_of_play[1].get(), m_of_play[2].get()};
+    for (size_t i = 0; i < m_panel_light.size(); ++i) {
+        float& light = m_panel_light[i];
+        const bool rises = !m_is_locked || m_stay_lit[i];
+        if (rises ? !(light < 0.999f) : !(light > 0.501f)) continue;
+        light = rises ? std::min(crt::canonical(light + seconds * 2), 1.0f) : std::max(crt::canonical(light - seconds * 2), 0.5f);
+        if (!m_is_changing && i < panels.size()) set_alpha(panels[i], light);
+    }
 }
 
 // The flare is as wide as the tanks and the number.
@@ -262,9 +300,9 @@ void CIngameMenu::write_energy(float energy, bool without_alarm) {
     if (!without_alarm) choose_alarm(all);
 }
 
-// One sound below 50, two below 25. Left out: that it is silent while the panels are locked, and that a script can have it in any state (0x0047BD2C).
+// One sound below 50, two below 25. Left out: that a script can have it in any state (0x0047BD2C).
 void CIngameMenu::choose_alarm(int32_t energy) {
-    if (m_state != kPlay || energy < 1 || energy >= 50) return stop_alarm();
+    if (m_is_locked || m_state != kPlay || energy < 1 || energy >= 50) return stop_alarm();
     m_alarm.play(kAlarm, energy < 25 ? 0.3f : 0.2f);
     if (energy < 25) m_second_alarm.play(kSecondAlarm, 0.15f);
     else m_second_alarm.stop();

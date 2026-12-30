@@ -23,6 +23,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import effects_noted  # noqa: E402
 import life as base  # noqa: E402
+import panels_noted  # noqa: E402
 import sounds_noted  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
@@ -68,6 +69,12 @@ def after(seed):
 drawn = [after(seed) for seed in (8, 1, 2, 3, 4, 5, 6, 7)]                # each time another, so that each of two sounds is asked for
 
 
+def ignores():
+    assert guest.arg(1) == 1 and guest.arg(2) == 0
+    scene["ignores"] = 1
+    return 0
+
+
 def draws():
     return base.say("draws", drawn[0][out.count("draws")])
 
@@ -76,7 +83,7 @@ colors, scene = {}, {"keeps": 0, "ingame": 0, "melee": 0}
 NOTHING = (0x5A99A4, 0x5ACD34, 0x1C84BC, 0x2711DC, 0x19E888, 0x1BECA4, 0x26EFC0, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, 0x2A7CE4, 0x24F68C, 0x3A3984)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
     0x1A9FE0: keeps, 0x18406C: tells, 0x1A5608: lambda: scene["ingame"], ALIVE: lambda: base.say("lives again"), DEAD: lambda: base.say("is dead"), HEARS: lambda: base.say(f"hears {guest.arg(0)}", 1),
-    0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
+    0x1A4D30: lambda: scene["menu"], 0x145164: ignores, 0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
     0x270C60: lambda: scene["melee"], 0x308D14: lambda: base.say("strikes back"),
     0x2AB1A0: lambda: 0, KEEPS: lambda: scene["keeps"], 0x103580: draws,
     0x382A18: lambda: base.say(f"lost all of {uc.reg_read(base.S0):x}"), STOPS: lambda: base.say(f"stops {guest.arg(1)}"), GROUND: lambda: base.say("ground"), AIR: lambda: base.say("air")}
@@ -88,11 +95,13 @@ for at, its in STANDS.items():
 base.player = 0
 effects_noted.listen()
 sounds_noted.listen()
+panels_noted.listen()
 
 
 class Original:
     def __init__(self):
         guest.begin()
+        panels_noted.begin()
         guest.call(0x648A90)                                          # the colors, among others
         for at, text in (base.NAMES | NAMES).items():
             guest.new_name(at, text)
@@ -128,6 +137,7 @@ class Original:
         guest.put(self.other + 0x5C, room(0x40))
         uc.mem_write(0x799F68, bytes(uc.mem_read(guest.name(b"collidertrigger"), guest.NAME)))   # the text's own object
         base.amounts.clear()
+        self.input, scene["menu"] = room(0xC40), room(0x2990)
 
     slot = base.Original.slot
     stream = base.Original.stream
@@ -146,6 +156,7 @@ class Original:
             guest.put(entity + 0x18C, self.items if how & 16 else 0)
             for offset in (0x148, 0x14C, 0x150):
                 guest.put(entity + offset, self.moves if how & 32 else 0)
+            guest.put(entity + 0x13C, self.input if how & 32 else 0)
             guest.put(self.moves + 0x128, bits(1), bits(2), bits(3))
             uc.mem_write(self.moves + 0x81, bytes([how >> 6 & 1]))
             uc.mem_write(self.moves + 0x1B0, bytes([how >> 7 & 1]))
@@ -254,7 +265,7 @@ class Original:
         for each in (self.looks, self.others_looks):
             out.append("colors " + " ".join(f"{bits(one):x}" for one in colors.get(each, [0] * 8)))
         out.append(" ".join(["speed"] + [f"{word(self.moves + 0x128 + 4 * i):x}" for i in range(3)] + [f"{base.amounts[name]:x}" if name in base.amounts else "-" for name in HAS[:2]]))
-        done = out[:]
+        done = [*out, f"ignores {scene.pop('ignores', 0)}", panels_noted.said()]
         out.clear()
         return done
 
@@ -326,6 +337,8 @@ def main():
     for each in ("hears", "died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 4", "strikes", "hit answers 7", "sound", "spikes_pain_01.wav", "spikes_pain_02.wav"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
+    if panels_noted.found[0, 0, 0, 0] < 30:
+        raise SystemExit(f"hardly any case of the panels being locked: {panels_noted.found}")
     print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['died']} deaths, {found['plays']} actions of being hurt")
 
 

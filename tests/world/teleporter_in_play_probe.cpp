@@ -1,6 +1,6 @@
 // The game itself, without a window: Samus goes by the Teleport Station of the first level. While it is the only one that she knows it can't be used. Once she knows that of Area 1 it asks, and at yes the whole map shows
 // where she can go, chosen by the made-up gamepad's buttons, while the game stands still. By B she stays. By A she rides, comes out of the other one, and a checkpoint is kept there. The pool above it is drained first. She rides back, and what she broke for good is still broken.
-#include "used_in_play.h"
+#include "panels_in_play.h"
 
 #include "game/engine/game_clock.h"
 #include "game/world/blocks.h"
@@ -26,7 +26,6 @@ CTeleporterUsableComponent* usable_of(const Station& which) {
 bool is_in(const Station& which) { return which.level == std::string(g_game->m_scenario.c_str()) && !g_game->m_scenario_is_loading && usable_of(which); }
 const StationChoice& choice() { return g_map_view->choice(); }
 bool asks() { return menu().m_message.m_is_open && !menu().m_message.m_is_moving && !menu().m_is_changing; }
-bool is_free() { return menu().m_state == CIngameMenu::kPlay && !menu().m_is_changing && !dynamic_cast<CInputComponent*>(who().way(Way::kInput))->is_input_ignored(); }
 void turn_stick(int way) {
     SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, Sint16(way * 32000));
     SDL_UpdateJoysticks();
@@ -167,6 +166,7 @@ const std::vector<Part> kParts = {
         if (!since) check(block_for_good(0) && block_for_good(0)->m_state != BlockState::kBroken, "the blocks of that level are whole");
         return arrives(since, kLower);
     }},
+    {"the pause menu", 300, [](uint32_t since) { return comes_out(since, "after the ride"); }},
     {"it asks below", 400, [](uint32_t since) { return walks_into(since, kLower); }},
     {"yes below", 200, [](uint32_t since) {
         if (!says_yes(since)) return false;
@@ -193,4 +193,4 @@ const std::vector<Part>& parts() { return kParts; }
 
 }  // namespace
 
-int main() { return play("teleporter-in-play", 3300, 27); }
+int main() { return play("teleporter-in-play", 3500, 29); }

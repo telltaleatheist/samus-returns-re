@@ -5,6 +5,7 @@
 
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
+#include "game/menus/ingame_menu.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_sounds.h"
 #include "game/world/action_tags.h"
@@ -89,14 +90,20 @@ void CShipRechargeComponent::end_ends() {
     if (!m_asked_to_save || m_has_saved) CUsableComponent::end_ends();
 }
 
-// Left out, with another level to follow: the lower screen's menu closes (0x00470424).
+void CShipRechargeComponent::player_comes() { lock_panels({.upper = true}); }
+
 bool CShipRechargeComponent::leave(CEntity* player, const String& to) {
     if (!player) return false;
     m_only_waits = false;
     if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnLevelChangeUse", {to.c_str(), player->name.c_str()});
     m_player = EntityHandle(player);
-    if (*to.c_str()) start_actions(kLeaves);
-    else m_only_waits = true;
+    if (*to.c_str()) {
+        play_with_hud_again(g_game->m_menu_of_play);
+        lock_panels();
+        start_actions(kLeaves);
+    } else {
+        m_only_waits = true;
+    }
     ask(kLeaves);
     m_leaves_for = 0;
     return true;

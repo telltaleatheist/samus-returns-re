@@ -1,3 +1,4 @@
+#include "game/menus/ingame_menu.h"
 #include "game/world/teleporter_component.h"
 
 #include <string>
@@ -155,6 +156,12 @@ void CTeleporterUsableComponent::ride_begins() {
 void CTeleporterUsableComponent::go_on_using() {
     CUsableComponent::go_on_using();
     if (g_game) keep_level_blocks(g_game->m_board, section_of_level());   // 0x00270EA8
+}
+
+void CTeleporterUsableComponent::end_use(bool says_so) {
+    if (g_game) play_with_hud_again(g_game->m_menu_of_play);
+    lock_panels();
+    CUsableComponent::end_use(says_so);
 }
 
 void CTeleporterUsableComponent::leave_ends() {

@@ -207,6 +207,8 @@ void use_ship(const CEntity& samus, uint32_t since) {
     if (since == 1) life->set_life(30, true), items->set(kNow, 3);
     const float x = samus.place.place().x, to = ship->place.place().x;
     used.insert(usable->state());
+    static bool was_locked = false;
+    was_locked |= panels_are_locked();
     static uint32_t held = 0;
     held += is_held(samus, *ship);
     const bool is_full = life->life() == life->most() && items->amount(kNow) == items->amount(kMost);
@@ -227,7 +229,7 @@ void use_ship(const CEntity& samus, uint32_t since) {
     static bool is_there = false;
     is_there |= std::fabs(x - to) < 60;
     SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, over_since ? SDL_JOYSTICK_AXIS_MAX : is_there || since < 10 ? 0 : SDL_JOYSTICK_AXIS_MIN);
-    if (since == kUses) check(over_since && top->state() == top->kIsUp && x > to + 100, "she walks off, and the ship's top comes up");
+    if (since == kUses) check(over_since && top->state() == top->kIsUp && x > to + 100, "she walks off, and the ship's top comes up"), check(was_locked && !panels_are_locked(), "the HUD's panels were locked as she used it, and are free again");
 }
 
 void at_step(uint32_t frame) {
@@ -534,7 +536,7 @@ int main(int argc, char** argv) {
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
-    const int checks = starts_over ? 7 : again ? 21 : goes_on ? 13 : 23;
+    const int checks = starts_over ? 7 : again ? 21 : goes_on ? 13 : 24;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != checks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     const bool good = right == checks && !wrong;

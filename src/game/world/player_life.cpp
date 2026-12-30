@@ -16,6 +16,7 @@
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/shared_effects.h"
 #include "game/math/directions.h"
+#include "game/menus/panels_lock.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/tunables/samus_tunables.h"
@@ -164,7 +165,7 @@ float CPlayerLifeComponent::factor(uint32_t kinds, bool* never) const {
 }
 
 // Left out: the ball's Spider Boost, which hurts who hits it (+0xE4); that in the ball with both ways shut nothing at all counts as with her;
-// that she becomes the ball by the tag "Convert To Mb On Damage" (0x001F2074); what others hear (+0x1750 of the game's object); and what comes of no life with "Ignore Death".
+// that she becomes the ball by the tag "Convert To Mb On Damage" (0x001F2074) and what others hear (+0x1750 of the game's object).
 HitResult CPlayerLifeComponent::hit(Hit& hit) {
     constexpr uint32_t kOfLevels = kSpikes | kBrambles | kHeat | kPoison | kLava | kFleechSwarm;
     const CTunablePlayerLifeComponent& numbers = CTunablePlayerLifeComponent::s_tunable;
@@ -208,7 +209,12 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     if (hit.m_by && result != HitResult::kBlocked && !climbs && (counters || (!hit.m_without_turn && !action_has(*entity, "Ignore Rotate To Damage") && (reacts || m_life <= 0)))) turn_to(hit, counters);
 
     if (!(m_life > 0)) {
-        if (!action_has(*entity, "Ignore Death")) set_state(State::kDead, &hit);
+        if (!action_has(*entity, "Ignore Death")) {
+            set_state(State::kDead, &hit);
+        } else if (auto* const input = dynamic_cast<CInputComponent*>(entity->way(Way::kInput))) {   // she dies as soon as that action lets her
+            input->ignore_all(true, false);
+            lock_panels();
+        }
         return result;
     }
     if (reacts) react(hit);

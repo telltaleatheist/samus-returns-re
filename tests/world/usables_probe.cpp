@@ -46,6 +46,7 @@
 #include "game/world/special_energy_component.h"
 #include "game/world/teleporter_component.h"
 #include "game/world/usable_component.h"
+#include "panels_noted.h"
 #include "sounds_noted.h"
 
 using namespace msr;
@@ -403,9 +404,10 @@ int main() {
         std::vector<std::string> given;
         std::istringstream words(line);
         for (std::string word; std::getline(words, word, '\t');) given.push_back(word);
-        if (given[0] == "new") keep(2), forget("Legend"), forget_stations(), level.reset(), level = std::make_unique<Level>(given);
+        if (given[0] == "new") keep(2), forget("Legend"), forget_stations(), level.reset(), level = std::make_unique<Level>(given), begin_panels();
         else obey(*level, given);
         say_sounds();
+        say_panels();
         dynamic_cast<Open&>(level->part).show();
         if (level->fills) {
             uint32_t tanks = 0;

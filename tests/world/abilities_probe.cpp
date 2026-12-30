@@ -27,6 +27,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/scanning_pulse.h"
 #include "game/world/special_energy_component.h"
+#include "panels_noted.h"
 #include "sounds_noted.h"
 
 using namespace msr;
@@ -85,6 +86,7 @@ int main() {
         const auto next = [&words] { uint32_t value = 0; words >> value; return value; };
         const auto real = [&next] { return std::bit_cast<float>(next()); };
         if (what == "new") {                         // the one before stays, as nothing here takes it apart
+            begin_panels();
             entity = new CEntity;
             entity->name = StringId("samus"), entity->on = true, entity->waits_for_group = false;
             input = new CInputComponent, items = new CInventoryComponent, aeion = new CSpecialEnergyComponent, part = new CAbilityComponent;
@@ -145,6 +147,7 @@ int main() {
         std::istringstream asked(std::exchange(sounds_asked, {}));
         for (std::string its; std::getline(asked, its);)
             if (its.find("scream") != std::string::npos) std::puts(its.c_str());
+        say_panels();
         std::puts(".");
         std::fflush(stdout);
     }

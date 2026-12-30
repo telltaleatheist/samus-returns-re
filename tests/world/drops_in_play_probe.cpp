@@ -259,6 +259,7 @@ void at_step(uint32_t frame) {
     }
     CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
     if (!samus) return;
+    if (frame == kPut) script::call("Scenario.WriteToBlackboard", {"MeleeTutoPlayed", "b", true});   // the lesson would wait for a blow, where she is put
     if (frame == kPut) script::call("Game.HUDIdleScreenLeave");      // as the script of the ship does once she has left it
     if (leg == Leg::kKills) kills(frame, *samus);
     else if (leg == Leg::kLies) lies(frame, *samus);

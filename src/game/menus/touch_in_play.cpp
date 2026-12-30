@@ -13,10 +13,9 @@
 namespace msr::game {
 namespace {
 
-// The original's panels are locked while a message is there (+0x24C2).
 const CIngameMenu* menu_of_play_if_free() {
     const auto* const menu = g_game ? static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get()) : nullptr;
-    return menu && menu->m_state == CIngameMenu::kPlay && !menu->m_message.m_is_open ? menu : nullptr;
+    return menu && menu->m_state == CIngameMenu::kPlay && !menu->m_is_locked ? menu : nullptr;
 }
 
 }  // namespace

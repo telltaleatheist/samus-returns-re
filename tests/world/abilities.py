@@ -15,6 +15,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
+import panels_noted  # noqa: E402
 import sounds_noted  # noqa: E402
 from life import amounts, bits, byte, guest, room, uc, word  # noqa: E402
 
@@ -41,7 +42,7 @@ def no_scream():                                       # `metroid_radar` has whe
 
 
 STANDS = {each: lambda: 0 for each in (0x3017F0, 0x300E40, 0x18406C, 0x20F0F0, 0x2499C8, 0x1A4D30, 0x1AE62C, 0x270C3C, 0x1A3BEC, 0x6A3ED0, 0x14CFB0, 0x14D830, 0x189320, 0x1C8ED8,
-                                       0x5B959C, 0x306BC0, 0x307788, 0x4F8900, 0x4F6ED8, 0x4FC730, 0x309588, 0x309044, 0x26A488, 0x3A8288, 0x26656C, 0x49DFC4, 0x47BD24, 0x1AE614, 0x18F3F0, 0x5AC4D4, 0x4E802C, 0x4E7EA8, 0x4EB7FC, 0x4ED9F0, 0x20EEBC, 0x593378, 0x1E2FB8, 0x1B1CA8, 0x19BB6C)} | {
+                                       0x5B959C, 0x306BC0, 0x307788, 0x4F8900, 0x4F6ED8, 0x4FC730, 0x309588, 0x309044, 0x26A488, 0x3A8288, 0x26656C, 0x1AE614, 0x18F3F0, 0x5AC4D4, 0x4E802C, 0x4E7EA8, 0x4EB7FC, 0x4ED9F0, 0x20EEBC, 0x593378, 0x1E2FB8, 0x1B1CA8, 0x19BB6C)} | {
     0x4A48E0: no_scream, 0x1A5654: lambda: now["entity"], 0x1A9FE0: give_item, 0x1ED38C: lambda: now["ignores"], 0x1300C8: lambda: now["loading"],
     0x1E9878: lambda: {"ABILITY": now["part"], "SPECIALENERGY": now["aeion"]}.get(guest.said(guest.arg(1)), 0), 0x1EB828: lambda: 1, NO_TANK: lambda: 0}
 for at, its in STANDS.items():
@@ -51,10 +52,13 @@ for at, its in STANDS.items():
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 guest.CALLED[0x1B1CA8] = lambda: sounds_noted.STANDS[0x1B1CA8]() if word(sounds_noted.stack(2)) and guest.said(guest.arg(3)).startswith("generic/scream") else 0
 
+panels_noted.listen()
+
 
 class Original:
     def __init__(self):
         guest.begin()
+        panels_noted.begin()
         for at, text in NAMES.items():
             guest.new_name(at, text)
         uc.mem_write(guest.GAME, bytes(0x1C00))
@@ -138,7 +142,7 @@ class Original:
                  f"{byte(part + 0x85)} {byte(part + 0x86)} {byte(part + 0x99)} disabled {w(part + 0x9C)} aeion {w(self.aeion + 0x34)}"]
         lines += [f"ability {self.state(one)} {byte(one + 0x55)} {w(one + 0x5C)}" for one in self.abilities]
         pulse = self.abilities[0]
-        return lines + [f"pulse {w(pulse + 0x170)} {w(pulse + 0x178)} {w(pulse + 0x25C)}"] + [each for each in sounds_noted.asked if "scream" in each]
+        return lines + [f"pulse {w(pulse + 0x170)} {w(pulse + 0x178)} {w(pulse + 0x25C)}"] + [each for each in sounds_noted.asked if "scream" in each] + [panels_noted.said()]
 
 
 def requests(rng):
@@ -203,7 +207,7 @@ def main():
             for i, state in enumerate(states):
                 if before and state != before[i]:
                     found[f"{'pulse' if i == 0 else 'wave'} {state}"] += 1
-            found["screams"] += "scream" in wanted[-1]
+            found["screams"] += "scream" in wanted[-2]
             found["disabled"] += line[0] == "disable"
             found["refused"] += wanted[0].split(" ")[2] == "1"
             before, now["shows"] = states, wanted[3].split(" ")[2] != "0"

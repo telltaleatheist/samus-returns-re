@@ -35,6 +35,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/script_component.h"
+#include "panels_noted.h"
 
 extern "C" {
 #include "lauxlib.h"
@@ -98,7 +99,7 @@ struct Two {
     }
 };
 
-void text(MemoryStream& to, const std::string& what) { to.write(what.c_str(), static_cast<uint32_t>(what.size() + 1)); }
+void put_text(MemoryStream& to, const std::string& what) { to.write(what.c_str(), static_cast<uint32_t>(what.size() + 1)); }
 
 // An actor file, kept in store, one of it, with the movement of a missile or a Super Missile and no settings.
 struct Actor : file::Storage {
@@ -106,13 +107,13 @@ struct Actor : file::Storage {
     explicit Actor(const std::string& movement) {
         MemoryStream to;
         const auto put = [&to](auto value) { to.write(&value, sizeof value); };
-        text(to, "MSAD123"), text(to, "shot"), text(to, "");
+        put_text(to, "MSAD123"), put_text(to, "shot"), put_text(to, "");
         put(uint8_t{0});
         for (int i = 0; i < 9; ++i) put(0.0f);
         put(uint8_t{0}), put(int32_t{1}), put(int32_t{0});
         for (const uint8_t each : {1, 0, 0}) put(each);
-        text(to, "Weapons"), put(uint8_t{0}), put(int32_t{0}), put(int32_t{0}), put(int32_t{1});
-        text(to, "MOVEMENT"), text(to, movement);
+        put_text(to, "Weapons"), put(uint8_t{0}), put(int32_t{0}), put(int32_t{0}), put(int32_t{1});
+        put_text(to, "MOVEMENT"), put_text(to, movement);
         put(int32_t{0}), put(0.0f), put(int32_t{0}), put(int32_t{0});
         put(int32_t{0});                                 // no actions
         data.resize(to.size());
@@ -210,8 +211,8 @@ int main() {
             int32_t group = 0, rank = 0;
             words >> name >> type >> item >> std::hex >> between >> std::dec >> group >> rank;
             MemoryStream given;
-            text(given, name), text(given, type), text(given, "third"), given.write(&between, 4), text(given, item == "-" ? "" : item);
-            for (const char* const each : {"burst", "charge", "", "", "sound"}) text(given, each);
+            put_text(given, name), put_text(given, type), put_text(given, "third"), given.write(&between, 4), put_text(given, item == "-" ? "" : item);
+            for (const char* const each : {"burst", "charge", "", "", "sound"}) put_text(given, each);
             given.write(&group, 4), given.write(&rank, 4);
             for (uint32_t color = 0; words >> std::hex >> color;) given.write(&color, 4);
             given.move_to(0);
@@ -220,7 +221,7 @@ int main() {
         } else if (what == "select") {
             words >> name;
             MemoryStream given;
-            text(given, name), given.write("\1", 1);
+            put_text(given, name), given.write("\1", 1);
             two->gun.select_gun(given);
         } else if (what == "has") {
             int whose = 0;
@@ -232,13 +233,13 @@ int main() {
             std::string left;
             words >> name >> type >> item >> left >> std::hex >> between;
             MemoryStream given;
-            text(given, name), text(given, type), text(given, type == "CSuperMissileGun" ? "super" : "shot"), given.write(&between, 4), text(given, item == "-" ? "" : item), text(given, left), text(given, "burst"), text(given, "told");
+            put_text(given, name), put_text(given, type), put_text(given, type == "CSuperMissileGun" ? "super" : "shot"), given.write(&between, 4), put_text(given, item == "-" ? "" : item), put_text(given, left), put_text(given, "burst"), put_text(given, "told");
             given.move_to(0);
             two->gun.add_secondary_gun(given);
         } else if (what == "select2") {
             words >> name;
             MemoryStream given;
-            text(given, name), given.write("\0", 1);
+            put_text(given, name), given.write("\0", 1);
             two->gun.select_gun(given);
         } else if (what == "use" || what == "next") {     // told to her own part or to the ball's
             bool balls = false, second = false;
@@ -280,6 +281,10 @@ int main() {
         } else if (what == "hear") {                      // whether she is deaf, and the messages: an action and what became of it
             int action = 0, event = 0;
             words >> two->input.m_is_deaf;
+            static int heard = 0;                    // every seventh time the HUD's panels are locked
+            ++heard;
+            begin_panels();
+            panels().m_is_locked = heard % 7 == 1;
             while (words >> action >> event) two->gun.m_hears.m_messages.push_back({PlayerAction(action), InputEvent(event)});
             two->her.ways[static_cast<size_t>(Way::kAim)] = &two->its_aim;
             two->gun.step(0);
@@ -314,7 +319,7 @@ int main() {
         } else if (what == "charges") {
             words >> name;
             MemoryStream given;
-            for (const std::string& each : {name, std::string("one"), std::string("two"), std::string("three"), std::string("four")}) text(given, each);
+            for (const std::string& each : {name, std::string("one"), std::string("two"), std::string("three"), std::string("four")}) put_text(given, each);
             two->gun.set_charge(given);
         } else if (what == "reset") {
             two->gun.player_is_reset(kept);

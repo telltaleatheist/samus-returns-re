@@ -64,6 +64,9 @@ def tells():
     return 0
 
 
+heard = [0]                                       # how often she did: every seventh time the HUD's panels are locked
+
+
 def change():
     amounts[guest.arg(0), next(name.decode() for name in guest.ids if guest.hash_of(name) == guest.arg(1))] = struct.unpack("<f", struct.pack("<I", uc.reg_read(guest.arm.UC_ARM_REG_S0)))[0]
     return 0
@@ -319,6 +322,8 @@ def main():
             elif what == "hear":
                 deaf, *messages = given
                 uc.mem_write(theirs.input + 0xC33, bytes([deaf]))
+                heard[0] += 1
+                uc.mem_write(guest.GAME + 0x20C2, bytes([heard[0] % 7 == 1]))       # +0x24C2 of what stands for the menu of play
                 guest.put(theirs.part + 0x60, len(messages), at := room(0x18 * 8))
                 for i, (action, event) in enumerate(messages):
                     uc.mem_write(at + 0x18 * i, struct.pack("<HB", action, event))

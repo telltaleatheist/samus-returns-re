@@ -30,6 +30,7 @@
 #include "game/world/script_component.h"
 #include "game/world/special_energy_component.h"
 #include "game/world/sub_areas.h"
+#include "panels_noted.h"
 #include "sounds_noted.h"
 
 using namespace msr;
@@ -141,6 +142,7 @@ int main() {
         const auto next = [&words] { uint32_t value = 0; words >> value; return value; };
         const auto real = [&next] { return std::bit_cast<float>(next()); };
         if (what == "new") {                         // the one before stays, as nothing here takes it apart
+            begin_panels();
             entity = new CEntity;
             entity->name = StringId("samus"), entity->on = true, entity->waits_for_group = false;
             input = new CInputComponent, items = new CInventoryComponent, aeion = new CSpecialEnergyComponent, part = new CAbilityComponent, script = new CScriptComponent, slows = new CPhaseDisplacementComponent;
@@ -222,6 +224,7 @@ int main() {
             for (const auto& each : p.m_abilities) std::printf("ability %d %d %x\n", int(each->state()), each->m_is_on, bits(each->m_seconds));
             const auto& pulse = static_cast<const CAbilityScanningPulse&>(*p.m_abilities[0]);
             std::printf("pulse %x %x %x\n", bits(pulse.m_left), bits(pulse.m_shows_for), bits(pulse.m_screams_in));
+            say_panels();
         }
         std::printf("drift %d %x\nslows %x %x", drift->m_has_begun, bits(drift->m_price), bits(slows->m_factor), bits(slows->m_pitch));
         for (const auto& each : {slows->m_speed, slows->m_sounds})

@@ -4,8 +4,6 @@
 
 namespace msr::game {
 
-// Left out of both: what the lower screen's menu is told (0x00480BD8).
-
 // vtable 0x006D6AE4
 class CAmmoRechargeComponent : public CUsableComponent {
  public:
@@ -25,6 +23,7 @@ class CAmmoRechargeComponent : public CUsableComponent {
     StringId m_recharge_effect{"recharge"};          // +0x20C
 
  protected:
+    void player_comes() override;                                    // @ 0x003A2404
     void use_begins() override { fill_ammunition(); }                // @ 0x002F99F8
 };
 
@@ -47,6 +46,7 @@ class CLifeRechargeComponent : public CUsableComponent {
     StringId m_recharge_effect{"recharge"};          // +0x20C
 
  protected:
+    void player_comes() override;                                    // @ 0x003A7C54
     void use_begins() override { fill_life(); }                      // @ 0x002F9B8C
 };
 

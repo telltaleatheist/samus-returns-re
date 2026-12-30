@@ -79,6 +79,7 @@ void CHazarousPoolComponent::drain() {
     m_speed = 0;
     keep(false);
     if (g_minimap) g_minimap->find_poison(&m_kept_as);
+    lock_panels({.upper = true, .map = true});
     begin_sound({.file = StringId(m_drain_sound.c_str())});
 }
 

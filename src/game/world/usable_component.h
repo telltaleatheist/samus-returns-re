@@ -98,7 +98,7 @@ class CUsableComponent : public CComponent {
     virtual void was_declined() { stop_use(); }      // vtable +0xE0. @ 0x002F9F94
     virtual void was_refused() { stop_use(); }       // vtable +0xE4. @ 0x002FAA6C
     virtual void was_told() {}                       // vtable +0xE8. @ 0x002FAB90
-    virtual void player_comes() {}                   // vtable +0x104, as prepare_use begins. @ 0x002FAED4
+    virtual void player_comes();                     // vtable +0x104, as prepare_use begins: the HUD is locked. @ 0x002FAED4, 0x00405878, 0x003FB6CC
     void begin_use();                                // vtable +0xEC. @ 0x002FB0EC
     virtual void stop_use();                         // vtable +0xF0. @ 0x002FB560
     virtual void go_on_using();                      // vtable +0xF4. @ 0x002FAF00

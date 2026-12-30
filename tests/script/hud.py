@@ -82,8 +82,8 @@ def bits(value):
     return struct.unpack("<I", struct.pack("<f", value))[0]
 
 
-LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x48AE28, 0x49BB2C, 0x49C12C, 0x51002C, 0x16B914, 0x510704, 0x48A604, 0x47BB30, 0x475A00, 0x498900,
-            0x1F4978, 0x449CF8, 0x5089BC, 0x4F8930, 0x4FA808, 0x480BD8)
+LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x48AE28, 0x49C12C, 0x51002C, 0x16B914, 0x510704, 0x48A604, 0x47BB30, 0x475A00, 0x498900,
+            0x1F4978, 0x449CF8, 0x5089BC, 0x4F8930, 0x4FA808)
 STANDS = {**dict.fromkeys(LEFT_OUT, lambda: 0), 0x16C948: plays, 0x19BB6C: louder, 0x19BC68: pitched, 0x1E490C: fades, 0x1B237C: stops, 0x1A5654: lambda: PLAYER if word(PLAYER + 0x130) else 0,
           0x144C58: lambda: scene["aeion"], 0x1C895C: amount, 0x2A9274: lambda: scene["gun"], 0x13FA98: lambda: scene["cutscene"], 0x59C40C: lambda: scene["cutscene"],
           0x186F58: whole_amount, 0x1A9FBC: takes}
@@ -163,6 +163,21 @@ def pauses(*which):
     uc.mem_write(word(0x76F32C) + 0xEE0, bytes(which))
 
 
+def lock_of(at):
+    return "lock " + "".join(str(uc.mem_read(at + o, 1)[0]) for o in range(0x24C2, 0x24C7)) + f" {uc.mem_read(at + 0x24D8, 1)[0]}" + "".join(f" {word(at + o):08x}" for o in range(0x24C8, 0x24D8, 4)) + "\n"
+
+
+def locks(*lit):
+    """With nothing: unlocks. With one: as she may use her abilities again (0x306410)."""
+    if len(lit) == 4:
+        call(0x480BD8, menu(), *lit)
+    elif not lit:
+        call(0x47BD2C, menu(), 0)
+    elif not uc.mem_read(menu() + 0x24D8, 1)[0]:
+        call(0x47BD24, menu())
+    out.append(lock_of(menu()))
+
+
 def hears(item):
     if item == "aeion":
         return void(call(0x4FB15C, hud()))
@@ -207,6 +222,7 @@ def seen():
         number(at + its)
     out.append("aeion" + "".join(f" {word(at + o):08x}" for o in (0x255C, 0x2560, 0x2564)) + "\n")
     out.append(f"enough {word(at + 0x24DC)} {word(at + 0x24E0):08x} {word(TAKES + 0x240):08x}\n")
+    out.append(lock_of(at))
     look(*SHOWN)
 
 
@@ -233,7 +249,7 @@ def steps(count):
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_pauses": pauses, "hud_harm": harm, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_play": lambda: void(call(0x470424, menu()))})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_pauses": pauses, "hud_harm": harm, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
 
 
 def script(number, line):
@@ -384,6 +400,58 @@ def commands():
         yield "hud_metroids", total, defeated
     yield from script(500, "Game.IncrementMetroidTotalCount(10)")
     yield "hud_metroids",
+    # The lock of the panels: each way out, both changed in the midst, by scripts, and as the HUD comes and goes. The alarm is silent meanwhile.
+    yield "hud_life", 20, 99
+    yield "hud_hears", ""
+    yield "hud_steps", 40
+    for lit in (0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1), (1, 1, 0, 1):
+        for count in 3, 10:
+            yield "hud_lock", *lit
+            yield "hud_steps", count
+            yield "hud_lock",
+            yield "hud_steps", count
+    yield "hud_lock", 1, 0, 0, 1                    # from one to another
+    yield "hud_steps", 10
+    yield "hud_lock", 0, 1, 1, 0
+    yield "hud_steps", 5
+    yield "hud_life", 60, 99                        # what is shown changes under it, and the alarm with it
+    yield "hud_hears", ""
+    yield "hud_steps", 12
+    yield "hud_life", 10, 99
+    yield "hud_hears", ""
+    yield "hud_steps", 30
+    yield "hud_lock", 1                             # her abilities do
+    yield "hud_steps", 10
+    for i, line in enumerate(("Game.HUDAvailabilityGoOff(false, false, false, false)", "Game.HUDAvailabilityGoOn()", "Game.HUDAvailabilityGoOff(true, false, true, false)", "Game.HUDAvailabilityGoOn(false)",
+                              "Game.SetIgnoreHUDAvailabilityActivationByAbilityComponent(true)", "Game.HUDAvailabilityGoOff(false, true, false, true)")):
+        yield from script(600 + i, line)
+        yield "hud_steps", 5
+    yield "hud_lock", 1                             # her abilities don't, as a script said
+    yield "hud_steps", 3
+    yield from script(610, "Game.SetIgnoreHUDAvailabilityActivationByAbilityComponent(false)")
+    yield "hud_lock", 1
+    yield "hud_steps", 10
+    for i, (line, count) in enumerate((("GUI.ElevatorStartUseActionStep1InnerArea()", 4), ("GUI.ElevatorStartUseActionStep2InnerArea()", 20), ("GUI.ElevatorEndUseActionInnerArea()", 24))):
+        yield from script(620 + i, line)
+        yield "hud_steps", count
+    yield "hud_lock", 1
+    yield "hud_steps", 10
+    for lit, count in ((0, 0, 0, 0), 2), ((1, 0, 0, 1), 12):   # it goes and comes while it is locked, and is unlocked while it is away
+        yield "hud_lock", *lit
+        yield "hud_steps", count
+        yield from script(630 + 4 * count, "Game.HUDIdleScreenGo()")
+        yield "hud_steps", 20
+        yield from script(631 + 4 * count, "Game.HUDIdleScreenLeave()")
+        yield "hud_steps", 7
+        yield "hud_lock",
+        yield "hud_steps", 20
+    yield "hud_lock", 0, 0, 0, 0
+    yield "hud_cutscene", 1
+    yield "hud_steps", 24
+    yield "hud_cutscene", 0
+    yield "hud_steps", 24
+    yield "hud_lock",
+    yield "hud_steps", 10
     # Steady harm, by the scripts and by the two values.
     for i, (line, *values) in enumerate((("",), ("hud:OnContinuousDamageStart()",), ("hud:OnContinuousDamageStart()",), ("hud:OnContinuousDamageEnd()",), ("", 2000, 1), ("", 2000, 1), ("hud:OnContinuousDamageStart()", 2000, 1),
                                          ("hud:ResetContinuousDamage()", 2000, 1), ("hud:StartImpactDamageAnimation(0.5)", 2000, 1), ("", 2000, 0), ("hud:OnContinuousDamageStart()", 2000, 0), ("hud:OnContinuousDamageEnd()", 2000, 0),
@@ -403,6 +471,8 @@ def commands():
         most = rng.choice((99, 199, 299, 499, 1099))
         yield "hud_life", rng.choice((0, 1, 10.5, 24, 25, 49, 50, 99, 100, 150, most, most, rng.uniform(0, most))), most
         yield "hud_hears", rng.choice(("", "", "", "ITEM_MAX_LIFE"))
+        if rng.random() < 0.3:
+            yield "hud_lock", *rng.choice(((), (1,), *(tuple(rng.randrange(2) for _ in range(4)) for _ in range(3))))
         yield "hud_steps", rng.choice((1, 2, 5, 9, 20, 45))
 
 

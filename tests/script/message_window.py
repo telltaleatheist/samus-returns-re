@@ -29,6 +29,7 @@ def shown():
     out.append(f"kind {im.signed(word(at + 0x25D8))} {word(at + 0x25E8)} {word(at + 0x262C):08x} {uc.mem_read(word(GAME) + 0x1840, 1)[0]} '{asked_for['checkpoint']}'\n")
     out.append(f"message {on} {word(at + 0x25E0):08x} {word(at + 0x25EC) & 0x101:x} {word(at + 0x14C)} {uc.mem_read(word(0x76F32C) + 0xEE0, 1)[0]} "
                f"'{text_at(word(at + 0x2604))}' '{text_at(word(at + 0x2618))}'\n")
+    out.append(hud.lock_of(at))
     for button in at + 0x2294, at + 0x232C:
         out.append(f"button {word(button + 0xC) & 0xFFFF:x} {word(button + 0x10):08x}\n")
 
@@ -75,7 +76,7 @@ def keeps():
 
 def make():
     hud.STANDS.update({0x270AB0: fades_sound, 0x1802E0: keeps})
-    hud.STANDS.update(dict.fromkeys((0x49C84C, 0x47BD2C, 0x1E7F4C, 0x57ADB4, 0x15454C, 0x2DF470, 0x4984F8, 0x4FC730), lambda: 0))
+    hud.STANDS.update(dict.fromkeys((0x49C84C, 0x1E7F4C, 0x57ADB4, 0x15454C, 0x2DF470, 0x4984F8, 0x4FC730), lambda: 0))
     del hud.STANDS[0x48A604]
     hud.STANDS[0x16C948] = plays
     hud.make()

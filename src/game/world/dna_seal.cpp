@@ -259,6 +259,8 @@ void CMetroidDNAUsableComponent::found_steps(float delta) {
     ask(kIdle);
 }
 
+void CMetroidDNAUsableComponent::player_comes() { lock_panels({.lower = true}); }
+
 void CMetroidDNAUsableComponent::begin_begins() {
     if (CFXComponent* const effects = effects_of(*entity)) effects->activate(m_blink_effect, false, false);
 }
@@ -271,11 +273,12 @@ void CMetroidDNAUsableComponent::player_uses_it() {
 }
 
 void CMetroidDNAUsableComponent::take_one() {
+    float left = -1;
     if (CInventoryComponent* const items = items_of_samus()) {
-        const float left = canonical(items->amount(dna()) - 1.0f);
+        left = canonical(items->amount(dna()) - 1.0f);
         items->set(dna(), left);
-        end_sound(*entity, m_sound, canonical(canonical(left + 1.0f) * 0.65f));   // it fades out over as long as all of them take, and doesn't begin anew
     }
+    end_sound(*entity, m_sound, canonical(canonical(left + 1.0f) * 0.65f));   // it fades out over as long as all of them take, and doesn't begin anew
     const int32_t now = has(-1) + 1;
     g_game->m_board.set(section_of_level(), m_kept_as, now);
     tell_of_seal(false);

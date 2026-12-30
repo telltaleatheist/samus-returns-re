@@ -35,6 +35,7 @@ class CShipRechargeComponent : public CUsableComponent {
     bool can_be_used() const override { return bool(m_player); }     // @ 0x005BCCBC
 
  protected:
+    void player_comes() override;                                    // @ 0x003B0780
     String question() const override;                                // @ 0x003B0188
     String success_text() const override;                            // @ 0x003B0494
     void was_accepted() override;                                    // @ 0x003B01E0

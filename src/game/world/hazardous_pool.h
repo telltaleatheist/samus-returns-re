@@ -7,7 +7,7 @@
 
 namespace msr::game {
 
-// vtable 0x006D7108. Left out: that the lower screen's map loses its color square by square (0x00509054), and what that screen's menu is told (0x00480BD8).
+// vtable 0x006D7108. Left out: that the lower screen's map loses its color square by square (0x00509054).
 class CHazarousPoolComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x8C;

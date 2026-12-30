@@ -7,7 +7,7 @@ namespace msr::game {
 // The section of the game's blackboard with the stations that she has found: each one's name, and the level that it is in. It has its own id besides, first.
 StringId teleport_locations();   // @ 0x00708E68
 
-// vtable 0x006DBCF0. Left out: what the lower screen's HUD is told (0x00480BD8, 0x00470424).
+// vtable 0x006DBCF0.
 class CTeleporterUsableComponent : public CUsableComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x210;
@@ -34,6 +34,7 @@ class CTeleporterUsableComponent : public CUsableComponent {
 
  protected:
     void go_on_using() override;                                     // @ 0x003FB6F8
+    void end_use(bool says_so) override;                             // @ 0x003FB8A4
     void was_turned_on() override;                                   // @ 0x003FAEF4
     void was_turned_off() override;                                  // @ 0x003FB040
     uint32_t found_section() const override { return teleport_locations().hash(); }   // @ 0x005C3730

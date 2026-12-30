@@ -12,6 +12,7 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
+#include "game/menus/panels_lock.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
@@ -88,11 +89,11 @@ void CGunComponent::step(float delta) {
 }
 
 // The gun that fired until now hears the button, and then the other one may be the one that shoots. While the way to another room is black the gun stays as it
-// is. Left out: that nothing is heard while the map is open on the touch screen (+0x24C2 of an object of the game's).
+// is. Nothing is heard while the HUD's panels are locked.
 void CGunComponent::hear_input() {
     const auto* const stick = dynamic_cast<const PlayerStick*>(entity->way(Way::kInput));
     const auto* const input = dynamic_cast<const CInputComponent*>(stick);
-    if (!stick || (input && input->is_input_ignored())) {
+    if (!stick || (input && input->is_input_ignored()) || panels_are_locked()) {
         if (!g_sub_areas || g_sub_areas->crossing() != SubAreas::Crossing::kFaded) use_second(false);   // FIX (A): the original makes the sub-areas
         if (!m_charge_stays && (entity->sleeps || action_has(*entity, "Ignore Input"))) end_charge(false);
         m_charge_given = false;

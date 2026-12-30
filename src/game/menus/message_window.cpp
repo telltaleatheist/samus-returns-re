@@ -1,3 +1,4 @@
+#include "game/menus/panels_lock.h"
 #include "game/menus/message_window.h"
 
 #include <cmath>
@@ -150,6 +151,7 @@ void MessageWindow::ask(const String& text, const String& yes, const String& no)
     begin(Kind::kAsks, yes, no);
     if (text == "#GUI_USEDNA_CANNOTUSE") {
         m_kind = Kind::kNoDna;
+        lock_panels({.lower = true});
         m_dna_light_falls = true;
         paint(m_dna_light.get(), {4, 0.25f, 0.25f, 1});
         const CEntity* const player = g_game ? game_entities().m_player.get() : nullptr;
@@ -189,11 +191,12 @@ void MessageWindow::show_text(const char* text, bool with_yes, bool as_item) {
     }
 }
 
-// Left out, here and in the next two: that the HUD's panels are locked meanwhile (0x00480BD8, 0x0047BD2C), and that what the menu's screen plays is stopped (0x004FC730).
+// Left out, here and in the next two: that what the menu's screen plays is stopped (0x004FC730).
 void MessageWindow::tell_tank(const String& text, const String& then) {
     begin(Kind::kTank, then, String(""));
     m_said_yes = true;                               // however it is closed
     show_text(text.c_str(), false, true);
+    lock_panels();
     script::call("guicallbacks.SetAudioForPickable");
     play_music_stream("streams/music/tank_jingle.wav");
     g_menus->m_pauses_game = true;
@@ -203,6 +206,7 @@ void MessageWindow::tell_ability(const String& text, const String& then, bool by
     begin(Kind::kAbility, then, String(""));
     m_said_yes = true;
     show_text(text.c_str(), false, true);
+    lock_panels({.upper = by_script});
     if (g_game) g_game->fade_sound_for_menu(true);
     play_music_stream(by_script ? "streams/music/special_ability2_32.wav" : "streams/music/sphere_jingle_placeholder.wav");
     g_menus->m_pauses_game = true;
@@ -214,6 +218,7 @@ void MessageWindow::tell(Kind kind) {
     if (kind == Kind::kAmiibo) {
         begin(kind, String(""), String(""));
         show_text("#GUI_AMIIBO_AVAILABLE", true, false);
+        lock_panels({.lower = true});
     } else if (kind == Kind::kScanPulse) {
         begin(kind, String("guicallbacks.GoToStateItemSpecialAbilities"), String(""));
         show_text("#GUI_ITEM_ACQUIRED_SCANNING_PULSE", false, true);
@@ -242,6 +247,8 @@ void MessageWindow::go() {
     m_is_moving = true;
     m_seconds = 0;
     m_comes = false;
+    if (m_kind == Kind::kAmiibo) let_abilities_unlock(true);
+    if (m_kind == Kind::kNoDna || m_kind == Kind::kAmiibo || m_kind == Kind::kTank) unlock_panels();
     if (m_kind == Kind::kScanPulse && m_part < 2) ++m_part;
     else if (leads_to_page()) script::call(String(m_said_yes ? m_yes_function : m_no_function).c_str());
 }

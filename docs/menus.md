@@ -1004,11 +1004,37 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 - of the cross of the abilities: how a refusal flashes (0x4F7804), how it blinks (0x46AA94), and the circle that fills as she ends two abilities at once (0x4F7CE0);
 - the map (0x4966CC, 0x5089BC);
 - the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);
-- the lock of single panels (+0x24C2, 0x49BB2C, 0x480BD8, 0x47BD2C), by scripts and when she is hit (0x385CA0), under which the alarm is silent as well, START opens nothing (0x488CA4), and what isn't to stay lit is dimmed to a half in a quarter of a second. An elevator, a station, a teleporter and a seal lock them while they are used, which is why the original's lower screen is dark in an elevator's room. 29 places call it;
-- the signs over the map for what was found (0x47BB30, 0x48ACC0); and that the panels are locked while the HUD says that she has enough DNA for a seal (0x49B5D4).
+- the signs over the map for what was found (0x47BB30, 0x48ACC0).
 
 `hud_of_the_dump` makes the menu by the dump's scripts in ours and in the original's code, brings the HUD, sends it away and has cutscenes come between, and compares after each step the state, the number, the panels, the ten tanks and each sound
 that is asked for, over changes of energy, missiles and Aeion by chance and by hand, and of her DNA, the seal in use and the Metroids by hand. `seal_in_play` has a seal's counter come, count and go, and `gamma_in_play` a Metroid less. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and her missiles go down with a shot, and the bar of Aeion with what is used up and up with a drop, and `samus_dies` that the HUD is back after her death.
+
+### The lock of the panels
+
+For a while the HUD's parts can't be used: as she rides an elevator, uses a station or a seal, takes a Metroid's DNA, or dies. The menu keeps it (`lock_panels` 0x480BD8, `unlock_panels` 0x47BD2C). A lock names which of the four stay lit: the upper panel, the lower one, the buttons at the side, the map.
+
+- **What is seen:** what doesn't stay lit is dimmed to a half in a quarter of a second, and gets clear again as fast (0x49BB2C). In the one view the panels are dimmed as well, and the small map with them, which is ours ([map-view.md](map-view.md)); it isn't there at all while she uses something.
+- **What doesn't work meanwhile:** START opens no pause menu (0x488CA4), no panel can be touched, and Samus's guns hear no button (0x2A7FE0). The alarm of low energy is silent (0x16A0A8).
+- **Who locks**, and what stays lit:
+
+| Who | Stays lit |
+|---|---|
+| an elevator, a Teleport Station and a save station as she comes, a tank's message, an elevator's ride inside an area by script, a deadly hit while her action doesn't let her die yet | nothing |
+| a place that fills up energy or missiles, her ship | the upper panel |
+| a seal as she comes, and the message that she has no DNA for it | the lower panel |
+| a seal's pool while it goes down | the upper panel and the map |
+| a Metroid's DNA as she takes it | the upper and the lower panel, then the lower one and the map |
+| the HUD as it says that she has enough DNA | the map |
+| the message about a new ability | nothing, or the upper panel if a script shows it |
+| a script, `Game.HUDAvailabilityGoOff` | what it says |
+
+- **Who unlocks:** above all her abilities, whenever she may use them again (0x306410, by 0x47BD24), which is how most of what she uses ends. A script or the taking of DNA can forbid them that (0x49DFD0, `SetIgnoreHUDAvailabilityActivationByAbilityComponent`), and then has to unlock by itself. Besides, the messages of a tank and of no DNA as they close, `Game.HUDAvailabilityGoOn`, the end of the DNA's taking, and the pages of the pause menu and of a new thing as play comes back.
+- An ordinary question, as an elevator's, and the Scan Pulse's messages lock nothing by themselves.
+- **After a ride inside an area** the script locks once more as she arrives (0x2427D0); her abilities end it as she steps off.
+
+**Left out:** the button for the menu, which goes out too (+0x29C, 0x492D74, 0x485F18) and which ours doesn't show; the lock of a reserve tank that fills her up (0x49989C) and of a husk's hint, which aren't ported.
+
+**Tests:** `hud`, `message_window` and `pause_menu` compare the lock itself, its light and the messages with the original's code; `usables`, `seal`, `pool`, `abilities`, `guns` and `player_life` who locks and unlocks. `panels_lock_in_play` goes through an elevator, a place for missiles, a save station, the messages of no DNA and of a tank, a script, a Metroid's DNA and her death, and presses START after each; `seal_in_play` and `teleporter_in_play` do so after theirs, and `new_game_in_play` sees her ship lock and unlock. No test covers the small map's dimming.
 
 ### The window that asks
 
@@ -1039,7 +1065,7 @@ that is asked for, over changes of energy, missiles and Aeion by chance and by h
 - **One text, "#GUI_USEDNA_CANNOTUSE", has the counter of her DNA blink in red** (0x454150, 0x4887A8): a seal wants DNA and she has none. It blinks one and a half times a second, with a quiet sound each time (`gui/hud_nodna.wav`), and what she does with her abilities ends.
 - As the second of the Scan Pulse's texts is there, her Aeion is filled up, half as fast as else (0x4984F8).
 
-**Left out:** that the HUD's panels are locked meanwhile (0x480BD8, 0x47BD2C); what the Scan Pulse's messages do to the camera's place (0x2DF470), to the map (0x1CCF2C) and to a mark of the game's (+0x180);
+**Left out:** what the Scan Pulse's messages do to the camera's place (0x2DF470), to the map (0x1CCF2C) and to a mark of the game's (+0x180);
 and that what the menu's screen plays is stopped (0x4FC730).
 
 `message_window_of_the_dump` compares its making, its layout for 409 sizes, and 40 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask. And 11 messages about what is new: when each button comes, the flash, the texts in a row, the checkpoint. An ability's goes on to its page and out of it. The pieces of music aren't compared, and filling up Aeion isn't. `items_in_play` has the

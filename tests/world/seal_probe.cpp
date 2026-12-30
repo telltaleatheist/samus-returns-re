@@ -36,6 +36,7 @@
 #include "game/world/model_component.h"
 #include "game/world/model_joint.h"
 #include "game/world/smart_object.h"
+#include "panels_noted.h"
 #include "sounds_noted.h"
 
 using namespace msr;
@@ -61,6 +62,7 @@ struct Effect : EffectInPass {
     void set_on(bool on) override { m_on = on; }
 };
 struct Seal : CMetroidDNAUsableComponent {
+    using CMetroidDNAUsableComponent::player_comes;
     void show() const {
         std::printf("state %u %d %d %d %x %x wants %d found %d", state(), m_is_explained, m_takes, m_has_all, bits(m_until_next), bits(m_since), m_wants, m_was_found);
         for (const String* const each : {&m_pool, &m_other_pool, &m_own_camera}) std::printf(" '%s'", each->c_str());
@@ -168,6 +170,7 @@ struct Level {
             part.explained(none);
         } else if (what == "renew") part.renew();
         else if (what == "find") part.find();
+        else if (what == "comes") part.player_comes();
         else if (what == "receive") part.player_uses_it();
         if (String key(""); board.get(kPlayer.hash(), StringId("CheckPointKey"), &key)) {
             String start("[MANTAIN]");
@@ -179,6 +182,7 @@ struct Level {
 
     void show() const {
         say_sounds();
+        say_panels();
         part.show();
         std::printf(" default %s\nmodel ", animations[1].m_default.c_str());
         const DrawnModel& drawn = *held.m_object.m_item;
@@ -273,7 +277,7 @@ int main() {
         std::vector<std::string> given;
         std::istringstream words(line);
         for (std::string word; std::getline(words, word, '\t');) given.push_back(word);
-        if (given[0] == "new") level.reset(), g_game->m_board.clear(), level = std::make_unique<Level>(given);
+        if (given[0] == "new") level.reset(), g_game->m_board.clear(), level = std::make_unique<Level>(given), begin_panels();
         else level->obey(given), level->show();
         std::puts(".");
         std::fflush(stdout);

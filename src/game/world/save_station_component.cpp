@@ -69,6 +69,7 @@ void CSaveStationUsableComponent::use_ends() {
 
 void CSaveStationUsableComponent::end_use(bool says_so) {
     play_with_hud_again(g_game->m_menu_of_play);
+    lock_panels();
     CUsableComponent::end_use(says_so);
 }
 

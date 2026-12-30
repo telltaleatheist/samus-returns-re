@@ -48,8 +48,9 @@ bool has_scan_pulse() {
 
 }  // namespace
 
-// Left out: that it waits while the panels are locked (+0x24C2) or a reserve tank fills (+0x25B8); neither is there yet.
+// Left out: that it waits while a reserve tank fills (+0x25B8), which isn't there yet.
 void CIngameMenu::open_pause() {
+    if (m_is_locked) return;
     IngameMode* const mode = playing();
     if (!mode || !mode->can_open_menu()) return;
     play_menu_sound(kStartSound);

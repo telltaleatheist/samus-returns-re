@@ -21,6 +21,7 @@
 #include "game/world/level_loading.h"
 #include "game/world/model_component.h"
 #include "game/world/scenario_entities.h"
+#include "panels_noted.h"
 #include "sounds_noted.h"
 
 using namespace msr;
@@ -128,9 +129,11 @@ int main() {
             pool.reset();
             g_game->m_board.lock(false), g_game->m_board.clear();
             pool = std::make_unique<Pool>(given);
+            begin_panels();
         } else pool->obey(what, given);
         pool->show();
         say_sounds();
+        say_panels();
         std::puts(".");
         std::fflush(stdout);
     }
