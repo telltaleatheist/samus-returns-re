@@ -1,4 +1,4 @@
-// The Metroid Queen's mouth, on the requests of tests/world/queen_mouth.py, and what the ball lays in her, on those of tests/world/queen_inside.py, which have the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
+// The Metroid Queen's mouth, on the requests of tests/world/queen_mouth.py, and what the ball lays in her, on those of tests/world/queen_inside.py; and her end, on those of tests/world/queen_dies.py. They have the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
 #include <bit>
 #include <cstdio>
 #include <cstring>
@@ -31,8 +31,10 @@
 #include "game/world/enemy_life.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/callbacks_component.h"
 #include "game/world/fx_component.h"
 #include "game/world/input_component.h"
+#include "game/world/inventory_component.h"
 #include "game/world/model_joint.h"
 #include "game/world/queen_ai.h"
 #include "game/world/queen_inside.h"
@@ -116,7 +118,7 @@ int main() {
     lua::hooks.print = [](const char* text) { std::fputs(text, stdout); };
     lua::g_state = lua::new_state();
     lua::open_libraries(lua::g_state);
-    if (luaL_dostring(lua::g_state, "CurrentScenario = {LaunchQueenSpitCutscene = function() print('calls CurrentScenario.LaunchQueenSpitCutscene') end, LaunchQueenSpitPowerBombCutscene = function() print('calls CurrentScenario.LaunchQueenSpitPowerBombCutscene') end}")) return 1;
+    if (luaL_dostring(lua::g_state, "CurrentScenario = {OnQueenDead = function(one) print('calls CurrentScenario.OnQueenDead ' .. type(one)) end, LaunchQueenSpitCutscene = function() print('calls CurrentScenario.LaunchQueenSpitCutscene') end, LaunchQueenSpitPowerBombCutscene = function() print('calls CurrentScenario.LaunchQueenSpitPowerBombCutscene') end}")) return 1;
 
     CEntity &entity = *new CEntity, &samus = *new CEntity, &inside = *new CEntity, &filmed = *new CEntity, &bomb = *new CEntity;
     queen = &entity;
@@ -243,6 +245,51 @@ int main() {
             std::printf("harm %x inside %x\n", bits(ai->m_stun_damage), bits(ai->m_damage_inside));
         } else if (what == "bombed" || what == "power_bombed") {
             what == "bombed" ? ai->bomb_went_off_inside() : ai->power_bomb_went_off_inside();
+        } else if (what == "board") {                // what was noted before: nothing, no or yes
+            g_game->m_volatile_board.lock(false), g_game->m_volatile_board.clear();
+            if (const uint32_t noted = words.next()) g_game->m_volatile_board.set(StringId("Boss").hash(), StringId("QueenDeadByBomb"), noted == 2);
+            g_game->m_volatile_board.lock(words.next());
+        } else if (what == "dies") {                 // by what, who there is, and what is hers
+            static CInventoryComponent items;
+            Hit hit;
+            hit.m_kinds = words.next();
+            const bool has_items = words.next(), has_inside = words.next(), has_balls = words.next();
+            CEntity balls, arcs[3];
+            CComponent parts[3];
+            EntityLists& all = game_entities();
+            items.entity = &samus, samus.ways[size_t(Way::kInventory)] = has_items ? &items : nullptr;
+            items.set(StringId("ITEM_METROID_COUNT"), 0);
+            ai->m_inside = has_inside ? EntityHandle(&inside) : EntityHandle();
+            ai->m_balls = has_balls ? ObjectRef(&balls) : ObjectRef();
+            ai->m_arcs.clear();
+            for (uint32_t i = 0, count = words.next(); i < count; ++i) {
+                const uint32_t how = words.next();   // 0: it is gone, 1: there, 2: without an entity
+                parts[i].entity = how == 1 ? &arcs[i] : nullptr;
+                ai->m_arcs.emplace_back(how ? &parts[i] : nullptr);
+            }
+            ai->died(hit);
+            for (const CEntity* const each : all.m_going) std::printf("deletes %s\n", each == &entity ? "her" : each == &inside ? "inside" : each == &balls ? "balls" : each >= arcs && each < arcs + 3 ? std::string("arc ").append(1, char('0' + (each - arcs))).c_str() : "?");
+            all.m_going.clear();
+            entity.is_going = inside.is_going = false;
+            bool by_bomb = false;
+            const char kind = g_game->m_volatile_board.kind_of(StringId("Boss").hash(), StringId("QueenDeadByBomb"));
+            g_game->m_volatile_board.get(StringId("Boss").hash(), StringId("QueenDeadByBomb"), &by_bomb);
+            std::printf("noted %c %d metroids %.0f inside %d\n", kind, by_bomb, double(items.amount(StringId("ITEM_METROID_COUNT"))), ai->m_inside.get() != nullptr);
+            ai->m_inside = EntityHandle(&inside), ai->m_balls.clear(), ai->m_arcs.clear();
+            samus.ways[size_t(Way::kInventory)] = nullptr;
+        } else if (what == "shown") {                // the last scene's ball, as its action asks
+            struct Seen : CComponent {
+                bool is = true;
+                void set_visible(bool visible) override { is = visible; }
+            };
+            auto& seen = *new Seen;
+            auto& one = *new CEntity;                // all three stay
+            auto& hears = *new CCallbacksComponent;
+            one.parts.append(&seen);
+            CAnimatedNode* const node = nullptr;
+            hears.entity = &one;
+            hears.happened(64, nullptr, *node);
+            std::printf("seen %d\n", seen.is);
         } else if (what == "made") {
             static const auto kinds = new CCharClassWeaponMovement;
             laid = new Laid;

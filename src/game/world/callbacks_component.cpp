@@ -223,6 +223,13 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             if (auto* const its = dynamic_cast<EntitySounds*>(entity->way(Way::kAudio))) its->stop(StringId(sound.c_str()), fade_out, stop_in);   // FIX (A): the original reads through null
             return;
         }
+        case 64: {   // 0x0035A604, the ball in the Queen's last scene
+            static const StringId kBoss("Boss"), kByBomb("QueenDeadByBomb");
+            bool by_bomb = false;
+            g_game->m_volatile_board.get(kBoss.hash(), kByBomb, &by_bomb);
+            if (!by_bomb) entity->show(false);
+            return;
+        }
         case 67: play_music_of_scene(*arguments); return;
         case 68: stop_music(sound::kAllMusic, sound::kThenNext, 0); return;   // 0x00358C60
         case 82: stop_music(sound::kAllMusic, sound::kThenNext, seconds_of(*arguments)); return;   // 0x00358D90

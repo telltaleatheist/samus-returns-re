@@ -178,6 +178,8 @@ The sign's item is `ITEM_FAKE_POWER_BOMB`, which no script or actor of the game 
 
 **Spat out by the Queen** (`metroidqueenspit`), begun by the same script when the ball was inside her for too long or its bombs did enough, and `metroidqueenspitpowerbomb` for a Power Bomb. As either ends Samus stands before her and the fight goes on.
 
+**The Queen's death** (`metroidqueendeath`), 528 steps, begun by the same script as she dies. She rears up, bursts and dissolves, and Samus stands before what is left. If a bomb or a Power Bomb killed her the ball flies out of her mouth first; an action's event 64 (0x35A604) hides it if none did.
+
 **What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; 140, which gives a boss's model in the scene the colors for its life (0x35A700; [alpha.md](alpha.md), "Not ported") and is missing in the two in which the Queen spits the ball out; and 165.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 

@@ -10,11 +10,11 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 ## In short
 
-**Nobody can finish the game yet.** The Queen can't die, Ridley is missing whole, and so are most of the scenes, the storm over the surface and the credits. That is some 250 KB of the original's code.
+**Nobody can finish the game yet.** Ridley is missing whole, and so are most of the scenes, the storm over the surface and the credits. That is some 250 KB of the original's code.
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
-**Where a game stops today:** at the Queen, who can't die yet. The ten Metroids are as in the original, and the valve breaks with the tenth ([larva.md](larva.md), tried).
+**Where a game stops today:** beside the ship on the surface, where Ridley does nothing yet. The Queen can be beaten ([queen.md](queen.md), "Played with the buttons alone"). The ten Metroids are as in the original, and the valve breaks with the tenth ([larva.md](larva.md), tried).
 
 ## The way
 
@@ -25,7 +25,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 | 3 | through `TG_Intro_Larva`: the scene `intrometroidboss`, in which the count of Metroids goes up by ten. `Door010` shuts behind her | the scene | plays (tried, walked) |
 | 4 | **ten Metroids** in six rooms, `SG_Larva_001` to `SG_Larva_010`, one, one, two, two, one and three to a room, with a recharge room after the sixth. Each room's doors stay locked until they are dead | below, "The Metroids" | they fly after her, drain her, freeze and die, and the doors go by them (tried, walked) |
 | 5 | `SaveStation_004`. With the tenth Metroid the valve before the Queen breaks, something roars, and creatures move in along the way back | the count in the script | all of it happens (tried, walked) |
-| 6 | up through a block for bombs and one for the Screw Attack, or one for her weight: **the Queen** | below, "The Queen" | the scene plays, she comes, plays her combos and is hurt; she crushes, lunges, stamps, roars, sends her arcs of plasma and throws her balls, but there is no way into her mouth yet and she can't die (tried) |
+| 6 | up through a block for bombs and one for the Screw Attack, or one for her weight: **the Queen** | below, "The Queen" | the scene plays, she comes, plays her combos and is hurt; she crushes, lunges, stamps, roars, sends her arcs of plasma and throws her balls, takes the ball into her mouth, and dies (tried, the whole fight by the buttons) |
 | 7 | on to the left: the scene `metroidhatchlingintro`, and from then on **the Baby** follows her | below, "The Baby" | the scene plays, and it follows her from then on (tried, walked) |
 | 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [baby.md](baby.md), "It eats walls of crystal" | it eats them (tried, walked) |
 | 9 | the elevator up to `s110_surfaceb`; more walls for the Baby, then the open surface with `SaveStation_004` | the same | all of it works (tried, walked) |
@@ -114,13 +114,13 @@ Her AI is `CQueenAIComponent`, her tunable numbers 0x789D08. Her settings, her s
 - **What hurts her:** her head, and missiles into the open mouth (0x31E0C8). Beams and missiles have their own factors while she is staggered and while she is stunned (0x31BA20).
 - **The Grapple Beam pulls at her mouth**, seen by a camera of its own, and stuns her. Then the ball can roll in, where it is hurt again and again until she spits it out by the scene `metroidqueenspit`. Ported: [queen.md](queen.md), "Her mouth".
 - **Bombs and Power Bombs in there** hurt her; a Power Bomb ends in a scene of its own, `metroidqueenspitpowerbomb` (0x31D3F8). Ported: [queen.md](queen.md), "Inside her".
-- **Near the end she staggers** for a last time, when little life is left (0x31B444). **A Power Bomb that hits her from then on kills her at once:** the hit is made as big as the life that she has (0x31E0C8).
+- **Near the end she staggers** for a last time, when little life is left (0x31B444). **A Power Bomb inside her kills her at once from then on:** the hit is made as big as the life that she has (0x31E0C8). One beside her does nothing, as before (tried).
 - **The Spider Boost** has an answer of its own (`staggerspiderimpulse`). The boost isn't ported ([movement.md](movement.md)), and whether the fight can be won without it: not tried.
-- **Her death** (0x31D924, with 0x31DF14 in it) takes one from the count of Metroids, notes in the save's section "Boss" whether a bomb did it (`QueenDeadByBomb`), and tells the script. The scene `metroidqueendeath` reads that note in an action's event 64 (0x35A604) and takes the ball out of the picture if none did.
+- **Her death** (0x31D924, with 0x31DF14 in it) adds one to the count of Metroids, so that one less is left, notes whether a bomb did it (`QueenDeadByBomb`, in the section "Boss" of the board that no save keeps), and tells the script. The scene `metroidqueendeath` reads that note in an action's event 64 (0x35A604) and takes the ball out of the picture if none did.
 
 **Samus and the Queen get simpler bodies for the fight**, as in Area 7 with the Diggernaut ([diggernaut.md](diggernaut.md)), and here too only the Gravity Suit's model and those of Fusion Mode have one: in another suit only her arm cannon is seen. That works by the script and is ported. The scripts turn it on in `LaunchQueenIntro`.
 
-**What ported code leaves out for her:** the aim that locks (0x1203A0, 0x2A8A58), and what bombs do inside her.
+**What ported code leaves out for her:** the aim that locks (0x1203A0, 0x2A8A58), her flash, and the colors by her life in two scenes ([queen.md](queen.md), "Not ported").
 
 ## The Baby
 
@@ -154,7 +154,7 @@ After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08)
 
 ## Small things
 
-- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `metroidqueendeath`, `ridley1` to `ridley4`, `ridleydrained`, `postcredits`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
+- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `ridley1` to `ridley4`, `ridleydrained`, `postcredits`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
 - **Two things in the background** of Area 10, `LE_Event_1001` and `LE_Event_1002`, pass once each. Not looked at.
 - **Functions for scripts** that aren't ported and that only matter here: `SetSafeFarPlaneFactor`, `HideScenarioItemByName`, `SetScenarioItemEnabledByName`. Each is under 140 bytes.
 
@@ -174,7 +174,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 7 | the Queen: the balls of plasma ([queen.md](queen.md), "Her balls") | they fly round the room; they don't burst | **done**, 2.4 | 3 | 3b |
 | 8 | the Queen: the Grapple Beam at her mouth with its camera, the stun, the ball that rolls in and what happens to it, and the scene `metroidqueenspit` ([queen.md](queen.md), "Her mouth") | in by the mouth, and out as her time is over or by a death | **done**, 10.4 | 5 | 3b |
 | 8b | the Queen: what bombs, a Power Bomb and the Beam Burst do inside her (0x31B19C, 0x31D3F8), with their three ways to move there, and the scene `metroidqueenspitpowerbomb` ([queen.md](queen.md), "Inside her"). Nothing fires the Beam Burst's in there | she is hurt from inside, and lets the ball out for a Power Bomb | **done**, 5.4 | 5 | 8 |
-| 9 | the Queen: the end, with the Power Bomb that kills at once, the scene of her death and event 64; the whole fight played | she is beaten, and it is so after a save | 1.6 | 3 | 4 to 8b |
+| 9 | the Queen: the end, with the Power Bomb that kills at once, the scene of her death and event 64; the whole fight played ([queen.md](queen.md), "Her death") | she is beaten, and it is so after a save | **done**, 1.6 | 3 | 4 to 8b |
 | 10 | the Spider Boost (0x33FFEC, by which a Power Bomb begins it, and which does nothing for a ball inside the Queen, so it is of this row alone; 0x33C69C, 0x341684, 0x34145C, 0x33F458) | the ball shoots off and stops at a wall | 2.4 | 3 | |
 | 11 | the Baby, first part: its scene, how it is made, AI and following ([baby.md](baby.md)) | it follows her, through a door and after a Continue | **done**, some 15 | 8 | |
 | 12 | the Baby, second part: the walls of crystal | the way back is open up to the elevator, and on the surface | **done**, 4.0 | 3 | 11 |

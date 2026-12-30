@@ -82,9 +82,9 @@ class CCharClassQueenAIComponent : public CCharClassBossAIComponent {
     float m_life_stagger_factor = -1.0f;             // +0x10F0
 };
 
-// Her script makes her combos. She comes to her next stage with a stagger that puts her back to the end of the room, and near her end staggers once more: from then on a Power Bomb kills her.
+// Her script makes her combos. She comes to her next stage with a stagger that puts her back to the end of the room, and near her end staggers once more: from then on a Power Bomb inside her kills her.
 // Her mouth, which the Grapple Beam opens and which takes the ball in, is in queen_mouth.cpp.
-// Left out: her own flash (vtable +0x160, 0x00319DEC); her death. vtable 0x006D0918
+// Left out: her own flash (vtable +0x160, 0x00319DEC). vtable 0x006D0918
 class CQueenAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x1794;
@@ -101,6 +101,7 @@ class CQueenAIComponent : public CBossAIComponent {
     void step(float delta) override;                                 // @ 0x0031DF5C
     HitResult met_hit(Hit& hit) override;                            // @ 0x0031E0C8
     void was_hurt(const Hit& hit) override;                          // @ 0x0031B3C8
+    void died(const Hit& hit) override;                              // all that is hers goes with her, and the script begins the last scene. @ 0x0031D924
     void happened(int16_t kind, NamedValues* arguments) override;    // @ 0x0031B5D8
     void countered(CEntity& by) override;                            // she doesn't get free of that again for so long. @ 0x003198BC
     void took_life(float much, CEntity& of, const Hit& hit) override;   // @ 0x0031A56C

@@ -9645,7 +9645,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0031D648	268	16		542	bosses	high	file 542: reads its variable 00739E14	src/game/world/queen_mouth.cpp CQueenAIComponent::pull_ends	queen_mouth queen_mouth_in_play	
 0031D754	332	12		539	bosses	high	file 539: reads its variable 00789D08	src/game/world/queen_ai.cpp CQueenAIComponent::life_gone	queen_ai	
 0031D8A0	132	16			bosses	likely	related code 1.00, strength 2.0: neighbors	src/game/world/queen_mouth.cpp CQueenAIComponent::push_away	queen_mouth queen_mouth_in_play	
-0031D924	1592	60		542	bosses	high	file 542: reads its variable 00739E54			
+0031D924	1592	60		542	bosses	high	file 542: reads its variable 00739E54	src/game/world/queen_mouth.cpp CQueenAIComponent::died	queen_dies queen_beaten_in_play	
 0031DF5C	364	4		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::step	queen_combos	
 0031E0C8	480	36		542	bosses	high	file 542: reads its variable 00739E4C	src/game/world/queen_ai.cpp CQueenAIComponent::met_hit	queen_ai queen_in_play	
 0031E2A8	460	28		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::begin_play	queen_in_play	

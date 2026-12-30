@@ -2,7 +2,7 @@
 
 The last Metroid, in `s100_area10` ([area10.md](area10.md), "The Queen"). `src/game/world/queen_ai.h`, over what bosses share ([alpha.md](alpha.md)).
 
-**In the game** she comes with her scene, walks, plays her combos, is hurt, staggers and goes from stage to stage. Her body, her crushing and her lunge hurt Samus, her stamp shakes a Spider Ball off, her roar blows Samus and her missiles away, her arcs of plasma lie along the floor, the ceiling and the far wall, and her balls of plasma go round the room. The Grapple Beam holds her mouth, a long pull stuns her, and then the ball can roll into her, where its bombs and Power Bombs hurt her, until she spits it out. **One thing is missing, and a player notices it:** she can't die; at no life she just stands there. The game says so once in its log. Nobody has played against her by hand; what follows is read from the code and her files, and what "Tests" names was compared with the original or seen in play.
+**In the game** she comes with her scene, walks, plays her combos, is hurt, staggers and goes from stage to stage. Her body, her crushing and her lunge hurt Samus, her stamp shakes a Spider Ball off, her roar blows Samus and her missiles away, her arcs of plasma lie along the floor, the ceiling and the far wall, and her balls of plasma go round the room. The Grapple Beam holds her mouth, a long pull stuns her, and then the ball can roll into her, where its bombs and Power Bombs hurt her, until she spits it out. She can be beaten, by missiles or by a Power Bomb inside her, and it stays so after a save. The colors by her life in two of her scenes are missing ("Not ported"). The buttons of a test play the whole fight; nobody has played it by hand. What follows is read from the code and her files, and what "Tests" names was compared with the original or seen in play.
 
 ## Three stages
 
@@ -14,7 +14,7 @@ By her settings (0x5C2644) only these count at all: the Ice Beam, missiles, Supe
 
 - **Only while her mouth is open** (0x31E0C8). Nothing that hits her head harms her, and while an action has "Queen Ignore Mouth Damage" nothing harms her anywhere. The action in which she rests between two attacks has it, so she can be hurt only while she attacks, walks or staggers (tried).
 - **How much** each counts is a tunable number of its own (0x31BA20), another one while she staggers and another while she is stunned; for a boost one more while Samus slows the time. A Screw Attack counts only with the Ice Beam and in the mouth. Bombs and Power Bombs have one number each that is always the same, but her settings let neither harm her.
-- **A Power Bomb after her last stagger** takes all the life that she has left. It is the one way in which it harms her (tried).
+- **A Power Bomb after her last stagger** takes all the life that she has left, but only one **inside her** (tried). One that goes off beside her does nothing, then as before: her settings turn it away first (tried, with 0, 300 and 700 between them). Before her last stagger one inside her does the harm that "Inside her" gives.
 - **The Spider Boost** has her stagger while an action says "Can Be Staggered By Spider Impulse".
 
 ## Her staggers
@@ -168,6 +168,31 @@ While she is held Samus is kept some 50 before the mouth: whoever stands nearer 
 
 **The Beam Burst does nothing in there:** it isn't there to be chosen ("Meanwhile", above). The code has a shot of it for her inside all the same, `CEnergyWaveQueenMovement` (0x3C7840 to 0x3C7C04), which goes ahead of the ball to her heart, and the actor files name it. But the code has no name of its actor and no tag that would ask for it, so nothing fires it. It is ported and never used, and so is its parent `CEnergyWaveMovement`, which flies after a target (`src/game/world/homing_movement.cpp`).
 
+## Her death
+
+`CQueenAIComponent::died` (0x31D924), in `queen_mouth.cpp`. It does at once, in this order:
+
+- It notes whether a bomb or a Power Bomb did it (`QueenDeadByBomb` in the section "Boss"). The note is on the board that no save keeps.
+- It lets a ball inside her go, and hides her inside.
+- It calls the script's `OnQueenDead`, which begins the scene `metroidqueendeath` ([cutscenes.md](cutscenes.md)).
+- It takes away her, her inside, her balls and her arcs.
+- It adds one to the count of Metroids, so that the display shows one less.
+
+**After the scene** the script makes a checkpoint. A save after that keeps her beaten: on Continue she isn't there, and her room is open (tried). The way on to the Baby's scene is a few steps from there ([baby.md](baby.md)).
+
+## Played with the buttons alone
+
+A test plays the whole fight from her door on, with what the walk through Area 10 ends with ([area10.md](area10.md)): 362 energy, 67 missiles, five Super Missiles and Power Bombs, 1,300 Aeion. It sees where she, her arcs and her balls are, and its rules (`tests/world/queen_player.h`) choose the buttons. What it does:
+
+- **It shoots missiles** into her mouth while that is open, with the Lightning Armor on.
+- **At her crush** it jumps to the far wall if she is ahead of her place at the back of the room.
+- **At her arcs** it goes where they don't lie: as a ball on the floor, or under the ceiling by the Spider Ball.
+- **Her balls** fly the same way each time, so it learns that way and stands where none comes.
+- **As she bites in a stagger** it strikes her back, takes her mouth with the Grapple Beam, pulls until she is stunned, rolls in and lays one Power Bomb.
+- **What she drops** in her staggers it picks up: missiles, energy and Aeion.
+
+**With Power Bombs inside her** she died in each of nine random starts, after 5,779 to 8,235 steps (some 3 to 5 minutes), with 314 to 399 energy left. **With missiles alone at the end** she died in three of nine (6,740 to 8,273 steps); in the other six she still lived after 11,000 steps. That is a limit of these rules; whether the original is as short of missiles isn't checked.
+
 ## The third weapon
 
 `CHomingMovement` (0x2D6E10, 0x36AAFC, 0x2D6ECC) turns to its target in each step, and is over once that is dead or has no collider for it. `CEnergyWaveMovement` (0x365928) also gets faster the farther away the target is, goes through walls and hits nobody but the target.
@@ -178,7 +203,7 @@ It looks further ahead of her while arcs are there and comes back when they are 
 
 ## Not ported
 
-Her flash (0x319DEC); the colors by her life in the two scenes that spit the ball out (an action's event 140, [cutscenes.md](cutscenes.md)); her death. The pieces with their sizes are in [area10.md](area10.md), "What is missing".
+Her flash (0x319DEC), and the colors by her life in the two scenes that spit the ball out (an action's event 140, [cutscenes.md](cutscenes.md)). Those are the same for every boss that shows its life so (0x2E86D4, 0x5ABCCC, begun in 0x2E6F04), some 1.0 KB, and so a piece of their own. The pieces with their sizes are in [area10.md](area10.md), "What is missing".
 
 ## Tests
 
@@ -194,6 +219,8 @@ Her flash (0x319DEC); the colors by her life in the two scenes that spit the bal
 - `queen_mouth`: some 16,000 drawn stands of her three states: the beam taken, pulled and let go, how far Samus is pushed back, the stun, the ball that comes near, each step inside with its harm and its end, what is seen of her, and how the ball is held and let go with its abilities. The scripts, the models and her parents are stood in for.
 - `queen_inside`: some 50,000 drawn requests: bombs, Power Bombs and the unused shot of the Beam Burst inside her, where each is laid, each step, and what she makes of it. What the usual bomb does, her life part and the scripts are stood in for.
 - `queen_inside_in_play`, for three random starts, by the buttons: a bomb in her throat, bombs at her heart until it is enough, a Power Bomb, and a bomb that brings her to her next stage. Her life is set for each.
+- `queen_dies`: 1,500 drawn deaths, each with what killed her, what is there of her, whether the ball is inside and the count, and 1,960 drawn requests to event 64. The script and what her parents do are stood in for.
+- `queen_beaten_in_play`, for two random starts, and `queen_beaten_by_missiles`: the whole fight by the buttons ("Played with the buttons alone"), her death with and without the ball in its scene, the count, the checkpoint, a save, Continue, and the way to the Baby. What Samus has is set as she falls in, and nothing after that.
 - `queen_camera`: 12,000 drawn steps of her camera. What its file says is stood in for.
 - `ball_in_queen`: each step that the ball makes inside her in the game itself, some 320, done once more by the original from the same place. How far its action moves it is asked of ours. In the same steps the unused shot of the Beam Burst goes ahead of it.
 - `queen_mouth_in_play`, for three random starts, by the buttons: she is struck back, held until she breaks free, pulled too short and pulled until she is stunned; then she is left alone, and the ball rolls in, is moved about, hurt and spat out; and it dies in her, and the fight begins anew. That she bites is made up.

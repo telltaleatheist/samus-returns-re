@@ -13,6 +13,10 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/lua/lua_api.h"
+#include "game/lua/script_garbage.h"
+#include "game/menus/ingame_menu.h"
+#include "game/script/arguments.h"
 #include "game/script/script_host.h"
 #include "game/tunables/enemy_tunables.h"
 #include "game/world/action_tags.h"
@@ -23,6 +27,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/tunables/metroid_tunables.h"
@@ -212,6 +217,31 @@ void CQueenAIComponent::power_bomb_went_off_inside() {
     if (is_stunned()) end_stun();
     if (m_ahead == 1) m_ahead = 0;
     script::call("CurrentScenario.LaunchQueenSpitPowerBombCutscene");
+}
+
+void CQueenAIComponent::died(const Hit& hit) {
+    static const StringId kBoss("Boss"), kByBomb("QueenDeadByBomb"), kMetroids("ITEM_METROID_COUNT");
+    constexpr const char* kDead = "CurrentScenario.OnQueenDead";
+    CBossAIComponent::died(hit);
+    if (g_game) g_game->m_volatile_board.set(kBoss.hash(), kByBomb, (hit.m_kinds & (kBomb | kPowerBomb)) != 0);
+    if (CMorphBallMovement* const ball = ball_of(game_entities().m_second_player.get())) ball->hold_inside(nullptr);
+    turn_colliders(*entity, true);
+    show_inside(Inside::kNot);
+    if (lua_State* const L = lua::g_state; L && script::find_function(L, kDead)) {
+        script::push_object(L, *entity);
+        script::call_pushed(L, 1, kDead);
+    }
+    EntityLists& all = game_entities();
+    all.delete_later(*entity);
+    if (CEntity* const inside = m_inside.get()) all.delete_later(*inside), m_inside = {};
+    if (auto* const balls = dynamic_cast<CEntity*>(m_balls.get())) all.delete_later(*balls);
+    for (const ObjectRef& each : m_arcs)
+        if (auto* const arc = dynamic_cast<CComponent*>(each.get()); arc && arc->entity) all.delete_later(*arc->entity);
+    CEntity* const her = all.m_player.get();
+    if (auto* const items = her ? dynamic_cast<CInventoryComponent*>(her->way(Way::kInventory)) : nullptr) {
+        items->add(kMetroids, 1.0f);
+        tell_of_metroids();
+    }
 }
 
 bool CQueenAIComponent::step_with_ball(float delta) {

@@ -222,7 +222,6 @@ void CQueenAIComponent::begin_play() {
     static const StringId kInside("queeninside");
     constexpr uint8_t kFlags = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;   // 0x00706AF0, set by 0x0062D000
     CBossAIComponent::begin_play();
-    log_once("The Metroid Queen can't die yet: it isn't ported");
     g_block_rules.m_hits_are_locked = true;
     m_has_place = true;
     m_place = entity->place.place();
