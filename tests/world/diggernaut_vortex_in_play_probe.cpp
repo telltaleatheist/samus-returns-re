@@ -136,7 +136,7 @@ const Part kParts[] = {
         press(since % 24 < 12 ? std::vector{kFreely, kLeft, kMissiles, kFires} : std::vector{kFreely, kLeft, kMissiles});
         return false;
     }},
-    {"her bombs", 6000, [](uint32_t since) { return bombs_hurt_it(since, first_left() ? "stunstage2initfromvortexright" : "stunstage2initfromvortexleft", "vortex_bombs"); }},
+    {"her bombs", 14000, [](uint32_t since) { return bombs_hurt_it(since, first_left() ? "stunstage2initfromvortexright" : "stunstage2initfromvortexleft", "vortex_bombs"); }},
     {"the other arm", 900, [](uint32_t since) { return loses_arm(since, !first_left()); }},
     {"in the last stage", 12000, [](uint32_t since) { return bombs_hurt_it(since, "finalstuninit", "vortex_bombs_last"); }},
     {"it goes on", 3000, [](uint32_t since) {
@@ -151,7 +151,7 @@ const Part kParts[] = {
     }},
 };
 const std::span<const Part> parts = kParts;
-const uint32_t kSteps = 40000;
+const uint32_t kSteps = 50000;
 const int kChecks = 28;
 
 }  // namespace

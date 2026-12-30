@@ -159,6 +159,12 @@ void CCharClassManicMinerBotAIComponent::add_attacks() {
     fill_attack(m_piercing_lasers, "MULTIPLEPIERCINGLASER", "attackpiercinglaserxinit", {false, false, true});   // 0x004412D4
     fill_attack(m_vortex, "ABSORPTIONVORTEX", "attackabsorptionvortex", {false, true, true});   // 0x00440DCC
     m_vortex.m_speed = m_vortex_bomb_speed;
+    fill_attack(m_rocks, "ROCKTHROWING", "attackrockthrowinginit", {true, false, false});   // 0x00440894
+    fill_attack(m_rocks_and_laser, "ROCK+LASER", "attackrockthrowinginit", {false, true, false});   // 0x00440ECC
+    m_rocks.m_waves = 1, m_rocks.m_has_laser = false;
+    m_rocks_and_laser.m_waves = 3, m_rocks_and_laser.m_has_laser = true;
+    m_rocks_and_laser.m_laser_speed = m_rock_laser_speed, m_rocks_and_laser.m_laser_prepares = m_rock_laser_prepares, m_rocks_and_laser.m_laser_hurts = m_rock_laser_hurts;
+    for (CCharClassManicMinerBotRockThrowingAttack* const each : {&m_rocks, &m_rocks_and_laser}) each->m_apart = m_rock_apart, each->m_speed = m_rock_speed, each->m_wave_every = m_rock_wave_every;
 }
 
 void CCharClassManicMinerBotAIComponent::after_reading() {
@@ -212,6 +218,8 @@ void CManicMinerBotAIComponent::take_settings(CCharClassComponent* its, bool its
     add(m_turning_laser_2, own ? &own->m_turning_laser_2 : nullptr);
     add(m_piercing_lasers, own ? &own->m_piercing_lasers : nullptr);
     add(m_vortex, own ? &own->m_vortex : nullptr);
+    add(m_rocks, own ? &own->m_rocks : nullptr);
+    add(m_rocks_and_laser, own ? &own->m_rocks_and_laser : nullptr);
 }
 
 void CManicMinerBotAIComponent::pre_begin_play() {

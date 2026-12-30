@@ -373,6 +373,9 @@ program("diggernaut_lasers_in_play_3", target="diggernaut_lasers_in_play_probe",
 program("diggernaut_vortex_in_play", target="diggernaut_vortex_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("diggernaut_vortex_in_play_2", target="diggernaut_vortex_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("diggernaut_vortex_in_play_3", target="diggernaut_vortex_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("diggernaut_rocks_in_play", target="diggernaut_rocks_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("diggernaut_rocks_in_play_2", target="diggernaut_rocks_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("diggernaut_rocks_in_play_3", target="diggernaut_rocks_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("diggernaut_ring_in_play", target="diggernaut_ring_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("diggernaut_ring_in_play_2", target="diggernaut_ring_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("diggernaut_ring_in_play_3", target="diggernaut_ring_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
@@ -445,6 +448,8 @@ program("diggernaut_lasers", target="diggernaut_lasers_probe", script="tests/wor
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/diggernaut_ai.py"])
 program("diggernaut_vortex", target="diggernaut_vortex_probe", script="tests/world/diggernaut_vortex.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/diggernaut_ai.py", "tests/world/diggernaut_lasers.py"])
+program("diggernaut_rocks", target="diggernaut_rocks_probe", script="tests/world/diggernaut_rocks.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/diggernaut_ai.py", "tests/world/diggernaut_lasers.py", "tests/world/effects_noted.py", "tests/world/sounds_noted.py"])
 program("zeta_behaviors", target="zeta_behaviors_probe", script="tests/world/zeta_behaviors.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/zeta_ai.py"])
 program("zeta_attacks", target="zeta_attacks_probe", script="tests/world/zeta_attacks.py", needs=["MSR_CODE_BIN"],

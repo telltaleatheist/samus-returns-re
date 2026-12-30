@@ -23,6 +23,7 @@ void add_camera_preset(const char* name, const char* class_name, const script::P
 // The camera shakes by that preset, from its beginning; one that shakes it already forgets the direction. Nothing without a camera or a preset of that name. @ 0x0026EFC0
 void shake_camera(const StringId& name, const Vector3& direction);
 void stop_shaking_camera(const StringId& name);                      // @ 0x0026F3C8
+bool camera_is_shaken(const StringId& name);                         // by that one, still. @ 0x0027085C
 
 void drop_camera_presets();   // 0x0010ECB8 to 0x0010ED60, in the game object's destructor
 

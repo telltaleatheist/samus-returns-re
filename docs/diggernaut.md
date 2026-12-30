@@ -1,14 +1,16 @@
 # The Diggernaut
 
-The mining machine that Samus fights in Area 7, and that has the Power Bomb behind it. It is the level's `SG_ManicMinerBot` in `s070_area7` ([area7.md](area7.md)); the machine that hunts her in Area 4 is another actor. `src/game/world/diggernaut_ai.h`, over what bosses share ([alpha.md](alpha.md)). Tests: `diggernaut_ai` compares it with the original by drawn requests; `diggernaut_in_play` is the game itself, from its door to the last stage, at three different moments, and with either arm first; it keeps the machine from attacking. `diggernaut_drills` and `diggernaut_drills_in_play` have the attacks with its drills and the order of all, in the same two ways, `diggernaut_lasers` and `diggernaut_lasers_in_play` those with its lasers, `diggernaut_vortex` and `diggernaut_vortex_in_play` the vortex, and `diggernaut_ring`, `stun_camera` and `diggernaut_ring_in_play` the last stage until it dies.
+The mining machine that Samus fights in Area 7, and that has the Power Bomb behind it. It is the level's `SG_ManicMinerBot` in `s070_area7` ([area7.md](area7.md)); the machine that hunts her in Area 4 is another actor. `src/game/world/diggernaut_ai.h`, over what bosses share ([alpha.md](alpha.md)). Tests: `diggernaut_ai` compares it with the original by drawn requests; `diggernaut_in_play` is the game itself, from its door to the last stage, at three different moments, and with either arm first; it keeps the machine from attacking. `diggernaut_drills` and `diggernaut_drills_in_play` have the attacks with its drills and the order of all, in the same two ways, `diggernaut_lasers` and `diggernaut_lasers_in_play` those with its lasers, `diggernaut_vortex` and `diggernaut_vortex_in_play` the vortex, `diggernaut_rocks` and `diggernaut_rocks_in_play` the rocks, and `diggernaut_ring`, `stun_camera` and `diggernaut_ring_in_play` the last stage until it dies.
 
-So far it comes, its head can be worn down, it goes down stunned, loses the drills of its two arms, and dies in its last stage by bombs in the ring around its head; and it attacks with its drills, its lasers and its vortex. Its last scene leaves the Power Bomb, with which Samus blows its wreck out of the way. **Only the rocks are still missing.**
+So far it comes, its head can be worn down, it goes down stunned, loses the drills of its two arms, and dies in its last stage by bombs in the ring around its head; and all nine of its attacks are there. Its last scene leaves the Power Bomb, with which Samus blows its wreck out of the way.
 
 ## How it comes
 
 As Samus comes through `DoorManicMinerBot`, which takes a charged shot, the level's script plays the scene of the fight once ([cutscenes.md](cutscenes.md)). The door shuts in it. The script doesn't lock it, nor does it name it to the machine as the Metroids' doors are; the fight's camera is on as the scene ends. The Power Bomb behind the machine is hidden from then on (0x3DE640).
 
 **Samus has a simpler body in this fight.** Before the scene the level's script hides `C01_Body_Ch` of her model and shows `C01_Combat_Ch`, and turns that back once she dies or the scene of its death is over. It doesn't ask which suit she wears. The Gravity Suit's model has that part, and so have all three of Fusion Mode's; the Power Suit's and the Varia Suit's don't, so in one of those only her arm cannon would be seen, in the original too. By her items she wears the Gravity Suit here; a test that gives it to her must also let her model follow ([entities.md](entities.md)). The scripts of Area 10 and of the last level on the surface name the same part; how they use it: not looked at.
+
+**The bright magenta in its mouth is the game's own.** It is the part `C01_Mouth_Ch` in the material `MP_ManicMtl00_20`, whose first color in the model's file is 1, 0, 1. The shader adds that color where the texture `manicminer_a` is bright, without any light on it, as it does with the machine's blue and red lights. (Tried: with that color black the patch is gone. No picture of the original was beside it.)
 
 It stays where it is, in the background. The fight's camera has more room around it than around a Metroid: 500 to the sides and below and 700 above, and while it is stunned 2,000 to the sides, so that both arms can be seen (0x5CAAC0).
 
@@ -66,10 +68,10 @@ The controller MANICMINERBOTSTUN ([scene.md](scene.md)), `src/game/camera/digger
 | the turning laser, `ROTATINGLASER1` and `2` | the first | the second | | yes |
 | several lasers through the room, `MULTIPLEPIERCINGLASER` | | | yes | yes |
 | the vortex, `ABSORPTIONVORTEX` | | yes | yes | yes |
-| throws rocks, `ROCKTHROWING` | yes | | | |
-| rocks and a laser, `ROCK+LASER` | | yes | | |
+| throws rocks, `ROCKTHROWING` | yes | | | yes |
+| rocks and a laser, `ROCK+LASER` | | yes | | yes |
 
-So nothing asks which arm it has lost: an arm goes with a stage, and in the last one it uses both drills again, dark as they are. In the second stage it has only its laser and its vortex so far, as its rocks aren't ported.
+So nothing asks which arm it has lost: an arm goes with a stage, and in the last one it uses both drills again, dark as they are.
 
 **Which comes next** (0x3DBFD4):
 
@@ -77,7 +79,7 @@ So nothing asks which arm it has lost: an arm goes with a stage, and in the last
 - In the first stage it throws no rocks until it has both whipped and turned its drills once.
 - Otherwise it is drawn, never the same twice in a row, and first one that wasn't among the last four (0x5A1DA8).
 
-An attack that is ported later is added to the settings (`add_attacks`) and to the machine (`take_settings`), in the original's order; `order_attacks` and `attack_begun` know the others by name already.
+(Tried, three whole fights through the first two stages with no attack kept away. In the first stage two others came before each turning laser, no rocks before both drill attacks had been there, and it was stunned in the fifth laser, once in the fourth. In the second the rocks with their laser came first, then the vortex, and after two or three of these the turning laser, in which it was stunned at the fifth to seventh time. How long it takes is up to how well one shoots.)
 
 **Whipping** (0x443320): three times across, to and fro, beginning on the side she is on (0x5CBEC8). **Turning** (0x442E1C): they stand side by side before it and are pushed apart. As either ends the machine asks at once what comes next (0x3DAFF0), and if that is another attack it begins in the same step, with an action of its own for going over. In the game they hit her nearly every time where she stands still.
 
@@ -110,6 +112,25 @@ It lowers its head and draws in the air before its mouth, sweeping from the side
 
 (Tried, at three different moments: she is held on either side and in the middle; bombs laid in its way are drawn in and stun it in the second and the last stage; missiles do nothing; after it got up it goes on attacking.)
 
+## Its rocks
+
+`src/game/world/diggernaut_rocks.h` is the attack, `diggernaut_rock.h` one rock.
+
+**By their looks they are big purple bubbles.** The code calls them rocks, their model and the effect as they burst bubbles.
+
+- **They fall in waves of seven** (0x434454), one beside the other from wall to wall, always at the same places; only how high each begins is drawn. In the first stage there is one wave, in the second three. The first rock of the first wave is on her side.
+- **There is no room to stand between two.** They are some 340 across and fall 346 apart. (Tried: halfway between two she is hit.) The way through is to shoot one: missiles, beams and more hurt it, and two missiles are enough. (Tried: in the gap it leaves she isn't hit.) How much a rock takes, and what it may drop, is in the files.
+- A rock bursts a little above the floor, or as it hits her (0x3F3AB4, 0x3F3BF8). A shot that doesn't break it makes it white for 0.15 seconds. The original would let it flicker by the time of an enemy's life part, which the rock doesn't have (0x3F3CE4).
+- The attack shakes the camera, and out of it the machine may go right over into its drills or its laser.
+
+**The laser in the second stage** (0x43498C) goes after Samus from the ring at its head, with a mark where it aims, ever slower as it comes near.
+
+- **It only makes ready to burn when it is within 25 of her and she stands still.** As long as she moves it just follows her.
+- Then the mark stays where it is, turns from orange to red and back, and its two rings draw together (0x4341BC). After that the laser burns there for its time and hurts her within 75 of the mark, once a step at most, by the same value as a rock, `fDamageManicMinerBotRock`. What is between the machine and the mark isn't hurt. Then it aims anew, several times in one attack.
+- If a laser is still to burn when the last wave is down, the attack waits for it.
+
+(Tried, at three different moments: seven at once, as many waves and as fast as the settings say; it aims within 20 of her, burns her where she stands, and doesn't when she goes away in time; nothing is left lit after the attack.)
+
 ## A chosen attack that it can't begin
 
 **It may choose an attack and be stunned before that begins.** What it chose is then kept, in the original as in ours: neither the stun (0x3D9CF8), nor the change of stage (0x3DC6AC), nor the way to fight that comes with it (0x256C50, and what the old and the new one do there, 0x5A41B0 and 0x5A4110) lets go of it, as other creatures' stuns do (0x2570F0, 0x257F68, by 0x256B58). If the next stage doesn't have that attack, nothing would ever come again. The original can choose anew when an attack has waited too long (0x256930, 0x259B00), but only by a preset with `m_fAbuseTime`, and none of the Diggernaut's has one.
@@ -134,7 +155,6 @@ It lowers its head and draws in the air before its mouth, sweeping from the side
 
 ## What is missing
 
-- **Two of its attacks**: the rocks with and without a laser (0x440894).
 - **The effects of a contact that goes off** aren't looked at one by one; their places are compared with the original.
 - **The flash of its head** as it is hurt is switched on, but can't be seen: it is one of the effects by `FXCreateCustomMaterial`, which aren't ported ([effects.md](effects.md)). So is what glows for a moment as it loses an arm (0x26694C).
 - Tried only in the test beside the original, not in the game: that a drill waits for a bomb, that bombs vanish, and that they go off under the arms.

@@ -60,6 +60,7 @@
 #include "game/world/diggernaut_chase.h"
 #include "game/world/diggernaut_lasers.h"
 #include "game/world/diggernaut_vortex.h"
+#include "game/world/diggernaut_rock.h"
 #include "game/world/dna_movement.h"
 #include "game/world/dna_taking.h"
 #include "game/world/fake_physics_movement.h"
@@ -516,6 +517,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassManicMinerBotCrushingDrillsAttack::s_class,
         &game::CCharClassManicMinerBotLaserAttack::s_class,
         &game::CCharClassManicMinerBotMultiplePiercingLaserAttack::s_class,
+        &game::CCharClassManicMinerBotRockThrowingAttack::s_class,
         &game::CCharClassManicMinerBotRotatingDrillsAttack::s_class,
         &game::CCharClassManicMinerBotRotatingLaserAttack::s_class,
         &game::CCharClassManicMinerBotWhippingDrillsAttack::s_class,
@@ -523,6 +525,7 @@ std::span<CClass* const> all_classes() {
         &game::CManicMinerBotCrushingDrillsAttack::s_class,
         &game::CManicMinerBotLaserAttack::s_class,
         &game::CManicMinerBotMultiplePiercingLaserAttack::s_class,
+        &game::CManicMinerBotRockThrowingAttack::s_class,
         &game::CManicMinerBotRotatingDrillsAttack::s_class,
         &game::CManicMinerBotRotatingLaserAttack::s_class,
         &game::CManicMinerBotWhippingDrillsAttack::s_class,
@@ -784,6 +787,8 @@ std::span<CClass* const> all_classes() {
         &game::CHornoadSpit::s_class,
         &game::CCharClassManicMinerBotLaserComponent::s_class,
         &game::CManicMinerBotLaserComponent::s_class,
+        &game::CCharClassManicMinerBotRockMovement::s_class,
+        &game::CManicMinerBotRockMovement::s_class,
         &game::CMissileMovement::s_class,
         &game::CSuperMissileMovement::s_class,
         &game::CCharClassProjectileMovement::s_class,

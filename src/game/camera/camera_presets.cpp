@@ -44,6 +44,12 @@ void stop_shaking_camera(const StringId& name) {
     if (CCameraFX* const preset = camera ? preset_of(name) : nullptr) camera->stop_shake(*preset);
 }
 
+bool camera_is_shaken(const StringId& name) {
+    const CCameraComponent* const camera = game_camera(game_entities());
+    CCameraFX* const preset = camera ? preset_of(name) : nullptr;
+    return preset && camera->is_shaken_by(*preset);
+}
+
 void drop_camera_presets() {
     for (CCameraFX* preset : g_camera_presets)
         delete preset;

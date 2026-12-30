@@ -50,20 +50,12 @@ struct Asked : T {
     uint32_t m_number = 0;
 };
 
-// Those that aren't ported, as the machine's settings have them.
-struct Rest {
-    const char *name, *action;
-    bool stages[3];
-};
-constexpr Rest kRest[] = {{"ROCKTHROWING", "attackrockthrowinginit", {true, false, false}}, {"ROCK+LASER", "attackrockthrowinginit", {false, true, false}}};
-
-constexpr uint32_t kFixed = 3, kPorted = 7, kAll = kPorted + std::size(kRest);   // those of its drills, those too whose settings are ours, and all
+constexpr uint32_t kFixed = 3, kAll = 9;             // those of its drills, and all
 struct Creature {
     CCharClassManicMinerBotAIComponent settings;
     CManicMinerBotAIComponent ai;
     Part attacks;
-    CCharClassAttack rest_settings[std::size(kRest)];
-    Asked<CAttack> rest[kAll - kFixed];           // of its lasers and the vortex only the settings are asked for here
+    Asked<CAttack> rest[kAll - kFixed];           // of its lasers, the vortex and the rocks only the settings are asked for here
     Asked<CManicMinerBotWhippingDrillsAttack> whips;
     Asked<CManicMinerBotRotatingDrillsAttack> turns;
     Asked<CManicMinerBotCrushingDrillsAttack> strikes;
@@ -130,7 +122,7 @@ int main() {
             its.set_defaults();
             its.m_short_distance = 300, its.m_long_distance = 600, its.m_drill_wave_after = words.real(), its.m_laser_rounds_1 = int32_t(words.next()), its.m_laser_rounds_2 = int32_t(words.next());
             for (int32_t* const each : {&its.m_least_attacks_1, &its.m_most_attacks_1, &its.m_least_attacks_2, &its.m_most_attacks_2, &its.m_least_attacks_3, &its.m_most_attacks_3}) *each = int32_t(words.next());
-            its.m_vortex_bomb_speed = words.real();
+            for (float* const each : {&its.m_vortex_bomb_speed, &its.m_rock_speed, &its.m_rock_apart, &its.m_rock_wave_every, &its.m_rock_laser_speed, &its.m_rock_laser_prepares, &its.m_rock_laser_hurts}) *each = words.real();
             its.after_reading();
             now->ai.take_settings(&its, false), now->ai.entity = &entity;
             // The same ones, that are asked by the test whether they may.
@@ -140,11 +132,7 @@ int main() {
             for (uint32_t i = 0; i < kAll; ++i) {
                 CAttack& one = *now->attack(i);
                 if (i >= kFixed) now->rest[i - kFixed].m_number = i;
-                if (i >= kPorted) {
-                    const Rest& rest = kRest[i - kPorted];
-                    fill_attack(now->rest_settings[i - kPorted], rest.name, rest.action, {rest.stages[0], rest.stages[1], rest.stages[2]});
-                }
-                one.take_settings(i < kPorted ? ported[i]->m_its : &now->rest_settings[i - kPorted]);
+                one.take_settings(ported[i]->m_its);
                 one.m_entity = &entity;
                 now->ai.m_attacks.append(&one);
                 show(*one.m_its);
@@ -156,12 +144,21 @@ int main() {
             for (const auto* const each : {&its.m_turning_laser_1, &its.m_turning_laser_2})
                 std::printf("%s %s %s %s %d %d\n", each->m_turns.c_str(), each->m_ends.c_str(), each->m_from_whip_to_right.c_str(), each->m_from_whip_to_left.c_str(), each->m_times, each->m_way);
             std::printf("%s %x\n", its.m_piercing_lasers.m_ends.c_str(), bits(its.m_vortex.m_speed));
+            for (const CCharClassManicMinerBotRockThrowingAttack* const each : {&its.m_rocks, &its.m_rocks_and_laser}) {
+                for (const StringId* const one : {&each->m_throws, &each->m_ends, &each->m_begins_left, &each->m_throws_left, &each->m_ends_left, &each->m_begins_right, &each->m_throws_right, &each->m_ends_right, &each->m_aims_sound,
+                                                  &each->m_prepares_sound, &each->m_shoots_sound})
+                    std::printf("%s ", one->c_str());
+                std::printf("%d %d %x %x %x %x %x %x\n", each->m_waves, each->m_has_laser, bits(each->m_wave_every), bits(each->m_apart), bits(each->m_speed), bits(each->m_laser_speed), bits(each->m_laser_prepares), bits(each->m_laser_hurts));
+            }
         } else if (what == "stands") {
             game_entities().m_player = EntityHandle(words.next() ? player : nullptr);
             entity.place.put_at({words.real(), 0, 0}), player->place.put_at({words.real(), 0, 0});
             actions.now_plays(words.text());
         } else if (what == "action") {
-            std::printf("begins with %s\n", now->attack(words.next())->m_its->action(entity).c_str());
+            const CAttack& its = *now->attack(words.next());
+            now->ai.m_lost_left = words.next(), now->ai.m_lost_right = words.next();
+            std::printf("begins with %s\n", its.m_its->action(entity).c_str());
+            now->ai.m_lost_left = now->ai.m_lost_right = false;
         } else if (what == "state") {
             CManicMinerBotAIComponent& ai = now->ai;
             ai.m_has_whipped = words.next(), ai.m_has_turned_drills = words.next();

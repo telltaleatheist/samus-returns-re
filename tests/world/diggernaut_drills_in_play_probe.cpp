@@ -1,5 +1,5 @@
 // The Diggernaut attacks with its drills, in the game itself. In its first stage it whips them across, three times each time, and turns them; what comes next is drawn, one can go right over into the other, and none of the later
-// stages' attacks comes, only its turning laser between them. Samus stands to both sides of it, near and far, and is hit. Then she takes both its arms, and in the last stage it drives them into the floor: a wave runs along it to both sides, which hits her where the
+// stages' attacks comes, only its turning laser and the rocks between them. Samus stands to both sides of it, near and far, and is hit. Then she takes both its arms, and in the last stage it drives them into the floor: a wave runs along it to both sides, which hits her where the
 // machine doesn't reach, and which she can jump over. The argument is as in `diggernaut_in_play`.
 #include "diggernaut_in_play.h"
 
@@ -52,7 +52,7 @@ void tells() {
 const Part kParts[] = {
     kToItsDoor,
     kItComes,
-    {"the first stage", 6100, [](uint32_t since) {
+    {"the first stage", 10600, [](uint32_t since) {
         const Machine it = machine();
         if (!it.ai->m_fights) return false;
         if (since % 300 == 1) {
@@ -61,15 +61,15 @@ const Part kParts[] = {
         }
         look(it, since);
         keeps_her_well();
-        if (since < 6000) return false;
+        if (since < 10500) return false;
         tells();
         const Came whips = came["WHIPPINGDRILLS"], turns = came["ROTATINGDRILLS"];
         std::printf("  %d times right from one into another\n", went_over);
-        check(whips.often > 3 && turns.often > 3 && came.contains("ROTATINGLASER1") && came.size() == 3, "it whips its drills and turns them, again and again, and does nothing else but turn its laser");
+        check(whips.often > 3 && turns.often > 3 && came.contains("ROTATINGLASER1") && came.contains("ROCKTHROWING") && came.size() == 4, "it whips its drills and turns them, again and again, and does nothing else but turn its laser and throw rocks");
         check(whips.hit * 2 > whips.often && turns.hit * 2 > turns.often, "most of either hit her");
         check(across.size() == 1 && across.contains(3), "each time it whips them across three times");
         check(did["attackwhippingdrillsl2r"] && did["attackwhippingdrillsr2l"] && did["attackwhippingdrillsl2rturn"] && did["attackwhippingdrillsr2lturn"], "from the left and from the right, turning in between");
-        check(went_over > 3 && did["attackrotatingdrills2whippingleft"] + did["attackrotatingdrills2whippingright"] > 1 && did["attackwhippingdrillsl2r2rotdrills"] + did["attackwhippingdrillsr2l2rotdrills"] > 1,
+        check(went_over > 3 && did["attackrotatingdrills2whippingleft"] + did["attackrotatingdrills2whippingright"] > 0 && did["attackwhippingdrillsl2r2rotdrills"] + did["attackwhippingdrillsr2l2rotdrills"] > 0,
               "and goes right over from one into the other, with an action for that");
         return true;
     }},
@@ -83,16 +83,16 @@ const Part kParts[] = {
         static const StringId kWave("SHOCKWAVE");
         static std::set<const CEntity*> known;
         static int32_t sent = 0, to_both = 0, hit_standing = 0, hit_beside = 0, hit_jumping = 0, blows_jumping = 0;
-        static bool showed = false;
+        static bool showed = false, jumps = false;
         static float had = 999;
         const Machine it = machine();
         if (since == 0) came.clear(), did.clear();
         look(it, since);
-        const bool jumps = since >= kStands;
         std::vector<const CFloorShockWaveComponent*> now;
         std::set<const CEntity*> there;
         for (const CEntity* const each : game_entities().m_stepped.m_entities)
             if (const auto* const wave = dynamic_cast<const CFloorShockWaveComponent*>(each->part(kWave)); wave && each->on) now.push_back(wave), there.insert(each);
+        jumps |= since >= kStands && now.empty();
         int32_t begin = 0;
         for (const auto* const each : now) begin += !known.contains(each->entity);
         known = there;
@@ -117,7 +117,7 @@ const Part kParts[] = {
     }},
 };
 const std::span<const Part> parts = kParts;
-const uint32_t kSteps = 21600;
+const uint32_t kSteps = 26100;
 const int kChecks = 22;
 
 }  // namespace

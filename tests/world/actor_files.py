@@ -49,7 +49,7 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassGawronAIComponent", "CCharClassMotoStrongerAIComponent", "CCharClassContinuousDroolComponent", "CCharClassAutoadAIComponent",
           "CCharClassZetaAIComponent", "CCharClassZetaMovement", "CCharClassZetaFireBallMovement", "CCharClassOmegaAIComponent",
           "CCharClassAutoadBlackAIComponent", "CCharClassManicMinerBotAIComponent", "CCharClassManicMinerWallControllerComponent",
-          "CCharClassManicMinerBotLaserComponent"]
+          "CCharClassManicMinerBotLaserComponent", "CCharClassManicMinerBotRockMovement"]
 BALL_FIELDS = [*(("f", at) for at in range(0x128, 0x138, 4)), ("t", 0x1E0)]
 AUTOAD_FIELDS = [*(("f", at) for at in range(0x128, 0x13C, 4)), ("t", 0x13C), ("t", 0x150), ("t", 0x164)]
 BEE_FIELDS = [*(("f", at) for at in (*range(0xD4, 0xF8, 4), 0xFC, 0x100, *range(0x104, 0x11C, 4), 0xF8, 0x120, 0x124)), ("s", 0x11C), ("s", 0x128)]
@@ -224,7 +224,7 @@ def show_part(part):
     elif kind == PORTED[9]:
         says += f"{hexed(part + 0x30, 12)} {byte(part + 0x60)}{hexed(part + 0x64, 3)} {byte(part + 0x70)} {byte(part + 0x71)}"
     elif kind in (*PORTED[13:15], PORTED[31], PORTED[36], "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusFireSplash", "CCharClassWallfireFireBall", "CCharClassZetaFireBallMovement",
-                  "CCharClassDrivelStrongAcidBombMovement"):
+                  "CCharClassDrivelStrongAcidBombMovement", "CCharClassManicMinerBotRockMovement"):
         says += f" {text_at(word(part + 0x34))} {text_at(word(part + 0x48))}{hexed(part + 0x5C, 4)}"
         if kind != PORTED[13]:
             says += f" {name_at(part + 0x6C)} {byte(part + 0x70)}"
@@ -234,6 +234,8 @@ def show_part(part):
             says += f" {name_at(part + 0x74)} {name_at(part + 0x78)}"
         if kind == "CCharClassZetaFireBallMovement":
             says += f" {word(part + 0x74)}"
+        if kind == "CCharClassManicMinerBotRockMovement":
+            says += f" {name_at(part + 0x74)}{hexed(part + 0x78, 1)}"
         if kind == "CCharClassArachnusFireSplash":
             says += f"{hexed(part + 0x74, 1)} {byte(part + 0x78)}{hexed(part + 0x7C, 3)}"
     elif kind in (PORTED[17], "CCharClassTsumuriAttackComponent", "CCharClassSwarmAttackComponent"):

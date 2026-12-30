@@ -10,6 +10,7 @@
 #include "game/world/diggernaut_drills.h"
 #include "game/world/diggernaut_lasers.h"
 #include "game/world/diggernaut_ring.h"
+#include "game/world/diggernaut_rocks.h"
 #include "game/world/diggernaut_vortex.h"
 
 namespace msr::game {
@@ -19,7 +20,7 @@ struct JointControl;
 // What all attacks of the machine have in common: a preset for each stage, off or as likely as any other, near and far. In 0x0043FA74
 void fill_attack(CCharClassAttack& attack, const char* name, const char* action, std::initializer_list<bool> stages);
 
-// Left out: of its nine attacks (0x0043FA74) the last two, ROCKTHROWING (+0x5AC, 0x00440894) and ROCK+LASER (+0x67C, 0x00440ECC). vtable 0x006DFA5C
+// vtable 0x006DFA5C
 class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x7CC;
@@ -45,6 +46,8 @@ class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
     CCharClassManicMinerBotRotatingLaserAttack m_turning_laser_2;    // +0x3E4
     CCharClassManicMinerBotMultiplePiercingLaserAttack m_piercing_lasers;   // +0x480
     CCharClassManicMinerBotAbsorptionVortexAttack m_vortex;          // +0x508
+    CCharClassManicMinerBotRockThrowingAttack m_rocks;               // +0x5AC
+    CCharClassManicMinerBotRockThrowingAttack m_rocks_and_laser;     // +0x67C
     StringId m_bumped_effect;                        // +0x74C
     float m_drill_wave_after = 0;                    // +0x750, seconds
     int32_t m_laser_rounds_1 = 0;                    // +0x754
@@ -82,7 +85,7 @@ class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
 // Its head has a life of its own in each of three stages, and all that hits it counts for that alone. Used up, the machine lies stunned for a while with the drills of its arms on the floor; a bomb in one blows
 // that arm off, and the next stage begins.
 // In the last stage a ring turns around its head meanwhile, whose three contacts bombs blow off one by one; with the last one it dies. That part is in diggernaut_ring.cpp.
-// Left out: two of its attacks, which only have to be added where the settings and take_settings have the others, and the flash of what the model lost or kept (0x0026694C). vtable 0x006DA848
+// Left out: the flash of what the model lost or kept (0x0026694C). vtable 0x006DA848
 class CManicMinerBotAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xF08;
@@ -139,6 +142,8 @@ class CManicMinerBotAIComponent : public CBossAIComponent {
     CManicMinerBotRotatingLaserAttack m_turning_laser_2;    // +0xCF8
     CManicMinerBotMultiplePiercingLaserAttack m_piercing_lasers;   // +0xD48
     CManicMinerBotAbsorptionVortexAttack m_vortex;          // +0xD78
+    CManicMinerBotRockThrowingAttack m_rocks;               // +0xE20
+    CManicMinerBotRockThrowingAttack m_rocks_and_laser;     // +0xE94
 
  protected:
     void preset_changed() override;                                  // @ 0x003DC6AC

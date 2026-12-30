@@ -209,6 +209,8 @@ void CCameraComponent::shake(CCameraFX& preset) {
     preset.start();
 }
 
+bool CCameraComponent::is_shaken_by(const CCameraFX& preset) const { return std::ranges::find(m_shakes, &preset) != m_shakes.end(); }
+
 void CCameraComponent::stop_shake(CCameraFX& preset) {
     m_shakes.remove(&preset);
     preset.forget_direction();

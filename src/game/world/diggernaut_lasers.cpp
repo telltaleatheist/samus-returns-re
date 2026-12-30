@@ -30,6 +30,7 @@
 #include "game/world/diggernaut_drills.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/laser_show.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/zeta_fire.h"
@@ -37,6 +38,7 @@
 namespace msr::game {
 
 using crt::canonical;
+using namespace laser_show;
 
 constinit CClass CCharClassManicMinerBotLaserAttack::s_class = a_class<CCharClassManicMinerBotLaserAttack, CCharClassAttack>("CCharClassManicMinerBotLaserAttack");
 constinit CClass CCharClassManicMinerBotMultiplePiercingLaserAttack::s_class = a_class<CCharClassManicMinerBotMultiplePiercingLaserAttack, CCharClassManicMinerBotLaserAttack>("CCharClassManicMinerBotMultiplePiercingLaserAttack");
@@ -53,7 +55,6 @@ void CCharClassManicMinerBotLaserComponent::declare(Declare<CCharClassManicMiner
 
 namespace {
 
-constexpr float kThick = 5.0f, kSeen = 0.25f;        // of a laser that doesn't burn yet: its size across, and how much is seen of it
 constexpr const char* kTurningDamage = "fDamageManicMinerBotRotatingLaser";
 
 template <size_t N>
@@ -67,22 +68,6 @@ const Names<3>& beams() { static const Names<3> its{StringId("particleLaser00"),
 const Names<3>& impacts() { static const Names<3> its{StringId("Impact00"), StringId("Impact01"), StringId("Impact02")}; return its; }                      // @ 0x00787AD0
 const Names<3>& trails() { static const Names<3> its{StringId("trail00"), StringId("trail01"), StringId("trail02")}; return its; }                          // @ 0x00787ADC
 
-CFXComponent* effects_of(const CEntity* entity) { return entity ? dynamic_cast<CFXComponent*>(entity->way(Way::kFX)) : nullptr; }
-
-// Of that kind, or null. FIX (A): the original writes through null in most places.
-HeldEffect* model_effect(CFXComponent& effects, const StringId& name) {
-    HeldEffect* const its = effects.effect(name);
-    return its && its->m_object.is_model() ? its : nullptr;
-}
-HeldEffect* of_particles(CFXComponent& effects, const StringId& name) {
-    HeldEffect* const its = effects.effect(name);
-    return its && its->m_marks >> 24 == HeldEffect::kOfParticles >> 24 ? its : nullptr;
-}
-
-Vector3 plus(const Vector3& a, const Vector3& b, float times) { return {canonical(a.x + canonical(b.x * times)), canonical(a.y + canonical(b.y * times)), canonical(a.z + canonical(b.z * times))}; }
-Vector3 minus(const Vector3& a, const Vector3& b) { return {canonical(a.x - b.x), canonical(a.y - b.y), canonical(a.z - b.z)}; }
-float length(const Vector3& v) { return canonical(std::sqrt(canonical(canonical(canonical(v.x * v.x) + canonical(v.y * v.y)) + canonical(v.z * v.z)))); }
-Vector3 hardly_one_long(const Vector3& v) { return scaled(v, canonical(1.0f / canonical(length(v) + 0.0001f))); }
 Vector3 column(const Matrix& of, int at) { return {of.rows[0][at], of.rows[1][at], of.rows[2][at]}; }
 
 float angle_of(float y, float x) {
@@ -90,16 +75,7 @@ float angle_of(float y, float x) {
     return its < 0 ? canonical(its + 2 * std::numbers::pi_v<float>) : its;
 }
 
-// The joint; all zeros and ones without it. False without a model.
-bool find_joint(const CEntity& own, const StringId& name, Matrix& out) {   // 0x0019DFBC
-    CComponent* const model = own.way(Way::kModelUpdater);
-    if (!model) return false;
-    out = scale_matrix(1, 1, 1);
-    if (DrawnModel* const drawn = model->drawn_model()) drawn->joint_place(name, out);
-    return true;
-}
 Vector3 before(const Matrix& ring) { return {ring.rows[0][3], ring.rows[1][3], canonical(ring.rows[2][3] + 90.0f)}; }   // where all its lasers begin
-const StringId& ring() { static const StringId its("C02_HeadRing_SKN"); return its; }
 
 }  // namespace
 
@@ -341,17 +317,7 @@ void CManicMinerBotMultiplePiercingLaserAttack::step(float) {
 
 void CManicMinerBotMultiplePiercingLaserAttack::lay(const Vector3& from, const Vector3& to, int which) const {
     CFXComponent* const effects = effects_of(m_entity);
-    HeldEffect* const its = effects ? model_effect(*effects, lasers()[which]) : nullptr;
-    if (!its) return;
-    constexpr float kHardlyOne = 0x1.fff2e4p-1f;
-    const Vector3 along = minus(to, from), way = hardly_one_long(along);
-    const float by = canonical(1.0f / canonical(length(way) + 0.0001f));
-    float share = canonical(kHardlyOne * canonical(way.x * by));
-    if (plane::whole(share) > plane::kOne) share = 1.0f;
-    else if (std::bit_cast<uint32_t>(share) > 0xBF800000u) share = -1.0f;
-    its->set_place(from);
-    its->set_angles(angles_of(turn_about({0, -way.z, way.y}, crt::f32_acos(share))));
-    its->m_object.set_scale({length(along), kThick, kThick});
+    if (HeldEffect* const its = effects ? model_effect(*effects, lasers()[which]) : nullptr) laser_show::lay(*its, from, to);
 }
 
 void CManicMinerBotMultiplePiercingLaserAttack::fade() const {

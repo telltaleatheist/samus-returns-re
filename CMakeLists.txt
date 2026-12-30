@@ -391,6 +391,9 @@ add_library(msr_game STATIC
   src/game/world/diggernaut_drills.cpp
   src/game/world/diggernaut_lasers.cpp
   src/game/world/diggernaut_vortex.cpp
+  src/game/world/diggernaut_rock.cpp
+  src/game/world/diggernaut_rocks.cpp
+  src/game/world/laser_show.cpp
   src/game/world/diggernaut_chase.cpp
   src/game/world/faction_component.cpp
   src/game/world/fx_component.cpp
@@ -1006,6 +1009,9 @@ target_include_directories(diggernaut_lasers_in_play_probe PRIVATE tests/graphic
 add_executable(diggernaut_vortex_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_vortex_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(diggernaut_vortex_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(diggernaut_vortex_in_play_probe PRIVATE tests/graphics)
+add_executable(diggernaut_rocks_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_rocks_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(diggernaut_rocks_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(diggernaut_rocks_in_play_probe PRIVATE tests/graphics)
 add_executable(zeta_climbs_in_play_probe EXCLUDE_FROM_ALL tests/world/zeta_climbs_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(zeta_climbs_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(zeta_climbs_in_play_probe PRIVATE tests/graphics)
@@ -1326,6 +1332,8 @@ add_executable(diggernaut_lasers_probe EXCLUDE_FROM_ALL tests/world/diggernaut_l
 target_link_libraries(diggernaut_lasers_probe PRIVATE msr_game)
 add_executable(diggernaut_vortex_probe EXCLUDE_FROM_ALL tests/world/diggernaut_vortex_probe.cpp)
 target_link_libraries(diggernaut_vortex_probe PRIVATE msr_game)
+add_executable(diggernaut_rocks_probe EXCLUDE_FROM_ALL tests/world/diggernaut_rocks_probe.cpp)
+target_link_libraries(diggernaut_rocks_probe PRIVATE msr_game)
 add_executable(diggernaut_ai_probe EXCLUDE_FROM_ALL tests/world/diggernaut_ai_probe.cpp)
 target_link_libraries(diggernaut_ai_probe PRIVATE msr_game)
 add_executable(zeta_behaviors_probe EXCLUDE_FROM_ALL tests/world/zeta_behaviors_probe.cpp)

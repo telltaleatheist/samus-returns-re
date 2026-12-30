@@ -48,6 +48,7 @@ class CCameraComponent : public CComponent {
     void play_file(const script::Properties& options, const StringId& file, CEntity* around = nullptr, void (*at_end)() = nullptr);   // around whom, or null. @ 0x002EA308
     void shake(CCameraFX& preset);                                   // @ 0x002EB2E4
     void stop_shake(CCameraFX& preset);                              // @ 0x002EB8B0
+    bool is_shaken_by(const CCameraFX& preset) const;                // in 0x0027085C
     void stop_shaking();                                             // @ 0x001C6B10
     void stop_file() const;                                          // @ 0x001344BC
     void look_as_at_first() const;                                   // back along z, with the field it was made with. @ 0x0013455C

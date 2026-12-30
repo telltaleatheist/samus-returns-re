@@ -13,7 +13,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 **It can be gone through up to the second seal and behind it.** The area has two Metroids and two seals, and each seal wants the DNA of one. The Zeta can be beaten, so the first seal opens (tried). The Omega comes, can be hurt and killed, and with its DNA the second seal opens (tried). It has all its attacks, and the whole fight was played with the keys, from the scene to the death (tried).
 
-**The Diggernaut comes, can be stunned and loses the drills of both arms** (tried), and attacks with its drills, its lasers and its vortex, but not with the rocks yet. Three bombs in the ring around its head kill it, its last scene plays, Samus takes the Power Bomb, and with it she blows the wreck out of the way and goes on through `Door024` (tried, with a Continue on the way too).
+**The Diggernaut comes, can be stunned and loses the drills of both arms** (tried), and attacks in all of its nine ways. Three bombs in the ring around its head kill it, its last scene plays, Samus takes the Power Bomb, and with it she blows the wreck out of the way and goes on through `Door024` (tried, with a Continue on the way too).
 
 **All else that was tried works:** both seals and their pools, the doors with a shield for missiles and for Power Bombs, and the elevator to Area 9, which loads.
 
@@ -29,7 +29,7 @@ All 20 starting points load without a crash and with less than 0.3 GB. At six of
 | 4 | **the Omega Metroid**, `Omega_001`, between `Door015` and `Door023`. Its room is another one once the first seal is open; before that it isn't there. Its scene plays the first time | [omega.md](omega.md) | its scene plays, it walks to her, its shell breaks and grows back, it has all its ten attacks, it dies and leaves its DNA (tried) |
 | 5 | **the second seal**, `LE_ChozoUnlockAreaDNA_002`, for one DNA. The second pool is gone, and with it what closed the lower west | [seal.md](seal.md) | takes the DNA; where the poison was she is unhurt (tried) |
 | 6 | the lower west: two save stations, a Teleport Station, electric gulluggs, two **black autoads**, fans and blocks to pull | "The creatures" | the Teleport Station lets her go, the electric gulluggs fly (tried); a black autoad walks, sees her and strikes the ground (tried) |
-| 7 | through `DoorManicMinerBot`, for a charged shot: **the Diggernaut** | [diggernaut.md](diggernaut.md) | its scene plays; its head can be worn down, it is stunned, a bomb takes off each arm, three in its ring kill it, and its last scene plays; it attacks with its drills, its lasers and its vortex (tried), not with the rocks yet |
+| 7 | through `DoorManicMinerBot`, for a charged shot: **the Diggernaut** | [diggernaut.md](diggernaut.md) | its scene plays; its head can be worn down, it is stunned, a bomb takes off each arm, three in its ring kill it, and its last scene plays; it attacks with its drills, its lasers, its vortex and its rocks (tried) |
 | 8 | **the Power Bomb**, which is hidden from the scene until the Diggernaut is dead | [shots.md](shots.md), "The power bomb" | she shoots the sphere open and takes it, and has it after a Continue (tried) |
 | 9 | through `Door024`, gone for the fight, and behind the wreck until a Power Bomb goes off: the ammo recharge, and up to `Door017` with a shield for Power Bombs | [doors.md](doors.md) | the wreck goes, and she walks through `Door024`; the shield of `Door017` breaks and it opens (tried) |
 | 10 | a block for Power Bombs, `Door016`, and **the elevator to Area 9** | [smart-objects.md](smart-objects.md), "The elevator" | it asks, goes, and she stands in `s090_area9` (tried) |
@@ -132,7 +132,7 @@ Each row is one hand-in that can be shown to work by itself. Row 1 opened the wa
 | 8 | **done:** the Diggernaut, fourth part: its drills, and which attack comes next | each one hits her, the wave too | 10 | 3 | 2 |
 | 9 | **done:** the Diggernaut, fifth part: its lasers | they go round the room, and she can get out of their way | 18.7 | 5 | 2 |
 | 10 | **done:** the Diggernaut, sixth part: the vortex | it holds her, and a bomb in it stuns the machine | 7.1 | 3 | 2 |
-| 11 | the Diggernaut, seventh part: the rocks, and the laser that goes with them | they fall in waves | 15.6 | 5 | 2 |
+| 11 | **done:** the Diggernaut, seventh part: the rocks, and the laser that goes with them | they fall in waves | 15.6 | 5 | 2 |
 | 12 | **done:** the black autoad | it walks and gives its shocks | 0.3 | 1 | |
 | 13 | **done:** the scene in the upper west | it plays once | | 2 | |
 | 14 | the area on foot, from elevator to elevator, in stretches: it also says whether the way needs the Diggernaut | | | 8 | 1; 4 if it does |

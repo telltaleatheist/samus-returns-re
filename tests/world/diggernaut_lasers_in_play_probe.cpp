@@ -58,7 +58,7 @@ void waits(const Machine& it, uint32_t since) {
 // Of a turning laser. True once two came while she stood there and two while she kept away.
 bool turns(uint32_t since, CManicMinerBotRotatingLaserAttack& laser, int beams, Came (&came)[2]) {
     constexpr int32_t kEach = 2;
-    static bool was = false, away = false, hit = false;
+    static bool was = false, away = false, hit = false, placed = false;
     static float angle = NAN, turned = 0, had = 999, head = 0;
     static int32_t done = 0;
     static uint32_t begun = 0;
@@ -67,7 +67,7 @@ bool turns(uint32_t since, CManicMinerBotRotatingLaserAttack& laser, int beams, 
     const Machine it = machine();
     if (since == 0) was = away = hit = false;
     const bool now = attack_of(it) == &laser;
-    if (now && !was) away = came[0].often >= kEach, ++came[away].often, angle = NAN, turned = 0, hit = false, begun = since, hit_at = NAN;
+    if (now && !was) away = came[0].often >= kEach, ++came[away].often, angle = NAN, turned = 0, hit = false, begun = since, hit_at = NAN, placed = false;
     Came& its = came[away];
     if (!now && was) {
         ++its.whole, its.times.insert(done), its.least = std::min(its.least, turned), its.most = std::max(its.most, turned);
@@ -103,7 +103,8 @@ bool turns(uint32_t since, CManicMinerBotRotatingLaserAttack& laser, int beams, 
         const float between = to + (beams == 2 ? kPi / 2 : kPi / 3), far = 520;
         const Vector3 eye = effect(*it.own, "laser00")->m_on ? effect(*it.own, "laser00")->m_place.place() : effect(*it.own, "particleLaser00")->m_place.place();
         const Vector3 next{eye.x + std::cos(between) * far, std::max(eye.y + std::sin(between) * far + kHerMiddle, kGround + kStands), 0};
-        const Vector3 from = since - begun < 2 ? next : last;
+        // Until they burn the first may still point where the rocks' laser did.
+        const Vector3 from = std::exchange(placed, burns > 0) ? last : next;
         const float left = std::hypot(next.x - from.x, next.y - from.y), share = left > kStride ? kStride / left : 1;
         last = {from.x + (next.x - from.x) * share, from.y + (next.y - from.y) * share, 0};
         her().put_at({last.x, last.y, her().place.place().z});
