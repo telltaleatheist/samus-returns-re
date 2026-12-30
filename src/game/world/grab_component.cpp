@@ -11,6 +11,7 @@
 #include "game/data/file_reader.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/math/directions.h"
@@ -19,7 +20,9 @@
 #include "game/world/ai_component.h"
 #include "game/world/all_ai.h"
 #include "game/world/animation_component.h"
+#include "game/world/baby_creation.h"
 #include "game/world/character_movement.h"
+#include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/fx_component.h"
 #include "game/world/gun_component.h"
@@ -248,7 +251,11 @@ void CGrabComponent::begin() {
         if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) gun->end_charge(false);
     turn_part(*target, Way::kInterpolation, false);
     turn_part(*entity, Way::kInterpolation, false);
-    turn_ai_off({entity->name, target->name});
+    static const StringId kHasBaby("BABYHATCHLINGCREATION");
+    const CEntity* const samus = game_entities().m_first_player.get();
+    const auto* const has = samus ? dynamic_cast<const CBabyHatchlingCreationComponent*>(samus->part(kHasBaby)) : nullptr;
+    if (const CEntity* const baby = has ? has->m_baby.get() : nullptr) turn_ai_off({entity->name, target->name, baby->name});
+    else turn_ai_off({entity->name, target->name});
     m_joins = Joins::kBegins;
     m_joins_seconds = 0;
     m_joins_from = entity->place.place();

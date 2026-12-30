@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The part by which one entity holds another, ours (src/game/world/grab_component.h) against the original's (0x2C0A18, vtable 0x6CDA80). Two entities, the first of them Samus or not, are drawn: where they stand, whether they live, what
 moves them, and what they play. One asks for a hold of the other (0x2BDBEC), both step (0x2C0060, with 0x5A9860, 0x2BF120, 0x2BDFD0, 0x2BEC74, 0x2BE13C, 0x2BE84C, 0x2BE2C8, 0x2BFAFC), are renewed and left behind (0x2BDF90, 0x2BEF88), are told of an event of their action that takes both to the middle of a Zeta's arena (0x2BE538), and
-the hold ends by itself, as an action does, or by those (0x2C02BC). Both have an AI, as do two others that stand by (0x26CE84, 0x26CDA8). Compared after each: all that both parts keep but what is left out, both places, both actions and
+the hold ends by itself, as an action does, or by those (0x2C02BC). Both have an AI, as do two others that stand by, the first of them the Baby Metroid or not (0x26CE84, 0x26CDA8). Compared after each: all that both parts keep but what is left out, both places, both actions and
 their times, which parts are on, where they look, and what the scripts are told.
 
 Stood in for: the animation parts, as a clock with names, lengths and tags (0x1E1FF8, 0x1E1F48, 0x1ED38C, 0x5B37F8, 0x1D8414, 0x1D83EC, 0x5B3498, 0x1C8804); the joint (0x212C5C, 0x20A35C, 0x19DFBC: there is none here; elevator_in_play sees hers), the
@@ -128,7 +128,7 @@ def event(given):
 for at, its in {0x1E1FF8: plays, 0x1E1F48: holds, 0x1ED38C: says, 0x5B37F8: is_over, STEPS: animation_steps, 0x1D8414: its_seconds, 0x1D83EC: lambda: 0, 0x5B3498: its_name, 0x1C8804: takes_seconds, 0x212C5C: lambda: 0, 0x20A35C: lambda: 0,
                 0x19DFBC: lambda: 0, 0x5432A8: moves, 0x20F0F0: tells, ENABLES: enables, NOTHING: lambda: 0, ENDS_INPUT: lambda: found.update(["her input ends"]) or 0, 0x32FFA4: lambda: 0, 0x163ACC: lambda: guest.arg(0), 0x1802CC: lambda: 0,
                 0x1D9C68: lambda: 0, 0x19B320: lambda: 0, 0x15D4F0: lambda: guest.arg(0), 0x15CF18: lambda: 0, 0x120468: lambda: 1, 0x1EB828: lambda: int(guest.arg(0) in now["characters"]), 0x1EB9FC: lambda: word(guest.arg(0) + 0x1BC),
-                0x163DE0: lambda: 0, 0x1A5654: lambda: 0, 0x1E9878: lambda: 0}.items():
+                0x163DE0: lambda: 0, 0x1A5654: lambda: 0, 0x1E9878: lambda: now["has"] if guest.arg(1) == 0x707EA0 else 0}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
@@ -139,7 +139,7 @@ class Original:
     """What is drawn of each: x, y, angle, whether it is about to go, its life, 0 for none, its movement (without any the original reads through null), 1: any, 2: a character's, 3: that with a collider, whether it has a script and an interpolation part, which link, its model's floor,
     a push and its seconds, and its action."""
 
-    def __init__(self, samus, ones, others, zeta):
+    def __init__(self, samus, ones, others, zeta, baby):
         guest.begin()
         for at, text in NAMES.items():
             guest.new_name(at, text)
@@ -224,6 +224,13 @@ class Original:
                 guest.put(mind + 0xAE0, zeta[1], 0, zeta[2], 0)
             guest.put(all_ + 4 * i, entity)
         guest.put(guest.GAME + 0x18, all_, 0, 4)
+        handles = room(0x18)                             # of Samus and of the Baby
+        guest.put(handles + 8, self.entities[0], 0, 0, word(all_ + 8))
+        now["has"] = room(0x34) if baby else 0
+        if baby:
+            guest.put(guest.GAME + 0xF0, handles)
+            guest.put(now["has"] + 0x30, handles + 0xC)
+            now["characters"].add(now["has"])
 
     def placed(self, entity, x, y, angle):
         guest.put(entity + 0x64, *(bits(1) if i % 5 == 0 else 0 for i in range(16)))
@@ -331,8 +338,9 @@ def main():
     for _ in range(1200):
         samus, ones, others = rng.randrange(2), [one(rng) for _ in range(2)], [rng.choice((0, 1, 2)) for _ in range(2)]
         zeta = rng.choice((0, 1, 1, 1, 2)), bits(f32(rng.uniform(-1500, -100))), bits(f32(rng.uniform(100, 1500)))
-        theirs, asked = Original(samus, ones, others, zeta), []
-        wanted, got = theirs.lines(), send("new", samus, *others, *ones[0], *ones[1], *zeta)
+        baby = rng.randrange(2)
+        theirs, asked = Original(samus, ones, others, zeta, baby), []
+        wanted, got = theirs.lines(), send("new", samus, *others, *ones[0], *ones[1], *zeta, baby)
         for line in requests(rng):
             if wanted != got:
                 break
@@ -345,12 +353,14 @@ def main():
             if line[0] == "pushes" and wanted[4 * line[1]].split()[-2] != "0":
                 found["a push"] += 1
             after = wanted[-9].split()[1:4]
+            if baby and others[0] == 2 and wanted[-1].endswith("1 0 0"):
+                found["the Baby goes on"] += 1
             if line[0] == "step" and after[0] == "2" and before == after:
                 found["steps of a hold"] += 1
         if wanted != got:
             pair = next(((w, g) for w, g in zip(wanted, got) if w != g), (wanted, got))
             raise SystemExit(f"{samus} {ones} {others}, request {count}: {asked}\n  original {pair[0]}\n  ours     {pair[1]}" + ("\n" + "\n".join(["-", *wanted, "-", *got]) if "HOLDS_ALL" in os.environ else ""))
-    for each in ("OnStartGrab", "OnGrabbedBy", "OnEndGrab", "OnEndGrabbedBy", "her input ends", "goes through the level", "an action is over", "an action goes round", "steps of a hold", "a push"):
+    for each in ("OnStartGrab", "OnGrabbedBy", "OnEndGrab", "OnEndGrabbedBy", "her input ends", "goes through the level", "an action is over", "an action goes round", "steps of a hold", "a push", "the Baby goes on"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike; {dict(found)}")

@@ -36,7 +36,9 @@
 #include "game/world/life_component.h"
 #include "game/world/model_joint.h"
 #include "game/world/nav_mesh.h"
+#include "game/world/ridley_room.h"
 #include "game/world/samus_movement.h"
+#include "game/world/scenario.h"
 #include "game/world/smart_object.h"
 #include "made_up_actions.h"
 
@@ -76,6 +78,7 @@ const CEntity *samus = nullptr, *elevator = nullptr;
 bool has_hand = false, has_place = false;
 Vector3 hand{0, 0, 0}, in_elevator{0, 0, 0};
 int32_t seen_from[2] = {0, 0};
+std::optional<Bounds2> room;                         // of Ridley
 
 void tag(MadeUpActions& of, const char* name, bool on) {
     auto* const action = const_cast<Action*>(of.m_node.m_playing.m28);
@@ -92,6 +95,7 @@ struct World {
     CCharClassBabyHatchlingAIComponent settings;
     CBabyHatchlingAIComponent ai;
     Moves moves;
+    CCharClassEnemyMovement moves_so;
     CCharClassAINavigationComponent goes_so;
     CAINavigationComponent navigation;
     Life life;
@@ -99,7 +103,7 @@ struct World {
     CSamusMovement& stands = *new CSamusMovement;
     CMorphBallMovement& rolls = *new CMorphBallMovement;
     CAimComponent& aims = *new CAimComponent;
-    MadeUpActions plays{baby, {"relax", "run", "relaxspecial0", "relaxspecial1", "relaxspecial2", "turn0l", "turn0r", "turn1l", "turn1r", "turn2l", "turn2r"}};
+    MadeUpActions plays{baby, {"relax", "run", "relaxspecial0", "relaxspecial1", "relaxspecial2", "turn0l", "turn0r", "turn1l", "turn1r", "turn2l", "turn2r", "teleportinit", "teleportend", "relaxinteract0", "ridleystage2special0", "ridleystage2special1", "ridleystage2special2"}};
     MadeUpActions hers{her, {"stand", "useinit", "usecharge", "usechargeinit", "usechargeend", "useplatform", "useplatformend", "useplatforminit", "useteleporterend", "useteleporterinit", "useelevator"}};
     Collider own_body, her_body, touched, rock;
     CCollisionComponent touched_part, colliders;
@@ -116,6 +120,9 @@ struct World {
     CBabyHatchlingDestroyTargetBlock eats;
     CBabyHatchlingLockTargetBlock locks;
     CBabyHatchlingHasTargetBlock has;
+    CBabyHatchlingOnUseAction helps;
+    CBabyHatchlingSamusShipAction sails;
+    Scenario& level = *new Scenario(game_entities(), StringId("a"), StringId("b"));
     CGrabComponent& holds = *new CGrabComponent;
     Space walls{StringId("blocks")};                                     // of the blocks, which its circle isn't to meet
     Blocks blocks{walls};
@@ -124,7 +131,7 @@ struct World {
         samus = &her, elevator = &usable;
         g_nav_mesh = &mesh, g_level_shapes = &cave;
         settings.set_defaults();
-        ai.take_settings(&settings, false), navigation.take_settings(&goes_so, false);
+        ai.take_settings(&settings, false), navigation.take_settings(&goes_so, false), moves.settings = &moves_so;
         for (CComponent* const each : {static_cast<CComponent*>(&ai), static_cast<CComponent*>(&moves), static_cast<CComponent*>(&navigation), static_cast<CComponent*>(&life), static_cast<CComponent*>(&looks),
                                        static_cast<CComponent*>(&colliders)})
             each->entity = &baby;
@@ -141,7 +148,7 @@ struct World {
         circle.m_shape = std::make_unique<CircleShape>(), circle.m_name = StringId("SteeringRepulsion"), circle.m_part = &colliders;
         colliders.m_rows.emplace_back(), colliders.m_rows.back().m_name = circle.m_name, colliders.m_rows.back().m_collider.reset(&circle);
         for (CBehavior* const each : {static_cast<CBehavior*>(&follows), static_cast<CBehavior*>(&snaps), static_cast<CBehavior*>(&near), static_cast<CBehavior*>(&uses),
-                                      static_cast<CBehavior*>(&flies), static_cast<CBehavior*>(&eats), static_cast<CBehavior*>(&locks), static_cast<CBehavior*>(&has)}) each->m_entity = &baby;
+                                      static_cast<CBehavior*>(&flies), static_cast<CBehavior*>(&eats), static_cast<CBehavior*>(&locks), static_cast<CBehavior*>(&has), static_cast<CBehavior*>(&helps), static_cast<CBehavior*>(&sails)}) each->m_entity = &baby;
         navigation.pre_begin_play();
     }
 
@@ -179,6 +186,7 @@ struct World {
         static_cast<CircleShape&>(*circle.m_shape).m_radius = in.real();
         flies.m_far = in.real(), flies.m_stops = in.next(), flies.m_least_speed = in.real(), flies.m_speed = in.real(), flies.m_reached = in.real();
         eats.m_waits = in.next(), has.m_for = in.real();
+        helps.m_speed = in.real(), helps.m_exception_speed = in.real(), moves_so.motion_speed = in.real(), helps.m_special = StringId("relaxinteract"), sails.m_path = StringId("path");
         make_blocks(in);
     }
 
@@ -199,6 +207,20 @@ struct World {
             }
             left -= 7 + 4 * count;
         }
+    }
+
+    void sail(Words& in) {
+        const bool has_room = in.next();
+        Bounds2 its;
+        its.least.x = in.real(), its.least.y = in.real(), its.most.x = in.real(), its.most.y = in.real();
+        room = has_room ? std::optional(its) : std::nullopt;
+        std::vector<Vector3> places(in.next() / 3);
+        for (Vector3& each : places) each = in.three();
+        level.m_paths.clear();
+        level.m_paths.push_back({StringId("path"), {places}});
+        game_entities().m_scenario = &level;
+        sails.begin();
+        game_entities().m_scenario = nullptr;
     }
 
     int number_of(const Block& block) const {
@@ -249,7 +271,10 @@ struct World {
 
     void show() const {
         const Vector3& at = baby.place.place();
-        std::printf("at %x %x %x drifts %x depth %x %x %x\n", bits(at.x), bits(at.y), bits(at.z), bits(baby.drift_factor), bits(moves.m_depth), bits(moves.m_depth_to), bits(moves.m_depth_speed));
+        std::printf("helps %x %x %d sails %x %d", bits(helps.m_goal.x), bits(helps.m_goal.y), helps.m_played, bits(sails.m_at), sails.m_last);
+        for (const float value : {sails.m_room.least.x, sails.m_room.least.y, sails.m_room.most.x, sails.m_room.most.y}) std::printf(" %x", bits(value));
+        for (const float value : sails.m_parts) std::printf(" %x", bits(value));
+        std::printf("\nat %x %x %x drifts %x depth %x %x %x\n", bits(at.x), bits(at.y), bits(at.z), bits(baby.drift_factor), bits(moves.m_depth), bits(moves.m_depth_to), bits(moves.m_depth_speed));
         std::printf("goal %d %x %x moved %x %x uses %d right %d other %d smooths %d waits %d\n", ai.m_has_goal, bits(ai.m_goal.x), bits(ai.m_goal.y), bits(ai.m_goal_moved.x), bits(ai.m_goal_moved.y), ai.m_she_uses,
                     ai.m_right_side, ai.m_other_side, ai.m_smooths, ai.m_to_goal);
         const CBabyHatchlingFollowAction& f = follows;
@@ -285,6 +310,7 @@ bool msr::game::place_of_joint(const CEntity& entity, const StringId& name, Vect
     return true;
 }
 const msr::StringId* msr::game::second_joint(const CEntity&) { return nullptr; }
+std::optional<msr::game::Bounds2> msr::game::ridleys_room() { return room; }
 msr::game::ScreenPoint msr::game::on_screen(const CameraView&, const PassView&, const Vector3&) { return {}; }
 bool msr::game::is_on_screen(const Vector3&) { return true; }
 // A picture without depth: four units to a point.
@@ -342,6 +368,16 @@ int main() {
             its.m_depth = in.real(), its.m_depth_name = StringId(in.text().c_str()), its.m_speed = in.real();
             its.begin();
             std::printf("snaps %x %d\n", bits(its.m_to), int(its.m_goes));
+        } else if (what == "helps") {
+            world->helps.begin();
+        } else if (what == "helping") {
+            std::printf("helping %d\n", int(world->helps.run(in.real())));
+        } else if (what == "leaves") {
+            world->helps.ends(BehaviorStatus::kAborted);
+        } else if (what == "sails") {
+            world->sail(in);
+        } else if (what == "sailing") {
+            std::printf("sailing %d\n", int(world->sails.run(in.real())));
         } else if (what == "locks") {
             world->locks.m_locks = in.next();
             world->locks.begin();

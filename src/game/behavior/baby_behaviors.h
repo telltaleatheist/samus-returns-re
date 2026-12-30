@@ -1,9 +1,11 @@
 // The nodes of the Baby Metroid's behavior tree. docs/baby.md.
 #pragma once
 #include <cstdint>
+#include <vector>
 
 #include "game/behavior/base_condition.h"
 #include "game/behavior/behaviors.h"
+#include "game/collision/boxes.h"
 #include "game/math/vector2.h"
 #include "game/world/nav_mesh.h"
 #include "game/world/scenario.h"
@@ -202,18 +204,19 @@ class CBabyHatchlingDestroyTargetBlock : public CBaseAction {
     const Block* m_block = nullptr;                  // +0x1C
 };
 
-// The two nodes below aren't ported, and the log says so once: with them the Baby stays where it is.
-
-// What it does while she uses something. vtable 0x006E2F1C
+// While she uses something: it flies to its place beside her, or in the elevator, and plays something for that. vtable 0x006E2F1C
 class CBabyHatchlingOnUseAction : public CGotoAction {
  public:
     static constexpr uint32_t k3dsSize = 0x48;
     static CClass s_class;   // @ 0x0077E3F8
     static void declare(Declare<CBabyHatchlingOnUseAction>& d);      // @ 0x002932EC
     const CClass* get_class() const override { return &s_class; }
-    BehaviorStatus run(float delta) override;
+    void begin() override;                                           // @ 0x002937A4
+    BehaviorStatus run(float delta) override;                        // @ 0x002930E8
     BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x00293284
+    void ends(BehaviorStatus how) override;                          // it stands where it is. @ 0x00293680
 
+    Vector2 m_goal{0, 0};                            // +0x18
     float m_speed = 1.0f;                            // +0x20
     StringId m_run{"run"};                           // +0x24
     StringId m_teleport_begins{"teleportinit"};      // +0x28
@@ -221,19 +224,35 @@ class CBabyHatchlingOnUseAction : public CGotoAction {
     StringId m_special{"relaxspecial"};              // +0x30
     StringId m_exception{"useelevator"};             // +0x34, an action of hers with a speed of its own
     float m_exception_speed = 1.0f;                  // +0x38
+    bool m_played = false;                           // +0x3C, what belongs to what she does has begun
+    // +0x44 not kept, 4 bytes: a handle of its animation
+
+ private:
+    bool find_goal();                                // vtable +0x4C. @ 0x0029328C
+    void go() const;                                 // @ 0x00293580
 };
 
-// What it does at the ship. vtable 0x006E3544
+// In the second part of Ridley's fight, with its action `ridleystage2`: it flies to and fro behind the ship as Samus does before it, on a path of the level. vtable 0x006E3544
 class CBabyHatchlingSamusShipAction : public CBaseAction {
  public:
     static constexpr uint32_t k3dsSize = 0x7C;
     static CClass s_class;   // @ 0x0077E484
     static void declare(Declare<CBabyHatchlingSamusShipAction>& d);  // @ 0x0029869C
     const CClass* get_class() const override { return &s_class; }
-    BehaviorStatus run(float delta) override;
+    void begin() override;                                           // @ 0x002986D4
+    BehaviorStatus run(float delta) override;                        // @ 0x00298554
     BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x00298694
 
     StringId m_path{""};                             // +0x18, of the level
+    const LevelPath* m_way = nullptr;                // +0x1C
+    std::vector<float> m_parts;                      // +0x20, between two places of it, as shares of its length; room for 16
+    Bounds2 m_room{{0x1.fffffep127f, 0x1.fffffep127f}, {-0x1.fffffep127f, -0x1.fffffep127f}};   // +0x64
+    float m_at = 0;                                  // +0x74, on the way, 0 to 1
+    int32_t m_last = -1;                             // +0x78, what it played
+
+ private:
+    float where_she_is() const;                      // as a share of the room, without its ends. @ 0x005A5C84
+    void put_at(float share) const;                  // on its way. At the very end it stays where it is. @ 0x00298290
 };
 
 }  // namespace msr::game

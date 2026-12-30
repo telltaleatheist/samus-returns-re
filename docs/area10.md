@@ -124,11 +124,12 @@ Her AI is `CQueenAIComponent`, her tunable numbers 0x789D08. Her settings, her s
 
 ## The Baby
 
-How it comes, follows her and eats walls of crystal is ported: [baby.md](baby.md). Its actor comes with the player, not with the level, and `SpawnBaby` turns it on in the scene's last step.
+It is ported, but for what it does to Ridley: [baby.md](baby.md). Its actor comes with the player, not with the level, and `SpawnBaby` turns it on in the scene's last step.
 
 - It **follows her** around walls and through doors, plays while she stands, and jumps to a place out of the picture when Phase Drift leaves it behind.
 - It **looks for walls of crystal** in the picture (0x3CDD7C), and while she stands still it flies there and eats them (0x29AD9C).
-- It has an action of its own for **when she uses** something, and one at her ship. Neither was read further.
+- **While she uses something** it waits beside her hand, and it rides along in an elevator.
+- **In the second part of Ridley's fight** it flies to and fro behind the ship. It needs his room for that, which his AI has to give (`ridleys_room`, row 15).
 - **Ridley's fight needs it**: it drains him.
 
 ## Ridley and the surface
@@ -177,7 +178,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 10 | the Spider Boost (0x33FFEC, by which a Power Bomb begins it, and which does nothing for a ball inside the Queen, so it is of this row alone; 0x33C69C, 0x341684, 0x34145C, 0x33F458) | the ball shoots off and stops at a wall | 2.4 | 3 | |
 | 11 | the Baby, first part: its scene, how it is made, AI and following ([baby.md](baby.md)) | it follows her, through a door and after a Continue | **done**, some 15 | 8 | |
 | 12 | the Baby, second part: the walls of crystal | the way back is open up to the elevator, and on the surface | **done**, 4.0 | 3 | 11 |
-| 13 | the Baby, third part: what it does as she uses something, and at the ship | it does so at an elevator and a station | 3.2 | 3 | 11 |
+| 13 | the Baby, third part: what it does as she uses something, and behind the ship in Ridley's fight | it does so at a save station, a recharge, a Teleport Station and an elevator, and behind the ship | **done**, 3.2 | 3 | 11 |
 | 14 | the storm, with its lights and clouds | the surface's script runs through | 6.9 | 3 | |
 | 15 | Ridley, first part: `ridley1`, settings, AI, the two chases, the choice of attacks | he comes, flies and is hurt | 33.1 | 8 | 14 |
 | 16 | Ridley: claws, stamp, tail, landing and take-off | each one hits her | 20.0 | 5 | 15 |

@@ -23,6 +23,7 @@
 #include "game/reflection/class_table.h"
 #include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/baby_creation.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/grab_component.h"
@@ -127,13 +128,22 @@ struct Level {
             all.append(&its);
         }
         g_game->m_ai_is_on = false;
+        if (std::stoul(given[35], nullptr, 16)) {
+            of_baby.name = StringId("BABYHATCHLINGCREATION"), has_baby.settings = &of_baby, has_baby.entity = &ones[0].entity, has_baby.m_baby = EntityHandle(&by[0]);
+            ones[0].entity.parts.append(&has_baby);
+            game_entities().m_first_player = EntityHandle(&ones[0].entity);
+        }
     }
     ~Level() {
+        game_entities().m_first_player = {}, has_baby.m_baby = {};
+        ones[0].entity.parts.clear();
         game_entities().m_stepped.m_entities.clear();
         for (CEntity& each : by) each.ways.fill(nullptr);
     }
     One ones[2];
     CEntity by[2];
+    CCharClassComponent of_baby;
+    CBabyHatchlingCreationComponent has_baby;
     CModelUpdaterComponent models[2];
     std::unique_ptr<CAIComponent> minds[4];
 };

@@ -5,6 +5,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/arm_int.h"
+#include "crt/float_math.h"
 #include "crt/random.h"
 #include "game/behavior/node_values.h"
 #include "game/behavior/steered_ways.h"
@@ -13,6 +14,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/reflection/declare.h"
+#include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/baby_ai.h"
@@ -20,6 +22,7 @@
 #include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
 #include "game/world/nav_search.h"
+#include "game/world/ridley_room.h"
 
 namespace msr::game {
 
@@ -468,13 +471,117 @@ void CBabyHatchlingDestroyTargetBlock::begin() {
 
 BehaviorStatus CBabyHatchlingDestroyTargetBlock::run(float) { return m_waits && m_block && m_went == kSuccess && m_block->m_state != BlockState::kBroken ? kRunning : m_went; }
 
+bool CBabyHatchlingOnUseAction::find_goal() {
+    const CBabyHatchlingAIComponent* const ai = baby_ai_of(m_entity);
+    if (!ai || !ai->m_has_goal) return false;
+    m_goal = ai->m_goal;
+    return true;
+}
+
+void CBabyHatchlingOnUseAction::go() const {
+    CAINavigationComponent* const navigation = goes_by(m_entity);
+    if (!navigation) return;
+    const CEntity* const her = game_entities().m_player.get();
+    NavigationOrder order;
+    order.kind = NavigationOrder::Kind::kStand;
+    order.how_much = her && action_goes_on(*her, m_exception) ? m_exception_speed : m_speed;
+    order.place = plane::flat(m_goal);
+    navigation->order(order, true);
+}
+
+void CBabyHatchlingOnUseAction::begin() {
+    CAnimationComponent* const its = animation_of(*m_entity);
+    if (baby_ai_of(m_entity) && target_of(*m_entity)) {
+        if (CAINavigationComponent* const navigation = goes_by(m_entity)) navigation->order(to_stand(*m_entity), true);
+        if (find_goal()) go();
+    }
+    if (its) its->play(m_run, its->m_tree && its->m_tree->plays(m_special.c_str(), false) ? 0.5f : 2.5f, kOnlyAfter);
+    m_played = false;
+}
+
 BehaviorStatus CBabyHatchlingOnUseAction::run(float) {
-    log_once("The Baby Metroid only waits while Samus uses something: CBabyHatchlingOnUseAction isn't ported");
+    const CEntity* const target = baby_ai_of(m_entity) ? target_of(*m_entity) : nullptr;
+    if (!m_played) {
+        static const StringId kBegins("useteleporterinit"), kEnds("useteleporterend");
+        const CEntity* const her = game_entities().m_player.get();
+        const StringId& what = !her || !animation_of(*her) ? m_run : action_goes_on(*her, kBegins) ? m_teleport_begins : action_goes_on(*her, kEnds) ? m_teleport_ends : m_run;
+        if (CAnimationComponent* const its = animation_of(*m_entity)) m_played = its->play(what);
+    }
+    if (!target || !find_goal()) return kFailed;
+    go();
     return kRunning;
 }
 
-BehaviorStatus CBabyHatchlingSamusShipAction::run(float) {
-    log_once("The Baby Metroid only waits at the ship: CBabyHatchlingSamusShipAction isn't ported");
+void CBabyHatchlingOnUseAction::ends(BehaviorStatus) {
+    if (CAINavigationComponent* const navigation = goes_by(m_entity)) navigation->order(to_stand(*m_entity), true);
+}
+
+float CBabyHatchlingSamusShipAction::where_she_is() const {
+    constexpr float kEnd = 1400.0f;
+    const CEntity* const her = m_way ? target_of(*m_entity) : nullptr;
+    if (!her) return 0.5f;
+    const float from = canonical(m_room.least.x + kEnd), to = canonical(m_room.most.x - kEnd);
+    const float share = canonical(canonical(her->place.place().x - from) / canonical(to - from));
+    return share <= 0 ? 0.0f : share >= 1 ? 1.0f : share;
+}
+
+void CBabyHatchlingSamusShipAction::put_at(float share) const {
+    if (!m_way || !target_of(*m_entity)) return;
+    float before = 0;
+    for (size_t i = 0; i < m_parts.size(); ++i) {
+        const float with = canonical(m_parts[i] + before);
+        if (!(with > share)) {
+            before = with;
+            continue;
+        }
+        const float part = canonical(canonical(share - before) / m_parts[i]);
+        const Vector3 &from = m_way->lines[0][i], &to = m_way->lines[0][i + 1];
+        const auto between = [part](float a, float b) { return canonical(a + canonical(canonical(b - a) * part)); };
+        m_entity->place.put_at({between(from.x, to.x), between(from.y, to.y), between(from.z, to.z)});
+        return;
+    }
+}
+
+// FIX (A): in a level without that path, or with one of no line, the original reads through null.
+void CBabyHatchlingSamusShipAction::begin() {
+    m_last = -1;
+    m_way = level_path(m_path.c_str());
+    if (m_way && m_way->lines.empty()) m_way = nullptr;
+    m_parts.clear();
+    if (m_way) {
+        const std::vector<Vector3>& line = m_way->lines[0];
+        float all = 0;
+        for (size_t i = 1; i < line.size(); ++i) {
+            const float x = canonical(line[i - 1].x - line[i].x), y = canonical(line[i - 1].y - line[i].y), z = canonical(line[i - 1].z - line[i].z);
+            m_parts.push_back(canonical(std::sqrt(canonical(canonical(canonical(x * x) + canonical(y * y)) + canonical(z * z)))));
+            all = canonical(all + m_parts.back());
+        }
+        for (float& each : m_parts) each = canonical(each / all);
+    }
+    if (const auto room = ridleys_room()) m_room = *room;
+    m_at = where_she_is();
+    put_at(m_at);
+}
+
+BehaviorStatus CBabyHatchlingSamusShipAction::run(float delta) {
+    constexpr float kQuarter = 0x1.921fb6p+0f;       // of a turn
+    static const StringId kPlays("ridleystage2special"), kSpecials[] = {StringId("ridleystage2special0"), StringId("ridleystage2special1"), StringId("ridleystage2special2")};
+    const float there = where_she_is();
+    const float half = canonical(delta * 0.5f);      // a step of two seconds goes all the way
+    if (plane::whole(half) >= 0x3F800000) {
+        m_at = there;
+    } else if (half >= 0) {
+        const float much = crt::f32_sin(canonical(half * kQuarter));
+        m_at = canonical(canonical(canonical(1.0f - much) * m_at) + canonical(there * much));
+    }
+    put_at(m_at);
+    CAnimationComponent* const its = animation_of(*m_entity);
+    if (its && !(its->m_tree && its->m_tree->plays(kPlays.c_str(), false))) {
+        int32_t which = crt::divide(int32_t(crt::random() & kDrawn), 3).remainder;
+        if (which == m_last) which = which == 2 ? 0 : which + 1;
+        its->play(kSpecials[which]);
+        m_last = which;
+    }
     return kRunning;
 }
 

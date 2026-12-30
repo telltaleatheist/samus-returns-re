@@ -391,6 +391,7 @@ add_library(msr_game STATIC
   src/game/world/diggernaut_ai.cpp
   src/game/world/queen_ai.cpp
   src/game/world/queen_mouth.cpp
+  src/game/world/ridley_room.cpp
   src/game/world/queen_attacks.cpp
   src/game/world/queen_combos.cpp
   src/game/world/queen_plasma_arc.cpp
@@ -1155,6 +1156,9 @@ target_include_directories(queen_mouth_in_play_probe PRIVATE tests/graphics)
 add_executable(baby_eats_in_play_probe EXCLUDE_FROM_ALL tests/world/baby_eats_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(baby_eats_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(baby_eats_in_play_probe PRIVATE tests/graphics)
+add_executable(baby_waits_in_play_probe EXCLUDE_FROM_ALL tests/world/baby_waits_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(baby_waits_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(baby_waits_in_play_probe PRIVATE tests/graphics)
 add_executable(larvae_in_play_probe EXCLUDE_FROM_ALL tests/world/larvae_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(larvae_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(larvae_in_play_probe PRIVATE tests/graphics)

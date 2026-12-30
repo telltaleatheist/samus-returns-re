@@ -2,9 +2,9 @@
 
 It hatches after the Queen's fight in Area 10 ([area10.md](area10.md)) and follows Samus from then on. `src/game/world/baby_creation.h` makes it, `baby_ai.h` says where it means to be, `baby_movement.h` how deep in the picture it flies, and `src/game/behavior/baby_behaviors.h` has the nodes of its tree.
 
-**Ported:** its scene, that it is made and comes along, that it follows her, and that it eats walls of crystal. **Not ported:** what it does as she uses something and at her ship. There it only waits, and the log says so once.
+**Ported:** its scene, that it is made and comes along, that it follows her, that it eats walls of crystal, and what it does while she uses something and in Ridley's fight. **Not ported:** how it drains Ridley, and his room, which his AI knows. Without that the Baby stays at one end of its path in his fight, and the log says so once.
 
-`babies` compares it with the original by drawn requests. `baby_in_play` is the game itself, from the scene to the next level, at three different random starts, and `baby_eats_in_play` is the same with walls of crystal in both levels. `surface_first_crystal` opens a wall by a gamepad's buttons alone. The whole way back is told in [area10.md](area10.md), "On foot, from the Queen's room to the ship".
+`babies` compares it with the original by drawn requests. `baby_in_play` is the game itself, from the scene to the next level, at three different random starts, and `baby_eats_in_play` is the same with walls of crystal in both levels. `baby_waits_in_play` has a save station, a recharge, a Teleport Station, an elevator and the path behind the ship, at three random starts too. `surface_first_crystal` opens a wall by a gamepad's buttons alone. The whole way back is told in [area10.md](area10.md), "On foot, from the Queen's room to the ship".
 
 ## How it comes
 
@@ -53,3 +53,20 @@ Those are blocks that only the Baby breaks ([blocks.md](blocks.md)).
 3. **It eats it** (0x29AD9C): the block breaks at once, and it looks for the next one in the same moment. Four blocks take it some two seconds.
 
 **Nothing remembers it.** The blocks stay broken while the level is there. After a death, after Continue, and when she comes back from another level, the walls are whole again: a save keeps only what Super Missiles and Power Bombs broke ([blocks.md](blocks.md), "Saves").
+
+## While she uses something
+
+`CBabyHatchlingOnUseAction` (0x2937A4, 0x2930E8) runs for as long as she uses a station, a recharge, an elevator or a Teleport Station.
+
+- **Where:** its goal is beside her hand then, and in a moving elevator at a joint of the elevator itself (0x18B0F0). It flies straight there, faster in the elevator.
+- **What it plays:** an action for this, once. At a Teleport Station it is another as she goes and another as she comes.
+- **It goes on while she is held.** As something holds Samus, all other creatures' AIs are off ([smart-objects.md](smart-objects.md)). The Baby's stays on (0x2BF120), so it rides along in the elevator.
+
+## In Ridley's fight
+
+In the first part the level's script ties the Baby to Ridley's hand, by its model. As the scene before the second part ends, the script (`OnBeforeEndRidleyStage2`) gives it the action `ridleystage2`. The action's track has the tree run `CBabyHatchlingSamusShipAction` (0x2986D4, 0x298554).
+
+- **It is behind the ship, far back in the picture,** on the level's path `BabyHatchlingSamusShipPath`.
+- **It goes along as she does:** where she is in Ridley's room, without 1400 at either end, is where it is on its path (0x5A5C84). It gets there little by little.
+- **It plays one of three actions** the whole time, never the same one twice in a row.
+- **Ridley's room** is asked of the last boss that came out, so of his AI (0x1208B0, 0x34A990). `ridleys_room` in `src/game/world/ridley_room.h` is the place for it; it has none until his AI is there. The test gives one of its own, as wide as the surface around the ship.
