@@ -285,6 +285,8 @@ class CAIComponent : public CComponent {
     // forget its last attacks (its +0x10), which none that is ported does. @ 0x00257F68, inline at 0x0025B630, 0x002570F0
     bool next_preset();
 
+    void begin_preset(int32_t which);                // that one, if there is one, whatever life is left. Left out as there. @ 0x00256C50
+
     // The values that its behavior tree works with are in this section.
     static uint32_t section();                                       // 0x00718D20
 

@@ -1239,7 +1239,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00125A70	12	4	returns constant	406	bosses	high	file 406: reads its variable 00784DC8			
 00125A7C	12	4	returns constant	436	enemies	high	file 436: reads its variable 00785FF8			
 00125A88	12	4	returns constant	437	enemies	high	file 437: reads its variable 00786084			
-00125A94	12	4	returns constant	485	bosses	high	file 485: reads its variable 00787C74			
+00125A94	12	4	returns constant	485	bosses	high	file 485: reads its variable 00787C74	src/game/world/diggernaut_ai.h	diggernaut_in_play	
 00125AA0	12	4	returns constant	478	bosses	high	file 478: reads its variable 0078775C			
 00125AAC	12	4	returns constant	562	bosses	high	file 562: reads its variable 0078AA3C			
 00125AB8	408	4			unknown	none	no evidence			
@@ -1350,7 +1350,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012617C	12	4	returns constant	403	bosses	high	file 403: reads its variable 00784C24			
 00126188	12	4	returns constant	408	bosses	high	file 408: reads its variable 00784EE0			
 00126194	12	4	returns constant	412	bosses	high	file 412: reads its variable 00785110			
-001261A0	12	4	returns constant	486	bosses	high	file 486: reads its variable 00787D50			
+001261A0	12	4	returns constant	486	bosses	high	file 486: reads its variable 00787D50	src/game/world/diggernaut_ai.h	diggernaut_in_play	
 001261AC	12	4	returns constant	721	graphics-engine	high	file 721: reads its variable 00791234			
 001261B8	12	4	returns constant	737	bosses	high	file 737: reads its variable 00791BB4			
 001261C4	12	4	returns constant	604	enemies	high	file 604: reads its variable 0078C200			
@@ -1446,7 +1446,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00126918	12	4	returns constant	391	bosses	high	file 391: reads its variable 00784594			
 00126924	12	4	returns constant	392	bosses	high	file 392: reads its variable 00784620			
 00126930	12	4	returns constant	432	enemies	high	file 432: reads its variable 00785DD4			
-0012693C	12	4	returns constant	484	bosses	high	file 484: reads its variable 00787B74			
+0012693C	12	4	returns constant	484	bosses	high	file 484: reads its variable 00787B74	src/game/world/diggernaut_ai.h	diggernaut_in_play	
 00126948	12	4	returns constant	470	bosses	high	file 470: reads its variable 007872FC			
 00126954	12	4	returns constant	549	bosses	high	file 549: reads its variable 0078A320			
 00126960	12	4	returns constant	652	enemies	high	file 652: reads its variable 0078DEA8			
@@ -6251,7 +6251,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00256BA8	44	8			enemies	weak	related code 0.85, strength 3.9: neighbors, callers, shared data	src/game/world/ai_component.cpp CAIComponent::has_hurt		
 00256BD4	4			490	enemies	high	class 00787FE8: vtable			00256BD8
 00256BD8	120	4		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::put_away	ai	
-00256C50	116			900	enemies	high	file 900: between 00256BD8 and 00256D28			
+00256C50	116			900	enemies	high	file 900: between 00256BD8 and 00256D28	src/game/world/ai_component.cpp CAIComponent::begin_preset	diggernaut_ai diggernaut_in_play	
 00256CC4	96			900	enemies	high	file 900: between 00256BD8 and 00256D28	src/game/world/ai_component.cpp CAIComponent::choose_attack	attack_choice	
 00256D24	4			900	enemies	high	file 900: between 00256BD8 and 00256D28	src/game/world/ai_component.h CAIComponent::ignored_changed	ai	
 00256D28	968	424	fields	900	enemies	high	class 0079A674: fields	src/game/world/ai_component.cpp CAIComponent::declare	registrations	
@@ -7762,7 +7762,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A4818	172	4		775	samus	high	class 007931A4: vtable			
 002A48C4	384	32		775	samus	high	file 775: between 002A4818 and 002A4A44	src/game/world/bomb_movement.cpp CBombMovement::go_off	bombs ball_in_play effect_in_level	
 002A4A44	168	28	create	775	samus	high	class 007931A4: create	src/game/world/bomb_movement.h	bombs registrations	
-002A4AEC	312	12		775	samus	high	file 775: between 002A4A44 and 002A4C24			
+002A4AEC	312	12		775	samus	high	file 775: between 002A4A44 and 002A4C24	src/game/world/bomb_movement.h CBombMovement::go_off_now	diggernaut_ai	
 002A4C24	1084	32		775	samus	high	file 775: reads its variable 0075206C	src/game/world/bomb_movement.cpp CBombMovement::take_step	bombs ball_in_play	
 002A5060	160	8		775	samus	high	class 007931A4: vtable	src/game/world/bomb_movement.cpp CBombMovement::renew	bombs ball_in_play	
 002A5100	392	12		775	samus	high	file 775: between 002A5060 and 002A5288	src/game/world/bomb_movement.cpp CBombMovement::blast_hits	bombs_hurt ball_in_play	
@@ -10569,7 +10569,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035EF70	856			704	collision	high	file 704: between 0035EF6C and 0035F2C8	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 0035F2C8	4			704	collision	high	class 00790778: vtable	src/game/world/collision_component.h put_away		
 0035F2CC	156	48	fields	704	collision	high	class 00790778: fields			
-0035F368	844			704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
+0035F368	844			704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play, diggernaut_in_play	
 0035F6B4	348	16		704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp CCollisionComponent::remove	moheek_electric_in_play	
 0035F810	396	12		704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 0035F99C	1588	20		704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp	movements movements_real level_real	
@@ -10578,7 +10578,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00360244	2292	52		704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 00360B38	1092			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	samus_falls samus_falls_in_levels	
 00360F7C	1224	40		704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
-00361444	1116			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
+00361444	1116			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play, diggernaut_in_play	
 003618A0	1108			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	samus_falls samus_falls_in_levels	
 00361CF4	28			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	platforms	
 00361D10	36			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real level_real	
@@ -12629,45 +12629,45 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D8908	956	28		437	enemies	high	file 437: between 003D884C and 003D8CC4	src/game/world/glowfly_ai.cpp CGlowflyPuzzleAIComponent::find_path_along_ground	glowfly glowfly_in_play	
 003D8CC4	572	20		437	enemies	high	class 00786084: vtable	src/game/world/glowfly_ai.cpp CGlowflyPuzzleAIComponent::begin_play	glowfly_in_play	
 003D8F00	88	4		437	enemies	high	class 00786084: vtable			
-003D8F58	8				bosses	weak	related code 0.71, strength 2.5: callers, neighbors			
+003D8F58	8				bosses	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/diggernaut_ai.h	diggernaut_ai diggernaut_in_play	
 003D8F60	784	24		485	bosses	high	file 485: reads its variable 00733570			
 003D9270	4			485	bosses	high	file 485: between 003D8F60 and 003D9274			
-003D9274	68	4	create	485	bosses	high	class 00787C74: create			
-003D92B8	332	16		485	bosses	high	file 485: reads its variable 00733684			
-003D9404	240	72		485	bosses	high	class 00787C74: vtable			
-003D94F4	292	12		485	bosses	high	file 485: reads its variable 007335D4			
-003D9618	572	40		485	bosses	high	file 485: reads its variable 00733644			
-003D9854	1188	56		485	bosses	high	file 485: reads its variable 00787D10			
-003D9CF8	832	76		485	bosses	high	file 485: reads its variable 00787D00			
-003DA038	156	4		485	bosses	high	class 00787C74: vtable			
-003DA0D4	1860	192		485	bosses	high	file 485: between 003DA038 and 003DA818			
-003DA818	252	4		485	bosses	high	class 00787C74: vtable			
+003D9274	68	4	create	485	bosses	high	class 00787C74: create	src/game/world/diggernaut_ai.h	diggernaut_in_play	
+003D92B8	332	16		485	bosses	high	file 485: reads its variable 00733684	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::harm_head	diggernaut_ai diggernaut_in_play	
+003D9404	240	72		485	bosses	high	class 00787C74: vtable	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::pre_begin_play	diggernaut_in_play	
+003D94F4	292	12		485	bosses	high	file 485: reads its variable 007335D4	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::attack_begun	diggernaut_ai diggernaut_in_play	
+003D9618	572	40		485	bosses	high	file 485: reads its variable 00733644	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::stun_ends	diggernaut_ai diggernaut_in_play	
+003D9854	1188	56		485	bosses	high	file 485: reads its variable 00787D10	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::step_stunned	diggernaut_ai diggernaut_in_play	
+003D9CF8	832	76		485	bosses	high	file 485: reads its variable 00787D00	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::stun_begins	diggernaut_ai diggernaut_in_play	
+003DA038	156	4		485	bosses	high	class 00787C74: vtable	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::renew	diggernaut_ai diggernaut_in_play	
+003DA0D4	1860	192		485	bosses	high	file 485: between 003DA038 and 003DA818	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::has_hurt	diggernaut_ai diggernaut_in_play	
+003DA818	252	4		485	bosses	high	class 00787C74: vtable	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::put_away	diggernaut_in_play	
 003DA914	404	48		485	bosses	high	file 485: reads its variable 007336C4			
 003DAAA8	656	56		485	bosses	high	file 485: reads its variable 0073368C			
 003DAD38	16			485	bosses	high	class 00787C74: accessor			
 003DAD48	504	32		485	bosses	high	file 485: reads its variable 007336B4			
-003DAF40	176	68	fields	485	bosses	high	class 00787C74: fields			
+003DAF40	176	68	fields	485	bosses	high	class 00787C74: fields	src/game/world/diggernaut_ai.h CManicMinerBotAIComponent::declare	registrations	
 003DAFF0	868	24		485	bosses	high	file 485: between 003DAF40 and 003DB354			
-003DB354	760	32		485	bosses	high	file 485: reads its variable 00733624			
-003DB64C	2440	144		485	bosses	high	class 00787C74: vtable			
+003DB354	760	32		485	bosses	high	file 485: reads its variable 00733624	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::wait_for_bombs	diggernaut_ai diggernaut_in_play	
+003DB64C	2440	144		485	bosses	high	class 00787C74: vtable	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::happened	diggernaut_in_play	
 003DBFD4	824			485	bosses	high	file 485: between 003DB64C and 003DC30C			
 003DC30C	336	28		485	bosses	high	file 485: reads its variable 00733690			
-003DC45C	592	44		485	bosses	high	file 485: reads its variable 0073356C			
-003DC6AC	24			485	bosses	high	file 485: between 003DC45C and 003DC700			
+003DC45C	592	44		485	bosses	high	file 485: reads its variable 0073356C	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::burst_bombs_at_arms	diggernaut_ai diggernaut_in_play	
+003DC6AC	24			485	bosses	high	file 485: between 003DC45C and 003DC700	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::preset_changed	diggernaut_ai diggernaut_in_play	
 003DC6C4	60	4		485	bosses	high	file 485: between 003DC45C and 003DC700			
-003DC700	656	44		485	bosses	high	file 485: reads its variable 00787D00			
+003DC700	656	44		485	bosses	high	file 485: reads its variable 00787D00	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::set_lightning	diggernaut_in_play	
 003DC990	60	4		485	bosses	high	file 485: between 003DC700 and 003DC9E0			
 003DC9CC	20	4		485	bosses	high	file 485: between 003DC700 and 003DC9E0			
 003DC9E0	556	40		485	bosses	high	file 485: reads its variable 00733668			
 003DCC0C	860	44		485	bosses	high	file 485: reads its variable 007335EC			
-003DCF68	2308	116		485	bosses	high	class 00787C74: vtable			
-003DD86C	3540	124		485	bosses	high	file 485: between 003DCF68 and 003DE640			
-003DE640	1408	52		485	bosses	high	class 00787C74: vtable			
+003DCF68	2308	116		485	bosses	high	class 00787C74: vtable	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::step	diggernaut_ai diggernaut_in_play	
+003DD86C	3540	124		485	bosses	high	file 485: between 003DCF68 and 003DE640	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::met_hit	diggernaut_ai diggernaut_in_play	
+003DE640	1408	52		485	bosses	high	class 00787C74: vtable	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::begin_play	diggernaut_ai diggernaut_in_play	
 003DEBC0	528			485	bosses	high	class 00787C74: vtable			
 003DEDD0	4			485	bosses	high	file 485: between 003DEBC0 and 003DEDD4			
-003DEDD4	1332	52		485	bosses	high	class 00787C74: constructor			
-003DF308	16			485	bosses	high	class 00787C74: vtable			
-003DF318	520	76		485	bosses	high	class 00787C74: vtable			
+003DEDD4	1332	52		485	bosses	high	class 00787C74: constructor	src/game/world/diggernaut_ai.h	diggernaut_in_play	
+003DF308	16			485	bosses	high	class 00787C74: vtable	src/game/world/diggernaut_ai.h	diggernaut_in_play	
+003DF318	520	76		485	bosses	high	class 00787C74: vtable	src/game/world/diggernaut_ai.h	diggernaut_in_play	
 003DF520	396	24		478	bosses	high	file 478: reads its variable 00732850			
 003DF6AC	108	8	create	478	bosses	high	class 0078775C: create			
 003DF718	4		fields	478	bosses	high	class 0078775C: fields			
@@ -13768,11 +13768,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00420BE8	32	4		412	bosses	high	class 00785110: sets its vtable			
 00420C08	16			412	bosses	high	class 00785110: vtable			
 00420C18	4			412	bosses	high	class 00785110: vtable			
-00420C1C	64	4	create	486	bosses	high	class 00787D50: create			
-00420C5C	4		fields	486	bosses	high	class 00787D50: fields			
-00420C60	208	20		486	bosses	high	file 486: reads its variable 00733898			
-00420D30	84	8		486	bosses	high	file 486: reads its variable 00733894			
-00420D84	16			486	bosses	high	class 00787D50: vtable			
+00420C1C	64	4	create	486	bosses	high	class 00787D50: create	src/game/world/diggernaut_ai.h	diggernaut_in_play	
+00420C5C	4		fields	486	bosses	high	class 00787D50: fields	src/game/world/diggernaut_ai.h CManicMinerBotAttackComponent::declare	registrations	
+00420C60	208	20		486	bosses	high	file 486: reads its variable 00733898	src/game/world/diggernaut_ai.cpp CManicMinerBotAttackComponent::turns_to	diggernaut_ai	
+00420D30	84	8		486	bosses	high	file 486: reads its variable 00733894	src/game/world/diggernaut_ai.cpp CManicMinerBotAttackComponent::hurt	diggernaut_ai	
+00420D84	16			486	bosses	high	class 00787D50: vtable	src/game/world/diggernaut_ai.h	diggernaut_in_play	
 00420D94	100	8	create	721	graphics-engine	high	class 00791234: create			
 00420DF8	348	52		721	graphics-engine	high	file 721: between 00420D94 and 00420F54			
 00420F54	4		fields	721	graphics-engine	high	class 00791234: fields			
@@ -14670,10 +14670,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0043FA28	40	8		432	enemies	high	class 00785DD4: sets its vtable	src/game/world/glowfly_parts.h CCharClassGlowflyMovementComponent::CCharClassGlowflyMovementComponent	actor_files glowfly_in_play	
 0043FA50	36	4		432	enemies	high	class 00785DD4: vtable			
 0043FA74	720	40		484	bosses	high	class 00787B74: vtable			
-0043FD44	44			484	bosses	high	class 00787B74: vtable			
-0043FD70	68	4	create	484	bosses	high	class 00787B74: create			
-0043FDB4	2484	1492	fields	484	bosses	high	class 00787B74: fields			
-00440768	300	12		484	bosses	high	class 00787B74: vtable			
+0043FD44	44			484	bosses	high	class 00787B74: vtable	src/game/world/diggernaut_ai.h CCharClassManicMinerBotAIComponent::add_presets	diggernaut_in_play	
+0043FD70	68	4	create	484	bosses	high	class 00787B74: create	src/game/world/diggernaut_ai.h	diggernaut_in_play	
+0043FDB4	2484	1492	fields	484	bosses	high	class 00787B74: fields	src/game/world/diggernaut_ai.cpp CCharClassManicMinerBotAIComponent::declare	registrations actor_files actor_files_real	
+00440768	300	12		484	bosses	high	class 00787B74: vtable	src/game/world/diggernaut_ai.cpp CCharClassManicMinerBotAIComponent::name_death_cameras	registrations actor_files actor_files_real diggernaut_in_play	
 00440894	236	28		484	bosses	high	file 484: between 00440768 and 004413BC			
 00440980	228	48		484	bosses	high	file 484: between 00440768 and 004413BC			
 00440A64	220	52		484	bosses	high	file 484: between 00440768 and 004413BC			
@@ -14685,10 +14685,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004412D4	232	60		484	bosses	high	file 484: between 00440768 and 004413BC			
 004413BC	8		create	484	bosses	high	class 00787BE8: create			
 004413C4	1052	284	fields	484	bosses	high	class 00787BE8: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassManicMinerBotAIComponent::declare	registrations	
-004417E0	16			484	bosses	high	class 00787BE8: vtable			
-004417F0	4			484	bosses	high	class 00787BE8: vtable			
-004417F4	408	48		484	bosses	high	class 00787B74: constructor			
-0044198C	156	4		484	bosses	high	class 00787B74: vtable			
+004417E0	16			484	bosses	high	class 00787BE8: vtable	src/game/world/diggernaut_ai.h	diggernaut_in_play	
+004417F0	4			484	bosses	high	class 00787BE8: vtable	src/game/world/diggernaut_ai.h	diggernaut_in_play	
+004417F4	408	48		484	bosses	high	class 00787B74: constructor	src/game/world/diggernaut_ai.cpp CCharClassManicMinerBotAIComponent::after_reading	registrations actor_files actor_files_real diggernaut_in_play	
+0044198C	156	4		484	bosses	high	class 00787B74: vtable	src/game/world/diggernaut_ai.h	diggernaut_in_play	
 00441A28	64	4	create	470	bosses	high	class 007872FC: create			
 00441A68	4		fields	470	bosses	high	class 007872FC: fields			
 00441A6C	24	4		470	bosses	high	class 007872FC: constructor			
@@ -19015,7 +19015,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B4C1C	800	24			samus	weak	related code 0.79, strength 1.8: callers	src/game/world/collision_component.cpp CCollisionComponent::test_shape	shapes_and_bodies electric_blow_in_play	
 005B4F3C	100				unknown	none	no evidence	src/game/world/collision_component.cpp CCollisionComponent::find_kind	enemy_contacts	
 005B4FA0	64				unknown	none	no evidence	src/game/world/billboard_parts.cpp number_of	swarm_controller parabites_in_play	
-005B4FE0	536				bosses	weak	related code 0.83, strength 2.3: callers			
+005B4FE0	536				bosses	weak	related code 0.83, strength 2.3: callers	src/game/world/collision_component.cpp CCollisionComponent::all_of_kind	diggernaut_ai diggernaut_in_play	
 005B51F8	112				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real	
 005B5268	512				collision	weak	related code 0.61, strength 1.4: callers, neighbors	src/game/world/collision_component.cpp CCollisionComponent::all_marked	damage	
 005B5468	260	8			samus	weak	related code 0.60, strength 1.5: callers	src/game/world/grapple_point.cpp CGrapplePointComponent::begin_play	grapple_moves	
@@ -19408,8 +19408,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C12F0	12	4	returns constant	406	bosses	high	class 00784DC8: vtable			
 005C12FC	12	4	returns constant	436	enemies	high	class 00785FF8: vtable			
 005C1308	12	4	returns constant	437	enemies	high	class 00786084: vtable			
-005C1314	316	36		485	bosses	high	file 485: reads its variable 00733604			
-005C1450	12	4	returns constant	485	bosses	high	class 00787C74: vtable			
+005C1314	316	36		485	bosses	high	file 485: reads its variable 00733604	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::stun_seconds	diggernaut_ai diggernaut_in_play	
+005C1450	12	4	returns constant	485	bosses	high	class 00787C74: vtable	src/game/world/diggernaut_ai.h	diggernaut_in_play	
 005C145C	12	4	returns constant	478	bosses	high	class 0078775C: vtable			
 005C1468	156				game-sound	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/placed_sound.cpp CPositionalSoundComponent::reaches	level_sounds level_sounds_real	
 005C1504	12	4	returns constant	912	game-sound	high	class 0079AE1C: vtable	src/game/world/placed_sound.h CPositionalSoundComponent		
@@ -19793,11 +19793,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CA9F4	12	4	returns constant	391	bosses	high	class 00784594: vtable			
 005CAA00	12	4	returns constant	392	bosses	high	class 00784620: vtable			
 005CAA0C	12	4	returns constant	432	enemies	high	class 00785DD4: vtable			
-005CAA18	80				bosses	weak	related code 0.70, strength 2.3: callers, neighbors			
-005CAA68	80				bosses	weak	related code 0.83, strength 2.5: callers, neighbors			
-005CAAB8	8			484	bosses	high	class 00787B74: vtable			
-005CAAC0	316	16		484	bosses	high	class 00787B74: vtable			
-005CABFC	32	4		484	bosses	high	class 00787B74: vtable			
+005CAA18	80				bosses	weak	related code 0.70, strength 2.3: callers, neighbors	src/game/world/diggernaut_ai.cpp CCharClassManicMinerBotAIComponent::head_life	diggernaut_ai diggernaut_in_play	
+005CAA68	80				bosses	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/world/diggernaut_ai.cpp CCharClassManicMinerBotAIComponent::head_life_again	diggernaut_ai diggernaut_in_play	
+005CAAB8	8			484	bosses	high	class 00787B74: vtable	src/game/world/diggernaut_ai.h CCharClassManicMinerBotAIComponent::struck	gun_sounds	
+005CAAC0	316	16		484	bosses	high	class 00787B74: vtable	src/game/world/diggernaut_ai.cpp CCharClassManicMinerBotAIComponent::fight_box	diggernaut_ai diggernaut_in_play	
+005CABFC	32	4		484	bosses	high	class 00787B74: vtable	src/game/world/diggernaut_ai.cpp CCharClassManicMinerBotAIComponent::reaction_to_armor	diggernaut_ai	
 005CAC1C	12	4	returns constant	484	bosses	high	class 00787BE8: vtable			
 005CAC28	12	4	returns constant	484	bosses	high	class 00787B74: vtable			
 005CAC34	12	4	returns constant	470	bosses	high	class 007872FC: vtable			
@@ -20199,7 +20199,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E0A74	332	4			unknown	none	no evidence			
 005E0BC0	248	4			graphics-engine	weak	related code 1.00, strength 1.8: callers	src/game/graphics/model_in_pass.cpp DrawnModel::joint_at_rest	model_component model_component_real	
 005E0CB8	88	4			graphics-engine	weak	related code 0.77, strength 0.9: callers			
-005E0D10	136				bosses	weak	related code 0.90, strength 1.5: callers			
+005E0D10	136				bosses	weak	related code 0.90, strength 1.5: callers	src/game/graphics/model_in_pass.cpp DrawnModel::joint_at_rest_in_parent	diggernaut_in_play	
 005E0D98	152	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::mix_color	frozen	
 005E0E30	96	4			unknown	none	no evidence	src/game/world/enemy_life.cpp CEnemyLifeComponent::show_flash	samus_in_play	
 005E0E90	52				graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors			
@@ -22413,10 +22413,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A7A44	244				samus	likely	related code 0.97, strength 2.7: callers	src/game/world/dna_taking.cpp CADNScannerUserComponent::enter_next	alpha_dies	
 006A7B38	372				samus	likely	related code 0.91, strength 2.5: callers, neighbors			
 006A7CAC	96				samus	likely	related code 0.86, strength 2.0: callers, neighbors			
-006A7D0C	4				samus	weak	related code 0.67, strength 1.0: neighbors			
-006A7D10	4				bosses	weak	related code 0.67, strength 1.0: neighbors			
-006A7D14	244				bosses	likely	related code 0.94, strength 2.1: callers			
-006A7E08	372				bosses	likely	related code 0.89, strength 2.7: callers, neighbors, callees			
+006A7D0C	4				samus	weak	related code 0.67, strength 1.0: neighbors	src/game/world/diggernaut_ai.h	diggernaut_ai diggernaut_in_play	
+006A7D10	4				bosses	weak	related code 0.67, strength 1.0: neighbors	src/game/world/diggernaut_ai.h	diggernaut_ai diggernaut_in_play	
+006A7D14	244				bosses	likely	related code 0.94, strength 2.1: callers	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::take_wanted	diggernaut_ai diggernaut_in_play	
+006A7E08	372				bosses	likely	related code 0.89, strength 2.7: callers, neighbors, callees	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::step_state	diggernaut_ai diggernaut_in_play	
 006A7F7C	4				bosses	weak	related code 0.67, strength 1.0: neighbors			
 006A7F80	4				samus	weak	related code 0.67, strength 1.0: neighbors			
 006A7F84	244				samus	likely	related code 1.00, strength 2.3: callers			
@@ -22515,9 +22515,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006AA4BC	24				unknown	none	no evidence			
 006AA4D4	24				samus	weak	related code 1.00, strength 1.0: neighbors			
 006AA4EC	48	4			samus	likely	related code 1.00, strength 2.5: callers, shared data			
-006AA51C	24				samus	weak	related code 1.00, strength 1.0: neighbors			
-006AA534	24				unknown	none	no evidence			
-006AA54C	24				unknown	none	no evidence			
+006AA51C	24				samus	weak	related code 1.00, strength 1.0: neighbors	src/game/world/diggernaut_ai.h	diggernaut_ai diggernaut_in_play	
+006AA534	24				unknown	none	no evidence	src/game/world/diggernaut_ai.h	diggernaut_ai diggernaut_in_play	
+006AA54C	24				unknown	none	no evidence	src/game/world/diggernaut_ai.h	diggernaut_ai diggernaut_in_play	
 006AA564	24				unknown	none	no evidence			
 006AA57C	24				unknown	none	no evidence			
 006AA594	24				unknown	none	no evidence			

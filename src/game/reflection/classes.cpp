@@ -54,6 +54,7 @@
 #include "game/world/ai_component.h"
 #include "game/world/audio_component.h"
 #include "game/world/ball_movement.h"
+#include "game/world/diggernaut_ai.h"
 #include "game/world/diggernaut_chase.h"
 #include "game/world/dna_movement.h"
 #include "game/world/dna_taking.h"
@@ -507,7 +508,10 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassManicMinerBotHiddenMovement::s_class,
         &game::CManicMinerBotHiddenMovement::s_class,
         &game::CTunableManicMinerBotHiddenMovement::s_class,
+        &game::CCharClassManicMinerBotAIComponent::s_class,
         &game::CTunableCharClassManicMinerBotAIComponent::s_class,
+        &game::CManicMinerBotAIComponent::s_class,
+        &game::CManicMinerBotAttackComponent::s_class,
         &game::CTunableCharClassMetroidAIComponent::s_class,
         &game::CCharClassMoheekAIComponent::s_class,
         &game::CMoheekAIComponent::s_class,

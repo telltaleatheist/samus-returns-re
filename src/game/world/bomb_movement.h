@@ -32,9 +32,9 @@ class CBombMovement : public CWeaponMovement {
     void blast_hits(CEntity& whom, const Touch& touch);              // vtable +0x108. @ 0x002A5100
     virtual void go_off();                                           // vtable +0x110. @ 0x002A48C4
     virtual bool breaks(BlockKind kind) const;                       // vtable +0x114. @ 0x005A8538
+    void go_off_now() { if (!m_went_off) go_off(); }                 // a creature sets it off before its time. Left out: that it may be hurt by that. @ 0x002A4AEC
 
-    // Left out: another list of all bombs, that it enters and leaves as it is turned on and off (0x002A59C4, 0x002A4818), which nothing ported goes through, and that a creature
-    // sets it off before its time (0x002A4AEC).
+    // Left out: another list of all bombs, that it enters and leaves as it is turned on and off (0x002A59C4, 0x002A4818), which nothing ported goes through.
 
     StringId m_effect{""};                           // +0x2AC, as it goes off; a power bomb's isn't ported
     bool m_is_held = false;                          // +0x2B0, then it neither moves nor goes off by itself; nothing ported sets it

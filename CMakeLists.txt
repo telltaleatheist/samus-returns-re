@@ -383,6 +383,7 @@ add_library(msr_game STATIC
   src/game/world/loose_actors.cpp
   src/game/world/movement.cpp
   src/game/world/player_movement.cpp
+  src/game/world/diggernaut_ai.cpp
   src/game/world/diggernaut_chase.cpp
   src/game/world/faction_component.cpp
   src/game/world/fx_component.cpp
@@ -977,6 +978,9 @@ target_include_directories(omega_stalactites_in_play_probe PRIVATE tests/graphic
 add_executable(omega_fight_in_play_probe EXCLUDE_FROM_ALL tests/world/omega_fight_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(omega_fight_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(omega_fight_in_play_probe PRIVATE tests/graphics)
+add_executable(diggernaut_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(diggernaut_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(diggernaut_in_play_probe PRIVATE tests/graphics)
 add_executable(zeta_climbs_in_play_probe EXCLUDE_FROM_ALL tests/world/zeta_climbs_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(zeta_climbs_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(zeta_climbs_in_play_probe PRIVATE tests/graphics)
@@ -1291,6 +1295,8 @@ add_executable(omega_attacks_probe EXCLUDE_FROM_ALL tests/world/omega_attacks_pr
 target_link_libraries(omega_attacks_probe PRIVATE msr_game)
 add_executable(omega_stalactites_probe EXCLUDE_FROM_ALL tests/world/omega_stalactites_probe.cpp)
 target_link_libraries(omega_stalactites_probe PRIVATE msr_game)
+add_executable(diggernaut_ai_probe EXCLUDE_FROM_ALL tests/world/diggernaut_ai_probe.cpp)
+target_link_libraries(diggernaut_ai_probe PRIVATE msr_game)
 add_executable(zeta_behaviors_probe EXCLUDE_FROM_ALL tests/world/zeta_behaviors_probe.cpp)
 target_link_libraries(zeta_behaviors_probe PRIVATE msr_game)
 add_executable(zeta_attacks_probe EXCLUDE_FROM_ALL tests/world/zeta_attacks_probe.cpp)

@@ -254,6 +254,12 @@ bool DrawnModel::joint_at_rest(const StringId& name, Matrix& out) {
     return true;
 }
 
+bool DrawnModel::joint_at_rest_in_parent(const StringId& name, Matrix& out) const {
+    const Joint* const joint = model() ? model()->m_skeleton->find(name.hash()) : nullptr;   // FIX (A): the original reads through null without a model
+    if (joint) out = *joint->m_at_rest;
+    return joint;
+}
+
 void DrawnModel::move(ObjectPlace& to) {
     if (!model()) return;   // FIX (A): the original writes through null
     if (std::memcmp(&to.matrix(), &m_place.matrix(), sizeof(Matrix)) == 0) return;

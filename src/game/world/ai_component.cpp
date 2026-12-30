@@ -910,6 +910,12 @@ const LevelPoint* CAIComponent::landmark(const String& name) const {
     return given ? given : point_of_level(name.c_str());
 }
 
+void CAIComponent::begin_preset(int32_t which) {
+    if (!m_own || which < 0 || which >= m_own->m_presets) return;   // FIX (A): below 0 the original reads what is before them
+    m_preset = which;
+    if (!is_dead(entity)) preset_changed();
+}
+
 std::optional<float> CAIComponent::path_end(bool to_left) const {
     if (!m_own || m_own->m_follows != CCharClassAIComponent::Follows::kGround || m_path.lines() == 0) return std::nullopt;
     return to_left ? m_path.line(0).from.x : m_path.line(m_path.lines() - 1).to.x;

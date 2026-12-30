@@ -53,6 +53,7 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     int32_t joint_number(const StringId& name);        // -1: there is none. @ 0x005E0A50
     // Where the joint is at rest, from the middle of the model, by its scale but not turned. False without that joint. @ 0x005E0A50, 0x005E0BC0
     bool joint_at_rest(const StringId& name, Matrix& out);
+    bool joint_at_rest_in_parent(const StringId& name, Matrix& out) const;   // the same as its model's file has it. @ 0x005E0D10
     // One of a material's three colors, at once or in so many seconds. False without that material.
     bool set_mix_color(const StringId& material, uint32_t which, const float (&color)[4]);   // @ 0x00586048
     void set_mix_color(uint32_t material, uint32_t which, const float (&color)[4]);          // the same by its number. @ 0x005860A4

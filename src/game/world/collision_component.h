@@ -51,6 +51,10 @@ class CCollisionComponent : public CComponent {
     // The first of that name is on these layers too: which that is, or null. Or all of that name are on them no more. @ 0x00360B38, 0x003618A0
     Collider* add_layers(const StringId& name, uint32_t layers);
     void take_layers(const StringId& name, uint32_t layers);
+    // The same for all of a kind: each put where the entity is now; on these layers too; or on them no more. @ 0x005B4FE0, 0x0035F368, 0x00361444
+    std::vector<Collider*> all_of_kind(const StringId& kind);
+    void add_layers_of_kind(const StringId& kind, uint32_t layers);
+    void take_layers_of_kind(const StringId& kind, uint32_t layers);
     // Puts one of its colliders where the entity is. Without `always` only while it is in the space, and once a step. @ 0x00203FCC
     void place(const Collider& which, bool always);
     // All that are on any layer. Without `always` only when its file has them follow. @ 0x0014B368

@@ -65,6 +65,7 @@
 #include "game/world/ship_recharge_component.h"
 #include "game/world/wallfire_ai.h"
 #include "game/world/wallfire_ball_ai.h"
+#include "game/world/diggernaut_ai.h"
 #include "game/world/omega_ai.h"
 #include "game/world/zeta_ai.h"
 #include "game/world/zeta_fire.h"
@@ -279,6 +280,16 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassOmegaAIComponent*>(&part)) {
         const auto show = [](const auto&... each) { (show_one(each), ...); };
         show(p->m_shell_recovers_after, p->m_shell_recovers_at, p->m_shell_life, p->m_death_camera, p->m_death_close_camera, p->m_stalactite, p->m_is_evolved);
+        const DeathCameras& cameras = p->m_death_cameras;
+        show(cameras.m_is_named, cameras.m_other_way, cameras.m_other_side, cameras.m_goes_for);
+        for (const DeathCameras::Camera* const one : {&cameras.m_from_afar, &cameras.m_close}) show(one->m_frame, one->m_comes, one->m_factor, one->m_comes_for, one->m_file);
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassManicMinerBotAIComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_bumped_effect, p->m_drill_wave_after, p->m_laser_rounds_1, p->m_laser_rounds_2, p->m_vortex_bomb_speed, p->m_rock_speed, p->m_rock_apart, p->m_rock_wave_every,
+             p->m_rock_laser_speed, p->m_rock_laser_prepares, p->m_rock_laser_hurts, p->m_head_life_1, p->m_head_life_1_again, p->m_head_life_2, p->m_head_life_2_again, p->m_head_life_3,
+             p->m_head_life_3_again, p->m_spins, p->m_spin_seconds, p->m_least_attacks_1, p->m_most_attacks_1, p->m_least_attacks_2, p->m_most_attacks_2, p->m_least_attacks_3,
+             p->m_most_attacks_3, p->m_stunned_sound, p->m_lightning_sound_1, p->m_lightning_sound_2, p->m_head_turns_sound, p->m_death_camera, p->m_death_close_camera);
         const DeathCameras& cameras = p->m_death_cameras;
         show(cameras.m_is_named, cameras.m_other_way, cameras.m_other_side, cameras.m_goes_for);
         for (const DeathCameras::Camera* const one : {&cameras.m_from_afar, &cameras.m_close}) show(one->m_frame, one->m_comes, one->m_factor, one->m_comes_for, one->m_file);

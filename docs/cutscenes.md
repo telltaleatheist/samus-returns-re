@@ -168,6 +168,8 @@ In `manicminerbotchaseend` the machine comes after her once more, gets stuck, bu
 A statue holds a sphere. The Diggernaut, behind the windows, draws it in with its vortex and drives on to the left. As with the machine's other scenes nothing of the level itself is in it: the statue stays, and no sphere of the level's is taken away. The script notes that it was seen, before it begins, and has the map take back the sphere's sign as it ends.
 The sign's item is `ITEM_FAKE_POWER_BOMB`, which no script or actor of the game names: the real one lies where the machine is beaten. The take names a function of the scripts for its beginning that the level doesn't have.
 
+**The Diggernaut's fight** (`manicminerbotfinalbattle`), five takes, 971 steps in all, begun by the script of `s070_area7` as Samus comes through `DoorManicMinerBot`, and skippable. She comes in and the door shuts behind her, the lights of the machine come on in the dark, and it steps forward. An actor stands for it until the last take; as that begins, after 752 steps, the script turns on the level's own, which is seen from then on, and the fight begins as the scene ends.
+
 **What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 123, 140, 141, 165, 189 and 191.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
@@ -264,6 +266,7 @@ Besides the sounds of its actors (0, 45), what an action sets off (0x357854):
 - `digger_seen_in_play`: the Diggernaut's: Samus pulls the plate off, the scene is seen whole, she stands where the files say, the room's music goes on until she walks out to the right, and the rock is gone when the level is loaded again. Then it is skipped, once her actor is there: she must stay on the floor.
 - `orb_scene_in_play`: that of the sphere in Area 7. She breaks the door's shield and walks through, and the scene is seen whole: how long it is, who is seen, its three long sounds, where she stands by the last key of her actor's animation, and that the sign is gone from the map. Then through the door again, and once more after a save and Continue: nothing comes. Then it is skipped in the middle.
 - `diggernaut_chase_in_play`: both scenes of the Diggernaut's chase, seen whole, with the chase between them.
+- `diggernaut_in_play`: the scene before the Diggernaut's fight, seen whole, and the fight that begins with its end ([diggernaut.md](diggernaut.md)).
 - `scene_ends_in_play`: six cutscenes of the first level, all of them played: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
 - `arrival_in_play`: the arrival is seen whole: how long each take is, who is seen, the looks, the lights of space and the dark between; Samus stands on the ship after it and can walk. Then it is seen again and skipped with START.
 - `callbacks`: kind 55 on both, made up and all of the cartridge's. `level_music`: 67, 68, 82, 233, 237, 244 and 245 on both, with the music and the surroundings of a level. `cutscene_takes`: the switch for the music.

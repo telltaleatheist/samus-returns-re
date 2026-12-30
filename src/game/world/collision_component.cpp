@@ -255,6 +255,26 @@ void CCollisionComponent::take_layers(const StringId& name, uint32_t layers) {
         if (row.m_name == name) row.m_collider->set_layers(row.m_collider->m_layers & ~layers);
 }
 
+std::vector<Collider*> CCollisionComponent::all_of_kind(const StringId& kind) {
+    std::vector<Collider*> found;
+    for (ColliderRow& row : m_rows) {
+        if (row.m_kind != kind) continue;
+        if (row.m_goes_along) place(row, false);
+        found.push_back(row.m_collider.get());
+    }
+    return found;
+}
+
+void CCollisionComponent::add_layers_of_kind(const StringId& kind, uint32_t layers) {
+    for (ColliderRow& row : m_rows)
+        if (row.m_kind == kind) row.m_collider->set_layers(row.m_collider->m_layers | layers);
+}
+
+void CCollisionComponent::take_layers_of_kind(const StringId& kind, uint32_t layers) {
+    for (ColliderRow& row : m_rows)
+        if (row.m_kind == kind) row.m_collider->set_layers(row.m_collider->m_layers & ~layers);
+}
+
 void CCollisionComponent::place(const Collider& which, bool always) {
     if (!always && !m_in_space) return;
     const auto found = std::ranges::find_if(m_rows, [&which](const ColliderRow& row) { return row.m_collider.get() == &which; });
