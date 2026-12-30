@@ -387,6 +387,7 @@ add_library(msr_game STATIC
   src/game/world/diggernaut_ai.cpp
   src/game/world/diggernaut_ring.cpp
   src/game/world/diggernaut_wall.cpp
+  src/game/world/diggernaut_death.cpp
   src/game/world/diggernaut_drills.cpp
   src/game/world/diggernaut_lasers.cpp
   src/game/world/diggernaut_vortex.cpp
@@ -993,6 +994,9 @@ target_include_directories(diggernaut_in_play_probe PRIVATE tests/graphics)
 add_executable(diggernaut_ring_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_ring_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(diggernaut_ring_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(diggernaut_ring_in_play_probe PRIVATE tests/graphics)
+add_executable(diggernaut_death_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_death_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(diggernaut_death_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(diggernaut_death_in_play_probe PRIVATE tests/graphics)
 add_executable(diggernaut_drills_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_drills_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(diggernaut_drills_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(diggernaut_drills_in_play_probe PRIVATE tests/graphics)

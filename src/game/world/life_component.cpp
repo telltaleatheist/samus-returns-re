@@ -190,11 +190,11 @@ void CLifeComponent::tell_point() {
     mB0 = true;
 }
 
-// Left out: "OnDead" of its script (0x0020F0F0).
-void CLifeComponent::died(State, const Hit*) {
+void CLifeComponent::died(State, const Hit* hit) {
     m_alive_for = m_dead_for = 0;
     const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
     if (!ai || ai->m_tells_point) tell_point();
+    if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnDead", {hit && hit->m_by ? hit->m_by->name.c_str() : ""});
     CComponent* const colliders = entity->way(Way::kCollision);
     if (m_leaves_space && colliders) colliders->turned_off();
 }

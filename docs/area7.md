@@ -13,7 +13,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 **It can be gone through up to the second seal and behind it.** The area has two Metroids and two seals, and each seal wants the DNA of one. The Zeta can be beaten, so the first seal opens (tried). The Omega comes, can be hurt and killed, and with its DNA the second seal opens (tried). It has all its attacks, and the whole fight was played with the keys, from the scene to the death (tried).
 
-**The Diggernaut comes, can be stunned and loses the drills of both arms** (tried), and attacks with its drills, its lasers and its vortex, but not with the rocks yet. Three bombs in the ring around its head kill it (tried), but the scene of its death and what comes after are missing, and without them she can't have the Power Bomb. That ability itself works (tried).
+**The Diggernaut comes, can be stunned and loses the drills of both arms** (tried), and attacks with its drills, its lasers and its vortex, but not with the rocks yet. Three bombs in the ring around its head kill it, its last scene plays, Samus takes the Power Bomb, and with it she blows the wreck out of the way and goes on through `Door024` (tried, with a Continue on the way too).
 
 **All else that was tried works:** both seals and their pools, the doors with a shield for missiles and for Power Bombs, and the elevator to Area 9, which loads.
 
@@ -29,9 +29,9 @@ All 20 starting points load without a crash and with less than 0.3 GB. At six of
 | 4 | **the Omega Metroid**, `Omega_001`, between `Door015` and `Door023`. Its room is another one once the first seal is open; before that it isn't there. Its scene plays the first time | [omega.md](omega.md) | its scene plays, it walks to her, its shell breaks and grows back, it has all its ten attacks, it dies and leaves its DNA (tried) |
 | 5 | **the second seal**, `LE_ChozoUnlockAreaDNA_002`, for one DNA. The second pool is gone, and with it what closed the lower west | [seal.md](seal.md) | takes the DNA; where the poison was she is unhurt (tried) |
 | 6 | the lower west: two save stations, a Teleport Station, electric gulluggs, two **black autoads**, fans and blocks to pull | "The creatures" | the Teleport Station lets her go, the electric gulluggs fly (tried); a black autoad walks, sees her and strikes the ground (tried) |
-| 7 | through `DoorManicMinerBot`, for a charged shot: **the Diggernaut** | [diggernaut.md](diggernaut.md) | its scene plays; its head can be worn down, it is stunned, a bomb takes off each arm, and three in its ring kill it; it attacks with its drills, its lasers and its vortex (tried), not with the rocks yet |
-| 8 | **the Power Bomb**, which is hidden from the scene until the Diggernaut is dead | [shots.md](shots.md), "The power bomb" | not to be had (tried); given it, she lays one and it goes off (tried) |
-| 9 | through `Door024`, locked for the fight: the ammo recharge, and up to `Door017` with a shield for Power Bombs | [doors.md](doors.md) | the shield breaks and the door opens (tried) |
+| 7 | through `DoorManicMinerBot`, for a charged shot: **the Diggernaut** | [diggernaut.md](diggernaut.md) | its scene plays; its head can be worn down, it is stunned, a bomb takes off each arm, three in its ring kill it, and its last scene plays; it attacks with its drills, its lasers and its vortex (tried), not with the rocks yet |
+| 8 | **the Power Bomb**, which is hidden from the scene until the Diggernaut is dead | [shots.md](shots.md), "The power bomb" | she shoots the sphere open and takes it, and has it after a Continue (tried) |
+| 9 | through `Door024`, gone for the fight, and behind the wreck until a Power Bomb goes off: the ammo recharge, and up to `Door017` with a shield for Power Bombs | [doors.md](doors.md) | the wreck goes, and she walks through `Door024`; the shield of `Door017` breaks and it opens (tried) |
 | 10 | a block for Power Bombs, `Door016`, and **the elevator to Area 9** | [smart-objects.md](smart-objects.md), "The elevator" | it asks, goes, and she stands in `s090_area9` (tried) |
 
 **Whether the way needs the Diggernaut isn't known.** On the map a shaft beside the elevator goes down to the bed of the pool, with a block for the Grapple Beam in it. If she can get up there she could leave without the Power Bomb. That is for whoever walks it.
@@ -95,9 +95,9 @@ It has all of them, as the evolved one of Area 9 has.
 
 **After so many attacks comes one in which it is easy to hurt** (0x3DBFD4): the turning laser or the vortex. Its settings give the least and the most for each stage.
 
-**A Power Bomb** that goes off is told to it (0x3DA914). What it does then wasn't read; she can't have one in this fight.
+**A Power Bomb** that goes off is told to it (0x3DA914). That is what makes its wreck fall apart ([diggernaut.md](diggernaut.md), "Its end").
 
-**The wall** `LE_ManicMinerWall` (0x4438F0) comes down with the machine's end. It waits for two notes in what the level remembers, `manicMinerDead`, which the script writes, and `manicMinerDisassembled`.
+**The wall** `LE_ManicMinerWall` (0x4438F0) doesn't come down with the machine: the wreck hangs in it until a Power Bomb goes off. As the level begins it looks at two notes, `manicMinerDead`, which the script writes, and `manicMinerDisassembled`.
 
 ## The other scenes
 
@@ -125,7 +125,7 @@ Each row is one hand-in that can be shown to work by itself. Row 1 opened the wa
 | 1 | **done:** the Omega, first part: its scene, AI and settings, the shell, the mouth, the hold, its death, and the jump back from a Power Bomb, without which its tree isn't built | it comes, walks to her, its shell breaks and grows back, it dies and the second seal opens | 11.9 | 8 | |
 | 2 | **done:** the Diggernaut, first part: its scene, AI and settings, the head's life, the stun, the two arms | its head can be hurt, it goes down, and a bomb takes off one arm and then the other | 32 | 8 | |
 | 3 | **done:** the Diggernaut, second part: the last stage, with the ring and the camera for it (0x419D38) | three bombs in the ring end the fight | 11.5 | 5 | 2 |
-| 4 | the Diggernaut, third part: its death's scene, the wall, the wreck | the Power Bomb lies there, `Door024` opens, and all is so after a save too | 2.4 | 3 | 3 |
+| 4 | **done:** the Diggernaut, third part: its death's scene, the wall, the wreck | the Power Bomb lies there, `Door024` opens, and all is so after a save too | 2.4 | 3 | 3 |
 | 5 | **done:** the Omega, second part: bite, claws, slap, tail and leap | each one hits her, and the bite can be struck back | 8.0 | 5 | 1 |
 | 6 | **done:** the Omega, third part: the arc, the front and the stream of plasma; and the arc that an action goes on with (in 0x316FE8) | each one hits her | 7.8 | 3 | 1 |
 | 7 | **done:** the Omega, fourth part: the stalactites and the pools, with what the pools light up (0x316C98) and what the camera shows for the stalactites (0x5C2428); and the whole fight played | they fall and hurt her | 9.7 | 3 | 1 |

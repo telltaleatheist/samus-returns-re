@@ -30,7 +30,6 @@
 #include "game/world/audio_component.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/collision_component.h"
-#include "game/world/diggernaut_wall.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
@@ -397,6 +396,7 @@ void CManicMinerBotAIComponent::happened(int16_t kind, NamedValues* arguments) {
     static const StringId kBombLeft("drillbombleft"), kBombRight("drillbombright"), kHead("C01_Head_Ch"), kBroken("C01_HeadBroken_Ch"), kCore("C02_HeadCore_Ch");
     CBossAIComponent::happened(kind, arguments);
     ring_happened(kind);
+    death_happened(kind);
     CFXComponent* const effects = effects_of(*entity);
     if (kind == 158) {                               // she was drawn in by its vortex, and it has hold of her
         const CEntity* const her = target_of(*entity);
@@ -613,18 +613,6 @@ void CManicMinerBotAIComponent::died(const Hit& hit) {
 }
 
 void CManicMinerBotAIComponent::declare(Declare<CManicMinerBotAIComponent>& d) { d.function<&CManicMinerBotAIComponent::dead_scene_ends>("OnDeadCutsceneEnd"); }
-
-void CManicMinerBotAIComponent::dead_scene_ends() {
-    static const StringId kWall("LE_ManicMinerWall"), kController("WALLCONTROLLER"), kArm("manicminerarm");
-    if (CEntity* const wall = game_entities().find(kWall, EntityLists::kAsScripts)) {
-        if (auto* const controller = dynamic_cast<CManicMinerWallControllerComponent*>(wall->part(kController))) controller->m_machine = EntityHandle(entity);
-        start_action(*wall, "demolish");
-        if (CCollisionComponent* const colliders = colliders_of(*wall)) colliders->add_layers(kArm, kGeneric | kHittableEnemy);
-    }
-    if (const CEntity* const her = game_entities().m_player.get())
-        if (CLifeComponent* const life = life_of(*her)) life->m_only_reacts = false;
-    if (CLifeComponent* const life = life_of(*entity)) life->m_state = CLifeComponent::State::kDead;
-}
 
 Vector3 CManicMinerBotAttackComponent::turns_to(const CEntity& who, const Hit& hit) const {
     static const StringId kHurts("stundamage");

@@ -1,4 +1,4 @@
-// What brings the wall behind the Diggernaut down with it. docs/diggernaut.md
+// The wall behind the Diggernaut, whose wreck hangs in it until a Power Bomb goes off. docs/diggernaut.md, "Its end"
 #pragma once
 #include <cstdint>
 
@@ -16,7 +16,7 @@ class CCharClassManicMinerWallControllerComponent : public CCharClassComponent {
     const CClass* get_class() const override { return &s_class; }
 };
 
-// Left out: its step (0x004438F0), which starts the wall's actions. vtable 0x006DFCDC
+// vtable 0x006DFCDC
 class CManicMinerWallControllerComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x34;
@@ -24,7 +24,9 @@ class CManicMinerWallControllerComponent : public CComponent {
     static void declare(Declare<CManicMinerWallControllerComponent>&) {}   // @ 0x004438EC
     const CClass* get_class() const override { return &s_class; }
 
-    EntityHandle m_machine;                          // +0x30, given as its last scene ends
+    void entered(ScenarioEntities&) override;        // with the wreck in it, or open, as it was left. @ 0x004438F0
+
+    EntityHandle m_machine;                          // +0x30, given as its last scene ends; nothing found asks for it
 };
 
 }  // namespace msr::game

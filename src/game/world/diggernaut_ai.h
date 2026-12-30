@@ -82,7 +82,7 @@ class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
 // Its head has a life of its own in each of three stages, and all that hits it counts for that alone. Used up, the machine lies stunned for a while with the drills of its arms on the floor; a bomb in one blows
 // that arm off, and the next stage begins.
 // In the last stage a ring turns around its head meanwhile, whose three contacts bombs blow off one by one; with the last one it dies. That part is in diggernaut_ring.cpp.
-// Left out: two of its attacks, which only have to be added where the settings and take_settings have the others; the scene of its death (in 0x003DB64C); and the flash of what the model lost or kept (0x0026694C). vtable 0x006DA848
+// Left out: two of its attacks, which only have to be added where the settings and take_settings have the others, and the flash of what the model lost or kept (0x0026694C). vtable 0x006DA848
 class CManicMinerBotAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xF08;
@@ -109,6 +109,7 @@ class CManicMinerBotAIComponent : public CBossAIComponent {
 
     const CCharClassManicMinerBotAIComponent& settings() const { return *static_cast<const CCharClassManicMinerBotAIComponent*>(own()); }
     void dead_scene_ends();                                          // "OnDeadCutsceneEnd", which the level's script calls. @ 0x003DAD48
+    void falls_apart();                                              // as a Power Bomb goes off, wherever. The wall goes with it. @ 0x003DA914
     bool is_stunned() const { return m_state == State::kStunned; }
 
     enum class State : uint8_t { kNone = 0, kActs = 1, kStunned = 2 };   // the first is 3 there
@@ -167,6 +168,11 @@ class CManicMinerBotAIComponent : public CBossAIComponent {
     void contact_holds(const Vector3& at, const Vector3& from) const;   // the bomb was at one that has none of the small ring's behind it. @ 0x003DC30C
     void step_ring(float delta);                                     // a contact's explosion, and its end once all are gone. In 0x003DCF68
     void ring_happened(int16_t kind);                                // its camera begins, and she looks at it. In 0x003DB64C
+    // What its death's scene says; all but 243 never come: they are its actor's, which has no AI, and the level's script does the same. 141: it is
+    // kept that it is dead, and she hears no buttons, until 190. 191: where she stands. 189: the Power Bomb is there. 225: the wreck. The same
+    void death_happened(int16_t kind);
+    void place_her_after_scene() const;              // for 191
+    void wreck_comes();                              // the wall has it, and an arm of it is solid. In 0x003DAD48 too
     void draw_attacks(int32_t least, int32_t most);                  // in 0x003DE640 and 0x003D94F4
     JointControl* joint_control(const StringId& name) const;         // of its tree, or null
     void begin_stunned_sound(float volume);

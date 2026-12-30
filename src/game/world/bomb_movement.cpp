@@ -19,6 +19,7 @@
 #include "game/world/ball_movement.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
+#include "game/world/diggernaut_ai.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
 #include "game/world/level_shapes.h"
@@ -269,8 +270,7 @@ void CPowerBombMovement::blast_meets(CEntity& whom, const Touch& touch) {
     m_met.add(whom, touch.m_collider.get());
 }
 
-// Left out: its effects (0x001A058C, 0x0026A488), and what the boss of
-// the place does (0x003DA914).
+// The wreck of the Diggernaut falls apart, wherever it goes off. Left out: its effects (0x001A058C, 0x0026A488).
 void CPowerBombMovement::go_off() {
     g_game->m_first_fade.fade_out(1.0f, kFlashAlpha, kWhite, false);
     if (!m_effect.empty()) {
@@ -285,6 +285,10 @@ void CPowerBombMovement::go_off() {
     blast(m_reach, kHittablePlayer, &CBombMovement::blast_meets);
     if (CComponent* const model = entity->way(Way::kModelUpdater)) model->set_visible(false);
     if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnExplosion");
+    static const StringId kDiggernaut("manicminerbot");
+    const CEntity* const boss = game_entities().m_boss.get();
+    if (!boss || !boss->actor_class || boss->actor_class->name != kDiggernaut) return;
+    if (auto* const ai = dynamic_cast<CManicMinerBotAIComponent*>(boss->way(Way::kAI))) ai->falls_apart();
 }
 
 }  // namespace msr::game

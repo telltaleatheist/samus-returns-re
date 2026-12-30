@@ -1,4 +1,4 @@
-// The Diggernaut's AI, on the requests of tests/world/diggernaut_ai.py and diggernaut_ring.py, which have the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
+// The Diggernaut's AI, on the requests of tests/world/diggernaut_ai.py, diggernaut_ring.py and diggernaut_death.py, which have the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
 #include <algorithm>
 #include <bit>
 #include <cstdio>
@@ -18,6 +18,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation.h"
+#include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/effect_in_pass.h"
 #include "game/graphics/held_effect.h"
@@ -30,6 +31,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
 #include "game/world/attack_settings.h"
+#include "game/world/ball_movement.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/callbacks_component.h"
 #include "game/world/collision_component.h"
@@ -38,9 +40,13 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/input_component.h"
+#include "game/world/level_loading.h"
 #include "game/world/model_component.h"
 #include "game/world/model_joint.h"
+#include "game/world/player_change.h"
 #include "game/world/player_life.h"
+#include "game/world/scenario.h"
 #include "game/world/scenario_entities.h"
 
 using namespace msr;
@@ -73,6 +79,7 @@ uint32_t tags = 0;
 int goes_on = 0;                                     // 1: "stunrelax", 2: "finalstun"
 Matrix joints[2];                                    // of the small and the big ring
 const CEntity* wreck_plays = nullptr;
+const CEntity *item_plays = nullptr, *she_plays = nullptr;   // in the death's test
 
 struct Sounds : EntitySounds {
     bool are_heard = false;
@@ -133,6 +140,14 @@ struct Looks {
             for (const float each : object.m_mix[i][0]) std::printf(" %x", bits(each));
         std::puts("");
     }
+};
+
+struct Steps : CAnimationComponent {
+    void step(float delta) override { std::printf("steps %x\n", bits(delta)); }
+};
+
+struct Node : CAnimatedNode {
+    void play(float, const Action&, uint32_t) override {}
 };
 
 // The machine, with a tree that has only its controls.
@@ -200,9 +215,9 @@ bool msr::game::action_has(const CEntity&, const char* tag) {
     return at != std::end(kTags) && tags >> (at - kTags) & 1;
 }
 bool msr::game::start_action(const CEntity& entity, const char* name, uint32_t flags, int32_t) {
-    const bool is_wreck = &entity == wreck_plays;
-    if (is_wreck && !entity.way(Way::kAnimation)) return false;
-    return std::printf("plays %s %u%s\n", name, flags, is_wreck ? " by the wreck" : ""), true;
+    const char* const by = &entity == wreck_plays ? " by the wreck" : &entity == item_plays ? " by the item" : &entity == she_plays ? " by her" : "";
+    if (*by && !entity.way(Way::kAnimation)) return false;
+    return std::printf("plays %s %u%s\n", name, flags, by), true;
 }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
@@ -382,6 +397,80 @@ int main() {
             std::puts("");
             if (there) level.m_actors.pop_back();
             wreck->parts.clear(), wreck->ways = {}, wreck_plays = nullptr;   // the parts are of this block
+            delete wreck;
+        } else if (what == "end") {                  // the death's test: a level of its own, with the wall, what the level remembers and where she is to stand
+            const std::string which = words.text();
+            Scenario room(lists, StringId("a"), StringId("b"));
+            lists.m_scenario = &room, lists.m_player_is_stepping = true;   // so that a change of hers is only asked for
+            std::construct_at(&g_game->m_board);
+            for (const char* const each : {"manicMinerDead", "manicMinerDisassembled"})
+                if (const uint32_t is = words.next()) g_game->m_board.set(section_of_level(), StringId(each), is == 2);
+            const bool there = words.next(), has_controller = words.next(), plays = words.next(), collides = words.next(), has_action = words.next();
+            auto* const wreck = new CEntity;
+            CManicMinerWallControllerComponent controller;
+            CCharClassComponent named;
+            named.name = StringId("WALLCONTROLLER"), controller.settings = &named, controller.entity = wreck;
+            CAnimationComponent animation, her_animation;
+            Steps item_animation;
+            CCollisionComponent colliders;
+            Action action(1);
+            action.seconds = words.real();
+            AnimationTree tree(file);
+            Node node;
+            node.m_tree = &tree, node.m_runs = true, node.m_playing.m30 = &node, node.m_playing.m28 = has_action ? &action : nullptr, node.m_playing.m10 = -5;
+            auto whole = std::make_unique<AnimationTree::Named>();
+            whole->nodes.push_back(&node), whole->name = StringId("FullBody");
+            tree.m_animated.push_back(&node), tree.m_named.push_back(std::move(whole)), animation.m_tree = &tree;
+            wreck_plays = wreck, wreck->name = StringId("LE_ManicMinerWall");
+            if (has_controller) wreck->parts.append(&controller);
+            if (plays) wreck->ways[size_t(Way::kAnimation)] = &animation;
+            if (collides) wreck->ways[size_t(Way::kCollision)] = &colliders;
+            for (const char* const name : {"manicminerarm", "collisionfall", "manicminerarm", "other"}) {
+                ColliderRow& row = colliders.m_rows.emplace_back();
+                row.m_name = StringId(name), row.m_collider = std::make_unique<Collider>(), row.m_collider->m_part = &colliders, row.m_collider->m_layers = uint16_t(words.next());
+            }
+            if (there) room.m_actors.emplace_back(wreck);
+            const uint32_t she = words.next();       // 0: isn't there, 1: as the ball, 2: as herself
+            const bool she_plays_any = words.next();
+            LevelPoint& point = room.m_points.emplace_back();
+            point.name = StringId("LM_ManicMinerBotDeath");
+            for (float* const each : {&point.at.x, &point.at.y, &point.at.z, &point.angles.x, &point.angles.y, &point.angles.z}) *each = words.real();
+            CEntity ball_or_her, as_there;
+            CInputComponent buttons;
+            CMorphBallMovement rolls;
+            buttons.entity = &ball_or_her, rolls.entity = &ball_or_her, ball_or_her.name = StringId("she");
+            ball_or_her.ways[size_t(Way::kInput)] = &buttons, ball_or_her.group = nullptr;
+            if (she == 1) ball_or_her.ways[size_t(Way::kMorphBallMovement)] = &rolls;
+            if (she_plays_any) ball_or_her.ways[size_t(Way::kAnimation)] = &her_animation;
+            she_plays = &ball_or_her, lists.m_player = she ? EntityHandle(&ball_or_her) : EntityHandle();
+            as_there.face(point.angles), as_there.put_at(point.at);
+            const uint32_t has_item = words.next();
+            CEntity sphere;
+            sphere.on = false, item_plays = &sphere;
+            if (has_item == 2) sphere.ways[size_t(Way::kAnimation)] = &item_animation;
+            now->ai.m_power_bomb = has_item ? EntityHandle(&sphere) : EntityHandle();
+            lists.m_boss = EntityHandle(&entity);
+            g_game->m_change = PlayerChange::kNone, g_game->m_change_to_place = g_game->m_change_is_forced = g_game->m_change_tries_both = false, g_game->m_change_how = StandsUp::kNothing;
+            buttons.m_ignores_all = which == "be";
+            if (which == "apart") now->ai.falls_apart();
+            else if (which == "entered") controller.entered(room);
+            else now->ai.happened(int16_t(std::strtol(which.c_str(), nullptr, 16)), nullptr);
+            const auto kept = [](const char* name) {
+                bool is = false;
+                return !g_game->m_board.get(section_of_level(), StringId(name), &is) ? 0 : is ? 2 : 1;
+            };
+            const auto same = [](const Vector3& one, const Vector3& other) { return bits(one.x) == bits(other.x) && bits(one.y) == bits(other.y) && bits(one.z) == bits(other.z); };
+            std::printf("end %d %d machine %d boss %d ignores %d there %d asks %d %d %d %d %d item %d time %x layers", kept("manicMinerDead"), kept("manicMinerDisassembled"), controller.m_machine.get() == &entity, lists.m_boss.get() != nullptr,
+                        buttons.m_ignores_all, same(ball_or_her.place.place(), as_there.place.place()) && same(ball_or_her.place.angles(), as_there.place.angles()), g_game->m_change != PlayerChange::kNone, g_game->m_change_to_place, g_game->m_change_is_forced, int(g_game->m_change_how), g_game->m_change_tries_both, sphere.on,
+                        bits(node.m_playing.m10));
+            for (const ColliderRow& row : colliders.m_rows) std::printf(" %s %x", row.m_name.c_str(), row.m_collider->m_layers);
+            std::puts("");
+            if (there) room.m_actors.pop_back();
+            wreck->parts.clear(), wreck->ways = {}, ball_or_her.ways = {}, sphere.ways = {}, animation.m_tree = nullptr;
+            tree.m_animated.clear(), tree.m_named.clear();
+            wreck_plays = item_plays = she_plays = nullptr, now->ai.m_power_bomb = EntityHandle(), lists.m_boss = EntityHandle();
+            lists.m_player = EntityHandle(player), lists.m_scenario = &level, lists.m_player_is_stepping = false;
+            std::destroy_at(&g_game->m_board);
             delete wreck;
         } else if (what == "ringed") {               // after "new": the ring's test
             looks = std::make_unique<Looks>(entity);

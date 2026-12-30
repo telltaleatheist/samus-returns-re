@@ -170,7 +170,9 @@ The sign's item is `ITEM_FAKE_POWER_BOMB`, which no script or actor of the game 
 
 **The Diggernaut's fight** (`manicminerbotfinalbattle`), five takes, 971 steps in all, begun by the script of `s070_area7` as Samus comes through `DoorManicMinerBot`, and skippable. She comes in and the door shuts behind her, the lights of the machine come on in the dark, and it steps forward. An actor stands for it until the last take; as that begins, after 752 steps, the script turns on the level's own, which is seen from then on, and the fight begins as the scene ends.
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 123, 140, 141, 165, 189 and 191.
+**The Diggernaut's death** (`manicminerbotdeath`), one take, 879 steps, begun by the machine's own script as it dies. It bursts, sparks and falls with its arm through the wall; a sphere rolls out of it, and Samus shoots at what still glows. She stands beside the sphere as it ends. What comes then is in [diggernaut.md](diggernaut.md), "Its end".
+
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 140 and 165.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is

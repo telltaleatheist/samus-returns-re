@@ -25,7 +25,7 @@ An entity whose life part isn't ported has none in ours: a shot ends at it, and 
 - **How much life it has and can have** (+0x38, +0x34), from its actor file, or from the inventory's "ITEM_CURRENT_LIFE" and "ITEM_MAX_LIFE" as it is made ready to play (0x2C1344) and when "InitFromInventory" is called (0x2C1348). It is always between none and all (0x2C1E80).
 - **Its state** (+0x51): new, alive or dead. A creature without life dies in its next step (0x3B6A58), not at the hit, unless its action has the tag "Ignore Death". The dead who get life are alive again.
 - **What keeps it from being hurt:** `SetInvulnerable` (+0x48), `SetInvulnerableFor` (+0x4C, seconds), `SetInvulnerableWithReaction` (+0x50), the seconds at +0x3C, and the tag "Ignore Damage" of its action. With `m_bCurrentLifeLocked` (+0x40) it keeps 1 of its life.
-- **When it dies** its colliders leave the space, unless `m_bDisableCollidersOnDead` is off (0x2C1CA0), and the spawn point that made it hears of it ([spawning.md](spawning.md)).
+- **When it dies** its colliders leave the space, unless `m_bDisableCollidersOnDead` is off (0x2C1CA0), the spawn point that made it hears of it ([spawning.md](spawning.md)), and so does its own script, by `OnDead`. Only two of those do anything: the one of the Diggernaut of Area 7 begins its last scene ([diggernaut.md](diggernaut.md)), and the Zeta's has the camera go to it when it dies in a hold.
 
 ## How a shot hurts
 
@@ -121,7 +121,6 @@ This is the way out of spikes. In the test in the first level she drifts against
 
 - **Of the enemies:** that a boss flashes its own way (0x2E7228); what its ice, its target part and who holds it answer; the sparks of a hit, the effects and sounds of a death, a blood of its own (its effects part's +0x5C), and the effect that some have in place of the flash (0x26694C); that nobody aims at the dead (0x180B24).
 
-- What scripts hear of an end ("OnDead", 0x20F0F0).
 - That an AI part can say that the file's life doesn't count (its +0x814).
 - What the gun hears of a hit (`show_hit_on`, 0x548ABC).
 

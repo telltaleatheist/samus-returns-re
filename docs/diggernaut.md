@@ -2,7 +2,7 @@
 
 The mining machine that Samus fights in Area 7, and that has the Power Bomb behind it. It is the level's `SG_ManicMinerBot` in `s070_area7` ([area7.md](area7.md)); the machine that hunts her in Area 4 is another actor. `src/game/world/diggernaut_ai.h`, over what bosses share ([alpha.md](alpha.md)). Tests: `diggernaut_ai` compares it with the original by drawn requests; `diggernaut_in_play` is the game itself, from its door to the last stage, at three different moments, and with either arm first; it keeps the machine from attacking. `diggernaut_drills` and `diggernaut_drills_in_play` have the attacks with its drills and the order of all, in the same two ways, `diggernaut_lasers` and `diggernaut_lasers_in_play` those with its lasers, `diggernaut_vortex` and `diggernaut_vortex_in_play` the vortex, and `diggernaut_ring`, `stun_camera` and `diggernaut_ring_in_play` the last stage until it dies.
 
-So far it comes, its head can be worn down, it goes down stunned, loses the drills of its two arms, and dies in its last stage by bombs in the ring around its head; and it attacks with its drills, its lasers and its vortex. **The rocks and the scene of its death are still missing.**
+So far it comes, its head can be worn down, it goes down stunned, loses the drills of its two arms, and dies in its last stage by bombs in the ring around its head; and it attacks with its drills, its lasers and its vortex. Its last scene leaves the Power Bomb, with which Samus blows its wreck out of the way. **Only the rocks are still missing.**
 
 ## How it comes
 
@@ -116,12 +116,25 @@ It lowers its head and draws in the air before its mouth, sweeping from the side
 
 **No player can bring that about.** Its head is worn down only in two ways: by shots while a laser turns, as its collider is off at any other time, and by bombs in the vortex, out of that attack's own step. Both are attacks that have begun, and beginning lets go of the choice. The stun ends the attack, and as long as it lies there it chooses none ("Ignore Attack"). (Tried for the vortex: from the stun on it has neither an attack nor a chosen one.) Only a test that wears its head at another moment runs into it.
 
+## Its end
+
+`src/game/world/diggernaut_death.cpp`; its last scene is in [cutscenes.md](cutscenes.md).
+
+1. **It dies** (0x3DCC0C), and its own script hears of it by `OnDead` ([life.md](life.md)), which begins `manicminerbotdeath`. As that begins, the level's script turns on the sphere with the Power Bomb (`LE_PowerUp_Powerbomb`) and `Door024`, and notes `manicMinerDead` in what the level remembers.
+2. **The scene ends**, and the script calls `OnDeadCutsceneEnd` (0x3DAD48): the wall `LE_ManicMinerWall` plays "demolish" and gets the wreck's arm to stand in the way, it is told which machine it was, Samus can be hurt again, and the machine counts as dead. **The wall isn't down yet:** the wreck hangs in it.
+3. **She breaks the sphere and takes the Power Bomb.**
+4. **A Power Bomb goes off, anywhere** (0x347718 tells the boss that the level has now, 0x3DA914): the wreck plays "disassembling" and the wall "disassembly", the camera shakes, and `manicMinerDisassembled` is noted. At the end of that action (event 243) the arm and what stands for the fallen wall are gone, and there is no boss any more.
+5. **The way on** through `Door024` is open.
+
+**What the level remembers.** As the level begins the wall looks at the two notes (0x4438F0): with the second it is at the end of "disassembly", with only the first it plays "demolish". The wreck is a creature, so it has to be made again: the scene gives the room the setup `ManicMiner_Dead` (event 240), and when Samus starts in that room, the level's script has the machine made, puts it on its last action and calls `OnDeadCutsceneEnd` once more. Taking the Power Bomb makes a checkpoint at the start point in that room, so that is where a Continue leads. "disassembling" gives the room and those around it the setup `PostManicMiner`, with which that isn't done.
+
+**Five events that never come.** 141, 189, 190, 191 and 225 do much the same as the level's script does: note the death, keep her buttons from her, turn on the Power Bomb, put her in her place, and hang the wreck in the wall. The scene does set them off, but by its own actor, which has no AI to hear them. They are ported, and compared with the original.
+
+**It can come back to life.** **Read from the code, and seen in ours; not tried on a 3DS.** Only a creature that dies tells the group that made it. The machine that the script makes after a Continue is only marked as dead, so its group stays on, and that is kept. When Samus then blows up the wreck and comes back to the room by a Continue, a machine that lives is there and attacks. It takes a Continue between taking the Power Bomb and using it. Further up, a trigger (`TG_ManicMiner_Dead`) gives the room its last setup, without the machine; from then on it can't happen.
+
 ## What is missing
 
 - **Two of its attacks**: the rocks with and without a laser (0x440894).
-- **The scene of its death.** Dead, it hangs where it was with its ring standing still, the fight goes on, and Samus can move. What follows that scene is there: the level's script then calls `OnDeadCutsceneEnd` (0x3DAD48), which starts the wreck in the wall (`LE_ManicMinerWall`) on its action "demolish", makes one arm of it solid, tells the wall which machine it was, lets Samus be hurt again and marks the machine as dead. It is only compared with the original (`diggernaut_ai`), not tried in the game.
-- **What brings the wall down** (`src/game/world/diggernaut_wall.h`, 0x4438F0). It knows its machine, but takes no steps yet.
-- **What it does as a Power Bomb goes off** (0x3DA914).
 - **The effects of a contact that goes off** aren't looked at one by one; their places are compared with the original.
 - **The flash of its head** as it is hurt is switched on, but can't be seen: it is one of the effects by `FXCreateCustomMaterial`, which aren't ported ([effects.md](effects.md)). So is what glows for a moment as it loses an arm (0x26694C).
 - Tried only in the test beside the original, not in the game: that a drill waits for a bomb, that bombs vanish, and that they go off under the arms.

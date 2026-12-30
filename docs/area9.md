@@ -75,7 +75,7 @@ No piece of the original's code that this area needs is known to be missing, but
 | | what | how it shows | points | after |
 |---|---|---|---|---|
 | 1 | on foot, first half: from the elevator to `Omega_001` and `Omega_003`, rows 1 to 5 of the way | played with a gamepad's buttons alone; it says what the way needs | 5 | |
-| 2 | on foot, second half: the block for the Power Bomb, the evolved Omega, the seal, the drained bed and the elevator, rows 6 to 9 | the same, up to `s100_area10`; and the Power Bomb is given to her until Area 7's row 4 is done | 5 | 1 |
+| 2 | on foot, second half: the block for the Power Bomb, the evolved Omega, the seal, the drained bed and the elevator, rows 6 to 9 | the same, up to `s100_area10`; with the Power Bomb from Area 7 | 5 | 1 |
 | 3 | the side places: the tanks, the fan and what is pulled, a ride by a Teleport Station, the leap back from a Power Bomb, and a save and Continue after the Omegas | each is seen once | 3 | |
 
 13 points in all. None of it waits for the Diggernaut; only a game played from the beginning does.

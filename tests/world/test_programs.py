@@ -376,6 +376,9 @@ program("diggernaut_vortex_in_play_3", target="diggernaut_vortex_in_play_probe",
 program("diggernaut_ring_in_play", target="diggernaut_ring_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("diggernaut_ring_in_play_2", target="diggernaut_ring_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("diggernaut_ring_in_play_3", target="diggernaut_ring_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("diggernaut_death_in_play", target="diggernaut_death_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("diggernaut_death_in_play_2", target="diggernaut_death_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("diggernaut_death_in_play_3", target="diggernaut_death_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("zeta_climbs_in_play", target="zeta_climbs_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_attacks_in_play", target="zeta_attacks_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_fire_in_play", target="zeta_fire_in_play_probe", needs=["MSR_DUMP"])
@@ -433,6 +436,8 @@ program("omega_stalactites", target="omega_stalactites_probe", script="tests/wor
 program("diggernaut_ai", target="diggernaut_ai_probe", script="tests/world/diggernaut_ai.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py"])
 program("diggernaut_ring", target="diggernaut_ai_probe", script="tests/world/diggernaut_ring.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/diggernaut_ai.py"])
+program("diggernaut_death", target="diggernaut_ai_probe", script="tests/world/diggernaut_death.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/diggernaut_ai.py"])
 program("diggernaut_drills", target="diggernaut_drills_probe", script="tests/world/diggernaut_drills.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/diggernaut_ai.py"])

@@ -271,7 +271,7 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 29: case 87: case 241: case 248:   // 0x00357DF8
             if (CDropComponent* const drops = drop_of(*entity)) drops->happened(kind, arguments);
             return;
-        case 24: case 27: case 32: case 69: case 70: case 73: case 92: case 98: case 99: case 119: case 122: case 123: case 146: case 158: case 189: case 193:   // 0x00357DA8. Left out: the other kinds that come there
+        case 24: case 27: case 32: case 69: case 70: case 73: case 92: case 98: case 99: case 119: case 122: case 123: case 141: case 146: case 158: case 189: case 190: case 191: case 193: case 225: case 243:   // 0x00357DA8. Left out: the other kinds that come there
             if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->happened(kind, arguments);
             return;
         case 153: {   // 0x00359804
@@ -397,6 +397,19 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 88:   // 0x003587DC
             if (CGrabComponent* const holds = grab_of(*entity)) holds->happened(kind, *arguments);
             return;
+        case 240: {   // 0x0035A44C, of a sub-area by its name, or of the one that she is in
+            static const StringId kArea("SubArea"), kSetup("Setup"), kKept("Persistent");
+            String area, setup;
+            bool kept = false;
+            arguments->get(kSetup.hash(), &setup);
+            arguments->get(kArea.hash(), &area);
+            arguments->get(kKept.hash(), &kept);
+            if (!g_sub_areas) return;
+            const bool is_hers = std::strcmp(area.c_str(), "Current") == 0;
+            const SubAreaState* const now = g_sub_areas->now();
+            g_sub_areas->change_setup(is_hers ? now && now->m_area ? now->m_area->m_name : StringId() : StringId(area.c_str()), StringId(setup.c_str()), kept, false);
+            return;
+        }
         case 229: {   // 0x00358924. FIX (A): a speed or time that isn't said is 1 and 0, where the original takes what its stack holds
             static const StringId kSpeed("Slomo"), kCurve("Function");
             float speed = 1;
