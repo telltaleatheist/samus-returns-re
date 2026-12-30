@@ -86,20 +86,30 @@ void bombs_in(const Machine& it, bool left, uint32_t since) {
     press(since % 8 < 4 ? std::vector{kFires} : kNone);
 }
 
-// Its head's life is used up, and it lies on the floor.
+// Its head can be touched only while one of its first two lasers turns.
+bool laser_turns(const Machine& it) {
+    const char* const now = plays(*it.own);
+    return begins(now, "attackrotatinglaserstage") && !std::strstr(now, "init") && !std::strstr(now, "end");
+}
+
+// Its head's life is used up, and it lies on the floor. Unless it is kept from attacking, that is as soon as its laser turns.
 bool goes_down(const Machine& it, uint32_t since, const char* down, const char* picture) {
     static bool seen = false;
+    static uint32_t hit_at = 0;
+    constexpr uint32_t kNotYet = ~0u;
     keeps_her_well();
-    if (since == 0) {
-        press(kNone), seen = false;
+    if (since == 0) press(kNone), seen = false, hit_at = kNotYet;
+    if (hit_at == kNotYet) {
+        if (!it.ai->m_no_attacks && !laser_turns(it)) return false;
+        hit_at = since;
         stands_at(her(), it.at().x + 700, kGround);
         hits(it, kMissile, "head", 1e5f);
     }
     seen |= begins(plays(*it.own), down);
-    if (since == 45) save(std::string(picture) + "_falls");
+    if (since == hit_at + 45) save(std::string(picture) + "_falls");
     if (!it.ai->is_stunned() || !takes_bombs(it)) return false;
     save(picture);
-    std::printf("  stunned: %u steps until its drills are open, %s\n", since, plays(*it.own));
+    std::printf("  stunned: %u steps until its drills are open, %s\n", since - hit_at, plays(*it.own));
     check(seen, std::string("it goes down with ") + down);
     return true;
 }

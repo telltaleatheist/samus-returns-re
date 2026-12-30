@@ -11,6 +11,10 @@
 
 namespace msr::game {
 
+// What its other attacks need too: the action that all of its body plays, empty without one, and another actor, made where the machine is, or null.
+StringId plays_now(const CEntity& machine);
+CEntity* make_where_it_is(const CEntity& machine, const StringId& actor);   // 0x001C8540, 0x001D73E0
+
 // vtable 0x006E04AC
 class CCharClassManicMinerBotWhippingDrillsAttack : public CCharClassAttack {
  public:

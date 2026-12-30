@@ -3,19 +3,14 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
-#include <memory>
 #include <sstream>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
-#include "game/graphics/animation_nodes.h"
-#include "game/graphics/animation_tree.h"
-#include "game/graphics/animation_tree_file.h"
 #include "game/reflection/class.h"
 #include "game/tunables/enemy_tunables.h"
 #include "game/world/ai_attack_component.h"
@@ -24,6 +19,7 @@
 #include "game/world/diggernaut_drills.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "made_up_actions.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -38,10 +34,6 @@ struct Words {
     float real() { return std::bit_cast<float>(next()); }
     bool ends() { return (line >> std::ws).eof(); }
     std::string text() { std::string its; return line >> its, its == "-" ? "" : its; }
-};
-
-struct Node : CAnimatedNode {
-    void play(float seconds, const Action& action, uint32_t flags) override { std::printf("plays %s %x %x\n", action.name.c_str(), bits(seconds), flags); }
 };
 
 bool starts = true;
@@ -63,20 +55,20 @@ struct Rest {
     const char *name, *action;
     bool stages[3];
 };
-constexpr Rest kRest[] = {{"ROTATINGLASER1", "attackrotatinglaserstage1init", {true, false, false}}, {"ROTATINGLASER2", "attackrotatinglaserstage2init", {false, true, false}}, {"MULTIPLEPIERCINGLASER", "attackpiercinglaserxinit", {false, false, true}},
-                          {"ABSORPTIONVORTEX", "attackabsorptionvortex", {false, true, true}}, {"ROCKTHROWING", "attackrockthrowinginit", {true, false, false}}, {"ROCK+LASER", "attackrockthrowinginit", {false, true, false}}};
+constexpr Rest kRest[] = {{"ABSORPTIONVORTEX", "attackabsorptionvortex", {false, true, true}}, {"ROCKTHROWING", "attackrockthrowinginit", {true, false, false}}, {"ROCK+LASER", "attackrockthrowinginit", {false, true, false}}};
 
+constexpr uint32_t kFixed = 3, kPorted = 6, kAll = kPorted + std::size(kRest);   // those of its drills, those too whose settings are ours, and all
 struct Creature {
     CCharClassManicMinerBotAIComponent settings;
     CManicMinerBotAIComponent ai;
     Part attacks;
     CCharClassAttack rest_settings[std::size(kRest)];
-    Asked<CAttack> rest[std::size(kRest)];
+    Asked<CAttack> rest[kAll - kFixed];           // of its lasers only the settings are asked for here
     Asked<CManicMinerBotWhippingDrillsAttack> whips;
     Asked<CManicMinerBotRotatingDrillsAttack> turns;
     Asked<CManicMinerBotCrushingDrillsAttack> strikes;
     // In the order of the original's list.
-    CAttack* attack(uint32_t which) { return which == 0 ? static_cast<CAttack*>(&whips) : which == 1 ? static_cast<CAttack*>(&turns) : which == 2 ? static_cast<CAttack*>(&strikes) : &rest[which - 3]; }
+    CAttack* attack(uint32_t which) { return which == 0 ? static_cast<CAttack*>(&whips) : which == 1 ? static_cast<CAttack*>(&turns) : which == 2 ? static_cast<CAttack*>(&strikes) : &rest[which - kFixed]; }
 };
 
 std::vector<int32_t> drawn;                          // what comes next of random numbers, the next one last
@@ -118,28 +110,9 @@ int main() {
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     CEntity& entity = *new CEntity;                  // these stay to the end
     auto* const player = new CEntity;
-    // An animation part that has the actions and tells what it begins.
-    auto& animation = *new CAnimationComponent;
-    const AnimationTreeFile no_file{StringId("made up")};
-    auto& tree = *new AnimationTree(no_file);
-    auto& node = *new Node;
-    auto& group = *new ActionGroup{StringId("Default")};
-    auto* const set = new ActionSet(StringId("FullBody"), 1, &group);
-    AnimationTreeFile::Part whole_body;
-    whole_body.name = set->name;
-    group.sets.add(set->name, set);
-    for (const std::string name : {"relax", "attackrockthrowing", "attackrotatingdrills", "attackrotatingdrillsend", "attackwhippingdrillsl2r", "attackwhippingdrillsl2rend", "attackwhippingdrillsl2rturn", "attackwhippingdrillsr2l", "attackwhippingdrillsr2lend",
-                                   "attackwhippingdrillsr2lturn"}) {
-        auto* const its = new Action(1);
-        its->name = StringId(name.c_str()), its->set = set, its->seconds = 1, its->frames = 30, its->m04 = Action::kStays, its->m14 = -1;
-        set->actions.add(its->name, its);
-    }
-    node.m_part = &whole_body, node.m_tree = &tree, node.m_runs = true, node.m_playing.m30 = &node;
-    tree.m_entity = &entity, tree.m_animated.push_back(&node), tree.m144 = &node;
-    auto named = std::make_unique<AnimationTree::Named>();
-    named->nodes.push_back(&node), named->name = set->name;
-    tree.m_named.push_back(std::move(named));
-    animation.entity = &entity, animation.m_tree = &tree, animation.m_actions = &group;
+    MadeUpActions& actions = *new MadeUpActions(entity, {"relax", "attackrockthrowing", "attackrotatingdrills", "attackrotatingdrillsend", "attackwhippingdrillsl2r", "attackwhippingdrillsl2rend", "attackwhippingdrillsl2rturn", "attackwhippingdrillsr2l", "attackwhippingdrillsr2lend",
+                                   "attackwhippingdrillsr2lturn"});
+    CAnimationComponent& animation = actions.m_part;
     entity.on = player->on = true, entity.waits_for_group = false;
     Creature* now = nullptr;
     const auto tells = [&] { std::printf("is %d %d %x %x %d\n", now->ai.m_has_whipped, now->ai.m_has_turned_drills, now->ai.m_attacks_before_open, now->ai.m_attacks_begun, now->whips.m_done); };
@@ -155,22 +128,22 @@ int main() {
         } else if (what == "attacks") {
             CCharClassManicMinerBotAIComponent& its = now->settings;
             its.set_defaults();
-            its.m_short_distance = 300, its.m_long_distance = 600, its.m_drill_wave_after = words.real();
+            its.m_short_distance = 300, its.m_long_distance = 600, its.m_drill_wave_after = words.real(), its.m_laser_rounds_1 = int32_t(words.next()), its.m_laser_rounds_2 = int32_t(words.next());
             its.after_reading();
             for (int32_t* const each : {&its.m_least_attacks_1, &its.m_most_attacks_1, &its.m_least_attacks_2, &its.m_most_attacks_2, &its.m_least_attacks_3, &its.m_most_attacks_3}) *each = int32_t(words.next());
             now->ai.take_settings(&its, false), now->ai.entity = &entity;
             // The same ones, that are asked by the test whether they may.
-            const CCharClassAttack* const settings[] = {now->ai.m_attacks.begin()[0]->m_its, now->ai.m_attacks.begin()[1]->m_its, now->ai.m_attacks.begin()[2]->m_its};
+            const std::vector<CAttack*> ported(now->ai.m_attacks.begin(), now->ai.m_attacks.end());
             now->ai.m_attacks.clear();
             now->whips.m_number = 0, now->turns.m_number = 1, now->strikes.m_number = 2;
-            for (uint32_t i = 0; i < 3 + std::size(kRest); ++i) {
+            for (uint32_t i = 0; i < kAll; ++i) {
                 CAttack& one = *now->attack(i);
-                if (i >= 3) {
-                    CCharClassAttack& rest = now->rest_settings[i - 3];
-                    fill_attack(rest, kRest[i - 3].name, kRest[i - 3].action, {kRest[i - 3].stages[0], kRest[i - 3].stages[1], kRest[i - 3].stages[2]});
-                    now->rest[i - 3].m_number = i;
+                if (i >= kFixed) now->rest[i - kFixed].m_number = i;
+                if (i >= kPorted) {
+                    const Rest& rest = kRest[i - kPorted];
+                    fill_attack(now->rest_settings[i - kPorted], rest.name, rest.action, {rest.stages[0], rest.stages[1], rest.stages[2]});
                 }
-                one.take_settings(i < 3 ? settings[i] : &now->rest_settings[i - 3]);
+                one.take_settings(i < kPorted ? ported[i]->m_its : &now->rest_settings[i - kPorted]);
                 one.m_entity = &entity;
                 now->ai.m_attacks.append(&one);
                 show(*one.m_its);
@@ -179,10 +152,13 @@ int main() {
             std::printf("%d %x", whips.m_times, bits(its.m_crushing_drills.m_wave_seconds));
             for (const StringId* const each : {&whips.m_from_left, &whips.m_to_right, &whips.m_ends_left, &whips.m_turns_right, &whips.m_from_right, &whips.m_to_left, &whips.m_ends_right, &whips.m_turns_left}) std::printf(" %s", each->c_str());
             std::puts("");
+            for (const auto* const each : {&its.m_turning_laser_1, &its.m_turning_laser_2})
+                std::printf("%s %s %s %s %d %d\n", each->m_turns.c_str(), each->m_ends.c_str(), each->m_from_whip_to_right.c_str(), each->m_from_whip_to_left.c_str(), each->m_times, each->m_way);
+            std::printf("%s\n", its.m_piercing_lasers.m_ends.c_str());
         } else if (what == "stands") {
             game_entities().m_player = EntityHandle(words.next() ? player : nullptr);
             entity.place.put_at({words.real(), 0, 0}), player->place.put_at({words.real(), 0, 0});
-            node.m_playing.m28 = set->find(StringId(words.text().c_str()), 0);
+            actions.now_plays(words.text());
         } else if (what == "action") {
             std::printf("begins with %s\n", now->attack(words.next())->m_its->action(entity).c_str());
         } else if (what == "state") {
@@ -225,7 +201,7 @@ int main() {
             now->ai.choose_attack(asked, false);
             std::printf("order ");
             for (const CAttack* const each : asked.m_may)
-                for (uint32_t i = 0; i < 3 + std::size(kRest); ++i)
+                for (uint32_t i = 0; i < kAll; ++i)
                     if (each == now->attack(i)) std::printf("%u", i);
             std::printf(" drawn %zu\n", given - drawn.size());
         }

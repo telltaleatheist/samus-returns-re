@@ -1,5 +1,5 @@
 // The Diggernaut attacks with its drills, in the game itself. In its first stage it whips them across, three times each time, and turns them; what comes next is drawn, one can go right over into the other, and none of the later
-// stages' attacks comes. Samus stands to both sides of it, near and far, and is hit. Then she takes both its arms, and in the last stage it drives them into the floor: a wave runs along it to both sides, which hits her where the
+// stages' attacks comes, only its turning laser between them. Samus stands to both sides of it, near and far, and is hit. Then she takes both its arms, and in the last stage it drives them into the floor: a wave runs along it to both sides, which hits her where the
 // machine doesn't reach, and which she can jump over. The argument is as in `diggernaut_in_play`.
 #include "diggernaut_in_play.h"
 
@@ -65,7 +65,7 @@ const Part kParts[] = {
         tells();
         const Came whips = came["WHIPPINGDRILLS"], turns = came["ROTATINGDRILLS"];
         std::printf("  %d times right from one into another\n", went_over);
-        check(whips.often > 3 && turns.often > 3 && came.size() == 2, "it whips its drills and turns them, again and again, and does nothing else");
+        check(whips.often > 3 && turns.often > 3 && came.contains("ROTATINGLASER1") && came.size() == 3, "it whips its drills and turns them, again and again, and does nothing else but turn its laser");
         check(whips.hit * 2 > whips.often && turns.hit * 2 > turns.often, "most of either hit her");
         check(across.size() == 1 && across.contains(3), "each time it whips them across three times");
         check(did["attackwhippingdrillsl2r"] && did["attackwhippingdrillsr2l"] && did["attackwhippingdrillsl2rturn"] && did["attackwhippingdrillsr2lturn"], "from the left and from the right, turning in between");
@@ -73,13 +73,13 @@ const Part kParts[] = {
               "and goes right over from one into the other, with an action for that");
         return true;
     }},
-    {"it is stunned", 600, [](uint32_t since) { return goes_down(machine(), since, "stunstage1init", "drills_stunned"); }},
+    {"it is stunned", 4000, [](uint32_t since) { return goes_down(machine(), since, "stunstage1init", "drills_stunned"); }},
     {"an arm", 900, [](uint32_t since) { return loses_arm(since, first_left()); }},
-    {"in the second stage", 600, [](uint32_t since) { return goes_down(machine(), since, first_left() ? "stunstage2initright" : "stunstage2initleft", "drills_stunned_2"); }},
+    {"in the second stage", 4000, [](uint32_t since) { return goes_down(machine(), since, first_left() ? "stunstage2initright" : "stunstage2initleft", "drills_stunned_2"); }},
     {"the other arm", 900, [](uint32_t since) { return loses_arm(since, !first_left()); }},
-    {"the last stage", 4100, [](uint32_t since) {
+    {"the last stage", 7000, [](uint32_t since) {
         // First she stands beyond its drills, then she jumps over the waves.
-        constexpr uint32_t kStands = 2000, kJumpsOver = 2000;
+        constexpr uint32_t kStands = 3000, kJumpsOver = 3900;
         static const StringId kWave("SHOCKWAVE");
         static std::set<const CEntity*> known;
         static int32_t sent = 0, to_both = 0, hit_standing = 0, hit_beside = 0, hit_jumping = 0, blows_jumping = 0;
@@ -97,7 +97,7 @@ const Part kParts[] = {
         for (const auto* const each : now) begin += !known.contains(each->entity);
         known = there;
         if (begin) sent += begin, to_both += begin == 2, blows_jumping += jumps;
-        if (energy() < had) {
+        if (energy() < had && attacks_with(it) != &it.ai->m_piercing_lasers) {
             const bool beside = std::ranges::any_of(now, [](const CFloorShockWaveComponent* each) { return each->m_far < 100; });   // that one began where she stood
             ++(!jumps ? hit_standing : beside ? hit_beside : hit_jumping);
         }
@@ -108,8 +108,8 @@ const Part kParts[] = {
         if (since < kStands + kJumpsOver) return false;
         press(kNone), tells();
         std::printf("  %d waves, %d pairs; hit %d times standing; jumping at %d blows %d times beside a drill and %d times farther off\n", sent, to_both, hit_standing, blows_jumping, hit_beside, hit_jumping);
-        check(came["CRUSHINGDRILLS"].often > 5 && came.size() == 1, "in the last stage it only drives them into the floor");
-        check(showed && !it.ai->m_crushing_drills.m_shows.get() == !attacks_with(it), "what comes up from the floor is there for as long as that attack is");
+        check(came["CRUSHINGDRILLS"].often > 5 && came.contains("MULTIPLEPIERCINGLASER") && came.size() == 2, "in the last stage it drives them into the floor, between its eight lasers");
+        check(showed && !it.ai->m_crushing_drills.m_shows.get() == (attacks_with(it) != &it.ai->m_crushing_drills), "what comes up from the floor is there for as long as that attack is");
         check(sent > 20 && to_both * 2 == sent, "at each blow a wave runs from either drill");
         check(hit_standing > 10, "they hit her where she stands, beyond the drills");
         check(blows_jumping > 10 && hit_jumping == 0, "and pass below her when she jumps");
@@ -117,7 +117,7 @@ const Part kParts[] = {
     }},
 };
 const std::span<const Part> parts = kParts;
-const uint32_t kSteps = 14500;
+const uint32_t kSteps = 19500;
 const int kChecks = 22;
 
 }  // namespace

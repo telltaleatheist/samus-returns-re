@@ -82,7 +82,12 @@ bool mouth_of(const CEntity& own, Matrix& joint) {   // 0x0019DFBC
     return drawn && drawn->joint_place(kMouth, joint);
 }
 
-// Whom they tell, one animation part at a time.
+void play(const CEntity& own, const StringId& action, uint32_t flags = 0) {
+    if (CAnimationComponent* const animation = animation_of(own)) animation->play(action, -1.0f, flags);
+}
+
+}  // namespace
+
 void tell_from(CAnimationComponent* animation, ObjectRef& last, ActionEndListener& who) {
     if (auto* const before = static_cast<CAnimationComponent*>(last.get())) before->stop_listening(who);
     last.clear();
@@ -90,12 +95,6 @@ void tell_from(CAnimationComponent* animation, ObjectRef& last, ActionEndListene
     last = ObjectRef(animation);
     animation->listen(who);
 }
-
-void play(const CEntity& own, const StringId& action, uint32_t flags = 0) {
-    if (CAnimationComponent* const animation = animation_of(own)) animation->play(action, -1.0f, flags);
-}
-
-}  // namespace
 
 // The balls.
 

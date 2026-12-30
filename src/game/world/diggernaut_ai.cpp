@@ -151,6 +151,13 @@ void CCharClassManicMinerBotAIComponent::add_attacks() {
     fill_attack(m_rotating_drills, "ROTATINGDRILLS", "attackrotatingdrillsinit", {true, false, false});
     fill_attack(m_crushing_drills, "CRUSHINGDRILLS", "attackcrushingdrills", {false, false, true});
     m_crushing_drills.m_wave_seconds = m_drill_wave_after;
+    fill_attack(m_turning_laser_1, "ROTATINGLASER1", "attackrotatinglaserstage1init", {true, false, false});   // 0x00440FE4
+    m_turning_laser_1.m_times = m_laser_rounds_1, m_turning_laser_1.m_way = 1;
+    m_turning_laser_1.m_turns = StringId("attackrotatinglaserstage1"), m_turning_laser_1.m_ends = StringId("attackrotatinglaserstage1end");
+    fill_attack(m_turning_laser_2, "ROTATINGLASER2", "attackrotatinglaserstage2init", {false, true, false});   // 0x00441158
+    m_turning_laser_2.m_times = m_laser_rounds_2, m_turning_laser_2.m_way = 2;
+    m_turning_laser_2.m_turns = StringId("attackrotatinglaserstage2"), m_turning_laser_2.m_ends = StringId("attackrotatinglaserstage2end");
+    fill_attack(m_piercing_lasers, "MULTIPLEPIERCINGLASER", "attackpiercinglaserxinit", {false, false, true});   // 0x004412D4
 }
 
 void CCharClassManicMinerBotAIComponent::after_reading() {
@@ -200,11 +207,15 @@ void CManicMinerBotAIComponent::take_settings(CCharClassComponent* its, bool its
     add(m_whipping_drills, own ? &own->m_whipping_drills : nullptr);
     add(m_rotating_drills, own ? &own->m_rotating_drills : nullptr);
     add(m_crushing_drills, own ? &own->m_crushing_drills : nullptr);
+    add(m_turning_laser_1, own ? &own->m_turning_laser_1 : nullptr);
+    add(m_turning_laser_2, own ? &own->m_turning_laser_2 : nullptr);
+    add(m_piercing_lasers, own ? &own->m_piercing_lasers : nullptr);
 }
 
-// Left out: an effect of its laser is made ahead (0x0017C6B0).
 void CManicMinerBotAIComponent::pre_begin_play() {
     CBossAIComponent::pre_begin_play();
+    static const StringId kImpact("actors/weapons/manicminerbotlaser/fx/laserimpact.bcptl");
+    shared_effects().make_ahead(kImpact, 1, false);
     const DrawnModel* const model = model_of(*entity);
     if (!model) return;
     model->mix_color(kLight, 0, m_own_light);

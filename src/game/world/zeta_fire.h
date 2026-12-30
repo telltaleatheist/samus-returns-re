@@ -12,6 +12,9 @@
 
 namespace msr::game {
 
+// Who is told as actions end, by one animation part at a time: `last` is the one that did so far. Null: by none.
+void tell_from(CAnimationComponent* animation, ObjectRef& last, ActionEndListener& who);
+
 // vtable 0x006DE480
 class CCharClassZetaFireBallMovement : public CCharClassProjectileMovement {
  public:

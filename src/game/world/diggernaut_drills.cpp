@@ -26,13 +26,20 @@ const StringId kTurns("attackrotatingdrills"), kThrows("attackrockthrowing");
 
 CManicMinerBotAIComponent* machine_of(const CEntity& own) { return dynamic_cast<CManicMinerBotAIComponent*>(own.way(Way::kAI)); }
 
-StringId plays_now(const CEntity& own) {
-    const CAnimationComponent* const animation = animation_of(own);
+}  // namespace
+
+StringId plays_now(const CEntity& machine) {
+    const CAnimationComponent* const animation = animation_of(machine);
     const Action* const its = animation ? animation->action_in("FullBody") : nullptr;
     return its ? its->name : StringId("");
 }
 
-}  // namespace
+CEntity* make_where_it_is(const CEntity& machine, const StringId& actor) {
+    constexpr uint8_t kMade = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;   // 0x00706AF0, as what is fired
+    CEntity* const its = make_entity(game_entities(), actor.c_str(), g_actor_classes ? g_actor_classes->find(actor) : nullptr, kMade);
+    if (its) its->put_at(machine.place.place());
+    return its;
+}
 
 StringId CCharClassManicMinerBotWhippingDrillsAttack::action(const CEntity& own) const {
     if (!own.way(Way::kAnimation)) return m_action;
@@ -94,11 +101,7 @@ void CManicMinerBotCrushingDrillsAttack::take_settings(const CCharClassAttack* i
 
 void CManicMinerBotCrushingDrillsAttack::begins() {
     static const StringId kShows("manicminerbotcrushing");
-    constexpr uint8_t kMade = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;   // 0x00706AF0, as what is fired
-    CEntity* const shows = make_entity(game_entities(), kShows.c_str(), g_actor_classes ? g_actor_classes->find(kShows) : nullptr, kMade);   // 0x001C8540
-    if (!shows) return;
-    shows->put_at(m_entity->place.place());
-    m_shows = EntityHandle(shows);
+    if (CEntity* const shows = make_where_it_is(*m_entity, kShows)) m_shows = EntityHandle(shows);
 }
 
 void CManicMinerBotCrushingDrillsAttack::ends() {

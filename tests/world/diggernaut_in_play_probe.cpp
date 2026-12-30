@@ -38,7 +38,7 @@ const Part kParts[] = {
         return since == 30;
     }},
     {"she shoots", 1500, [](uint32_t since) {
-        // Its head can be touched only while its laser turns, which isn't ported: that attack's action is started here.
+        // Its head can be touched only while its laser turns: as it is kept from attacking, that attack's action is started here.
         constexpr uint32_t kEach = 80, kShots = 18, kStands = 3;
         const Machine it = machine();
         keeps_her_well();

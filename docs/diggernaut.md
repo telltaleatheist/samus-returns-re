@@ -1,8 +1,8 @@
 # The Diggernaut
 
-The mining machine that Samus fights in Area 7, and that has the Power Bomb behind it. It is the level's `SG_ManicMinerBot` in `s070_area7` ([area7.md](area7.md)); the machine that hunts her in Area 4 is another actor. `src/game/world/diggernaut_ai.h`, over what bosses share ([alpha.md](alpha.md)). Tests: `diggernaut_ai` compares it with the original by drawn requests; `diggernaut_in_play` is the game itself, from its door to the last stage, at three different moments, and with either arm first; it keeps the machine from attacking. `diggernaut_drills` and `diggernaut_drills_in_play` have the attacks with its drills and the order of all, in the same two ways.
+The mining machine that Samus fights in Area 7, and that has the Power Bomb behind it. It is the level's `SG_ManicMinerBot` in `s070_area7` ([area7.md](area7.md)); the machine that hunts her in Area 4 is another actor. `src/game/world/diggernaut_ai.h`, over what bosses share ([alpha.md](alpha.md)). Tests: `diggernaut_ai` compares it with the original by drawn requests; `diggernaut_in_play` is the game itself, from its door to the last stage, at three different moments, and with either arm first; it keeps the machine from attacking. `diggernaut_drills` and `diggernaut_drills_in_play` have the attacks with its drills and the order of all, in the same two ways, and `diggernaut_lasers` and `diggernaut_lasers_in_play` those with its lasers.
 
-So far it comes, its head can be worn down, it goes down stunned, loses the drills of its two arms and reaches its last stage, and it attacks with its drills. **Its lasers, the vortex and the rocks are still missing, and it can't be killed.**
+So far it comes, its head can be worn down, it goes down stunned, loses the drills of its two arms and reaches its last stage, and it attacks with its drills and its lasers. **The vortex and the rocks are still missing, and it can't be killed.**
 
 ## How it comes
 
@@ -41,13 +41,13 @@ It falls (0x3D9CF8) by one of several actions: one for each stage, in the second
 | whips its drills across, `WHIPPINGDRILLS` | yes | | | yes |
 | turns them, `ROTATINGDRILLS` | yes | | | yes |
 | drives them into the floor, `CRUSHINGDRILLS` | | | yes | yes |
-| the turning laser, `ROTATINGLASER1` and `2` | the first | the second | | |
-| several lasers through the room, `MULTIPLEPIERCINGLASER` | | | yes | |
+| the turning laser, `ROTATINGLASER1` and `2` | the first | the second | | yes |
+| several lasers through the room, `MULTIPLEPIERCINGLASER` | | | yes | yes |
 | the vortex, `ABSORPTIONVORTEX` | | yes | yes | |
 | throws rocks, `ROCKTHROWING` | yes | | | |
 | rocks and a laser, `ROCK+LASER` | | yes | | |
 
-So nothing asks which arm it has lost: an arm goes with a stage, and in the last one it uses both drills again, dark as they are. **In the second stage it does nothing so far**, as none of its attacks there is ported.
+So nothing asks which arm it has lost: an arm goes with a stage, and in the last one it uses both drills again, dark as they are. **In the second stage it only turns its laser so far, again and again**, as its other attacks there aren't ported.
 
 **Which comes next** (0x3DBFD4):
 
@@ -57,13 +57,29 @@ So nothing asks which arm it has lost: an arm goes with a stage, and in the last
 
 An attack that is ported later is added to the settings (`add_attacks`) and to the machine (`take_settings`), in the original's order; `order_attacks` and `attack_begun` know the others by name already.
 
-**Whipping** (0x443320): three times across, to and fro, beginning on the side she is on (0x5CBEC8). **Turning** (0x442E1C): they stand side by side before it and are pushed apart. As either ends the machine asks at once what comes next (0x3DAFF0), and if that is another attack it begins in the same step, with an action of its own for going over. With only these two in the first stage it goes from one to the other without a pause. In the game they hit her nearly every time where she stands still.
+**Whipping** (0x443320): three times across, to and fro, beginning on the side she is on (0x5CBEC8). **Turning** (0x442E1C): they stand side by side before it and are pushed apart. As either ends the machine asks at once what comes next (0x3DAFF0), and if that is another attack it begins in the same step, with an action of its own for going over. In the game they hit her nearly every time where she stands still.
 
 **Into the floor** (0x442B2C, 0x44299C): three blows, each farther out. At each a wave runs along the floor from either drill, to both sides, 1,050 far in 0.6 seconds (the settings' `m_fAttackCrushingDrillSonicWaveTime`), and hurts whoever isn't in the air. What is seen of the blows is an actor of its own, `manicminerbotcrushing`, for as long as the attack lasts. (Tried: standing beyond the drills she is hit at every blow; the waves pass under her when she jumps, but not one that begins right beside her.)
 
+## Its lasers
+
+`src/game/world/diggernaut_lasers.h`.
+
+**The turning laser** (0x43C3EC) comes from the ring at its head and turns with it. In the first stage there are two, one to either side; in the second there are three, one ahead and two turned away from it by nearly a third of a turn each. An action shows for some three seconds, with thin lines, where they begin. Then they burn and go round, as often as the settings say for each stage (`m_iAttackRotatingLaserNumLoopsStage1` and `2`: twice), in 16 seconds. Out of its drills it goes over into this attack with an action of its own, as it does between those (0x5CBD90).
+
+- Each is a line of 3,000 from the ring (0x43B7E0), up to the first thing in its way that isn't she. She stops none, and is hurt once a step at most, by `fDamageManicMinerBotRotatingLaser`. A collider that is nobody's lets it through. If nothing at all is in its way, the original takes the level's middle, 0, 0, for its end; so does ours. In its room there are always walls.
+- Being hit knocks her aside like most hits. It isn't one of those that throw her far.
+- **This is the attack in which its head can be hurt**, see above, and nothing else makes it go down in the first two stages.
+
+**Eight at once** (0x5179C8), in the last stage: an actor of its own, `manicminerbotlaser`, which is made where the machine is, plays three actions one after the other and is gone with the attack. Its eight joints move through the room, and what they carry hurts; the lines from the machine's ring to them are only drawn (0x517630). Where they will be is shown before they burn. They come in from both walls, the lowest ahead, go out again with room between the second and the third of each side, and come in once more with room under the highest. The machine's own action ends as the actor's second does (0x51781C).
+
+(Tried, at three different moments: where Samus stands she is hit, by all three. Moved between the turning ones, at sixteen units a step, and held at those heights between the eight, she isn't. That was done by placing her; nobody has played it with the buttons yet. Her missiles wear its head while the laser turns.)
+
+**It may choose an attack and be stunned before that begins.** What it chose is then kept, and if the next stage doesn't have that attack nothing would ever come again. In the game that can't happen as far as was seen: its head can be hurt only during an attack. A test that wears its head at any other moment runs into it.
+
 ## What is missing
 
-- **Six of its attacks**: the turning lasers (0x440FE4, 0x441158), the lasers through the room, the vortex, and the rocks with and without a laser (0x440894).
+- **Three of its attacks**: the vortex, and the rocks with and without a laser (0x440894).
 - **The ring of the last stage** with its three places for bombs, and the camera for it (in 0x3D9854, 0x3DB64C, 0x3DCF68 and 0x3DD86C; 0x3DAAA8, 0x3DC30C, 0x3DC9E0, 0x3D8F60).
 - **Its death** (0x3DCC0C) and the scene of it. What follows that scene is there: the level's script then calls `OnDeadCutsceneEnd` (0x3DAD48), which starts the wreck in the wall (`LE_ManicMinerWall`) on its action "demolish", makes one arm of it solid, tells the wall which machine it was, lets Samus be hurt again and marks the machine as dead. It is only compared with the original (`diggernaut_ai`), not tried in the game.
 - **What brings the wall down** (`src/game/world/diggernaut_wall.h`, 0x4438F0). It knows its machine, but takes no steps yet.
