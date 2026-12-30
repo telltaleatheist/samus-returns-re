@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The autoad, ours (src/game/world/autoad_ai.h, src/game/behavior/autoad_behaviors.h) against the original's: the nodes of its tree (0x290444; 0x281C24, 0x2815C0, 0x281AE0, 0x2819BC; 0x294180; 0x28C314) in trees that
 are read from drawn files and run by the original's own code, as `gotos` has it; whether it sees Samus (0x5AF4A4), whether she is within its reach (0x329164), that it has detected her or lost her (0x328D3C, 0x328DA0), how it
-begins (0x3297E4), is put away (0x328CF0), steps (0x32972C) and is on the ground again (0x3297A8); and the settings of its attack (0x3FCFA4, 0x3FCD18), whether that may be chosen (0x5BBC48) and the wave it sends (0x3A3568).
+begins (0x3297E4), is put away (0x328CF0), steps (0x32972C) and is on the ground again (0x3297A8); and the settings of its attack (0x3FCFA4, 0x3FCD18), whether that may be chosen (0x5BBC48) and the wave it sends (0x3A3568);
+and what comes of a hit on the black one (0x3B1998).
 
 Stood in for: what `gotos` names, what every attack is asked (0x5E19D4), damages by their names (0x3D2264), whether Samus jumps (her vtable +0x124), and who takes the wave (0x36F4A0), which `shock_wave` has.
 Not in it: its effect, as the creature here has none: `autoad_in_play` has it. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -76,7 +77,7 @@ class Original(gotos.Original):
         guest.put(guest.GAME + 0xF4, 0)
 
     def do(self, what, *given):
-        if what in ("knows", "detects", "begins", "lands", "strikes", "step", "put_away", "asks"):
+        if what in ("knows", "detects", "begins", "lands", "strikes", "step", "put_away", "asks", "met"):
             said.clear()
             a, m = self.ai, self.movement
             if what == "knows":
@@ -98,6 +99,14 @@ class Original(gotos.Original):
                 guest.put(m + 0x288, *lines[2:])
                 guest.put(self.animation + 0x128, 1 if left else 0)
                 self.forget()
+            elif what == "met":
+                slept = byte(self.entity + 0x1C5), byte(a + 0x21C)
+                uc.mem_write(self.entity + 0x1C5, bytes(given[:1]))
+                uc.mem_write(a + 0x21C, bytes(given[1:]))
+                guest.call(0x3B1998, a, room(0x80))
+                said.append(f"answers {uc.reg_read(guest.R[0])} sleeps {byte(self.entity + 0x1C5)} {byte(a + 0x21C)}")
+                for at, value in zip((self.entity + 0x1C5, a + 0x21C), slept):
+                    uc.mem_write(at, bytes([value]))
             elif what == "detects":
                 guest.call(0x328D3C, a, given[0])
             elif what == "strikes":
@@ -201,6 +210,7 @@ def requests(rng):
             yield ("knows", some(20.0, 60.0, 150.0, 150.0, nan), int(rng.random() < 0.3), bits(low), bits(low + a((60.0, 120.0, 175.0))), int(rng.random() < 0.3), some(0.0, 0.3, 6.0), some(0.0, 0.3, 6.0),
                    *(some(0.0, 50.0, -50.0) for _ in range(3)), a((0, 1)), int(rng.random() < 0.3), *(some(1.0, 0.0, -1.0, 100.0) for _ in range(6)), a((0, 1)))
             yield ("asks",)
+            yield "met", a((0, 1)), a((0, 1))
             for _ in range(2):
                 yield a((("detects", 0), ("detects", 1), ("step", some(1 / 30)), ("begins",), ("lands",), ("put_away",), ("strikes", *(some(300.0, 500.0, 1.0, 0.1) for _ in range(5)), some(-1.0, 0.0, 0.0, 0.5, nan))))
         elif line[0] == "crawls" and rng.random() < 0.5:

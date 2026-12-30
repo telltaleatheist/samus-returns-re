@@ -253,6 +253,7 @@ What the trees of these two ask and no other's does is in `src/game/behavior/tar
 - **It stalks** (`CAutoadStalkTarget`, 0x2815C0): it turns round when that place is more than 50 behind it, stops when it is within `m_fStalkDistance` of her and sees her, and goes on when she is farther off than `m_fWaitDistance`. With no way to her, and she not in the air, it lets her go.
 - **It loses her** after five seconds without a free line, or three off the screen. Then it walks again.
 - While she stands behind a rock at the end of its path it runs to and fro there, until the five seconds are over.
+- **The black one** of the last areas (0x782808) does all that too. It has [a shield](life.md#the-shield) in place of the armor, and a hit that the shield keeps off only makes it go after her (0x3B1998).
 
 Two nodes of the wallfires' trees are only there: `CSetWallfireFrequency`, and `CCurrentActionCondition`, whether the action of a name goes on (0x28F094).
 

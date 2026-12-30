@@ -405,7 +405,9 @@ What the wave does stands in three tunable numbers, whose names the autoad's fil
 
 Whoever touches the autoad itself is hurt as by others.
 
-`autoad` compares its settings, its look, its nodes, the attack and the wave that it asks for with the original's code, on drawn paths, places and times. `autoad_in_play`: the game itself in Area 4. It walks, sees her, gets angry, runs and strikes; she loses the Aeion and her abilities, and no energy; behind a rock she is let go, and has her abilities again; a hit makes it run once more, and it dies.
+**The black one's wave** has numbers of its own, with `AutoadBlack` in their names: twice the Aeion, and 10 seconds. It doesn't hurt either.
+
+`autoad` compares its settings, its look, its nodes, the attack and the wave that it asks for with the original's code, on drawn paths, places and times. `autoad_in_play`: the game itself in Area 4. It walks, sees her, gets angry, runs and strikes; she loses the Aeion and her abilities, and no energy; behind a rock she is let go, and has her abilities again; a hit makes it run once more, and it dies. `autoad_black_in_play`: the same with a black one in Area 7, whose shield keeps a missile off until hits that heat it get through.
 
 ## A shock wave (0x791E7C)
 

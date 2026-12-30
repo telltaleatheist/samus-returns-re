@@ -381,6 +381,8 @@ std::span<CClass* const> all_classes() {
         &game::CArachnusChaseTargetAction::s_class,
         &game::CArachnusAIComponent::s_class,
         &game::CCharClassArachnusAIComponent::s_class,
+        &game::CAutoadBlackAIComponent::s_class,
+        &game::CCharClassAutoadBlackAIComponent::s_class,
         &game::CAutoadShockwaveAttack::s_class,
         &game::CCharClassAutoadShockwaveAttack::s_class,
         &game::CAutoadAIComponent::s_class,

@@ -107,4 +107,23 @@ class CAutoadAIComponent : public CRobotAIComponent {
     HeldEffect* anger() const;                                       // the effect; null without particles
 };
 
+// The black ones of the last areas, which have a shield in place of the armor. vtable 0x006DEFEC
+class CCharClassAutoadBlackAIComponent : public CCharClassAutoadAIComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x248;
+    static CClass s_class;   // @ 0x00782894
+    static void declare(Declare<CCharClassAutoadBlackAIComponent>&) {}   // @ 0x004325F8
+    const CClass* get_class() const override { return &s_class; }
+};
+
+// vtable 0x006D7BEC
+class CAutoadBlackAIComponent : public CAutoadAIComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x918;
+    static CClass s_class;   // @ 0x00782808
+    static void declare(Declare<CAutoadBlackAIComponent>&) {}        // @ 0x003B1994
+    const CClass* get_class() const override { return &s_class; }
+    HitResult met_hit(Hit& hit) override;                            // it only wakes. @ 0x003B1998
+};
+
 }  // namespace msr::game

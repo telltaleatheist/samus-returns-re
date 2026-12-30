@@ -10,6 +10,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "crt/arm_float.h"
@@ -535,6 +536,13 @@ int main() {
             const Vector3& turned = entity->place.angles();
             std::printf("speed %x turned %x %x %x\n", bits(ai->m_speed_factor), bits(turned.x), bits(turned.y), bits(turned.z));
 #ifdef AUTOADS
+        } else if (what == "met") {              // the black one alone: a robot's is in tests/world/wallfires.py
+            static CAutoadBlackAIComponent black;
+            Hit hit;
+            const bool slept = std::exchange(entity->sleeps, bool(next()));
+            black.entity = entity.get(), black.m_may_sleep = next();
+            const int answers = int(black.met_hit(hit));
+            std::printf("answers %d sleeps %d %d\n", answers, entity->sleeps, black.m_may_sleep), entity->sleeps = slept;
         } else if (what == "knows") {            // what an autoad keeps, how high Samus's box is, whether she is the ball or jumps, and the line that it goes along
             static Collider her_body;
             tree.m_detection_radius = real();

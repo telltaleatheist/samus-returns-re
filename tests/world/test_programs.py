@@ -341,6 +341,7 @@ program("gawron", target="gawron_probe", script="tests/world/gawron.py", needs=[
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/spit_stand_ins.h"])
 program("autoad_in_play", target="autoad_in_play_probe", needs=["MSR_DUMP"])
+program("autoad_black_in_play", target="autoad_in_play_probe", needs=["MSR_DUMP"], arguments=["black"])
 program("zeta_in_play", target="zeta_in_play_probe", needs=["MSR_DUMP"])
 program("omega_in_play", target="omega_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("omega_in_play_2", target="omega_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])

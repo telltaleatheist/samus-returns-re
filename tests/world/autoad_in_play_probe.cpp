@@ -1,6 +1,7 @@
 // The game itself, without a window, with an autoad of Area 4 near the save station: it walks round a block over the shaft. When it sees Samus it gets angry, runs along its path toward her and strikes the ground; the wave
 // takes Aeion of her, and for a time she can use no ability. Out of its sight it loses her. A missile makes it angry too, and a strong one kills it: those hits are made up. With MSR_PICTURES, a folder, pictures are saved
-// there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this. With "black" it is a black one of Area 7, below the area's pools, which are kept as drained. Its shield keeps missiles
+// off until the Beam Burst has heated it through.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -34,6 +35,7 @@
 #include "game/world/attack_component.h"
 #include "game/world/autoad_ai.h"
 #include "game/world/enemy_movement.h"
+#include "game/world/enemy_shield_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
 #include "game/world/life_component.h"
@@ -139,7 +141,20 @@ Autoad autoad_of(const char* point) {
 }
 
 // Its path goes round a block over the shaft. She stands on a ledge below it, where it doesn't look; on one beside it; or behind the rock there, where it can't see her.
-constexpr Vector2 kBelow{5600, -1500}, kBeside{4600, -1450}, kBehind{4050, -1900};
+struct Kind {
+    const char *level, *start, *point, *shockwave, *aeion, *disables;
+    Vector2 below, beside, behind;
+    float walked_to;                                 // so far along, she hasn't been seen
+    int way;                                         // there: left -1, right 1
+    uint32_t least, most;                            // steps until it has lost her
+    const char* lost;
+    int checks;
+    bool has_shield;
+};
+constexpr Kind kPlain{"s040_area4", "ST_SaveStation", "Autoad_004", "fDamageAutoadShockwave", "fDamageSEAutoadShockwave", "fDamageAutoadDisableTime", {5600, -1500}, {4600, -1450}, {4050, -1900}, 5200, -1, 140, 200, "five seconds later it has lost her and walks again", 12, false};
+// On the black one's ledge, ahead of it; in the hollow under its left end; and on the ledge below its right end.
+constexpr Kind kBlack{"s070_area7", "ST_ChozoUnlockAreaDNA_Checkpoint_001", "AutoadBlack_001", "fDamageAutoadBlackShockwave", "fDamageSEAutoadBlackShockwave", "fDamageAutoadBlackDisableTime", {-15067, -4650}, {-14000, -4040}, {-13632, -4340}, -14600, 1, 30, 200, "from where it can't get to her it lets her go, and walks again", 15, true};
+const Kind* its_kind = &kPlain;
 void stands_at(CEntity& samus, const Vector2& at) { samus.put_at(ground_under(samus, {at.x, at.y, samus.place.place().z})); }
 
 enum class Leg { kWalks, kStrikes, kLoses, kIsHit, kDone } leg = Leg::kWalks;
@@ -165,10 +180,10 @@ float walks_at = 0;                                  // on a step, at most
 // She is behind it.
 void walks(uint32_t frame, CEntity& samus, const Autoad& it) {
     static Seen seen;
-    if (frame == began) return stands_at(samus, kBelow);
+    if (frame == began) return stands_at(samus, its_kind->below);
     if (it) seen.step(frame, it, "walks");
     if (frame > began + 400) return gives_up("it walks along its path");
-    if (!it || !(it.at().x < 5200)) return;
+    if (!it || (it.at().x - its_kind->walked_to) * float(its_kind->way) <= 0) return;
     walks_at = seen.fastest;
     std::printf("  %u: %s, at most %.1f on a step\n", frame, seen.all.c_str(), double(walks_at));
     check(it && !it.ai->m_detected && walks_at > 1 && seen.all.find("run") == std::string::npos, "it walks along its path while it doesn't look to her");
@@ -183,20 +198,20 @@ void strikes(uint32_t frame, CEntity& samus, const Autoad& it) {
     CSpecialEnergyComponent* const hers = aeion_of_player();
     const CAbilityComponent* const abilities = abilities_of_who_plays();
     if (!it || !hers || !abilities) return gives_up("it sees her");
-    if (frame == began) return hers->m_most = hers->m_amount = 1000, energy = life_of(samus)->life(), aeion = hers->m_amount, stands_at(samus, kBeside);
+    if (frame == began) return hers->m_most = hers->m_amount = 1000, energy = life_of(samus)->life(), aeion = hers->m_amount, stands_at(samus, its_kind->beside);
     seen.step(frame, it, "strikes");
     if (!hurt && abilities->m_disabled_for > 0) {
         hurt = frame;
         check(!abilities->m_can_be_used, "she can use no ability from then on");
-        check(std::abs(abilities->m_disabled_for - attack_damage("fDamageAutoadDisableTime")) < 0.05f, "for as long as the game's numbers say");
+        check(std::abs(abilities->m_disabled_for - attack_damage(its_kind->disables)) < 0.05f, "for as long as the game's numbers say");
     }
     if (frame > began + 400) return gives_up("it strikes the ground, and the wave reaches her");
     if (!hurt || frame < hurt + 20) return;
     std::printf("  %u: %s; it runs %.1f on a step; she loses %.0f energy and %.0f Aeion\n", frame, seen.all.c_str(), double(seen.fastest), double(energy - life_of(samus)->life()), double(aeion - hers->m_amount));
     check(seen.all.find("angry relax run") != std::string::npos && seen.all.find("attackshockwave") != std::string::npos, "it gets angry, runs after her and strikes the ground");
     check(it.ai->m_detected && seen.fastest > 1.5f * walks_at, "it runs faster than it walks");
-    check(aeion - hers->m_amount == attack_damage("fDamageSEAutoadShockwave"), "the wave takes Aeion of her, once");
-    check(energy - life_of(samus)->life() == attack_damage("fDamageAutoadShockwave"), "and as much energy as the game's numbers say: none");
+    check(aeion - hers->m_amount == attack_damage(its_kind->aeion), "the wave takes Aeion of her, once");
+    check(energy - life_of(samus)->life() == attack_damage(its_kind->shockwave), "and as much energy as the game's numbers say: none");
     next(frame);
 }
 
@@ -206,14 +221,43 @@ void loses(uint32_t frame, CEntity& samus, const Autoad& it) {
     static uint32_t lost = 0;
     const CAbilityComponent* const abilities = abilities_of_who_plays();
     if (!it || !abilities) return gives_up("it loses her");
-    if (frame == began) return stands_at(samus, kBehind);
+    if (frame == began) return stands_at(samus, its_kind->behind);
     seen.step(frame, it, "loses");
     if (!lost && !it.ai->m_detected) lost = frame;
     if (frame > began + 400) return gives_up("it loses her, and she has her abilities again");
-    if (!lost || frame < lost + 30 || abilities->m_disabled_for > 0) return;
+    if (!lost || frame < lost + 30 || !abilities->m_can_be_used) return;
     std::printf("  %u: %s; lost after %u steps\n", frame, seen.all.c_str(), lost - began);
-    check(lost - began > 140 && lost - began < 200 && it.moves->side_walk == StringId("walk"), "five seconds later it has lost her and walks again");
-    check(abilities->m_can_be_used, "she can use her abilities again");
+    check(lost - began > its_kind->least && lost - began < its_kind->most && it.moves->side_walk == StringId("walk"), its_kind->lost);
+    check(abilities->m_disabled_for <= 0, "she can use her abilities again");
+    next(frame);
+}
+
+// The black one's shield keeps missiles off, though it goes after her for one; shots that heat it, as the Beam Burst's do, get through, and it has hardly any life of its own.
+void is_shielded(uint32_t frame, CEntity& samus, const Autoad& it) {
+    static Seen seen;
+    static bool noticed = false, closed = true, through = false;
+    CEnemyShieldComponent* const shield = it ? shield_of(*it.own) : nullptr;
+    const auto hits = [&](uint32_t kinds, float heat) {
+        Hit one{};
+        one.m_by = &samus, one.m_kinds = kinds, one.m_damage = 100, one.m6C = heat > 0 ? 1.0f : 0, one.m70 = heat;
+        return it.life->hit(one);
+    };
+    if (it) seen.step(frame, it, "is_shielded");
+    if (frame == began) {
+        if (!shield) return gives_up("the black one has a shield");
+        const float whole = it.life->life();
+        check(dynamic_cast<CAutoadBlackAIComponent*>(it.ai), "it is a black one, with a shield");
+        check(hits(kMissile, 0) == HitResult::kNoHarm && it.life->life() == whole && shield->m_heat == 0, "a missile does nothing to it, and the shield stays cold");
+    }
+    noticed = noticed || (it && it.ai->m_detected);
+    if (frame == began + 5) check(noticed, "but it goes after her for that");
+    if (shield && !through && frame >= began + 60 && frame % 5 == 0) {
+        if (hits(kWeaponBoost, 0.34f) == HitResult::kNoHarm) closed = closed && it.life->life() > 0;
+        else through = true, check(closed && shield->m_is_through && frame > began + 65, "hot through, the shield lets a shot in");
+    }
+    if (it && frame < began + 250) return;
+    std::printf("  %u: %s\n", frame, seen.all.c_str());
+    check(!it && seen.now.starts_with("death"), "which kills it");
     next(frame);
 }
 
@@ -240,8 +284,10 @@ void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (frame == kAsk) {
         check(script::call("Init.InitGameBlackboard"), "the game's script fills the blackboard for a new game");
+        for (const char* const pool : {"entity_LE_HazarousPool_001_enabled", "entity_LE_HazarousPool_002_enabled"})
+            if (its_kind == &kBlack) game.m_board.set(StringId(its_kind->level).hash(), StringId(pool), false);
         game.ask_for_mode(String("INGAME"));
-        game.ask_for_scenario(String("c10_samus"), String("s040_area4"), String("ST_SaveStation"), StringId("samus"), 0, String(""), String(""));
+        game.ask_for_scenario(String("c10_samus"), String(its_kind->level), String(its_kind->start), StringId("samus"), 0, String(""), String(""));
         game.m_skip_recovery_once = true;       // the game would restart first
     }
     CEntity* const samus = frame >= kAsk + 40 ? game_entities().m_player.get() : nullptr;
@@ -253,13 +299,16 @@ void at_step(uint32_t frame) {
     }
     if (frame < kPut) return;
     if (frame == kPut) g_renderer = &keeper;
-    const Autoad it = autoad_of("Autoad_004");
+    const Autoad it = autoad_of(its_kind->point);
+    if (its_kind == &kBlack)                         // the others there would come between
+        for (CEntity* const each : game_entities().m_stepped.m_entities)
+            if (each && (std::string_view(each->name.c_str()).starts_with("pool#gullugg") || std::string_view(each->name.c_str()).starts_with("pool#glowfly"))) each->on = false;
     if (frame < kPut + 60) return keeper.told.clear();
     if (frame == began) life_of(*samus)->set_life(899, true);
     if (leg == Leg::kWalks) walks(frame, *samus, it);
     else if (leg == Leg::kStrikes) strikes(frame, *samus, it);
     else if (leg == Leg::kLoses) loses(frame, *samus, it);
-    else if (leg == Leg::kIsHit) is_hit(frame, *samus, it);
+    else if (leg == Leg::kIsHit) (its_kind->has_shield ? is_shielded : is_hit)(frame, *samus, it);
     keeper.told.clear();
 }
 
@@ -269,7 +318,8 @@ void at_step(uint32_t frame) {
 msr::MadeUpInput::~MadeUpInput() = default;
 void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
 
-int main() {
+int main(int count, char** arguments) {
+    if (count > 1 && std::string(arguments[1]) == "black") its_kind = &kBlack;
     if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
     std::string why;
@@ -289,6 +339,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 12 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 12 && !wrong ? 0 : 1;
+    if (right != its_kind->checks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == its_kind->checks && !wrong ? 0 : 1;
 }

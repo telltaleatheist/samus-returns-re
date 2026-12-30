@@ -30,6 +30,8 @@ constinit CClass CCharClassAutoadShockwaveAttack::s_class = a_class<CCharClassAu
 constinit CClass CAutoadShockwaveAttack::s_class = a_class<CAutoadShockwaveAttack, CAttack>("CAutoadShockwaveAttack");
 constinit CClass CCharClassAutoadAIComponent::s_class = a_class<CCharClassAutoadAIComponent, CCharClassRobotAIComponent>("CCharClassAutoadAIComponent");
 constinit CClass CAutoadAIComponent::s_class = a_class<CAutoadAIComponent, CRobotAIComponent>("CAutoadAIComponent");
+constinit CClass CCharClassAutoadBlackAIComponent::s_class = a_class<CCharClassAutoadBlackAIComponent, CCharClassAutoadAIComponent>("CCharClassAutoadBlackAIComponent");
+constinit CClass CAutoadBlackAIComponent::s_class = a_class<CAutoadBlackAIComponent, CAutoadAIComponent>("CAutoadBlackAIComponent");
 
 namespace {
 constexpr const char* kAngry = "angry";              // an action, and an effect
@@ -193,6 +195,11 @@ void CAutoadAIComponent::look_for_target(bool* reached, bool* there, int32_t*) {
     }
     *reached = *there = its && crt::le_or_nan(nearest, its->m_detection_radius);
     if (*reached) keep_last_reached({on_path.x, on_path.y, 0});
+}
+
+HitResult CAutoadBlackAIComponent::met_hit(Hit&) {
+    if (entity->sleeps) entity->sleeps = m_may_sleep = false;
+    return HitResult::kNothing;
 }
 
 }  // namespace msr::game
