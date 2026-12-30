@@ -20,7 +20,7 @@ from entities import GAME, PARTS, actors, byte, call, files, hexed, name_at, put
 FRAME, SHARED, OUT = 0x76F360, 0x6CBC30, files.out
 CONTROLLERS = ["METROID", "PUREFOLLOW", "ADN", "FREECAMERA", "ANIMATED", "RIDLEYPRESETCHANGE", "SYNCRONIZEDBLOCK", "MELEE", "MANICMINERBOTSTUN", "QUEENGRAPPLE",
                "BOSS", "death"]
-SHARED_ONES = [name for name in CONTROLLERS if name not in ("METROID", "ADN", "ANIMATED", "SYNCRONIZEDBLOCK", "MELEE", "MANICMINERBOTSTUN", "BOSS", "death")]   # these have their own functions here: metroid_camera.py, boss_camera.py, melee_camera.py, stun_camera.py, dna.py, camera_files.py, ../engine/test_death_camera.py
+SHARED_ONES = [name for name in CONTROLLERS if name not in ("METROID", "ADN", "ANIMATED", "SYNCRONIZEDBLOCK", "MELEE", "MANICMINERBOTSTUN", "QUEENGRAPPLE", "BOSS", "death")]   # these have their own functions here: metroid_camera.py, boss_camera.py, melee_camera.py, stun_camera.py, queen_camera.py, dna.py, camera_files.py, ../engine/test_death_camera.py
 NUMBERS = {"default_interp": 0xE4, "interp_change": 0xF0, "other_interp": 0xF4, "other_for": 0xF8, "on_for": 0xC74, "field": 0xCC, "roll": 0xD0, "depth": 0x34, "farthest": 0xD8,
            "wait": 0xC84}
 FLAGS = {"free": 0xFC, "ignores": 0xC70}
@@ -205,7 +205,7 @@ def a_run(rng):
     yield ("fresh",)
     yield "make", "MainCamera"
     yield "make", "MainCamera"
-    few = rng.sample(SHARED_ONES, 4)
+    few = rng.sample(SHARED_ONES, 3)
     draws = {
         "step": lambda: (rng.choice((f"{bits(1 / 30):08x}", f"{bits(1 / 60):08x}", number(0, 0.4), number(0, 3), "00000000")),),
         "play": lambda: (rng.choice((*few, *few, rng.choice(SHARED_ONES), "NOBODY")), rng.choice("01")),

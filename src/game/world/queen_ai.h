@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "game/base/list.h"
+#include "game/base/numbered_states.h"
 #include "game/base/string_id.h"
 #include "game/world/ai_attack_component.h"
 #include "game/reflection/class.h"
@@ -12,6 +13,8 @@
 #include "game/world/queen_combos.h"
 
 namespace msr::game {
+
+class CMorphBallMovement;
 
 // vtable 0x006DB314
 class CCharClassQueenAIComponent : public CCharClassBossAIComponent {
@@ -63,7 +66,7 @@ class CCharClassQueenAIComponent : public CCharClassBossAIComponent {
     float m_arc_lasts = 20.0f;                       // +0x10B0, seconds
     float m_arc_goes_at = 800.0f;                    // +0x10B4, so fast
     float m_time_to_fail = 4.8f;                     // +0x10B8, seconds
-    // +0x10BC not kept, 1 byte: 1, what 0x31D210 asks for
+    bool m_shows_pull = true;                        // +0x10BC, with a camera of its own; no file sets it
     float m_most_grappled = 5.0f;                    // +0x10C0, seconds
     float m_most_stun_damage = 300.0f;               // +0x10C4
     float m_most_stunned = 6.0f;                     // +0x10C8, seconds
@@ -80,8 +83,8 @@ class CCharClassQueenAIComponent : public CCharClassBossAIComponent {
 };
 
 // Her script makes her combos. She comes to her next stage with a stagger that puts her back to the end of the room, and near her end staggers once more: from then on a Power Bomb kills her.
-// Left out: what she does while the Grapple Beam holds her, while she is stunned and with the ball inside her (0x0031CCD0 to 0x0031D648, 0x0031A7D4 to 0x0031B2E8, 0x0031BC70, 0x0031BC88), with the
-// harm that she takes meanwhile, and that the ground takes Samus away from her when the beam pulls (vtable +0x128, 0x0031D8A0); her own flash (vtable +0x160, 0x00319DEC); her death. vtable 0x006D0918
+// Her mouth, which the Grapple Beam opens and which takes the ball in, is in queen_mouth.cpp.
+// Left out: what bombs, a Power Bomb and the Beam Burst do inside her (0x0031B19C, 0x0031D3F8); her own flash (vtable +0x160, 0x00319DEC); her death. vtable 0x006D0918
 class CQueenAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x1794;
@@ -89,6 +92,7 @@ class CQueenAIComponent : public CBossAIComponent {
     static void declare(Declare<CQueenAIComponent>& d);              // @ 0x0031B014
     const CClass* get_class() const override { return &s_class; }
 
+    CQueenAIComponent();                                             // @ 0x0031D070
     void take_settings(CCharClassComponent* its, bool its_own) override;   // @ 0x0031E474
     void pre_begin_play() override;                                  // her script makes the combos. @ 0x00319CC0
     void begin_play() override;                                      // no weapon does anything to a block from now on. @ 0x0031E2A8
@@ -109,6 +113,17 @@ class CQueenAIComponent : public CBossAIComponent {
     static constexpr size_t kMostArcs = 3;
     void arc_is_there(CTypedObject& arc);                            // @ 0x00319904
     void arc_is_gone(const CTypedObject& arc);                       // @ 0x0031A7D4
+    // Beyond her place, where her throat begins.
+    static constexpr float kMouthAhead = 0x1.12f5c2p+10f;   // 1099.84
+    void pull_begins(CEntity& her) override;                         // @ 0x0031D210
+    void pulled(CEntity& her, int32_t stage, int32_t before) override;   // @ 0x0031B2E8
+    void pull_ends(CEntity& her, bool finished) override;            // @ 0x0031D648
+    void push_away(float seconds, const CEntity& her, float& across) const override;   // who stands too near. @ 0x0031D8A0
+    bool is_grappled() const override;                               // or stunned. @ 0x005AED3C
+    bool is_in_pull() const { return m_states.now() == kGrappled; }  // @ 0x005AEF04
+    bool is_stunned() const { return m_states.now() == kStunned; }   // @ 0x005AEF28
+    void takes_in();                                                 // the ball that rolled into her mouth. @ 0x0031AABC
+
     void reset_tile_group(float group);                              // of the level's blocks. @ 0x0031A518
 
     // What her script calls. Null for a combo that is there already.
@@ -146,13 +161,23 @@ class CQueenAIComponent : public CBossAIComponent {
     ObjectRef m_balls;                               // +0x1514, her balls of plasma
     mutable QueenCombos m_combos;                    // +0x1518 to +0x16A4, +0x16A8 to +0x16B4, +0x16C0 to +0x16C4, +0x1778. Its choice changes it
     int32_t m_ahead = 0;                             // +0x16BC, 1 once she has walked ahead, 0 at the back of the room
-    enum class State : int32_t { kUsual = 1, kGrappled = 2, kStunned = 3 };
-    State m_state = State::kUsual;                   // +0xA84, there a machine of its own, with three states at +0x16F8. @ 0x0031D070
+    enum State : uint32_t { kUsual = 1, kGrappled = 2, kStunned = 3, kNoState = 4 };
+    NumberedStates<CQueenAIComponent, kNoState> m_states;   // +0xA84, and the three at +0x16F8. @ 0x0031D070
     Vector3 m_place{0, 0, 0};                        // +0x16C8, at the back of the room, where she began
     bool m_has_place = false;                        // +0x16D4
     float m_fails_for = 0;                           // +0x16D8, seconds left of an attack that was countered
+    EntityHandle m_pulled_by;                        // +0x16DC
+    // +0x16E0 not kept, 4 bytes: the action that the beam ended, which nothing reads
+    float m_state_left = 0;                          // +0x16E4, seconds: until she breaks free, or is stunned no longer
+    bool m_drags = false;                            // +0x16E8, Samus does, since she took her stand
+    float m_dragged_for = 0;                         // +0x16EC, seconds; 0.2 without the stick pushed away, and she breaks free
+    float m_stun_damage = 0;                         // +0x16F0, that she took while she was stunned
+    // +0x16F4 not kept, 4 bytes: nothing reads it
     float m_camera_ahead = 0;                        // +0x1774, the fight's camera, of her
     EntityHandle m_inside;                           // +0x177C, the actor that is seen once the ball is inside her
+    float m_hurts_in = 0;                            // +0x1780, seconds, whom she has inside
+    // +0x1784 not kept, 4 bytes: the harm that she took with the ball inside, which only bombs in her ask for
+    float m_inside_for = 0;                          // +0x1788, seconds
     bool m_staggered_last = false;                   // +0x178C, near her end
     int32_t m_bites = 1;                             // +0x1790, since then
 
@@ -167,7 +192,18 @@ class CQueenAIComponent : public CBossAIComponent {
     void stand_at(const Vector3& there);             // at once, and no part is told
     bool is_far_from_place() const;                  // 300 or more
     void end_combo(bool forgets_last);
-    void end_stun();                                 // Left out: that the camera of the grapple ends. @ 0x0031A6F8
+    void end_stun();                                 // @ 0x0031A6F8
+    // --- her mouth ---
+    void begin_grappled();                           // @ 0x0031CF98
+    void step_grappled(float delta);                 // @ 0x0031CD04
+    void end_grappled();                             // @ 0x0031CCD0
+    void begin_stunned();                            // @ 0x0031CD6C
+    void step_stunned(float delta);                  // @ 0x0031BC88
+    bool step_with_ball(float delta);                // that is inside her. Whether it is before her mouth again, as no stick brings it. @ 0x0031AD1C
+    void break_free();                               // of the beam. @ 0x00319B6C
+    void let_out(CMorphBallMovement& ball);          // a part of several
+    enum class Inside { kNot, kThroat, kStomach };
+    void show_inside(Inside how);                    // of her model and of the actor that is her inside. @ 0x0031CDD4
     void stagger_last();                             // the end of 0x0031B3C8, from 0x0031B444
 };
 

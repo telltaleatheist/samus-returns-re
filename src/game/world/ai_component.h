@@ -225,6 +225,8 @@ class CAIComponent : public CComponent {
     virtual void struck(CEntity& by) { struck_away(by), m2CC = 0; }   // a blow that hits it. vtable +0xE8. @ 0x00255E08
     virtual void blocked(CEntity& /*by*/) { m2CC = 0; }              // a blow, by its creature. vtable +0xEC. @ 0x002584D4
     virtual void countered(CEntity& /*by*/) {}                       // a blow ended its attack. vtable +0x13C. @ 0x00255AC8
+    // Samus pulls at it with the Grapple Beam: how far across she is to go in so many seconds, that she doesn't stand in its way. vtable +0x128. @ 0x0025B5A4
+    virtual void push_away(float /*seconds*/, const CEntity& /*her*/, float& /*across*/) const {}
     // Whether the player may take hold of it in that way, once it is countered. vtable +0xD4. @ 0x005A2B70
     virtual bool may_be_held(const Grab& /*kind*/, const CEntity& /*by*/) const { return false; }
     // And by that shot of hers, asked only of one that may. vtable +0xD0; there it is told what may_be_held is too, and says no when that does. @ 0x005A3058

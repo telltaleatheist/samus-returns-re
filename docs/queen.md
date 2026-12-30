@@ -2,7 +2,7 @@
 
 The last Metroid, in `s100_area10` ([area10.md](area10.md), "The Queen"). `src/game/world/queen_ai.h`, over what bosses share ([alpha.md](alpha.md)).
 
-**In the game** she comes with her scene, walks, plays her combos, is hurt, staggers and goes from stage to stage. Her body, her crushing and her lunge hurt Samus, her stamp shakes a Spider Ball off, her roar blows Samus and her missiles away, her arcs of plasma lie along the floor, the ceiling and the far wall, and her balls of plasma go round the room. **Two things are missing, and a player notices both:** the way into her by the Grapple Beam and her mouth, and that she can't die; at no life she just stands there. The game says the second once in its log. Nobody has played against her by hand; what follows is read from the code and her files, and what "Tests" names was compared with the original or seen in play.
+**In the game** she comes with her scene, walks, plays her combos, is hurt, staggers and goes from stage to stage. Her body, her crushing and her lunge hurt Samus, her stamp shakes a Spider Ball off, her roar blows Samus and her missiles away, her arcs of plasma lie along the floor, the ceiling and the far wall, and her balls of plasma go round the room. The Grapple Beam holds her mouth, a long pull stuns her, and then the ball can roll into her, until she spits it out. **Two things are missing, and a player notices both:** bombs, Power Bombs and the Beam Burst do nothing inside her, and she can't die; at no life she just stands there. The game says each once in its log. Nobody has played against her by hand; what follows is read from the code and her files, and what "Tests" names was compared with the original or seen in play.
 
 ## Three stages
 
@@ -25,7 +25,7 @@ By her settings (0x5C2644) only these count at all: the Ice Beam, missiles, Supe
 
 **She may bite in it.** Event 16 (0x31B5D8) lets her do so if Samus is before her, no more than 1,575 ahead and not higher than she is. After the last stagger event 61 has her stagger again after such a bite, up to `final_stagger_max_bites` times. The bite hits by itself, as her crushing does: its action says when, and that it does `fDamageQueenGiantBite`. Who stands some 1,200 ahead or nearer is hit and thrown, and who stands 1,350 ahead isn't (tried).
 
-**Struck back,** she fails for `m_fTimeToFail` seconds (0x3198BC); event 34 ends that once they are over.
+**Struck back,** she fails, with her mouth open for the Grapple Beam ("Her mouth"), for `m_fTimeToFail` seconds (0x3198BC); event 34 ends that once they are over.
 
 **At rest** she stands exactly at the back of the room or 700 ahead of it: event 17 puts her there if she is off by more than 0.1.
 
@@ -126,13 +126,41 @@ It goes all at once, and its flames in the second after, each at a time of its o
 
 **That a ball hit Samus doesn't count for her combos:** the function that hears of it does nothing (0x31FB30). An attack that is over once Samus was hit goes on.
 
+## Her mouth
+
+`src/game/world/queen_mouth.cpp`; the ball's side is `ball_inside.cpp`, the camera's `src/game/camera/queen_camera.cpp`.
+
+**When the beam takes hold.** Her grapple point is of the kind that tells her AI ([grapple-beam.md](grapple-beam.md)), and it is there only in some of her actions: struck back as she bites, she hangs in "attacksynchrofailloop" and her mouth can be taken (tried). At first the beam only holds, with her in "yankinit". From then on she is in a state of her own, and each way out of it is by one of these:
+
+- **Nobody pulls:** after five seconds she breaks free ("yankbreak", 0x319B6C).
+- **Samus pulls** with the stick away from her (0x31B2E8). She drags, and after 1.5 seconds of it the Queen is **stunned**.
+- **Samus stops too soon:** within 0.2 seconds nothing happens and she can pull again; later the Queen breaks free.
+- **The button is let go:** the Queen recovers ("yankrecover", 0x31D648) and the fight goes on.
+
+While she is held Samus is kept some 50 before the mouth: whoever stands nearer is pushed back, at 300 a second at most (0x31D8A0).
+
+**Stunned** (0x31CD6C, 0x31BC88) she lies there with her mouth open for six seconds, or until she took as much harm as her settings say. Each of these ends it sooner or later, so she always gets up again.
+
+**The ball rolls in** as soon as it is as near as her mouth, on the ground (0x31AABC). A stunned Queen's mouth that it rolls onto takes it as well. Then her colliders are off, so nothing of hers touches it and nothing hits her, and:
+
+1. **First it is led in** (0x33CCE4), for some two and a half seconds; the input isn't heard, and it comes down if it came in high. Its action "queeninside" says the way, and time in that action is the place in her.
+2. **Then the stick moves it**, deeper or back, along the same way. **It can't get back out by the mouth:** the least that the stick goes back to is 3.75 seconds into the action, some 1,460 beyond the mouth (tried). The original's code has a way out there, for a ball that is before the mouth again, but no stick brings it there.
+3. **It is hurt** every half second (`fDamageQueenInside`), without being thrown.
+4. **Ten seconds** after it came in she spits it out: the script plays the scene `metroidqueenspit`, and the fight goes on with the Queen at the back of the room. All shakes 2.3 seconds before. While a Power Bomb of Samus lies there the time waits for it.
+
+**Meanwhile** (0x306D4C) the Scan Pulse, the Beam Burst and the Phase Drift aren't there, the Lightning Armor is chosen, and nobody stands up. Afterwards the ability from before is chosen again. A ball whose energy is gone is let go first, so that Samus plays her end; then the room begins anew (tried).
+
+**What is seen** (0x31CDD4): a second actor stands where she is, turned to the picture, with a throat and a stomach. As long as the ball is in the throat only her own throat is hidden, and from its action's frame 34 on her body too.
+
+**The camera** QUEENGRAPPLE (0x3B8ECC, 0x3B97D8) stands beside her mouth and goes further off as Samus goes away; at the back of the room it goes over to the fight's own camera. If she is a step ahead it has another place while Samus pulls and another for a Samus high up. With the ball inside a file of its own moves it (`queeninside.bccam`), by the time of the ball's action. As long as it has the picture the level's script gives Samus and the Queen their finer models back (`SetLowModelsVisibility`).
+
 ## The camera
 
 It looks further ahead of her while arcs are there and comes back when they are gone, at the same speed both ways (in 0x31DF5C). Her settings have a speed of its own for the way back, which nothing reads. The box of the fight is from her place at the top of her to so far ahead (0x5C2700).
 
 ## Not ported
 
-The Grapple Beam at her mouth, the stun and the ball inside her; her flash (0x319DEC); her death. The pieces with their sizes are in [area10.md](area10.md), "What is missing".
+What bombs, a Power Bomb and the Beam Burst do inside her (0x31B19C, 0x31D3F8), with the scene `metroidqueenspitpowerbomb`; her flash (0x319DEC); her death. The pieces with their sizes are in [area10.md](area10.md), "What is missing".
 
 ## Tests
 
@@ -145,6 +173,10 @@ The Grapple Beam at her mouth, the stun and the ball inside her; her flash (0x31
 - `queen_arcs_in_play`, for three random starts: all fourteen kinds as the test asks, where each lies and for how long, at a Samus whom it hits and at one who is safe; a fall onto an arc, the wall's after the floor's is gone, the camera, and her giant bite.
 - `queen_balls`: some 14,000 drawn requests: that they are made, where and for how long, that the Queen knows them, and when they go. That the actor is made is stood in for in the original.
 - `queen_balls_in_play`, for three random starts: at a Samus in their way and at one where none comes, that they fly the same way each time, missiles through them, that they go with the combo or after a time of their own.
-- `queen_in_play`, for three random starts: the scene, three stages of combos, what hurts her and what doesn't, all staggers, the Power Bomb at the end, and a death of Samus. Its hits are made up but for those of one part, in which Samus shoots at her mouth by the buttons.
+- `queen_mouth`: some 16,000 drawn stands of her three states: the beam taken, pulled and let go, how far Samus is pushed back, the stun, the ball that comes near, each step inside with its harm and its end, what is seen of her, and how the ball is held and let go with its abilities. The scripts, the models and her parents are stood in for.
+- `queen_camera`: 12,000 drawn steps of her camera. What its file says is stood in for.
+- `ball_in_queen`: each step that the ball makes inside her in the game itself, some 320, done once more by the original from the same place. How far its action moves it is asked of ours.
+- `queen_mouth_in_play`, for three random starts, by the buttons: she is struck back, held until she breaks free, pulled too short and pulled until she is stunned; then she is left alone, and the ball rolls in, is moved about, hurt and spat out; and it dies in her, and the fight begins anew. That she bites is made up.
+- `queen_in_play`, for three random starts: the scene, three stages of combos, in the last two with her balls of plasma, what hurts her and what doesn't, all staggers, the Power Bomb at the end, and a death of Samus. Its hits are made up but for those of one part, in which Samus shoots at her mouth by the buttons.
 - `blocks` and `scenery` have the blocks that are put back and whether a group of the scenery is on, which her level's script asks.
 - `actor_files`: her settings

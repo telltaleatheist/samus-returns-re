@@ -12,6 +12,7 @@
 #include "game/camera/boss_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/melee_camera.h"
+#include "game/camera/queen_camera.h"
 #include "game/combat/shots.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
@@ -77,11 +78,10 @@ struct Watched {
     bool m_any = false;
     const CBossCameraCtrl* m_boss = nullptr;
 };
-// Left out: the camera of the Queen's grapple (0x00791B28), which isn't ported and is one of any.
 Watched watched() {
     const CCameraComponent* const camera = game_camera(game_entities());
     const CCameraCtrl* const first = camera ? camera->first() : nullptr;
-    return {dynamic_cast<const CAnimatedCameraCtrl*>(first) || dynamic_cast<const CSynchronizedBlockCameraCtrl*>(first), dynamic_cast<const CBossCameraCtrl*>(first)};
+    return {dynamic_cast<const CAnimatedCameraCtrl*>(first) || dynamic_cast<const CSynchronizedBlockCameraCtrl*>(first) || dynamic_cast<const CQueenGrappleCameraCtrl*>(first), dynamic_cast<const CBossCameraCtrl*>(first)};
 }
 
 bool fights_here(const CSpawnGroupComponent& group, const Watched& camera) {

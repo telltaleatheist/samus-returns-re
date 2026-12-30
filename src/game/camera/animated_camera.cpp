@@ -70,12 +70,6 @@ Curve curve_of(const script::Properties& options, const StringId& name) {
     return Curve::kSmooth;
 }
 
-// How wide a camera sees that sees `high`, both in degrees, on a screen of 5 by 3. @ 0x005838A0
-float field_across(float high) {
-    const float half = canonical(high * 0x1.921fb6p+1f * 0x1.6c16c2p-8f * 0.5f);
-    return canonical(crt::f32_atan(canonical(crt::f32_tan(half) * 0x1.aaaaaap+0f)) * 2.0f * 180.0f * 0x1.45f306p-2f);
-}
-
 float straight(float share, float from, float to) {
     if (std::bit_cast<int32_t>(share) >= 0x3F800000) return to;
     return share < 0 ? from : canonical((1.0f - share) * from + to * share);
@@ -101,6 +95,11 @@ int32_t camera_named(const KeptCameraAnimation* animation, const char* name) {
 }
 
 }  // namespace
+
+float field_across(float high) {
+    const float half = canonical(high * 0x1.921fb6p+1f * 0x1.6c16c2p-8f * 0.5f);
+    return canonical(crt::f32_atan(canonical(crt::f32_tan(half) * 0x1.aaaaaap+0f)) * 2.0f * 180.0f * 0x1.45f306p-2f);
+}
 
 constinit CClass CAnimatedCameraCtrl::s_class = a_class<CAnimatedCameraCtrl, CCameraBoundaryCtrl>("CAnimatedCameraCtrl");
 

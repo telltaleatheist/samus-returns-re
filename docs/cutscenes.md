@@ -176,7 +176,9 @@ The sign's item is `ITEM_FAKE_POWER_BOMB`, which no script or actor of the game 
 
 **The Queen** (`introqueen`), three takes, 568 steps in all, begun by the script of `s100_area10` as Samus comes into her room once all ten Metroids are dead. Meanwhile the script has the real Queen made, unseen; as it ends she is there and the fight's camera is on ([queen.md](queen.md)).
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 140 and 165.
+**Spat out by the Queen** (`metroidqueenspit`), begun by the same script when the ball was inside her for too long. As it ends Samus stands before her and the fight goes on.
+
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; 140, which gives a boss's model in the scene the colors for its life (0x35A700; [alpha.md](alpha.md), "Not ported") and is missing in `metroidqueenspit`; and 165.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is

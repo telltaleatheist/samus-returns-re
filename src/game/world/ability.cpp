@@ -80,6 +80,18 @@ void CAbility::settle() {
     if (state() != kCharging && state() != kActive) ask(m_wait > 0 ? kCharging : kActive);
 }
 
+void CAbility::make_available(bool available) {
+    if (m_is_available == available) return;
+    m_is_available = available;
+    if (!available) {
+        if (state() >= kTooLittleAeion) ask(kUnavailable);
+        return;
+    }
+    if (!m_part->m_can_be_used || state() != kUnavailable) return;
+    if (!has_enough_aeion()) return ask(kTooLittleAeion);
+    ask(!m_is_on ? kReady : m_wait > 0 ? kCharging : kActive);
+}
+
 void CAbility::unlock(bool unlocked) {
     if (is_unlocked() == unlocked) return;
     if (CInventoryComponent* const items = items_of(whose())) items->set(m_kind->m_item, unlocked ? 1.0f : 0.0f);

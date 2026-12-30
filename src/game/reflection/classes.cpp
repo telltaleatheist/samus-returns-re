@@ -31,6 +31,7 @@
 #include "game/camera/dna_camera.h"
 #include "game/camera/melee_camera.h"
 #include "game/camera/metroid_camera.h"
+#include "game/camera/queen_camera.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/menus/display_container.h"
 #include "game/menus/display_object.h"
@@ -798,6 +799,7 @@ std::span<CClass* const> all_classes() {
         &game::CPickableItemComponent::s_class,
         &game::CPickableSpringBallComponent::s_class,
         &game::CPickableSuitComponent::s_class,
+        &game::CQueenGrappleCameraCtrl::s_class,
         &game::CSamusMovement::s_class,
         &game::CCharClassSceneModelAnimationComponent::s_class,
         &game::CSceneModelAnimationComponent::s_class,

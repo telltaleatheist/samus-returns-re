@@ -145,6 +145,7 @@ add_library(msr_game STATIC
   src/game/camera/camera_presets.cpp
   src/game/camera/death_camera.cpp
   src/game/camera/diggernaut_camera.cpp
+  src/game/camera/queen_camera.cpp
   src/game/camera/dna_camera.cpp
   src/game/camera/melee_camera.cpp
   src/game/camera/metroid_camera.cpp
@@ -389,6 +390,7 @@ add_library(msr_game STATIC
   src/game/world/player_movement.cpp
   src/game/world/diggernaut_ai.cpp
   src/game/world/queen_ai.cpp
+  src/game/world/queen_mouth.cpp
   src/game/world/queen_attacks.cpp
   src/game/world/queen_combos.cpp
   src/game/world/queen_plasma_arc.cpp
@@ -419,6 +421,7 @@ add_library(msr_game STATIC
   src/game/world/spider_ball.cpp
   src/game/world/spider_ball_look.cpp
   src/game/world/samus_movement.cpp
+  src/game/world/ball_inside.cpp
   src/game/world/ball_movement.cpp
   src/game/world/bomb_fan.cpp
   src/game/world/bomb_movement.cpp
@@ -831,6 +834,8 @@ add_executable(melee_camera_probe EXCLUDE_FROM_ALL tests/world/melee_camera_prob
 target_link_libraries(melee_camera_probe PRIVATE msr_data)
 add_executable(stun_camera_probe EXCLUDE_FROM_ALL tests/world/stun_camera_probe.cpp)
 target_link_libraries(stun_camera_probe PRIVATE msr_game)
+add_executable(queen_camera_probe EXCLUDE_FROM_ALL tests/world/queen_camera_probe.cpp)
+target_link_libraries(queen_camera_probe PRIVATE msr_game)
 add_executable(dna_probe EXCLUDE_FROM_ALL tests/world/dna_probe.cpp)
 target_link_libraries(dna_probe PRIVATE msr_data)
 add_executable(boss_camera_probe EXCLUDE_FROM_ALL tests/world/boss_camera_probe.cpp)
@@ -1144,6 +1149,9 @@ target_include_directories(queen_balls_in_play_probe PRIVATE tests/graphics)
 add_executable(baby_in_play_probe EXCLUDE_FROM_ALL tests/world/baby_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(baby_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(baby_in_play_probe PRIVATE tests/graphics)
+add_executable(queen_mouth_in_play_probe EXCLUDE_FROM_ALL tests/world/queen_mouth_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(queen_mouth_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(queen_mouth_in_play_probe PRIVATE tests/graphics)
 add_executable(larvae_in_play_probe EXCLUDE_FROM_ALL tests/world/larvae_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(larvae_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(larvae_in_play_probe PRIVATE tests/graphics)
@@ -1376,6 +1384,8 @@ add_executable(queen_combos_probe EXCLUDE_FROM_ALL tests/world/queen_combos_prob
 target_link_libraries(queen_combos_probe PRIVATE msr_game)
 add_executable(queen_ai_probe EXCLUDE_FROM_ALL tests/world/queen_ai_probe.cpp)
 target_link_libraries(queen_ai_probe PRIVATE msr_game)
+add_executable(queen_mouth_probe EXCLUDE_FROM_ALL tests/world/queen_mouth_probe.cpp)
+target_link_libraries(queen_mouth_probe PRIVATE msr_game)
 add_executable(queen_strikes_probe EXCLUDE_FROM_ALL tests/world/queen_strikes_probe.cpp)
 target_link_libraries(queen_strikes_probe PRIVATE msr_game)
 add_executable(queen_arcs_probe EXCLUDE_FROM_ALL tests/world/queen_arcs_probe.cpp)

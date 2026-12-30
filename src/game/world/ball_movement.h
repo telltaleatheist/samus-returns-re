@@ -14,8 +14,8 @@ namespace msr::game {
 // How the ball goes about now, +0x284. Left out: 3, the Spider Ball's boost.
 enum class BallWay : uint8_t { kRolls = 1, kHolds = 2, kSlides = 4, kRidesAlong = 5 };   // on a surface; on oil; on something round that turns
 
-// vtable 0x006D2208. Left out: the Spider Ball's boost, what holds the ball inside the queen (+0x4A8).
-// What only the Spider Ball does is in spider_ball.cpp.
+// vtable 0x006D2208. Left out: the Spider Ball's boost.
+// What only the Spider Ball does is in spider_ball.cpp, and how it is inside the Queen in ball_inside.cpp.
 class CMorphBallMovement : public CPlayerMovement,   // +0x000
                            public ColliderListener { // +0x244, to what the Spider Ball is on
  public:
@@ -55,7 +55,8 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     Vector3 drop_from(const Vector3& from, float below, bool* touches, Touch* touch) override;   // @ 0x0033894C
     bool is_samus() const { return false; }                          // @ 0x005E569C
     bool is_ball() const { return true; }                            // @ 0x005E5694
-    bool is_inside_queen() const { return false; }                   // what +0x4A8 leads to
+    bool is_inside_queen() const { return m_inside.get(); }          // @ 0x005E58B0
+    void hold_inside(CEntity* whose);                                // her, from now on; null: she lets go. @ 0x00306D4C
     void taken_hold_of() { move_as(BallWay::kRolls, Looks::kFlashes); }   // the Spider Ball lets go
     void use_collider_of_held(bool held);                            // a taller one, or its own again. In 0x001437CC
 
@@ -156,7 +157,9 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     // +0x494 not kept, 4 bytes: the dust, once it was looked for; so +0x49C and +0x4A0, the oil
     bool shows_dust = false;                         // +0x498
     bool shows_oil = false;                          // +0x4A4
-    // +0x4A8 not kept, 8 bytes: what holds it inside the queen
+    EntityHandle m_inside;                           // +0x4A8, the Queen, in whom it is
+    bool m_was_in = false;                           // +0x4AC, the stick moved it there
+    bool m_is_led_in = false;                        // +0x4AD, and the stick does nothing yet
     StringId impulse_shake;                          // +0x4B0
     // +0x4B4 not kept, 8 bytes: a function that nothing gives it
     uint32_t throws_since_ground = 0;                // +0x4BC, by bombs. It counts only while the player is slowed
@@ -165,9 +168,10 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     bool rises_off_wall = false;                     // +0x4D0, as Samus did before: the stick does nothing
     // +0x4D1 not kept, 7 bytes: padding, and how long it doesn't rise, which nothing reads
     float falling_seconds = 0;                       // +0x4D8
-    // +0x4DC not kept, 4 bytes: nothing was found to read it
+    StringId m_ability_before{""};                   // +0x4DC, that was chosen when she took it in
     float no_fall_sound_seconds = 0;                 // +0x4E0, that are left: the ball doesn't sound twice as it falls and bounces
-    // +0x4E4 not kept, 8 bytes: what holds it inside the queen
+    bool m_meets_mouth = false;                      // +0x4E4, of the Queen while she is stunned: at the step's end she takes it in
+    float m_comes_down = 0;                          // +0x4E8, below 0: so far, until it is as low as her mouth
 
     void end_rolling_sound();                        // at once. @ 0x001F2EC4 with 0
     void shaken_off();                               // the Spider Ball lets go, and can't hold on for a second. In 0x00257D00
@@ -187,6 +191,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     // The way it is asked to go. vtable +0xC8. @ 0x0033E674
     void ask_to_go(const Vector3& way, const Vector3* look, float how_much);
     bool cannot_steer() const override { return CPlayerMovement::cannot_steer() || rises_off_wall; }   // @ 0x005B2314
+    void step_inside(float delta);                                   // the part of 0x0033CCE4 for that
     void roll(float delta);                                          // @ 0x0033B980, whatever way it moves
     struct Rolling {
         const StringId& file;

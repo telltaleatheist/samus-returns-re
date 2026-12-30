@@ -414,7 +414,7 @@ When she became the ball while she rose off a wall, the ball does so, too (+0x4D
 | | how |
 |---|---|
 | the stick pushed up as the ball (0x33EF2C), at least 0.65 of the way, freshly | after the step, if there is room; she crouches |
-| the ball's last energy is gone (0x342DF0) | at once, room or not, so that she plays her end. Left out: what holds the ball, the queen, lets go of it (0x306D4C) |
+| the ball's last energy is gone (0x342DF0) | at once, room or not, so that she plays her end. If the Queen holds the ball inside, she lets go of it (0x306D4C) |
 | the way back to the checkpoint, before the players are taken out of the level (0x27023C), and a level that begins (`start_player_at`) | at once, room or not |
 | the scripts' `Game.ForceConvertToSamus` (0x2353F4) | |
 
@@ -457,7 +457,9 @@ A stick that a script forces (+0x214) moves the ball only to the right: to the l
 
 **While the Metroid Queen roars** a wind takes Samus and the ball to the right, after her own way is found and before the air slows her (0x2DD6F0): [queen.md](queen.md), "Near her".
 
-**Left out:** the Spider Boost, that no bomb throws a ball held inside the queen, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), the queen's mouth (+0x4E4) and that its model is told to look like the ball (0x553F20, 0x1437CC).
+**Inside the Metroid Queen** her throat moves the ball, and no bomb throws it: [queen.md](queen.md), "Her mouth".
+
+**Left out:** the Spider Boost, ground that turns the ball with it (0x2DD7F4, 0x2DDD08), and that its model is told to look like the ball (0x553F20, 0x1437CC).
 
 ### The Spider Ball
 

@@ -50,6 +50,7 @@ class CAbility {
     virtual void blocks_have_turned(BlockGroup&, bool) {}             // ours alone: 0x001AACA0 for the Scan Pulse, of which the original asks by its class
 
     void turn_on();                                                   // @ 0x00594070
+    void make_available(bool available);                              // where she is, whatever she has. @ 0x0059420C
     void unlock(bool unlocked);                                       // @ 0x00593ED8
     void settle();                                                    // the state it should be in by what she has. @ 0x005946A4
     uint32_t state() const { return m_states.soon(); }   // the one that is asked for counts already

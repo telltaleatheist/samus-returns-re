@@ -103,10 +103,10 @@ With a point of the kinds Movable, PullOff or AI she pulls. If her feet are on t
 
 A point with the tag "Ignore Grapple Pull" in its action isn't dragged. A creature with a point of its own, of the kind for that, is told as she begins, as her action comes to another stage, and as it ends (0x3A57E8, 0x3A5B8C, 0x3A5964); what comes of it is the creature's own: [zeta.md](zeta.md), "When the Grapple Beam holds it".
 
-**Only two creatures react to that,** the Zeta and the queen, which isn't ported:
+**Only two creatures react to that,** the Zeta and the queen ([queen.md](queen.md), "Her mouth"):
 
 - **Who has such a point:** of all the actor files of the cartridge only `zeta`, `zetaevolved` and `queen` have one of the kind "AI". The Zetas are in the levels `s050_area5`, `s065_area6b`, `s067_area6c` (the evolved one) and `s070_area7`, the queen in `s100_area10`.
-- **Who is told:** only the AI of a boss (`CBossAIComponent`, asked for in 0x3A57E8). Of the eleven classes of that family nine keep its empty functions (0x2E8D18, 0x2E86D0, 0x2E8E30, and 0x5ABB00, which says that nothing holds it). `CZetaAIComponent` has its own, for both Zetas, and `CQueenAIComponent` (0x31D210, 0x31B2E8, 0x31D648, 0x5AED3C; 1.0 KB, to be ported with her).
+- **Who is told:** only the AI of a boss (`CBossAIComponent`, asked for in 0x3A57E8). Of the eleven classes of that family nine keep its empty functions (0x2E8D18, 0x2E86D0, 0x2E8E30, and 0x5ABB00, which says that nothing holds it). `CZetaAIComponent` has its own, for both Zetas, and `CQueenAIComponent` (0x31D210, 0x31B2E8, 0x31D648, 0x5AED3C).
 - For all other creatures the beam is a shot like any other: they get its damage.
 
 ## A gun that comes by itself

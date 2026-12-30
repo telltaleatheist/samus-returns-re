@@ -13,6 +13,7 @@
 #include "game/collision/plane.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/math/angles.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_sounds.h"
@@ -22,10 +23,12 @@
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/held_player.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/player_in_water.h"
+#include "game/world/queen_ai.h"
 #include "game/world/samus_movement.h"
 
 namespace msr::game {
@@ -237,7 +240,7 @@ void CMorphBallMovement::stop(bool starts_action) {
     slides_seconds = 0;
     no_fall_sound_seconds = 0;
     throws_since_ground = 0;
-    rises_off_wall = false;
+    rises_off_wall = m_meets_mouth = false;
 }
 
 void CMorphBallMovement::air_changed() {
@@ -282,7 +285,8 @@ void CMorphBallMovement::fall_ended() {
     if (in_air) in_air = false, air_changed();
     lose_speed_again();
     speed.y = speed.z = 0;
-    rises_off_wall = false;
+    rises_off_wall = m_was_in = false;
+    m_inside = EntityHandle();
 }
 
 void CMorphBallMovement::find_collider() {
@@ -367,7 +371,11 @@ void CMorphBallMovement::take_step(float delta) {
     farthest = canonical(entity->mC0 / g_clock->m_delta);
     if (before_samus_seconds > 0) before_samus_seconds = canonical(before_samus_seconds - delta), before_samus_seconds = before_samus_seconds > 0 ? before_samus_seconds : 0;
     hear(delta);
-    roll(delta);
+    if (is_inside_queen()) step_inside(delta);
+    else roll(delta);
+    if (!std::exchange(m_meets_mouth, false)) return;
+    const CEntity* const boss = game_entities().m_boss.get();
+    if (auto* const queen = boss ? dynamic_cast<CQueenAIComponent*>(boss->way(Way::kAI)) : nullptr) queen->takes_in();
 }
 
 // Forced to the left or down the stick is only pressed, not held, so the ball doesn't go there.
@@ -545,7 +553,7 @@ void CMorphBallMovement::end_rolling_sound() {
 // on which a bomb does nothing to the Spider Ball (0x005B4BCC).
 void CMorphBallMovement::thrown_by_bomb(const Vector3& from) {
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS");
-    if (moves_as == BallWay::kRidesAlong || !may_bomb_throw_ball()) return;
+    if (moves_as == BallWay::kRidesAlong || !may_bomb_throw_ball() || is_inside_queen()) return;
     ++throws_since_ground;
     constexpr float kAside = 600, kFastestFall = 880, kNoStick = 0.2f;
     const Vector3& toward = kept_touch.m_contact.m_toward;
@@ -816,13 +824,24 @@ void CMorphBallMovement::round_done(const MoveRound& round) {
     if (moves_as == BallWay::kHolds && kept_touch.m_collider && (kept_touch.m_collider->m_layers & kRotating)) move_as(BallWay::kRidesAlong, Looks::kFlashes);
 }
 
+namespace {
+
+bool is_mouth_of_stunned(const Collider& what) {
+    const auto* const part = what.m_part;
+    const auto* const queen = part ? dynamic_cast<const CQueenAIComponent*>(part->entity->way(Way::kAI)) : nullptr;
+    return queen && queen->is_stunned();
+}
+
+}  // namespace
+
 void CMorphBallMovement::come_to_ground(const MoveRound& round) {
     MoveState& state = round.m_state;
-    // Left out: the queen's mouth, which holds the ball (+0x4E4).
     constexpr uint32_t kSmart = 0x40;
     const Vector3 before = along_surface(false);
     m_goes = times(before, way.x);
-    if (const uint32_t layers = state.m_ground.m_collider->m_layers; layers & (m1C8 | kSmart)) {
+    const uint32_t layers = state.m_ground.m_collider->m_layers;
+    if (layers & kSmart && is_mouth_of_stunned(*state.m_ground.m_collider.get())) m_meets_mouth = true;
+    if (!m_meets_mouth && layers & (m1C8 | kSmart)) {
         if (!is_on_surface()) keep_touch(state.m_ground);
         else if (m_lost_it || (layers & kSmart)) let_go_in_move(state);
     }
@@ -900,8 +919,10 @@ void CMorphBallMovement::thrown(const Vector3& by) {
     takes_stick = true;
 }
 
-// Left out: what holds the ball, the queen, lets go of it (0x00306D4C).
-void CMorphBallMovement::dies() { ask_for_samus(*g_game, false, true, StandsUp::kCrouched, StringId(), false); }
+void CMorphBallMovement::dies() {
+    ask_for_samus(*g_game, false, true, StandsUp::kCrouched, StringId(), false);
+    hold_inside(nullptr);
+}
 
 // Left out: ground that turns with it (0x002DD7F4).
 void CMorphBallMovement::roll(float delta) {

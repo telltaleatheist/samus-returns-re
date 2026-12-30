@@ -94,4 +94,7 @@ class CAnimatedCameraCtrl : public CCameraBoundaryCtrl {
     float length() const;                    // inline in two
 };
 
+// How wide a camera sees that sees `high`, both in degrees, on a screen of 5 by 3. @ 0x005838A0
+float field_across(float high);
+
 }  // namespace msr::game

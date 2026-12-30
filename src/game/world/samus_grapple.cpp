@@ -13,6 +13,7 @@
 #include "game/math/vector2.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
@@ -359,6 +360,12 @@ void CSamusMovement::step_pulling(StepFrame& frame) {
         m_grapple.m_has_finished = true;
         if (CGrappleBeamComponent* const beam = grapple_beam()) beam->shorten(kShort);
         return finish_grapple(frame);
+    }
+    if (const auto* const its = dynamic_cast<const CAIComponent*>(point.entity->way(Way::kAI))) {
+        constexpr float kHardly = 0.1f;
+        float across = 0;
+        its->push_away(frame.seconds, *entity, across);
+        if (canonical(across - kHardly) > 0 || canonical(across + kHardly) < 0) frame.m60.x = canonical(frame.m60.x + across), frame.carried.x = canonical(frame.carried.x + across);
     }
     float pushed = 0;
     if (!action_has(*point.entity, "Ignore Grapple Pull")) {

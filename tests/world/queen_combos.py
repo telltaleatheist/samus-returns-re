@@ -38,9 +38,19 @@ def byte(at):
     return uc.mem_read(at, 1)[0]
 
 
+hooks = {}
+
+
 def stand_in(at, does):
     host.CALLED[at] = does
-    uc.hook_add(host.UC_HOOK_CODE, host.at_call, begin=at, end=at)
+    if at not in hooks:
+        hooks[at] = uc.hook_add(host.UC_HOOK_CODE, host.at_call, begin=at, end=at)
+
+
+def stands_no_more(at):
+    """The original's own again."""
+    uc.hook_del(hooks.pop(at))
+    del host.CALLED[at]
 
 
 def bombs():

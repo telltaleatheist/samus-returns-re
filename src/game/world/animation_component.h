@@ -100,6 +100,7 @@ class CAnimationComponent : public CComponent {
     Matrix motion(float at, float seconds, const Action* action, bool own_speed, bool tweaked, uint32_t parts) const;
     // The same from where the action that moves it is, for the node that does. @ 0x005B4078
     Matrix motion_ahead(float seconds, bool own_speed, bool tweaked, uint32_t parts) const;
+    Matrix motion_from(float at, float seconds, bool own_speed, bool tweaked, uint32_t parts) const;   // of that action from any time on. @ 0x005B4134
     Matrix motion_so_far(uint32_t parts) const;                      // of that action from its first frame to where it is. @ 0x005B4194
     Matrix motion_left(uint32_t parts) const;                        // of that action to its end, in the action's own seconds. @ 0x005B4248
     // How an action would move the creature, from its first frame to its end, whatever plays; false when none has that joint. @ 0x005B3F14

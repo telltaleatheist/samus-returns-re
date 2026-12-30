@@ -156,6 +156,7 @@ program("boss_camera_real", **BOSS_CAMERA, arguments=["real"], needs=["MSR_CODE_
 program("boss_camera_fall", **BOSS_CAMERA, arguments=["fall"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tools/packs.py"])
 program("melee_camera", target="melee_camera_probe", script="tests/world/melee_camera.py", needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tests/world/metroid_camera.py"])
 program("stun_camera", target="stun_camera_probe", script="tests/world/stun_camera.py", needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tests/world/metroid_camera.py"])
+program("queen_camera", target="queen_camera_probe", script="tests/world/queen_camera.py", needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tests/world/metroid_camera.py"])
 program("dna", target="dna_probe", script="tests/world/dna.py", needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tests/world/metroid_camera.py"])
 STEPS = dict(target="entities_probe", script="tests/world/entity_steps.py")
 STEP_FILES = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py"]
@@ -415,6 +416,11 @@ program("queen_balls_in_play_3", target="queen_balls_in_play_probe", needs=["MSR
 program("baby_in_play", target="baby_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("baby_in_play_2", target="baby_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("baby_in_play_3", target="baby_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("queen_mouth_in_play", target="queen_mouth_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("queen_mouth_in_play_2", target="queen_mouth_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("queen_mouth_in_play_3", target="queen_mouth_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("ball_in_queen", target="queen_mouth_in_play_probe", script="tests/world/ball_in_queen.py", needs=["MSR_CODE_BIN", "MSR_DUMP"],
+        files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py"])
 program("zeta_climbs_in_play", target="zeta_climbs_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_attacks_in_play", target="zeta_attacks_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_fire_in_play", target="zeta_fire_in_play_probe", needs=["MSR_DUMP"])
@@ -481,6 +487,8 @@ program("queen_combos", target="queen_combos_probe", script="tests/world/queen_c
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py"])
 program("queen_ai", target="queen_ai_probe", script="tests/world/queen_ai.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py", "tests/world/queen_attacks.py"])
+program("queen_mouth", target="queen_mouth_probe", script="tests/world/queen_mouth.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py", "tests/world/queen_attacks.py", "tests/world/queen_ai.py"])
 program("queen_strikes", target="queen_strikes_probe", script="tests/world/queen_strikes.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py", "tests/world/queen_attacks.py", "tests/world/queen_ai.py"])
 program("queen_arcs", target="queen_arcs_probe", script="tests/world/queen_arcs.py", needs=["MSR_CODE_BIN"],

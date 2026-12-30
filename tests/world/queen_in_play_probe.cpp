@@ -10,7 +10,9 @@ struct Watch {
     std::set<std::string> seen;
     std::string now;
     uint32_t since = 0, longest = 0, both = 0;
+    bool has_balls = false;
     void look(const Queen& it, uint32_t step) {
+        has_balls |= it.ai->m_balls.get() != nullptr;
         const std::string plays_now = plays(*it.own);
         if (plays_now != now) now = plays_now, since = step, seen.insert(now);
         longest = std::max(longest, step - since);
@@ -38,6 +40,7 @@ bool plays_combos(uint32_t since, const char* stage) {
     // In her later stages chance may keep her at the back for as long.
     const bool goes = watch.both == 3 && watch.seen.contains("attackwalkfront") + watch.seen.contains("attackshortassault") && watch.seen.contains("attackwalkback");
     check(goes || (!(watch.both & 4) && queen().ai->m_preset > 0), std::string(stage) + ": she goes ahead and back, and rests at her two places alone");
+    if (const std::string its(stage); its == "second" || its == "third") check(watch.has_balls, std::string(stage) + ": her balls of plasma come");
     check(watch.attacks() >= 5 && watch.longest < 700, std::string(stage) + ": one attack follows the other, and none goes on for ever");
     return true;
 }
@@ -208,5 +211,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(22000, 31);
+    return play(22000, 33);
 }

@@ -46,7 +46,7 @@ struct Words {
 const char* const kTags[] = {"Stagger", "Can Be Staggered", "Stunned", "Can Be Staggered By Spider Impulse", "Queen Ignore Mouth Damage", "Queen Roar Attack", "Queen Ignore Plasma Arc Damage", "Ignore Air Movement"};
 const char* const kKinds[] = {"mouth", "mouthup", "mouthdown", "head", "core", "plasmaarc", "", "body"};
 uint32_t tags = 0;
-bool starts = false;
+bool starts = false, quiet = false;               // quiet: her state is only set
 
 struct Settings : CCharClassQueenAIComponent {
     using CCharClassQueenAIComponent::m_presets;
@@ -75,7 +75,7 @@ const AbilityKind& kind() {
     return kKind;
 }
 
-bool plays(const char* name, uint32_t flags, float seconds) { return std::printf("plays %s %x %x\n", name, flags, bits(seconds)), starts; }
+bool plays(const char* name, uint32_t flags, float seconds) { return quiet || (std::printf("plays %s %x %x\n", name, flags, bits(seconds)), starts); }
 
 }  // namespace
 
@@ -151,7 +151,7 @@ int main() {
             entity.place.put_at(at), samus.place.put_at(there), ai.m_place = place;
             entity.was_placed = false;
             ai.m_has_place = words.next(), ai.m_ahead = int32_t(words.next()), ai.m_staggered_last = words.next(), ai.m_bites = int32_t(words.next()), ai.m_fails_for = words.real();
-            ai.m_angry_at = int32_t(words.next()), ai.m_state = CQueenAIComponent::State(words.next());
+            ai.m_angry_at = int32_t(words.next()), quiet = true, ai.m_states.ask(ai, words.next()), quiet = false;
             at_play.m_abort_when_hit = words.next();
             ai.m_combos.m_combo = &combo, ai.m_combos.m_attack = &at_play, ai.m_combos.m_last = nullptr;
             ai.m_combos.m_aborts = ai.m_combos.m_samus_was_hit = false, ai.m_combos.m_since_hit = words.real();
@@ -216,7 +216,7 @@ int main() {
         const Vector3 is = entity.place.place();
         const QueenCombos& all = ai.m_combos;
         std::printf("is %x %x %x %d ahead %d last %d %d fails %x angry %d state %d combo %d%d%d %d %d %x %x\n.\n", bits(is.x), bits(is.y), bits(is.z), entity.was_placed, ai.m_ahead, ai.m_staggered_last, ai.m_bites, bits(ai.m_fails_for),
-                    ai.m_angry_at, int(ai.m_state), all.m_combo != nullptr, all.m_attack != nullptr, all.m_last != nullptr, all.m_aborts, all.m_samus_was_hit, bits(all.m_since_hit), bits(ai.m1A4));
+                    ai.m_angry_at, int(ai.m_states.soon()), all.m_combo != nullptr, all.m_attack != nullptr, all.m_last != nullptr, all.m_aborts, all.m_samus_was_hit, bits(all.m_since_hit), bits(ai.m1A4));
         std::fflush(stdout);
     }
 }

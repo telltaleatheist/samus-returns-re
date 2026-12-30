@@ -237,7 +237,7 @@ void CQueenAIComponent::renew() {
     m_fails_for = 0;
     m_has_place = m_staggered_last = false;
     m_bites = 1;
-    m_state = State::kUsual;
+    m_states.ask(*this, kUsual);
     m_arcs.clear();
     m_balls.clear();
     m_combos.begin_anew();
@@ -259,6 +259,7 @@ void CQueenAIComponent::step(float delta) {
     const float way = canonical(its.m_camera_speed * delta);
     if (m_arcs.empty()) m_camera_ahead = std::max(canonical(m_camera_ahead - way), its.m_least_camera_ahead);
     else m_camera_ahead = std::min(canonical(m_camera_ahead + way), its.m_most_camera_ahead);
+    m_states.step(*this, delta);
     const auto* const part = dynamic_cast<const CAIAttackComponent*>(entity->way(Way::kAIAttack));
     if (m_combos.step(delta, !part || part->m_attacks)) m1A4 = 0;
 }
@@ -330,6 +331,7 @@ HitResult CQueenAIComponent::met_hit(Hit& hit) {
 
 void CQueenAIComponent::was_hurt(const Hit& hit) {
     CBossAIComponent::was_hurt(hit);
+    if (is_stunned()) m_stun_damage = canonical(m_stun_damage + hit.m_damage);
     stagger_last();
 }
 
@@ -360,7 +362,7 @@ bool CQueenAIComponent::may_get_angry() const {
 }
 
 void CQueenAIComponent::got_angry() {
-    if (m_state == State::kStunned) end_stun();
+    if (is_stunned()) end_stun();
     end_combo(true);
     if (!m_has_place) return;
     stand_at(is_far_from_place() ? Vector3{canonical(m_place.x + kStaggersAhead), m_place.y, m_place.z} : m_place);
@@ -403,11 +405,6 @@ void CQueenAIComponent::end_combo(bool forgets_last) {
     m1A4 = 0;
 }
 
-void CQueenAIComponent::end_stun() {
-    start_action(*entity, "stunend");
-    m_state = State::kUsual;
-}
-
 void CQueenAIComponent::happened(int16_t kind, NamedValues* arguments) {
     CBossAIComponent::happened(kind, arguments);
     if (kind == 16) {                                // after a stagger: she bites Samus before her
@@ -426,8 +423,8 @@ void CQueenAIComponent::happened(int16_t kind, NamedValues* arguments) {
         if (!m_staggered_last || m_bites >= CTunableCharClassQueenAIComponent::s_tunable.final_stagger_max_bites || !entity->way(Way::kAnimation)) return;
         start_action(*entity, "staggergiantbitetostagger");
         ++m_bites;
-    } else if (kind == 73 && m_state == State::kGrappled) {
-        m_state = State::kUsual;
+    } else if (kind == 73 && is_in_pull()) {
+        m_states.ask(*this, kUsual);
     }
 }
 
@@ -438,7 +435,7 @@ void CQueenAIComponent::countered(CEntity&) {
 
 void CQueenAIComponent::took_life(float much, CEntity& of, const Hit& hit) {
     if (!(much > 0) && !action_has(*entity, "Queen Roar Attack")) return;
-    if (m_state == State::kStunned) return end_stun();
+    if (is_stunned()) return end_stun();
     const auto* const colliders = dynamic_cast<const CCollisionComponent*>(entity->way(Way::kCollision));
     if (colliders && hit.m_by_collider && colliders->kind_of(*hit.m_by_collider) == kPlasmaArc) arc_took_life(much, of);
 }
