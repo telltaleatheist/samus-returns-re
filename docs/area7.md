@@ -58,7 +58,7 @@ It keeps to the floor of its arena. [omega.md](omega.md) says how it fights. All
 
 It has all of them, as the evolved one of Area 9 has.
 
-**It jumps back from a Power Bomb** (0x296824, 0x29AF3C) if it has the room. She doesn't have one yet here, so that matters only for Area 9.
+**It jumps back from a Power Bomb** (0x296824, 0x29AF3C) if it has the room. She doesn't have one yet here, so that matters only for [Area 9](area9.md).
 
 ### What it shares with the Zeta and the Gamma
 
@@ -141,4 +141,4 @@ Some 154 KB and 62 points in all: 19 for the Omega, 32 for the Diggernaut.
 
 ## What comes after: Area 9
 
-`s090_area9` loads from this elevator (tried). By its files it asks for the evolved Omega, the same classes with other numbers, and black autoads. `s100_area10` has the Metroids themselves and the Queen. Each needs a page of its own.
+One level, `s090_area9`, with three Omegas, one of them evolved: [area9.md](area9.md). By its map the evolved one can't be reached without the Power Bomb, so a game needs the Diggernaut beaten at the latest there, whatever the elevator of Area 7 asks for.
