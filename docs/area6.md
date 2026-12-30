@@ -26,7 +26,7 @@ Walked on 2026-12-29, in 37.6 minutes of the game's time. She began at the eleva
 
 The buttons were found by a program, stage by stage, with many tries from save states, in the fights too: 29,488 for `Zeta_002` alone. So the walk shows that the area can be played through, not how hard it is for a player at the first try.
 
-It was walked on the build of commit 445fc2b4, and the same buttons lead through that of 6580741f as well, to the same end.
+It was walked on the build of commit 445fc2b4, and the same buttons lead through that of 6580741f as well, to the same end. **From dd9bdda0 on they don't:** since then a creature lets go of its chosen attack as an attack ends, as in the original (0x2E6820). So `Gamma_001` chooses anew at step 19,845, with one random number more, and from there the fight goes another way. Up to that step everything is where it was. The buttons after it were made for the old fight, and she loses the new one.
 
 1. `s060_area6`: `LE_SaveStation_002`, to the left and down to `Alpha_001`, through `Door019`, and down through the blocks that give way to **the Phase Drift**. With it over the next row of such blocks to `LE_SaveStation_001`, and through `Door016` past the black wallfires to the first elevator up.
 2. `s067_area6c`: `Door002`, the gunzoos, `Door003`, and through `Door020` to **the Plasma Beam**. To the left past `LE_SaveStation001` and `LE_GrappleDest_001` to `Gamma_001`, and back to the elevator up.
