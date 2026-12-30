@@ -19,7 +19,7 @@ Pulse by pulse (0x4A4138): with `n` for how near it is, from 0 to 1, the light g
 - **Not the beaten ones:** a group whose dead are kept on the blackboard (`entity_..._deaths`, [blackboards.md](blackboards.md)) is passed over.
 - **One that flees from cave to cave** ([arenas.md](arenas.md)) counts only in the cave where it is now. As it changes the cave, the sign looks again, so it leads her after it.
 - **Some are kept secret:** in Area 7 the Omega, and in the last level the Queen and the Metroids themselves, until a script of the level has noted that she knows of them (`OmegaDiscovered`, `QueenDiscovered`, `MetroidDiscovered`).
-- Metroids that follow her as larvae (a number of the game, +0x148) have it red whatever else is near. No larva is ported yet, so ours never counts any.
+- Metroids that follow her as larvae (a number of the game, +0x148) have it red whatever else is near ([larva.md](larva.md), "The count").
 
 ## How near
 
@@ -50,7 +50,6 @@ Metroids. How far it is and on which side can't be heard: it sounds at Samus's o
 
 - **An amiibo's mark:** in the pause menu an amiibo has the map show the next Metroid (0x4E7034, 0x16C32C). The mark for that, and that the sign takes it away again as the Metroid is beaten or flees (0x1F58B0, 0x204CD4), aren't ported.
 - The camera of the Queen's grapple (0x791B28), in which she has met the Queen too, comes with the Queen.
-- The larvae of the last level (0x36A338, 0x369788), which make it red as they come after her, come with them.
 
 ## Tests
 

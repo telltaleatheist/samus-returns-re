@@ -2363,7 +2363,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001662DC	240				world	likely	related code 1.00, strength 3.7: callers, neighbors, callees	src/game/world/blocks.cpp Blocks::make_group	blocks blocks_real	
 001663CC	12	4	returns constant	743	world	high	file 743: reads its variable 00791F08			
 001663D8	12	4	returns constant	356	enemies	high	file 356: reads its variable 00782FD8			
-001663E4	300	24			unknown	none	no evidence			
+001663E4	300	24			unknown	none	no evidence	src/game/world/boss_checkpoints.cpp BossCheckpoints::arrived	boss_checkpoints	
 00166510	856	16			world	weak	related code 0.83, strength 2.5: callers, neighbors			
 00166868	96	8			world	likely	related code 0.90, strength 2.8: callers, neighbors			
 001668C8	7036	100			world	high	read: reads a level's actors	src/game/world/scenario.cpp read_list	scenario_list scenario_list_real level_real	
@@ -5886,7 +5886,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002454BC	192	16			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_collision_camera_transition_override	script_calls	
 0024557C	108	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_drops_attraction_acceleration	script_calls	
 002455E8	116	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp add_made_entity_to_update_in_cutscene		
-0024565C	28	4			lua	high	in the script function table 006C6BE8			
+0024565C	28	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp open_boss_doors		
 00245678	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00245680	104	8			lua	high	in the script function table 006C6BE8	src/game/script/minimap_functions.cpp open_way_on_map_to_left	minimap_signs minimap_signs_real	
 002456E8	28	4			lua	high	in the script function table 006C6BE8			
@@ -6964,21 +6964,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028484C	940	24		189	enemies	high	file 189: between 002842CC and 00284BF8	src/game/behavior/level_path_behaviors.cpp CFollowInPathAction::begin	within drivel_in_play	
 00284BF8	172	28		189	enemies	high	class 0077D358: constructor			
 00284CA4	140	8		189	enemies	high	class 0077D358: vtable			
-00284D30	1012	24			enemies	likely	related code 0.94, strength 3.8: callers, neighbors, callees			
-00285124	788	32			enemies	likely	related code 0.93, strength 4.2: neighbors, callers, shared data			
+00284D30	1012	24			enemies	likely	related code 0.94, strength 3.8: callers, neighbors, callees	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::go_to	larvae	
+00285124	788	32			enemies	likely	related code 0.93, strength 4.2: neighbors, callers, shared data	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::set_off	larvae	
 00285438	68	4	create	191	enemies	high	class 0077D470: create			
-0028547C	368	32		191	enemies	high	file 191: between 00285438 and 002855EC			
+0028547C	368	32		191	enemies	high	file 191: between 00285438 and 002855EC	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::say_how	larvae	
 002855EC	1052	48		191	enemies	high	file 191: reads its variable 0077D490			
-00285A08	404	24		191	enemies	high	file 191: between 002855EC and 00286108			
-00285B9C	1060	68		191	enemies	high	file 191: between 002855EC and 00286108			
-00285FC0	8			191	enemies	high	file 191: between 002855EC and 00286108			
+00285A08	404	24		191	enemies	high	file 191: between 002855EC and 00286108	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::follow	larvae	
+00285B9C	1060	68		191	enemies	high	file 191: between 002855EC and 00286108	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::run	larvae larvae_in_play	
+00285FC0	8			191	enemies	high	file 191: between 002855EC and 00286108	src/game/behavior/larva_behaviors.h CFollowTargetAction	larvae	
 00285FC8	308	12		191	enemies	high	file 191: between 002855EC and 00286108			
 002860FC	12			191	enemies	high	file 191: between 002855EC and 00286108			
-00286108	1232	884	fields	191	enemies	high	class 0077D470: fields			
-002865D8	804	44		191	enemies	high	file 191: reads its variable 0077D490			
-002868FC	2428	56		191	enemies	high	file 191: between 002865D8 and 002872FC			
+00286108	1232	884	fields	191	enemies	high	class 0077D470: fields	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::declare	larvae	
+002865D8	804	44		191	enemies	high	file 191: reads its variable 0077D490	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::ends	larvae	
+002868FC	2428	56		191	enemies	high	file 191: between 002865D8 and 002872FC	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::begin	larvae larvae_in_play	
 00287278	132	16		191	enemies	high	file 191: between 002865D8 and 002872FC			
-002872FC	432	64		191	enemies	high	class 0077D470: constructor			
+002872FC	432	64		191	enemies	high	class 0077D470: constructor	src/game/behavior/larva_behaviors.h CFollowTargetAction	larvae	
 002874AC	176	8		191	enemies	high	class 0077D470: vtable			
 0028755C	64	4	create	281	enemies	high	class 0078050C: create			
 0028759C	4		fields	281	enemies	high	class 0078050C: fields			
@@ -7264,8 +7264,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00290FDC	68	4		418	bosses	high	file 418: between 00290FD8 and 00291020	src/game/behavior/gamma_behaviors.cpp CGammaWantsFleeCondition::holds	gamma_in_play	
 00291020	16			418	bosses	high	class 00785458: vtable			
 00291030	64	4	create	239	enemies	high	class 0077EE2C: create			
-00291070	4		fields	239	enemies	high	class 0077EE2C: fields			
-00291074	44			239	enemies	high	file 239: between 00291070 and 002910A0			
+00291070	4		fields	239	enemies	high	class 0077EE2C: fields	src/game/behavior/larva_behaviors.h CHasAttackOrderCondition	larvae	
+00291074	44			239	enemies	high	file 239: between 00291070 and 002910A0	src/game/behavior/larva_behaviors.cpp CHasAttackOrderCondition::holds	larvae	
 002910A0	16			239	enemies	high	class 0077EE2C: vtable			
 002910B0	80	8	create	243	enemies	high	class 0077F05C: create			
 00291100	72	40	fields	243	enemies	high	class 0077F05C: fields	src/game/behavior/path_behaviors.cpp CHasSpaceInPathCondition::declare	acid_tsumuri_in_play	
@@ -7376,8 +7376,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00296354	420	76		217	enemies	high	class 0077E254: constructor			
 002964F8	144	4		217	enemies	high	class 0077E254: vtable			
 00296588	100	12	create	254	bosses	high	class 0077F654: create			
-002965EC	148	80	fields	254	bosses	high	class 0077F654: fields			
-00296680	264	8		254	bosses	high	file 254: between 002965EC and 00296788			
+002965EC	148	80	fields	254	bosses	high	class 0077F654: fields	src/game/behavior/larva_behaviors.cpp CCanMetroidAttackCondition::declare	larvae	
+00296680	264	8		254	bosses	high	file 254: between 002965EC and 00296788	src/game/behavior/larva_behaviors.cpp CCanMetroidAttackCondition::holds	larvae	
 00296788	56	12		254	bosses	high	class 0077F654: sets its vtable			
 002967C0	36	4		254	bosses	high	class 0077F654: vtable			
 002967E4	64	4	create	514	bosses	high	class 00788D08: create	src/game/behavior/omega_behaviors.h	omega_in_play	
@@ -7413,9 +7413,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00297CEC	172	12		251	enemies	high	file 251: between 00297CA4 and 00297D98			
 00297D98	16			251	enemies	high	class 0077F4B0: vtable			
 00297DA8	64	4	create	225	enemies	high	class 0077E6C0: create			
-00297DE8	248	20		225	enemies	high	file 225: reads its variable 007181AC			
-00297EE0	8			225	enemies	high	file 225: between 00297DE8 and 00297EE8			
-00297EE8	4		fields	225	enemies	high	class 0077E6C0: fields			
+00297DE8	248	20		225	enemies	high	file 225: reads its variable 007181AC	src/game/behavior/larva_behaviors.cpp CForceRelaxWhenTargetIsClose::run	larvae	
+00297EE0	8			225	enemies	high	file 225: between 00297DE8 and 00297EE8	src/game/behavior/larva_behaviors.h CForceRelaxWhenTargetIsClose	larvae	
+00297EE8	4		fields	225	enemies	high	class 0077E6C0: fields	src/game/behavior/larva_behaviors.h CForceRelaxWhenTargetIsClose	larvae	
 00297EEC	16			225	enemies	high	class 0077E6C0: vtable			
 00297EFC	76	4	create	209	enemies	high	class 0077DE0C: create			
 00297F48	52			209	enemies	high	file 209: between 00297EFC and 00297F84	src/game/behavior/gamma_behaviors.cpp CGenerateNavigablePathAction::run		
@@ -10743,18 +10743,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003691EC	16			911	samus	high	class 0079AD90: vtable			
 003691FC	264	8		911	samus	high	class 0079AD90: vtable	src/game/world/inventory_component.cpp CInventoryComponent	script_items	
 00369304	100	8	create	488	bosses	high	class 00787ED0: create			
-00369368	280	8		488	bosses	high	file 488: between 00369304 and 00369480			
+00369368	280	8		488	bosses	high	file 488: between 00369304 and 00369480	src/game/world/larva_ai.cpp CMetroidAIComponent::add_door	larvae_in_play	
 00369480	60	4		488	bosses	high	class 00787ED0: accessor			
-003694BC	112			488	bosses	high	class 00787ED0: vtable			
-0036952C	244	56	fields	488	bosses	high	class 00787ED0: fields			
-00369620	300	12		488	bosses	high	file 488: between 0036952C and 0036974C			
+003694BC	112			488	bosses	high	class 00787ED0: vtable	src/game/world/larva_ai.cpp CMetroidAIComponent::put_away	larvae	
+0036952C	244	56	fields	488	bosses	high	class 00787ED0: fields	src/game/world/larva_ai.cpp CMetroidAIComponent::declare	larvae	
+00369620	300	12		488	bosses	high	file 488: between 0036952C and 0036974C	src/game/world/larva_ai.cpp CMetroidAIComponent::add_point	larvae_in_play	
 0036974C	60	4		488	bosses	high	class 00787ED0: accessor			
-00369788	2992	88		488	bosses	high	file 488: between 0036974C and 0036A338			
-0036A338	388	12		488	bosses	high	class 00787ED0: vtable			
-0036A4BC	308	8		487	bosses	high	file 487: reads its variable 00787DFC			
+00369788	2992	88		488	bosses	high	file 488: between 0036974C and 0036A338	src/game/world/larva_ai.cpp CMetroidAIComponent::died	larvae larvae_in_play	
+0036A338	388	12		488	bosses	high	class 00787ED0: vtable	src/game/world/larva_ai.cpp CMetroidAIComponent::step	larvae larvae_in_play	
+0036A4BC	308	8		487	bosses	high	file 487: reads its variable 00787DFC	src/game/world/larva_ai.cpp CMetroidAIComponent::met_hit	larvae larvae_in_play	
 0036A5F0	4				bosses	likely	related code 1.00, strength 2.0: neighbors			
 0036A5F4	24			488	bosses	high	class 00787ED0: vtable			
-0036A60C	172	28		488	bosses	high	file 488: reads its variable 00733C38			
+0036A60C	172	28		488	bosses	high	file 488: reads its variable 00733C38	src/game/world/larva_ai.cpp CMetroidAIComponent::push_aside	larvae	
 0036A6B8	104	4		488	bosses	high	class 00787ED0: vtable			
 0036A720	4			786	enemies	high	class 007937C4: vtable			0036A724
 0036A724	12			795	enemies	high	class 00793C8C: vtable	src/game/world/projectile_movement.cpp CProjectileMovement::start	projectiles	
@@ -11682,14 +11682,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A3814	56	4		356	enemies	high	file 356: reads its variable 0072542C			
 003A384C	140	8		356	enemies	high	class 00782FD8: vtable			
 003A38D8	16			356	enemies	high	class 00782FD8: vtable			
-003A38E8	4				lua	weak	related code 0.60, strength 1.5: callers			003A38EC
-003A38EC	152				unknown	none	no evidence			
-003A3984	80				samus	weak	related code 0.83, strength 1.7: callers, neighbors			
-003A39D4	376	4			bosses	weak	related code 0.77, strength 1.5: callers			
+003A38E8	4				lua	weak	related code 0.60, strength 1.5: callers	src/game/world/boss_checkpoints.cpp BossCheckpoints::open_doors	boss_checkpoints	003A38EC
+003A38EC	152				unknown	none	no evidence	src/game/world/boss_checkpoints.cpp BossCheckpoints::open_doors	boss_checkpoints larvae_in_play	
+003A3984	80				samus	weak	related code 0.83, strength 1.7: callers, neighbors	src/game/world/boss_checkpoints.cpp BossCheckpoints::forget_doors	boss_checkpoints larvae_in_play	
+003A39D4	376	4			bosses	weak	related code 0.77, strength 1.5: callers	src/game/world/boss_checkpoints.cpp BossCheckpoints::open_doors_if_all_died	boss_checkpoints larvae_in_play	
 003A3B4C	408	28			lua	weak	related code 0.77, strength 1.5: callers	src/game/world/boss_checkpoints.cpp BossCheckpoints::near	boss_checkpoints	
 003A3CE4	1096	40			unknown	none	no evidence	src/game/world/boss_checkpoints.cpp BossCheckpoints::fight_began	boss_checkpoints	
 003A412C	56	4			bosses	weak	related code 0.79, strength 1.8: callers	src/game/world/boss_checkpoints.cpp BossCheckpoints::boss_died	boss_checkpoints	
-003A4164	440				unknown	none	no evidence			
+003A4164	440				unknown	none	no evidence	src/game/world/boss_checkpoints.cpp BossCheckpoints::shut_doors	boss_checkpoints larvae_in_play	
 003A431C	176	48	create	139	samus	high	class 0077B818: create	src/game/world/aim_component.cpp CCharClassAimComponent	registrations	
 003A43CC	948	540	fields	139	samus	high	class 0077B818: fields	src/game/world/aim_component.cpp CCharClassAimComponent::declare	registrations	
 003A4780	16			139	samus	high	class 0077B818: vtable			
@@ -12974,8 +12974,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F3654	40			439	enemies	high	file 439: between 003F3650 and 003F367C	src/game/world/gravitt_ai.cpp CGravittAdamantAIComponent::met_hit	gravitt_claws stronger_in_play	
 003F367C	16			439	enemies	high	class 0078619C: vtable	src/game/world/gravitt_ai.h	gravitt_claws stronger_in_play	
 003F368C	80	4	create	716	bosses	high	class 00790F5C: create			
-003F36DC	108	4		716	bosses	high	file 716: between 003F368C and 003F3748			
-003F3748	4		fields	716	bosses	high	class 00790F5C: fields			
+003F36DC	108	4		716	bosses	high	file 716: between 003F368C and 003F3748	src/game/world/larva_ai.cpp CLarvaMetroidLifeComponent::lets_through	larvae	
+003F3748	4		fields	716	bosses	high	class 00790F5C: fields	src/game/world/larva_ai.h CLarvaMetroidLifeComponent	larvae	
 003F374C	20			716	bosses	high	file 716: between 003F3748 and 003F3760			
 003F3760	16			716	bosses	high	class 00790F5C: vtable			
 003F3770	36			790	bosses	high	class 007939DC: vtable	src/game/world/diggernaut_rock.cpp CManicMinerBotRockMovement::start	diggernaut_rocks diggernaut_rocks_in_play	
@@ -13299,7 +13299,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004058F0	160	8		763	world	high	file 763: between 0040573C and 00405990	src/game/world/save_station_component.cpp	usables, new_game_in_play	
 00405990	40	4		763	world	high	class 00792B00: vtable	src/game/world/save_station_component.cpp	usables	
 004059B8	432				world	weak	related code 0.62, strength 1.0: neighbors	src/game/world/ai_path_following.cpp FollowingMode::go_to	ai	
-00405B68	448	4			unknown	none	no evidence			
+00405B68	448	4			unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::go_ahead	larvae	
 00405D28	588	20			bosses	weak	related code 0.84, strength 1.7: vtable, neighbors	src/game/world/ai_path_following.cpp FollowingMode::released	ai	
 00405F74	528				bosses	weak	related code 0.71, strength 1.8: vtable, neighbors	src/game/world/ai_path_following.cpp FollowingMode::take	ai	
 00406184	1748	28			unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::find_path	ai	
@@ -13441,9 +13441,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00412E78	120	8		149	enemies	high	class 0077BD84: vtable	src/game/world/init_selector_attack.h		
 00412EF0	4			487	bosses	high	class 00787DDC: vtable	src/game/world/init_selector_attack.h		
 00412EF4	4			487	bosses	high	class 00787DDC: vtable			
-00412EF8	164			487	bosses	high	class 00787DDC: vtable			
-00412F9C	76	4	create	487	bosses	high	class 00787DDC: create			
-00412FE8	4		fields	487	bosses	high	class 00787DDC: fields			
+00412EF8	164			487	bosses	high	class 00787DDC: vtable	src/game/world/larva_ai.h CCharClassMetroidAIComponent	actor_files	
+00412F9C	76	4	create	487	bosses	high	class 00787DDC: create	src/game/world/larva_ai.h CCharClassMetroidAIComponent	actor_files	
+00412FE8	4		fields	487	bosses	high	class 00787DDC: fields	src/game/world/larva_ai.h CCharClassMetroidAIComponent	actor_files	
 00412FEC	8		create	487	bosses	high	class 00787E44: create			
 00412FF4	844	148	fields	487	bosses	high	class 00787E44: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassMetroidAIComponent::declare	registrations	
 00413340	16			487	bosses	high	class 00787E44: vtable			
@@ -14782,15 +14782,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00444BBC	28	4		609	bosses	high	class 0078C4BC: vtable	src/game/world/zeta_fire.h CCharClassZetaGroundFireBurstAttack	registrations	
 00444BD8	16	4		609	bosses	high	class 0078C4BC: vtable	src/game/world/zeta_fire.h CCharClassZetaGroundFireBurstAttack	registrations	
 00444BE8	244	4		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_grapple.cpp toward	samus_hangs_at_points grapple_hang_in_play	
-00444CDC	336	12			unknown	none	no evidence			
-00444E2C	1548	28		1065	unknown	none	no evidence			
-00445438	640			1065	unknown	none	no evidence			
-004456B8	1340	28		1065	unknown	none	no evidence			
-00445BF4	772	20		1065	bosses	weak	related code 0.65, strength 1.0: shared data			
-00445EF8	48	4		1065	unknown	none	no evidence			
-00445F28	456				enemies	weak	related code 0.69, strength 1.0: neighbors			
+00444CDC	336	12			unknown	none	no evidence	src/game/world/ai_steering.cpp SteeringMode::turns_back	larvae	
+00444E2C	1548	28		1065	unknown	none	no evidence	src/game/world/ai_steering.cpp SteeringMode::steer	larvae	
+00445438	640			1065	unknown	none	no evidence	src/game/world/ai_steering.cpp SteeringMode::take	larvae	
+004456B8	1340	28		1065	unknown	none	no evidence	src/game/world/ai_steering.cpp SteeringMode::keep_off	larvae	
+00445BF4	772	20		1065	bosses	weak	related code 0.65, strength 1.0: shared data	src/game/world/ai_steering.cpp SteeringMode::step	larvae	
+00445EF8	48	4		1065	unknown	none	no evidence	src/game/world/ai_steering.cpp SteeringMode::begins	larvae	
+00445F28	456				enemies	weak	related code 0.69, strength 1.0: neighbors	src/game/world/ai_steering.cpp SteeringMode::take	larvae	
 004460F0	200	8			enemies	likely	related code 0.92, strength 2.4: callers, neighbors			
-004461B8	276	12			enemies	weak	related code 0.62, strength 2.5: neighbors, shared data			
+004461B8	276	12			enemies	weak	related code 0.62, strength 2.5: neighbors, shared data	src/game/world/ai_steering.h SteeringMode	larvae	
 004462CC	16	4			unknown	none	no evidence			
 004462DC	244	36	create	425	enemies	high	class 007859EC: create	src/game/world/gawron_ai.h CCharClassGawronKamikazeFlightAttack	gawron gawron_in_play	
 004463D0	4		fields	425	enemies	high	class 007859EC: fields	src/game/world/gawron_ai.h CCharClassGawronKamikazeFlightAttack::declare	registrations	
@@ -18479,7 +18479,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A5ADC	12	4	returns constant	258	enemies	high	class 0077F884: vtable			
 005A5AE8	12	4	returns constant	339	bosses	high	class 00782664: vtable			
 005A5AF4	12	4	returns constant	217	enemies	high	class 0077E254: vtable			
-005A5B00	200	4			bosses	weak	related code 0.71, strength 2.5: callers, neighbors			
+005A5B00	200	4			bosses	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/behavior/larva_behaviors.cpp CCanMetroidAttackCondition::sees_player	larvae	
 005A5BC8	12	4	returns constant	254	bosses	high	class 0077F654: vtable			
 005A5BD4	12	4	returns constant	514	bosses	high	class 00788D08: vtable	src/game/behavior/omega_behaviors.h	omega_in_play	
 005A5BE0	12	4	returns constant	181	samus	high	class 0077CEF8: vtable			
@@ -19046,8 +19046,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B6B88	528	16		158	enemies	high	class 0077C270: vtable	src/game/world/init_selector_attack.cpp CCharClassInitSelectorAttack::choose	arachnus_attacks arachnus_in_play	
 005B6D98	12	4	returns constant	158	enemies	high	class 0077C270: vtable	src/game/world/init_selector_attack.h		
 005B6DA4	12	4	returns constant	911	samus	high	class 0079AD90: vtable			
-005B6DB0	8				samus	weak	related code 0.67, strength 1.0: neighbors			
-005B6DB8	8				bosses	weak	related code 0.67, strength 1.0: neighbors			
+005B6DB0	8				samus	weak	related code 0.67, strength 1.0: neighbors	src/game/world/larva_ai.h CMetroidAIComponent	larvae	
+005B6DB8	8				bosses	weak	related code 0.67, strength 1.0: neighbors	src/game/world/larva_ai.h CMetroidAIComponent	larvae	
 005B6DC0	12	4	returns constant	488	bosses	high	class 00787ED0: vtable			
 005B6DCC	72				unknown	none	no evidence	src/game/world/projectile_movement.cpp CProjectileMovement::layers	missiles_among_shapes	
 005B6E14	12	4	returns constant	795	enemies	high	class 00793C8C: vtable			
@@ -19575,9 +19575,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C4F0C	456	16		149	enemies	high	class 0077BD84: vtable	src/game/world/init_selector_attack.cpp CCharClassInitSelectorAttack::action	arachnus_attacks arachnus_in_play	
 005C50D4	728	12		149	enemies	high	file 149: between 005C4F0C and 005C53AC	src/game/world/init_selector_attack.cpp CCharClassInitSelectorAttack::look_for_room	arachnus_attacks arachnus_in_play	
 005C53AC	12	4	returns constant	149	enemies	high	class 0077BD84: vtable	src/game/world/init_selector_attack.h		
-005C53B8	16			487	bosses	high	class 00787DDC: vtable			
-005C53C8	60	4		487	bosses	high	class 00787DDC: vtable			
-005C5404	8			487	bosses	high	class 00787DDC: vtable			
+005C53B8	16			487	bosses	high	class 00787DDC: vtable	src/game/world/larva_ai.h CCharClassMetroidAIComponent	larvae	
+005C53C8	60	4		487	bosses	high	class 00787DDC: vtable	src/game/world/larva_ai.cpp CCharClassMetroidAIComponent::struck	larvae	
+005C5404	8			487	bosses	high	class 00787DDC: vtable	src/game/world/larva_ai.h CCharClassMetroidAIComponent	larvae	
 005C540C	12	4	returns constant	487	bosses	high	class 00787E44: vtable			
 005C5418	12	4	returns constant	487	bosses	high	class 00787DDC: vtable			
 005C5424	12	4	returns constant	793	enemies	high	class 00793B80: vtable			
@@ -19995,7 +19995,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CDBFC	40				unknown	none	no evidence	src/game/world/ground_path.cpp GroundPath::add	ways ways_real	
 005CDC24	232	4			unknown	none	no evidence	src/game/world/ground_path.cpp square_to_line	ground_walk	
 005CDD0C	36				collision	likely	called only by 0053C2AC and what it calls			
-005CDD30	88				collision	weak	related code 0.82, strength 2.0: neighbors			
+005CDD30	88				collision	weak	related code 0.82, strength 2.0: neighbors	src/game/world/ai_steering.cpp SteeringMode::take	larvae	
 005CDD88	564				collision	likely	called only by 0053C2AC and what it calls			
 005CDFBC	400	8			collision	weak	related code 0.69, strength 1.0: neighbors	src/game/collision/shape.cpp	shape_boxes	
 005CE14C	56				unknown	none	no evidence	src/game/collision/space.cpp	lines_in_space lines_in_levels shapes_and_polygons shapes_in_levels	

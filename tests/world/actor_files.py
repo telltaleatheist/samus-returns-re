@@ -34,7 +34,7 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassAlphaAIComponent", "CCharClassElevatorUsableComponent", "CCharClassGrabComponent", "CCharClassMetroidDNAUsableComponent", "CCharClassMoheekAIComponent", "CCharClassAlphaElectricMineMovement",
           "CCharClassGravittAIComponent", "CCharClassDummyMovement", "CCharClassBombFanComponent", "CCharClassChuteLeechAIComponent", "CCharClassHornoadSpit", "CCharClassDrivelAIComponent",
           "CCharClassDrivelStrongerAIComponent", "CCharClassDrivelStrongAcidBombMovement", "CCharClassGunzooAIComponent",
-          "CCharClassTsumuriAIComponent", "CCharClassTsumuriAttackComponent", "CCharClassSceneModelAnimationComponent", "CCharClassPersistenceComponent",
+          "CCharClassMetroidAIComponent", "CCharClassTsumuriAIComponent", "CCharClassTsumuriAttackComponent", "CCharClassSceneModelAnimationComponent", "CCharClassPersistenceComponent",
           "CCharClassGammaAIComponent", "CCharClassGammaMovement",
           "CCharClassMotoAIComponent", "CCharClassRockIcicleAIComponent", "CCharClassWallfireFlameAIComponent", "CCharClassWallfireFlameBlackAIComponent",
           "CCharClassBlockingPlantAIComponent",
@@ -79,7 +79,7 @@ ARACHNUS_FIELDS += [("f", 0x218), ("s", 0x240), ("v", 0x244), ("f", 0x2D4), ("f"
 BILLBOARD_FIELDS = [("s" if at in (0x44, 0x74, 0x78, 0x80, 0x8C, 0x90, 0x94, 0x9C, 0xA8) else "b" if at == 0x88 else "f", at) for at in range(0x30, 0xB8, 4)]
 FIGHTERS = [0x6DB100, 0x6DB1EC, 0x6DF494, 0x6DD998, 0x6DA244, 0x6DB2A8, 0x6DFA5C]   # the tables of an Alpha's, a Gamma Metroid's, a Zeta's, an Omega's, the Diggernaut's and both Arachnus's AI settings, which are changed after reading: its tree and attacks are left out (0x438520)
 PLAIN = ["CInputComponent", "CGammaElectricPulse"]
-BY_ANCESTOR = ["CTsumuriAcidDroolCollision", "CBossLifeComponent", "CLarvaMetroidLifeComponent"]
+BY_ANCESTOR = ["CTsumuriAcidDroolCollision", "CBossLifeComponent"]
 animations, places, records, components, without_fields, initializers = {}, {}, {}, [], [], []
 fields, seen = {}, set()   # of each settings class by its name: what a file can set, its parents' too, if a file can have it; and the classes that a run had
 

@@ -78,7 +78,7 @@ A fight's checkpoint isn't one that is made as it begins, but the game as it was
 4. **The boss dies** (0x3A412C): the names are forgotten, and it is noted that it is dead.
 5. **She is put at a start point** (in 0x14C0C0): at one of the two names, the game now is copied to the fourth board again; at any other, all is forgotten.
 
-The object also has two lists for bosses that aren't ported (0x3A4164, 0x3A3984, `BossCheckPointManagerForceUnlockDoors` 0x24565C).
+The object also keeps **the doors of a room that are shut until all in it are dead** (0x3A4164), which only the Metroids of Area 10 have it do: [larva.md](larva.md), "The doors". It has a list of the doors and one of the spawn points, with room for three each.
 
 ## What isn't ported
 

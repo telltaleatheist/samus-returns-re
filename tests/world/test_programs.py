@@ -101,6 +101,8 @@ program("autoad", target="autoad_probe", script="tests/world/autoad.py", needs=[
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py", "tests/world/patrol.py", "tests/world/crawl.py", "tests/world/gotos.py"])
 program("ways_back", target="ai_probe", script="tests/world/ways_back.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py", "tests/world/patrol.py", "tests/world/crawl.py"])
+program("larvae", target="larva_ai_probe", script="tests/world/larvae.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py", "tests/world/patrol.py", "tests/world/crawl.py"])
 program("enemy_movement", target="enemy_movement_probe", script="tests/world/enemy_movement.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("ground_walk", target="enemy_movement_probe", script="tests/world/ground_walk.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/enemy_movement.py", "tests/world/nav_ways.py"])
@@ -387,6 +389,9 @@ program("diggernaut_by_keys_2", target="diggernaut_by_keys_probe", needs=["MSR_D
 program("diggernaut_by_keys_3", target="diggernaut_by_keys_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("diggernaut_by_keys_4", target="diggernaut_by_keys_probe", needs=["MSR_DUMP"], arguments=["4"])
 program("diggernaut_by_keys_5", target="diggernaut_by_keys_probe", needs=["MSR_DUMP"], arguments=["5"])
+program("larvae_in_play", target="larvae_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("larvae_in_play_2", target="larvae_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("larvae_in_play_3", target="larvae_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("zeta_climbs_in_play", target="zeta_climbs_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_attacks_in_play", target="zeta_attacks_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_fire_in_play", target="zeta_fire_in_play_probe", needs=["MSR_DUMP"])

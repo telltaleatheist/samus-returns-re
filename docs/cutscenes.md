@@ -172,6 +172,8 @@ The sign's item is `ITEM_FAKE_POWER_BOMB`, which no script or actor of the game 
 
 **The Diggernaut's death** (`manicminerbotdeath`), one take, 879 steps, begun by the machine's own script as it dies. It bursts, sparks and falls with its arm through the wall; a sphere rolls out of it, and Samus shoots at what still glows. She stands beside the sphere as it ends. What comes then is in [diggernaut.md](diggernaut.md), "Its end".
 
+**The first Metroid of Area 10** (`intrometroidboss`), 267 steps, begun by the script of `s100_area10` as Samus comes through `TG_Intro_Larva`. She walks in, and the Metroid hangs there in the dark. As it ends the first of the level's ten is there ([larva.md](larva.md)).
+
 **What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 140 and 165.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 

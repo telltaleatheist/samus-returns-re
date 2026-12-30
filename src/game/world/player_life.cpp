@@ -1,3 +1,4 @@
+#include "game/world/boss_checkpoints.h"
 #include "game/world/player_life.h"
 
 #include <algorithm>
@@ -325,6 +326,7 @@ void CPlayerLifeComponent::died(State before, const Hit* hit) {
     if (auto* const moves = static_cast<CPlayerMovement*>(entity->way(Way::kPlayerMovement))) moves->dies();
     for (const char* const function : {"guicallbacks.OnPlayerDead", "logiccallbacks.OnPlayerDead", "CurrentScenario.OnPlayerDead"}) tell_scripts(function);
     if (begin_end()) m_cannot_be_hurt = true;
+    boss_checkpoints().forget_doors();
 }
 
 void CPlayerLifeComponent::came_alive(State before) {

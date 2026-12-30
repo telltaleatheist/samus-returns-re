@@ -282,6 +282,11 @@ int set_boss_checkpoints(lua_State* L) {
     return 0;
 }
 
+int open_boss_doors(lua_State*) {
+    game::boss_checkpoints().open_doors();
+    return 0;
+}
+
 int set_drops_attraction_radius(lua_State* L) {
     int32_t radius = 0;
     if (read_arguments(L, "i", &radius)) game::flying_drops().m_attraction_radius = static_cast<float>(radius);

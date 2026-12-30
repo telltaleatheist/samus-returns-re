@@ -272,7 +272,9 @@ With `LinkType` 4, 7, 8 or 9 an effect doesn't hang on anything. The part itself
 
 Without that joint it goes by 0, 0, 0. It ends as the effect is given back, or with the part (0x24A07C). A bomb's pulse goes by 4, until 0.14 seconds after the bomb went off (0x2A4ECC).
 
-**Left out** of the part, each named in the log once when it comes up: the lightning of a Gamma Metroid (kind 5 of 0x2657FC, 3 calls). The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool`, `FXCreateCustomMaterial` and `InitVulnerableFX`, and those that no file has.
+**A material of its own** (`FXCreateCustomMaterial`, at 0x26B3A4) is asked for by the actor file: a name, the material's file, the meshes that it is for, and whether it is on at first. It lies on those meshes of the creature's model, or on all of it without any, and is then switched on and off by its name like any other. So the Diggernaut's head and the Omega's ribs flash as they are hit, and an Omega goes to pieces as it dies.
+
+**Left out** of the part, each named in the log once when it comes up: the lightning of a Gamma Metroid (kind 5 of 0x2657FC, 3 calls). The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool` and `InitVulnerableFX`, and those that no file has.
 The other materials that all share (0x1A3BEC): what lies on a boss that nothing hurts (`immune.bcmdl`, 0x26694C) and on what is selected (`selected_hi.bcmdl`, `selected_lo.bcmdl`, 0x267A40).
 What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4) and as she changes (0x267434). Apart from the missile and the bomb, whoever switches an effect by its name in code (0x26A488, 0x1C5C40, 0x17FF4C) doesn't do so yet.
 

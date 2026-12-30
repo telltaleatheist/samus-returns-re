@@ -141,7 +141,6 @@ When the special plate comes off, the level's script turns two models off, takes
 
 - **Smoothing** (`CInterpolationComponent`) is ported: [smoothing.md](smoothing.md).
 - **Scripts:** beside those above, `GUI.ElevatorStartUseActionStep1InnerArea` 0x2450A8 locks the lower screen in a ride, as two others do at the Beam Burst (0x237674, 0x245B4C; [menus.md](menus.md), "The lock of the panels"). A few scripts of creatures fail, as they call parts that aren't ported.
-- **Effects:** `FXCreateCustomMaterial` is asked for in 3b and 3c; no other kind is missing in the log.
 - **An action's event 151** comes up in many places and isn't ported.
 
 ## The purple glow after a pool has drained

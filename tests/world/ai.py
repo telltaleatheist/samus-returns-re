@@ -438,10 +438,10 @@ class Original:
         if n := self.navigation:
             mode, x = word(n + 0x60), lambda at, count: " ".join(f"{each:x}" for each in guest.words(at, count))
             yield f"goes {byte(n + 0x2D)} {x(n + 0x30, 10)} {byte(n + 0x2401)}" + (f" by {word(mode + 8)} {x(mode + 0x10, 7)}" if mode else "") + (
-                f" held '{guest.said(n + 0x2404)}' {x(n + 0x2408, 4)}") + ("" if not mode or word(mode + 8) != 2 else " on " + " ".join(
+                f" held '{guest.said(n + 0x2404)}' {x(n + 0x2408, 4)}") + ("" if not mode or word(mode + 8) not in (2, 4) else " on " + " ".join(
                     "none" if each == 0x80000001 else str(signed_of(each)) for each in (word(mode + 0x64), 0x80000001 if word(mode + 0x64) == 0x80000001 else word(mode + 0x68), word(mode + 0x74), byte(mode + 0x80), byte(self.movement + 0x140)))
                     + f" {x(mode + 0x78, 2)} {x(mode + 0x8C, 2)} {x(mode + 0x9C, 3)} " + (self.paths[word(mode + 0xD4)] if byte(mode + 0xD8) else "-"))
-            if mode and word(mode + 8) == 2 and 0x80000001 < word(mode + 0x64):
+            if mode and word(mode + 8) in (2, 4) and 0x80000001 < word(mode + 0x64):
                 yield f"way to {signed(mode + 0x6C)}" + "".join(f" {x(mode + 0x148 + 0x18 * i, 2)}" for i in range(word(mode + 0x13C)))
 
     def kept(self):

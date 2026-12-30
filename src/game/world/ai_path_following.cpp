@@ -80,6 +80,16 @@ const Vector3* FollowingMode::following(int32_t place, int32_t way, int32_t* num
     return its(next);
 }
 
+bool FollowingMode::goes_to_last() const {
+    constexpr float kHardly = 0x1p-23f;
+    const LevelPath* const path = m_follow.path.value_or(nullptr);
+    const Vector3* const its = places_of(path) > 0 ? place_of(m_at) : nullptr;
+    if (!its) return false;
+    const Vector3& last = path->lines[0].back();
+    const auto differ = [](float a, float b) { return kHardly <= std::fabs(canonical(a - b)); };
+    return !differ(its->x, last.x) && !differ(its->y, last.y) && !differ(its->z, last.z);
+}
+
 // FIX (A): the original never ends on a path without an end whose places are all one.
 bool FollowingMode::turns_round_within(float far) const {
     if (!places_of(m_follow.path.value_or(nullptr))) return false;
@@ -180,13 +190,28 @@ bool FollowingMode::is_there() const {
     return !(plane::dot(m_way_there, way) > 0) || canonical(at * at) > plane::dot(way, way);
 }
 
+bool FollowingMode::goes_on() {
+    const int32_t count = places_of(m_follow.path.value_or(nullptr));
+    int32_t next = m_at + m_way, its_way = m_way;
+    if (m_at < 0) {
+        next = m_at + 1 < 0 ? m_at + 1 : m_first;
+    } else if (next < 0 || next >= count) {
+        if (m_follow.type == PathOrder::Type::kPingPong)
+            its_way = -m_way, next = m_at - m_way;
+        else if (m_follow.type == PathOrder::Type::kLoop)
+            next = m_way > 0 ? 0 : count - 1;
+    }
+    if (!go_to(next)) return false;
+    m_way = its_way;
+    return true;
+}
+
 // The point runs on along the path until it is as far from the creature as that looks ahead, or the path ends.
 // FIX (A): the original never ends on a path without an end that stays nearer than that, or of one place; and reads through null when there is no next place.
 void FollowingMode::go_ahead(const Vector2& here) {
     constexpr float kHardly = 0.1f;
     constexpr int kMost = 10000;
     const float ahead = m_follow.looks_ahead.value_or(m_its->m_looks_ahead);
-    const LevelPath* const path = m_follow.path.value_or(nullptr);
     const auto to_go = [&] {
         const float its = canonical(ahead - length(plane::minus(here, m_ahead)));
         return 0 > its ? 0.0f : its;
@@ -203,18 +228,7 @@ void FollowingMode::go_ahead(const Vector2& here) {
         left = canonical(left - moved);
         if (!is_none(left, kHardly)) {
             if (!m_has_next) break;
-            const int32_t count = places_of(path);
-            int32_t next = m_at + m_way, its_way = m_way;
-            if (m_at < 0) {
-                next = m_at + 1 < 0 ? m_at + 1 : m_first;
-            } else if (next < 0 || next >= count) {
-                if (m_follow.type == PathOrder::Type::kPingPong)
-                    its_way = -m_way, next = m_at - m_way;
-                else if (m_follow.type == PathOrder::Type::kLoop)
-                    next = m_way > 0 ? 0 : count - 1;
-            }
-            if (!go_to(next)) break;
-            m_way = its_way;
+            if (!goes_on()) break;
         } else if (m_has_next) {
             left = to_go();
         }
@@ -277,7 +291,7 @@ void FollowingMode::ends(Kind) {
 
 void FollowingMode::take(const NavigationOrder& order, bool all) {
     NavigationMode::take(order, all);
-    if (order.kind != Kind::kFollowPath) return;
+    if (order.kind != Kind::kFollowPath && order.kind != Kind::kSteer) return;
     take_one(m_wanted, order.how_much, all);
     const PathOrder& its = order.follow;
     take_one(m_follow.path, its.path, all);

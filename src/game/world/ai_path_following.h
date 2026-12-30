@@ -13,7 +13,7 @@ namespace msr::game {
 // (docs/ways.md); that one's places have numbers below 0, the last one -1. vtable 0x006DCA84. @ 0x004075F4
 class FollowingMode : public NavigationMode {
  public:
-    FollowingMode() : NavigationMode(Kind::kFollowPath) {}
+    explicit FollowingMode(Kind kind = Kind::kFollowPath) : NavigationMode(kind) {}
     void begins(Kind before) override;                               // @ 0x0040720C
     void ends(Kind next) override;                                   // @ 0x00406CA8
     void step(float delta) override;                                 // @ 0x00406D08
@@ -27,6 +27,9 @@ class FollowingMode : public NavigationMode {
     bool turns_round_within(float far) const;
     // The same of another path from where it is now: whether that has a place no more than 100 higher or lower, and goes on as far from there. In 0x0030CA44, 0x003141A8
     bool has_room_along(const LevelPath& path, float far) const;
+
+    // The place that it goes to is where the last of its path is. In 0x00284D30
+    bool goes_to_last() const;
 
     static constexpr int32_t kNowhere = -0x7FFFFFFF;
 
@@ -47,6 +50,13 @@ class FollowingMode : public NavigationMode {
     std::vector<Vector3> m_way_to_path;              // +0x130, its first is where it began
     Vector3 m_offset{0, 0, 0};                       // +0x1080, while it begins again: how far from itself it looks for the path
 
+ protected:
+    bool is_there() const;                           // or has passed it. @ 0x005C49F4
+    // On to the next place. In 0x00406858, and @ 0x00405B68. Left out there: whether a block fills the polygon of that place (+0x108C).
+    bool goes_on();
+    void look_up(const Vector2& here);               // in 0x00406D08
+    void forget_order();                             // @ 0x00407458
+
  private:
     const Vector3* place_of(int32_t number) const;   // of the path, or of the way to it; null for none. @ 0x005C407C
     void find_path(const LevelPath* path);           // where it begins on it. @ 0x00406184
@@ -58,11 +68,8 @@ class FollowingMode : public NavigationMode {
     const Vector3* following(int32_t place, int32_t way, int32_t* number = nullptr) const;   // and which that is. @ 0x005C4170
     bool go_to(int32_t place);                       // false without that place. @ 0x004059B8
     void go_ahead(const Vector2& here);              // the point runs on. @ 0x00406858
-    bool is_there() const;                           // or has passed it. @ 0x005C49F4
-    void look_up(const Vector2& here);               // in 0x00406D08
     bool keeps_to_line() const;                      // in 0x00406D08, with 0x00522A50
     void come_to(float wanted, float delta);         // its share; in 0x00406D08
-    void forget_order();                             // @ 0x00407458
 };
 
 }  // namespace msr::game

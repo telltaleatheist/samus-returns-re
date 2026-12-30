@@ -116,6 +116,8 @@ def shown_file():
 
 def laid():
     """On all of the model, or on those of the named parts that it has."""
+    if not guest.arg(1):
+        return 0                                    # without a model it reads through null, and ours lays it on nothing
     its, item = of(guest.arg(0)), word(guest.arg(0) + 0x110)
     parts = [guest.said(word(item + 0x78) + 4 * i) for i in range(word(item + 0x7C))] if guest.arg(2) else []
     its["laid"] += [(guest.arg(1), part) for part in parts if part in PARTS] if parts else [(guest.arg(1), "")]
@@ -522,7 +524,7 @@ def asked(rng):
     """One step with effects that are kept by name: what it is called, and what `do` is given."""
     name = rng.choice((b"left", b"left", b"right", b"third", b"none"))
     flag, three = lambda: rng.random() < 0.5, lambda numbers: [("f", rng.choice(numbers)) for _ in range(3)]
-    asks = rng.choice(("make", "make", "make", "link", "size", "view", "starts off", "event", "event", "event", "event", "event", "script", "script", "own", "own", "own", "lit parts"))
+    asks = rng.choice(("make", "make", "make", "cover", "link", "size", "view", "starts off", "event", "event", "event", "event", "event", "script", "script", "own", "own", "own", "lit parts"))
     if asks == "event":
         kind = rng.choice((114, 115, 116, 128, 128, 130, 130, 132, 62, 86))
         if kind == 114:
@@ -554,6 +556,9 @@ def asked(rng):
     elif asks == "lit parts":
         names = [("s", rng.choice((*(part.encode() for part in PARTS), b"none"))) for _ in range(rng.randrange(4))]
         function, given = "InitDamageFX", [("i", len(names)), *names]
+    elif asks == "cover":
+        names = [("s", rng.choice((*(part.encode() for part in PARTS), b"none"))) for _ in range(rng.choice((0, 0, 1, 2)))]
+        function, how, given = "FXCreateCustomMaterial", rng.choice((0, 1, 3, 3)), [("s", name), ("s", rng.choice((b"one", b"two"))), ("i", len(names)), *names, ("b", flag())]
     elif asks == "starts off":
         function, given = "FXDisableOnStart", [("s", name)]
     else:
@@ -633,7 +638,7 @@ def drawn(rng):
                 was_put = said and said[0].split()[1:4] != [f"{bits(v):x}" for v in (1, 2, 3)]
                 found[f"{what}: {'none' if not said else 'an effect' if was_put else 'an effect that is put nowhere'}"] += 1
     least = {"on a floor that is there": 40, "burst: an effect": 40, "burst: none": 40, **{f"{how} by {link}: an effect": 25 for how in ("put", "on the floor") for link in range(4)}, **{f"put by {link}: an effect": 25 for link in range(4, 10)}, "on the floor, but going along": 5, "put by 3: an effect that is put nowhere": 10,
-             "flies": 40, "is given back": 100, "kept": 4, **{each: 50 for each in ("FXCreateAndLink", "FXDisableOnStart", "FXEnableCulling", "FXLink", "FXSetScale", *SCRIPTS)},
+             "flies": 40, "is given back": 100, "kept": 4, **{each: 50 for each in ("FXCreateAndLink", "FXCreateCustomMaterial", "FXDisableOnStart", "FXEnableCulling", "FXLink", "FXSetScale", *SCRIPTS)},
              **{f"event {kind}": 50 for kind in (62, 86, 114, 115, 116, 128, 130, 132)}, "anew": 40, "laid": 400, "laid on parts": 10, "another action": 300, "InitDamageFX": 50, **{f"own {each}": 20 for each in "IOARVS"}}
     if short := [each for each, count in least.items() if found[each] < count]:
         raise SystemExit(f"too few of {short}: {dict(found)}")

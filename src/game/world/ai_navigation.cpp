@@ -10,6 +10,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_path_following.h"
+#include "game/world/ai_steering.h"
 #include "game/world/ai_within_path.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
@@ -116,6 +117,7 @@ void CAINavigationComponent::pre_begin_play() {
         m_modes.push_back(std::make_unique<StandingMode>());
         m_modes.push_back(std::make_unique<FollowingMode>());
         m_modes.push_back(std::make_unique<WithinMode>());
+        m_modes.push_back(std::make_unique<SteeringMode>());
     }
     for (const auto& each : m_modes) each->m_entity = entity, each->m_its = dynamic_cast<const CCharClassAINavigationComponent*>(settings);
     m_next = Kind::kStand;

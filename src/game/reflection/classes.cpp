@@ -9,6 +9,7 @@
 #include "game/behavior/gamma_behaviors.h"
 #include "game/behavior/glowfly_behaviors.h"
 #include "game/behavior/goto_behaviors.h"
+#include "game/behavior/larva_behaviors.h"
 #include "game/behavior/level_path_behaviors.h"
 #include "game/behavior/path_behaviors.h"
 #include "game/behavior/path_return_behaviors.h"
@@ -79,6 +80,7 @@
 #include "game/world/hornoad_stronger_ai.h"
 #include "game/world/gravitt_ai.h"
 #include "game/world/interpolation_component.h"
+#include "game/world/larva_ai.h"
 #include "game/world/moto_ai.h"
 #include "game/world/rock_icicle.h"
 #include "game/world/moheek_ai.h"
@@ -260,6 +262,7 @@ std::span<CClass* const> all_classes() {
         &game::CFollowIdlePathAction::s_class,
         &game::CFollowInPathAction::s_class,
         &game::CFollowPathAction::s_class,
+        &game::CFollowTargetAction::s_class,
         &game::CGotoAction::s_class,
         &game::CGotoBlcPosAction::s_class,
         &game::CGotoEndOfPathAction::s_class,
@@ -284,6 +287,7 @@ std::span<CClass* const> all_classes() {
         &game::CAutoadStalkTarget::s_class,
         &game::CCheckDamageAndTurnAction::s_class,
         &game::CFleechSwarmDamageAction::s_class,
+        &game::CForceRelaxWhenTargetIsClose::s_class,
         &game::CGunzooFollowPathAction::s_class,
         &game::CSetWallfireFrequency::s_class,
         &game::CTurnWhenImpacted::s_class,
@@ -296,6 +300,7 @@ std::span<CClass* const> all_classes() {
         &game::CCurrentActionCondition::s_class,
         &game::CHasTrackAtCondition::s_class,
         &game::CCanAttackCondition::s_class,
+        &game::CHasAttackOrderCondition::s_class,
         &game::CBoolCondition::s_class,
         &game::CDistanceInPathCondition::s_class,
         &game::CFloatCondition::s_class,
@@ -306,6 +311,7 @@ std::span<CClass* const> all_classes() {
         &game::CPosOnPathCondition::s_class,
         &game::CRandomCondition::s_class,
         &game::CCanDoAcidDroolCondition::s_class,
+        &game::CCanMetroidAttackCondition::s_class,
         &game::CGlowflyShouldEnterBurrowCondition::s_class,
         &game::CIsAcidDroolInsidePathCondition::s_class,
         &game::CIsNewHomeEstablished::s_class,
@@ -533,7 +539,9 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharClassManicMinerBotAIComponent::s_class,
         &game::CManicMinerBotAIComponent::s_class,
         &game::CManicMinerBotAttackComponent::s_class,
+        &game::CCharClassMetroidAIComponent::s_class,
         &game::CTunableCharClassMetroidAIComponent::s_class,
+        &game::CMetroidAIComponent::s_class,
         &game::CCharClassMoheekAIComponent::s_class,
         &game::CMoheekAIComponent::s_class,
         &game::CMoheekElectricAttack::s_class,
@@ -723,6 +731,7 @@ std::span<CClass* const> all_classes() {
         &game::CEnemyShieldComponent::s_class,
         &game::CTunableEnemyShield::s_class,
         &game::CItemLifeComponent::s_class,
+        &game::CLarvaMetroidLifeComponent::s_class,
         &game::CPowerUpLifeComponent::s_class,
         &game::CManicMinerBotStunCameraCtrl::s_class,
         &game::CMeleeCameraCtrl::s_class,

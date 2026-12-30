@@ -63,17 +63,38 @@ struct WithinOrder {
     std::optional<Vector3> place;                    // +0x44
 };
 
-// What its AI wants. vtables 0x006E441C, to stand 0x006E4794, to follow a path 0x006E47C4, and to stay within one 0x006E4C38
+// How to steer along a path. What isn't given is off or 0, but for what is said.
+// Left out: that it keeps to the line between two places where a block fills the polygon (+0xCB, +0xD0, +0xD8), which only nodes that aren't ported ask for.
+struct SteerOrder {
+    std::optional<float> turns_back_by;              // +0x88, how much harder it brakes to turn back than it speeds up; 1 when it isn't given
+    std::optional<float> turns_back_below;           // +0x90, the cosine of the angle from its way to the place
+    std::optional<bool> turns_at_once;               // +0x95, back, without braking first
+    std::optional<bool> ends;                        // +0x97, at the path's last place; true when it isn't given
+    std::optional<bool> keeps_off;                   // +0x99, what its movement's stopping_too says
+    std::optional<float> keeps_off_beyond;           // +0x9C, while it is farther than that from the place; the square
+    std::optional<float> keeps_off_by;               // +0xA4, how hard, as many times what it speeds up by
+    std::optional<bool> keeps_off_others;            // +0xA9
+    std::optional<uint16_t> others;                  // +0xAC, the layers of those
+    std::optional<float> keeps_off_others_by;        // +0xB0
+    std::optional<bool> brakes_before;               // +0xB5, a place that it doesn't head for yet
+    std::optional<bool> is_slow_after;               // +0xB7, one that it was sent on from: at half its speed
+    std::optional<float> brakes_by;                  // +0xBC, as many times what it speeds up by
+    std::optional<float> brakes_within;              // +0xC4, of the place; the square
+    std::optional<bool> stops_at_last;               // +0xC9, the path's last place, and doesn't fly on; true when it isn't given
+};
+
+// What its AI wants. vtables 0x006E441C, to stand 0x006E4794, to follow a path 0x006E47C4, to stay within one 0x006E4C38, and to steer along one 0x006E4C84
 struct NavigationOrder {
-    enum class Kind : int32_t { kAny = 0, kStand = 1, kFollowPath = 2, kWithinPath = 3, kNone = 5 };   // 4 is left out
+    enum class Kind : int32_t { kAny = 0, kStand = 1, kFollowPath = 2, kWithinPath = 3, kSteer = 4, kNone = 5 };
 
     std::optional<Vector3> look;                     // +0x04
     std::optional<float> how_much;                   // +0x14, of its speed, 0 to 1
     std::optional<std::function<void(CEntity&)>> when_there;   // +0x1C, to call once: at the end of its path, or, for one that stands, when it has come to rest
     Kind kind = Kind::kAny;                          // +0x28
     std::optional<Vector3> place;                    // +0x2C, of one to stand: where
-    PathOrder follow;                                // +0x2C, of one to follow a path
+    PathOrder follow;                                // +0x2C, of one to follow a path, or to steer along it
     WithinOrder within;                              // +0x2C, of one to stay within a path
+    SteerOrder steer;                                // +0x88, of one to steer
 };
 
 // One of the ways to go. @ 0x00326D18
@@ -118,7 +139,7 @@ class StandingMode : public NavigationMode {
     NavigationOrder m_to_stand;                      // +0x64, of the orders of its own kind
 };
 
-// vtable 0x006D6A5C. Left out: the mode 4 (0x004461B8).
+// vtable 0x006D6A5C
 class CAINavigationComponent : public CComponent {
  public:
     using Kind = NavigationOrder::Kind;

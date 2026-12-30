@@ -1,12 +1,14 @@
 // Where Samus comes back to when she dies in a boss's fight, or after she has left it: the object at *0x0076F328. docs/checkpoints.md, "Before a boss".
 #pragma once
+#include <vector>
+
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/engine/game_object.h"
+#include "game/world/entity.h"
 
 namespace msr::game {
 
-// Left out: the doors and the names of two bosses that nothing ported tells it of (+0x3C, +0x50, by 0x003A4164), so also what lets those go (0x003A3984) and opens them for a script (0x003A38E8).
 class BossCheckpoints {
  public:
     virtual ~BossCheckpoints() = default;
@@ -18,12 +20,20 @@ class BossCheckpoints {
     void near(const char* before, const char* after, const char* group, const char* second, const char* third);
     void fight_began(const StringId& group);         // with a boss that has all its life: what was set aside is the checkpoint. @ 0x003A3CE4
     void boss_died();                                // @ 0x003A412C, with 1
-    void arrived(const StringId& start_point);       // she was put there. In 0x0014C0C0
+    void arrived(const StringId& start_point);       // she was put there. @ 0x001663E4
+
+    // The doors of the room where the larvae of Area 10 are (larva_ai.h): shut until all have died that come from these points. While any are shut, others stay as they are. @ 0x003A4164
+    void shut_doors(const std::vector<EntityHandle>& doors, const std::vector<EntityHandle>& points);
+    void open_doors_if_all_died();                   // one has. @ 0x003A39D4
+    void open_doors();                               // by a script too. @ 0x003A38EC, 0x003A38E8
+    void forget_doors();                             // she died. @ 0x003A3984
 
     String m_before{""};                             // +0x00, the start point after a death in the fight
     String m_after{""};                              // +0x14, and once she has left the fight
     String m_boss{""};                               // +0x28, the group of the last one that she fought
-    bool m_is_dead = false;                          // +0x4C, that one
+    std::vector<EntityHandle> m_points;              // +0x3C, a list with room for three in the original, as the doors are
+    bool m_is_dead = false;                          // +0x4C, that boss
+    std::vector<EntityHandle> m_doors;               // +0x50
 
  protected:
     // Virtual for the test's sake alone.

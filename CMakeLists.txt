@@ -120,6 +120,7 @@ add_library(msr_game STATIC
   src/game/behavior/gamma_behaviors.cpp
   src/game/behavior/glowfly_behaviors.cpp
   src/game/behavior/goto_behaviors.cpp
+  src/game/behavior/larva_behaviors.cpp
   src/game/behavior/level_path_behaviors.cpp
   src/game/behavior/path_behaviors.cpp
   src/game/behavior/path_return_behaviors.cpp
@@ -393,6 +394,7 @@ add_library(msr_game STATIC
   src/game/world/diggernaut_vortex.cpp
   src/game/world/diggernaut_rock.cpp
   src/game/world/diggernaut_rocks.cpp
+  src/game/world/larva_ai.cpp
   src/game/world/laser_show.cpp
   src/game/world/diggernaut_chase.cpp
   src/game/world/faction_component.cpp
@@ -493,6 +495,7 @@ add_library(msr_game STATIC
   src/game/world/attack_turns.cpp
   src/game/world/ai_navigation.cpp
   src/game/world/ai_path_following.cpp
+  src/game/world/ai_steering.cpp
   src/game/world/ai_within_path.cpp
   src/game/world/joint_matrix.cpp
   src/game/world/model_joint.cpp
@@ -1106,6 +1109,11 @@ target_include_directories(stronger_in_play_probe PRIVATE tests/graphics)
 add_executable(diggernaut_chase_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_chase_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(diggernaut_chase_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(diggernaut_chase_in_play_probe PRIVATE tests/graphics)
+add_executable(larva_ai_probe EXCLUDE_FROM_ALL tests/world/larva_ai_probe.cpp)
+target_link_libraries(larva_ai_probe PRIVATE msr_game)
+add_executable(larvae_in_play_probe EXCLUDE_FROM_ALL tests/world/larvae_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(larvae_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(larvae_in_play_probe PRIVATE tests/graphics)
 add_executable(metroid_radar_in_play_probe EXCLUDE_FROM_ALL tests/world/metroid_radar_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(metroid_radar_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(metroid_radar_in_play_probe PRIVATE tests/graphics)

@@ -9,11 +9,11 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 ## In short
 
-**Nobody can finish the game yet.** Four are missing whole: the Metroids, the Queen, the Baby and Ridley. So are the twelve scenes, the storm over the surface and the credits. That is some 278 KB of the original's code.
+**Nobody can finish the game yet.** The Queen, the Baby and Ridley are missing whole, eleven of the twelve scenes, the storm over the surface and the credits, and of the Metroids that they take hold of her. That is some 265 KB of the original's code.
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
-**Where a game stops today:** in the first Metroid's room. It locks the doors behind her, and the Metroid hangs still and can't be hurt (tried for the Metroid, read for the doors).
+**Where a game stops today:** before the Queen, who stands there and does nothing. The Metroids can be killed, and the valve breaks with the tenth ([larva.md](larva.md), tried).
 
 ## The way
 
@@ -21,9 +21,9 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 |---|---|---|---|
 | 1 | the elevator from Area 9, at the bottom; up past `ST_SaveStation_002`, `Door001` and `Door002` to the Teleport Station 10_02 | [doors.md](doors.md), [smart-objects.md](smart-objects.md) | loads and is right to look at (tried) |
 | 2 | through **blocks for the Screw Attack** into the great cave with spikes, `SaveStation_001` and the recharges, and up through `Door009` to the Teleport Station 10_01 and `SaveStation_003` | [blocks.md](blocks.md) | loads (tried) |
-| 3 | through `TG_Intro_Larva`: the scene `intrometroidboss`, in which the count of Metroids goes up by ten. `Door010` shuts behind her | the scene | the scene is passed over; its script does the rest (tried) |
-| 4 | **ten Metroids** in six rooms, `SG_Larva_001` to `SG_Larva_010`, one, one, two, two, one and three to a room, with a recharge room after the sixth. Each room's doors stay locked until they are dead | below, "The Metroids" | they hang still, and shots go through them (tried) |
-| 5 | `SaveStation_004`. With the tenth Metroid the valve before the Queen breaks, something roars, and creatures move in along the way back | the count in the script | not tried: none dies |
+| 3 | through `TG_Intro_Larva`: the scene `intrometroidboss`, in which the count of Metroids goes up by ten. `Door010` shuts behind her | the scene | plays (tried) |
+| 4 | **ten Metroids** in six rooms, `SG_Larva_001` to `SG_Larva_010`, one, one, two, two, one and three to a room, with a recharge room after the sixth. Each room's doors stay locked until they are dead | below, "The Metroids" | they fly after her, freeze and die, and the doors go by them (tried) |
+| 5 | `SaveStation_004`. With the tenth Metroid the valve before the Queen breaks, something roars, and creatures move in along the way back | the count in the script | the valve breaks (tried); the rest not tried |
 | 6 | up through a block for bombs and one for the Screw Attack, or one for her weight: **the Queen** | below, "The Queen" | the scene is passed over, the Queen stands there and does nothing (tried) |
 | 7 | on to the left: the scene `metroidhatchlingintro`, and from then on **the Baby** follows her | below, "The Baby" | the scene is passed over, no Baby comes (tried) |
 | 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [blocks.md](blocks.md) | blocks load, nobody eats them |
@@ -39,14 +39,14 @@ Row 4's rooms lie in a line: the doors `Door011` to `Door017` follow each other.
 
 ## The Metroids
 
-`CMetroidAIComponent` (made at 0x369304) and its action to follow (0x285B9C). By the code:
+Ported but for what holds and drains her: [larva.md](larva.md). `CMetroidAIComponent` (made at 0x369304) and its action to follow (0x285B9C). By the code:
 
 - One **flies after her**, takes hold and **drains her**. While it does she has a panic of her own, `larvapanic`, that an action's event 235 (0x3593F4) begins.
 - **What frees her is a bomb.** While it drains, its life part (0x3F36DC) takes no hit but that of a bomb or a Power Bomb. The hit is noted at +0xF4, and the action lets go.
 - **It is frozen by the Ice Beam** ([freezing.md](freezing.md)). The parts for that are ported.
 - **Its death** (0x369788, 2,992 bytes, with 0x369BBC in it) changes the count of Metroids, sets the radar, tells the level's script and opens the doors. Its step (0x36A338) keeps the doors shut (0x3A4164). The script gives each its doors by `AddDoorToLock` and `AddSpawnPointToUnlock`.
 
-**Its shell** has one of the effects by `FXCreateCustomMaterial`, which aren't ported ([effects.md](effects.md)). How big that is: not measured.
+**Its shell** has a material of its own by `FXCreateCustomMaterial` ([effects.md](effects.md)).
 
 ## The Queen
 
@@ -96,9 +96,9 @@ After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08)
 
 ## Small things
 
-- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `intrometroidboss`, `introqueen`, `metroidqueenspit`, `metroidqueenspitpowerbomb`, `metroidqueendeath`, `metroidhatchlingintro`, `ridley1` to `ridley4`, `ridleydrained`, `postcredits`. The thirteenth, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
+- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `introqueen`, `metroidqueenspit`, `metroidqueenspitpowerbomb`, `metroidqueendeath`, `metroidhatchlingintro`, `ridley1` to `ridley4`, `ridleydrained`, `postcredits`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
 - **Two things in the background** of Area 10, `LE_Event_1001` and `LE_Event_1002`, pass once each. Not looked at.
-- **Functions for scripts** that aren't ported and that only matter here: `BossCheckPointManagerForceUnlockDoors`, `SetSafeFarPlaneFactor`, `GetSceneGroupEnabledByName`, `HideScenarioItemByName`, `SetScenarioItemEnabledByName`. Each is under 140 bytes.
+- **Functions for scripts** that aren't ported and that only matter here: `SetSafeFarPlaneFactor`, `GetSceneGroupEnabledByName`, `HideScenarioItemByName`, `SetScenarioItemEnabledByName`. Each is under 140 bytes.
 
 ## What is missing, in the order for making it
 
@@ -106,7 +106,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 
 | | what | how it shows | KB | points | after |
 |---|---|---|---|---|---|
-| 1 | the Metroids, first part: AI, flight, life, death with the count, the doors; the scene `intrometroidboss` | all ten can be frozen and killed, and the valve breaks | 12.4 | 8 | |
+| 1 | the Metroids, first part: AI, flight, life, death with the count, the doors; the scene `intrometroidboss` | all ten can be frozen and killed, and the valve breaks | **done**, 20 with the steering | 8 | |
 | 2 | the Metroids, second part: they take hold and drain her (0x285B9C, 0x284D30, 0x285124, 0x253EA8, 0x253C50), and her panic | one holds her, and a bomb frees her | 13.5 | 5 | 1 |
 | 3 | the Queen, first part: scene, settings, AI, her combos from the script, what hurts her, the stages; walking, and an attack that does nothing. The largest row: settings (14.8) and combos can be a hand-in before it | she comes, walks, is hurt and staggers | 48.8 | 8 | |
 | 4 | the Queen: crush, lunge and stamp | each one hits her | 5.8 | 3 | 3 |
@@ -130,6 +130,6 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 22 | on foot, Area 10 up to the Queen | with a gamepad's buttons alone | | 5 | 1, 2 |
 | 23 | on foot, from the Queen to Ridley | the same | | 5 | 9, 12 |
 
-Some 278 KB and 113 points in all: 13 for the Metroids, 33 for the Queen, 14 for the Baby, 26 for Ridley, 11 for the ending, 16 for the rest.
+Some 278 KB and 113 points in all, row 1 with it: 13 for the Metroids, 33 for the Queen, 14 for the Baby, 26 for Ridley, 11 for the ending, 16 for the rest.
 
 **What can go side by side:** the Metroids, the Queen, the Baby, the storm with Ridley, the Spider Boost and the credits don't wait for each other. The levels' own starting points lead to each of them.

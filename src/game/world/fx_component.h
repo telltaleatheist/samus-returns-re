@@ -121,7 +121,8 @@ class CFXComponent : public CComponent {
     void forget(const HeldEffect& effect);                           // @ 0x002671E0
     void give_back(bool all);                                        // or without those that last. In 0x0026B72C
     HeldEffect* make(const StringId& path, bool made_ahead, int32_t kind);   // in 0x002657FC
-    void create_and_link(FunctionCall& given);                       // in 0x0026A5E8, as the next
+    void create_and_link(FunctionCall& given);                       // in 0x0026A5E8, as the next two
+    void create_cover(MemoryStream& given);                          // a material that lies on its model
     void show_there(const StringId& name, const StringId& path, const Where& where);
     void link(MemoryStream& given);
     void lay(HeldEffect& effect, bool on);                           // a material on its own model, or off it

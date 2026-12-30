@@ -391,14 +391,15 @@ void CFXComponent::set_visible(bool visible) {
 
 int32_t CFXComponent::call(FunctionCall& given) {
     static const StringId kInitDissolve("InitDisolveFX"), kInitHurt("InitDamageFX");
-    static const StringId kCreate("FXCreateAndLink"), kLink("FXLink"), kStartsOff("FXDisableOnStart"), kCulling("FXEnableCulling"), kScale("FXSetScale");
-    static const StringId kOthers[] = {StringId("SetSceneIdx"), StringId("FXCreateCustomMaterial"), StringId("FXCreatePool"), StringId("FXDisableOnEmpty"), StringId("FXHitType"),
+    static const StringId kCreate("FXCreateAndLink"), kLink("FXLink"), kStartsOff("FXDisableOnStart"), kCover("FXCreateCustomMaterial"), kCulling("FXEnableCulling"), kScale("FXSetScale");
+    static const StringId kOthers[] = {StringId("SetSceneIdx"), StringId("FXCreatePool"), StringId("FXDisableOnEmpty"), StringId("FXHitType"),
                                        StringId("FXInheritFatherVisiblity"), StringId("FXSetNodeCount"), StringId("SetSelectedFXEnabled"), StringId("SetSelectedFXRadius")};
     if (given.function == kStartsOff) {
         if (Kept* const its = kept(read_name(given.arguments))) its->m_starts_off = true;
         return CComponent::call(given);
     }
     if (given.m30 && given.function == kCreate) return create_and_link(given), 1;
+    if (given.m30 && given.function == kCover) return create_cover(given.arguments), 1;
     if (given.m30 && given.function == kLink) return link(given.arguments), 1;
     if (given.m30 && given.function == kCulling) {
         HeldEffect* const its = effect(read_name(given.arguments));
@@ -463,6 +464,21 @@ void CFXComponent::create_and_link(FunctionCall& given) {
     activate(name, active, false);
     enable(name, on, false);
     held->m_object.set_scale(scale);
+}
+
+// "ssi", the names of so many of the model's meshes, or of none for all of it, and "b". FIX (A): the original goes on without the file or a model, and reads through null.
+void CFXComponent::create_cover(MemoryStream& given) {
+    const StringId name = read_name(given), path = read_name(given);
+    int32_t count = 0;
+    given.read(&count, sizeof count);
+    HeldEffect* const held = make(path, true, int32_t(EffectKind::kCover));
+    if (!held) return;
+    for (int32_t i = 0; i < count && given.has_more(); ++i) held->m_object.cover()->m_item.add_part(read_name(given));
+    lay(*held, true);
+    const bool on = read_flag(given, false);
+    switch_on(*held, on, false);
+    let_emit(*held, on);
+    keep(*held, name, nullptr, false);
 }
 
 // "sssii", and "fff" and "fff" as above. The first number is of no use.

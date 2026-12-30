@@ -11,7 +11,7 @@ What can be hurt has a life part: creatures, Samus, doors, and things that some 
 | `CItemLifeComponent` | `CLifeComponent` | `item_life.h` (0x790ED0, vtable 0x6D1F14, 0xC8 bytes): things |
 | `CEnemyLifeComponent` | `CCharacterLifeComponent` | `enemy_life.h` (0x79AFC0, vtable 0x6D347C, 0xF4 bytes): the creatures that fight Samus |
 | `CBossLifeComponent` | `CEnemyLifeComponent` | nothing goes through it ([alpha.md](alpha.md)) |
-| `CLarvaMetroidLifeComponent` | `CEnemyLifeComponent` | not ported |
+| `CLarvaMetroidLifeComponent` | `CEnemyLifeComponent` | `larva_ai.h` (vtable 0x6DB878, 0xFC bytes): [larva.md](larva.md) |
 | `CPlayerLifeComponent` | `CCharacterLifeComponent` | `player_life.h` (0x79B154, vtable 0x6D4F98, 0xF8 bytes): Samus, and the same part goes along to the ball |
 | `CDoorLifeComponent` | `CItemLifeComponent` | `door_life.h`: [doors.md](doors.md) |
 | `CDoorShieldLifeComponent` and from that `CDoorSpazerBeamLifeComponent` | `CItemLifeComponent` | `door_shield_life.h`: [doors.md](doors.md), "Shields" |

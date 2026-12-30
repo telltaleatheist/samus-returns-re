@@ -73,6 +73,7 @@ int enable_drops_attraction(lua_State* L);           // @ 0x00242D5C
 int drops_are_attracted(lua_State* L);               // @ 0x00244A70
 int drops_attraction_radius(lua_State* L);           // @ 0x0024445C
 int set_boss_checkpoints(lua_State* L);              // @ 0x0023CF5C
+int open_boss_doors(lua_State*);                     // @ 0x0024565C
 int set_drops_attraction_radius(lua_State* L);       // @ 0x00244768
 int drops_attraction_acceleration(lua_State* L);     // @ 0x002453F0
 int set_drops_attraction_acceleration(lua_State* L); // @ 0x0024557C

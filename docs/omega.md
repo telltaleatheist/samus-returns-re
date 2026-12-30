@@ -110,6 +110,5 @@ It jumps back from her (in 0x317BF0, 0x5AEBD8) with "abusejumpback" if it has at
 ## What is missing
 
 - **The burst at its mouth** and the place of the glow weren't compared with the original, only written after it. The glow was looked at in play.
-- **The flash of its ribs** as the shell is hit is switched on and off, but can't be seen: it is one of the effects by `FXCreateCustomMaterial`, which aren't ported ([effects.md](effects.md)).
 - Its action for when it gets angry (0x5AEB78).
 - Tried only in the test beside the original, not in the game: both jumps back and the stagger; that the bite and the tail leave a ball alone, the leap a clinging one, and the slap's places.

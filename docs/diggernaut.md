@@ -182,5 +182,5 @@ It lowers its head and draws in the air before its mouth, sweeping from the side
 ## What is missing
 
 - **The effects of a contact that goes off** aren't looked at one by one; their places are compared with the original.
-- **The flash of its head** as it is hurt is switched on, but can't be seen: it is one of the effects by `FXCreateCustomMaterial`, which aren't ported ([effects.md](effects.md)). So is what glows for a moment as it loses an arm (0x26694C).
+- **What glows for a moment** as it loses an arm (0x26694C, [effects.md](effects.md)).
 - Tried only in the test beside the original, not in the game: that a drill waits for a bomb, that bombs vanish, and that they go off under the arms.

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Where Samus comes back to before a boss and after it, ours (src/game/world/boss_checkpoints.h) against the original's: as a script says where a fight may begin (0x3A3B4C), as one begins with a boss that has all
-its life (0x3A3CE4), as a boss dies (0x3A412C) and as she is put at a start point (0x14C0C0, whole, for one without a script and a camera). The names, whether she lives and what was set aside are drawn.
+its life (0x3A3CE4), as a boss dies (0x3A412C) and as she is put at a start point (0x14C0C0, whole, for one without a script and a camera). The names, whether she lives and what was set aside are drawn. And the doors
+of a room, as they are shut until all are dead that come from some spawn points (0x3A4164), as one of those dies (0x3A39D4), as a script opens them (0x3A38E8) and as they are forgotten (0x3A3984), with drawn points.
 
 Stood in for: that the game is kept (0x1802E0: `checkpoint` has that; here it is what it is asked for), that a board is emptied (0x1433CC), its section (0x1C5428) and the text in it (0x1D1240, 0x1D1318, 0x1E4CD4,
-0x1E4C84), the sorting of its entries (0x1D412C) and who the player is (0x1A5654). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+0x1E4C84), the sorting of its entries (0x1D412C), who the player is (0x1A5654), a door's lock (0x32F480, 0x32C0A4: `doors` has those) and the point's group (0x1E9878, 0x1EB828). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path
@@ -61,7 +62,15 @@ def is_written():
     return 0
 
 
+def is_locked(its):
+    if its and guest.arg(1):
+        raise SystemExit("a door is shut at once")
+    now["doors"][guest.arg(0)] = its
+    return 1
+
+
 STANDS = {0x1802E0: keeps, 0x1433CC: empties, 0x1C5428: section, 0x1D1240: lambda: 0, 0x1D1318: lambda: uc.mem_write(guest.arg(1), now["aside"].encode() + b"\0") or 0, 0x1E4CD4: is_written,
+          0x32F480: lambda: is_locked(1), 0x32C0A4: lambda: is_locked(0), 0x1E9878: lambda: now["groups"].get(guest.arg(0), 0), 0x1EB828: lambda: 1,
           0x1E4C84: lambda: 0, 0x1D412C: lambda: 0, 0x1A5654: lambda: now["player"]}
 for each, its in STANDS.items():
     if each in guest.HOOKS:
@@ -88,6 +97,15 @@ class Original:
         guest.put(self.point + 8, self.entity)
         guest.put(self.point + 0x40, 0xFFFFFFFF, 0, 0, 0, 0, 0xFFFFFFFF)
 
+        self.doors, self.points = [room(0x10) for _ in range(4)], []
+        now["doors"], now["groups"] = dict.fromkeys(self.doors, 0), {}
+        for _ in range(4):
+            link, last, life = room(0x10), room(0x10), room(0x60)
+            self.points.append((point := room(0xA0), link, group_entity := room(0x1C8), group := room(0x80), last, entity := room(0x1C8), life))
+            guest.put(link + 8, group_entity)
+            guest.put(last + 8, entity)
+            now["groups"][group_entity] = group
+
     def do(self, what, *given):
         names = [guest.name(b"" if each == "-" else each.encode()) for each in given if isinstance(each, str)]
         if what == "life":
@@ -104,7 +122,28 @@ class Original:
         elif what == "arrived":
             guest.new_name(self.entity + 0x3C, b"" if given[0] == "-" else given[0].encode())
             self.call(0x14C0C0, self.point, 0)
-        done = [*out, f"'{text(self.its)}' '{text(self.its + 0x14)}' '{text(self.its + 0x28)}' {uc.mem_read(self.its + 0x4C, 1)[0]} aside {'none' if now['aside'] is None else now['aside']}"]
+        elif what == "point":
+            which, has_group, again, count, state, on, waits, in_scenario = given
+            point, link, group_entity, group, last, entity, life = self.points[which]
+            guest.put(point + 0x38, link if has_group else 0)
+            guest.put(point + 0x94, count, last if state else 0)
+            guest.put(entity + 0x12C, life if state != 9 else 0)
+            uc.mem_write(life + 0x51, bytes([state]))
+            uc.mem_write(group + 0x79, bytes([again]))
+            uc.mem_write(group_entity + 0x1C4, bytes([on]))
+            uc.mem_write(group_entity + 0x120, bytes([waits]))
+            guest.put(group_entity + 0x60, in_scenario)
+        elif what == "shut":
+            lists = []
+            for all_of, wanted in ((self.doors, given[0]), ([point for point, *_ in self.points], given[1])):
+                its = [all_of[int(each)] if each != "x" else 0 for each in wanted if each != "."]
+                lists.append(at := room(0x14))
+                guest.put(at, len(its), *its)
+            self.call(0x3A4164, self.its, *lists)
+        elif what in ("one_died", "open", "forget"):
+            self.call({"one_died": 0x3A39D4, "open": 0x3A38E8, "forget": 0x3A3984}[what], self.its)
+        doors = "".join(str(now["doors"][each]) for each in self.doors) + f" {word(self.its + 0x3C)} {word(self.its + 0x50)}"
+        done = [*out, f"'{text(self.its)}' '{text(self.its + 0x14)}' '{text(self.its + 0x28)}' {uc.mem_read(self.its + 0x4C, 1)[0]} aside {'none' if now['aside'] is None else now['aside']} doors {doors}"]
         out.clear()
         return done
 
@@ -118,8 +157,9 @@ def requests(rng):
     starts, afters, groups = ("ST_A", "ST_B", "-"), ("ST_A_Out", "ST_B_Out", "-"), ("SG_A", "SG_B", "SG_C")
     a = rng.choice
     yield "life", 1, bits(99)
-    for _ in range(12):
-        what = a(("near", "near", "near", "began", "began", "began", "arrived", "arrived", "died", "life", "aside", "aside"))
+    for _ in range(20):
+        what = a(("point", "point", "point", "shut", "one_died", "one_died", "one_died", "open", "forget",
+                  "near", "near", "near", "began", "began", "began", "arrived", "arrived", "died", "life", "aside", "aside"))
         if what == "near":
             yield what, a(starts), a(afters), *(a((*groups, "-")) for _ in range(3))
         elif what == "began":
@@ -128,6 +168,10 @@ def requests(rng):
             yield what, a((*starts, *afters, "ST_C"))
         elif what == "life":
             yield what, a((1, 1, 1, 1, 0, 2)), bits(a((99, 50, 1, 0)))
+        elif what == "point":
+            yield what, a((0, 1, 2)), int(rng.random() < 0.95), int(rng.random() < 0.1), a((0, 1, 1, 1)), a((0, 1, 2, 2, 2, 9)), a((0, 1)), a((0, 1)), a((0, 1))
+        elif what == "shut":
+            yield what, a((".", "0", "1", "23", "012", "x1")), a((".", "0", "1", "2", "01", "012", "x2"))
         elif what == "aside":
             yield what, a((*starts[:2], "StartPoint0", "ST_C"))
         else:
@@ -147,7 +191,7 @@ def main():
 
     count = 0
     for _ in range(400):
-        theirs, asked = Original(), []
+        theirs, asked, doors = Original(), [], []
         send("new")
         for line in requests(rng):
             asked.append(line)
@@ -156,7 +200,11 @@ def main():
             if wanted != got:
                 raise SystemExit(f"request {count}: {asked}\n  original {wanted}\n  ours     {got}")
             found[f"{line[0]}: keeps {len(wanted) - 1}"] += 1
-    for case in ("near: keeps 0", "near: keeps 1", "near: keeps 2", "began: keeps 0", "began: keeps 1", "arrived: keeps 0", "arrived: keeps 1"):
+            before, doors = doors, wanted[-1].split(" doors ")[1].split()
+            if line[0] in ("shut", "one_died", "open", "forget"):
+                found[line[0] + (": some shut" if "1" in doors[0] else ": all open") + (", as before" if doors == before else "")] += 1
+    for case in ("near: keeps 0", "near: keeps 1", "near: keeps 2", "began: keeps 0", "began: keeps 1", "arrived: keeps 0", "arrived: keeps 1", "shut: some shut", "shut: some shut, as before", "one_died: all open", "one_died: some shut, as before",
+                 "open: all open", "forget: some shut"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike: " + ", ".join(f"{case} {times}" for case, times in sorted(found.items())))

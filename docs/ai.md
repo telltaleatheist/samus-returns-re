@@ -343,6 +343,16 @@ For a gullugg that is every time that it takes a path: its collider is 120 by 12
 The navigation's mode 3 (`ai_within_path.h`, vtable 0x6DE1E4) keeps a creature on the first line of a path, as near to Samus as that lets it (0x42B93C). In each step it takes the two places of the line that the creature is between, by left and right or by height: the order says which, or that it is the way that the
 path is longer. Between those two it goes to where the line is level with Samus, or with a place that the order gives; past them, to the nearer of the two. Less than 200 from there it slows down, the more the nearer it is.
 
+## Steering
+
+The navigation's mode 4 (`ai_steering.h`, vtable 0x6DFEE0) has a creature fly along a path as something heavy does. Its places come one after the other as with the mode for paths (0x445BF4), but it isn't put on the line: it has a speed of its own, which turns toward the next place little by little (0x444E2C). Of what is ported only the Metroids of Area 10 have it ([larva.md](larva.md)). The order for it says, besides the path:
+
+- **how fast it may change** in a second, and that this is more when it has to turn back, or before a corner that it doesn't head for;
+- **what it keeps off** (0x4456B8): the level's walls, and other things by their layers. Its collider `SteeringRepulsion`, a circle, says how near is near. What touches the circle pushes it away, the harder the nearer it is. Its own colliders don't count;
+- **how near a place is reached**, and whether it stops at the last one.
+
+It turns back (0x444CDC) when its speed goes against the way it wants and isn't small, and only on a path of two places.
+
 ## Its life and its death
 
 Its settings name the creature's life ([life.md](life.md)). One whose AI says so (+0x224, on unless a class turns it off) tells its spawn point of its death; else nobody is told (0x2C1CA0).
@@ -353,7 +363,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 - **Attacks:** 0x5BABF4, and that it chooses another when it waits too long for the one it chose (0x256930, 0x259B00). Who chooses first: [attacks.md](attacks.md), "Taking turns".
 - **Paths:** a path
   along the ground, for those who walk (0x25A344).
-- **Of its navigation:** the mode 4 (0x4461B8). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and those that are ported do nothing with it.
+- **Of its navigation:** what the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and those that are ported do nothing with it.
 - **What it hears of events of actions, and what scripts call it for** (0x258084, 0x5A2448), its next way to attack after a hit (0x257F68; those ported that attack have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
 - **Effects:** of the crazy (0x255EFC, 0x2657FC).
 - **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).
@@ -364,7 +374,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
 its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head. `crawl`: the nodes and the questions of one that goes along walls, on drawn paths, with a wall between the two or not. `moheek_in_play`: the game itself with a moheek of the first level, which goes up and down its wall and along the floor below, rams Samus, freezes and thaws, and dies.
-`within`: the five nodes of the drivel's tree and the mode 3, on drawn paths, with a wall between or not, in the same way. `drivel_in_play`: the game itself with the first drivel of Area 1: it flies to its path's end and back, screams, comes over Samus and hurts her with a drop; one that misses her goes off at the
+`within`: the five nodes of the drivel's tree and the mode 3, on drawn paths, with a wall between or not, in the same way. `larvae`: the mode 4, the nodes and the AI of the Metroids of Area 10, with drawn rocks and circles to keep off, orders, places, actions and hits. `drivel_in_play`: the game itself with the first drivel of Area 1: it flies to its path's end and back, screams, comes over Samus and hurts her with a drop; one that misses her goes off at the
 ground; missiles kill it. `drivel_stronger` and `drivel_stronger_in_play`: the stronger one, as [attacks.md](attacks.md) says. `gotos`: the nodes of the gravitt's, the chute leech's and the tsumuri's trees, as `crawl`. `tsumuri`: what is told above of the tsumuri, with drawn paths, places, angles and hits. `stronger_in_play`: the game itself in Area 3, with a stronger hornoad that jumps, spits and hurts Samus with both, and dies; and with an adamant gravitt that comes out of the ground and claws, takes no harm from beams, ice and missiles, and dies once its shield is hot through. `tsumuri_in_play`: the game itself with the three of Area 1: each goes to both ends of its path and turns there, and one is hit on its shell and from below; one leaves its trail, which hurts Samus and goes. `motos`: what is told above of both motos and the rock icicle, with drawn places, angles, paths and hits. `moto_in_play`: the game itself in Area 2, with a moto that walks to and fro, charges and hurts Samus, and an icicle that falls once she is under it and breaks. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
 her shots; two that share a path jump at her side by side.
 `wallfires`: the flame, the machines' answers, the shield and the two nodes, with drawn times, walls, hits and heat. `wallfires_in_play`: the game itself in Area 2, before a plain wallfire and below the first black one: its times, its flame and what hurts it, and how the shield gets hot, lets a hit in and cools.

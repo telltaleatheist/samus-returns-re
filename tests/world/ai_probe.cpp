@@ -17,11 +17,14 @@
 #include "crt/random.h"
 #include "game/base/memory_stream.h"
 #include "game/collision/collider.h"
+#include "game/collision/find_contact.h"
+#include "game/collision/space.h"
 #include "game/behavior/autoad_behaviors.h"
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
 #include "game/behavior/composites.h"
 #include "game/behavior/goto_behaviors.h"
+#include "game/behavior/larva_behaviors.h"
 #include "game/behavior/level_path_behaviors.h"
 #include "game/behavior/path_behaviors.h"
 #include "game/behavior/path_return_behaviors.h"
@@ -34,17 +37,23 @@
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/screen_point.h"
 #include "game/tunables/enemy_tunables.h"
+#include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_path_following.h"
+#include "game/world/ai_steering.h"
 #include "game/world/ai_within_path.h"
 #include "game/world/animation_component.h"
 #include "game/world/autoad_ai.h"
+#include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
+#include "game/world/actor_class.h"
 #include "game/world/entity.h"
+#include "game/world/frozen_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/larva_ai.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/moheek_ai.h"
@@ -81,6 +90,11 @@ struct HerMoves : CPlayerMovement {
     Vector3 drop_from(const Vector3& from, float, bool*, Touch*) override { return from; }
     bool is_jumping() const override { return tags.contains("Jumps"); }
 };
+#elif defined(LARVAE)                                 // for larva_ai_probe.cpp: a Metroid, and what it keeps off
+using KindOfAI = CMetroidAIComponent;
+using KindOfSettings = CCharClassMetroidAIComponent;
+using KindOfMovement = CEnemyMovement;
+using HerMoves = CEnemyMovement;
 #else
 using KindOfAI = CGulluggAIComponent;
 using KindOfSettings = CCharClassBehaviorTreeAIComponent;
@@ -249,6 +263,15 @@ void show_tree(const CBehaviorTree& tree) {
             for (const auto& line : its->m_way.lines) for (const Vector3& at : line) std::printf(" %x %x", bits(at.x), bits(at.y));
         }
         if (const auto* its = dynamic_cast<const CGotoMiddleOfPathAction*>(each)) std::printf(" %d", its->m_to_far_end);
+        if (const auto* its = dynamic_cast<const CCanMetroidAttackCondition*>(each)) std::printf(" %x '%s'", bits(its->m_in_view_for), its->m_in_view_for_name.c_str());
+        if (const auto* its = dynamic_cast<const CFollowTargetAction*>(each)) {
+            std::printf(" '%s' '%s' %d '%s' %d %x %x", its->m_joint.c_str(), its->m_damage.c_str(), its->m_is_ready, its->m_is_ready_name.c_str(), int(its->m_state), its->m_own_polygon, its->m_goal_polygon);
+            for (const float value : {its->m_change_after, its->m_above, its->m_above_without_joint, its->m_speed, its->m_change_a_second, its->m_goal.x, its->m_goal.y, its->m_hurts_every, its->m_first_speed, its->m_first_change,
+                                      its->m_grows_after, its->m_speed_draining, its->m_ignores_bombs, its->m_speed_now, its->m_change_now, its->m_for})
+                std::printf(" %x", bits(value));
+            std::printf(" way");
+            for (const auto& line : its->m_way.lines) for (const Vector3& at : line) std::printf(" %x %x", bits(at.x), bits(at.y));
+        }
         if (const auto* its = dynamic_cast<const CSetEndAnimAction*>(each))
             std::printf(" %d %d %d %d %d", its->m_forced, its->m_waits_for_end, its->m_waits_if_frozen, its->m_started, its->m_goes_on_from);
         if (const auto* its = dynamic_cast<const CAttackAction*>(each)) std::printf(" '%s' '%s' %d", its->m_attack.c_str(), its->m_attack_name.c_str(), its->m_ends_it_first);
@@ -307,6 +330,10 @@ void show_way(const CAINavigationComponent& its, const CEnemyMovement& movement)
                     in->m_within.along ? number(uint32_t(*in->m_within.along)).c_str() : "-", !in->m_within.to_place ? "-" : *in->m_within.to_place ? "1" : "0", in->m_within.place ? "" : "-");
         if (const auto& at = in->m_within.place) std::printf("%x %x %x", bits(at->x), bits(at->y), bits(at->z));
     }
+    if (const auto* const steers = dynamic_cast<const SteeringMode*>(its.mode())) {
+        std::printf(" steers %x %x %x %x back", bits(steers->m_speed.x), bits(steers->m_speed.y), bits(steers->m_wanted_speed.x), bits(steers->m_wanted_speed.y));
+        for (const float below : {-0.9f, 0.0f, 0.3f, 1.0f}) std::printf(" %d", steers->turns_back(below));
+    }
     std::puts("");
 }
 
@@ -336,7 +363,12 @@ const ActionCall::Span* msr::game::action_tag(const CEntity& entity, const char*
     if (tags.contains("Names Joint")) its.arguments->set(name_hash("SpeedSampleNode"), tags.contains("Names Other") ? "one" : "another");
     return action_has(entity, tag) ? &its : nullptr;
 }
+#ifdef LARVAE                                         // two more tags of the test's own
+bool msr::game::action_goes_on(const CEntity& entity, const StringId& name) { return entity.way(Way::kAnimation) && tags.contains(std::string("Plays ") + name.c_str()); }
+bool msr::game::place_of_joint(const CEntity&, const StringId&, Vector3* out) { return *out = joint_now, tags.contains("Has Joint"); }
+#else
 bool msr::game::place_of_joint(const CEntity&, const StringId&, Vector3* out) { return *out = joint_now, true; }
+#endif
 const msr::StringId* msr::game::second_joint(const CEntity&) { return nullptr; }
 bool msr::game::plays_action(const CEntity& entity, const char*) { return entity.way(Way::kAnimation) && tags.contains("Plays"); }
 bool msr::game::names_action(NamedValues&, StringId* name) { return tags.contains("Names Other") && (*name = StringId("other"), true); }
@@ -389,6 +421,25 @@ int main() {
     game_entities().m_waiting.push_back(&maker);
     wall.m8A = true;
     level.m_space.add(wall);
+#ifdef LARVAE
+    new (&g_game->m_board) Blackboard, new (&g_game->m_scenario) StringId("a");
+    LevelShapes cave;                                // a rock, and circles that fly about; its own part has the first of them
+    auto& own_circle = *new Collider;                // the row's from then on
+    Collider rock, one_of_its, small_one, another;
+    Collider* const circles[] = {&own_circle, &one_of_its, &small_one, &another};
+    CCollisionComponent its_colliders;
+    CFrozenComponent ice;
+    CLarvaMetroidLifeComponent its_life;
+    CCharClass kind;
+    Looks her_looks;
+    rock.m_shape = std::make_unique<PolygonsShape>(), rock.m_layers = 9, rock.m8A = true, cave.m_space.add(rock);
+    for (Collider* const each : circles) each->m_shape = std::make_unique<CircleShape>(), each->m8A = each != &own_circle, each->m_layers = 0x80, cave.m_space.add(*each);
+    own_circle.m_name = StringId("SteeringRepulsion"), own_circle.m_part = one_of_its.m_part = &its_colliders, small_one.m_layers = 0x20;
+    its_colliders.m_rows.emplace_back(), its_colliders.m_rows.back().m_name = own_circle.m_name, its_colliders.m_rows.back().m_collider.reset(&own_circle);
+    std::vector<Collider*> all{&rock};
+    all.insert(all.end(), std::begin(circles), std::end(circles));
+    point.m_area = std::make_unique<Collider>(), point.m_area->m_shape = std::make_unique<CircleShape>(), point.m_area->m_place.rows[0][3] = 1e6f;
+#endif
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream words(line);
         std::string what, text;
@@ -535,6 +586,72 @@ int main() {
         } else if (what == "speed") {
             const Vector3& turned = entity->place.angles();
             std::printf("speed %x turned %x %x %x\n", bits(ai->m_speed_factor), bits(turned.x), bits(turned.y), bits(turned.z));
+#ifdef LARVAE
+        } else if (what == "circle") {           // asked by the other side, so that both are told of the same: what its own meets
+            ShortTouchList touches;
+            cave.m_space.test_shape(uint16_t(next()), *own_circle.m_shape, own_circle.m_place, &touches);
+            for (uint32_t i = 0; i < touches.m_count; ++i) {
+                const Touch& each = touches.m_touches[i];
+                std::printf("%d %x", int(std::ranges::find(all, each.m_collider.get()) - all.begin()), each.m_edge);
+                for (const float value : {each.m_contact.m_at.x, each.m_contact.m_at.y, each.m_contact.m_at.z, each.m_contact.m_normal.x, each.m_contact.m_normal.y, each.m_contact.m_normal.z}) std::printf(" %x", bits(value));
+                std::printf(" %x\n", unsigned(each.m_contact.m_says));
+            }
+            std::puts("."), std::fflush(stdout);
+            continue;
+        } else if (what == "line") {
+            const uint32_t layers = next();
+            const Vector2 from{real(), real()}, to{real(), real()};
+            std::printf("%d\n.\n", cave.m_space.test_line(uint16_t(layers), {from, to, plane::minus(to, from)}, nullptr)), std::fflush(stdout);
+            continue;
+        } else if (what == "cave") {             // the rock's corners, and of each circle where it is and how large
+            g_level_shapes = &cave, entity->group = scenario.get();
+            entity->ways[size_t(Way::kCollision)] = &its_colliders, its_colliders.entity = entity.get();
+            entity->ways[size_t(Way::kFrozen)] = &ice, ice.entity = entity.get(), hers->ways[size_t(Way::kModelUpdater)] = &her_looks, entity->actor_class = &kind;
+            its_life.entity = entity.get();
+            auto& polygons = static_cast<PolygonsShape&>(*rock.m_shape);
+            polygons.m_polygons.clear(), polygons.m_polygons.append(Polygon{}), polygons.m_bounds_are_old = true;
+            Polygon& one = polygons.m_polygons.begin()[0];
+            one.m_closed = true;
+            for (uint32_t left = next(); left--;) {
+                Polygon::Corner corner;
+                corner.at.x = real(), corner.at.y = real();
+                one.m_corners.append(corner);
+            }
+            for (Collider* const each : circles) {
+                each->m_place.rows[0][3] = real(), each->m_place.rows[1][3] = real();
+                static_cast<CircleShape&>(*each->m_shape).m_radius = real();
+            }
+            for (Collider* const each : all) each->m_bounds_are_old = true, each->find_bounds();
+            cave.m_space.sort();
+        } else if (what == "larva") {            // whether it is frozen, what its class says, what its movement stops at, whether its target may be somewhere else than its point says, and the Metroids after her
+            ice.m_state = CFrozenComponent::State(next()), kind.mE8 = real(), walks->stopping_too = uint16_t(next());
+            entity->made_by = StringId(next() ? "its point" : "");
+            g_game->m_metroids_after_her = int32_t(next()), own_circle.m_place.rows[0][3] = entity->place.place().x, own_circle.m_place.rows[1][3] = entity->place.place().y, own_circle.find_bounds();
+        } else if (what == "repels") {           // an order to steer: whether it is all, the path, and what else it says
+            NavigationOrder order;
+            order.kind = NavigationOrder::Kind::kSteer;
+            const bool every = next();
+            words >> text;
+            const LevelPath* const path = find(scenario->m_paths, StringId(text.c_str()));
+            const auto some = [&](auto& it) { const bool given = next(); const float its = real(); if (given) it = its; };
+            const auto flag = [&](auto& it) { const bool given = next(); const uint32_t its = next(); if (given) it = its; };
+            if (next()) order.follow.path = path;
+            if (next()) order.follow.type = PathOrder::Type(next()); else next();
+            some(order.how_much), some(order.follow.reached_at), some(order.follow.change_a_second);
+            SteerOrder& so = order.steer;
+            some(so.turns_back_by), some(so.turns_back_below), flag(so.turns_at_once), flag(so.ends), flag(so.keeps_off), some(so.keeps_off_beyond), some(so.keeps_off_by), flag(so.keeps_off_others), flag(so.others),
+                some(so.keeps_off_others_by), flag(so.brakes_before), flag(so.is_slow_after), some(so.brakes_by), some(so.brakes_within), flag(so.stops_at_last);
+            navigation->order(order, every);
+        } else if (what == "met") {              // a hit: what of, how much, and seconds since the last
+            auto& numbers = CTunableCharClassMetroidAIComponent::s_tunable;
+            numbers.weapon_boost = 3, numbers.plasma_beam_charge = 0.3f, numbers.missile = 1.7f, numbers.super_missile = 5;
+            Hit hit;
+            hit.m_kinds = next(), hit.m_damage = real(), ai->m2C8 = real(), ai->m_doors_are_shut = next();
+            const KindOfSettings its;
+            std::printf("ignores %d asks %d struck %d passes %d\n", its.ignores(*entity, hit), its.asks_about(*entity, hit), int(its.struck(*entity)), int(its_life.lets_through(hit.m_kinds, nullptr)));
+            const int answers = int(ai->met_hit(hit));
+            std::printf("answers %d %x\n", answers, bits(hit.m_damage));
+#endif
 #ifdef AUTOADS
         } else if (what == "met") {              // the black one alone: a robot's is in tests/world/wallfires.py
             static CAutoadBlackAIComponent black;
@@ -703,6 +820,9 @@ int main() {
         if (navigation) show_way(*navigation, *walks);
 #ifdef AUTOADS
         std::printf("autoad %d %x %x %x %x goes by '%s'\n", ai->m_detected, bits(ai->m_unseen_for), bits(ai->m_last_reached.x), bits(ai->m_last_reached.y), bits(ai->m_last_reached.z), walks->side_walk.c_str());
+#endif
+#ifdef LARVAE
+        std::printf("larva %d %d %d %d drifts %x moves %x %x\n", ai->m_doors_are_shut, ai->m_is_counted, ai->m_is_after_her, g_game->m_metroids_after_her, bits(entity->drift_factor), bits(walks->real_speed.x), bits(walks->real_speed_length));
 #endif
         show_values(*ai, names);
         std::puts(".");
