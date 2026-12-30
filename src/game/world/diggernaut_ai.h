@@ -65,12 +65,12 @@ class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
 // Its head has a life of its own in each of three stages, and all that hits it counts for that alone. Used up, the machine lies stunned for a while with the drills of its arms on the floor; a bomb in one blows
 // that arm off, and the next stage begins.
 // Left out: its attacks (0x003DEBC0) and their order (0x003DBFD4); of the last stage the ring with its three bombs and the camera for it (in 0x003D9854, 0x003DB64C, 0x003DCF68 and 0x003DD86C; 0x003DAAA8, 0x003DC30C,
-// 0x003DC9E0, 0x003D8F60); its death (0x003DCC0C, and OnDeadCutsceneEnd); and the flash of what the model lost or kept (0x0026694C). vtable 0x006DA848
+// 0x003DC9E0, 0x003D8F60); its death (0x003DCC0C); and the flash of what the model lost or kept (0x0026694C). vtable 0x006DA848
 class CManicMinerBotAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xF08;
     static CClass s_class;   // @ 0x00787C74
-    static void declare(Declare<CManicMinerBotAIComponent>&) {}      // @ 0x003DAF40
+    static void declare(Declare<CManicMinerBotAIComponent>& d);      // @ 0x003DAF40
     const CClass* get_class() const override { return &s_class; }
 
     void pre_begin_play() override;                                  // @ 0x003D9404
@@ -84,6 +84,7 @@ class CManicMinerBotAIComponent : public CBossAIComponent {
     void attack_begun(const CAttack& attack) override;               // @ 0x003D94F4
 
     const CCharClassManicMinerBotAIComponent& settings() const { return *static_cast<const CCharClassManicMinerBotAIComponent*>(own()); }
+    void dead_scene_ends();                                          // "OnDeadCutsceneEnd", which the level's script calls. @ 0x003DAD48
     bool is_stunned() const { return m_state == State::kStunned; }
 
     enum class State : uint8_t { kNone = 0, kActs = 1, kStunned = 2 };   // the first is 3 there

@@ -55,6 +55,7 @@
 #include "game/world/audio_component.h"
 #include "game/world/ball_movement.h"
 #include "game/world/diggernaut_ai.h"
+#include "game/world/diggernaut_wall.h"
 #include "game/world/diggernaut_chase.h"
 #include "game/world/dna_movement.h"
 #include "game/world/dna_taking.h"
@@ -613,6 +614,8 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAINavigationComponent::s_class,
         &game::CCharClassGammaValveComponent::s_class,
         &game::CGammaValveComponent::s_class,
+        &game::CCharClassManicMinerWallControllerComponent::s_class,
+        &game::CManicMinerWallControllerComponent::s_class,
         &game::CAIBehaviorTreeState::s_class,
         &game::CCharClassAnimationComponent::s_class,
         &game::CAreaMusicComponent::s_class,

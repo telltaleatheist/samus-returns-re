@@ -34,7 +34,8 @@ It falls (0x3D9CF8) by one of several actions: one for each stage, in the second
 
 - **Its attacks**, and which comes next (0x3DEBC0, 0x3DBFD4). It counts them already, and draws after how many the one comes in which it can be hurt (0x3D94F4).
 - **The ring of the last stage** with its three places for bombs, and the camera for it (in 0x3D9854, 0x3DB64C, 0x3DCF68 and 0x3DD86C; 0x3DAAA8, 0x3DC30C, 0x3DC9E0, 0x3D8F60).
-- **Its death** (0x3DCC0C) and its end's scene (`OnDeadCutsceneEnd`, 0x3DAD48).
+- **Its death** (0x3DCC0C) and the scene of it. What follows that scene is there: the level's script then calls `OnDeadCutsceneEnd` (0x3DAD48), which starts the wreck in the wall (`LE_ManicMinerWall`) on its action "demolish", makes one arm of it solid, tells the wall which machine it was, lets Samus be hurt again and marks the machine as dead. It is only compared with the original (`diggernaut_ai`), not tried in the game.
+- **What brings the wall down** (`src/game/world/diggernaut_wall.h`, 0x4438F0). It knows its machine, but takes no steps yet.
 - **What it does as a Power Bomb goes off** (0x3DA914).
 - **The flash of its head** as it is hurt is switched on, but can't be seen: it is one of the effects by `FXCreateCustomMaterial`, which aren't ported ([effects.md](effects.md)). So is what glows for a moment as it loses an arm (0x26694C).
 - **That a bomb which it sets off may hurt her** (in 0x2A4AEC).

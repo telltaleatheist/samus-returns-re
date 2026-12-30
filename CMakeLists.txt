@@ -384,6 +384,7 @@ add_library(msr_game STATIC
   src/game/world/movement.cpp
   src/game/world/player_movement.cpp
   src/game/world/diggernaut_ai.cpp
+  src/game/world/diggernaut_wall.cpp
   src/game/world/diggernaut_chase.cpp
   src/game/world/faction_component.cpp
   src/game/world/fx_component.cpp

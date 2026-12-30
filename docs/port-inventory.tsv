@@ -10576,7 +10576,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035FFD0	32			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp renew	players_real	0035FFF0
 0035FFF0	596			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 00360244	2292	52		704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
-00360B38	1092			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	samus_falls samus_falls_in_levels	
+00360B38	1092			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	diggernaut_ai samus_falls samus_falls_in_levels	
 00360F7C	1224	40		704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 00361444	1116			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play, diggernaut_in_play	
 003618A0	1108			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	samus_falls samus_falls_in_levels	
@@ -12644,9 +12644,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003DA818	252	4		485	bosses	high	class 00787C74: vtable	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::put_away	diggernaut_in_play	
 003DA914	404	48		485	bosses	high	file 485: reads its variable 007336C4			
 003DAAA8	656	56		485	bosses	high	file 485: reads its variable 0073368C			
-003DAD38	16			485	bosses	high	class 00787C74: accessor			
-003DAD48	504	32		485	bosses	high	file 485: reads its variable 007336B4			
-003DAF40	176	68	fields	485	bosses	high	class 00787C74: fields	src/game/world/diggernaut_ai.h CManicMinerBotAIComponent::declare	registrations	
+003DAD38	16			485	bosses	high	class 00787C74: accessor	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::dead_scene_ends	diggernaut_ai registrations	
+003DAD48	504	32		485	bosses	high	file 485: reads its variable 007336B4	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::dead_scene_ends	diggernaut_ai	
+003DAF40	176	68	fields	485	bosses	high	class 00787C74: fields	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::declare	registrations	
 003DAFF0	868	24		485	bosses	high	file 485: between 003DAF40 and 003DB354			
 003DB354	760	32		485	bosses	high	file 485: reads its variable 00733624	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::wait_for_bombs	diggernaut_ai diggernaut_in_play	
 003DB64C	2440	144		485	bosses	high	class 00787C74: vtable	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::happened	diggernaut_in_play	
@@ -14743,10 +14743,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00443784	60	8		483	bosses	high	class 00787AE8: sets its vtable			
 004437C0	116	8		483	bosses	high	class 00787AE8: vtable			
 00443834	108	8		483	bosses	high	class 00787AE8: vtable			
-004438A0	76	4	create	639	bosses	high	class 0078D7A4: create			
-004438EC	4		fields	639	bosses	high	class 0078D7A4: fields			
+004438A0	76	4	create	639	bosses	high	class 0078D7A4: create	src/game/world/diggernaut_wall.h	registrations	
+004438EC	4		fields	639	bosses	high	class 0078D7A4: fields	src/game/world/diggernaut_wall.h	registrations	
 004438F0	904	40		639	bosses	high	class 0078D7A4: vtable			
-00443C78	80	4		639	bosses	high	class 0078D7A4: vtable			
+00443C78	80	4		639	bosses	high	class 0078D7A4: vtable	src/game/world/diggernaut_wall.h	registrations	
 00443CC8	80	8	create	769	bosses	high	class 00792E80: create	src/game/world/electric_mine_movement.h CCharClassAlphaElectricMineMovement	registrations	
 00443D18	80	36	fields	769	bosses	high	class 00792E80: fields	src/game/world/electric_mine_movement.cpp CCharClassAlphaElectricMineMovement::declare	registrations	
 00443D68	16			769	bosses	high	class 00792E80: vtable	src/game/world/electric_mine_movement.h CCharClassAlphaElectricMineMovement	registrations	
@@ -16449,9 +16449,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00518820	344	220		475	bosses	high	class 007875B8: sets its vtable			
 00518978	92	4		475	bosses	high	class 007875B8: vtable			
 005189D4	88	4		475	bosses	high	class 007875B8: vtable			
-00518A2C	64	4	create	638	bosses	high	class 0078D724: create			
+00518A2C	64	4	create	638	bosses	high	class 0078D724: create	src/game/world/diggernaut_wall.h	registrations actor_files	
 00518A6C	4		fields	638	bosses	high	class 0078D724: fields			
-00518A70	16			638	bosses	high	class 0078D724: vtable			
+00518A70	16			638	bosses	high	class 0078D724: vtable	src/game/world/diggernaut_wall.h	registrations actor_files	
 00518A80	260	12			bosses	weak	related code 0.75, strength 1.0: neighbors	src/game/world/smart_object.cpp	level_start platforms	
 00518B84	124	8			unknown	none	no evidence	src/game/world/smart_object.cpp	platforms	
 00518C00	36				world	weak	related code 0.75, strength 1.0: neighbors	src/game/world/smart_object.cpp	platforms	
@@ -19811,7 +19811,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CACCC	12	4	returns constant	477	bosses	high	class 007876D0: vtable			
 005CACD8	12	4	returns constant	481	bosses	high	class 007879A0: vtable			
 005CACE4	12	4	returns constant	483	bosses	high	class 00787AE8: vtable			
-005CACF0	12	4	returns constant	639	bosses	high	class 0078D7A4: vtable			
+005CACF0	12	4	returns constant	639	bosses	high	class 0078D7A4: vtable	src/game/world/diggernaut_wall.h	registrations	
 005CACFC	12	4	returns constant	769	bosses	high	class 00792E80: vtable	src/game/world/electric_mine_movement.h CCharClassAlphaElectricMineMovement	registrations	
 005CAD08	4			373	enemies	high	class 00783A80: vtable	src/game/world/drivel_stronger.h CCharClassDrivelStrongerAIComponent	drivel_stronger drivel_stronger_in_play	
 005CAD0C	32			373	enemies	high	class 00783A80: vtable	src/game/world/drivel_stronger.cpp CCharClassDrivelStrongerAIComponent::struck	drivel_stronger drivel_stronger_in_play	
@@ -19904,7 +19904,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CBEBC	12	4	returns constant	473	bosses	high	class 007874A0: vtable			
 005CBEC8	192	20		475	bosses	high	class 007875B8: vtable			
 005CBF88	12	4	returns constant	475	bosses	high	class 007875B8: vtable			
-005CBF94	12	4	returns constant	638	bosses	high	class 0078D724: vtable			
+005CBF94	12	4	returns constant	638	bosses	high	class 0078D724: vtable	src/game/world/diggernaut_wall.h	registrations actor_files	
 005CBFA0	12	4	returns constant	746	world	high	class 0079211C: vtable			
 005CBFAC	64			468	bosses	high	class 007871E4: vtable			
 005CBFEC	12	4	returns constant	468	bosses	high	class 007871E4: vtable			

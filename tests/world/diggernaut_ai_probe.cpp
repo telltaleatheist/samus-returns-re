@@ -28,6 +28,7 @@
 #include "game/world/callbacks_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/diggernaut_ai.h"
+#include "game/world/diggernaut_wall.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/player_life.h"
@@ -58,6 +59,7 @@ struct Words {
 
 uint32_t tags = 0;
 bool goes_on = false;
+const CEntity* wreck_plays = nullptr;
 
 struct Sounds : EntitySounds {
     uint32_t play(const SoundAsked& of) override {
@@ -105,7 +107,11 @@ bool msr::game::action_has(const CEntity&, const char* tag) {
     const auto* const at = std::ranges::find(kTags, std::string_view(tag), [](const char* each) { return std::string_view(each); });
     return at != std::end(kTags) && tags >> (at - kTags) & 1;
 }
-bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t) { return std::printf("plays %s %u\n", name, flags), true; }
+bool msr::game::start_action(const CEntity& entity, const char* name, uint32_t flags, int32_t) {
+    const bool is_wreck = &entity == wreck_plays;
+    if (is_wreck && !entity.way(Way::kAnimation)) return false;
+    return std::printf("plays %s %u%s\n", name, flags, is_wreck ? " by the wreck" : ""), true;
+}
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
 bool msr::game::action_goes_on(const CEntity&, const StringId&) { return goes_on; }
@@ -254,6 +260,34 @@ int main() {
         } else if (what == "box") {
             const Bounds3 box = now->settings.fight_box(entity);
             std::printf("box %x %x %x %x %x %x\n", bits(box.least.x), bits(box.least.y), bits(box.least.z), bits(box.most.x), bits(box.most.y), bits(box.most.z));
+        } else if (what == "scene") {
+            const bool there = words.next(), has_controller = words.next(), is_its = words.next(), plays = words.next(), collides = words.next();
+            auto* const wreck = new CEntity;
+            CManicMinerWallControllerComponent controller;
+            CComponent other_part;
+            CCharClassComponent named;
+            named.name = StringId("WALLCONTROLLER"), controller.settings = other_part.settings = &named;
+            CAnimationComponent animation;
+            CCollisionComponent colliders;
+            wreck_plays = wreck, wreck->name = StringId("LE_ManicMinerWall");
+            if (has_controller) wreck->parts.append(is_its ? static_cast<CComponent*>(&controller) : &other_part);
+            if (plays) wreck->ways[size_t(Way::kAnimation)] = &animation;
+            if (collides) wreck->ways[size_t(Way::kCollision)] = &colliders;
+            for (const char* const name : {"manicminerarm", "other", "manicminerarm"}) {
+                ColliderRow& row = colliders.m_rows.emplace_back();
+                row.m_name = StringId(name), row.m_collider = std::make_unique<Collider>(), row.m_collider->m_part = &colliders, row.m_collider->m_layers = uint16_t(words.next());
+            }
+            if (there) level.m_actors.emplace_back(wreck);
+            her_life.m_only_reacts = words.next(), now->life.m_state = CLifeComponent::State::kAlive;
+            entity.ways[size_t(Way::kLife)] = words.next() ? &now->life : nullptr;
+            now->ai.dead_scene_ends();
+            entity.ways[size_t(Way::kLife)] = &now->life;
+            std::printf("scene %d %d %d", controller.m_machine.get() == &entity, her_life.m_only_reacts, int(now->life.m_state));
+            for (const ColliderRow& row : colliders.m_rows) std::printf(" %x", row.m_collider->m_layers);
+            std::puts("");
+            if (there) level.m_actors.pop_back();
+            wreck->parts.clear(), wreck->ways = {}, wreck_plays = nullptr;   // the parts are of this block
+            delete wreck;
         } else if (what == "renew") {
             now->ai.renew();
             show(*now, bombs);

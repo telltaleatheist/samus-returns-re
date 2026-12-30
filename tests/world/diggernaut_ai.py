@@ -2,7 +2,7 @@
 """The AI of the Diggernaut without its attacks, its ring and its death, ours (src/game/world/diggernaut_ai.h) against the original's: what it is as it is renewed and begins (0x3DA038, 0x3DE640); how much room the fight's camera
 gives it (0x5CAAC0) and what her armor answers (0x5CABFC); what a hit does to its head, and to an arm on the floor (0x3DD86C with 0x3D92B8, 0x256C50, 0x3D9618 and 0x3D9CF8); each step, on its feet and stunned (0x3DCF68, 0x6A7E08,
 0x3D9854, 0x5C1314): when it gets up, which bombs it sets off and which it waits for (0x3DC45C, 0x3DB354, 0x2A4AEC); what it does as it hurt someone (0x3DA0D4) and as an attack begins (0x3D94F4); which way it turns whom it hurts,
-and by which collider it hurts no one (0x420D30, 0x420C60). Hits, bombs, boxes, times and what its action says are drawn; NaN are among them where a time or a place is compared.
+and by which collider it hurts no one (0x420D30, 0x420C60); and what follows the scene of its death (0x3DAD48). Hits, bombs, boxes, times and what its action says are drawn; NaN are among them where a time or a place is compared.
 
 Stood in for: as in `alpha_ai`, and an action's start (0x1E1FF8), whether one goes on (0x19E888), an action by its name (0x1BBCD4), a control of its tree (0x59C0BC) and where its joint is and is at rest (0x19DFBC, 0x5E0D10), a sound's start
 (0x593378), a thing by its name (0x1C5E0C), a bomb that goes off or into the store (0x2A48C4, 0x1D71EC), and what a boss does at each step, as it is renewed, begins and hurt someone (0x2E941C, 0x2E7284, 0x2E98F8, 0x256BA8, 0x326564).
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import alpha_ai  # noqa: E402
 from alpha_ai import BOSS, attack_choice, bits, byte, found, guest, now, out, real, room, uc, word  # noqa: E402
 
-DIGGERNAUT, CONTROL, FACTORS, COLLISION = 0x787C74, 0x77A0A8, 0x787BCC, 0x790778
+DIGGERNAUT, CONTROL, FACTORS, COLLISION, WALL = 0x787C74, 0x77A0A8, 0x787BCC, 0x790778, 0x78D7A4
 NAMES = {0x708230: "", 0x708354: "FullBody", 0x708904: "Modify Collider State", 0x708918: "head", 0x733380: "fDamageManicMinerBotRotatingLaser", 0x73356C: "Manic Miner Bot Destroy Stun Bombs", 0x733570: "Stunned",
          0x733574: "stunstage1init", 0x733578: "stunstage2initleft", 0x73357C: "stunstage2initright", 0x733580: "stunstage1initfromvortex", 0x733584: "stunstage2initfromvortexleft",
          0x733588: "stunstage2initfromvortexright", 0x73358C: "Manic Miner Bot Absorption Vortex", 0x733590: "Manic Miner Bot Stop Head Rotation", 0x733594: "Manic Miner Bot Allow Bomb Damage",
@@ -29,7 +29,7 @@ NAMES = {0x708230: "", 0x708354: "FullBody", 0x708904: "Modify Collider State", 
          0x7335CC: "ROTATINGLASER1", 0x7335D0: "ROTATINGLASER2", 0x7335D4: "ABSORPTIONVORTEX", 0x7335D8: "leftarm01", 0x7335DC: "leftarm02", 0x7335E0: "leftarm03", 0x7335E4: "rightarm01", 0x7335E8: "rightarm02",
          0x7335EC: "rightarm03", 0x7335F8: "drillstun", 0x7335FC: "stun", 0x733600: "stunstage1", 0x733604: "stunstage2left", 0x73360C: "in", 0x733610: "drillleftstundownin", 0x733614: "drillrightstundownin",
          0x733618: "stun2leftarm", 0x73361C: "stun2rightarm", 0x733620: "drillstundownin", 0x733624: "stunrelax", 0x733628: "stundamage", 0x733638: "LE_PowerUp_Powerbomb", 0x733640: "elecrays", 0x733674: "drillleft",
-         0x733678: "drillright", 0x73367C: "drillleftcircle", 0x733680: "drillrightcircle", 0x733894: "manicminerbotstunnedhead", 0x733898: "stundamage", 0x7049F8: ""}
+         0x733678: "drillright", 0x73367C: "drillleftcircle", 0x733680: "drillrightcircle", 0x733894: "manicminerbotstunnedhead", 0x733898: "stundamage", 0x7049F8: "", 0x733634: "LE_ManicMinerWall", 0x7336B4: "WALLCONTROLLER", 0x733630: "demolish", 0x7336A8: "manicminerarm"}
 TAGS = ("Stunned", "Manic Miner Bot Allow Bomb Damage", "Manic Miner Bot Destroy Stun Bombs", "Manic Miner Bot Absorption Vortex", "Modify Collider State")
 CONTROLS = ("headringsmall", "headringbig", "leftarm01", "leftarm02", "leftarm03", "rightarm01", "rightarm02", "rightarm03")
 ACTIONS = ("stunstage1init", "stunstage1", "stunstage2initleft", "stunstage2left", "finalstuninit")
@@ -38,11 +38,12 @@ ROWS = (("drillleftstundownin", "drillstundownin", 1), ("drillleftstundownin", "
         ("drillrightstuninit", "drillstuninit", 0), ("drillleftstun", "drillstun", 0), ("drillrightstun", "drillstun", 0), ("stundamage001", "stundamage", 0), ("stundamage002", "stundamage", 0), ("head", "head", 0),
         ("drillleft", "drillleft", 1), ("drillright", "drillright", 1), ("drillleftcircle", "drillleftcircle", 0), ("drillrightcircle", "drillrightcircle", 0), ("manicminerbotstunnedhead", "manicminerbotstunnedhead", 0))
 STATE = ((0xB0C, 4), (0xB10, 4), (0xB14, 4), (0xB18, 4), (0xB1C, 1), (0xB1D, 1), (0xB20, 4), (0xB28, 4), (0x1C0, 4))
+WRECK = "manicminerarm", "other", "manicminerarm"   # its colliders
 SETTINGS = (*range(0x778, 0x798, 4), *range(0x798, 0x7B0, 4))
 
 
 def start():
-    out.append(f"plays {guest.said(guest.arg(1))} {guest.arg(2)}")
+    out.append(f"plays {guest.said(guest.arg(1))} {guest.arg(2)}" + (" by the wreck" if guest.arg(0) == now["wreck"] else ""))
     return 1
 
 
@@ -70,7 +71,7 @@ for each in (0x1D1240, 0x1D1230, 0x1C5428):
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
 STANDS = {0x1E1FF8: start, 0x19E888: lambda: int(guest.said(guest.arg(1)) == now["goes_on"]), 0x1BBCD4: lambda: now["actions"].get(guest.said(guest.arg(2)), 0), 0x59C0BC: lambda: now["controls"].get(guest.said(guest.arg(1)), 0),
-          0x593378: sound, 0x2A48C4: bomb_goes_off, 0x1D71EC: deleted, 0x1A5654: lambda: now["target"], 0x1C5E0C: lambda: now["item"], 0x1B9B64: lambda: out.append(f"item {guest.arg(1)}") or 0,
+          0x593378: sound, 0x2A48C4: bomb_goes_off, 0x1D71EC: deleted, 0x1A5654: lambda: now["target"], 0x1C5E0C: lambda: now["things"].get(guest.said(guest.arg(1)), 0), 0x1B9B64: lambda: out.append(f"item {guest.arg(1)}") or 0,
           **{each: lambda: 0 for each in (0x2E941C, 0x2E7284, 0x2E98F8, 0x256BA8, 0x255EA8, 0x5E0D10, 0x326564, 0x19DFBC)}}
 for each, its in STANDS.items():
     if each in guest.HOOKS:
@@ -140,7 +141,7 @@ class Original(alpha_ai.Original):
         now["is"][self.parts] = (COLLISION,)
         self.item, self.level = room(0x200), room(0x600)
         guest.put(guest.GAME + 0x318, self.level)
-        now.update(target=self.target, item=self.item, actions={}, controls=self.controls, goes_on="", bombs=[], gone=[])
+        now.update(target=self.target, things={"LE_PowerUp_Powerbomb": self.item}, wreck=0, actions={}, controls=self.controls, goes_on="", bombs=[], gone=[])
         guest.put(self.entity + 0x1A0, self.parts)
 
     def shows(self):
@@ -249,6 +250,29 @@ class Original(alpha_ai.Original):
             guest.put(box := room(0x18), *[bits(math.inf)] * 3, *[bits(-math.inf)] * 3)
             guest.call(0x5CAAC0, its, entity, box)
             out.append("box " + " ".join(f"{each:x}" for each in guest.words(box, 6)))
+        elif what == "scene":
+            there, controller, is_its, plays, collides, *layers, reacts, lives = given
+            wreck, part, parts, rows = room(0x200), room(0x34), room(0x94), room(0x1C * len(WRECK))
+            now["wreck"], now["things"]["LE_ManicMinerWall"], now["parts"] = room(0x20), wreck if there else 0, {(wreck, "WALLCONTROLLER"): part} if controller else {}
+            now["is"][part] = (WALL,) if is_its else ()
+            guest.put(wreck + 0x15C, now["wreck"] if plays else 0)
+            guest.put(wreck + 0x1A0, parts if collides else 0)
+            guest.put(parts + 8, wreck)
+            guest.put(parts + 0x30, rows, len(WRECK))
+            bodies = [room(0x90) for _ in WRECK]
+            for i, (name, body) in enumerate(zip(WRECK, bodies)):
+                guest.new_name(rows + 0x1C * i, name.encode())
+                guest.put(rows + 0x1C * i + 0x18, body)
+                guest.put(body + 8, parts)
+                guest.put(body + 0x88, layers[i])
+            uc.mem_write(self.life_of_her + 0x50, bytes([reacts]))
+            uc.mem_write(self.its_life + 0x51, b"\1")
+            guest.put(entity + 0x12C, self.its_life if lives else 0)
+            guest.call(0x3DAD48, a)
+            guest.put(entity + 0x12C, self.its_life)
+            handle = word(part + 0x30)
+            out.append(f"scene {int(handle != 0 and word(handle + 8) == entity)} {byte(self.life_of_her + 0x50)} {byte(self.its_life + 0x51)} " + " ".join(f"{word(each + 0x88) & 0xFFFF:x}" for each in bodies))
+            now["things"].pop("LE_ManicMinerWall")
         elif what == "renew":
             guest.put(a + 0x1C0, 0)                  # as what all AIs do then has it
             guest.call(0x3DA038, a)
@@ -301,6 +325,8 @@ def requests(rng, random_of):
             yield "says", 8, 0, 0
             yield "hit", 4, bits(500.0), 0, 0, 0
             yield "step", bits(1 / 60)
+        for _ in range(4):
+            yield "scene", *(a((0, 1, 1, 1)) for _ in range(5)), *(a((0, 1, 0x80, 0x100, 0x181)) for _ in WRECK), a((0, 1)), a((0, 1, 1))
         if rng.random() < 0.2:
             yield ("renew",)
 
@@ -331,7 +357,7 @@ def main():
             last = (last + [line])[-6:]
             if wanted != got:
                 raise SystemExit(f"request {count}: {last}, {[given.get(each) for each in ('place', 'boxes', 'bombs', 'her', 'seconds')]}\n  original {wanted}\n  ours     {got}")
-    for case in ("is 1", "is 2", "armor 5", "answers 1", "answers 7", "hurts 0", "hurts 1", "sounds actors/autrack/autrack_bumped_01.wav", "sounds actors/autrack/autrack_bumped_02.wav", "goes off",
+    for case in ("is 1", "is 2", "armor 5", "answers 1", "answers 7", "hurts 0", "hurts 1", "sounds actors/autrack/autrack_bumped_01.wav", "sounds actors/autrack/autrack_bumped_02.wav", "goes off", "plays demolish", "scene 0", "scene 1",
                  "item 0", *(f"plays {each}" for each in ("stunstage1init", "stunstage2initleft", "stunstage2initright", "stunstage1initfromvortex", "stunstage2initfromvortexleft", "stunstage2initfromvortexright", "finalstuninit",
                                                            "finalstunend", "stunend", "stunrelax", "stun2leftarm", "stun2rightarm"))):
         if found[case] < 20:

@@ -113,7 +113,6 @@ Tried here: a stronger drivel bombs her and can be beaten; the puzzle's glowfly 
 
 ## Small things
 
-- **`AI.OnDeadCutsceneEnd`** is the only function that the level's script calls and ours doesn't have. It belongs to the Diggernaut's AI (0x3DAF40) and is called for its wreck too.
 - **An action's events 19 and 151** aren't ported. The second comes up in many places, as in [area3.md](area3.md).
 - **The second Teleport Station's starting point** doesn't let her go at the start of a new game, as in [area4.md](area4.md).
 
