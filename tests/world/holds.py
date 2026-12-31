@@ -5,7 +5,7 @@ the hold ends by itself, as an action does, or by those (0x2C02BC). Both have an
 their times, which parts are on, where they look, and what the scripts are told.
 
 Stood in for: the animation parts, as a clock with names, lengths and tags (0x1E1FF8, 0x1E1F48, 0x1ED38C, 0x5B37F8, 0x1D8414, 0x1D83EC, 0x5B3498, 0x1C8804); the joint (0x212C5C, 0x20A35C, 0x19DFBC: there is none here; elevator_in_play sees hers), the
-mover (0x5432A8), which is asked in an empty level, what is an entity of the store (0x32FFA4: none), Samus's place on the ground (vtable +0xA8, +0x98: stands compares it), the camera, the renderer's number and the attack turns. Run by the test ledger
+mover (0x5432A8), which is asked in an empty level, what is an entity of the store (0x32FFA4: none), Samus's place on the ground (vtable +0xA8, +0x98: stands compares it), the camera and the attack turns. The drawer's number that the original keeps here for a hold (0x1D9C68, 0x19B320) is compared too. Run by the test ledger
 (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -127,7 +127,7 @@ def event(given):
 
 for at, its in {0x1E1FF8: plays, 0x1E1F48: holds, 0x1ED38C: says, 0x5B37F8: is_over, STEPS: animation_steps, 0x1D8414: its_seconds, 0x1D83EC: lambda: 0, 0x5B3498: its_name, 0x1C8804: takes_seconds, 0x212C5C: lambda: 0, 0x20A35C: lambda: 0,
                 0x19DFBC: lambda: 0, 0x5432A8: moves, 0x20F0F0: tells, ENABLES: enables, NOTHING: lambda: 0, ENDS_INPUT: lambda: found.update(["her input ends"]) or 0, 0x32FFA4: lambda: 0, 0x163ACC: lambda: guest.arg(0), 0x1802CC: lambda: 0,
-                0x1D9C68: lambda: 0, 0x19B320: lambda: 0, 0x15D4F0: lambda: guest.arg(0), 0x15CF18: lambda: 0, 0x120468: lambda: 1, 0x1EB828: lambda: int(guest.arg(0) in now["characters"]), 0x1EB9FC: lambda: word(guest.arg(0) + 0x1BC),
+                0x15D4F0: lambda: guest.arg(0), 0x15CF18: lambda: 0, 0x120468: lambda: 1, 0x1EB828: lambda: int(guest.arg(0) in now["characters"]), 0x1EB9FC: lambda: word(guest.arg(0) + 0x1BC),
                 0x163DE0: lambda: 0, 0x1A5654: lambda: 0, 0x1E9878: lambda: now["has"] if guest.arg(1) == 0x707EA0 else 0}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
@@ -139,8 +139,12 @@ class Original:
     """What is drawn of each: x, y, angle, whether it is about to go, its life, 0 for none, its movement (without any the original reads through null), 1: any, 2: a character's, 3: that with a collider, whether it has a script and an interpolation part, which link, its model's floor,
     a push and its seconds, and its action."""
 
-    def __init__(self, samus, ones, others, zeta, baby):
+    def __init__(self, samus, ones, others, zeta, baby, slanted):
         guest.begin()
+        guest.put(0x76F360, scene := room(0x240))
+        self.drawer = room(0x9010)
+        guest.put(scene + 0x230, self.drawer)
+        guest.put(self.drawer + 0x9008, slanted)
         for at, text in NAMES.items():
             guest.new_name(at, text)
         guest.put(0x79AD30, *[bits(1)] * 3)         # what the program makes as it starts: how much of an action's own way is left in a push, and ahead
@@ -282,7 +286,7 @@ class Original:
             lines.append(f"plays {its['name']} {bits(its['time']):x} {its['held']}")
             matrix = guest.words(entity + 0x64, 16)
             lines.append(f"at {known} " + " ".join(f"{each:x}" for each in (matrix if known & 4 else matrix[3:12:4])) + (" by " + " ".join(f"{each:x}" for each in guest.words(entity + 0xA4, 3)) if known & 1 else ""))
-            lines.append("moves " + (f"{byte(movement + 0x18)} " + " ".join(f"{each:x}" for each in guest.words(movement + 0x48, 3)) + f" {word(movement + 0x174):x}" if movement else "-") + f" between {byte(between + 0x18) if between else '-'}")
+            lines.append("moves " + (f"{byte(movement + 0x18)} " + " ".join(f"{each:x}" for each in guest.words(movement + 0x48, 3)) + f" {word(movement + 0x174):x}" if movement else "-") + f" between {byte(between + 0x18) if between else '-'} slanted {word(part + 0x30):x} {word(self.drawer + 0x9008):x}")
         lines.append((f"samus {byte(self.samus + 0x2C0)} {word(self.samus + 0x2B4)} " if self.samus else "") + "minds " + " ".join(str(byte(each + 0x18)) for each in self.minds) + f" {byte(guest.GAME + 0x7B9)}")
         return lines
 
@@ -338,9 +342,9 @@ def main():
     for _ in range(1200):
         samus, ones, others = rng.randrange(2), [one(rng) for _ in range(2)], [rng.choice((0, 1, 2)) for _ in range(2)]
         zeta = rng.choice((0, 1, 1, 1, 2)), bits(f32(rng.uniform(-1500, -100))), bits(f32(rng.uniform(100, 1500)))
-        baby = rng.randrange(2)
-        theirs, asked = Original(samus, ones, others, zeta, baby), []
-        wanted, got = theirs.lines(), send("new", samus, *others, *ones[0], *ones[1], *zeta, baby)
+        baby, slanted = rng.randrange(2), bits(rng.choice((1, 1, 0.5, -1)))
+        theirs, asked = Original(samus, ones, others, zeta, baby, slanted), []
+        wanted, got = theirs.lines(), send("new", samus, *others, *ones[0], *ones[1], *zeta, baby, slanted)
         for line in requests(rng):
             if wanted != got:
                 break

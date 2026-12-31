@@ -18,6 +18,7 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/drawer.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
@@ -128,6 +129,7 @@ struct Level {
             all.append(&its);
         }
         g_game->m_ai_is_on = false;
+        g_drawer->m_slanted_view = std::bit_cast<float>(uint32_t(std::stoul(given[36], nullptr, 16)));
         if (std::stoul(given[35], nullptr, 16)) {
             of_baby.name = StringId("BABYHATCHLINGCREATION"), has_baby.settings = &of_baby, has_baby.entity = &ones[0].entity, has_baby.m_baby = EntityHandle(&by[0]);
             ones[0].entity.parts.append(&has_baby);
@@ -170,8 +172,9 @@ void show(Level& level) {
         std::puts("");
         if (const CMovementComponent* const moves = one.movement.get()) std::printf("moves %d %x %x %x %x", moves->is_enabled, bits(moves->look.x), bits(moves->look.y), bits(moves->look.z), bits(moves->push_seconds));
         else std::printf("moves -");
-        if (one.entity.way(Way::kInterpolation)) std::printf(" between %d\n", one.between.is_enabled);
-        else std::puts(" between -");
+        if (one.entity.way(Way::kInterpolation)) std::printf(" between %d", one.between.is_enabled);
+        else std::printf(" between -");
+        std::printf(" slanted %x %x\n", bits(one.grab.m_slanted_view_before), bits(g_drawer->m_slanted_view));
     }
     if (const CSamusMovement* const her = level.ones[0].her.get()) std::printf("samus %d %zu ", her->hears_nothing, her->m_hears.m_messages.size());
     std::printf("minds");
@@ -200,6 +203,7 @@ void add_calls(lua_State* L, const char* table) {
 int main() {
     build_classes();
     crt::set_game_float_mode();
+    g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));   // only one number of it is looked at
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     g_game->m_free_camera_step = 1.0f / 32;
     static GameClock clock;

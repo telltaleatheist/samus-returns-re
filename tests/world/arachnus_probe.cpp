@@ -18,6 +18,7 @@
 #include "game/combat/hit.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/drawer.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/skeleton.h"
@@ -34,6 +35,7 @@
 #include "game/world/death_scene.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/input_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
@@ -78,6 +80,7 @@ int main() {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     build_classes();
     crt::set_game_float_mode();
+    g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));   // only one number of it is looked at
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     new (&g_game->m_board) Blackboard;
     new (&g_game->m_volatile_board) Blackboard;
@@ -271,7 +274,7 @@ int main() {
             ai.died(hit);
             const std::string file = by_file.m_file.c_str();
             const DeathCameras& its = settings.death_cameras(entity);
-            std::printf("plays %s, then %d", file.c_str(), by_file.m_then == &CArachnusAIComponent::death_was_shown);
+            std::printf("plays %s, first %d, then %d", file.c_str(), by_file.m_first == &CArachnusAIComponent::death_begins, by_file.m_then == &CArachnusAIComponent::death_was_shown);
             for (const auto& [name, held] : death_camera_options(its, file == "close" ? its.m_close : its.m_from_afar).values) {
                 std::printf(" %s ", name.c_str());
                 if (const auto* const text = std::get_if<std::string>(&held)) std::printf("'%s'", text->c_str());
@@ -280,6 +283,17 @@ int main() {
                 else std::printf("%s", std::get<bool>(held) ? "yes" : "no");
             }
             std::puts("");
+        } else if (what == "camera") {
+            CInputComponent& input = *new CInputComponent;   // it stays to the end
+            input.entity = &hers, hers.ways[size_t(Way::kInput)] = &input;
+            g_drawer->m_slanted_view = in.real();
+            CArachnusAIComponent::death_begins();
+            if (input.is_input_ignored()) std::puts("she hears nothing 1 0");
+            hers.ways[size_t(Way::kInput)] = nullptr;
+            std::printf("slanted %x, before ", bits(g_drawer->m_slanted_view));
+            CArachnusAIComponent::death_was_shown();   // gives it back
+            std::printf("%x\n", bits(g_drawer->m_slanted_view));
+            shows = false;
         } else if (what == "hit") {
             const uint32_t kind = in.next();
             touched.m_kind = kind == 0 ? StringId() : StringId(kind == 1 ? "Back" : "Front");

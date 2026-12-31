@@ -174,7 +174,7 @@ After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08)
 
 - **No scene** that a script asks for is missing from `kPlayed` in `src/game/world/cutscene.cpp`. One, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
 - **Two things in the background** of Area 10, `LE_Event_1001` and `LE_Event_1002`, pass once each. Not looked at.
-- **A function for scripts** that isn't ported and that only matters here: `SetSafeFarPlaneFactor`, under 140 bytes.
+- **A function for scripts** that only this level's uses: `SetSafeFarPlaneFactor`. It has a camera that looks aslant see as far as any for a while ([scene.md](scene.md)).
 
 ## What is missing, in the order for making it
 

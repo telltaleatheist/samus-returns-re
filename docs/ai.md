@@ -358,6 +358,15 @@ It turns back (0x444CDC) when its speed goes against the way it wants and isn't 
 
 Its settings name the creature's life ([life.md](life.md)). One whose AI says so (+0x224, on unless a class turns it off) tells its spawn point of its death; else nobody is told (0x2C1CA0).
 
+## What it hears of its actions
+
+The events of an action that are for the AI (41 kinds, [animation-trees.md](animation-trees.md)) come to 0x258084, which every kind of AI asks first and then looks at those of its own.
+
+- **7: another action follows from this frame on.** "Action", from "Frame" on, is begun as an attack goes on with its next part, if what the event says holds (0x5A2448): "Probability", "Player On View Dir", "Check In Combat",
+  the target's distances, whether it can be hurt, the way to the end of its path, and which preset the creature is at. One event of the player's files is of this kind: Arachnus's wave ([area2.md](area2.md)).
+- **25: a function of its script's is called** with its name, "CallbackName", but only while its state is of the class "AIState". No file of the player's has one.
+- **All others** go to the state it is in, which hands them to its tree.
+
 ## Not ported yet
 
 - **Of the tree:** that all choose their attacks when a tree begins (in 0x371E48, with the settings' +0x11D), what nodes hear of events, but for an action's 24 (0x371DB8). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
@@ -365,7 +374,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 - **Paths:** a path
   along the ground, for those who walk (0x25A344).
 - **Of its navigation:** what the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and those that are ported do nothing with it.
-- **What it hears of events of actions, and what scripts call it for** (0x258084, 0x5A2448), its next way to attack after a hit (0x257F68; those ported that attack have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
+- **What scripts call it for**, its next way to attack after a hit (0x257F68; those ported that attack have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
 - **Effects:** of the crazy (0x255EFC, 0x2657FC).
 - **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).
 - A target that its own part for it names (+0x198 of the entity); whether one without a model is

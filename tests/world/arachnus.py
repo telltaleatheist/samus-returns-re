@@ -99,7 +99,7 @@ def plays_file():
     then = word(word(sp + 4) + 4)                    # the step before 0x37DBAC, which falls into it
     if (guest.arg(0), guest.arg(2)) != (now["camera"], now["feet"]):
         raise SystemExit("a camera's file is played otherwise")
-    return say(f"plays {guest.said(guest.arg(3))}, then {int(then == 0x37DBA8)} " + " ".join(now["options"]))
+    return say(f"plays {guest.said(guest.arg(3))}, first {int(word(word(sp) + 4) == 0x6B7A48)}, then {int(then == 0x37DBA8)} " + " ".join(now["options"]))
 
 
 def calls():
@@ -130,6 +130,7 @@ STANDS_HERE = {
     0x1D9F34: lambda: guest.put(guest.arg(0), guest.name(b"level")) or 0, 0x1B2D94: takes_a_name, 0x3D2B60: first, 0x3D23D4: lambda: 0, 0x43F164: first, 0x43F29C: first, 0x41E164: first, 0x1337E8: first, 0x2E98F8: lambda: 0, 0x2E6DD0: lambda: 0, 0x2E9274: lambda: 0,
     0x2E79BC: lambda: 0, 0x25C318: lambda: 0, 0x281FE8: lambda: 2, 0x2E6DF4: lambda: uc.mem_write(guest.arg(0) + 0xA5C, bytes([guest.arg(1) & 0xFF])) or 0, 0x1231D4: lambda: 1, 0x1211C4: lambda: 1,
     LIFE: lambda: say(f"the ball dies {guest.arg(1)} {guest.arg(2)}"), 0x5B4BCC: lambda: now["kind"],
+    0x1A5654: lambda: now["target"], 0x145164: lambda: say(f"she hears nothing {guest.arg(1)} {guest.arg(2)}"),
 }
 
 
@@ -177,6 +178,10 @@ class Original:
             self.states.append(at := room(0x2C))
             guest.put(at, area := room(0x40))
             guest.put(area, guest.name(name))
+        guest.put(0x76F360, scene := room(0x240))
+        self.drawer = room(0x9010)
+        guest.put(scene + 0x230, self.drawer)
+        guest.put(self.her + 0x13C, room(4))
         self.turns = room(0x98)
         guest.put(0x76F228, self.turns)
         guest.put(self.chase + 0x5C, guest.name(b""))
@@ -271,6 +276,12 @@ class Original:
         elif what == "dies":
             now["options"].clear()
             guest.call(0x37DE10, ai, room(0x80))
+        elif what == "camera":                       # of his death begins
+            guest.put(0x723700, bits(-1))
+            guest.put(self.drawer + 0x9008, given[0])
+            guest.call(0x6B7A48)
+            out.append(f"slanted {word(self.drawer + 0x9008):x}, before {word(0x723700):x}")
+            shows = False
         elif what == "hit":
             guest.new_name(self.kind, (b"", b"Back", b"Front")[given[0]])
             hit = room(0x80)
@@ -320,7 +331,7 @@ def requests(rng):
         plays = a((0, 0, 0, 0, 0, 0, 1, 2, 3))
         yield ("scene", plays, int(rng.random() < 0.1), bits(x), bits(f(-900, 900)), bits(f(-90, 90)), bits(f(0.2, 3) * a((1, -1)) if rng.random() < 0.95 else 0), a((0, 1, 2, 2, 2, 2, 2, 2, 2)),
                bits(her_x), bits(f(-900, 900)), bits(f(-90, 90)), bits(f(30, 200)))
-        what = a(("begins", "step", "step", "step", "ended", "ended", "ended", "event", "event", "event", "event", "dies", "dies", "dies", "dies", "hit", "hit", "fight", "box", "on", "chase", "chase", "chase"))
+        what = a(("begins", "step", "step", "step", "ended", "ended", "ended", "event", "event", "event", "event", "dies", "dies", "dies", "dies", "camera", "hit", "hit", "fight", "box", "on", "chase", "chase", "chase"))
         yield ("his", a((0, 1, 1, 1, 1, 1, 2)) if what != "fight" else a((1, 1, 2)), int(rng.random() < 0.1), a((0, 1, 1, 1, 1, 2)), a((0, 2, 3, 3, 3, 4)), bits(a((-1, 0, 0.01, f(0, 9)))), rng.randrange(3), int(rng.random() < 0.9),
                int(rng.random() < 0.5), bits(a((0, 1.9, 2, 2.1, 9))), bits(a((0, 0, 0.3))), int(rng.random() < 0.9), int(rng.random() < 0.9), *(bits(f(-900, 900)) for _ in range(3)),
                int(rng.random() < 0.85), int(rng.random() < 0.85), bits(a((-3000, x - 550, x - 720))), bits(a((-1000, -1000, x + 550, x + 720, her_x - 1))), a((0, 1, 2, 2, 2, 2, 2, 2)), rng.randrange(2), rng.randrange(2))
@@ -332,6 +343,8 @@ def requests(rng):
             yield what, a((0, 1, 1, 1, 1, 2))
         elif what == "event":
             yield what, a((92, 92, 98, 98, 189, 189, 91, 193))
+        elif what == "camera":
+            yield what, bits(a((1, 1, 0.5, -1)))
         elif what == "hit":
             yield what, rng.randrange(3), a((1 << 4, 1, 1 << 24, 1 << 24 | 1)), int(rng.random() < 0.9)
         elif what == "box":
@@ -367,7 +380,7 @@ def main():
             if sorted(wanted) != sorted(got):
                 raise SystemExit(f"request {count}: {line}\n  original " + "\n           ".join(wanted) + "\n  ours     " + "\n           ".join(got))
     for case in ("begins: left 0 at", "begins: left 1 at", "step: feet plays 'relax2mb'", "ended: feet plays 'relax2mb'", "event: feet 0 at", "event: ball plays 'relax'", "event: left plays 'drop'", "event 98",
-                 "dies: plays afar, then", "dies: plays close, then", "dies: the ball dies", "hit: ignores 1 answer", "hit: ignores 0 answer", "chase: feet plays 'jumpfront'"):
+                 "dies: plays afar, first", "dies: plays close, first", "dies: the ball dies", "camera: she hears nothing", "hit: ignores 1 answer", "hit: ignores 0 answer", "chase: feet plays 'jumpfront'"):
         if found[case] < 8:
             raise SystemExit(f"hardly any case of {case}: {found[case]}\n{found}")
     rolled = found["step: feet plays 'relax2mb'"] + found["ended: feet plays 'relax2mb'"]

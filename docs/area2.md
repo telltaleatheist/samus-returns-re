@@ -210,10 +210,12 @@ About 23 KB: `src/game/world/arachnus.h`, `arachnus_attacks.h`, `arachnus_shots.
 - **How he goes after her**, 0x782664 (1.2): as every creature that walks. His own part, a jump at her with "jumpfront", only comes when his settings have him keep no distance (0x294250).
 - **His death** (0x37DE10): the camera of `death.bccam` needs him 500 from Samus, with her on the side that he looks to. Where that isn't so he is turned, or one of the two is put elsewhere, and `deathclose.bccam` plays.
   The ball dies with him. Event 98 of his action turns Samus to him, event 189 drops the Spring Ball. When the camera is done (0x37DBA8) she can act again, `BattleFinished` is set and the map gets the ball's sign.
+  From when the camera begins (0x6B7A48) until then it sees as far aslant as it does ahead ([scene.md](scene.md)).
 - **His attacks**, `src/game/world/arachnus_attacks.h`. Which one it is goes by chance, as the ball's do ([attacks.md](attacks.md), "One that varies"), but the stomp only comes when he has made all others that he may (0x5B8A0C, 0x5BFFC4,
   0x5C002C), so a turn on his feet is one attack from afar and then a stomp, or rolling up. How he begins one from afar goes by the room that he has: [attacks.md](attacks.md), "One with several beginnings".
   - **The wave** 0x78231C (settings 0x7824C0). It leaves his mouth at 1600 and goes along (0x3CCB14, `CArachnusEnergyWaveMovement` 0x79300C). It hurts everyone that it goes through (0x3FC6F8); a wall ends it (0x3FC78C). At the end
-    of his arena its effect fades, and 375 behind that it is gone (0x3FC794).
+    of his arena its effect fades, and 375 behind that it is gone (0x3FC794). A second one follows at once while the fight is on and Samus is before him: the last frame but one of "attackenergywave1" says so
+    ([ai.md](ai.md), "What it hears of its actions"). If she isn't, he plays "attackenergywaveend".
   - **The fire** 0x7823A8 (settings 0x78254C). Up to three balls, thrown up by 45 degrees, to the left by less, so fast that they come down by her, and by 800 at least (0x3CCF64). After each he stops if she is behind him now (0x3CD328).
     One that hits her or a block bursts, and hurts all within 60 (0x354F0C). On flat ground it goes on as fire (`CArachnusFireSplash` 0x793098, its settings 0x793124): it grows to both sides, burns, and hurts her
     while she stands in it, not in the air (0x354A2C). His file has him throw it only while she is in his arena.

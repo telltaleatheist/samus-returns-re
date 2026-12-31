@@ -21,6 +21,7 @@
 #include "game/script/script_host.h"
 #include "game/world/action_asked.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_states.h"
 #include "game/world/animation_component.h"
 #include "game/world/ball_movement.h"
 #include "game/world/enemy_life.h"
@@ -30,6 +31,7 @@
 #include "game/world/input_component.h"
 #include "game/world/ridley_ai.h"
 #include "game/world/samus_movement.h"
+#include "game/world/script_component.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -100,6 +102,11 @@ void read_values(Words& words, NamedValues& values) {
     if (const std::string word = words.word(); word != "-") values.set(StringId("Action Fast"), word != "0" ? "ActionFast" : "");
 }
 
+struct State : CAIState {
+    void happened(int16_t kind, NamedValues*) override { std::printf("his state hears of %d\n", kind); }
+};
+
+int hears(lua_State* L) { return std::printf("calls CurrentScenario.Hears '%s'\n", lua_tostring(L, 1)), 0; }
 int told(lua_State* L) { return std::printf("tells %d\n", int(lua_tonumber(L, 2))), 0; }
 
 }  // namespace
@@ -131,6 +138,8 @@ int main() {
     lua_newtable(lua::g_state);
     lua_pushcfunction(lua::g_state, told);
     lua_setfield(lua::g_state, -2, "OnRidleyPresetChange");
+    lua_pushcfunction(lua::g_state, hears);
+    lua_setfield(lua::g_state, -2, "Hears");
     lua_setglobal(lua::g_state, "CurrentScenario");
 
     his = new CEntity, hers = new CEntity;
@@ -146,6 +155,11 @@ int main() {
     moves.has_states = true;
     auto& part = *new Part;
     for (CComponent* const each : std::initializer_list<CComponent*>{&ai, &life, &moves, &part}) each->entity = his;
+    auto& script = *new CScriptComponent;
+    script.entity = his;
+    AIStateMachine states;
+    State state;
+    states.m_now = &state;
     auto& samus = *new CSamusMovement;
     auto& ball = *new CMorphBallMovement;
     auto& her_life = *new CEnemyLifeComponent;
@@ -290,7 +304,11 @@ int main() {
             next_random = words.next();
             NamedValues values;
             read_values(words, values);
+            for (const char* const each : {"CallbackName", "AIState"})
+                if (const std::string word = words.word(); word != "-") values.set(StringId(each), word == "''" ? "" : word.c_str());
+            his->ways[size_t(Way::kScript)] = words.next() ? &script : nullptr, ai.m_states = words.next() ? &states : nullptr;
             ai.happened(int16_t(kind), &values);
+            ai.m_states = nullptr;
         } else if (what == "follows") {
             next_random = words.next();
             NamedValues values;

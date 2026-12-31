@@ -13,6 +13,12 @@ class CCameraComponent;
 class CEntity;
 struct CameraObject;
 
+// What the game itself wants to be called as a file begins to move the camera, and at its end; null for nothing.
+struct CameraCalls {
+    void (*at_start)() = nullptr;
+    void (*at_end)() = nullptr;
+};
+
 // How a camera stands and looks.
 struct CameraStand {
     static constexpr uint32_t k3dsSize = 0x24;

@@ -76,7 +76,8 @@ A camera is a thing with a place (`SceneCamera`), and a view (`CameraView`) with
   squared.
 - **A camera that something else carries** (+0x1EE) has its eye, target, roll and field by its carrier's place (+0xA8 to +0xD4). If it keeps its target too, the way there is taken from the eye without its
   carrier's place, as the original does. Who sets these: not looked at.
-- **It sees less far when it looks aslant.** Where it looks less than 0.85 along z, the far end comes to 2000 (the drawer's +0x9008, 1 from the start, in 2000s). 0x19B320 changes that number. The projection keeps
+- **It sees less far when it looks aslant.** Where it looks less than 0.85 along z, the far end comes to 2000 (the drawer's +0x9008, 1 from the start, in 2000s). 0x19B320 changes that number:
+  to -1, which is no shortening, while a cutscene plays, one creature holds another or Arachnus dies, and in the credits; scripts do it too (`Game.SetSafeFarPlaneFactor`, in Area 10). The projection keeps
   the full distance; only what is left out changes.
 - **What it sees** is six planes (0x5865F0), in floats and in whole numbers cut toward zero: normals times 1,000 and distances times 10,000. A thing's sphere has its center times 10 and its radius times 10,000.
 - **The world's things** are tried by the whole numbers (0x5827F4), beginning with the plane that hid the thing last. A thing without a size, or one that says so (+0xCF), is always seen. Each is told whether it is

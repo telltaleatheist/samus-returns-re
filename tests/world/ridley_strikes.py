@@ -4,11 +4,11 @@
 (0x5AF120, 0x5B9198, 0x5B2D24, 0x5BC594, 0x5BC868), what each does as it begins, at its event 148 and as it ends (0x2B208C, 0x3207EC, 0x38664C, 0x386778, 0x34B364, 0x38658C, 0x34B2DC, 0x2B201C), which of them go first (0x349618), whether he
 could come down (0x5B2888) and whether the Baby is about to drain him (0x5B2990), which puts the sweep off, his turns in the air and on foot with what forces him to one, and a stomp or a take-off for a target beside him (0x34A15C with 0x349ABC and 0x5B2A30), his next stage
 (0x349C74, 0x348544), his actions' events 11 and 181 (0x3486AC), those that have
-him stomp or shoot instead (8 and 83 of the same) and whether an attack goes on (0x5A2448). Places, times, tags, chances and what the events say are drawn.
+him stomp or shoot instead (8 and 83 of the same), what every creature's AI makes of an event (0x258084: an action that follows, a function of its script's, or its state hears of it) and whether an attack goes on (0x5A2448). Places, times, tags, chances and what the events say are drawn.
 
 Stood in for: as in `ridley_ai`, and what all attacks ask first (0x5E19D4: drawn), his movement's change to another way (0x2BC838), its collider and its turn (its table's +0x100, 0x2BC504), her Space Jump
 (0x5A9F00), the start of an attack (0x325124, 0x2E674C) and that he gives his turn up (0x2744D4), the usual order (0x5A1DA8), the start of an action (0x1E1FF8), whether her input counts (0x145164), who plays
-(0x1A5654), his level's script (0x1DE238, 0x20D9EC, 0x17F304, 0x1C3BAC), and his colors (0x349DE4).
+(0x1A5654), his level's script (0x1DE238, 0x20D9EC, 0x17F304, 0x1C3BAC), his own script (0x203D84), the classes by their names (0x1E15D8, 0x1EB828), what his state does with an event, and his colors (0x349DE4).
 Not run: the attacks of the tail, which `ridley_tail` has, the grab, which `ridley_grab` has, and, as ours leaves it out, the camera that shows his next stage.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -25,7 +25,7 @@ NAMES_THERE = {0x73CD88: HIS[4], 0x73CD84: "Run", 0x73DE20: HIS[5], 0x73DE58: HI
                0x73DE34: "Action Fast", 0x708328: "Frame", 0x708B08: "Probability", 0x708AB4: "Player On View Dir", 0x707FF0: "Check Player Not Invulnerable", 0x707FEC: "Check Player Invulnerable",
                0x75CA2C: "Check Player Max Distance", 0x75CA30: "Check Player Min Distance", 0x75CA3C: "Check Player Max Up Distance", 0x75CA40: "Check Player Min Up Distance",
                0x75CA34: "Check NavPath Max Distance", 0x75CA38: "Check NavPath Min Distance", 0x707EC4: "Behavior Preset Min", 0x707EC0: "Behavior Preset Max", 0x75CA5C: "Check In Combat",
-               0x73DE24: "Check Player Min Distance", 0x73DE28: "Check NavPath Min Distance", 0x73DE2C: "Blend Time"}
+               0x73DE24: "Check Player Min Distance", 0x73DE28: "Check NavPath Min Distance", 0x73DE2C: "Blend Time", 0x707F78: "CallbackName", 0x707DA0: "AIState"}
 # Each attack: where it is in the AI and in the settings, and its functions: whether it may be, begins, ends, event 148, distances.
 # In the original's order as his settings make them, but for those that aren't ported.
 ATTACKS = {"grab": (0xC68, 0x634, 0x5AF008, 0x3207EC, 0x2B201C, 0, 0x5AF120), "air": (0xBE0, 0x470, 0x5BC508, 0, 0, 0, 0x5BC594), "ground": (0xC98, 0x6D0, 0x5BC508, 0, 0, 0, 0x5BC594), "sweep": (0xCF8, 0x804, 0x5BC740, 0, 0, 0, 0x5BC868),
@@ -96,6 +96,14 @@ def tells():
     return 0
 
 
+def calls():
+    return says(f"calls {host.text_at(host.arg(1))} '{host.text_at(host.arg(3))}'" + ("" if host.text_at(host.arg(2)) == "s" else " otherwise"))
+
+
+def class_called():
+    return {"CAIState": A_CLASS, "CEntity": OTHER_CLASS}.get(host.text_at(word(host.arg(1))), 0)
+
+
 def varied():
     if (host.arg(3), word(uc.reg_read(host.SP))) != (1, 4):
         raise SystemExit("the usual order otherwise")
@@ -108,14 +116,17 @@ def finds():
     return 1
 
 
-stands_no_more(0x349ABC)
+A_CLASS, OTHER_CLASS, STATE_HEARS = 0x10, 0x20, 0x6D472C + 0x44   # two classes, and where a state's table has what hears of events
+for at in (0x349ABC, 0x258084, 0x1EB828):
+    stands_no_more(at)
 for at, does in {0x1ED38C: has, 0x5E19D4: may, 0x2BC838: goes_over, 0x5A9264: lambda: now["state"], 0x2BC504: lambda: says(f"turns {host.arg(1)}"), 0x5A9F00: lambda: now["spins"],
-                 0x325124: begins, 0x2744D4: lambda: 0, 0x5A1DA8: varied, 0x1E1FF8: plays, 0x145164: deaf,
+                 0x325124: begins, 0x2744D4: lambda: 0, 0x203D84: calls, 0x1E15D8: class_called, 0x1EB828: lambda: int(host.arg(1) != OTHER_CLASS), 0x5A1DA8: varied, 0x1E1FF8: plays, 0x145164: deaf,
                  0x1A5654: lambda: now["samus"], 0x1DE238: finds, 0x20D9EC: pushes, 0x17F304: pushes, 0x1C3BAC: tells, 0x349DE4: lambda: 0, 0x2E8CCC: lambda: 0, 0x2A7CE4: lambda: 0,
                  0x5A9960: lambda: now["safe"], 0x1A4D30: lambda: 0, 0x1D71EC: lambda: 0, 0x1C6B04: lambda: 0}.items():
     stand_in(at, does)
 stand_in(word(MOVES_TABLE + 0x100), lambda: now.update(collider=host.arg(1)) or 0)
 stand_in(word(PART_TABLE + 0x80), starts)
+stand_in(word(STATE_HEARS), lambda: says(f"his state hears of {host.arg(1)}"))
 stand_in(word(PART_TABLE + 0x88), lambda: says("gives up"))
 for at, name in NAMES_THERE.items():
     if not word(at):
@@ -134,6 +145,11 @@ class Original(ridley_ai.Original):
         ai, own, its = self.ai, self.entity, self.settings
         self.asks, self.her_moves, self.ball, self.her_plays, self.her_life, self.ground, self.points, self.says = (make(size) for size in (0x40, 0x400, 0x400, 0x40, 0x60, 0x10, 0x100, 0x60))
         self.name, self.done = make(8), make(0x20)
+        self.script, self.states, handle, state = make(0x40), make(0x40), make(0x10), make(0x40)
+        put(state, STATE_HEARS - 0x44)
+        put(handle + 8, state)
+        put(self.states + 0xC, handle)
+        put(own + 0x3C, make(4))
         now.update(ai=ai, entity=own, pushed=[], deaf=0, collider=0, state=3)
         now["her tree"] = self.her_tree = make(0x10)
         put(self.her_plays + 0x30, self.her_tree)
@@ -313,8 +329,18 @@ class Original(ridley_ai.Original):
                 found[" ".join(line.split()[:2])] += 1
         elif what == "event":
             now["random"] = 2 * [given[1]]
-            self.values(given[2:])
+            function, state, has_script, has_state = given[-4:]
+            self.values(given[2:-4])
+            for name, value in (("CallbackName", function), ("AIState", state)):
+                if value != "-":
+                    call(0x1B2D94, self.name, text_in(host.SCRATCH, name.encode()))
+                    call(0x1F7B8C, self.says, self.name, text_in(host.SCRATCH, value.strip("'").encode()))
+            put(own + 0x140, self.script if has_script else 0)
+            put(ai + 0x1BC, self.states if has_state else 0)
             call(0x3486AC, ai, given[0], self.says)
+            put(ai + 0x1BC, 0)
+            for each in ("calls", "his state hears", "starts Action"):
+                found[f"event {given[0]} {each}"] += any(line.startswith(each) for line in host.out)
             if given[0] in (8, 83):
                 found[f"event {given[0]}"] += "gives up\n" in host.out
                 found["fire on foot"] += any("starts attackground" in line for line in host.out)
@@ -383,10 +409,10 @@ def requests(rng):
         elif what == "stage":
             yield what, rng.randrange(1 << 31)
         elif what == "event":                        # without a target the original's 11 reads through null
-            kind, given = a((11, 11, 11, *8 * [83], 8, 8, 8, 181, 16)) if target else a((181, 8, 83)), says()
+            kind, given = a((11, 11, 11, *10 * [83], 8, 8, 8, 181, 16, *4 * [7], *3 * [25])) if target else a((181, 8, 83, 25)), says()
             if kind == 83:                           # without an action it plays the attack's own, which says which one it is
                 given = (*given[:-2], a((1, 0, "-", "-")), "-")
-            yield what, kind, rng.randrange(1 << 31), *given
+            yield (what, kind, rng.randrange(1 << 31), *given, a((*3 * ["CurrentScenario.Hears"], "''", "-")), a((*4 * ["CAIState"], "CEntity", "CNothing", "''", "-")), int(rng.random() < 0.9), int(rng.random() < 0.8))
         else:
             yield what, a((rng.randrange(1 << 31), 0x7FFF, 0)), *says()
 
@@ -400,7 +426,10 @@ def main():
         said = []
         while (its := ours.stdout.readline()) not in (".\n", ""):
             said.append(its.rstrip("\n"))
+        empty = host.top
         wanted = original.do(what, *given)
+        if what in ("event", "follows") and asked[what] > 1000:   # by now every name is there, so what else it takes is only for the one
+            host.top = empty
         before = [*before[-1:], line]
         if said != wanted:
             differs = [(one, other) for one, other in zip(wanted, said) if one != other]
@@ -411,7 +440,7 @@ def main():
         raise SystemExit(f"our program stopped with {ours.returncode}")
     wanted = (*(f"{name} may {answer}" for name in ATTACKS for answer in (0, 1)), "goes first", "changes its way", "is forced up", "may walk again", "has to attackstomp", "has to attacktakeoff", "tells",
               "plays airpresetchange", "plays presetchange", "goes on", "follows 0", "follows 1", "landing is_down",
-              "not before he is drained", "event 8", "event 83", "fire on foot", "fire in the air")
+              "not before he is drained", "event 8", "event 83", "event 7 starts Action", "event 25 calls", "event 16 his state hears", "fire on foot", "fire in the air")
     if rare := [each for each in wanted if found[each] < 40]:
         raise SystemExit(f"hardly any case of {rare}: {dict(found)}")
     print(", ".join(f"{n} {what}" for what, n in asked.items()))

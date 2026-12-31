@@ -111,7 +111,7 @@ void CAnimatedCameraCtrl::let_go() {
     m_animation = nullptr;
 }
 
-void CAnimatedCameraCtrl::take_file(const script::Properties& options, const StringId& file, CEntity* around, void (*at_end)()) {
+void CAnimatedCameraCtrl::take_file(const script::Properties& options, const StringId& file, CEntity* around, const CameraCalls& calls) {
     static const StringId kEntity("Entity"), kByHand("ManuallyControlled"), kAtStart("StartCallback"), kAtEnd("EndCallback"), kRaw("RawChange"),
         kExitTime("ExitInterpTime"), kEnterCurve("InitInterpCurve"), kExitCurve("ExitInterpCurve"), kExitKeeps("ExitInterpStoringValues"), kFrame("IniFrame"),
         kFactor("InitInterpFactor"), kEnterTime("InitInterpTime"), kDuration("Duration"), kNextEases("ResetInterpOnPossess"), kX("AnimPosOffsetX"),
@@ -122,7 +122,7 @@ void CAnimatedCameraCtrl::take_file(const script::Properties& options, const Str
     m_by_hand = options.get(kByHand, false);
     m_at_start = String(options.get(kAtStart, std::string()).c_str());
     m_at_end = String(options.get(kAtEnd, std::string()).c_str());
-    m_then = at_end;
+    m_first = calls.at_start, m_then = calls.at_end;
     m_goes_there = !options.get(kRaw, false);
     m_exit_time = options.number(kExitTime, -1.0f);
     m_enter_curve = curve_of(options, kEnterCurve);
@@ -213,6 +213,7 @@ void CAnimatedCameraCtrl::start() {
         m_pace = kByTime;
     }
     if (*m_at_start.c_str()) script::call(m_at_start.c_str());
+    if (m_first) std::exchange(m_first, nullptr)();
     script::call("cutscene.OnAnimatedCameraStarted", {m_file.c_str()});
 }
 

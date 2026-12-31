@@ -2,6 +2,7 @@
 
 #include <bit>
 #include <cstring>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "game/base/named_values.h"
@@ -13,6 +14,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/drawer.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/math/directions.h"
 #include "game/reflection/declare.h"
@@ -234,6 +236,7 @@ void CGrabComponent::begin() {
     m_target = EntityHandle(target);
     theirs->m_holder = theirs->m_asked = EntityHandle(entity);
     theirs->m_grab = m_grab;
+    m_slanted_view_before = std::exchange(g_drawer->m_slanted_view, -1.0f);   // 0x001D9C68, 0x0019B320
     turn_part(*entity, Way::kMovement, false);
     turn_part(*target, Way::kMovement, false);
     if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kSamusMovement)); samus && !samus->hears_nothing) {
@@ -435,6 +438,7 @@ void CGrabComponent::let_go() {
     m_free_seconds = 0;
     CEntity* const target = m_target.get();
     if (target) {                                    // FIX (A): the original reads through null without one
+        g_drawer->m_slanted_view = m_slanted_view_before;
         if (CGrabComponent* const theirs = grab_of(*target)) {
             theirs->m_holder = theirs->m_asked = {};
             theirs->m_state = State::kNone;

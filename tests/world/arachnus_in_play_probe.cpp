@@ -11,6 +11,7 @@
 #include "game/camera/animated_camera.h"
 #include "game/graphics/animation.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/drawer.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/scene_objects.h"
 #include "game/menus/ingame_menu.h"
@@ -242,6 +243,23 @@ const Part kParts[] = {
         return true;
     }},
     {"his wave", 300, [](uint32_t since) { return is_hurt_by(since, "arachnusenergywave", "attackenergywave", "his wave goes along the ground and hurts her"); }},
+    {"another wave after it", 200, [](uint32_t since) {
+        static bool did = false;
+        static uint32_t gone = 0, came = 0;
+        if (since == 0) did = false, gone = came = 0;
+        press(kNone);
+        has_full_energy();
+        const std::string now = plays(feet().own);
+        const CEntity* const wave = sent("arachnusenergywave");
+        did |= now == "attackenergywave2";
+        if (!wave && !gone) gone = since + 1;
+        if (wave && did && gone && !came) came = since;
+        if (did && now == "attackenergywave2" && !came) return false;
+        if (now.starts_with("attackenergywave")) return false;
+        std::printf("  the first is gone after %u steps, the second comes after %u, and then he plays %s\n", gone, came, now.c_str());
+        check(did && came > 0, "with Samus before him he sends a second wave right after the first");
+        return true;
+    }},
     {"he rolls up", 200, rolls_up},
     {"he rams until he gets on his feet", 900, [](uint32_t since) {
         static std::set<std::string> seen;
@@ -371,8 +389,9 @@ const Part kParts[] = {
     }},
     {"she wins", 2000, [](uint32_t since) {
         static uint32_t hits = 0, died = 0;
-        static float had = 0;
+        static float had = 0, slanted = 0;
         static bool shown = false;
+        if (since == 0) slanted = g_drawer->m_slanted_view;
         const Feet it = feet();
         if (!died) has_full_energy();
         if (!died && !it.own) return check(false, "he is there"), true;
@@ -382,6 +401,7 @@ const Part kParts[] = {
             std::printf("  he dies after %u steps at %.0f, she is at %.0f; the camera's file: %s\n", since, double(it.x()), double(here().x), camera ? camera->m_file.c_str() : "none");
             check(std::fabs(it.x() - here().x) > 499, "they are as far apart as the camera needs");
             check(camera && std::string(camera->m_file.c_str()).find("arachnus/cameras/death") != std::string::npos && is_ignored(), "the camera of his death plays, and she can't act");
+            check(slanted > 0 && g_drawer->m_slanted_view == -1, "as long as it plays, a view aslant isn't shortened");
             check(life_of(*ball().own)->is_dead(), "the ball is dead with him");
         }
         if (!died && it.own->on) {
@@ -415,6 +435,7 @@ const Part kParts[] = {
         g_game->m_board.get(level, StringId("springballiconX"), &column), g_game->m_board.get(level, StringId("springballiconY"), &row);
         std::printf("  she can act again %u steps after his death; %d deaths, the sign at %d %d\n", since - died, deaths(), column, row);
         check(beaten && column >= 0 && row >= 0, "then the map has the ball's sign");
+        check(g_drawer->m_slanted_view == slanted, "and a view aslant is shortened as before");
         check(deaths() == 1, "he counts as one that was beaten");
         return true;
     }},
@@ -478,4 +499,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(12000, 47); }
+int main() { return play(12000, 50); }

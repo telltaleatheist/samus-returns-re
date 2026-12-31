@@ -203,7 +203,8 @@ class CAIComponent : public CComponent {
     // Its creature did. Left out: that the effect of being crazy ends, which isn't ported (0x00267330). vtable +0x118. @ 0x0025B5A8
     virtual void died(const Hit& /*hit*/) { m_shows_crazy = false; }
 
-    // What its action sets off, of which its state hears. Left out: 7, another action from a frame of it on, and 25. vtable +0x74. @ 0x00258084
+    // What its action sets off, of which its state hears. But at 7 its attack goes on with another action, "Action" from "Frame" on, if it may follow (may_follow);
+    // and at 25 a script's "CallbackName" is called while its state is of the class "AIState". vtable +0x74. @ 0x00258084
     virtual void happened(int16_t kind, NamedValues* arguments);
     virtual void attack_begun(const CAttack& /*attack*/) {}          // vtable +0xAC. @ 0x00255EA8
     virtual void attack_ended(const CAttack* /*attack*/) { m810 = 0; }   // vtable +0xB0. @ 0x00255AB8

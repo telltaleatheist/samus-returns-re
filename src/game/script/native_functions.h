@@ -163,6 +163,8 @@ int on_melee_tutorial(lua_State* L);                 // @ 0x0022DB04
 int on_primary_guns_changed(lua_State* L);           // @ 0x002445DC
 int set_postprocess_enabled(lua_State* L);           // @ 0x0023AFFC
 int get_postprocess_enabled(lua_State* L);           // @ 0x0023A59C
+int set_slanted_view(lua_State* L);                  // how far a camera sees that looks aslant, 0 and less as far as others. @ 0x0023B03C
+int get_slanted_view(lua_State* L);                  // @ 0x0023A64C
 int set_entity_effect_enabled(lua_State* L);         // @ 0x00234670
 int play_entity_sound(lua_State* L);                 // @ 0x0022DD0C
 int play_entity_sound_continue_on_dead(lua_State* L); // @ 0x00243DF8

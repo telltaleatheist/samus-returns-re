@@ -32,8 +32,9 @@ def is_a():
 
 def turns(on):
     def does():
-        if not on and uc.mem_read(arg(0) + 0x18, 1)[0] and uc.mem_read(word(arg(0) + 8) + 0x1C4, 1)[0]:
-            put(arg(0) + 0x40, 0)                                      # it was on, and so is its entity: all go out
+        entity = word(arg(0) + 8)
+        if not on and uc.mem_read(arg(0) + 0x18, 1)[0] and uc.mem_read(entity + 0x1C4, 1)[0] and (word(entity + 0x60) or not uc.mem_read(entity + 0x120, 1)[0]):
+            put(arg(0) + 0x40, 0)                                      # it was on, and its entity is in play: all go out (0x17F5A0)
         uc.mem_write(arg(0) + 0x18, bytes([on]))
         things.hears("triggers turned")
         return 0
@@ -138,7 +139,7 @@ def a_line(rng, has_audio):
         f"local e = Game.GetEntityFromSpawnPoint({of}) print(e and e.sName)", f"print(Game.PlayEntitySound({sound}, {of}, {four}))", f"Game.PlayEntitySound({sound}, {of}, {four}, {a(('MUSIC', 'OTHER'))!r})",
         f"print(Game.PlayEntitySoundContinueOnDead({sound}, {of}, {four}))", f"Game.PlayEntityLoop({sound}, {of}, {four}, {flag()})", f"Game.PlayEntityGUISound({sound}, {of}, {n()}, {n()})",
         f"Game.PlayEntityGUILoop({sound}, {of}, {n()}, {n()}, {flag()})", f"Game.StopEntitySound({of if has_audio and 'samus' not in of else repr('nobody')}, {sound}, {n()})",
-        f"print(Game.GetFromGameBlackboard({key}))", f"Game.WriteToGameBlackboard({key}, {flag()})", f"Game.WriteToGameBlackboardSection({section}, {key}, {flag()})",
+        f"print(Game.SetSafeFarPlaneFactor({n()}))", "print(Game.GetSafeFarPlaneFactor())", f"print(Game.GetFromGameBlackboard({key}))", f"Game.WriteToGameBlackboard({key}, {flag()})", f"Game.WriteToGameBlackboardSection({section}, {key}, {flag()})",
         f"print(Game.GetScenarioBlackboardSectionID({a(('level', 'Level', 'arena', 'nowhere', ''))!r}))", f"Game.SetScenarioBlackboardSectionID({a(('level', 'arena'))!r}, {a(('PART', 'other', ''))!r})",
         f"Game.{a(('UnlockAmiiboMenu', 'UpdateLegendSpecialEnergyCloud', 'UpdateLegendSpecialEnergyBestowalStatue'))}()",
         f"Game.SetSubAreasPreferredTransitionType({a(('Camera', 'Fade', 'None', 'camera'))!r})",
@@ -218,6 +219,10 @@ call(0x115674, word(GAME) + 0x100)
 for at, name in {0x708708: b"ITEM_VARIA_SUIT", 0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708EC8: b"TRIGGER", 0x708D70: b"SPAWNGROUP", 0x708D7C: b"SPAWNPOINT", 0x7084D4: b"HAZAROUSPOOL", 0x70839C: b"GAME", 0x707A00: b"AMIIBO_MENU_UNLOCKED", 0x707C10: b"spenergycloud",
                  0x707C7C: b"spenergybestowalstatue", 0x707CD4: b"Legend"}.items():   # as its initializers do (0x603998, 0x603B8C)
     call(0x1B2D94, at, text_in(SCRATCH, name))
+put(0x76F360, scene := allocate(0x240))
+drawer = allocate(0x9010)                   # of which only the number for a view aslant is asked
+put(scene + 0x230, drawer)
+put(drawer + 0x9008, 0x3F800000)
 host.START = host.keep()
 if __name__ == "__main__":
     main()

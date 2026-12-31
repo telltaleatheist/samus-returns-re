@@ -19,6 +19,7 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/shared_effects.h"
+#include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_attack_component.h"
@@ -44,6 +45,7 @@
 #include "game/world/player_movement.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/scenario.h"
+#include "game/world/script_component.h"
 #include "game/world/spawn_point.h"
 
 namespace msr::game {
@@ -504,8 +506,28 @@ void CBehaviorTreeAIComponent::take_values_of_tree() {
 }
 
 void CAIComponent::happened(int16_t kind, NamedValues* arguments) {
-    if (kind == 7 || kind == 25) return;
-    if (auto* const state = m_states ? dynamic_cast<CAIState*>(m_states->m_now.get()) : nullptr) state->happened(kind, arguments);
+    auto* const state = m_states ? dynamic_cast<CAIState*>(m_states->m_now.get()) : nullptr;
+    if (kind == 7) {
+        static const StringId kAction("Action"), kFrame("Frame");
+        String action;
+        int32_t frame = -1;
+        if (!arguments) return;                      // FIX (A): the original reads through null, here and at 25
+        arguments->get(kAction.hash(), &action);
+        arguments->get(kFrame.hash(), &frame);
+        if (!*action.c_str() || !may_follow(*arguments)) return;
+        if (auto* const attacks = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack))) attacks->start_attack(-1.0f, StringId(action.c_str()), kOnlyAfter, true, frame);
+    } else if (kind == 25) {
+        static const StringId kFunction("CallbackName"), kState("AIState");
+        CScriptComponent* const script = script_of(*entity);
+        String function, wanted;
+        if (!script || !arguments) return;
+        arguments->get(kFunction.hash(), &function);
+        arguments->get(kState.hash(), &wanted);
+        const CClass* const type = *function.c_str() && *wanted.c_str() ? class_table().find(wanted) : nullptr;
+        if (type && state && is_a(*state, type)) script->call_any(function.c_str(), {entity->name.c_str()});
+    } else if (state) {
+        state->happened(kind, arguments);
+    }
 }
 
 void CAIComponent::enable(bool on) {

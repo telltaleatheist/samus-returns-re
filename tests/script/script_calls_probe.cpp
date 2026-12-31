@@ -2,6 +2,7 @@
 // stdin: a command to a line, its parts separated by tabs, texts in hex; stdout: what each says, then what it leaves.
 #include <bit>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <iostream>
 #include <map>
@@ -16,6 +17,7 @@
 #include "game/camera/camera_presets.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/screen_point.h"
 #include "game/graphics/animation_nodes.h"
@@ -563,6 +565,7 @@ struct Scripted {
 bool msr::game::find_on_screen(const Vector3&, uint32_t, ScreenPoint& point) { return point = on_screen_now, true; }
 
 int main() {
+    game::g_drawer = static_cast<game::Drawer*>(std::calloc(1, sizeof(game::Drawer)));   // only its number for a view aslant is looked at
     game::g_frame_drawing = new game::FrameDrawing;   // where stages look for their passes: there are none
     game::g_frame_drawing->m_scene = new game::Scene;
     crt::set_game_float_mode();
@@ -650,7 +653,7 @@ int main() {
             delayed = std::make_unique<DelayedCalls>();
             g_delayed_calls = delayed.get();
             object = std::make_unique<game::GameObject>();
-            game::g_game = object.get();
+            game::g_game = object.get(), game::g_drawer->m_slanted_view = 1;
             object->m_saved_board.set_file(String("game"), String(".bmssv"));
             object->m_profile_board.set_file(String("pkprfl"), String(".bmssv"));
             lua_pushcfunction(L, test_read);

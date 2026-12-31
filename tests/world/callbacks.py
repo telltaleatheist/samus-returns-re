@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What an action sets off, ours (src/game/world/callbacks_component.h) against the original's (0x357854): the two kinds that play a sound, the five
-that the model part takes (0x3A8B74), what the music is asked for and whether the level's and the surroundings' sounds are held (232, 233), by name which sound ends (55), the one that the entity itself goes by, the one that shakes the camera, the one that ends its file (151), and the one that slows the game, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
+that the model part takes (0x3A8B74), what the music is asked for and whether the level's and the surroundings' sounds are held (232, 233), by name which sound ends (55), the one that the entity itself goes by, the one that shakes the camera, the one that ends its file (151), and the one that slows the game, and which kinds go to the entity's AI, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
 random number, whether the entity goes and in how long, which script's function is called with what, the model as tests/world/model_component.py does, its materials' colors and those that change, which steps move on.
 
 With "real": every different event and note of these kinds in the player's actor files, read by the original (0x18451C): the sounds without a model, the
@@ -217,6 +217,13 @@ def times(frame):
                 uc.mem_write(each + 0xC, struct.pack("<f", frame))
 
 
+OF_AI = [kind for kind in range(0xF9) if word(0x357878 + 4 * kind) == 0x357DA8]   # by the table of the kinds
+
+
+def of_ai(*kinds):
+    out.append(" ".join(["the AI hears of", *(str(kind) for kind in kinds if int(kind) in OF_AI)]))
+
+
 ONLY = ("sounds", "happens", "colors", "times", "preset")   # after these the model isn't looked at
 
 
@@ -232,7 +239,7 @@ def show():
         models.show()
 
 
-files.COMMANDS.update({name: shows(what) for name, what in (("sounds", sounds), ("happens", happens), ("colors", colors), ("times", times), ("preset", PRESETS.append))})
+files.COMMANDS.update({name: shows(what) for name, what in (("sounds", sounds), ("happens", happens), ("colors", colors), ("times", times), ("preset", PRESETS.append), ("of_ai", of_ai))})
 files.show = show
 
 
@@ -320,6 +327,7 @@ def drawn(rng):
     model, parts = models.renamed(models.drawn_model(rng, SHADERS[:1], ["stone"], jointed=True), False)
     model, materials = named(rng, model)
     yield from begin(model)
+    yield "of_ai", *OF_AI
     hears = rng.choice(("1", "0", "none"))
     yield "sounds", hears
     if rng.random() < 0.95:

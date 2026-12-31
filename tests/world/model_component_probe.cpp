@@ -39,6 +39,7 @@
 #include "game/world/actor_actions.h"
 #include "game/world/actor_class.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/callbacks_component.h"
 #include "game/world/entity.h"
@@ -252,6 +253,25 @@ int main() {
             const float x = raw(), y = raw(), z = raw();
             return Vector3{x, y, z};
         };
+        if (what == "of_ai") {                       // which of these kinds the AI of an entity hears of
+            struct Hears : CAIComponent {
+                bool has_heard = false;
+                void happened(int16_t, NamedValues*) override { has_heard = true; }
+            } ai;
+            CEntity its;
+            CCallbacksComponent callbacks;
+            CAnimatedNode node;
+            NamedValues nothing;
+            callbacks.entity = ai.entity = &its, its.ways[size_t(Way::kAI)] = &ai;
+            std::printf("the AI hears of");
+            for (int kind = 0; words >> kind;) {
+                ai.has_heard = false;
+                callbacks.happened(int16_t(kind), &nothing, node);
+                if (ai.has_heard) std::printf(" %d", kind);
+            }
+            std::puts("");
+            continue;
+        }
         CModelUpdaterComponent* const part = there ? there->part.get() : nullptr;
         if (what == "new") {
             sound::MusicStatesLook::begin(music, sound::MusicState::kRelax), forget_level_music(), forget_surrounding_sounds();

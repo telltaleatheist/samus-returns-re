@@ -7,6 +7,7 @@
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_effect.h"
 #include "game/menus/ingame_menu.h"
@@ -273,6 +274,17 @@ int set_postprocess_enabled(lua_State* L) {
 
 int get_postprocess_enabled(lua_State* L) {
     lua_pushboolean(L, game::g_frame_drawing && game::g_frame_drawing->m_effect != game::PictureEffect::kNone);
+    return 1;
+}
+
+int set_slanted_view(lua_State* L) {
+    float how_far = 0;
+    if (read_arguments(L, "f", &how_far)) game::g_drawer->m_slanted_view = how_far;
+    return 0;
+}
+
+int get_slanted_view(lua_State* L) {
+    lua_pushnumber(L, game::g_drawer->m_slanted_view);
     return 1;
 }
 

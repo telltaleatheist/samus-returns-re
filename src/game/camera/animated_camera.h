@@ -27,7 +27,7 @@ class CAnimatedCameraCtrl : public CCameraBoundaryCtrl {
 
     // That file is what moves it from now on, as the options say, which a script gives. When it has the camera it starts at once.
     // around: whom it is played around, or null: then the options may name it. @ 0x00185954
-    void take_file(const script::Properties& options, const StringId& file, CEntity* around = nullptr, void (*at_end)() = nullptr);
+    void take_file(const script::Properties& options, const StringId& file, CEntity* around = nullptr, const CameraCalls& calls = {});
     void stop();                                                     // @ 0x00163DB8, if it is under way
 
     void begin(CameraObject& camera) override;                       // @ 0x00350D60
@@ -53,7 +53,7 @@ class CAnimatedCameraCtrl : public CCameraBoundaryCtrl {
     Curve m_exit_curve = kSmooth;            // +0x178, "ExitInterpCurve"
     float m_enter_time = -1.0f;              // +0x17C, "InitInterpTime": how long it takes to go from where it was to the file's place
     String m_at_start;                       // +0x180, "StartCallback", a script's function
-    // +0x220 not kept, 8 bytes: a function of the game's for the same; nothing ported gives one
+    void (*m_first)() = nullptr;             // +0x220, there two words: a function of the game's for the same
     String m_at_end;                         // +0x228, "EndCallback"
     void (*m_then)() = nullptr;              // +0x2C8, there two words: a function of the game's for the same
     // +0x2D0 not kept, 1 byte: "HideGUI", which nothing was seen to read

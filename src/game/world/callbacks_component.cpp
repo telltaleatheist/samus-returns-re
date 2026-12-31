@@ -282,7 +282,7 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 29: case 87: case 241: case 248:   // 0x00357DF8
             if (CDropComponent* const drops = drop_of(*entity)) drops->happened(kind, arguments);
             return;
-        case 2: case 6: case 8: case 11: case 16: case 17: case 23: case 24: case 27: case 32: case 34: case 44: case 58: case 61: case 69: case 70: case 73: case 83: case 92: case 94: case 98: case 99: case 119: case 122: case 123: case 141: case 146: case 157: case 158: case 174: case 181: case 189: case 190: case 191: case 193: case 225: case 243:   // 0x00357DA8. Left out: the other kinds that come there
+        case 2: case 6: case 7: case 8: case 11: case 16: case 17: case 23: case 24: case 25: case 27: case 32: case 34: case 44: case 58: case 61: case 69: case 70: case 73: case 83: case 92: case 94: case 98: case 99: case 119: case 122: case 123: case 141: case 146: case 157: case 158: case 174: case 176: case 177: case 181: case 189: case 190: case 191: case 193: case 225: case 243:   // 0x00357DA8
             if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->happened(kind, arguments);
             return;
         case 152: {   // 0x003591B4

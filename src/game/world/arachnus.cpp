@@ -4,6 +4,7 @@
 #include <cmath>
 #include <memory>
 #include <numbers>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
@@ -13,6 +14,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/drawer.h"
 #include "game/graphics/held_model.h"
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
@@ -55,6 +57,8 @@ bool looks_away(CEntity& own, const CEntity& her) {
     const float side = own.place.angles().y, his = own.place.place().x, hers = her.place.place().x;
     return (side > 0 && hers < his) || (side < 0 && hers > his);
 }
+
+float g_slanted_view_before = -1.0f;                 // @ 0x00723700, the drawer's from before the camera of his death
 
 }  // namespace
 
@@ -275,7 +279,7 @@ void CArachnusAIComponent::show_death(bool close) {
     script::call("Scenario.ActivateDefaultCamera");
     const DeathCameras& cameras = settings().death_cameras(*entity);
     const DeathCameras::Camera& which = close ? cameras.m_close : cameras.m_from_afar;
-    camera->play_file(death_camera_options(cameras, which), which.m_file, entity, death_was_shown);
+    camera->play_file(death_camera_options(cameras, which), which.m_file, entity, {death_begins, death_was_shown});
 }
 
 // Left out: a function of the level's script, "OnArachnusDead", which it doesn't have.
@@ -286,12 +290,18 @@ void CArachnusAIComponent::died(const Hit& hit) {
     CBossAIComponent::died(hit);
 }
 
-// Left out: a number of the renderer's that is -1 from here on (0x0019B320).
+void CArachnusAIComponent::death_begins() {
+    if (CEntity* const player = game_entities().m_player.get())
+        if (auto* const input = dynamic_cast<CInputComponent*>(player->way(Way::kInput))) input->ignore_all(true, false);
+    g_slanted_view_before = std::exchange(g_drawer->m_slanted_view, -1.0f);
+}
+
 void CArachnusAIComponent::death_was_shown() {
     static const StringId kLevel("s020_area2"), kBeaten("BattleFinished"), kSpringBall("LE_PowerUp_Springball"), kColumn("springballiconX"), kRow("springballiconY");
     if (CEntity* const player = game_entities().m_player.get())
         if (auto* const input = dynamic_cast<CInputComponent*>(player->way(Way::kInput))) input->ignore_all(false, false);
     g_game->m_board.set(kLevel.hash(), kBeaten, true);
+    g_drawer->m_slanted_view = g_slanted_view_before;   // the last thing there
     const CEntity* const its = game_entities().find(kSpringBall, EntityLists::kAsScripts);
     if (!its || !g_minimap || !g_minimap->m_shown) return;
     const Vector3 at = its->place.place();

@@ -57,7 +57,7 @@ class CCharClassGrabComponent : public CCharClassComponent {
 
 // Left out of a hold on a creature: the Metroid's camera (0x00337338),
 // the list of all these parts (0x002BEBC4), and "GrabbedCharClass" (0x002C0954).
-// Of all: the abilities that end (+0xF8, at 0x002BF558 and 0x002C04C8), and a number of the renderer's that is -1 meanwhile (+0x30, 0x0019B320).
+// Of all: the abilities that end (+0xF8, at 0x002BF558 and 0x002C04C8).
 // vtable 0x006CDA80
 class CGrabComponent : public CComponent {
  public:
@@ -94,6 +94,7 @@ class CGrabComponent : public CComponent {
     // How the one that is taken along stands: its middle at the other's joint "DC_Grab", or its feet where the other is.
     enum class Link : int32_t { kNone = 0, kToJoint = 1, kFeetToPlace = 2 };
 
+    float m_slanted_view_before = -1.0f;             // +0x30, the drawer's from before the hold, which is -1 meanwhile
     Link m_link = Link::kToJoint;                    // +0x34, of the one that leads
     EntityHandle m_holder;                           // +0x38, who holds it
     EntityHandle m_target;                           // +0x3C, whom it holds

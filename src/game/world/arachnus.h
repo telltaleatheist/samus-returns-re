@@ -61,6 +61,7 @@ class CArachnusAIComponent : public CBossAIComponent {
     bool may_attack_again() const { return m_attacks_made < settings().m_attacks_to_ball; }   // without a stomp. In 0x005BFFC4, 0x005C002C, 0x005B8A0C
     void become_ball();                                              // where he stands, turned as he is. @ 0x0037DA28
     void drop_spring_ball();                                         // out of his mouth, and where it lies is kept. In 0x0037D4F8
+    static void death_begins();                                      // that camera has him: Samus can't act, and what is seen aslant is seen as far. @ 0x006B7A48
     static void death_was_shown();                                   // the camera of his death is over. @ 0x0037DBAC
 
     CArachnusEnergyWaveAttack m_wave;                // +0xA88
