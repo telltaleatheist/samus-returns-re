@@ -244,11 +244,32 @@ bool CAbilityComponent::choose_ability(const char* name, bool sounds, bool tells
     return true;
 }
 
-// Left out: that her guns and her aim hear of it (0x002BE470, 0x0033DD6C), for the Beam Burst.
+// Neither a hold nor the Queen's inside goes back afterwards to the one from before it.
 void CAbilityComponent::choose(CAbility* next, bool tells) {
     if ((next && !next->is_unlocked()) || next == m_chosen) return;
     m_chosen = next;
     if (tells) script::call("guicallbacks.OnSelectedAbilityChanged", {entity->name.c_str(), next ? next->m_kind->m_name.c_str() : ""});
+    if (CGrabComponent* const holds = grab_of(*entity)) holds->m_ability_before = StringId("");                                                        // 0x002BE470
+    if (auto* const ball = dynamic_cast<CMorphBallMovement*>(entity->way(Way::kMorphBallMovement))) ball->m_ability_before = StringId("");                      // 0x0033DD6C
+}
+
+void CAbilityComponent::choose_if_there(const StringId& name) {
+    if (CAbility* const its = ability(name)) choose(its, true);
+}
+
+void CAbilityComponent::let_use(const StringId& name, bool may) {
+    if (CAbility* const its = ability(name)) its->make_available(may), its->m_can_be_chosen = may;
+}
+
+void CAbilityComponent::go_back_to(StringId& before) {
+    static const StringId kAll[] = {StringId("PhaseDisplacement"), StringId("ScanningPulse"), StringId("EnergyShield"), StringId("EnergyWave")};
+    if (!before.empty()) {
+        choose_if_there(StringId(before));
+        before = StringId("");
+    }
+    if (const CSpecialEnergyComponent* const aeion = aeion_of(*entity); aeion && aeion->amount() == 0)
+        for (const StringId& name : kAll)
+            if (CAbility* const each = ability(name)) each->turn_off(false);
 }
 
 void CAbilityComponent::choose_any() {
@@ -357,7 +378,6 @@ void CAbilityComponent::hear_abilities() {
     if (name && !m_was_refused) choose_ability(name, true, true);
 }
 
-// Left out: that her guns and aim hear of it.
 void CAbilityComponent::release_button() {
     constexpr float kLeast = 0x1.4f8b58p-17f;                // 1e-5
     if (!(CTunableAbilityComponent::s_tunable.hold_to_start_deactivating_all > m_button_seconds) || !m_chosen) return;

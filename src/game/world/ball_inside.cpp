@@ -64,23 +64,16 @@ void CMorphBallMovement::hold_inside(CEntity* whose) {
     CAbilityComponent* const abilities = abilities_for(*entity);
     if (!abilities) return;
     for (const StringId* const name : {&kSlowsTime, &kScan, &kBeams}) {
-        CAbility* const each = abilities->ability(*name);
-        if (each) each->make_available(!whose), each->m_can_be_chosen = !whose;
+        abilities->let_use(*name, !whose);
     }
     if (whose) {
         const StringId chosen = abilities->m_chosen ? abilities->m_chosen->m_kind->m_name : StringId("");
         if (chosen == kArmor) return;
-        abilities->choose(abilities->ability(kArmor), true);
+        abilities->choose_if_there(kArmor);
         m_ability_before = chosen;
         return;
     }
-    if (!m_ability_before.empty()) {
-        abilities->choose(abilities->ability(m_ability_before), true);
-        m_ability_before = StringId("");
-    }
-    if (const CSpecialEnergyComponent* const aeion = aeion_of(*abilities->entity); aeion && aeion->amount() == 0)
-        for (const StringId* const name : {&kSlowsTime, &kScan, &kArmor, &kBeams})
-            if (CAbility* const each = abilities->ability(*name)) each->turn_off(false);
+    abilities->go_back_to(m_ability_before);
 }
 
 // First it rolls in by itself, slower and slower. From then on the stick takes it further in, and back to there, but never out by the mouth.

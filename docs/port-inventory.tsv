@@ -7818,7 +7818,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A7CA0	12				lua	weak	related code 0.60, strength 1.5: callers			
 002A7CAC	56			691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::player_is_reset	guns	002A7CE4
 002A7CE4	308	12		691	samus	high	file 691: between 002A7CAC and 002A7EF0	src/game/world/gun_component.cpp CGunComponent::end_charge	guns samus_shoots samus_shoots_in_first_level melee_in_play	
-002A7E18	216	4		691	samus	high	file 691: between 002A7CAC and 002A7EF0			
+002A7E18	216	4		691	samus	high	file 691: between 002A7CAC and 002A7EF0	src/game/world/gun_component.cpp CGunComponent::hold_charge	guns	
 002A7EF0	64		create	691	samus	high	class 0078FBA0: create	src/game/world/gun_component.h CGunComponent		
 002A7F30	176			691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::pre_begin_play	grapple_in_play	
 002A7FE0	904	20		691	samus	high	file 691: between 002A7F30 and 002A874C	src/game/world/gun_component.cpp CGunComponent::hear_input	guns samus_shoots samus_shoots_in_first_level	
@@ -8101,7 +8101,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002BDFD0	364	8		910	enemies	high	file 910: between 002BDF90 and 002BE480	src/game/world/grab_component.cpp CGrabComponent::hold	holds elevator_in_play	
 002BE13C	396	16		910	enemies	high	file 910: between 002BDF90 and 002BE480	src/game/world/grab_component.cpp CGrabComponent::play	holds elevator_in_play	
 002BE2C8	424	16		910	enemies	high	file 910: between 002BDF90 and 002BE480	src/game/world/grab_component.cpp CGrabComponent::place_at	holds elevator_in_play	
-002BE470	16	4		910	enemies	high	file 910: between 002BDF90 and 002BE480			
+002BE470	16	4		910	enemies	high	file 910: between 002BDF90 and 002BE480	src/game/world/ability_component.cpp CAbilityComponent::choose	holds	
 002BE480	184	104	fields	910	enemies	high	class 0079ACEC: fields	src/game/world/grab_component.cpp CGrabComponent::declare	registrations	
 002BE538	788	28		910	enemies	high	class 0079ACEC: vtable	src/game/world/grab_component.cpp CGrabComponent::happened	holds zeta_attacks_in_play	
 002BE84C	888	20		910	enemies	high	file 910: reads its variable 0079AD24	src/game/world/grab_component.cpp CGrabComponent::follow	holds elevator_in_play	
@@ -9323,7 +9323,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00305FC4	36	6		128	sdk	high	Thumb code: only the libraries have any			
 00305FE8	20	4		128	sdk	high	Thumb code: only the libraries have any			
 00305FFC	88			128	sdk	high	Thumb code: only the libraries have any			
-00306054	44			128	samus	high	file 128: between 00305D48 and 003060D0			
+00306054	44			128	samus	high	file 128: between 00305D48 and 003060D0	src/game/world/ability_component.cpp CAbilityComponent::choose_if_there	holds queen_mouth	
 00306080	20			128	sdk	high	Thumb code: only the libraries have any			
 00306094	60			128	sdk	high	Thumb code: only the libraries have any			
 003060D0	116	8		128	samus	high	file 128: reads its variable 0077A678	src/game/world/ability_component.cpp CAbilityComponent::mark	melee melee_in_play samus_in_play	
@@ -9358,7 +9358,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00306D18	40	4			sdk	high	Thumb code: only the libraries have any			
 00306D40	12				sdk	high	Thumb code: only the libraries have any			
 00306D4C	1524	60		725	samus	high	file 725: reads its variable 00791554	src/game/world/ball_inside.cpp CMorphBallMovement::hold_inside	queen_mouth queen_mouth_in_play	00307340
-00307340	36				samus	weak	related code 0.63, strength 2.4: neighbors, callers, callees			
+00307340	36				samus	weak	related code 0.63, strength 2.4: neighbors, callers, callees	src/game/world/ability_component.cpp CAbilityComponent::go_back_to	holds queen_mouth	
 00307364	260	28			samus	weak	related code 0.67, strength 3.0: callers, callees, neighbors	src/game/world/ability_component.cpp choose_ability	abilities lightning_armor_in_play	
 00307468	20	6			sdk	high	Thumb code: only the libraries have any			
 0030747C	232	8			sdk	high	Thumb code: only the libraries have any			
@@ -9401,10 +9401,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00308404	20	6		128	sdk	high	Thumb code: only the libraries have any			
 00308418	80			128	samus	high	class 0077A658: vtable	src/game/world/ability_component.h CAbilityComponent::left		
 00308468	24				sdk	high	Thumb code: only the libraries have any			
-00308480	24				unknown	none	no evidence			
+00308480	24				unknown	none	no evidence	src/game/world/ability_component.cpp CAbilityComponent::let_use	holds queen_mouth	
 00308498	28				sdk	high	Thumb code: only the libraries have any			
 003084B4	12	2			sdk	high	Thumb code: only the libraries have any			
-003084C0	36				unknown	none	no evidence			
+003084C0	36				unknown	none	no evidence	src/game/world/ability_component.cpp CAbilityComponent::let_use	holds queen_mouth	
 003084E4	20				sdk	high	Thumb code: only the libraries have any			
 003084F8	28	10		1202	sdk	high	Thumb code: only the libraries have any			
 00308514	396	28		128	samus	high	file 128: reads its variable 0070E1B8	src/game/world/ability_component.cpp see_whether_allowed	abilities autoad_in_play	
@@ -10125,7 +10125,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0033D5F4	464	136		725	samus	high	file 725: between 0033D5AC and 0033D7C4	src/game/world/spider_ball.cpp find_oil	spider_ball	
 0033D7C4	1072	20		725	samus	high	file 725: reads its variable 00791458	src/game/world/ball_movement.cpp move_through_level	ball_in_level spider_ball	
 0033DBF4	376	24		725	samus	high	file 725: reads its variable 0079150C	src/game/world/spider_ball.cpp slide_on_oil	spider_ball	
-0033DD6C	20	4		725	samus	high	file 725: between 0033DBF4 and 0033DF50			
+0033DD6C	20	4		725	samus	high	file 725: between 0033DBF4 and 0033DF50	src/game/world/ability_component.cpp CAbilityComponent::choose	queen_mouth	
 0033DD80	464	136		725	samus	high	file 725: between 0033DBF4 and 0033DF50	src/game/world/spider_ball.cpp find_oil	spider_ball	
 0033DF50	1828	1064	fields	725	samus	high	class 00791458: fields	src/game/world/ball_movement.cpp declare	registrations spider_ball	
 0033E674	444	12		725	samus	high	file 725: between 0033DF50 and 0033F3E0	src/game/world/ball_movement.cpp ask_to_go	ball_rolls spider_ball	
@@ -18608,7 +18608,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A92B8	12	4	returns constant	688	graphics-engine	high	class 0078F92C: vtable			
 005A92C4	12	4	returns constant	424	bosses	high	class 00785960: vtable			
 005A92D0	184				unknown	none	no evidence	src/game/world/grab_component.cpp CGrabComponent::kind_for	countered alpha_grip	
-005A9388	80				samus	weak	related code 0.73, strength 1.8: callers			
+005A9388	80				samus	weak	related code 0.73, strength 1.8: callers	src/game/world/grab_component.cpp CGrabComponent::keeps_from_charging	holds guns	
 005A93D8	688	20			unknown	none	no evidence	src/game/world/grab_component.cpp CGrabComponent::is_in_reach	countered alpha_grip	
 005A9688	472	12			enemies	weak	related code 0.78, strength 2.7: callers, shared data, neighbors	src/game/world/grab_component.cpp CGrabComponent::kind_after	countered alpha_grip	
 005A9860	188	8			enemies	weak	related code 0.66, strength 1.2: callers, neighbors	src/game/world/grab_component.cpp CGrabComponent::can_be_held	holds	

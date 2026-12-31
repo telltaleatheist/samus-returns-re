@@ -33,6 +33,7 @@
 #include "game/world/fire_component.h"
 #include "game/world/fx_component.h"
 #include "game/world/grapple_beam.h"
+#include "game/world/grab_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/projectile_movement.h"
@@ -77,17 +78,21 @@ struct Model : CComponent {
     DrawnModel* drawn_model() override { return has_joints ? &item : nullptr; }
 };
 
+struct Gun : CGunComponent {
+    using CGunComponent::hold_charge;
+};
 struct Two {
     CEntity her, other;
     CInventoryComponent hers, others;
     CCharClassComponent settings;
     CInputComponent input;
-    CGunComponent gun, balls;
+    Gun gun, balls;
     Model model;
     CMovementComponent moves;
     CFireComponent fires;
     CAimComponent its_aim;                           // only for what the Grapple Beam's gun asks of it
     CScriptComponent script;
+    CGrabComponent grabs;
     CEntity beam_actor;                              // the Grapple Beam, at rest
     CCharClassComponent of_beam;
     CGrappleBeamComponent beam;
@@ -102,6 +107,7 @@ struct Two {
         her.ways[static_cast<size_t>(Way::kMovement)] = &moves;
         other.ways[static_cast<size_t>(Way::kGun)] = &balls;
         script.entity = &her, script.m_name.set("Heard"), her.ways[static_cast<size_t>(Way::kScript)] = &script;
+        grabs.entity = &her, her.ways[static_cast<size_t>(Way::kGrab)] = &grabs;
         its_aim.entity = fires.entity = &her, gun.m_fire = &fires;
         settings.name = StringId("GUN"), other.parts.append(&balls);
         of_beam.name = StringId("MOVEMENT"), beam.settings = &of_beam, beam.entity = &beam_actor, beam_actor.parts.append(&beam);
@@ -344,10 +350,18 @@ int main() {
             int32_t at_rest = 0;
             words >> g_game->m_game_time >> at_rest;
             for (const char* const each : {"shot", "super"}) store.kept().find(StringId(each))->value->at_rest = at_rest;
+        } else if (what == "grabs") {
+            int with = 0;
+            words >> with >> two->grabs.m_grab.m_ends_shots >> two->grabs.m_grab.m18;
+            two->grabs.m_target = with == 1 ? EntityHandle(&two->other) : EntityHandle(), two->grabs.m_holder = with == 2 ? EntityHandle(&two->other) : EntityHandle();
         } else if (what == "charge") {
             uint32_t seconds = 0;
             words >> std::hex >> seconds >> two->gun.m_charge_stays >> two->gun.m_charge_given;
             two->gun.mC8 = true, two->gun.m_charge = std::bit_cast<float>(seconds);
+        } else if (what == "may_charge") {
+            bool may = false;
+            words >> may;
+            two->gun.hold_charge(may);
         } else if (what == "charges") {
             words >> name;
             MemoryStream given;

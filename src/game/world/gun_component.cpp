@@ -284,10 +284,10 @@ bool CGunComponent::fill_charge(float locked_seconds) {
     return true;
 }
 
-// Left out: that she can't while someone holds her or she them, as their hold may say (0x005A9388).
 void CGunComponent::hold_charge(bool may) {
     const CGun* const gun = in_use();
     if (!gun || !gun->can_charge(mB0)) return end_charge(true);
+    if (const CGrabComponent* const holds = grab_of(*entity); holds && holds->keeps_from_charging()) return end_charge(true);
     if (mC8 == may) return;
     if (!may) return end_charge(true);
     if (entity->way(Way::kSamusMovement) && action_has(*entity, "Spin Jump")) return;

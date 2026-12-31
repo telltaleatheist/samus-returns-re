@@ -18,6 +18,8 @@
 #include "game/graphics/model_in_pass.h"
 #include "game/math/directions.h"
 #include "game/reflection/declare.h"
+#include "game/world/ability.h"
+#include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
 #include "game/world/all_ai.h"
@@ -224,6 +226,32 @@ void CGrabComponent::tell_minds(const CEntity& other, bool holds) const {
         if (auto* const ai = dynamic_cast<CAIComponent*>(each->way(Way::kAI))) holds ? ai->hold_begins() : ai->hold_ends();
 }
 
+namespace {
+const StringId kSlowsTime("PhaseDisplacement"), kScan("ScanningPulse"), kArmor("EnergyShield"), kBurst("EnergyWave");
+
+CAbilityComponent* abilities_of_either(const CEntity& target, const CEntity& holder) {
+    CAbilityComponent* const its = abilities_of(target);
+    return its ? its : abilities_of(holder);
+}
+}  // namespace
+
+void CGrabComponent::limit_abilities(const CEntity& target) {
+    m_ability_before = StringId("");
+    CAbilityComponent* const abilities = abilities_of_either(target, *entity);
+    if (!abilities) return;
+    abilities->let_use(kSlowsTime, false);
+    abilities->let_use(kScan, false);
+    if (!m_grab.m_ends_shots) return;
+    const StringId &one = m_grab.m18 ? kBurst : kArmor, &other = m_grab.m18 ? kArmor : kBurst;
+    abilities->let_use(other, false);
+    const StringId chosen = abilities->m_chosen ? abilities->m_chosen->m_kind->m_name : StringId("");
+    if (chosen == one) return;
+    abilities->choose_if_there(one);
+    m_ability_before = chosen;
+}
+
+bool CGrabComponent::keeps_from_charging() const { return (m_holder.get() || m_target.get()) && m_grab.m_ends_shots && !m_grab.m18; }
+
 void CGrabComponent::begin() {
     CEntity* const target = m_asked.get();
     CGrabComponent* const theirs = target ? grab_of(*target) : nullptr;
@@ -250,6 +278,7 @@ void CGrabComponent::begin() {
     if (CAnimationComponent* const its = animation_of(*target)) its->play(action, -1.0f, 2), its->hold(true);
     for (const CEntity* const each : {target, entity})
         if (auto* const effects = dynamic_cast<CFXComponent*>(each->way(Way::kFX))) effects->end_hurt();
+    limit_abilities(*target);
     if (m_grab.m_ends_shots && !m_grab.m18)
         if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) gun->end_charge(false);
     turn_part(*target, Way::kInterpolation, false);
@@ -447,6 +476,10 @@ void CGrabComponent::let_go() {
         m_target = {};
         free(*target, true);
         turn_part(*target, Way::kInterpolation, true);
+        if (CAbilityComponent* const abilities = abilities_of_either(*target, *entity)) {
+            for (const StringId* const each : {&kSlowsTime, &kScan, &kArmor, &kBurst}) abilities->let_use(*each, true);
+            abilities->go_back_to(m_ability_before);
+        }
     }
     free(*entity, turns);
     if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kSamusMovement))) {

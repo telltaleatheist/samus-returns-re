@@ -36,8 +36,8 @@ struct Grab {
     bool m_level_with = false;                       // +0x14, of a file's: a counter brings the creature to her height
     bool m_not_by_melee = false;                     // +0x15, of a file's: the melee passes it over
     bool m_turns = true;                             // +0x16, the holder looks by its angles afterwards
-    bool m_ends_shots = true;                        // +0x17, the holder's gun lets its charge go, and some of its abilities end
-    bool m18 = true;                                 // +0x18, with that, which ones; its charge stays then
+    bool m_ends_shots = true;                        // +0x17, the holder's gun lets its charge go and gets none, and she has one ability alone
+    bool m18 = true;                                 // +0x18, with that: the Beam Burst, and her charge stays; else the Lightning Armor
     Range m_begins;                                  // +0x1C
     Range m_holds;                                   // +0x44
 };
@@ -57,7 +57,6 @@ class CCharClassGrabComponent : public CCharClassComponent {
 
 // Left out of a hold on a creature: the Metroid's camera (0x00337338),
 // the list of all these parts (0x002BEBC4), and "GrabbedCharClass" (0x002C0954).
-// Of all: the abilities that end (+0xF8, at 0x002BF558 and 0x002C04C8).
 // vtable 0x006CDA80
 class CGrabComponent : public CComponent {
  public:
@@ -89,6 +88,7 @@ class CGrabComponent : public CComponent {
     void died_of(const Hit& hit);                    // that hold isn't to be, if it hasn't begun. @ 0x002BFE08
     // Its gun fires while one holds the other: the camera shakes toward the other, as the other's settings say. Not for a shot of three. @ 0x002BFEBC
     void shake_by_shot(int32_t kind) const;
+    bool keeps_from_charging() const;                // its gun, while it holds or is held. @ 0x005A9388
 
     enum class State : uint8_t { kNone = 0, kIsAsked = 1, kIsHeld = 2 };
     // How the one that is taken along stands: its middle at the other's joint "DC_Grab", or its feet where the other is.
@@ -111,6 +111,7 @@ class CGrabComponent : public CComponent {
     float m_free_seconds = Grab::kFar;              // +0xD4, since the last hold
     float m_push = 0;                                // +0xD8, a second, along x: there a vector, whose other two are always 0, as the factors of its own way at +0xE4 are always 1
     float m_push_for = 0;                            // +0xF0, seconds left
+    StringId m_ability_before{""};                   // +0xF8, that was chosen before
 
  private:
     bool can_be_held() const;                        // @ 0x005A9860
@@ -122,6 +123,8 @@ class CGrabComponent : public CComponent {
     void lead(float delta, CEntity& who);            // as its action moves it. @ 0x002BEC74
     void play(float delta, CEntity& leads, CEntity& follows);        // both actions, side by side. @ 0x002BE13C
     void follow(float delta, CEntity& follows, CEntity& leads);      // @ 0x002BE84C
+    // Samus may use one of two abilities while it lasts, by its kind, and that one is chosen: the Beam Burst, or else the Lightning Armor. In 0x002BF120, at 0x002BF4B4
+    void limit_abilities(const CEntity& target);
     // Where one that is taken along belongs. `begins`: at the start of the actions that will be. @ 0x002BE2C8
     Matrix place_at(CEntity& leads, bool begins) const;
     static void collide(float delta, StepFrame& frame, CEntity& who);                      // with the level. @ 0x002BFAFC

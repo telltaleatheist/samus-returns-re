@@ -2,10 +2,10 @@
 """The part by which one entity holds another, ours (src/game/world/grab_component.h) against the original's (0x2C0A18, vtable 0x6CDA80). Two entities, the first of them Samus or not, are drawn: where they stand, whether they live, what
 moves them, and what they play. One asks for a hold of the other (0x2BDBEC), both step (0x2C0060, with 0x5A9860, 0x2BF120, 0x2BDFD0, 0x2BEC74, 0x2BE13C, 0x2BE84C, 0x2BE2C8, 0x2BFAFC), are renewed and left behind (0x2BDF90, 0x2BEF88), are told of an event of their action that takes both to the middle of a Zeta's arena (0x2BE538), and
 the hold ends by itself, as an action does, or by those (0x2C02BC). Both have an AI, as do two others that stand by, the first of them the Baby Metroid or not (0x26CE84, 0x26CDA8). Compared after each: all that both parts keep but what is left out, both places, both actions and
-their times, which parts are on, where they look, and what the scripts are told.
+their times, which parts are on, where they look, what the scripts are told, and which abilities may be used and which is chosen (0x2BF4B4, 0x2C03F8), if one of them has any; and whether the hold keeps its gun from charging (0x5A9388).
 
 Stood in for: the animation parts, as a clock with names, lengths and tags (0x1E1FF8, 0x1E1F48, 0x1ED38C, 0x5B37F8, 0x1D8414, 0x1D83EC, 0x5B3498, 0x1C8804); the joint (0x212C5C, 0x20A35C, 0x19DFBC: there is none here; elevator_in_play sees hers), the
-mover (0x5432A8), which is asked in an empty level, what is an entity of the store (0x32FFA4: none), Samus's place on the ground (vtable +0xA8, +0x98: stands compares it), the camera and the attack turns. The drawer's number that the original keeps here for a hold (0x1D9C68, 0x19B320) is compared too. Run by the test ledger
+mover (0x5432A8), which is asked in an empty level, what is an entity of the store (0x32FFA4: none), Samus's place on the ground (vtable +0xA8, +0x98: stands compares it), the camera, the attack turns and the abilities themselves (0x3084C0, 0x308480, 0x306054, 0x307340). The drawer's number that the original keeps here for a hold (0x1D9C68, 0x19B320) is compared too. Run by the test ledger
 (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -26,8 +26,8 @@ ACTIONS = {"idle": (40, 1), "stays": (40, 0, "Other"), "hold": (40, 0, HOLDS), "
            "held": (40, 0, HELD), "held_short": (4, 0, HELD), "held_round": (7, 1, HELD), "held_stays": (40, 0, HELD, "Ignore Grab Movement"), "held_free": (40, 0, HELD, "Ignore Collision"), "both": (40, 0, HOLDS, HELD),
            "both_short": (4, 0, HOLDS, HELD), "both_round": (7, 1, HOLDS, HELD), "both_stays": (40, 0, HOLDS, HELD, "Ignore Grab Movement"), "both_free": (40, 0, HOLDS, HELD, "Ignore Collision")}
 BOTH = [each for each in ACTIONS if each.startswith("both")]
-NAMES = {0x7049F8: b"None", 0x708414: HOLDS.encode(), 0x708568: b"Ignore Grab Movement", 0x70840C: HELD.encode(), 0x708544: b"Ignore Collision", 0x708354: b"FullBody", 0x70814C: b"DC_Grab", 0x707E7C: b"attacksynchrofail",
-         0x707E80: b"attacksynchronograbfail", 0x708410: b"GrabbedCharClass", 0x70824C: b"EnergyShield", 0x708250: b"EnergyWave", 0x708A80: b"PhaseDisplacement", 0x708C6C: b"ScanningPulse", 0x7089B8: b"OffsetX", 0x708E94: b"Time", 0x7085B4: b"Ignore Rotation"}
+NAMES = {0x7049F8: b"", 0x708414: HOLDS.encode(), 0x708568: b"Ignore Grab Movement", 0x70840C: HELD.encode(), 0x708544: b"Ignore Collision", 0x708354: b"FullBody", 0x70814C: b"DC_Grab", 0x707E7C: b"attacksynchrofail",
+         0x707E80: b"attacksynchronograbfail", 0x708410: b"GrabbedCharClass", 0x70824C: b"EnergyShield", 0x708250: b"EnergyWave", 0x708A80: b"PhaseDisplacement", 0x708C6C: b"ScanningPulse", 0x707D2C: b"ABILITY", 0x7089B8: b"OffsetX", 0x708E94: b"Time", 0x7085B4: b"Ignore Rotation"}
 STUB = guest.RETURN + 0x900
 NOTHING, ENABLES, STEPS, ENDS_INPUT = STUB, STUB + 4, STUB + 8, STUB + 12
 found, now = collections.Counter(), {}
@@ -125,10 +125,46 @@ def event(given):
     return values
 
 
+ABILITIES = ("PhaseDisplacement", "ScanningPulse", "EnergyShield", "EnergyWave")
+
+
+named = lambda at: "" if word(at) == word(0x7049F8) else guest.said(at)   # noqa: E731
+
+
+def part_of():
+    if guest.arg(1) == 0x707D2C:
+        return now["abilities"] if guest.arg(0) == now["able"] else 0
+    return now["has"] if guest.arg(1) == 0x707EA0 else 0
+
+
+def ability(which):
+    def does():
+        its = now["each"].get(guest.said(guest.arg(1)))
+        if its and which == "off":
+            assert guest.arg(2) == 0
+            found["an ability goes off"] += its["on"]
+            its["on"] = 0
+        elif its:
+            its[which] = guest.arg(2) & 1
+        return 0
+    return does
+
+
+def chooses():
+    """As 0x305E14 does it, with 0x2BE470."""
+    name = guest.said(guest.arg(1))
+    assert guest.arg(2) == 1
+    if name in now["each"] and name != guest.said(now["chosen"]):
+        guest.new_name(now["chosen"], name.encode())
+        guest.put(word(now["able"] + 0x184) + 0xF8, word(0x7049F8))
+        found["chooses " + name] += 1
+    return 0
+
+
 for at, its in {0x1E1FF8: plays, 0x1E1F48: holds, 0x1ED38C: says, 0x5B37F8: is_over, STEPS: animation_steps, 0x1D8414: its_seconds, 0x1D83EC: lambda: 0, 0x5B3498: its_name, 0x1C8804: takes_seconds, 0x212C5C: lambda: 0, 0x20A35C: lambda: 0,
                 0x19DFBC: lambda: 0, 0x5432A8: moves, 0x20F0F0: tells, ENABLES: enables, NOTHING: lambda: 0, ENDS_INPUT: lambda: found.update(["her input ends"]) or 0, 0x32FFA4: lambda: 0, 0x163ACC: lambda: guest.arg(0), 0x1802CC: lambda: 0,
                 0x15D4F0: lambda: guest.arg(0), 0x15CF18: lambda: 0, 0x120468: lambda: 1, 0x1EB828: lambda: int(guest.arg(0) in now["characters"]), 0x1EB9FC: lambda: word(guest.arg(0) + 0x1BC),
-                0x163DE0: lambda: 0, 0x1A5654: lambda: 0, 0x1E9878: lambda: now["has"] if guest.arg(1) == 0x707EA0 else 0}.items():
+                0x163DE0: lambda: 0, 0x1A5654: lambda: 0, 0x1E9878: part_of, 0x3084C0: ability("may"), 0x308480: ability("there"), 0x307340: ability("off"), 0x306054: chooses, 0x5AD3EC: lambda: now["chosen"]}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
@@ -153,7 +189,7 @@ class Original:
         guest.put(guest.GAME + 0x340, bits(1 / 32))
         for mask in (0x75DC84, 0x74D914, 0x75760C):       # what a new matrix makes of a place's angles and scale: unknown
             guest.put(mask, 3)
-        now.update(animations={}, trees={}, scripts={}, characters=set(), collider=room(0x90), stopping=9)
+        now.update(animations={}, trees={}, scripts={}, characters=set(), collider=room(0x90), stopping=9, able=0, abilities=0, each={}, chosen=0)
         self.entities, self.parts, self.samus = [], [], None
         table = room(0x200)
         guest.put(table, *(NOTHING,) * 0x80)
@@ -251,7 +287,7 @@ class Original:
     def do(self, what, *given):
         base.out.clear()
         if what == "ask":
-            which, leads, action, other, seconds, turns, shots = given
+            which, leads, action, other, seconds, turns, shots, burst = given
             asked = room(0x6C)
             guest.call(0x2C0A18, made := room(0xFC))        # a new description is as a new part's
             uc.mem_write(asked, bytes(uc.mem_read(made + 0x50, 0x6C)))
@@ -260,8 +296,24 @@ class Original:
             if other != "-":
                 guest.new_name(asked + 12, other.encode())
             guest.put(asked + 0x10, seconds)
-            uc.mem_write(asked + 0x16, bytes([turns, shots]))
+            uc.mem_write(asked + 0x16, bytes([turns, shots, burst]))
             guest.call(0x2BDBEC, self.parts[which], asked, self.entities[1 - which])
+        elif what == "choose":                          # Samus herself, as 0x305E14 does it
+            if now["able"] and given[0] in now["each"] and given[0] != named(now["chosen"]):
+                guest.new_name(now["chosen"], given[0].encode())
+                guest.call(0x2BE470, word(now["able"] + 0x184))
+        elif what == "abilities":                       # whose, which there are, which are on, the chosen one, and the Aeion
+            whose, there, on, chosen, aeion = given
+            now.update(able=self.entities[whose], abilities=(its := room(0x100)), chosen=(name := room(4)))
+            guest.put(its + 0xA0, handle := room(12))
+            guest.put(handle + 8, has := room(0x40))
+            guest.put(has + 0x34, aeion)
+            now["characters"].add(its)
+            now["each"] = {each: {"may": 1, "there": 1, "on": on >> i & 1} for i, each in enumerate(ABILITIES) if there >> i & 1}
+            if chosen and there >> chosen - 1 & 1:
+                guest.new_name(name, ABILITIES[chosen - 1].encode())
+            else:
+                guest.put(name, word(0x7049F8))
         elif what == "step":
             base.real(given[1])
             guest.call(0x2C0060, self.parts[given[0]])
@@ -287,7 +339,13 @@ class Original:
             matrix = guest.words(entity + 0x64, 16)
             lines.append(f"at {known} " + " ".join(f"{each:x}" for each in (matrix if known & 4 else matrix[3:12:4])) + (" by " + " ".join(f"{each:x}" for each in guest.words(entity + 0xA4, 3)) if known & 1 else ""))
             lines.append("moves " + (f"{byte(movement + 0x18)} " + " ".join(f"{each:x}" for each in guest.words(movement + 0x48, 3)) + f" {word(movement + 0x174):x}" if movement else "-") + f" between {byte(between + 0x18) if between else '-'} slanted {word(part + 0x30):x} {word(self.drawer + 0x9008):x}")
-        lines.append((f"samus {byte(self.samus + 0x2C0)} {word(self.samus + 0x2B4)} " if self.samus else "") + "minds " + " ".join(str(byte(each + 0x18)) for each in self.minds) + f" {byte(guest.GAME + 0x7B9)}")
+        able = ""
+        if now["able"]:
+            able = "abilities " + " ".join(f"{its['may']}{its['there']}{its['on']}" for its in now["each"].values()) + f" '{named(now['chosen'])}' "
+        for part in self.parts:
+            guest.call(0x5A9388, part)
+            able += f"'{named(part + 0xF8)}' {guest.arg(0) & 0xFF} "
+        lines.append(able + (f"samus {byte(self.samus + 0x2C0)} {word(self.samus + 0x2B4)} " if self.samus else "") + "minds " + " ".join(str(byte(each + 0x18)) for each in self.minds) + f" {byte(guest.GAME + 0x7B9)}")
         return lines
 
 
@@ -300,6 +358,8 @@ def one(rng):
 def requests(rng):
     a = rng.choice
     dt = lambda: bits(a((1 / 32, 1 / 32, 1 / 16)))                                                                  # noqa: E731
+    if rng.random() < 0.7:
+        yield "abilities", rng.randrange(2), a((15, 15, 15, rng.randrange(16))), rng.randrange(16), rng.randrange(5), a((0, bits(30)))
     for _ in range(rng.randrange(1, 4)):
         which = a((0, 0, 0, 1))
         holds_by = a(("hold", "hold", "hold_short", "hold_round", "hold_stays", "hold_free", "both", "stays", "unknown"))
@@ -307,8 +367,10 @@ def requests(rng):
         if rng.random() < 0.7:                           # what goes on for longer, as the one that follows plays what the other does
             holds_by = a(BOTH)
             held_by = a(("-", holds_by, "held_short"))
-        yield "ask", which, a((1, 1, 1, 2, 2, 3)), holds_by, held_by, a((0, 0, 0, bits(0.25), bits(0.5), bits(1 / 32), bits(-1))), a((0, 1)), a((0, 1))
+        yield "ask", which, a((1, 1, 1, 2, 2, 3)), holds_by, held_by, a((0, 0, 0, bits(0.25), bits(0.5), bits(1 / 32), bits(-1))), a((0, 1)), a((0, 1, 1)), a((0, 1))
         for _ in range(rng.randrange(3, 16)):
+            if rng.random() < 0.04:
+                yield "choose", a(ABILITIES)
             chance = rng.random()
             if chance < 0.03:
                 yield "plays", rng.randrange(2), a(tuple(ACTIONS))
@@ -364,7 +426,7 @@ def main():
         if wanted != got:
             pair = next(((w, g) for w, g in zip(wanted, got) if w != g), (wanted, got))
             raise SystemExit(f"{samus} {ones} {others}, request {count}: {asked}\n  original {pair[0]}\n  ours     {pair[1]}" + ("\n" + "\n".join(["-", *wanted, "-", *got]) if "HOLDS_ALL" in os.environ else ""))
-    for each in ("OnStartGrab", "OnGrabbedBy", "OnEndGrab", "OnEndGrabbedBy", "her input ends", "goes through the level", "an action is over", "an action goes round", "steps of a hold", "a push", "the Baby goes on"):
+    for each in ("OnStartGrab", "OnGrabbedBy", "OnEndGrab", "OnEndGrabbedBy", "her input ends", "goes through the level", "an action is over", "an action goes round", "steps of a hold", "a push", "the Baby goes on", "chooses EnergyWave", "chooses EnergyShield", "chooses ScanningPulse", "an ability goes off"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike; {dict(found)}")

@@ -119,7 +119,6 @@ Both this and the Beam Burst can be on at once: a shot of the burst then has ano
 
 - **A model over the whole screen in the Phase Drift,** "fsclock", which her part makes (0x4035CC). It is made turned off and not shown, and what is called later only fades its color (0x403E9C). Nothing found turns it on, so it isn't seen. The emulator agrees (2026-12-29): over some 42 pictures, from a drift's begin through its end, it wasn't seen, and it stayed off and not shown at every look. How the world looks in the drift is in [graphics.md](graphics.md), "While time is slowed".
 
-- That a hold ends her abilities (0x3084C0, 0x308480, 0x306054, 0x307340), and that her guns and her aim hear of a choice (0x2BE470, 0x33DD6C, 0x2BFD5C, 0x2BFD6C, 0x2BF110).
 - While a blow has taken them from her, a red light on the lower screen (0x4F7808), and the end of a sound that the menu's screen plays (0x4FC730).
 
 ## How it was compared

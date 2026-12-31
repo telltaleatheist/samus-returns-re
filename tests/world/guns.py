@@ -9,7 +9,7 @@ are compared.
 The shot that a button asks for is samus_shoots.
 
 Stood in for in the original: the actor out of the store (0x1C8540), whether she stands at a wall (0x2DC0A8: no); the search for a class by its name, the inventory's amounts, the ability at play (none), the scripts that are told, a beam's effects (0x2AF76C, 0x2AF958), the effect at the
-muzzle (0x51A7C0, 0x51B248), how many missiles are at rest in the store (0x3300CC), of her Reserve Tank of missiles what tanks_noted.py says, and the part of her model that is shown or not (0x553F20), the color of its trail (0x2F4790, 0x57D830) is noted, whether a charge may begin (0x5CC460: no; samus_shoots has that), its sounds and effects (0x2A94F0, 0x51A8AC), and the tags of her action (none). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+muzzle (0x51A7C0, 0x51B248), how many missiles are at rest in the store (0x3300CC), of her Reserve Tank of missiles what tanks_noted.py says, and the part of her model that is shown or not (0x553F20), the color of its trail (0x2F4790, 0x57D830) is noted, whether a charge may begin (0x5CC460: with the Charge Beam; samus_shoots has the rest), its sounds and effects (0x2A94F0, 0x51A8AC), and the tags of her action (none). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
 import os
@@ -82,7 +82,7 @@ for at, its in {0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1BEDB4: lambda
                 0x20F0F0: tells, 0x1300C8: lambda: loading[0], 0x39992C: lambda: 0, 0x39983C: lambda: 0, 0x397EFC: lambda: 0, 0x6B2838: lambda: 0,
                 0x51A7C0: lambda: 0, 0x51B248: lambda: 0, 0x3300CC: lambda: at_rest[0], 0x553F20: lambda: shown.__setitem__(guest.said(guest.arg(1)), guest.arg(2)) or 0, 0x163ACC: lambda: guest.arg(0),
                 0x1A9FE0: lambda: change(), 0x1F452C: lambda: 0, 0x270C60: lambda: 0, 0x1E9878: lambda: shot[1] if guest.arg(0) == shot[0] else ball_part[0], 0x1C8540: lambda: shot[0], 0x2DC0A8: lambda: 0, 0x26A488: lambda: 0, 0x19E630: lambda: 0, 0x1A4D30: lambda: guest.GAME + 0x2000 - 0x2400,
-                0x2AC270: lambda: 0, 0x2A94F0: lambda: 0, 0x51A8AC: lambda: 0, 0x6AB71C: lambda: 0, 0x5CC460: lambda: 0, 0x1ED38C: lambda: 0, 0x1ED304: lambda: 0, NODES_CLASS: lambda: NODE, 0x5A9388: lambda: 0,
+                0x2AC270: lambda: 0, 0x2A94F0: lambda: 0, 0x51A8AC: lambda: 0, 0x6AB71C: lambda: 0, 0x5CC460: lambda: int(guest.arg(1) == 1 and byte(guest.arg(0) + 0x40) and any(item == "ITEM_WEAPON_CHARGE_BEAM" and amount for (_, item), amount in amounts.items())), 0x1ED38C: lambda: 0, 0x1ED304: lambda: 0, NODES_CLASS: lambda: NODE,
                 0x2AF76C: lambda: 0, 0x2AF958: lambda: 0, 0x57D830: lambda: 0, 0x6C0B78: lambda: uc.mem_write(guest.arg(2), bytes(said_shot)) or 1}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
@@ -128,6 +128,8 @@ class Original:
         self.input = room(0xC40)
         guest.put(self.entity + 0x13C, self.input)
         guest.put(self.entity + 0x15C, plays := room(0x140))
+        guest.put(self.entity + 0x184, holds := room(0x100))
+        self.holds = holds
         guest.put(plays + 0x30, tree := room(0x100))     # a tree with her upper half alone, which says where she aims
         guest.new_name(0x708EB0, b"Top")
         guest.put(self_table := room(0x100), *[NODES_CLASS] * 0x40)
@@ -298,6 +300,10 @@ def main():
         for _ in range(12):                                  # her action ends a charge, near a full one's 1.2 s or far from it
             at = lets_go.randrange(first + 1, len(steps))
             steps[at:at] = [("charge", bits(lets_go.choice((1.1985, 1.1995, 1.2, 1.2005, 1.2015, 0.6, 2, math.nan))), int(lets_go.random() < 0.2), int(lets_go.random() < 0.2))][: lets_go.random() < 0.9] + [("lets_go", int(lets_go.random() < 0.7))]
+        grabs = random.Random(f"grabs {turn}")
+        for _ in range(14 if has else 0):                    # she holds something, or is held, as she has a charge
+            at = grabs.randrange(first + 1, len(steps))
+            steps[at:at] = [("has", HERS, "ITEM_WEAPON_CHARGE_BEAM", 1), ("charges", grabs.choice(names)), ("charges", names[0]), ("select", names[0]), ("grabs", grabs.randrange(3), int(grabs.random() < 0.8), int(grabs.random() < 0.3)), ("charge", bits(grabs.choice((0.3, 1.2))), 0, 0), ("may_charge", int(grabs.random() < 0.8)), ("has", HERS, "ITEM_WEAPON_CHARGE_BEAM", 0), ("grabs", 0, 1, 1)]
         for step in steps:
             what, *given = step
             if what in ("count", "fire") and not has:              # the original reads through null without an inventory
@@ -389,12 +395,21 @@ def main():
             elif what == "has":
                 theirs.has(*given)
                 mine = send("has", *given)
+            elif what == "grabs":                        # whom it is with, 1: she holds it, 2: it holds her; whether that ends her shots, and which ability it leaves her
+                for i, at in enumerate((0x38, 0x3C), 1):
+                    guest.put(link := room(12), 0, 1, theirs.entity)
+                    guest.put(theirs.holds + at, link if given[0] == i else 0)
+                uc.mem_write(theirs.holds + 0x67, bytes(given[1:]))
+                mine = send(what, *given)
             elif what == "charge":                       # she charges, for so long; whether it stays, and whether it was given her
                 uc.mem_write(theirs.part + 0xC8, b"\1")
                 guest.put(theirs.part + 0xCC, given[0])
                 uc.mem_write(theirs.part + 0xD1, bytes(given[1:2]))
                 uc.mem_write(theirs.part + 0xD9, bytes(given[2:]))
                 mine = send(what, f"{given[0]:x}", *given[1:])
+            elif what == "may_charge":
+                guest.call(0x2A7E18, theirs.part, given[0])
+                mine = send(what, *given)
             elif what == "charges":
                 theirs.told(0x2AA934, given[0].encode() + b"\0one\0two\0three\0four\0")
                 mine = send(what, given[0])

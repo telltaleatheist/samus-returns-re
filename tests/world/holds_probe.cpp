@@ -22,6 +22,8 @@
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
+#include "game/world/ability.h"
+#include "game/world/ability_component.h"
 #include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/baby_creation.h"
@@ -34,6 +36,7 @@
 #include "game/world/samus_movement.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/script_component.h"
+#include "game/world/special_energy_component.h"
 #include "game/world/zeta_ai.h"
 
 using namespace msr;
@@ -55,6 +58,34 @@ ActionGroup actions{StringId("Default")};
 ActionSet* the_set = nullptr;
 AnimationTreeFile tree_file{StringId("one")};
 Collider collider;
+
+struct Ability : CAbility {                          // nothing is shown and no script hears of it
+    Ability(const AbilityKind& kind, bool on) : CAbility(kind) {
+        for (uint32_t each = kLocked; each < kNoState; ++each) m_states.add({each, nullptr, nullptr, nullptr});
+        ask(kReady);
+        m_is_on = on;
+    }
+};
+const AbilityKind kKinds[] = {{StringId("PhaseDisplacement"), StringId()}, {StringId("ScanningPulse"), StringId()}, {StringId("EnergyShield"), StringId()}, {StringId("EnergyWave"), StringId()}};
+CAbilityComponent* the_abilities = nullptr;
+
+void give_abilities(CEntity& whom, uint32_t there, uint32_t on, uint32_t chosen, float amount) {
+    static auto& says = *new CCharClassAbilityComponent;
+    static auto& energy = *new CCharClassComponent;
+    says.name = StringId("ABILITY"), energy.name = StringId("SPECIALENERGY");
+    auto& abilities = *new CAbilityComponent;                // these stay
+    auto& aeion = *new CSpecialEnergyComponent;
+    abilities.settings = &says, aeion.settings = &energy, abilities.entity = aeion.entity = &whom;
+    for (uint32_t i = 0; i < 4; ++i) {
+        if (!(there >> i & 1)) continue;
+        abilities.m_abilities.push_back(std::make_unique<Ability>(kKinds[i], on >> i & 1));
+        abilities.m_abilities.back()->m_part = &abilities;
+        if (chosen == i + 1) abilities.m_chosen = abilities.m_abilities.back().get();
+    }
+    abilities.m_can_be_used = false, aeion.m_amount = amount;   // so they need no tanks
+    whom.parts.append(&abilities), whom.parts.append(&aeion);
+    the_abilities = &abilities;
+}
 
 struct One {
     One(int number, const std::vector<std::string>& given, size_t from, bool samus) {
@@ -138,7 +169,8 @@ struct Level {
     }
     ~Level() {
         game_entities().m_first_player = {}, has_baby.m_baby = {};
-        ones[0].entity.parts.clear();
+        for (One& each : ones) each.entity.parts.clear();
+        the_abilities = nullptr;
         game_entities().m_stepped.m_entities.clear();
         for (CEntity& each : by) each.ways.fill(nullptr);
     }
@@ -176,6 +208,12 @@ void show(Level& level) {
         else std::printf(" between -");
         std::printf(" slanted %x %x\n", bits(one.grab.m_slanted_view_before), bits(g_drawer->m_slanted_view));
     }
+    if (the_abilities) {
+        std::printf("abilities ");
+        for (size_t i = 0; const auto& each : the_abilities->m_abilities) std::printf("%s%d%d%d", i++ ? " " : "", each->m_is_available, each->m_can_be_chosen, each->m_is_on);
+        std::printf(" '%s' ", the_abilities->m_chosen ? the_abilities->m_chosen->m_kind->m_name.c_str() : "");
+    }
+    for (const One& one : level.ones) std::printf("'%s' %d ", one.grab.m_ability_before.c_str(), one.grab.keeps_from_charging());
     if (const CSamusMovement* const her = level.ones[0].her.get()) std::printf("samus %d %zu ", her->hears_nothing, her->m_hears.m_messages.size());
     std::printf("minds");
     for (const auto& each : level.minds) std::printf(" %d", each->is_enabled);
@@ -244,9 +282,11 @@ int main() {
             Grab its;
             its.m_leads = Grab::Leads(number(2)), its.m_action = StringId(given[3].c_str());
             if (given[4] != "-") its.m_target_action = StringId(given[4].c_str());
-            its.m_seconds = real(5), its.m_turns = number(6), its.m_ends_shots = number(7);
+            its.m_seconds = real(5), its.m_turns = number(6), its.m_ends_shots = number(7), its.m18 = number(8);
             level->ones[which].grab.ask(its, level->ones[1 - which].entity);
-        } else if (what == "step") level->ones[number(1)].grab.step(real(2));
+        } else if (what == "abilities") give_abilities(level->ones[number(1)].entity, number(2), number(3), number(4), real(5));
+        else if (what == "choose") the_abilities ? the_abilities->choose_if_there(StringId(given[1].c_str())) : void();
+        else if (what == "step") level->ones[number(1)].grab.step(real(2));
         else if (what == "renew") level->ones[number(1)].grab.renew();
         else if (what == "off") level->ones[number(1)].grab.left(entities);
         else if (what == "pushes") {
