@@ -129,6 +129,7 @@ gifts.none,"In the middle of that page when it has nothing to list. It should st
 gifts.back,"Below that. {back} is what is pressed, a small picture of the button or a few letters.",{back}: done
 gifts.use,"Below the list, for a bag that can be used now. {accept} and {back} are what is pressed, each a small picture of the button or a few letters.",{accept}: use    {back}: done
 gifts.put_in,"Under the list, in place of what a Reserve Tank does, once the player chose to use it: a question. It should stay on one line of about 60 letters.",It stays in until a new game. Put it in?
+gifts.opened,"Under the list, in place of what the bag does, right after one was used that opens a part of the gallery. It should stay on one line of about 60 letters.","It's open: at the title, this file's Options, Gallery."
 gifts.sure,"Below that question. {accept} and {back} are what is pressed, each a small picture of the button or a few letters.",{accept}: yes    {back}: no
 gifts.full,"In the same place, for a bag that would do nothing.","Nothing to fill, it's all there.    {back}: done"
 gifts.not_now,"In the same place, for a bag that fills something Samus doesn't have.",Samus has no use for it now.    {back}: done

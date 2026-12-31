@@ -1,4 +1,4 @@
-// The main menu's gallery, state 26, and the images of it that are won in the areas, state 30. docs/menus.md, "The gallery".
+// The main menu's gallery, state 26, and the images of it that are won in the areas, state 30. The rest of it is in main_menu_gallery_extras.cpp. docs/menus.md, "The gallery".
 #include "crt/arm_float.h"
 #include "game/base/string.h"
 #include "game/engine/game_object.h"
@@ -39,10 +39,6 @@ String sheet_name(int32_t image, const char* part, const char* color = "") {
 String quarters_sheet(int32_t image) { return sheet_name(image, "blue"); }   // of 0x00796B48
 
 void drop_sheet(const String& name) { sprite_sheets().remove_sheet(name, true); }
-
-void show_world(bool shown) {
-    if (g_frame_drawing && g_frame_drawing->m_scene) g_frame_drawing->m_scene->m_passes[kPassWorld]->m_draws = shown;
-}
 
 // For step_completion(): times from 0 to 1, for the flare with its size, or how much of it is seen. @ 0x004DF0FC
 constexpr float kFlareSizes[] = {0.25f, 0.28f, 0.13333333f, 0.33333334f, 0.48f, 0.39166668f, 0.41666666f, 0.73f, 0.65f, 0.5f, 1.03f, 0.9083333f,
@@ -155,7 +151,7 @@ void CLowerScreenMenu::go_on_in_gallery(int32_t part) {
 
 // Begins with the first one that has a new quarter. @ 0x004C1740
 void CLowerScreenMenu::enter_images() {
-    show_world(false);                        // what the images' background covers
+    show_gallery_world(false);                // what the images' background covers
     show_top_and_bottom("#GUI_CHOZO_STORY_TITLE", false);   // of 0x00707A6C
     enable(true, m_gallery, m_top_gallery);
     const FileSummary& file = *m_chosen_slot->m_file;
@@ -180,7 +176,7 @@ void CLowerScreenMenu::enter_images() {
 // @ 0x004BFD98
 void CLowerScreenMenu::leave_images() {
     for (const ImagePart& part : kParts) drop_sheet(sheet_name(m_image, part.in_file));
-    show_world(true);
+    show_gallery_world(true);
     enable(false, m_top_gallery);
     quiet_menu_surroundings(false);
     play_menu_tune("m_select99");
@@ -199,6 +195,10 @@ void CLowerScreenMenu::change_images(float seconds) {
     enable(true, m_top_fade);
     set_alpha(m_top_fade.get(), 1.0f - shown);
     if (is_over) end_change();
+}
+
+void show_gallery_world(bool shown) {
+    if (g_frame_drawing && g_frame_drawing->m_scene) g_frame_drawing->m_scene->m_passes[kPassWorld]->m_draws = shown;
 }
 
 // Not before the image is there. @ 0x004C7594

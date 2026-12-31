@@ -22,6 +22,7 @@ public:
     enum class Use { kYes, kFull, kNotNow, kLater };      // kFull: it would do nothing, or she has that tank; kNotNow: she has nothing that it fills; kLater: this version can't open it
     Use can_use(Gift gift) const;
     static bool is_asked_first(Gift gift);                // a Reserve Tank, which can't be taken out again
+    static bool is_for_gallery(Gift gift);                // what it opens is seen at the title
     bool use(Gift gift);                                  // whether it could; then there is one less
     void look_at(const std::vector<Gift>& gifts);         // they aren't new any more
 

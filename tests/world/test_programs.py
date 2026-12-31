@@ -685,3 +685,4 @@ program("gift_page_in_play", target="gift_page_in_play_probe", needs=["MSR_DUMP"
 program("reserve_tanks_in_play", target="reserve_tanks_in_play_probe", needs=["MSR_DUMP"])
 program("file_options_in_play", target="file_options_in_play_probe", needs=["MSR_DUMP"])
 program("gallery_in_play", target="gallery_in_play_probe", needs=["MSR_DUMP"])
+program("gallery_extras_in_play", target="gallery_extras_in_play_probe", needs=["MSR_DUMP"])

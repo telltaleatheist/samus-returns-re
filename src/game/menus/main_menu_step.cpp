@@ -29,7 +29,8 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4AC264: case 0x4AD018: case 0x4AE43C: case 0x4AE438: case 0x4C8358:
         case 0x4D2F60: case 0x4D2F64: case 0x4D2F68: case 0x4D2F6C: return [](Menu&, float) {};   // they do nothing in the original
         case 0x4A8F64: case 0x4E4170: return [](Menu& m, float) { g_menus->set_focus(m.m_composition.get(), false); };
-        case 0x4C76E0: case 0x4C8990: case 0x4DD264: case 0x4D1DF4: return [](Menu& m, float) { m.end_change(); };
+        case 0x4C76E0: case 0x4C8990: case 0x4DD264: case 0x4D1DF4:
+        case 0x4D816C: case 0x4D1DF8: case 0x4C5438: return [](Menu& m, float) { m.end_change(); };
         case 0x4A8F88: return [](Menu& m, float) { m.enter_start(); };
         case 0x4AC268: return [](Menu& m, float seconds) { m.step_start(seconds); };
         case 0x4C228C: return [](Menu& m, float) { m.enter_title(); };
@@ -177,6 +178,12 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4C46D4: return [](Menu& m, float seconds) { m.step_images(seconds); };
         case 0x4D4AF8: return [](Menu& m, float seconds) { m.change_images(seconds); };
         case 0x4C7594: return [](Menu& m, float) { m.go_back_from_images(); };
+        case 0x4C779C: case 0x4C1BC4: case 0x4AC328: return [](Menu& m, float) { m.enter_extras(); };
+        case 0x4C5374: case 0x4BFEEC: return [](Menu& m, float) { m.leave_extra_pictures(); };
+        case 0x4A9400: return [](Menu& m, float) { m.leave_music(); };
+        case 0x4C93E8: case 0x4C4EA0: case 0x4AD18C: return [](Menu& m, float seconds) { m.step_extras(seconds); };
+        case 0x4DC45C: case 0x4D4D48: case 0x4C7BF0: return [](Menu& m, float seconds) { m.change_images(seconds); };
+        case 0x4CAFC4: case 0x4C7640: case 0x4AEC7C: return [](Menu& m, float) { m.go_back_from_extras(); };
         case 0x4A94C0: return [](Menu& m, float) { m.start_game(); };
         case 0x4C91B8: return [](Menu& m, float) { m.enter_story(); };
         case 0x4C76E4: return [](Menu& m, float) { m.leave_story(); };

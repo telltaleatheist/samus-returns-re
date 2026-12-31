@@ -47,7 +47,7 @@ What is open stands at the end.
 | **Reserve Tanks** | fills up once as she runs out: energy at none, Aeion at none, missiles or super missiles after the last one. Then it is empty until she recharges what it is for at a station or the ship | `ITEM_RESERVE_TANK_LIFE_`, `_SPECIAL_ENERGY_`, `_MISSILE_`, each `ACTIVE` and `FULL`: in the save's `GAME`, and in the profile's `SETTINGS` | all of it | nothing |
 | **Metroid finder** | marks the next Metroid of the level | where it keeps the mark wasn't checked; no setting says that a player has it | nothing | finding it 0x4E7034 (2.7 KB); the mark 0x16C32C, 0x18F6FC, 0x508C7C and the rest of 0x18E534 (some 1.9 KB and that rest); that it goes with the Metroid 0x1F58B0, 0x204CD4 (1.2 KB); state 23 (4.8 KB), which moves the 3DS's map and isn't needed with ours |
 | **Fusion Mode** | a third way to play | `FusionMode` in the profile's `SETTINGS`: it belongs to the file, not to one game | all of the mode, and its button at a new game | only that something sets it |
-| **Gallery: Metroid II, concept art, music** | three more buttons in the Gallery | `GalleryMetroidIIUnlocked`, `GalleryConceptArtUnlocked`, `GalleryMusicUnlocked`, and a `...Seen` each, in the profile's `SETTINGS` | the menu with its buttons and their marks | what is behind them: states 31 and 32 (2.7 KB each, nearly the same code) and 33 (2.7 KB). In the one view they need the place that state 30 has |
+| **Gallery: Metroid II, concept art, music** | three more buttons in the Gallery | `GalleryMetroidIIUnlocked`, `GalleryConceptArtUnlocked`, `GalleryMusicUnlocked`, and a `...Seen` each, in the profile's `SETTINGS` | all of it ([menus.md](menus.md), "The gallery") | nothing |
 
 **Not needed in ours,** as they are about the reader and its figures: state 16 (6.2 KB), 24 (4.9 KB) and 27 (4.8 KB) of the pause menu, and 28, 47, 48 and 49 of the title (14.8 KB). Whether they are ported for preservation is a question of its own. The texts of the original speak of figures, so ours need their own, in `strings.csv`.
 
@@ -66,11 +66,11 @@ The original has no refill among its gifts. But all that ours need is there: `CU
 | place | what is there today | what a bag needs there |
 |---|---|---|
 | the pause menu's second button (`kPauseAmiibo`) | with `'play'` a bag, its number and its pulse ("The button"), dark and passed over until the first bag or `AMIIBO_MENU_UNLOCKED`. With `'none'` the original's sign, dark | nothing |
-| behind it, state 16's place | with `'play'` our page (below) | Use for the Metroid finder, Fusion Mode and the Gallery |
+| behind it, state 16's place | with `'play'` our page (below) | Use for the Metroid finder and Fusion Mode |
 | the page of what she has (R) | the Reserve Tanks, full or empty | nothing |
 | the HUD | the three tanks of the original | nothing |
 | a file's options at the title | no button for amiibo, as state 28 is missing | with "all open" a list of what the file has, or nothing |
-| the Gallery | three buttons that lead nowhere | states 31 to 33 |
+| the Gallery | three buttons, and what is behind them | nothing |
 | a new game over a finished one | without Fusion Mode two buttons, not the original's small third one with the amiibo's sign | say how it is won, or leave it so |
 
 The pulse is only in the menu, as decided.
@@ -120,13 +120,15 @@ The pulse is only in the menu, as decided.
 | missiles, super missiles, power bombs | all of that kind | it is full, or she has none of that kind yet |
 | Aeion | all Aeion | it is full, or she has no ability that needs it |
 | a Reserve Tank | puts it in, full; it asks first | she has it |
+| a part of the Gallery | nothing; it opens that part | never |
 | anything else | nothing yet: the stories below | always, so far |
 
 - **A Reserve Tank asks before it goes in,** as in the original: it stays until a new game. A says yes. B leads back to the list, and nothing else does anything meanwhile.
+- **A part of the Gallery opens at once,** before the first ending too, and goes into the file in the same step. Until the next press the page then says where it is: at the title, in this file's options. One that came back with a death can be used again and changes nothing.
 - **One kind only, and no Reserve Tank.** The stations and the ship fill all kinds of missiles and bombs at once, and the tanks too.
 - **It counts at once,** in a boss fight too. What was used goes into the game's blackboard with what it filled, so a death brings both back to the last checkpoint, and a save keeps both.
 - **The texts** are the rows `gifts.` in `shared/strings.csv`.
-- **Test:** `gift_page_in_play`. In Ridley's fight the page is opened by a gamepad and gone through by its buttons, its stick and by keys; each refill, each reason why not, that he waits and then goes on, a death, a save. The page was looked at in one view with none, some and all kinds.
+- **Test:** `gift_page_in_play`. In Ridley's fight the page is opened by a gamepad and gone through by its buttons, its stick and by keys; each refill, the three parts of the Gallery, each reason why not, that he waits and then goes on, a death, a save. The page was looked at in one view with none, some and all kinds.
 
 ## The button
 
@@ -197,8 +199,8 @@ Until the last one the setting stays at "none" by itself, so that nobody finds a
 | 4 (written) | Reserve Tanks fill her up, and their bag asks before it goes in | 3 | a second chance at no energy, and no empty launcher |
 | 5 (written) | The tanks in the HUD, their flash and how they fill her up there | 3 | sees what is left in reserve |
 | 6 | The Metroid finder, marked on our map | 5 | no more searching for the last one |
-| 7 | The Gallery's art: states 31 and 32, their place in the one view, their two bags | 3 | two collections of pictures |
-| 8 | The Gallery's music: state 33, its place, its bag | 3 | a music player |
+| 7 (written) | The Gallery's art: states 31 and 32, their place in the one view, their two bags | 3 | two collections of pictures |
+| 8 (written) | The Gallery's music: state 33, its place, its bag | 3 | a music player |
 | 9 | Fusion Mode's bag, and what the third button says without it | 2 | the hardest way to play |
 | 10 | "All open", the title's side of it, and the default to "won by playing" | 2 | everything at once for who wants that |
 

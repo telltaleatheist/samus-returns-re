@@ -39,7 +39,7 @@ constexpr int kImageMargin = 3;                      // around them, in the cons
 constexpr float kBarStep = 0.1f;                    // it fades in a third of a second
 constexpr int kStickMoves = 8000;                    // of 32767: more than a stick that rests may say
 constexpr int32_t kFirstOpening = 5;                 // m_gallery_part, from there on quarters open and images become whole
-constexpr int32_t kGalleryImages = 30;               // the main menu's state
+constexpr int32_t kGalleryImages = 30, kGalleryMusic = 33;   // the main menu's states, with two more kinds of pictures between them
 constexpr double kGap = 0.01;                        // between the question and the map of the world, in heights of the view
 constexpr float kGroundStep = 0.125f;                // it comes and goes in a quarter of a second
 constexpr int32_t kLastOfTitle = 12;                 // the main menu's states 11 and 12
@@ -80,7 +80,7 @@ Shown what_is_shown() {
     if (!g_game || !g_game->m_mode) return Shown::kLoading;
     if (g_game->m_mode->m_name == "MAINMENU") {
         const auto* const menu = main_menu();
-        return !menu ? Shown::kLoading : menu->m_state <= kLastOfTitle ? Shown::kTitle : menu->m_state == kGalleryImages ? Shown::kImage : Shown::kMenu;
+        return !menu ? Shown::kLoading : menu->m_state <= kLastOfTitle ? Shown::kTitle : menu->m_state >= kGalleryImages && menu->m_state <= kGalleryMusic ? Shown::kImage : Shown::kMenu;
     }
     if (running_credits()) return g_game->m_scenario_is_loading ? Shown::kLoading : Shown::kNothing;
     const auto* const menu = menu_of_play();
@@ -123,7 +123,7 @@ void OneView::see_press(const PadSample& pad) {
     if (pad.held || std::max(std::abs(int(pad.x)), std::abs(int(pad.y))) > kStickMoves) bar_rests_ = 0;
 }
 
-// What opens is seen whole; the bar comes back with the end of it, with another image and with any press.
+// What opens is seen whole; the bar comes back with the end of it, with another image and with any press. Over the music, where there is nothing to look at, it stays.
 void OneView::see_image() {
     const CLowerScreenMenu* const menu = shown_ == Shown::kImage ? main_menu() : nullptr;
     if (!menu) return void(image_ = -1);
@@ -131,7 +131,7 @@ void OneView::see_image() {
     if (menu->m_image != image_ || opens != image_opens_) bar_rests_ = 0;
     if (image_ < 0) bar_ = 1;
     image_ = menu->m_image, image_opens_ = opens;
-    const bool stays = !opens && (settings_.image_bar == 0 || bar_rests_ * 10 < settings_.image_bar * int(kStepsPerSecond));
+    const bool stays = !opens && (menu->m_state == kGalleryMusic || settings_.image_bar == 0 || bar_rests_ * 10 < settings_.image_bar * int(kStepsPerSecond));
     ++bar_rests_;
     bar_ = stays ? 1.0f : std::max(0.0f, bar_ - kBarStep);
 }

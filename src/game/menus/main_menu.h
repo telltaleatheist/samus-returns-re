@@ -597,6 +597,13 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     ImageCompletion m_completion;                         // ours alone: the global at 0x00797B78
     LastImage m_last_image;                               // ours alone: the global at 0x00797C38
     LoopedMenuSound m_quarters_open;                      // +0xFB0, while they do
+    // States 31 to 33, what an amiibo opens there, in main_menu_gallery_extras.cpp.
+    void enter_extras();
+    void leave_extra_pictures();
+    void leave_music();
+    void show_extra();
+    void step_extras(float seconds);
+    void go_back_from_extras();
     // States 36 to 38, in main_menu_copy.cpp.
     FileSlot& target() { return m_slots[m154]; }
     void open_help_to_copy(float seconds);

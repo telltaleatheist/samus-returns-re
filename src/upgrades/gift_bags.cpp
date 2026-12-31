@@ -35,15 +35,20 @@ std::optional<ReserveTank> tank_of(Gift gift) {
     }
 }
 
+// Whether that part of the gallery is open is said there.
+const char* gallery_part_of(Gift gift) {
+    switch (gift) {
+        case Gift::kMetroid2Art: return "GalleryMetroidIIUnlocked";
+        case Gift::kConceptArt: return "GalleryConceptArtUnlocked";
+        case Gift::kMusic: return "GalleryMusicUnlocked";
+        default: return nullptr;
+    }
+}
+
 bool has(Gift gift) {
     if (const auto tank = tank_of(gift)) return has_tank(*tank);
-    switch (gift) {
-        case Gift::kFusionMode: return is_on(g_game->m_profile_board, kSettings, "FusionMode");
-        case Gift::kMetroid2Art: return is_on(g_game->m_profile_board, kSettings, "GalleryMetroidIIUnlocked");
-        case Gift::kConceptArt: return is_on(g_game->m_profile_board, kSettings, "GalleryConceptArtUnlocked");
-        case Gift::kMusic: return is_on(g_game->m_profile_board, kSettings, "GalleryMusicUnlocked");
-        default: return false;
-    }
+    const char* const in_profile = gift == Gift::kFusionMode ? "FusionMode" : gallery_part_of(gift);
+    return in_profile && is_on(g_game->m_profile_board, kSettings, in_profile);
 }
 
 bool is_of_use(Gift gift) {
@@ -86,9 +91,16 @@ void put_in(ReserveTank tank) {
     fill_tank(tank);
 }
 
+// Into the file at once and before the game was finished, too. The original's figures wait for that (0x0049B64C).
+void open_in_gallery(const char* part) {
+    g_game->set_in_profile(part);
+    g_game->save_profile();
+}
+
 // All of that kind, as a station does (CUsableComponent), but nothing else and no Reserve Tank.
 void fill(Gift gift) {
     if (const auto tank = tank_of(gift)) return put_in(*tank);
+    if (const char* const part = gallery_part_of(gift)) return open_in_gallery(part);
     if (gift == Gift::kEnergy) return life_of_player()->set_life(life_of_player()->most(), true);
     if (gift == Gift::kAeion) return void(aeion_of_player()->fill());
     const Ammunition& its = *ammunition_of(gift);
@@ -139,6 +151,7 @@ GiftBags::Use GiftBags::can_use(Gift gift) const {
         return aeion && is_of_use(gift) ? can_fill(aeion->amount(), aeion->most()) : Use::kNotNow;
     }
     if (tank_of(gift)) return has(gift) ? Use::kFull : Use::kYes;
+    if (gallery_part_of(gift)) return Use::kYes;   // also one that came back with a death: it stays open, and the bag goes
     const Ammunition* const its = ammunition_of(gift);
     if (!its) return Use::kLater;
     const CInventoryComponent* const items = items_of_player();
@@ -146,6 +159,7 @@ GiftBags::Use GiftBags::can_use(Gift gift) const {
 }
 
 bool GiftBags::is_asked_first(Gift gift) { return tank_of(gift).has_value(); }
+bool GiftBags::is_for_gallery(Gift gift) { return gallery_part_of(gift) != nullptr; }
 
 bool GiftBags::use(Gift gift) {
     GiftBook now = book();

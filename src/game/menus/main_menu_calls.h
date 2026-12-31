@@ -33,6 +33,9 @@ void quiet_menu_surroundings(bool on);
 void play_last_image_tune();                         // 0x001B5CB0, over a second
 void play_menu_tune(const char* name);               // 0x001B5CB0
 void end_menu_music(float seconds);                  // 0x00172CA4
+// The gallery's music, each in place of the one before within that time.
+void play_gallery_track(const char* name, float seconds);   // 0x001B5CB0
+void end_gallery_track(float seconds);               // 0x00172CA4: what waits comes then
 
 // The way of the camera through the scene behind the menu, in a file; the names are those of the values that go with it.
 struct MenuCamera {

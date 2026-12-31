@@ -117,7 +117,7 @@ def finds_entity():
     return ENTITY
 
 
-NOTED = {0x4C1570: lambda: f"{arg(1)} {arg(2)} {arg(3)}", 0x4C5C04: camera_told, 0x1B5CB0: lambda: text_at(word(arg(1))),
+NOTED = {0x4C1570: lambda: f"{arg(1)} {arg(2)} {arg(3)}", 0x4C5C04: camera_told, 0x1B5CB0: lambda: f"{text_at(word(arg(1)))} {arg(2)} {word(arg(3))} {as_g(arm.UC_ARM_REG_S0, arm.UC_ARM_REG_S1)}",
          0x1E1FF8: lambda: f"{found[0]} {text_at(word(word(arg(1))))}", 0x1B9B64: lambda: f"{found[0]} {arg(1)}",
          0x1B237C: stops_sound, 0x4D97A4: lambda: "", 0x1CFFCC: lambda: f"{arg(1)} {as_g(arm.UC_ARM_REG_S0)} {arg(2)}"}
 
@@ -374,6 +374,12 @@ def profile_shown():
     out.append(f"written {int(saves_profile[0])}\n")
     saves_profile[0] = False
     show_boards(1)
+
+
+def sheets(*prefixes):
+    """Which of the gallery's sheets with each of these beginnings are there (0x0044A244)."""
+    there = [f"{prefix}{i:03d}" for prefix in prefixes for i in range(40) if call(0x44A244, word(MENUS), string_of(f"gui/textures/{prefix}{i:03d}.bctex"))]
+    out.append(" ".join(["sheets", *there]) + "\n")
 
 
 def message(number, for_ways, gift):
@@ -1093,7 +1099,7 @@ def window_does(what, value):
 
 
 COMMANDS = {"window": window, "window_does": window_does, "new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "tree_changes": lambda: changes("tree_changes", tree), "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "seen": seen, "opened": opened, "played": played, "looked": looked, "last_pictures": last_pictures, "press": press, "gallery": lambda: changes("gallery", gallery), "to_credits": to_credits, "to_message": message, "popped": popped, "profile": profile, "profile_shown": profile_shown, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
+            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "seen": seen, "opened": opened, "played": played, "looked": looked, "last_pictures": last_pictures, "press": press, "gallery": lambda: changes("gallery", gallery), "to_credits": to_credits, "to_message": message, "popped": popped, "profile": profile, "profile_shown": profile_shown, "sheets": sheets, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
             "answer": answer, "ready": files_are_read, "record": record, "files": files, "screen": screen, "plain": plain, "letters": letters, "story": story, "to_big": to_big, "step_big": step_big, "big_shown": big_shown, "lines": lines, "corners": corners, "shown": shown, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}

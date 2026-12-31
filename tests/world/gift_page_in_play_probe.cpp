@@ -1,5 +1,5 @@
 // The game itself, without a window, with Ridley on the surface: in the middle of his fight START, and behind the menu's second button the page with the gift bags. By a gamepad's buttons and by keys a refill of
-// each kind is used, and what would do nothing isn't. The button itself shows a bag, how many wait, and pulses while one is new. The fight waits meanwhile and goes on after it. A death brings back what was used since the checkpoint, and what is saved as used stays so.
+// each kind and the three parts of the gallery are used, and what would do nothing isn't. The button itself shows a bag, how many wait, and pulses while one is new. The fight waits meanwhile and goes on after it. A death brings back what was used since the checkpoint, and what is saved as used stays so.
 #include "gifts_by_pad.h"
 
 #include "game/menus/panels_lock.h"
@@ -39,6 +39,15 @@ bool has_color_of_button() {
     return ours.r == its.r && ours.g == its.g && ours.b == its.b && ours.a == its.a;
 }
 MessageWindow& window() { return static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())->m_message; }
+
+// Whether the file on the disk has that part of the gallery open.
+bool is_in_file(const char* part) {
+    saving().finish();                               // it is written beside the game
+    Blackboard settings, common;
+    bool is_open = false;
+    if (saving().look_into(g_game->m_profile, settings, common) == Saving::Found::kWhole) settings.get(StringId("SETTINGS").hash(), StringId(part), &is_open);
+    return is_open;
+}
 
 Vector3 he_was{0, 0, 0};
 float his_life = 0, time_then = 0;
@@ -250,6 +259,26 @@ const Part kParts[] = {
         check(is_listed({}, 0, "back"), "the page is empty then");
         return true;
     }},
+    {"the gallery's", 300, [](uint32_t since) {
+        if (since == 0) puts_bags({{Gift::kMetroid2Art, 1}, {Gift::kConceptArt, 1}, {Gift::kMusic, 1}});
+        if (!presses(since, {"b", "a", "down", "a"})) return false;
+        check(is_listed({Gift::kMetroid2Art, Gift::kMusic}, 1, "use") && page().says_opened(), "the concept art is opened, though the game was never finished, and the page says where it is");
+        check(is_in_file("GalleryConceptArtUnlocked") && !is_in_file("GalleryMetroidIIUnlocked") && !is_in_file("GalleryMusicUnlocked"), "it is in the file at once, and nothing else");
+        save_both("gallery_opened");
+        return true;
+    }},
+    {"on to the next", 300, [](uint32_t since) {
+        if (!presses(since, {"up"})) return false;
+        check(!page().says_opened() && page().chosen() == 0, "another press, and it says again what the chosen one does");
+        save_both("gallery_next");
+        return true;
+    }},
+    {"both of them", 300, [](uint32_t since) {
+        if (!presses(since, {"a", "a"})) return false;
+        check(are_held({}) && is_listed({}, 0, "back") && page().says_opened() && is_in_file("GalleryMetroidIIUnlocked") && is_in_file("GalleryMusicUnlocked"), "the pictures of Metroid II and the music, too");
+        save_both("gallery_last");
+        return true;
+    }},
     {"all used", 300, [](uint32_t since) {
         if (!presses(since, {"b"})) return false;
         check(second_is_chosen() && has_our_sign("") && !g_gift_button->is_pulsing(), "the button stays lit without any, and rests");
@@ -260,4 +289,4 @@ const std::span<const Part> parts = kParts;
 
 }  // namespace
 
-int main() { return play(6000, 45); }
+int main() { return play(6000, 49); }

@@ -25,6 +25,7 @@ public:
     const std::vector<Gift>& kinds() const { return kinds_; }   // those that are listed
     size_t chosen() const { return chosen_; }
     std::string says() const;                         // the name of the line at the bottom: "use", "sure" while it asks, or why it can't be used
+    bool says_opened() const { return opened_; }      // in place of what the chosen one does
     void draw(gfx::Renderer& renderer, const ViewRect& view, int height) const;
 
 private:
@@ -34,6 +35,7 @@ private:
     GiftBags& bags_;
     bool is_open_ = false, is_asked_for_ = false;
     bool asks_ = false;                               // whether the chosen one is to be used
+    bool opened_ = false;                             // whether a part of the gallery was opened with the last press
     std::vector<Gift> kinds_;
     std::array<bool, kGifts> new_{};                  // not looked at before this time
     size_t chosen_ = 0;
@@ -41,7 +43,7 @@ private:
     HeldWay way_;
 };
 
-// What is said there, in the player's language: "title", "none", "use", "sure", "full", "not_now", "later", "put_in", and for each kind its name in the save and the same with "_does". Not set: nothing.
+// What is said there, in the player's language: "title", "none", "use", "sure", "full", "not_now", "later", "put_in", "opened", and for each kind its name in the save and the same with "_does". Not set: nothing.
 extern std::function<std::u16string(const std::string&)> g_gift_words;
 
 extern const GiftPage* g_gift_page;   // the one of the game that runs, or null

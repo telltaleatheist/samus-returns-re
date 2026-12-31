@@ -1319,6 +1319,15 @@ int main() {
             std::printf("written %d\n", saving().is_going_on());
             saving().finish(), saving().tell();
             show_boards(1);
+        } else if (what == "sheets") {
+            std::printf("sheets");
+            for (size_t which = 1; which < part.size() && !part[which].empty(); ++which)
+                for (int i = 0; i < 40; ++i) {
+                    char name[32];
+                    std::snprintf(name, sizeof name, "%s%03d", part[which].c_str(), i);
+                    if (sprite_sheets().sheet(String((std::string("gui/textures/") + name + ".bctex").c_str()))) std::printf(" %s", name);
+                }
+            std::printf("\n");
         } else if (what == "opened") {
             show_opened(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
         } else if (what == "corners") {

@@ -127,13 +127,23 @@ void choose_menu_music(bool on, bool at_title, bool with_tune) {
 }
 
 void play_menu_tune(const char* name) {
-    note(0x1B5CB0, name);
+    note(0x1B5CB0, std::string(name) + " 8 12 -1 -1");
     play_music(name, sound::kScript, kTuneWay);
 }
 
 void play_last_image_tune() {
-    note(0x1B5CB0, "m_gallery_last");
+    note(0x1B5CB0, "m_gallery_last 8 12 1 1");
     play_music("m_gallery_last", sound::kScript, kTuneWay, 1, 1, 2);
+}
+
+void play_gallery_track(const char* name, float seconds) {
+    note(0x1B5CB0, std::string(name) + " 8 0 " + as_text(seconds) + " " + as_text(seconds));
+    play_music(name, sound::kScript, 0, seconds, seconds);
+}
+
+void end_gallery_track(float seconds) {
+    note(0x172CA4, as_text(seconds) + " 2");
+    stop_music(sound::kAllMusic, sound::kThenNext, seconds);
 }
 
 void end_menu_music(float seconds) {

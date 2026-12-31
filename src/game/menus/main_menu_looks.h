@@ -31,6 +31,9 @@ void set_picture_box(NamedValues& values, const PixelBox& box);
 // sprite for each of them when it is given none.
 void show_picture_part(CSprite* sprite, const String& sheet, const String& name, int32_t shown_to, const PixelBox& box = {});
 
+// The scene behind the menu. 0x0019B240 with the pass of the world
+void show_gallery_world(bool shown);
+
 // The mark for something new on a large button, which is seen only while the button is there.
 inline void put_badge(BigMenuButton& button, bool on) {
     if (button.m_badge_is_on == on) return;

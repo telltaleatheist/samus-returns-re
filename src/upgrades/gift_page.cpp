@@ -63,7 +63,7 @@ void GiftPage::list() {
 }
 
 void GiftPage::open() {
-    is_open_ = true, asks_ = false;
+    is_open_ = true, asks_ = opened_ = false;
     chosen_ = 0;
     way_.begin();
     list();
@@ -85,6 +85,7 @@ void GiftPage::step(const PadSample& pad, bool cancelled) {
         is_open_ = false;
         return play_menu_sound(kBackSound);
     }
+    if (pressed) opened_ = false;
     if (kinds_.empty()) return;
     if (pressed & kButtonA) {
         const Gift gift = kinds_[chosen_];
@@ -93,12 +94,16 @@ void GiftPage::step(const PadSample& pad, bool cancelled) {
             asks_ = true;
             return play_menu_sound(kOpenSound);
         }
-        if (bags_.use(gift)) play_menu_sound(kOpenSound), list();
+        if (bags_.use(gift)) {
+            play_menu_sound(kOpenSound), list();
+            opened_ = GiftBags::is_for_gallery(gift);
+        }
         return;
     }
     if (asks_) return;
     const int up = way_.step(pad).up;
     if (!up || kinds_.size() < 2) return;
+    opened_ = false;
     chosen_ = (chosen_ + kinds_.size() - size_t(up)) % kinds_.size();
     play_menu_sound(up > 0 ? kUpSound : kDownSound);
 }
@@ -130,7 +135,8 @@ void GiftPage::draw(gfx::Renderer& renderer, const ViewRect& view, int height) c
         texts.add_text(*font, name, room * 1.8f + Panel::width_of(*font, name, size) / 2, middle, size, color);
         texts.add_text(*font, std::u16string(number.begin(), number.end()), wide * 0.92f, middle, size, color);
     }
-    if (!kinds_.empty()) texts.add_text(*font, words(asks_ ? "put_in" : std::string(gift_kind(kinds_[chosen_]).name) + "_does"), wide / 2, high * 0.82f, line, kWhite);
+    if (opened_) texts.add_text(*font, words("opened"), wide / 2, high * 0.82f, line, kWhite);
+    else if (!kinds_.empty()) texts.add_text(*font, words(asks_ ? "put_in" : std::string(gift_kind(kinds_[chosen_]).name) + "_does"), wide / 2, high * 0.82f, line, kWhite);
     texts.add_text(*font, words(says()), wide / 2, high * 0.91f, line, kPale);
     shapes.draw(renderer, nullptr, height);
     texts.draw_text(renderer, *font, height);

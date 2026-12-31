@@ -900,9 +900,9 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 
 ### The gallery
 
-**Ported** (`main_menu_gallery.cpp`, `gallery_quarter.cpp`): state 26, its menu, and state 30, the images of the areas.
+**Ported** (`main_menu_gallery.cpp`, `gallery_quarter.cpp`): state 26, its menu, and state 30, the images of the areas. States 31 to 33, what an amiibo opens there: `main_menu_gallery_extras.cpp`.
 
-- **Its menu** (0x4AE440) has one large button for those images ("#GUI_CHOZO_STORY"), and one each for three more kinds that only an amiibo opens (states 31 to 33, not ported). A button is marked while something behind it is new. B leads back to the options.
+- **Its menu** (0x4AE440) has one large button for those images ("#GUI_CHOZO_STORY"), and one each for three more kinds that only an amiibo opens, and in ours a gift bag ([gift-bags.md](gift-bags.md)). A button is marked while something behind it is new. B leads back to the options.
 - **Which images there are:** ten, and an eleventh once it was seen (`m_image_count`). How many quarters of each are won is in "What a file says". It begins with the first image that has a new quarter, else with the first one.
 - **Left and right** go through them, on the pad, the stick or the arrows (0x4CBF0C, 0x4D17F0); at both ends it stops. The screen goes black for an eighth of a second to each side (`m_gallery_part`, step 0x4C46D4). One more press meanwhile is kept, B also (`m_kept_input`).
 - **A quarter that isn't won shows a padlock and nothing else:** its part of the image isn't given to the sprite at all (0x4CEDC4). One that is won is shown in blue.
@@ -916,6 +916,16 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **A slip of the original's that stays:** going from one image to the next it lets go of the sheet for both eyes of the new one, not of the old one. So those stay in memory until the menu goes; nothing of it is seen.
 - **Checked:** `menu_scripts_of_the_dump` compares both states: the menu with each set of what an amiibo opens, from and to each state, every button; the images with none, some and all quarters, both ends, presses at thirteen times of a change, new quarters in one to three images, one that becomes whole, the
   tenth with the last one, and what goes into the file. `gallery_in_play` goes by keys alone from the title to an image whose quarter opens, one that becomes whole and one that is locked, and back.
+
+**What an amiibo opens** is the same for all three (`enter_extras`, `step_extras`): 37 pictures of Metroid II (0x4C779C), 35 of concept art (0x4C1BC4) and 21 pieces of music (0x4AC328).
+
+- **It begins with the first one,** and left and right go around at both ends. That it was seen is in the file as soon as it opens, without its game being saved (`GalleryMetroidIISeen`, `GalleryConceptArtSeen`, `GalleryMusicSeen`).
+- **Between two pictures** it is black, as between the areas' images. Between two pieces only the name on the upper screen fades out and in. One more press meanwhile is kept, B also.
+- **A piece plays** in place of the one before, each of which fades within 0.2 seconds (0x4CEC7C). The pictures leave the menu's tune as it is. B in the music ends the piece and gives the menu its tune back (0x4AEC7C).
+- **Each picture is a sheet of its own** (0x4CA258). The one before is let go of with the next, and the last one on leaving.
+- **In the one view** the pictures are as the areas' images. Over the music the bar stays, as there is nothing to look at.
+- **Checked:** `gallery_extras_of_the_dump` compares all of each kind and around both ends, presses at eleven times of a change, B at six, which sheets are there, the pieces asked for with their fades, and what goes into the file. `gallery_extras_in_play` goes from three gift bags to the title and into each
+  and out again, the pictures by keys and the music by a gamepad. Nothing of it was heard: only what is asked to play was looked at.
 
 ### A new game over a file
 

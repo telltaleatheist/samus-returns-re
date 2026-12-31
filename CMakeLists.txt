@@ -269,6 +269,7 @@ add_library(msr_game STATIC
   src/game/menus/main_menu_copy.cpp
   src/game/menus/main_menu_questions.cpp
   src/game/menus/main_menu_gallery.cpp
+  src/game/menus/main_menu_gallery_extras.cpp
   src/game/menus/main_menu_options.cpp
   src/game/menus/main_menu_ways.cpp
   src/game/menus/main_menu_story.cpp
@@ -1238,6 +1239,9 @@ target_include_directories(file_options_in_play_probe PRIVATE tests/graphics)
 add_executable(gallery_in_play_probe EXCLUDE_FROM_ALL tests/world/gallery_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gallery_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gallery_in_play_probe PRIVATE tests/graphics)
+add_executable(gallery_extras_in_play_probe EXCLUDE_FROM_ALL tests/world/gallery_extras_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(gallery_extras_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(gallery_extras_in_play_probe PRIVATE tests/graphics)
 add_executable(storm_in_play_probe EXCLUDE_FROM_ALL tests/world/storm_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(storm_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(storm_in_play_probe PRIVATE tests/graphics)
