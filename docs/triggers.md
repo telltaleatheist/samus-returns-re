@@ -138,12 +138,16 @@ One with +0x1BC set writes into the level's section of the blackboard, and reads
 | the entity's name, the settings' and the condition's, with `_` between, and `_Done` | the condition was done | as something happens (0x322EF8), for every condition, whether it waits for that or not. Only one that waits for its next time of staying is passed over |
 | the entity's name and the settings', and `_Enabled` | it is on | when a script or another trigger turns it on or off (0x321A80, 0x3218BC; `Game.EnableTrigger` 0x22B8C8, `Game.DisableTrigger` 0x22C580) |
 
+## Who is in it, for scripts
+
+`Game.IsEntityInsideTrigger(trigger, name)` (0x23A8D8) says whether someone of that name is in it, `Game.GetEntitiesInsideTrigger(trigger)` (0x23E554) gives a table of the class of each by their names. For an entity that isn't there or is no trigger, the
+script gets the last argument back. No script of the game asks either.
+
 ## Not ported
 
 - **Of what a condition does:** another entity's function (0x20F0F0) and another scenario (0x203D84). No level's condition names either; the log says so if one does.
 - **Lists of water:** the scenario's of water (+0x1C0) and of what slows (+0x1D8), and "WATER" in the game's list of texts (+0x7BC, 0x1445DC). Nothing was found that reads any of the three.
 - **Who else asks about water:** two enemies' code (0x3B7188, 0x414EA8), and the effects of the rolling ball (0x33AE60, 0x3432AC).
-- **The blackboard:** two of its scripts' functions (0x23A8D8, 0x23E554) and 0x5BE634, which look at what a trigger keeps.
 
 ## Tests
 

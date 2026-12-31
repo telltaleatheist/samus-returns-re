@@ -13,6 +13,7 @@
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
 #include "game/sound/game_sounds.h"
+#include "game/world/actor_class.h"
 #include "game/world/aim_component.h"
 #include "game/world/audio_component.h"
 #include "game/world/callbacks_component.h"
@@ -146,6 +147,25 @@ int enable_trigger(lua_State* L) {
 }
 int disable_trigger(lua_State* L) {
     return with_part<game::CTriggerComponent>(L, "TRIGGER", [](game::CTriggerComponent& its) { its.disable_trigger(); });
+}
+
+// A table of the class of each, by their names.
+int entities_inside_trigger(lua_State* L) {
+    const char* trigger = nullptr;
+    if (!read_arguments(L, "s", &trigger)) return 0;
+    const auto* const its = part_of<game::CTriggerComponent>(trigger, "TRIGGER");
+    if (!its) return 1;
+    Properties classes;
+    for (const auto& inside : its->m_inside)
+        if (const game::CEntity* const who = inside.who.get()) classes.set(who->name, std::string(who->actor_class ? who->actor_class->name.c_str() : ""));
+    return push_values(L, {&classes});
+}
+
+int is_entity_inside_trigger(lua_State* L) {
+    const char *trigger = nullptr, *who = nullptr;
+    if (!read_arguments(L, "ss", &trigger, &who)) return 0;
+    const auto* const its = part_of<game::CTriggerComponent>(trigger, "TRIGGER");
+    return its ? push_values(L, {its->is_inside(StringId(who))}) : 1;
 }
 
 // The fights that go from cave to cave (docs/arenas.md).

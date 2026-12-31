@@ -60,6 +60,7 @@ emptied with the scenario (+0x6A8). `AddPackage` and `SetDefaultPackage` act on 
 | `Reset()`, `ResetWithExceptionList({sections})` | takes out all sections, or all but those |
 | `CopyCurrentToCheckPointAndSaveData()` | copies the game now to the checkpoint, and that to the last save |
 | `Log()` | does nothing |
+| `Load()` | empties the last save (`Blackboard`) or the profile (`ProfileBlackboard`), and reads it from its files |
 
 Given more arguments than these, the questions answer no and the rest do nothing; `SetProp`, `Reset` and `CopyCurrentToCheckPointAndSaveData` don't mind.
 Too few, or one of a wrong type, is an error of the script. `SetProp` makes the section before it looks at the value, so a wrong value leaves an empty section.
@@ -81,9 +82,9 @@ of values and the values ([named-values.md](named-values.md)). There is no sum t
 - **A damaged file:** the original notices nothing. It takes one that is cut off as if it were whole, with the last bytes read over and over, and asks for as much memory as a count
   says. Ours refuses it and leaves the blackboard as it was. A changed byte that still makes sense, such as another number, neither notices.
 
-## Not ported
-
-Finding the files by name (0x24B744), with the scripts' `Load` (0x225E60, 0x2335C4). Where the files are and how they are written: [saves.md](saves.md).
+**`Load`** (0x225E60, 0x2335C4, by 0x24B744) is a leftover: no script of the game calls it. It looks for the files by their names alone, among the game's own files and not in a profile's folder, where the saves are ([saves.md](saves.md)). So in the game it would
+only empty the blackboard, unless a mod put such a file there. Each package's file that is there is read; without packages, or if none is there, the blackboard's own. When something was read, the script gets back a value that wasn't meant: the last argument, or without one
+the function itself.
 
 ## Tests
 

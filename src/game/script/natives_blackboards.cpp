@@ -12,7 +12,7 @@ using game::GameObject;
 const std::vector<Native> kBlackboardNatives = {
     {"AddPackage", 0x22EB64, add_blackboard_package},
     {"SetDefaultPackage", 0x23D844, set_default_blackboard_package},
-    {"Load", 0x225E60},
+    {"Load", 0x225E60, with_board<load, &GameObject::m_saved_board>},
     {"CopyCurrentToCheckPointAndSaveData", 0x245840, copy_board_to_checkpoint_and_save},
     {"ExistsProps", 0x230A80, with_board<exists_props, &GameObject::m_board>},
     {"ExistsProp", 0x22EC4C, with_board<exists_prop, &GameObject::m_board>},
@@ -26,7 +26,7 @@ const std::vector<Native> kBlackboardNatives = {
 
 // 0x6C80A8
 const std::vector<Native> kProfileBlackboardNatives = {
-    {"Load", 0x2335C4},
+    {"Load", 0x2335C4, with_board<load, &GameObject::m_profile_board>},
     {"ExistsProps", 0x23F14C, with_board<exists_props, &GameObject::m_profile_board>},
     {"ExistsProp", 0x23DE3C, with_board<exists_prop, &GameObject::m_profile_board>},
     {"GetProp", 0x2381AC, with_board<get_prop, &GameObject::m_profile_board>},

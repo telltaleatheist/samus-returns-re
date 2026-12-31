@@ -119,6 +119,13 @@ void CTriggerComponent::pre_begin_play() {
 
 bool CTriggerComponent::is_player_inside() { return !m_player_inside.empty(); }
 
+bool CTriggerComponent::is_inside(const StringId& who) const {
+    return std::any_of(m_inside.begin(), m_inside.end(), [&](const Inside& each) {
+        const CEntity* const its = each.who.get();
+        return its && its->name == who;
+    });
+}
+
 // "bsssssbbbbb", then as many as there are of "bbbbs". Left out, as nothing was found that reads them: the scenario's lists of water (+0x1C0) and of what slows (+0x1D8),
 // and "WATER" in the game's list of texts (0x001445DC).
 void CTriggerComponent::set_scenario_params(MemoryStream& given) {

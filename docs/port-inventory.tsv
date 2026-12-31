@@ -5221,7 +5221,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00225CE4	124				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 00225D60	48				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 00225D90	208	40			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
-00225E60	52	4			lua	high	in the script function table 006C6B3C			
+00225E60	52	4			lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp load	script_calls	
 00225E94	2840	44			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp	script_calls	
 002269AC	32	4			lua	high	in the script function table 006C7E18			
 002269CC	64	8			lua	high	in the script function table 006C7E18			
@@ -5507,7 +5507,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00233350	480	52			lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp stop_music_with_fade	music_functions	
 00233530	48	8			lua	high	in the script function table 006C6BE8			
 00233560	100	16			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_transition_fade_out_00233560	
-002335C4	52	4			lua	high	in the script function table 006C80A8			
+002335C4	52	4			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp load	script_calls	
 002335F8	8				lua	high	in the script function table 006C80F0	src/game/script/natives_blackboards.cpp	script_calls	
 00233600	96	20			lua	likely	related code 1.00, strength 2.0: neighbors			
 00233660	524	16			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp add_symbol_glyph_table	script_calls	
@@ -5633,7 +5633,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023A64C	52	8			lua	high	in the script function table 006C6BE8			
 0023A680	408	32			lua	high	in the script function table 006C6BE8			
 0023A818	192	12			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
-0023A8D8	248	20			lua	high	in the script function table 006C6BE8			
+0023A8D8	248	20			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0023A9D0	48	8			lua	high	in the script function table 006C6BE8			
 0023AA00	76	8			lua	high	in the script function table 006C6BE8			
 0023AA4C	224	20			lua	high	in the script function table 006C6BE8			
@@ -5718,7 +5718,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023E20C	64	4			lua	high	in the script function table 006C6BE8			
 0023E24C	684	96			lua	high	in the script function table 006C6BE8			
 0023E4F8	92	12			lua	high	in the script function table 006C6BE8			
-0023E554	412	32			lua	high	in the script function table 006C6BE8			
+0023E554	412	32			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0023E6F0	56	8			lua	high	in the script function table 006C6BE8			
 0023E728	36	8			lua	high	in the script function table 006C6BE8			
 0023E74C	56	8			lua	high	in the script function table 006C6BE8			
@@ -6048,7 +6048,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024B4C0	132				unknown	none	no evidence	src/game/engine/blackboard.cpp	copy_blackboard_0024B4C0	
 0024B544	136				lua	weak	related code 0.75, strength 1.3: neighbors	src/game/engine/blackboard.cpp	set_all_changed_0024B544	
 0024B5CC	376				lua	likely	related code 0.92, strength 2.0: callers, neighbors	src/game/engine/blackboard.cpp	remove_all_but_0024B5CC	
-0024B744	544	8			lua	weak	related code 0.80, strength 2.8: callers, neighbors			
+0024B744	544	8			lua	weak	related code 0.80, strength 2.8: callers, neighbors	src/game/engine/blackboard.cpp	script_calls	
 0024B964	184				engine	weak	related code 0.78, strength 1.8: callers, neighbors	src/game/engine/blackboard.cpp	write_board_0024B964, saved_boards	
 0024BA1C	104				unknown	none	no evidence			
 0024BA84	1636	16			unknown	none	no evidence	src/game/base/named_values.cpp NamedValues::write	write_board_0024B964, saved_boards	
@@ -18859,10 +18859,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AF214	12	4	returns constant	888	collision	high	class 00799F7C: vtable			
 005AF220	180	12			unknown	none	no evidence			
 005AF2D4	12	4	returns constant	899	world	high	class 0079A5E8: vtable			
-005AF2E0	140	16		899	world	high	file 899: between 005AF2D4 and 005AF378			
+005AF2E0	140	16		899	world	high	file 899: between 005AF2D4 and 005AF378	src/game/world/trigger_component.cpp	triggers	
 005AF36C	12			899	world	high	file 899: between 005AF2D4 and 005AF378	src/game/world/trigger_component.h	triggers	
 005AF378	12	4	returns constant	899	world	high	class 0079A580: vtable	src/game/world/trigger_component.h	triggers	
-005AF384	144				unknown	none	no evidence			
+005AF384	144				unknown	none	no evidence	src/game/world/trigger_component.h	level_functions	
 005AF414	12	4	returns constant	585	enemies	high	class 0078B7A0: vtable			
 005AF420	12	4	returns constant	809	enemies	high	class 00794450: vtable			
 005AF42C	12	4	returns constant	905	enemies	high	class 0079A930: vtable			

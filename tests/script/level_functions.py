@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The functions that a level's scripts call for who plays, for its entities and their sounds and for what the blackboard keeps of it, ours (src/game/script/level_functions.cpp) against the
 original's: scripts call them for the "thing" of entity_scripts.py, for Samus and for one who isn't there, now and then with a wrong argument, and what they give back is printed; what the sounds
-are told, what the entity and its fourth part keep and what the blackboard has are compared too. That part is a trigger, a spawn group, a spawn point, a pool or none of them, by the name that the script
+are told, what the entity and its fourth part keep and what the blackboard has are compared too. That part is a trigger with some in it, a spawn group, a spawn point, a pool or none of them, by the name that the script
 looks for. The scripts are made up. Stood in for in the original: how a trigger turns on and off (0x3219A0, 0x321B64; triggers.py has it) and the classes of the parts; the player's info is without its
 reserve tanks. What the functions of the
 sub-areas and of the arenas hand on is checked in the original alone, as it is written here (0x2DF470, 0x2DF08C, 0x161E08's kin, 0x2A4104, 0x2A412C, 0x2A4234, 0x59166C, 0x1B7A8C; sub_area_parts.py, scenery.py and arenas.py have what they do), but for the preferred crossing.
@@ -32,6 +32,8 @@ def is_a():
 
 def turns(on):
     def does():
+        if not on and uc.mem_read(arg(0) + 0x18, 1)[0] and uc.mem_read(word(arg(0) + 8) + 0x1C4, 1)[0]:
+            put(arg(0) + 0x40, 0)                                      # it was on, and so is its entity: all go out
         uc.mem_write(arg(0) + 0x18, bytes([on]))
         things.hears("triggers turned")
         return 0
@@ -88,6 +90,21 @@ def part(name, kind, on):
     shows()
 
 
+def inside(who):
+    """Who is in the trigger: the thing, of a class or of none, Samus, one who is gone (no), or nobody (0)."""
+    its, player = special["part"], items.there["part"]
+    entries = []
+    for each in who:
+        handle = allocate(12)
+        if each in "tn":
+            put(things.its["entity"] + 0x5C, kind := allocate(0x40) if each == "t" else 0)
+            if kind:
+                call(0x1B2D94, kind + 0x38, text_in(SCRATCH + 0x900, b"crawler"))
+        put(handle, 0, 0, {"t": things.its["entity"], "n": things.its["entity"], "s": word(player + 8), "g": 0, "0": 0}[each])
+        entries += [0 if each == "0" else handle, 0, 0, 0]
+    put(its + 0x40, len(who), *entries)
+
+
 def shows():
     state = {"TRIGGER": 0x18, "SPAWNGROUP": 0x7D, "HAZAROUSPOOL": 0x78}.get(special.get("kind"))
     areas = word(SUB_AREAS)
@@ -101,11 +118,11 @@ def does(path):
     host.board("now", SECTION, "GAME", "Legend", "other")
 
 
-COMMANDS = {**things.COMMANDS, "part": part, "does": does}
+COMMANDS = {**things.COMMANDS, "part": part, "inside": inside, "does": does}
 
 
 def on_our_line(command):
-    return "\t".join((command[0], *(str(int(each)) if isinstance(each, bool) else each for each in command[1:]))) if command[0] == "part" else things.on_our_line(command)
+    return "\t".join((command[0], *(str(int(each)) if isinstance(each, bool) else each for each in command[1:]))) if command[0] in ("part", "inside") else things.on_our_line(command)
 
 
 def a_line(rng, has_audio):
@@ -114,6 +131,8 @@ def a_line(rng, has_audio):
     four = ", ".join(n() for _ in range(4))
     key, section = a(("'one'", "'two'", "'THREE'")), a(("''", "'other'", "'GAME'"))
     line = a((
+        f"print(Game.IsEntityInsideTrigger({of}, {a((*NAMES, repr('Thing'), repr('')))}))",
+        f"local t = Game.GetEntitiesInsideTrigger({of}) if type(t) == 'table' then for _, n in ipairs({{'thing', 'samus', 'nobody'}}) do print(n, t[n]) end else print(t) end",
         f"local e = Game.{a(('GetPlayer', 'GetDefaultPlayer', 'GetSecondaryPlayer'))}() print(e and e.sName)", "local e = Game.GetBoss() print(e and e.sName)", f"print(Game.{a(('GetVariaSuitOn', 'GetGravitySuitOn'))}())", f"Game.SetItemAmount('samus', {a(('ITEM_VARIA_SUIT', 'ITEM_GRAVITY_SUIT'))!r}, {n()})",
         f"print(Game.EnableEntity({a(('thing', 'thing', 'samus', 'nobody'))!r}))", *(f"print(Game.{each}({of}))" for each in ("EnableTrigger", "DisableTrigger", "SaturateSpawnGroup", "DesaturateSpawnGroup", "IsPoolActivated")),
         f"local e = Game.GetEntityFromSpawnPoint({of}) print(e and e.sName)", f"print(Game.PlayEntitySound({sound}, {of}, {four}))", f"Game.PlayEntitySound({sound}, {of}, {four}, {a(('MUSIC', 'OTHER'))!r})",
@@ -136,6 +155,8 @@ def a_run(rng):
     yield "entity", rng.random() < 0.5, rng.random() < 0.5, False, has_audio, rng.randrange(3), rng.random() < 0.5
     name = rng.choice(KINDS)
     yield "part", name, name if rng.random() < 0.8 else "none", rng.random() < 0.5
+    if name == "TRIGGER":
+        yield "inside", "".join(rng.choice("tnsg0") for _ in range(rng.choice((0, 1, 2, 4, 16))))
     for step in range(rng.randrange(10, 20)):
         yield "file", f"t{step}.lc", "\n".join(a_line(rng, has_audio) for _ in range(rng.randrange(1, 5))).encode()
         yield "does", f"t{step}.lua"

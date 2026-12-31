@@ -6,12 +6,13 @@
 
 namespace msr::script {
 
-// Their addresses are in the order Blackboard, ProfileBlackboard, VolatileBlackboard.
+// Their addresses are in the order Blackboard, ProfileBlackboard, VolatileBlackboard. Only the first two have `load`.
 namespace blackboards {
 int exists_props(lua_State* L, game::Blackboard& board);
 int exists_prop(lua_State* L, game::Blackboard& board);
 int get_prop(lua_State* L, game::Blackboard& board);
 int set_prop(lua_State* L, game::Blackboard& board);
+int load(lua_State* L, game::Blackboard& board);
 int reset(lua_State* L, game::Blackboard& board);
 int reset_with_exception_list(lua_State* L, game::Blackboard& board);
 }  // namespace blackboards

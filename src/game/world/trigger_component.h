@@ -70,6 +70,7 @@ class CTriggerComponent : public CComponent {
     // Whether the player's collider of that name touches it, or, without a name, their body's. Null for the place: not asked. vtable +0x94
     virtual bool touches(const StringId& collider, Vector3* at) = 0;
     bool harms() const { return m_harms; }                           // @ 0x005AF36C
+    bool is_inside(const StringId& who) const;                       // someone of that name. @ 0x005AF384
 
     void hand_over(CEntity& from, CEntity& to);                      // the one who is in it is now the other: nobody goes out. @ 0x001F2918
     void let_go(CEntity& who);                                       // who leaves the scenario goes out, if in it. @ 0x001C85CC

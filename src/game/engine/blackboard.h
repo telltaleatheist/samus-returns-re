@@ -1,6 +1,7 @@
 // What the game remembers, by section and name: the profile, the game now, the checkpoint, the last save. docs/blackboards.md.
 #pragma once
 #include <cstdint>
+#include <functional>
 #include <span>
 #include <string>
 #include <utility>
@@ -103,6 +104,9 @@ class Blackboard {
     // The sections of one package, or all of them when there are no packages, written from the stream's start: up to its place are
     // the bytes of a file. docs/blackboards.md, "In a file".
     void write(SectionPackage* package, MemoryStream& to);                // @ 0x0024B964
+    // Empties it, and fills it from its files by their names: each package's that is there, up to the first that is damaged. Without packages, or if none
+    // of their files is there, from the one it has without them. False when the last one read was damaged, or there was none. @ 0x0024B744
+    bool load(const std::function<bool(const std::string& file, std::string* data)>& read_file);
     // Adds the sections of such a file. False for one that is cut off or damaged, and then none is added.
     bool read(data::FileReader& from);              // @ 0x0024C0F4
     void lock(bool locked) { locked_ = locked; }    // inline at 0x00143A1C, 0x0013081C
@@ -114,6 +118,7 @@ class Blackboard {
     void set_default_package(const StringId& name);  // @ 0x0024B420
 
  private:
+    std::string file_of(const char* name) const;   // with the ending, in small letters
     SectionPackage& make_package(const StringId& name);   // @ 0x0024B060
     void remove_at(uint32_t index);                 // @ 0x001A47F8
     template <class Name, class V>
@@ -122,7 +127,7 @@ class Blackboard {
     PairList<uint32_t, Section*> sections_;         // +0x04
     OrderedTable<StringId, SectionPackage*> packages_{SectionPackage::kBuckets};   // +0x20
     SectionPackage* default_package_ = nullptr;     // +0x50
-    String file_{""};                               // +0x54, where it is saved without packages (0x24B744)
+    String file_{""};                               // +0x54, where it is saved without packages
     String ending_{""};                             // +0x68, of its files' names
     bool locked_ = false;                           // +0x7C
 };

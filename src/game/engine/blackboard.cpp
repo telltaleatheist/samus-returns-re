@@ -187,11 +187,12 @@ void Blackboard::set_changed() {
     for (uint32_t i = 0; i < sections_.size(); ++i) sections_.value(i)->set_changed();
 }
 
+std::string Blackboard::file_of(const char* name) const { return in_small_letters(std::string(name) + ending_.c_str()); }
+
 std::vector<std::pair<std::string, SectionPackage*>> Blackboard::files() const {
     std::vector<std::pair<std::string, SectionPackage*>> all;
-    const auto named = [this](const char* name) { return in_small_letters(std::string(name) + ending_.c_str()); };
-    for (const auto* node = packages_.first(); node; node = node->next) all.emplace_back(named(node->value->name.c_str()), node->value);   // 0x0059FDD4
-    if (all.empty()) all.emplace_back(named(file_.c_str()), nullptr);                                                                      // 0x0059FD80
+    for (const auto* node = packages_.first(); node; node = node->next) all.emplace_back(file_of(node->value->name.c_str()), node->value);   // 0x0059FDD4
+    if (all.empty()) all.emplace_back(file_of(file_.c_str()), nullptr);                                                                      // 0x0059FD80
     return all;
 }
 
@@ -227,6 +228,19 @@ bool Blackboard::read(data::FileReader& from) {
     if (!from.good()) return false;
     for (auto& [id, section] : made) add(id, section.release());
     return true;
+}
+
+bool Blackboard::load(const std::function<bool(const std::string& file, std::string* data)>& read_file) {
+    clear();
+    std::string data;
+    const auto read_all = [&] {
+        data::FileReader from({reinterpret_cast<const uint8_t*>(data.data()), data.size()});
+        return read(from);
+    };
+    bool any = false, good = true;
+    for (const auto* node = packages_.first(); node && good; node = node->next)
+        if (read_file(file_of(node->value->name.c_str()), &data)) any = true, good = read_all();
+    return any ? good : read_file(file_of(file_.c_str()), &data) && read_all();
 }
 
 SectionPackage& Blackboard::make_package(const StringId& name) {

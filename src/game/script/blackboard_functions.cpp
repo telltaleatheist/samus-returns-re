@@ -3,6 +3,7 @@
 #include <string_view>
 
 #include "game/script/arguments.h"
+#include "game/script/script_host.h"
 
 namespace msr::script {
 namespace blackboards {
@@ -64,6 +65,11 @@ int set_prop(lua_State* L, game::Blackboard& board) {
         default: break;
     }
     return 0;
+}
+
+// Gives back 1 without a value pushed when it was read: the script gets the last argument, or this function without one. @ 0x00225E60, 0x002335C4
+int load(lua_State*, game::Blackboard& board) {
+    return board.load([](const std::string& path, std::string* data) { return g_script_host->read(path, data); });
 }
 
 // @ 0x0022786C, 0x00234B58, 0x00236B38

@@ -145,6 +145,8 @@ int enable_entity(lua_State* L);                     // @ 0x0022927C
 int delete_entity(lua_State* L);                     // @ 0x002291F8
 int enable_trigger(lua_State* L);                    // @ 0x0022B8C8
 int disable_trigger(lua_State* L);                   // @ 0x0022C580
+int entities_inside_trigger(lua_State* L);           // @ 0x0023E554
+int is_entity_inside_trigger(lua_State* L);          // @ 0x0023A8D8
 int set_arena_default_group(lua_State* L);           // @ 0x0023F610
 int set_arena_group(lua_State* L);                   // @ 0x002401E0
 int set_arena_another_group(lua_State* L);           // @ 0x00245144

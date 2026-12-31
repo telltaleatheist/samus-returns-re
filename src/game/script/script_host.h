@@ -20,6 +20,7 @@ class ScriptHost {
     enum class Load { kFailed, kAlready, kLoaded };   // the original has a fourth, for a script read again, but never gives it
 
     explicit ScriptHost(ReadFile read) : read_(std::move(read)) {}
+    bool read(const std::string& path, std::string* data) const { return read_(path, data); }
 
     // Loads a script as `name`, and with `run_main` calls its main. The list has names in small letters; the script's table
     // has the name as it was given. One that is loaded already is only counted, and each

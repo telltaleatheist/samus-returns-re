@@ -492,7 +492,10 @@ struct Scripted {
         on_screen_now = {0, 0};
         show();
     }
-    ~Scripted() { game::game_entities().m_going.clear(), game::game_entities().m_stepped.forget(entity), entity.parts.clear(), entity.group = nullptr; }
+    ~Scripted() {
+        if (auto* const its = dynamic_cast<game::CTriggerComponent*>(extra.get())) its->m_inside.clear();
+        game::game_entities().m_going.clear(), game::game_entities().m_stepped.forget(entity), entity.parts.clear(), entity.group = nullptr;
+    }
     void show() {
         uint32_t words[sizeof(game::ObjectPlace) / 4];
         std::memcpy(words, &entity.place, sizeof words);
@@ -522,6 +525,16 @@ struct Scripted {
             show_part();
             return true;
         }
+        if (part[0] == "inside") {           // of level_functions.py: who is in the trigger
+            auto* const its = dynamic_cast<game::CTriggerComponent*>(extra.get());
+            crawler.name = StringId("crawler");
+            for (const char each : part.size() > 1 ? part[1] : "") {
+                if (each == 't' || each == 'n') entity.actor_class = each == 't' ? &crawler : nullptr;
+                const bool is_there = each != 'g' && each != '0';
+                if (its) its->m_inside.push_back({game::EntityHandle(!is_there ? nullptr : each == 's' ? game::game_entities().find(StringId("samus"), game::EntityLists::kAsScripts) : &entity), {}});
+            }
+            return true;
+        }
         if (part[0] != "matrix") return false;
         Matrix to;
         for (size_t i = 0; i < 16; ++i) reinterpret_cast<float*>(&to)[i] = std::bit_cast<float>(uint32_t(std::stoul(part[1 + i])));
@@ -537,6 +550,7 @@ struct Scripted {
     }
     game::CEntity entity;
     std::unique_ptr<game::CComponent> extra;
+    game::CCharClass crawler;
     game::CCharClassComponent extra_settings;
     game::ScenarioEntities group{game::game_entities()};
     Part movement, model;
@@ -637,6 +651,8 @@ int main() {
             g_delayed_calls = delayed.get();
             object = std::make_unique<game::GameObject>();
             game::g_game = object.get();
+            object->m_saved_board.set_file(String("game"), String(".bmssv"));
+            object->m_profile_board.set_file(String("pkprfl"), String(".bmssv"));
             lua_pushcfunction(L, test_read);
             lua_setfield(L, LUA_GLOBALSINDEX, "TestRead");
         } else if (what == "load") {

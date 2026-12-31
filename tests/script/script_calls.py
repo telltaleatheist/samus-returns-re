@@ -12,6 +12,7 @@ import re
 import struct
 import subprocess
 import sys
+from zlib import crc32
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests"))
@@ -281,6 +282,10 @@ def set_up():
         string_of("", game + name)
     for board in BOARDS.values():
         call(0x114D0C, game + board)
+    for board, name in ("saved", "game"), ("profile", "pkprfl"):   # the file without packages, and the ending of all
+        string_of(name, game + BOARDS[board] + 0x54)
+        string_of(".bmssv", game + BOARDS[board] + 0x68)
+    put(0x759804, 0xFFFFFFFF)   # the id of a section in a file that has none
     put(game + SECTIONS, 0, 0, 0, 0, 10, 6, ALLOCATOR)
     put(game + PRESETS + 4, ALLOCATOR, 0, 0, allocate(4 * 7), 7, 7)   # an empty map of 7 lists
     uc.mem_write(word(game + PRESETS + 0x10), bytes(4 * 7))
@@ -844,6 +849,35 @@ def board_copies():
         yield from shown
 
 
+def hashed(name):
+    return crc32(name.encode()) ^ 0xFFFFFFFF
+
+
+def saved_file(*sections):
+    """Each section with its id and one value that shows which file it is from."""
+    named = [struct.pack("<IIcI", 2, hashed("ID"), b"u", hashed(name)) + struct.pack("<Ici", hashed(value), b"i", 5) for name, value in sections]
+    return struct.pack("<I", len(named)) + b"".join(named)
+
+
+def board_files():
+    """A blackboard read from its files: with none there, its own, those of its packages, and only its own though it has packages. What was in it before is gone."""
+    both = saved_file(("S", "whole"), ("A", "whole"))
+    packages = b"Blackboard.AddPackage('Maps', {'S'}) Blackboard.AddPackage('common', {'A', 'B'}) "
+    for table, which, own in (b"Blackboard", "saved", "game.bmssv"), (b"ProfileBlackboard", "profile", "pkprfl.bmssv"):
+        for packed in (False, True) if which == "saved" else (False,):
+            for there in ({}, {own: both}, {"maps.bmssv": saved_file(("S", "map"), ("C", "map"))}, {"common.bmssv": saved_file(("A", "common")), own: both},
+                          {"maps.bmssv": saved_file(("S", "map")), "common.bmssv": saved_file(("A", "common"), ("S", "common")), own: both}, {own: saved_file()}):
+                yield ("new",)
+                yield "file", "t.lc", b"B = " + table + b" for _, s in ipairs({'S', 'D'}) do ProfileBlackboard.SetProp(s, s, 'i', 1) Blackboard.SetProp(s, s, 'i', 1) end"
+                yield "run", "t.lua"
+                yield from with_board(b"Blackboard", (packages if packed else b"") + b"B.CopyCurrentToCheckPointAndSaveData()")
+                for path, data in there.items():
+                    yield "file", path, data
+                for script in b"local n = select('#', B.Load()) print(n)", b"print(B.Load() == B.Load, B.Load('x', 7))":
+                    yield from with_board(table, script)
+                    yield "board", which, *SECTIONS_ASKED
+
+
 # The rules for blocks that weapons hit. Each is set before it is asked for: what they are at first is for the constructor of the blocks, which isn't there.
 RULE_SCRIPTS = (
     b"for _, m in ipairs({'AnyWeapon', 'AnyWeaponButBeams', 'None', '', 'anyweapon', 7}) do print(Game.SetRevealTilesMode(m)) print(Game.GetRevealTilesMode()) end",
@@ -918,6 +952,7 @@ def the_first_run():
     for table, which in (b"Blackboard", "now"), (b"ProfileBlackboard", "profile"), (b"VolatileBlackboard", "volatile"):
         yield from board_commands(table, which)
     yield from board_copies()
+    yield from board_files()
 
     # The menus' sheets, and pictures on them.
     yield ("new",)

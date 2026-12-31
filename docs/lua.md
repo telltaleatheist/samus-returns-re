@@ -328,11 +328,11 @@ the game's float mode:
 | `lua_scripts` | the scripts in `tests/lua`: bytecode, then output | the bytecode is the same byte for byte, the output but for the differences above |
 | `lua_suite` | 19 scripts of the official 5.1 test suite the same way, with failed asserts printed instead of stopping | the same |
 | `lua_shipped` | every script in the player's dump, loose and in packs, through our loader and back out through our writer | all 242 load, and come back byte for byte |
-| `level_functions` | who plays and the player's info, a level's entities, triggers and spawn groups, their sounds, and the blackboard, by the scripts' functions: 120 runs of drawn scripts, some with a wrong argument | what they print, what the parts and sounds are told, and which values the blackboard has |
+| `level_functions` | who plays and the player's info, a level's entities, triggers and who is in them, spawn groups, their sounds, and the blackboard, by the scripts' functions: 120 runs of drawn scripts, some with a wrong argument | what they print, what the parts and sounds are told, and which values the blackboard has |
 | `script_items` | what an entity has, by its own functions and the scripts' ([entities.md](entities.md)): 50 runs of drawn commands | the same |
 | `thing_scripts` | the script that an actor brings along: 60 runs of drawn commands, with files that aren't there or are no Lua, functions that are missing, come later or fail, and an action's events | what the scripts print, the path, the name and the missing functions, Lua's stack and the loaded scripts |
 | `entity_scripts` | what scripts ask of an entity and tell it: 100 runs of made-up scripts, on an entity with three parts | what the scripts print, what the parts and the sounds are told, and where it stands ([entities.md](entities.md)) |
-| `script_calls` | loading, calling and unloading made-up scripts, native functions' arguments, `V3D`, typed objects, the delayed calls, the call at slow motion's end, the camera's presets, what else the start-up scripts hand to the game, the blackboards, and the menus' picture sheets: 150 runs of drawn commands | the same |
+| `script_calls` | loading, calling and unloading made-up scripts, native functions' arguments, `V3D`, typed objects, the delayed calls, the call at slow motion's end, the camera's presets, what else the start-up scripts hand to the game, the blackboards and how they are read from files, and the menus' picture sheets: 150 runs of drawn commands | the same |
 | `open_dump_real` | the seven start-up scripts from the player's dump, in our program | all load, and no function they call is missing |
 | `random_00103580` | 20,000 numbers of `rand`, from the start and from 49 seeds | the same |
 
