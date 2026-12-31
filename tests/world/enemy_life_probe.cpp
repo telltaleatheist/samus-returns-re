@@ -31,6 +31,7 @@
 #include "game/world/enemy_shield_component.h"
 #include "game/world/entity.h"
 #include "game/world/frozen_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
 #include "game/world/player_info.h"
@@ -137,11 +138,12 @@ int main() {
     ai_settings.name = StringId("AI");
     Minds minds;
     minds.name = StringId("AI");
-    CComponent animation, effects, unported;
+    CComponent animation, unported;
+    CFXComponent effects;
     std::unique_ptr<CAIComponent> ai;
     std::unique_ptr<CAINavigationComponent> navigation;
     CFactionComponent side, her_side;
-    effects.settings = &effects_settings, unported.settings = &ai_settings;
+    effects.entity = &entity, effects.settings = &effects_settings, unported.settings = &ai_settings;
     Colliders colliders;
     Ice ice;
     ice.entity = &entity, ice.m_flash_left = -7;
@@ -168,6 +170,7 @@ int main() {
         const std::string what = words.text();
         if (what == "new") {
             part = std::make_unique<Told>();
+            effects.m_struck_left = 0;
             hers.place.put_at({0, 0, 0});
             part->entity = &entity, part->settings = &settings;
             ai = std::make_unique<Mind>(), navigation = std::make_unique<CAINavigationComponent>();
@@ -197,6 +200,7 @@ int main() {
             her_life.m_state = how & 16 ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
             entity.parts.clear();
             if (how & 32) entity.parts.append(&effects);
+            entity.ways[size_t(Way::kFX)] = how & 32 ? &effects : nullptr, effects.m_struck_left = 0;
             entity.ways[size_t(Way::kAI)] = (how & 320) == 64 ? ai.get() : nullptr;
             if (how & 64) entity.parts.append(how & 256 ? &unported : ai.get());
             entity.drift_factor = how & 512 ? 0.4f : 1.0f;
@@ -288,7 +292,7 @@ int main() {
         float so_far = 0;
         for (const char* const name : {"bDamaged", "bImpacted"}) if (ai->m_values.get(CAIComponent::section(), StringId(name), &yes)) std::printf("kept %s %d\n", name, yes);
         if (ai->m_values.get(CAIComponent::section(), StringId("fAccumulatedDamage"), &so_far)) std::printf("kept fAccumulatedDamage %x\n", bits(so_far));
-        std::printf("ice %x\n", bits(std::exchange(ice.m_flash_left, -7.0f)));
+        std::printf("ice %x struck %x\n", bits(std::exchange(ice.m_flash_left, -7.0f)), bits(effects.m_struck_left));
         std::printf("colors");
         for (int i = 0; i < 2; ++i)
             for (int j = 0; j < 4; ++j) std::printf(" %x", bits(looks.mix(i)[j]));

@@ -68,12 +68,6 @@ BehaviorStatus status_of(ZetaClimb how) {
     return how == ZetaClimb::kDone ? BehaviorStatus::kSuccess : how == ZetaClimb::kFailed ? BehaviorStatus::kFailed : BehaviorStatus::kRunning;
 }
 
-// How far an action carries the creature that is turned so, as its tags say. In 0x00353C7C
-Vector3 way_of(const CAnimationComponent& animation, const Action& action, const Vector3& angles) {
-    const Matrix moves = animation.motion(0, action.seconds, &action, true, true, kMotionPlace);
-    return turned(turn_by(angles), {moves.rows[0][3], moves.rows[1][3], moves.rows[2][3]});
-}
-
 // Its action still plays, and is over at its end.
 ZetaClimb look_at_action(const CEntity& entity, const StringId& name) {
     const CAnimationComponent* const animation = animation_of(entity);
@@ -290,9 +284,9 @@ void CZetaClimbUpWallAction::start_to_run() {
         m_how = ZetaClimb::kFailed;
         return;
     }
-    const Vector3 run = way_of(*animation, *front, angles);
+    const Vector3 run = animation->way_of(*front, angles);
     m_runs_x = front->seconds != 0 ? canonical(run.x * canonical(1.0f / front->seconds)) : 0;
-    m_climb_seconds = climbs->seconds, m_climb_way = way_of(*animation, *climbs, angles);
+    m_climb_seconds = climbs->seconds, m_climb_way = animation->way_of(*climbs, angles);
     const float off = canonical(std::fabs(m_climb_way.x) + kFromSurface);
     m_foot = {!(m_look.x < 0) ? canonical(ai->m_arena.most.x - off) : canonical(ai->m_arena.least.x + off), m_from.y, m_from.z};
     m_end = {canonical(m_foot.x + m_climb_way.x), canonical(m_foot.y + m_climb_way.y), canonical(m_from.z + m_climb_way.z)};
@@ -375,7 +369,7 @@ void CZetaClimbDownWallAction::start() {
         return;
     }
     if (const Action* const now = moving_action(*animation)) {
-        const Vector3 way = way_of(*animation, *now, m_entity->place.angles()), at = m_entity->place.place();
+        const Vector3 way = animation->way_of(*now, m_entity->place.angles()), at = m_entity->place.place();
         const float y = is_upright ? canonical(ai->m_arena.most.y - kFromSurface) : canonical(ai->m_arena.least.y + kFromSurface);
         push_to_end(*moves, at_most_a_fifth(now->seconds), now->seconds, way, at, {canonical(at.x + way.x), y, canonical(at.z + way.z)});
     }
@@ -453,7 +447,7 @@ void CZetaTurnOnWallAction::start() {
     const Action* const leaves = animation->find_action(kBody, StringId(is_upright ? "runwall2ground" : "runwall2ceiling"), false);
     const Action* const now = animation->action_in("FullBody");
     if (leaves && now) {                             // FIX (A): the same
-        const float up = way_of(*animation, *leaves, {0, 0, 0}).z, lies = canonical(m_entity->place.place().y + (is_upright ? -up : up));
+        const float up = animation->way_of(*leaves, {0, 0, 0}).z, lies = canonical(m_entity->place.place().y + (is_upright ? -up : up));
         const float off = canonical((is_upright ? canonical(ai->m_arena.least.y + kFromIt) : canonical(ai->m_arena.most.y - kFromIt)) - lies);
         if (!(canonical(off - 0.00001f) <= 0 && canonical(off + 0.00001f) >= 0)) {
             moves->push = {0, canonical(off / now->seconds), 0};

@@ -70,7 +70,7 @@ bool EffectPool::is_whole() const {
 }
 
 SharedEffects::~SharedEffects() {
-    for (HeldEffect* const each : {m_hurt, m_loss[0], m_loss[1]})
+    for (HeldEffect* const each : {m_hurt, m_struck, m_loss[0], m_loss[1]})
         if (each) give_back(each);
     end_all();
 }
@@ -107,6 +107,12 @@ HeldEffect* SharedEffects::hurt_cover() {
     static const StringId kFile("system/engine/models/damage.bcmdl");
     if (!m_hurt) m_hurt = make_cover(kFile, true);
     return m_hurt;
+}
+
+HeldEffect* SharedEffects::struck_cover() {
+    static const StringId kFile("system/engine/models/immune.bcmdl");
+    if (!m_struck) m_struck = make_cover(kFile, true);
+    return m_struck;
 }
 
 HeldEffect* SharedEffects::loss_cover(bool from_right) {

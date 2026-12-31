@@ -86,9 +86,9 @@ A boss isn't thrown back. Its attack's action has the tag "Attack Fail Action", 
 - **It** (0x325634) begins `SyncBlockAction` when she can take hold of it, else `SyncBlockNoGrabAction`. For the first it turns square to her and comes to where its joint `DC_Grab` is level with her, if the file asks for that; a wall in the way stops it at nine tenths of the way there. For the other it only straightens up.
 - Then she may shoot it, which begins the hold: [smart-objects.md](smart-objects.md), "The melee's hold on a Metroid".
 
-## Not ported yet
+## Two rare cases
 
-- That a creature that takes a hit instead of being pushed is brought to a height that fits her blow (0x258418, 0x345DB4). The rest of it is there (its AI's vtable +0xE8, 0x255E08): it is thrown away as by the armor.
+- A creature in the air (the tag "Flying") that is thrown back or pushed can be brought to her height by the end of its action (0x258418, 0x345DB4): what the action itself doesn't rise or fall is added evenly over its time. Its file asks for that with `m_bWantsAdjustHeightOnMelee`. The 22 files that name it all switch it off, so it never happens.
 - **As the ball during the Spider Ball's boost** she can't strike (its +0x284 at 3), nor while it holds on to a wall (2); on oil and on something that turns she may.
 
 Checked by `countered`, against the original's answer whether it counters a boss, where that puts the boss and whether she can hold it then, by `alpha_grip`, in play against the first Metroid, by `melee`, against the original's whole step, by `melee_hits`, against the original's strike, plain and electric, and with whom it strikes that touches her armor (0x3090D8), by `shapes_and_bodies`, against how the original finds what a collider touches (0x5B4C1C), by `lightning_armor`, for what the electric one costs, and by `melee_in_play` and `electric_blow_in_play`, in the first level and in Areas 1 and 2. That a trail starts anew each time it is switched is only read, not compared, and so is where her cannon is as a blow is blocked.

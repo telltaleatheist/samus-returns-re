@@ -9,6 +9,8 @@ kind than particles.
 
 What is seen of Samus and her ball as a wave takes Aeion (0x266B14, 0x266580) and abilities (0x2668FC, 0x26656C) from her, at once and later in the step, and how it goes over to who plays next (0x267434).
 
+And the flash of what was struck (0x26694C), at once and later, whether it is alive or not.
+
 Then effects that are kept by name: made, linked and switched by the calls of an actor file (0x26A5E8), by scripts (0x267388, 0x267580, 0x2690A0) and by events, and with their entity, which is turned on (0x26A49C), off, put away,
 renewed (0x265604) and hidden. The part's step switches them too, by the tag "FX Control" of the action at play (0x1ED304, stood in for). Those that go along by themselves (0x24A9A8) do so in the part's step (0x2691B4). After each step all that are kept are compared, in their order, and which fly or are given back (0x142AA4, stood in for).
 
@@ -355,6 +357,11 @@ class Original(shapes.Original):
             uc.reg_write(guest.arm.UC_ARM_REG_S0, a)
             guest.call(0x266B14, self.part, which, away)
             return self.kept()
+        if what == "K":                         # it was struck
+            uc.reg_write(guest.arm.UC_ARM_REG_S0, a)
+            uc.reg_write(guest.arm.UC_ARM_REG_S0 + 1, b)
+            guest.call(0x26694C, self.part, which)
+            return self.kept()
         if what == "Q":                         # her abilities are gone, or are back
             uc.reg_write(guest.arm.UC_ARM_REG_S0, a)
             guest.call(0x2668FC if which else 0x26656C, self.part)
@@ -410,7 +417,7 @@ class Original(shapes.Original):
         guest.put(word(0x76F218) + 0x40, shared)
         uc.reg_write(guest.R[0], word(shared + 0x110))
         shown_file()
-        for place, name in (0x54, "loss"), (0x58, "loss from the right"):
+        for place, name in (0x50, "struck"), (0x54, "loss"), (0x58, "loss from the right"):
             guest.call(0x194F68, its := room(0x114))
             cover(its, name)
             covers[-1]["in"] = True
@@ -504,7 +511,8 @@ class Original(shapes.Original):
             if "model" in its and not hangs:
                 its |= model_stands(held)
             flags = [*uc.mem_read(row + 4, 4), byte(held + 0xE5), byte(held + 0xE4), *((0, 0) if "model" in its else uc.mem_read(held + 0x111, 2)), byte(held + 0xE3), byte(held + 0x10D), its.get("emits"), hangs]
-            numbers = [*words(held + 0x6C, 3), word(held + 0x104), word(held + 0xF8), word(held + 0xFC), word(held + 0x100), *(() if hangs else (*its["place"], *its["angles"]))]
+            size = [int(real(each) * 100 + 0.5) for each in words(held + 0x6C, 3)] if hangs else words(held + 0x6C, 3)   # of what hangs in hundredths: it is worked out again only when it is off by 0.001
+            numbers = [*size, word(held + 0x104), word(held + 0xF8), word(held + 0xFC), word(held + 0x100), *(() if hangs else (*its["place"], *its["angles"]))]
             said.append(" ".join([guest.said(names + 4 * i), *(str(int(bool(flag))) for flag in flags), *(f"{n:x}" for n in numbers)]))
             if "model" not in its:
                 uc.mem_write(held + 0x111, b"\0")
@@ -514,7 +522,8 @@ class Original(shapes.Original):
         """The two materials that it dissolves in, and whether it is lit up as one that was hurt."""
         return [f"dissolves {cover_stands(word(self.part + 0x8C))}", f"and {cover_stands(word(self.part + 0x90))}",
                 f"hurt {word(self.part + 0x78):x} {int(word(self.part + 0xCC) != 0)} {cover_stands(word(word(0x76F218) + 0x40))}",
-                f"loses {word(self.part + 0xB8):x} {int(word(self.part + 0xE4) != 0)} weak {word(self.part + 0xA0):x}", *(f"in {cover_stands(word(word(0x76F218) + place))}" for place in (0x54, 0x58))]
+                f"loses {word(self.part + 0xB8):x} {int(word(self.part + 0xE4) != 0)} weak {word(self.part + 0xA0):x}", f"struck {word(self.part + 0x80):x} {word(self.part + 0x84):x} {word(self.part + 0x88):x} {int(word(self.part + 0xDC) != 0)}",
+                *(f"in {cover_stands(word(word(0x76F218) + place))}" for place in (0x50, 0x54, 0x58))]
 
     def said(self):
         for each in effects:
@@ -571,11 +580,13 @@ def asked(rng):
     name = rng.choice((b"left", b"left", b"right", b"third", b"none"))
     flag, three = lambda: rng.random() < 0.5, lambda numbers: [("f", rng.choice(numbers)) for _ in range(3)]
     if rng.random() < 0.25:                         # what is seen of Samus as a wave takes Aeion and her abilities
-        which = rng.choice("FFFQQB-Y")
+        which = rng.choice("FFFQQKKKKB-Y")
         if which == "F":
             return "she loses Aeion", dict(what="F", which=int(rng.random() < 0.8), a=bits(rng.choice((0, 0, 0.1, 0.3))), b=bits(rng.choice((-1.5, 0, 0.25))))
         if which == "Q":
             return "her abilities", dict(what="Q", which=int(rng.random() < 0.7), a=bits(rng.choice((0, 0.2, 0.4))))
+        if which == "K":
+            return "struck", dict(what="K", which=int(rng.random() < 0.3), a=bits(rng.choice((0.15, 0.4, 0.4, 0.75, 0))), b=bits(rng.choice((0, 0, 0, -1, 0.1, 0.3))))
         return f"own {which}", dict(what="W", which=ord(which), a=1, b=rng.randrange(3))
     if rng.random() < 0.2:
         name = rng.choice((b"sedebufpart", b"sedisolvepartl", b"sedisolvepartr"))
@@ -628,7 +639,7 @@ def kept(rng, both, spots):
     both.do("N", int(texts is not None), len(texts or b""), more=texts or b"")
     effects.clear()
     both.do("S", MODEL | SHOWN | HAS_JOINT, bits(1), more=b"".join(matrix(rng, spots) for _ in range(COUNT_OF_MATRICES)))
-    for _ in range(60):
+    for _ in range(80):
         how = sum(bit for bit, chance in ((MODEL, 0.9), (SHOWN, 0.9), (HAS_JOINT, 0.8), (LEVEL, 0.9)) if rng.random() < chance)
         if rng.random() < 0.3:
             both.do("S", how | (GOING if rng.random() < 0.05 else 0), bits(rng.choice((1, 0.4))), more=b"".join(matrix(rng, spots) for _ in range(COUNT_OF_MATRICES)))
@@ -642,7 +653,7 @@ def kept(rng, both, spots):
         what, step = asked(rng)
         said = both.do(**step)
         found[what] += 1
-        found["kept"] = max(found["kept"], sum(not each.startswith(("flies ", "is given back ", "dissolves ", "and ", "hurt ", "loses ", "in ")) for each in said))
+        found["kept"] = max(found["kept"], sum(not each.startswith(("flies ", "is given back ", "dissolves ", "and ", "hurt ", "loses ", "struck ", "in ")) for each in said))
         for each in ("flies", "is given back"):
             found[each] += sum(line.startswith(each + " ") for line in said)
 
@@ -681,7 +692,7 @@ def drawn(rng):
                 else:
                     kind, (what, data) = 114, shown_once(rng, how)
                 floors.clear()
-                said = both.do("E", kind, len(data), more=data)[:-6]
+                said = both.do("E", kind, len(data), more=data)[:-8]
                 found["on a floor that is there"] += bool(floors)
                 if len(said) > 1:
                     raise SystemExit("the original shows more than one")
@@ -694,7 +705,7 @@ def drawn(rng):
                 found[f"{what}: {'none' if not said else 'an effect' if was_put else 'an effect that is put nowhere'}"] += 1
     least = {"on a floor that is there": 40, "burst: an effect": 40, "burst: none": 40, **{f"{how} by {link}: an effect": 25 for how in ("put", "on the floor") for link in range(4)}, **{f"put by {link}: an effect": 25 for link in range(4, 10)}, "on the floor, but going along": 5, "put by 3: an effect that is put nowhere": 10,
              "flies": 40, "is given back": 100, "kept": 4, **{each: 50 for each in ("FXCreateAndLink", "FXCreateCustomMaterial", "FXDisableOnStart", "FXEnableCulling", "FXLink", "FXSetScale", *SCRIPTS)},
-             **{f"event {kind}": 50 for kind in (62, 86, 114, 115, 116, 128, 130, 132)}, "anew": 40, "laid": 400, "laid on parts": 10, "another action": 300, "InitDamageFX": 50, **{f"own {each}": 20 for each in "IOARVS"}}
+             **{f"event {kind}": 50 for kind in (62, 86, 114, 115, 116, 128, 130, 132)}, "anew": 40, "laid": 400, "laid on parts": 10, "another action": 300, "InitDamageFX": 50, "struck": 200, **{f"own {each}": 20 for each in "IOARVS"}}
     if short := [each for each, count in least.items() if found[each] < count]:
         raise SystemExit(f"too few of {short}: {dict(found)}")
     return ", ".join(f"{count} {what}" for what, count in sorted(found.items()))

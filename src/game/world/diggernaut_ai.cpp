@@ -32,6 +32,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/enemy_life.h"
 #include "game/world/fx_component.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
@@ -421,13 +422,14 @@ void CManicMinerBotAIComponent::happened(int16_t kind, NamedValues* arguments) {
     } else if (kind == 123 && effects) {
         effects->enable(kBombLeft, false, false);
         effects->enable(kBombRight, false, false);
-    } else if (kind == 70 && (m_lost_left || m_lost_right)) {
+    } else if (kind == 70) {
         auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater));
-        if (!model) return;
         const bool both = m_lost_left && m_lost_right;
-        model->show_part(kHead, false);
-        model->show_part(kBroken, !both);
-        if (both) model->show_part(kCore, true);
+        if (model && (m_lost_left || m_lost_right)) model->show_part(kHead, false), model->show_part(kBroken, !both);
+        if (model && both) model->show_part(kCore, true);
+        const auto* const life = dynamic_cast<const CLifeComponent*>(entity->way(Way::kEnemyLife));
+        const auto* const its = life ? dynamic_cast<const CCharClassEnemyLifeComponent*>(life->settings) : nullptr;
+        if (effects && its) effects->show_struck(its->m_flash_for, 0, false);
     }
 }
 

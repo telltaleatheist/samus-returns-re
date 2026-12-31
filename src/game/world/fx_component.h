@@ -41,6 +41,8 @@ class CFXComponent : public CComponent {
 
     // What is seen of Samus and of her ball as a wave takes Aeion from them: a glow that runs over the model, away from where the wave came from, and a burst to that side.
     // `after` some seconds, or at once. Without `anew` the glow alone, as far as it is. @ 0x00266B14
+    // It flashes as what was struck, all of it, for so many seconds; or only after some. `always`: also when it is dead or out of play. @ 0x0026694C
+    void show_struck(float seconds, float after, bool always);
     void show_loss(float after, const Vector3& away, bool anew);
     void end_loss();                                                 // @ 0x00266580
     void show_weak(float after);                                     // what stays on her while she has no abilities. @ 0x002668FC
@@ -86,7 +88,10 @@ class CFXComponent : public CComponent {
     bool m_visible = true;                           // +0x60
     // +0x64 not kept, 20 bytes: how long it is lit up, and times of what isn't ported
     float m_hurt_left = 0.0f;                        // +0x78, seconds
-    // +0x7C not kept, 16 bytes: as those before
+    // +0x7C not kept, 4 bytes: as those before
+    float m_struck_for = 0.0f;                       // +0x80, how long it is to flash once that begins
+    float m_struck_in = 0.0f;                        // +0x84, seconds until then
+    float m_struck_left = 0.0f;                      // +0x88
     HeldEffect* m_dissolving = nullptr;              // +0x8C, the material that its model dissolves in, on while it does; null: it never does
     HeldEffect* m_dissolving_too = nullptr;          // +0x90, a second one, such as a glow; only with the first
     StringId m_burst;                                // +0x94, the effect as it begins to dissolve; empty: enemydeath
@@ -100,7 +105,9 @@ class CFXComponent : public CComponent {
     const ActionCall::Span* m_tag = nullptr;         // +0xC8, its action's "FX Control", by which effects are switched
     ModelObject* m_hurt_model = nullptr;             // +0xCC, null: it isn't lit up as one that was hurt
     std::vector<StringId> m_hurt_parts;              // +0xD0, +0xD4, the meshes that are; none: all of them
-    // +0xD8 not kept, 12 bytes: other models that something is laid on
+    // +0xD8 not kept, 4 bytes: another model that something is laid on
+    ModelObject* m_struck_model = nullptr;           // +0xDC, that flashes, or did last
+    // +0xE0 not kept, 4 bytes: as the one before
     ModelObject* m_loss_model = nullptr;             // +0xE4, what the glow lies on; null: none
 
  private:
@@ -140,6 +147,7 @@ class CFXComponent : public CComponent {
     void lay(HeldEffect& effect, bool on);                           // a material on its own model, or off it
     void init_dissolving(MemoryStream& given);                       // in 0x0026A5E8
     void init_hurt(MemoryStream& given);                             // in 0x0026A5E8
+    void end_struck();                               // in 0x002691B4 and 0x0026B72C
     void end_dissolving();                                           // @ 0x00266EB8
     void show_once(NamedValues& with);                               // in 0x00267B7C, at 0x002682A8
     void put(HeldEffect& effect, const Where& where, const char* whose);   // it stays where it is when what it is linked to isn't there. @ 0x002648FC

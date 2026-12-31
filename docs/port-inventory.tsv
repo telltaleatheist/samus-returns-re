@@ -6270,7 +6270,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025803C	72			900	enemies	high	file 900: between 00257A54 and 00258084	src/game/world/ai_component.h CAIComponent::armor_pushes	armor_shocks armor_shocks_in_play	
 00258084	892	32		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::happened	gamma_004_flees gamma_005_flees gamma_007_flees ridley_strikes arachnus_in_play	
 00258400	24			900	enemies	high	file 900: between 00258084 and 002592F8	src/game/world/ai_component.cpp CAIComponent::met	enemy_contacts	
-00258418	184	8		900	enemies	high	file 900: between 00258084 and 002592F8			
+00258418	184	8		900	enemies	high	file 900: between 00258084 and 002592F8	src/game/world/ai_component.cpp CAIComponent::go_to_height_of	melee_hits	
 002584D0	4			900	enemies	high	file 900: between 00258084 and 002592F8			002584D4
 002584D4	16	4		900	enemies	high	file 900: between 00258084 and 002592F8	src/game/world/ai_component.h CAIComponent::blocked	melee_hits	
 002584E4	688			900	enemies	high	file 900: between 00258084 and 002592F8	src/game/world/omega_ai.cpp COmegaAIComponent::order_attacks	omega_attacks omega_plasma_in_play omega_fight_in_play	00258794
@@ -6388,7 +6388,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00266580	360	20		913	graphics-engine	high	file 913: reads its variable 0075E218	src/game/world/fx_component.cpp CFXComponent::end_loss	fx_component autoad_in_play	
 002666E8	532	8		913	graphics-engine	high	file 913: between 00266580 and 002668FC	src/game/world/fx_component.cpp CFXComponent::show_hurt	fx_component	
 002668FC	80	8		913	graphics-engine	high	file 913: reads its variable 0075E208	src/game/world/fx_component.cpp CFXComponent::show_weak	fx_component autoad_in_play	
-0026694C	456	16		913	graphics-engine	high	file 913: between 002668FC and 00266B14			
+0026694C	456	16		913	graphics-engine	high	file 913: between 002668FC and 00266B14	src/game/world/fx_component.cpp CFXComponent::show_struck	diggernaut_death diggernaut_in_play enemy_life fx_component larvae_in_play	
 00266B14	932	24		913	graphics-engine	high	file 913: reads its variable 0075E218	src/game/world/fx_component.cpp CFXComponent::show_loss	fx_component autoad_in_play	
 00266EB8	152	4		913	graphics-engine	high	file 913: between 00266B14 and 00266F50	src/game/world/fx_component.cpp CFXComponent::end_dissolving	fx_component effect_in_level	
 00266F50	656	28		913	graphics-engine	high	file 913: reads its variable 0079AEC8	src/game/world/fx_component.cpp CFXComponent::dissolve	fx_component effect_in_level	
@@ -10219,8 +10219,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00345A24	264	8		886	engine	high	file 886: between 00345634 and 00345CA0	src/game/world/movement.cpp CMovementComponent::project	samus_walks samus_walks_in_first_level	
 00345B2C	372	12		886	engine	high	file 886: between 00345634 and 00345CA0	src/game/world/movement.cpp CMovementComponent::project	samus_walks samus_walks_in_first_level	
 00345CA0	164	16		886	engine	high	file 886: reads its variable 00799E18	src/game/world/movement.cpp CMovementComponent::push_to	melee_hits melee_in_play zeta_behaviors zeta_climbs_in_play	
-00345D44	112	8		886	engine	high	file 886: reads its variable 00799E0C			
-00345DB4	112			886	engine	high	file 886: between 00345D44 and 00345E24			
+00345D44	112	8		886	engine	high	file 886: reads its variable 00799E0C	src/game/world/ai_component.cpp CAIComponent::go_to_height_of	melee_hits	
+00345DB4	112			886	engine	high	file 886: between 00345D44 and 00345E24	src/game/world/ai_component.cpp CAIComponent::go_to_height_of	melee_hits	
 00345E24	216	8		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp	movements movements_real	
 00345EFC	24			886	engine	high	class 00799DEC: vtable			
 00345F14	432	24			unknown	none	no evidence	src/game/world/character_movement.cpp CCharacterMovement::find_ground_below	stands	
@@ -10426,7 +10426,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00353AF8	96	4		922	graphics-engine	high	file 922: between 00351C7C and 00353B58	src/game/world/animation_component.cpp CAnimationComponent::play_named		
 00353B58	204	4		922	graphics-engine	high	file 922: reads its variable 0075F28C	src/game/world/animation_component.cpp CAnimationComponent::keep_motion	actions, actions_real	
 00353C24	88			922	graphics-engine	high	file 922: between 00353B58 and 00353C7C	src/game/world/animation_component.h CAnimationComponent	actions, actions_real, model_component, model_component_real	
-00353C7C	464	32		922	graphics-engine	high	file 922: reads its variable 0079B908			
+00353C7C	464	32		922	graphics-engine	high	file 922: reads its variable 0079B908	src/game/world/animation_component.cpp CAnimationComponent::way_of	melee_hits	
 00353E4C	540	32		922	graphics-engine	high	file 922: reads its variable 0079B908			
 00354068	132			922	graphics-engine	high	file 922: between 00353E4C and 0035410C	src/game/world/attack_settings.cpp is_turning	attack_choice	
 003540EC	32			922	graphics-engine	high	file 922: between 00353E4C and 0035410C	src/game/world/movement.cpp CMovementComponent::go_by_action	samus_walks samus_walks_in_first_level	
@@ -10752,7 +10752,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00369788	2992	88		488	bosses	high	file 488: between 0036974C and 0036A338	src/game/world/larva_ai.cpp CMetroidAIComponent::died	larvae larvae_in_play	
 0036A338	388	12		488	bosses	high	class 00787ED0: vtable	src/game/world/larva_ai.cpp CMetroidAIComponent::step	larvae larvae_in_play	
 0036A4BC	308	8		487	bosses	high	file 487: reads its variable 00787DFC	src/game/world/larva_ai.cpp CMetroidAIComponent::met_hit	larvae larvae_in_play	
-0036A5F0	4				bosses	likely	related code 1.00, strength 2.0: neighbors			
+0036A5F0	4				bosses	likely	related code 1.00, strength 2.0: neighbors	src/game/world/ai_component.h CAIComponent::thawed		
 0036A5F4	24			488	bosses	high	class 00787ED0: vtable			
 0036A60C	172	28		488	bosses	high	file 488: reads its variable 00733C38	src/game/world/larva_ai.cpp CMetroidAIComponent::push_aside	larvae	
 0036A6B8	104	4		488	bosses	high	class 00787ED0: vtable			

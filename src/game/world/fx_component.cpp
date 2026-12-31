@@ -182,7 +182,9 @@ void CFXComponent::step(float delta) {
     CComponent::step(delta);
     if (!entity->is_going && !(m_hurt_left > 0 && (m_hurt_left = canonical(m_hurt_left - delta)) > 0)) end_hurt();
     if (!entity->is_going) {
-        if (m_loss_in > 0 && (m_loss_in = canonical(m_loss_in - delta)) <= 0) show_loss(0, m_loss_away, true);
+        if (m_struck_in > 0 && (m_struck_in = canonical(m_struck_in - delta)) <= 0) show_struck(m_struck_for, 0, false);
+        if (m_struck_left > 0 && (m_struck_left = canonical(m_struck_left - delta)) <= 0) end_struck();
+        if (m_loss_in > 0 && (m_loss_in = canonical(m_loss_in - delta)) <= 0) show_loss(m_struck_for, m_loss_away, true);   // it waits again while a flash is still to begin
         if (m_weak_in > 0 && (m_weak_in = canonical(m_weak_in - delta)) <= 0) show_weak(0);
     }
     for (const Follower* const each : m_followers) each->step(false);
@@ -340,6 +342,7 @@ void CFXComponent::renew() {
 void CFXComponent::put_away() {
     end_hurt();
     end_dissolving();
+    end_struck();
     give_back(false);
 }
 
@@ -605,6 +608,28 @@ void CFXComponent::end_hurt() {
     if (!m_hurt_model) return;
     if (HeldEffect* const held = shared_effects().hurt_cover()) held->m_object.cover()->m_item.m_cover.take_off(*m_hurt_model);
     m_hurt_model = nullptr;
+}
+
+void CFXComponent::show_struck(float seconds, float after, bool always) {
+    m_struck_for = after > 0 ? seconds : 0.0f;
+    m_struck_in = after > 0 ? after : 0.0f;
+    if (after > 0 || entity->is_going || (m_dissolving && m_dissolving->m_object.m_on)) return;
+    if (const CLifeComponent* const life = always ? nullptr : life_of(*entity); life && (!life->enabled() || life->m_state == CLifeComponent::State::kDead)) return;
+    const float before = std::exchange(m_struck_left, seconds);
+    ModelObject* const model = drawn_model_of(*entity);
+    HeldEffect* const held = model ? shared_effects().struck_cover() : nullptr;
+    if (!held) return;                               // FIX (A): without the file the original reads through null
+    CoverItem& its = held->m_object.cover()->m_item;
+    if (m_struck_model) its.m_cover.take_off(*m_struck_model);
+    m_struck_model = model;
+    if (canonical(seconds - before) > canonical(seconds * 0.5f)) held->m_object.restart();
+    its.lay_on(*model, false);
+}
+
+void CFXComponent::end_struck() {
+    m_struck_left = m_struck_for = m_struck_in = 0.0f;
+    if (!m_struck_model) return;
+    if (HeldEffect* const held = shared_effects().struck_cover()) held->m_object.cover()->m_item.m_cover.take_off(*m_struck_model);
 }
 
 void CFXComponent::show_loss(float after, const Vector3& away, bool anew) {

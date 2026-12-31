@@ -13,6 +13,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/cutscene.h"
 #include "game/world/diggernaut_ai.h"
+#include "game/world/fx_component.h"
 #include "game/world/samus_model.h"
 
 namespace {
@@ -116,8 +117,8 @@ bool laser_turns(const Machine& it) {
 
 [[maybe_unused]] bool loses_arm(uint32_t since, bool left) {
     static Machine it;
-    static bool seen = false, stands = false;
-    if (since == 0) it = machine(), seen = stands = false;
+    static bool seen = false, stands = false, flashed = false;
+    if (since == 0) it = machine(), seen = stands = flashed = false;
     if (it.ai->is_stunned()) return bombs_in(it, left, since), false;
     static uint32_t gone = 0;
     if (!seen) {
@@ -131,9 +132,10 @@ bool laser_turns(const Machine& it) {
     keeps_her_well();
     if (since == gone + 20) save(left ? "diggernaut_loses_left" : "diggernaut_loses_right");
     stands |= begins(plays(*it.own), "relax");
+    if (const auto* const effects = dynamic_cast<const CFXComponent*>(it.own->way(Way::kFX)); effects && effects->m_struck_left > 0 && !std::exchange(flashed, true)) save(left ? "diggernaut_flashes_left" : "diggernaut_flashes_right");
     if (since < gone + 200) return false;
     save(left ? "diggernaut_lost_left" : "diggernaut_lost_right");
-    check(stands && it.life->life() == it.life->most(), "then it stands again, and has lost none of its own life");
+    check(flashed && stands && it.life->life() == it.life->most(), "then it flashes and stands again, and has lost none of its own life");
     return true;
 }
 

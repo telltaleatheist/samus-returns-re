@@ -184,9 +184,24 @@ const char* CAIComponent::side_away_from(const Vector2& toward) const {
     return crt::lt_or_nan(canonical(canonical(-stands.rows[1][1] * toward.x) + canonical(stands.rows[0][1] * toward.y)), 0) ? "left" : "right";
 }
 
-void CAIComponent::thrown_back(CEntity&, uint32_t blow) {
+// By how far its action alone wouldn't bring it there, over the time that the action takes. No file of the cartridge asks for it. With 0x00345DB4, 0x00345D44
+void CAIComponent::go_to_height_of(const CEntity& her) {
+    constexpr int32_t kHardly = 0x34000000;
+    if (!own() || !own()->m_melee_height || !entity->way(Way::kAnimation) || !action_has(*entity, "Flying")) return;
+    auto* const movement = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement));
+    const CAnimationComponent* const animation = animation_of(*entity);
+    const Action* const action = movement && animation ? animation->action_in("FullBody") : nullptr;
+    if (!action || std::bit_cast<int32_t>(action->seconds) <= kHardly) return;   // FIX (A): without an action the original reads through null
+    const float ends = canonical(entity->place.place().y + animation->way_of(*action, entity->place.angles()).y);
+    movement->push = {0, canonical(canonical(her.place.place().y - ends) / action->seconds), 0};
+    movement->push_leaves = {1, 1, 1};
+    movement->push_seconds = action->seconds;
+}
+
+void CAIComponent::thrown_back(CEntity& by, uint32_t blow) {
     m2C4 = 0;
     m_thrown_by = blow;
+    go_to_height_of(by);
     if (auto* const movement = dynamic_cast<CEnemyMovement*>(entity->way(Way::kEnemyMovement))) movement->turn_to_player();
 }
 

@@ -85,7 +85,7 @@ class CCharClassManicMinerBotAIComponent : public CCharClassBossAIComponent {
 // Its head has a life of its own in each of three stages, and all that hits it counts for that alone. Used up, the machine lies stunned for a while with the drills of its arms on the floor; a bomb in one blows
 // that arm off, and the next stage begins.
 // In the last stage a ring turns around its head meanwhile, whose three contacts bombs blow off one by one; with the last one it dies. That part is in diggernaut_ring.cpp.
-// Left out: the flash of what the model lost or kept (0x0026694C). vtable 0x006DA848
+// vtable 0x006DA848
 class CManicMinerBotAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xF08;

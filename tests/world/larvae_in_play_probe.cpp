@@ -19,6 +19,7 @@
 #include "game/world/boss_checkpoints.h"
 #include "game/world/cutscene.h"
 #include "game/world/frozen_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/held_player.h"
 #include "game/world/larva_ai.h"
@@ -250,18 +251,22 @@ const Part kParts[] = {
     {"she fights it", 1500, [](uint32_t since) {
         static float life = 0;
         static int times = 0;
-        static bool was_ice = false;
+        static bool was_ice = false, flashed = false;
+        static int hurt = 0, flashes = 0;
         const Larva it = larva(1);
         keeps_her_well();
         if (since == 0) life = it.life->life();
+        const auto* const effects = dynamic_cast<const CFXComponent*>(it.own->way(Way::kFX));
+        if (const bool does = effects && effects->m_struck_left > 0; !std::exchange(flashed, does) && does) ++flashes;
         if (since % 20 == 0 && since < 400) save("fight_" + std::to_string(1000 + since));
         if (const bool is_ice = is_frozen(*it.own); is_ice && !std::exchange(was_ice, is_ice)) ++times;
         else was_ice = is_ice;
-        if (it.life->life() < life) std::printf("  %u: a missile took %.0f\n", since, double(life - it.life->life())), life = it.life->life();
+        if (it.life->life() < life) std::printf("  %u: a missile took %.0f\n", since, double(life - it.life->life())), life = it.life->life(), ++hurt;
         if (!it.life->is_dead()) return freezes_and_shoots(it, since), false;
         press(kNone);
         std::printf("  dead after %u steps, frozen %d times\n", since, times);
         check(times > 1 && door_is(10, Door::kLocked) == door_is(11, Door::kLocked), "she freezes it, a missile harms and thaws it, and so on until it is dead");
+        check(hurt > 1 && flashes >= hurt - 1 && flashes <= hurt, "it flashes each time that a missile harms it");
         check(killed() == 1 && still_to_kill() == 49 && g_game->m_metroids_after_her == 0, "that is one less");
         check(is_marked(""), "and its mark goes from the map");
         return true;
@@ -349,7 +354,7 @@ const Part kParts[] = {
 };
 const std::span<const Part> parts = kParts;
 const uint32_t kSteps = 14000;
-const int kChecks = 35;
+const int kChecks = 36;
 
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;

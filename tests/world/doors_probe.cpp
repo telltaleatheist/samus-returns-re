@@ -310,6 +310,7 @@ HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead, EffectKin
 }
 HeldEffect* SharedEffects::make_cover(const StringId&, bool) { return nullptr; }
 HeldEffect* SharedEffects::hurt_cover() { return nullptr; }
+HeldEffect* SharedEffects::struck_cover() { return nullptr; }
 HeldEffect* SharedEffects::loss_cover(bool) { return nullptr; }
 void SharedEffects::let_fly(HeldEffect*) {}
 void SharedEffects::give_back(HeldEffect*) {}

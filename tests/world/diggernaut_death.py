@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""What follows the death of the Diggernaut, ours (src/game/world/diggernaut_death.cpp) against the original's: the events of its last scene, 141, 189, 190, 191, 225 and 243 (0x3DB64C), its wreck that falls apart when a power bomb goes off (0x3DA914),
+"""What follows the death of the Diggernaut, ours (src/game/world/diggernaut_death.cpp) against the original's: the look of its head as it loses an arm, and its flash (event 70); the events of its last scene, 141, 189, 190, 191, 225 and 243 (0x3DB64C), its wreck that falls apart when a power bomb goes off (0x3DA914),
 and how its wall is as the level begins (0x4438F0), by what the level remembers. Whether the wall, its parts, she and the Power Bomb are there, her place and the layers of the wall's colliders are drawn.
 Stood in for: as in `diggernaut_ai`, and her buttons (0x145164), a change into Samus (0x1A52D8), a point of the level (0x59D3D8), how she is turned and put there (0x1D7200, 0x1D73E0), what the level remembers (0x1DB19C, 0x1C5428, 0x1D1240, 0x1D1230),
 a collider that goes (0x35F6B4), and what the wall plays and at what time (0x1D83EC, 0x351C10). The shake as it falls apart (0x257D00) is only looked at in the original, as there is no camera here.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
+import itertools
 import os
 from pathlib import Path
 import random
@@ -16,10 +17,11 @@ import diggernaut_ai  # noqa: E402
 from diggernaut_ai import WALL, bits, byte, guest, now, out, real, room, uc, word  # noqa: E402
 from unicorn import arm_const  # noqa: E402
 
-NAMES = {0x73362C: "spawn", 0x708B88: "relaxshot", 0x7336AC: "collisionfall", 0x7336B0: "disassembling", 0x7336B8: "MANIC_MINER_BOT_DISASSEMBLY", 0x7336BC: "manicMinerDead", 0x7336C0: "manicMinerDisassembled", 0x7336C4: "disassembly", 0x744928: "demolish", 0x74492C: "collisionfall",
+NAMES = {0x73362C: "spawn", 0x7335B0: "C01_Head_Ch", 0x7335B4: "C02_HeadCore_Ch", 0x7335B8: "C01_HeadBroken_Ch", 0x708B88: "relaxshot", 0x7336AC: "collisionfall", 0x7336B0: "disassembling", 0x7336B8: "MANIC_MINER_BOT_DISASSEMBLY", 0x7336BC: "manicMinerDead", 0x7336C0: "manicMinerDisassembled", 0x7336C4: "disassembly", 0x744928: "demolish", 0x74492C: "collisionfall",
          0x744930: "manicMinerDead", 0x744934: "manicMinerDisassembled", 0x744938: "disassembly"}
 NOTES = "manicMinerDead", "manicMinerDisassembled"
 WRECK = "manicminerarm", "collisionfall", "manicminerarm", "other"      # its colliders
+HEADS = "C01_Head_Ch", "C01_HeadBroken_Ch", "C02_HeadCore_Ch"
 KINDS = "8d", "bd", "be", "bf", "e1", "f3", "apart", "entered"
 STEPS = 0x7330                                       # a function of a table, beside those of diggernaut_ring
 found = collections.Counter()
@@ -92,8 +94,19 @@ def its_name():
     return guest.arg(0)
 
 
+def part_shown():
+    end["shown"][guest.said(guest.arg(1))] = guest.arg(2)
+    return 0
+
+
+def flashes():
+    assert not guest.arg(1) and not uc.reg_read(arm_const.UC_ARM_REG_S1)
+    end["flash"] = s0()
+    return 0
+
+
 STANDS = {0x1E1FF8: start, 0x145164: ignores, 0x1A52D8: asks, 0x59D3D8: lambda: end["point"], 0x1D7200: faces, 0x1D73E0: put_at, 0x257D00: shakes, 0x1DB19C: keeps, 0x1D9F34: its_name, 0x258084: lambda: 0,
-          0x35F6B4: lambda: end["gone"].add(guest.said(guest.arg(1))) or 0, 0x1D83EC: lambda: end["action"] if guest.arg(0) == end["wall_plays"] and guest.said(guest.arg(1)) == "FullBody" else 0, 0x351C10: sets_time,
+          0x3A8288: part_shown, 0x26694C: flashes, 0x35F6B4: lambda: end["gone"].add(guest.said(guest.arg(1))) or 0, 0x1D83EC: lambda: end["action"] if guest.arg(0) == end["wall_plays"] and guest.said(guest.arg(1)) == "FullBody" else 0, 0x351C10: sets_time,
           0x1C5428: lambda: end["section"], 0x1D1240: seeks, 0x1D1230: reads, 0x1B9B64: lambda: end.update(item=guest.arg(1)) or 0, STEPS: lambda: out.append(f"steps {s0():x}") or 0}
 for each, its in STANDS.items():
     if each in guest.HOOKS:
@@ -162,6 +175,22 @@ class Original(diggernaut_ai.Original):
         out.clear()
         return done
 
+    def broken(self, left, right, model, effects, seconds):
+        """Its action has the head look as what is left of its arms, and it flashes."""
+        life = room(0x100)
+        guest.put(life + 0x28, its := room(0x80))
+        guest.put(its + 0x64, seconds)
+        uc.mem_write(self.its + 0xB1C, bytes([left, right]))
+        for offset, value in ((0x138, life), (0x160, room(0x10) if model else 0), (0x194, room(0x10) if effects else 0)):
+            guest.put(self.entity + offset, value)
+        end.update(shown=dict(zip(HEADS, (1, 0, 0))), flash=0)
+        guest.call(0x3DB64C, self.its, 70, 0)
+        for offset in (0x138, 0x160, 0x194):
+            guest.put(self.entity + offset, 0)
+        uc.mem_write(self.its + 0xB1C, bytes(2))
+        out.clear()
+        return [f"broken {' '.join(str(each) for each in end['shown'].values())} flashes {end['flash']:x}"]
+
 
 def main():
     rng = random.Random("diggernaut_death")
@@ -189,6 +218,12 @@ def main():
             found.update([f"{what} {'asks' if end['asks'][0] else ''}{'there' if end['order'] else ''}{'gone' if end['gone'] else ''}{'time' if end['time'] != bits(-5.0) else ''}"])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
+        for left, right, model, effects in itertools.product((0, 1), repeat=4):
+            line = left, right, model, effects, bits(a((0.15, 0.4)))
+            wanted, got = theirs.broken(*line), send("broken", *line)
+            count += 1
+            if wanted != got:
+                raise SystemExit(f"broken {line}\n  original {wanted}\n  ours     {got}")
     for case in (*KINDS, "shakes", "spawn", "relaxshot", "demolish", "disassembling", "disassembly", "bf asksthere", "bf there", "f3 gone", "entered time"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found[case]}")

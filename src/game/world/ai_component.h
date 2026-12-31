@@ -215,14 +215,15 @@ class CAIComponent : public CComponent {
     virtual void took_life(float /*much*/, CEntity& /*of*/, const Hit& /*hit*/) {}   // its touch hurt them. A function that it gives its attack part there
     virtual bool can_be_blocked() const { return true; }             // its attack, by a blow. vtable +0xA8. @ 0x005A0A20
     // It is thrown back by a blow in time, or pushed by another one: then its action is "crazypush", soon after the last push "pushshort", or "push", with "left" or
-    // "right" before the name when there is one for that side. vtable +0xE0, +0xE4. Left out: that one that flies is brought to her height (0x00258418).
+    // "right" before the name when there is one for that side. vtable +0xE0, +0xE4. One that flies may be brought to her height.
     // @ 0x00255ACC, 0x00255E28
     virtual void thrown_back(CEntity& by, uint32_t blow);
-    virtual void pushed(CEntity& by) { if (push(by)) m2C8 = 0; }
+    virtual void pushed(CEntity& by) { if (push(by)) m2C8 = 0, go_to_height_of(by); }
     const char* side_away_from(const Vector2& toward) const;         // "left" or "right"; for one on walls as it stands there. @ 0x005A0584
     // It is thrown from who struck it, if it isn't frozen: its action is "impact", with "left" or "right" before the name when there is one for that side; without, it flies off
     // from one who came toward it. In 0x002560EC
     void struck_away(CEntity& by);
+    void go_to_height_of(const CEntity& her);                        // @ 0x00258418
     // What the Lightning Armor of the player does to it as it touches her: it is pushed (vtable +0xF0), thrown away (+0xF4), or shocked, for some seconds (+0xF8); and hurt.
     // `touch`: of its collider, or none. @ 0x0025803C, 0x002560D4, 0x00255CE8
     virtual void armor_pushes(CEntity& by, float seconds, float damage, const Touch& touch) { push(by), shocked(by, seconds, damage, touch); }

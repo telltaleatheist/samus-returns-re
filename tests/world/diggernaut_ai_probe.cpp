@@ -520,6 +520,29 @@ int main() {
             now->ai.happened(kind, nullptr);
             player->ways[size_t(Way::kSamusMovement)] = nullptr;
             if (const Vector3 now_at = player->place.angles(); now_at.y != 0) std::printf("faces %x %x %x\n", bits(now_at.x), bits(now_at.y), bits(now_at.z));
+        } else if (what == "broken") {
+            const char* const heads[] = {"C01_Head_Ch", "C01_HeadBroken_Ch", "C02_HeadCore_Ch"};
+            CFXComponent effects;
+            CModelUpdaterComponent model;
+            auto* const object = new ModelObject;    // these stay to the end
+            for (const char* const each : heads) object->m_ids.push_back({StringId(each)}), object->m_ids.back().m_shown = object->m_ids.size() == 1;
+            model.m_held = new HeldModel, model.m_held->m_object.m_item->m_drawn = object;
+            CCharClassEnemyLifeComponent settings;
+            effects.entity = model.entity = &entity;
+            now->ai.m_lost_left = words.next(), now->ai.m_lost_right = words.next();
+            const uint32_t has_model = words.next(), has_effects = words.next();
+            settings.m_flash_for = words.real();
+            CCharClassComponent* const before = std::exchange(now->life.settings, &settings);
+            CComponent* const ways[] = {entity.way(Way::kFX), entity.way(Way::kModelUpdater)};
+            entity.ways[size_t(Way::kFX)] = has_effects ? &effects : nullptr, entity.ways[size_t(Way::kModelUpdater)] = has_model ? &model : nullptr;
+            const bool was_on = std::exchange(entity.on, true), waited = std::exchange(entity.waits_for_group, false);
+            now->ai.happened(70, nullptr);
+            entity.on = was_on, entity.waits_for_group = waited;
+            entity.ways[size_t(Way::kFX)] = ways[0], entity.ways[size_t(Way::kModelUpdater)] = ways[1];
+            now->life.settings = before, now->ai.m_lost_left = now->ai.m_lost_right = false;
+            std::printf("broken");
+            for (const ObjectMeshId& each : object->m_ids) std::printf(" %d", each.m_shown);
+            std::printf(" flashes %x\n", bits(effects.m_struck_left));
         } else if (what == "died") {
             now->ai.died(Hit{});
         } else if (what == "shown") {

@@ -26,7 +26,7 @@ It stays where it is, in the background. The fight's camera has more room around
 
 It falls (0x3D9CF8) by one of several actions: one for each stage, in the second one for each arm that is left, and others when it was drawing her in. In the first two stages it lies with the drills of its arms on the floor for the time of its fall and two rounds of the action after it (0x5C1314), some 25 seconds in the first. Nothing hurts its head meanwhile. If she is too slow it gets up again (0x3D9618), with the same arms and in the same stage.
 
-- **A bomb in a drill** takes that arm's (0x3DD86C). It goes dark, the next stage begins at once, and the head is whole. The bomb's middle has to be in the box of the drill as it goes off, and only while the action says that bombs count (`Manic Miner Bot Allow Bomb Damage`), which begins five or six seconds after it began to fall. Either arm can be first.
+- **A bomb in a drill** takes that arm's (0x3DD86C). It goes dark, the next stage begins at once, and the head is whole. The bomb's middle has to be in the box of the drill as it goes off, and only while the action says that bombs count (`Manic Miner Bot Allow Bomb Damage`), which begins five or six seconds after it began to fall. Either arm can be first. Event 70 of its actions (0x3DB64C) has the head look as broken as it is, and the whole machine flashes as if it was hit ([effects.md](effects.md)).
 - **It waits for a bomb** (0x3DB354): with one in a drill that is still whole it goes over into "stunrelax" and holds it open, so that it doesn't close before the bomb goes off.
 - **While nothing can hurt her** her bombs in the drills vanish (0x3DB354).
 - **Bombs that lie where the arms come down** go off as they do (0x3DC45C).
@@ -182,5 +182,4 @@ It lowers its head and draws in the air before its mouth, sweeping from the side
 ## What is missing
 
 - **The effects of a contact that goes off** aren't looked at one by one; their places are compared with the original.
-- **What glows for a moment** as it loses an arm (0x26694C, [effects.md](effects.md)).
 - Tried only in the test beside the original, not in the game: that a drill waits for a bomb, that bombs vanish, and that they go off under the arms.

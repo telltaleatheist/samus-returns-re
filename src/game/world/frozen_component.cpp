@@ -254,7 +254,6 @@ void CFrozenComponent::set_state(State to, bool again) {
     if (auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision))) colliders->follow_action();
 }
 
-// Left out: what a Metroid's AI does then (0x0036A5F0).
 void CFrozenComponent::thaw() {
     if (CComponent* const moves = entity->way(Way::kMovement)) moves->enable(true);
     if (const CLifeComponent* const life = life_of(*entity); m_restores_action && life && !life->is_dead()) {

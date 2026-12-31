@@ -274,11 +274,13 @@ Without that joint it goes by 0, 0, 0. It ends as the effect is given back, or w
 
 **A material of its own** (`FXCreateCustomMaterial`, at 0x26B3A4) is asked for by the actor file: a name, the material's file, the meshes that it is for, and whether it is on at first. It lies on those meshes of the creature's model, or on all of it without any, and is then switched on and off by its name like any other. So the Diggernaut's head and the Omega's ribs flash as they are hit, and an Omega goes to pieces as it dies.
 
+**The flash of what was struck** (0x26694C) is a third material that all share, `immune.bcmdl`. It lies on all of a creature's model for so many seconds, at once or only after some. Struck again it goes on, and begins anew when more than half of the time had passed. One that is dead, out of play or going to pieces doesn't flash. Who does: [life.md](life.md).
+
 **Left out** of the part, each named in the log once when it comes up: the lightning of a Gamma Metroid (kind 5 of 0x2657FC, 3 calls). The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool` and `InitVulnerableFX`, and those that no file has.
-The other materials that all share (0x1A3BEC): what lies on a boss that nothing hurts (`immune.bcmdl`, 0x26694C) and on what is selected (`selected_hi.bcmdl`, `selected_lo.bcmdl`, 0x267A40).
+The other materials that all share (0x1A3BEC): what lies on what is selected (`selected_hi.bcmdl`, `selected_lo.bcmdl`, 0x267A40).
 What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4) and as she changes (0x267434). Apart from the missile and the bomb, whoever switches an effect by its name in code (0x26A488, 0x1C5C40, 0x17FF4C) doesn't do so yet.
 
-`fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes, and what hangs again as its model or joint goes elsewhere, twice, and after it has let go. Then 2,880 steps with effects that are kept or go along by themselves: calls, events, scripts, actions with the tag, the part's own step, and what becomes of the entity.
+`fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes, and what hangs again as its model or joint goes elsewhere, twice, and after it has let go. Then 3,840 steps with effects that are kept or go along by themselves: calls, events, scripts, actions with the tag, the part's own step, and what becomes of the entity.
 Models and materials are among them, on the original's own objects; how a creature dissolves and is lit up is compared after each step, by what the materials are told and what they lie on.
 `effect_in_level` has Samus land, a hornoad charge, flash, die and dissolve, a missile fly with its flame and its ignition, and a bomb pulse, in the first level.
 

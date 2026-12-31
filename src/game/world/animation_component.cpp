@@ -453,6 +453,11 @@ bool CAnimationComponent::motion_of(const StringId& name, Matrix* out) const {
     return true;
 }
 
+Vector3 CAnimationComponent::way_of(const Action& action, const Vector3& angles) const {
+    const Matrix moves = motion(0, action.seconds, &action, true, true, kMotionPlace);
+    return msr::turned(turn_by(angles), {moves.rows[0][3], moves.rows[1][3], moves.rows[2][3]});
+}
+
 Vector3 CAnimationComponent::whole_way(const Vector3& angles) const {
     const CAnimatedNode* const mover = m_tree ? m_tree->m144 : nullptr;
     const Action* const action = mover ? mover->m_playing.m28 : nullptr;

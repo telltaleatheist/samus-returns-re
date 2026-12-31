@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Whom a blow of Samus's melee strikes and what comes of it, ours (src/game/world/ability_component.h, ai_component.h) against the original's (0x304934 with 0x309498, 0x302DFC with 0x3041C8,
-what the creature's AI says of it, 0x5C4EB0, 0x5C4E50, 0x5BAA44, 0x2584D4, and what becomes of the creature: 0x301E04, 0x25BC64, 0x5A0584, 0x19E79C, 0x255ACC, 0x255E28, 0x345CA0, 0x3455F4); and
+what the creature's AI says of it, 0x5C4EB0, 0x5C4E50, 0x5BAA44, 0x2584D4, and what becomes of the creature: 0x301E04, 0x25BC64, 0x5A0584, 0x19E79C, 0x255ACC, 0x255E28, 0x345CA0, 0x3455F4, 0x258418); and
 whether a blow keeps a hit off her and strikes back (0x3099DC with 0x5AD58C and 0x5A0A20, 0x308D14). And whom it strikes that touches its collider while the armor is hit (0x3090D8); what touches
 (0x5B4C1C) is stood in for, `shapes_and_bodies` has it. Half of the blows are electric, as with the Lightning Armor on: what that reaches alone (0x3096A0), what
 is seen (0x301920, 0x3044EC, 0x30504C), and whom it strikes then (0x37A398: that it is asked for, `lightning_armor` has what it does). A swarm is struck where its group is, and told (its controller's vtable +0x88, which `swarm_controller` has). Drawn touches of up to four that she may have struck already: creatures and things, dead, over or under her, ahead or behind, flying or
@@ -30,7 +30,7 @@ HIT, ANSWERS, NOTHING_DONE, TURNS, STANDS_SO, STRUCK, SWARM_STRUCK = (guest.RETU
 PICTURES, LEADS, SWARM_BODY = 0x78DB6C, 0x78E144, 0x78DAE0   # classes of a swarm's parts
 GROUPS = ((0, 0, 0), (60, -80, 0), (-90, 10, 5))      # of each swarm, from where it is
 ARMOR, BODIES = 0x7944F0, 0x7944F4                    # what they are, as numbers that nothing else has
-NAMES = {0x70858C: b"Ignore Melee Hit", 0x707E60: b"Attack Fail Action", 0x707CE4: b"CONTROLLER", 0x70E1DC: b"Melee Success Action", 0x70E1E0: b"Action", 0x70E1E4: b"Maintain Frame", 0x70889C: b"Melee Damage",
+NAMES = {0x70858C: b"Ignore Melee Hit", 0x708354: b"FullBody", 0x707E60: b"Attack Fail Action", 0x707CE4: b"CONTROLLER", 0x70E1DC: b"Melee Success Action", 0x70E1E0: b"Action", 0x70E1E4: b"Maintain Frame", 0x70889C: b"Melee Damage",
          0x707FF4: b"CheckCollider", 0x708894: b"Melee", 0x70821C: b"ElectricMelee", 0x707EC8: b"BILLBOARD", 0x707DA8: b"Allow Crazy", 0x708304: b"Flying", 0x708494: b"Hang", 0x7088A0: b"meleefail",
          0x7088AC: b"meleehangfail", 0x708548: b"Ignore Crazy", 0x7080D8: b"crazyinit", 0x7080D0: b"crazy", 0x70859C: b"Ignore Push", 0x7080D4: b"Crazy", 0x7080DC: b"crazypush", 0x708B3C: b"push",
          0x75CA4C: b"short", 0x708BB4: b"right", 0x7087C4: b"left", 0x7049F8: b"", 0x707E58: b"Attack", 0x707F98: b"Cant Be Blocked With Melee", 0x707F18: b"Body", 0x70824C: b"EnergyShield",
@@ -42,6 +42,7 @@ ACTIONS = ("leftcrazyinit", "rightcrazyinit", "crazyinit", "crazy", "leftcrazypu
 SAYS, IN_AIR, HAS_BACK, LOCKS, NO_SAMUS, HAS_ACTION, KEEPS, GUN, NO_AIM, LOCKED, ELECTRIC, HAS_ARMOR, ARMOR_ON, ARMOR_WAS_ON = (1 << i for i in range(14))
 AI, ALIVE_AI, IS_THING, DEAD, OPEN, NO_MOVEMENT, NO_LIFE, HANGING, NO_BODY, MARKED, CALLED_BODY, NO_ACTIONS, UNBLOCKED, FLAG, FROZEN, OPEN_TO_ELECTRIC, SWARM = (1 << i for i in range(17))
 ENEMY, MODEL, WALLS = (1 << i + len(ACTIONS) for i in range(3))
+WAYS = ((1.0, (40, 25, 0)), (0.4, (-15, -60, 5)), (0.0, (0, 0, 0)), (3.0, (0, 0, 0)))   # how long the actions made up here are, and where they carry their creature
 found, now = collections.Counter(), {}
 
 
@@ -61,6 +62,20 @@ def there_is(which, name):
     if which == 0:
         return int(name != "winsback" or bool(now["scene"] & HAS_BACK))
     return now["theirs"][which - 1][6] >> ACTIONS.index(name) & 1
+
+
+def action_of():
+    """What the creature plays."""
+    assert guest.said(guest.arg(1)) == "FullBody"
+    return now["ways"][now["theirs"][now["animations"].index(guest.arg(0)) - 1][-1] >> 3]
+
+
+def way():
+    parts, matrix = guest.words(uc.reg_read(SP), 2)
+    seconds, far = WAYS[now["ways"].index(guest.arg(1))]
+    assert guest.arg(2) == guest.arg(3) == 1 and not uc.reg_read(base.S0) and uc.reg_read(base.S0 + 1) == bits(seconds) and word(parts) in (2, 4)
+    guest.put(matrix, *(bits(row == column) if column < 3 else bits(far[row]) if word(parts) == 2 else 0 for row in range(3) for column in range(4)))
+    return matrix
 
 
 def effect():
@@ -143,7 +158,7 @@ def hit():
 
 STANDS = {each: lambda: 0 for each in (0x5ACD34, 0x20EE90, 0x19DFBC, 0x1BD000, NOTHING_DONE)} | {
     0x1ED38C: lambda: int(bool(tag_of(guest.arg(0), guest.said(guest.arg(1))))), 0x5B33F8: lambda: now["says"], 0x5B34D0: lambda: uc.mem_write(guest.arg(3), b"\1") or 1,
-    0x1E1FF8: starts, 0x203F64: lambda: there_is(now["animations"].index(guest.arg(0)), guest.said(guest.arg(1))),
+    0x1E1FF8: starts, 0x1D83EC: action_of, 0x5B3938: way, 0x203F64: lambda: there_is(now["animations"].index(guest.arg(0)), guest.said(guest.arg(1))),
     0x1EB828: lambda: int((guest.arg(0), guest.arg(1)) in now["kinds"]), 0x19DEA4: its_collider, 0x5B51F8: marked, 0x1BD84C: touched, 0x2ABAB4: lambda: now.update(charged=True) or 1,
     0x353E4C: lambda: guest.put(guest.arg(0), *[0] * 24) or 0, 0x1A058C: effect,
     TURNS: lambda: base.say(f"turns {now['movements'].index(guest.arg(0))}"), STANDS_SO: stands_so,
@@ -191,6 +206,9 @@ class Original:
         guest.put(self.entity + 0x11C, bits(0.75))
         guest.put(self.entity + 0x1A0, room(0x94))
         guest.put(self.part + 0xAC, 0)
+        now["ways"] = [room(0x20) for _ in WAYS]
+        for at, (seconds, _) in zip(now["ways"], WAYS):
+            guest.put(at + 0x10, bits(seconds))
         self.theirs = []
         for _ in range(4):
             who, body, collider, life, ai, own, moves, animation, tree = (room(size) for size in (0x1C8, 0x94, 0x90, 0xC8, 0x900, 0x120, 0x400, 0x34, 4))
@@ -295,6 +313,7 @@ class Original:
             uc.mem_write(moves + 0x3DC, b"\0")
             (now["kinds"].add if is_ & IS_THING else now["kinds"].discard)((life, THING))
             guest.put(ai + 0x2CC, bits(-1))
+            uc.mem_write(own + 0xAD, bytes([ahead >> 2 & 1]))
             uc.mem_write(own + 0x114, bytes([ahead & 1, ahead >> 1 & 1]))
             guest.put(word(own) + 0x3C, (0x5C4EB0, 0x5C4E50, 0x5BAA44)[answer - 0x100] if answer >= 0x100 else ANSWERS)
             now["answers"][own] = answer & 0xFF
@@ -350,7 +369,7 @@ def a_blow(rng):                                 # blocked without a movement of
         if rng.random() < 0.1:
             its = its & ~(AI | IS_THING | NO_BODY) | SWARM
         says = a((0x100, 0x100, 0x101, 0x102, 0, 1, 2, 2, 2, 3, 4, 4))
-        line += [its, some(6, 0.2) | 64 * a((1, 1, 1, 0)) | 128 * a((0, 0, 0, 1)), 2 if says == 4 and line[0] & NO_SAMUS else says, *place, how, bits(a((0, 40, 65, 130))), a(tuple(map(bits, (-1, -1, 0, 1, 2.2, 2.19, 5))) + (NAN,)), bits(a((0, 1.5, -2, 0.3))), rng.randrange(len(GROUPS)), a((0, 0, 0, 1, 2, 3))]
+        line += [its, some(6, 0.2) | a((0, 0, 4)) | 64 * a((1, 1, 1, 0)) | 128 * a((0, 0, 0, 1)), 2 if says == 4 and line[0] & NO_SAMUS else says, *place, how, bits(a((0, 40, 65, 130))), a(tuple(map(bits, (-1, -1, 0, 1, 2.2, 2.19, 5))) + (NAN,)), bits(a((0, 1.5, -2, 0.3))), rng.randrange(len(GROUPS)), a((0, 0, 0, 1, 2, 3)) | a((0, 4, 4)) | rng.randrange(len(WAYS)) << 3]
     touches = [[rng.randrange(4), a((0, 3, 0xFFFFFFFF)), *(bits(rng.uniform(-9, 9)) for _ in range(10)), rng.randrange(16), 1] for _ in range(a((1, 2, 3, 5, 8, 0)))]
     by, whatever = (a((0, 1, 2, 3, 0, 1, 2, 3, NOBODY)), int(rng.random() < 0.1)) if touches and rng.random() < 0.5 else (STRIKES, 0)
     if rng.random() < 0.2:
@@ -369,7 +388,7 @@ def main():
             said.append(its.rstrip("\n"))
         return said
 
-    for turn in range(14000):
+    for turn in range(17000):
         theirs = Original()
         send("new")
         for _ in range(2):                       # the second one doesn't strike whom the first did
@@ -384,6 +403,7 @@ def main():
                 found["electric hits"] += each.startswith("hit") and each.endswith("80000800")
                 found["thrown away by her"] += each.startswith("struck by her")
                 found["the armor strikes"] += each.startswith("the armor") and each[-1] != "-"
+                found["brought to her height"] += each[1:2] == ":" and each.split()[11] != "0" and each.split()[13] == "3f800000"
                 found["pushed by an electric one"] += each[1:2] == ":" and each[-1] == "1"
             found["struck someone"] += not wanted[-5].startswith("struck  at")
             found["blocked by one"] += "1" in wanted[-5].split("blocked")[1]
@@ -394,7 +414,7 @@ def main():
             found["not kept off"] += wanted[0] == "keeps 0"
             if wanted != got:
                 raise SystemExit(f"turn {turn}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("plays 0 'wins'", "plays 0 'winsback'", "plays 0 'meleefail'", "plays 0 'meleehangfail'", "a", *(f"plays its '{each}'" for each in ACTIONS), "hits on things", "hits on frozen ones", "struck someone", "blocked by one", "to strike again at once", "strikes back", "kept off", "not kept off", "strikes one that touches", "electric hits", "thrown away by her", "the armor strikes", "swarm", "pushed by an electric one", *(f"{each}.bcptl" for each in ("melee", "meleesuc", "energyblock", "energyblocksuc", "block"))):
+    for each in ("plays 0 'wins'", "plays 0 'winsback'", "plays 0 'meleefail'", "plays 0 'meleehangfail'", "a", *(f"plays its '{each}'" for each in ACTIONS), "hits on things", "hits on frozen ones", "struck someone", "blocked by one", "to strike again at once", "strikes back", "kept off", "not kept off", "strikes one that touches", "electric hits", "thrown away by her", "the armor strikes", "swarm", "brought to her height", "pushed by an electric one", *(f"{each}.bcptl" for each in ("melee", "meleesuc", "energyblock", "energyblocksuc", "block"))):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(", ".join(f"{count} {what}" for what, count in found.items()))

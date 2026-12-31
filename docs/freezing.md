@@ -89,7 +89,9 @@ After a charged shot it is in state 3 or 6 for the difference between the two ti
 
 ## Left out
 
-- **Those that differ:** what a Metroid does as it thaws (its AI's vtable +0x138, 0x36A5F0); the node `CGammaIsFrozenCondition`.
+- The node `CGammaIsFrozenCondition`.
+
+The game asks a Metroid's AI as it thaws (its vtable +0x138), but the answer is an empty function (0x36A5F0), as for most creatures.
 
 ## Tests
 

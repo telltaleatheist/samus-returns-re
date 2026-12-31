@@ -35,7 +35,7 @@ struct DiggernautRing {
     int32_t m_lightning_step = -1;                   // +0xBA4, of the eight that go round
     std::vector<const CEntity*> m_bombs;             // +0xBAC, which it drew in. Only compared
     float m_dies_in = 0;                             // +0xC10, seconds, above 0: all contacts are gone
-    // +0xC14 not kept, 4 bytes: the seconds of the flash that is left out
+    // +0xC14 not kept, 4 bytes: seconds until it flashes as what was struck, which nothing sets (0x003DCF90)
     float m_bursts_in = 0;                           // +0xC18, seconds until the contact's explosion is seen
     sound::SoundId m_sound = 0;                      // +0xC3C, as it turns
 };

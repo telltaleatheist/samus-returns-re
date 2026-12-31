@@ -155,7 +155,8 @@ void say_lit(const CFXComponent& part) {
     said += "and ", say_cover(part.m_dissolving_too);
     said += "hurt", say(part.m_hurt_left), said += part.m_hurt_model ? " 1 " : " 0 ", say_cover(covers[0].held);
     said += "loses", say(part.m_loss_in), said += part.m_loss_model ? " 1 weak" : " 0 weak", say(part.m_weak_in), said += "\n";
-    for (int i = 1; i < 3; ++i) said += "in ", say_cover(covers[i].held);
+    said += "struck", say(part.m_struck_for, part.m_struck_in, part.m_struck_left), said += part.m_struck_model ? " 1\n" : " 0\n";
+    for (int i = 1; i < 4; ++i) said += "in ", say_cover(covers[i].held);
 }
 
 // Those that the part keeps, in its order, with what was done to each since the last time; and what became of others.
@@ -173,8 +174,14 @@ void say_kept(CFXComponent& part) {
         for (const bool flag : {each.m_was_on, each.m_was_shown, each.m_lasts, each.m_starts_off, object.m_on, object.m_shown, particles && particles->m_first, particles && particles->m_off_at_end, object.m_can_be_unseen, object.m_off_after_fade,
                                 particles && particles->m_item->effect()->m_emits, each.m_effect->m_attachment.m_carrier != nullptr})
             said += flag ? " 1" : " 0";
-        const Vector3 scale = each.m_effect->m_attachment.m_carrier ? object.m_place.m_scale : object.m_place.scale();   // of what goes along as it is kept, worked out or not
-        say(scale.x, scale.y, scale.z, object.m_fade_to, object.m_fade_seconds, object.m_fade_left, object.m_fade_from);
+        if (each.m_effect->m_attachment.m_carrier) {        // of what goes along as it is kept, worked out or not, in hundredths: when it was, may be another time as long as it is hardly off
+            const Vector3& its = object.m_place.m_scale;
+            for (const float one : {its.x, its.y, its.z}) say(uint32_t(double(one) * 100 + 0.5));
+        } else {
+            const Vector3 scale = object.m_place.scale();
+            say(scale.x, scale.y, scale.z);
+        }
+        say(object.m_fade_to, object.m_fade_seconds, object.m_fade_left, object.m_fade_from);
         if (!each.m_effect->m_attachment.m_carrier)
             for (const Vector3& v : {object.m_place.place(), object.m_place.angles()}) say(v.x, v.y, v.z);
         said += "\n";
@@ -216,7 +223,8 @@ HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead, EffectKin
 }
 HeldEffect* SharedEffects::make_cover(const StringId& name, bool in_pass) { return cover(name.c_str(), in_pass); }
 HeldEffect* SharedEffects::hurt_cover() { return covers[0].held; }
-HeldEffect* SharedEffects::loss_cover(bool from_right) { return covers[from_right ? 2 : 1].held; }
+HeldEffect* SharedEffects::loss_cover(bool from_right) { return covers[from_right ? 3 : 2].held; }
+HeldEffect* SharedEffects::struck_cover() { return covers[1].held; }
 void SharedEffects::begin(HeldEffect* effect) { effect->set_on(true), let_fly(effect); }
 void SharedEffects::let_fly(HeldEffect* effect) {
     for (Taken& each : effects)
@@ -295,7 +303,7 @@ int main() {
             case 'N': {                                      // a new part. which: it is told to dissolve, by the texts
                 part.reset();
                 covers.clear();
-                cover("hurt", true), cover("loss", true), cover("loss from the right", true);
+                cover("hurt", true), cover("struck", true), cover("loss", true), cover("loss from the right", true);
                 part = std::make_unique<CFXComponent>();
                 node.m_playing.m28 = nullptr;
                 part->entity = &who[0].entity, part->settings = &settings;
@@ -361,6 +369,10 @@ int main() {
                 break;
             case 'F':                                        // she loses Aeion. which: anew, a: how soon it is seen, b: to which side
                 part->show_loss(std::bit_cast<float>(step.a), {std::bit_cast<float>(step.b), 0.5f, 0.25f}, step.which != 0);
+                say_kept(*part);
+                break;
+            case 'K':                                        // it was struck. which: seen in any case, a: for how long, b: how soon
+                part->show_struck(std::bit_cast<float>(step.a), std::bit_cast<float>(step.b), step.which != 0);
                 say_kept(*part);
                 break;
             case 'Q':                                        // her abilities are gone, or are back

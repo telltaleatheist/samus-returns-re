@@ -30,6 +30,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
 #include "game/world/frozen_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/grab_component.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
@@ -343,8 +344,7 @@ void CEnemyLifeComponent::show_block(NamedValues& tag) {
     shared_effects().fire(block_effect(), at, {0, 0, 0}, entity->drift_factor, {1, 1, 1});
 }
 
-// Left out: the spark of a hit, that its effects part can name a blood of its own (its +0x5C), the effect that some have in place of the flash
-// (0x26694C).
+// Left out: the spark of a hit, and that its effects part can name a blood of its own (its +0x5C).
 void CEnemyLifeComponent::flash(const Hit& hit) {
     static const StringId kEffects("FX"), kBlood("system/fx/generic/blood.bcptl");
     if (!entity->part(kEffects)) return;
@@ -355,7 +355,9 @@ void CEnemyLifeComponent::flash(const Hit& hit) {
     const CCharClassEnemyLifeComponent* const its = own();
     CAIComponent* const ai = ai_of(*entity);
     if (!its || (ai && ai->flashes(its->m_flash_for))) return;
-    if (!its->m_immune_effect) {
+    if (its->m_immune_effect) {
+        if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) effects->show_struck(its->m_flash_for, 0, false);
+    } else {
         m_flash_left = its->m_flash_for;
         if (m_flash_left > 0) show_flash(true);
     }

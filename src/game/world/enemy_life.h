@@ -38,7 +38,7 @@ class CCharClassEnemyLifeComponent : public CCharClassComponent {
     float m_flash_for = 0.15f;                       // +0x64, seconds
     float m_least_between_sounds = 0.1f;             // +0x68, seconds
     float m_most_between_sounds = 0.2f;              // +0x6C
-    bool m_immune_effect = true;                     // +0x70, an effect in place of the flash
+    bool m_immune_effect = true;                     // +0x70, the one that all share in place of the plain flash
     bool m_never_turns = false;                      // +0x71, toward who hit it
 };
 

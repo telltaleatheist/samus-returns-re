@@ -4,6 +4,7 @@
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
+#include <deque>
 #include <iostream>
 #include <memory>
 #include <sstream>
@@ -15,10 +16,12 @@
 #include "game/combat/guns.h"
 #include "game/engine/game_object.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree_file.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/shared_effects.h"
 #include "game/reflection/class_table.h"
 #include "game/world/ability_component.h"
+#include "game/world/actor_actions.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
 #include "game/world/aim_component.h"
@@ -43,6 +46,7 @@
 #include "lua.h"
 #include "lauxlib.h"
 #include "game/lua/script_garbage.h"
+#include "moving_animation.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -110,7 +114,37 @@ const AbilityKind& armor_kind() {
     static const AbilityKind kKind{StringId("EnergyShield"), StringId("ITEM_SPECIAL_ENERGY_ENERGY_SHIELD")};
     return kKind;
 }
+// How long the actions made up here are, and where they carry their creature.
+const struct { uint32_t frames; Vector3 way; } kWays[] = {{30, {40, 25, 0}}, {12, {-15, -60, 5}}, {0, {0, 0, 0}}, {90, {0, 0, 0}}};
+struct Playing {                                     // it plays the one that is asked for, on all of its joints
+    Playing() {
+        static const AnimationTreeFile no_file{StringId("made up")};
+        static AnimationTreeFile::Part whole_body;
+        whole_body.name = StringId("FullBody");
+        tree = new AnimationTree(no_file);           // it stays to the end, as the node does
+        node.m_part = &whole_body, node.m_tree = tree, node.m_runs = true, node.m_playing.m30 = &node;
+        tree->m_animated.push_back(&node);
+        auto named = std::make_unique<AnimationTree::Named>();
+        named->nodes.push_back(&node), named->name = whole_body.name;
+        tree->m_named.push_back(std::move(named));
+    }
+    void play(size_t which) {
+        static ActionGroup group{StringId("Default")};
+        static ActionSet* const set = new ActionSet(StringId("FullBody"), 1, &group);
+        static std::deque<Action> all_of_them;
+        if (all_of_them.empty())
+            for (const auto& [frames, way] : kWays) {
+                Action& made = all_of_them.emplace_back(1);
+                made.set = set, made.seconds = float(frames) / 30, made.flags = Action::kMovesIt;
+                if (frames) made.animations.add(StringId("Default"), {moving_by(frames, way), StringId("")});
+            }
+        node.m_playing.m28 = &all_of_them[which];
+    }
+    AnimationTree* tree;
+    CAnimatedNode& node = *new CAnimatedNode;
+};
 struct One {
+    Playing playing;
     CCharClassComponent pictures_settings, leader_settings;   // whose names are those of a swarm's parts while it is one
     CEntity entity;
     CCollisionComponent body;
@@ -147,7 +181,7 @@ struct One {
     CCharClassAIComponent any;
     uint32_t tags = 0, how = 0;
     One() {
-        entity.drift_factor = 0.5f;
+        entity.drift_factor = 0.5f, animation.entity = &entity, animation.m_tree = playing.tree;
         collider.m_part = &body, collider.m_shape = everywhere();
         any_moves.settings = moves.settings = &speeds;
         entity.ways[size_t(Way::kAnimation)] = &animation;
@@ -234,6 +268,7 @@ void SharedEffects::end_all() {}
 HeldEffect* SharedEffects::take(const StringId&, bool, EffectKind) { return nullptr; }
 HeldEffect* SharedEffects::make_cover(const StringId&, bool) { return nullptr; }
 HeldEffect* SharedEffects::hurt_cover() { return nullptr; }
+HeldEffect* SharedEffects::struck_cover() { return nullptr; }
 HeldEffect* SharedEffects::loss_cover(bool) { return nullptr; }
 void SharedEffects::let_fly(HeldEffect*) {}
 void SharedEffects::give_back(HeldEffect*) {}
@@ -339,7 +374,8 @@ int main() {
                 each->says.answer = answer;
                 CCharClassAIComponent* const own = answer == 0x100 ? &each->hornoad : answer == 0x101 ? &each->gullugg : answer == 0x102 ? &each->any : static_cast<CCharClassAIComponent*>(&each->says);
                 own->m_follows = each->how & kWalls ? CCharClassAIComponent::Follows::kWalls : CCharClassAIComponent::Follows::kNothing;
-                own->m_struck_only_ahead = ahead & 1, own->m_struck_only_ahead_hanging = ahead & 2;
+                own->m_struck_only_ahead = ahead & 1, own->m_struck_only_ahead_hanging = ahead & 2, own->m_melee_height = ahead & 4;
+                each->playing.play(ahead >> 3);
                 each->ai.m_own = own, each->ai.m2CC = -1;
                 each->ai.unblocked = is & kUnblocked, each->speeds.motion_speed = is & kFlag ? 0.1f : 1.0f;
                 each->entity.ways[size_t(Way::kAnimation)] = is & kNoActions ? nullptr : &each->animation;

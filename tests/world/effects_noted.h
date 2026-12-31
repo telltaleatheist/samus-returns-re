@@ -61,6 +61,7 @@ HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, cons
 HeldEffect* SharedEffects::take(const StringId&, bool, EffectKind) { return nullptr; }
 HeldEffect* SharedEffects::make_cover(const StringId&, bool) { return nullptr; }
 HeldEffect* SharedEffects::hurt_cover() { return nullptr; }
+HeldEffect* SharedEffects::struck_cover() { return nullptr; }
 HeldEffect* SharedEffects::loss_cover(bool) { return nullptr; }
 void SharedEffects::let_fly(HeldEffect*) {}
 void SharedEffects::give_back(HeldEffect*) {}
