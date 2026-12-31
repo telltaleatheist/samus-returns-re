@@ -22,7 +22,17 @@ Walked on 2026-12-30, rows 1 to 5 of the way, in 10 minutes of the game's time. 
 
 The buttons were found by a program, stage by stage, with many tries from save states: 27,878 for `Omega_001` and 30,077 for `Omega_003`. So the walk shows that the half can be played through, not how hard it is for a player at the first try.
 
-Both halves were walked on builds up to that of commit a8fc4fe3. **From d5f57c0e on the same buttons lead elsewhere:** since then an Omega gets angry as its second way to fight begins, as in the original ([omega.md](omega.md)). In the recording `Omega_001` does so at step 6,470, and ten steps later it strikes her, who stood unharmed there before. From there on the fight goes another way, and she loses it. Up to that step everything is where it was. Nothing else differs: with that anger alone taken out for a try the buttons lead to Area 10, to the old end.
+**The recordings are from before two changes,** and their buttons lead elsewhere now. They were walked on builds up to that of commit a8fc4fe3. Since d5f57c0e an Omega gets angry as its second way to fight begins, as in the original ([omega.md](omega.md)). And since bb559d3a the trail of the High Jump Boots draws random numbers, as the original's does, so the creatures do other things from her first high jump on. The numbers told here for the walk are those of the old recordings.
+
+**All three Omegas were fought anew, angry now,** on the build of commit ad3498c6, with buttons that a program found from save states. Each got angry, and nothing was given to her in a fight:
+
+| | energy | missiles | time | tries |
+|---|---|---|---|---|
+| `Omega_001` | 376, never less, 399 at the end | 82, then 39 | 50 seconds | 21,766 |
+| `Omega_003` | 390, never less, 399 at the end | 81, then 31 | 57 seconds | 25,158 |
+| `Omega_002`, evolved | 399, then 259: its pool hit her twice | 83, then 10 | 80 seconds | 35,929 |
+
+To the first she walked from the elevator. To the other two she began before their doors, with the energy and missiles that the old walk had brought there. It says that it can be done, not that it is easy: a simple player who follows the rules of the test and dodges nothing lost all ten fights with `Omega_001` from the same door. Beyond the fights the way wasn't walked again.
 
 1. From the elevator to the left, `LE_SaveStation001`, past the seal and through `Door012`.
 2. Up on the left through blocks for the Screw Attack, past the black autoad and through more of them to `LE_SaveStation002`. Round on the left and up to `Door017`.

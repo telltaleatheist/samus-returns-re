@@ -10,6 +10,14 @@ Its room is another one once the area's first seal is open. As Samus comes throu
 
 It has two ways to fight: the second once it has less than 0.66 of its life (0x3EBAA8). What differs in them is said by its attacks. As the second begins **it gets angry** ("angry", 0x2E6A78 with 0x5AEB78), as soon as what it does lets it; until then it tries again at every step. Of the bosses only the two Omegas and the Queen do so, by their settings (`m_bUseAngry`).
 
+**What the anger means for a player** (played, from the doors of the rooms and with nothing given):
+
+- **When:** once a third of its life is gone, when its skin has turned from blue-green to gray ([alpha.md](alpha.md#its-colors-by-its-life)). It ends what it does first. In eleven fights that took 0.4 to 9.4 seconds, the longest in one where it was held.
+- **The blow:** 0.3 seconds after the action began its body comes down, head and arms before it, its tail behind it. Who is there is hurt as by any touch of it and thrown. She was hit from some 150 to 330 before it and from 24 to 150 behind it, on her feet, in a jump and twice of three times as a ball. The Melee Counter doesn't help.
+- **Where it doesn't hit:** farther off than some 350, and **right under its chest**. There she stood 80 before its middle, and nothing touched her, in a jump neither.
+- **How it is dodged:** by standing in one of these two places beforehand, from when its skin is gray until it has been angry. Out of reach by looking is nearly impossible: of three times, running away helped twice only within 0.03 seconds, and once within 0.13. Running in under it from 230 off helped within 0.1.
+- **What follows:** the action lasts 2.9 seconds and has no second blow. From then on the arc and the pool can come. If its shell breaks in the first moments of it, the blow may not come at all (seen once).
+
 **It turns round** (0x5C2244) with "attackturn180" when she is nearer than 400, else with "turn180". Within a second after its plasma arc it is always "turn180".
 
 ## What it attacks with from near by
@@ -30,6 +38,23 @@ All but the leap want her on the floor and no more than 200 above. They stop onc
 - **The claws** strike up to three times (0x2F4D60). Another stroke comes only if she is still before it, within 800, and it has more than 50 left to go; the third only if she is farther off than 200. While she can be hurt the next stroke is a faster one.
 - **The tail** strikes once the first time. From then on a second blow follows if she is still before it, within 1,000 (0x2F55A8).
 - **The leap** has three widths, by how far off she is: up to 850, up to 1,250, and beyond (0x5C97D0). It carries it over her, and what is under it is hurt.
+
+**How long each warns.** From the first step of its action to the first hit, the shortest that was seen, most of it in twenty fights of a simple player who dodged nothing:
+
+| | seconds |
+|---|---|
+| slap | 0.6 |
+| the leap that crushes | 0.6 (once) |
+| blast along the front | 0.9 |
+| arc | 1.0 |
+| tail | 1.1 |
+| claws | 1.3, and 1.1 more to the second stroke |
+| bite | 0.9, 1.4 or 2.1 until it snaps, by which of its three ways it warns (she wasn't bitten) |
+| pool | 3.6 until it hurts (one time) |
+| the anger | 0.3 |
+| turning round with "attackturn180" | 0.3, for who stands within 190 |
+
+These are the lengths of its actions, which the game's files give. So every attack announces itself. Only the anger and the turn are too quick to be answered: for them she has to stand right beforehand. The stalactites of the floor beating and the stream aren't in the table, as what hit her there wasn't told apart from what still lay about.
 
 ## Its plasma
 
