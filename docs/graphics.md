@@ -368,7 +368,9 @@ with 6 (0x58F59C), for models with a stencil number: those are drawn first into 
 - **It still counts** as a light on pixels, always seen as it has no end, and takes one of the 7 places. The levels' own all fall on corners ([scenery.md](scenery.md), "The lights"), so it takes none away from them.
 - **Where it stands shows all the same,** on one kind of surface. `mp_standardrefmtl00` takes the strength of what is mirrored in it from Fresnel's table by N·H (the first color's alpha), and H lies between the way to the light and the way to the eye.
   A light's color isn't in that. Nine models have it: the crystals of Areas 3, 4 and 5 (`crystal0401`, `0404`, `0405`, `0406`, `0411`, `crystalpath01`), `rockdamage01`, `rockdamage01x5` and the Space Jump lying there. All other surfaces with that table look
-  it up by the eye alone. How much one sees of it wasn't looked at.
+  it up by the eye alone.
+- **One hardly sees it** (pictures of ours, the same step with and without the light): in a cave of Area 5 up to 11,555 of the 3DS's 96,000 pixels change, all over the green crystals, by 52 of 255 at most; at the start of Area 3 168 pixels
+  by 11 at most; at two places of Area 4 none. As Samus goes by, the shine on the crystals shifts a little.
 
 Compared with the original (`test_player_light.py`, `test_surroundings.py`): its making, its way, the start of a level, and colors and distances on their way.
 
