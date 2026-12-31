@@ -2,7 +2,9 @@
 // stdin: a command to a line, its parts separated by tabs, files in hex; stdout: what each says.
 #include <algorithm>
 #include <bit>
+#include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -128,34 +130,64 @@ std::string from_hex(const std::string& hex) {
     return text;
 }
 
-void show(float x) { std::printf(" %08x", std::bit_cast<unsigned>(x)); }
+// Said at once, or kept in `kept_back` if that is set.
+std::string* kept_back = nullptr;
+[[gnu::format(printf, 1, 2)]] void print(const char* how, ...) {
+    va_list values;
+    va_start(values, how);
+    char text[4096];
+    const int length = std::vsnprintf(text, sizeof text, how, values);
+    va_end(values);
+    if (length < 0 || size_t(length) >= sizeof text) std::abort();
+    kept_back ? void(kept_back->append(text, size_t(length))) : void(std::fwrite(text, 1, size_t(length), stdout));
+}
+
+// Of what `shows` says only the lines that aren't as the time before. See changes() in menu_scripts.py.
+template <class Shows>
+void show_changes(const std::string& name, const Shows& shows) {
+    static std::map<std::string, std::vector<std::string>> before;
+    std::string all;
+    kept_back = &all;
+    shows();
+    kept_back = nullptr;
+    std::vector<std::string> lines;
+    std::istringstream from(all);
+    for (std::string line; std::getline(from, line);) lines.push_back(line);
+    std::vector<std::string>& last = before[name];
+    std::printf("%zu lines\n", lines.size());
+    for (size_t i = 0; i < lines.size(); ++i)
+        if (i >= last.size() || lines[i] != last[i]) std::printf("%zu: %s\n", i, lines[i].c_str());
+    last = std::move(lines);
+}
+
+void show(float x) { print(" %08x", std::bit_cast<unsigned>(x)); }
 
 void show(const std::u16string& text) {
-    std::printf(" ");
-    for (const char16_t c : text) std::printf("%04x", static_cast<unsigned>(c));
+    print(" ");
+    for (const char16_t c : text) print("%04x", static_cast<unsigned>(c));
 }
 
 void show_tree(const CDisplayObject& w, int depth) {
-    std::printf("%*s%s %s %d %d", depth, "", w.m_name.c_str(), w.get_class()->name, int(w.m_own.m_across), int(w.m_own.m_down));
+    print("%*s%s %s %d %d", depth, "", w.m_name.c_str(), w.get_class()->name, int(w.m_own.m_across), int(w.m_own.m_down));
     const Placement& at = w.m_own;
     for (const float x : {at.m_position.x, at.m_position.y, at.m_angle, at.m_size.x, at.m_size.y, at.m_scale.x, at.m_scale.y, at.m_depth, at.m_color.r,
                           at.m_color.g, at.m_color.b, at.m_color.a})
         show(x);
-    std::printf(" %d %d%d%d %d %d %d %d%d%d%d %u", at.m_stage, at.m_enabled, at.m_visible, at.m_in_tree, w.m_focus_number, w.m_order_in_tree, w.m_order,
+    print(" %d %d%d%d %d %d %d %d%d%d%d %u", at.m_stage, at.m_enabled, at.m_visible, at.m_in_tree, w.m_focus_number, w.m_order_in_tree, w.m_order,
                 w.m_focusable, w.m_can_be_dragged, w.m_autosize, w.m_is_on_redraw_list, w.m_effect_count);
     if (const auto* const sprite = dynamic_cast<const CSprite*>(&w)) {
-        std::printf(" '%s' '%s'", sprite->m_texture.c_str(), sprite->m_picture_name.c_str());
+        print(" '%s' '%s'", sprite->m_texture.c_str(), sprite->m_picture_name.c_str());
         for (const float x : {sprite->m_frame.u, sprite->m_frame.v, sprite->m_frame.width, sprite->m_frame.height, sprite->m_frame.angle, sprite->m_turning}) show(x);
-        std::printf(" %d %d%d%d%d%d%d", int(sprite->m_blending), sprite->m_scale_repeats, sprite->m_flipped_across, sprite->m_flipped_down, sprite->m_smooth,
+        print(" %d %d%d%d%d%d%d", int(sprite->m_blending), sprite->m_scale_repeats, sprite->m_flipped_across, sprite->m_flipped_down, sprite->m_smooth,
                     sprite->m_per_eye, sprite->m_second_color);
     } else if (const auto* const label = dynamic_cast<const CLabel*>(&w)) {
         show(label->m_text), show(label->m_given);
-        std::printf(" '%s' %d%d", label->m_font_name.c_str(), label->m_outlined, label->m_centered);
+        print(" '%s' %d%d", label->m_font_name.c_str(), label->m_outlined, label->m_centered);
     } else if (const auto* const text = dynamic_cast<const CText*>(&w)) {
         show(text->m_given);
-        std::printf(" '%s' %d", text->m_font_name.c_str(), text->m_align);
+        print(" '%s' %d", text->m_font_name.c_str(), text->m_align);
     }
-    std::printf("\n");
+    print("\n");
     if (const auto* const box = dynamic_cast<const CDisplayObjectContainer*>(&w))
         for (const WidgetNode* n = box->m_children.m_first; n; n = n->m_next) show_tree(*n->m_widget, depth + 1);
 }
@@ -453,10 +485,10 @@ void put_screen(CLowerScreenMenu& m, const std::vector<std::string>& part) {
 
 void show_placed(const CDisplayObject* w) {
     const Placement& own = w->m_own;
-    std::printf("%s %d %d %d", called(w), own.m_enabled, int(own.m_across), int(own.m_down));
+    print("%s %d %d %d", called(w), own.m_enabled, int(own.m_across), int(own.m_down));
     for (const float x : {own.m_position.x, own.m_position.y, own.m_size.x, own.m_size.y}) show(x);
     show(own.m_color);
-    std::printf("\n");
+    print("\n");
 }
 
 // See seen() and opened() in menu_scripts.py.
@@ -591,15 +623,15 @@ void show_gallery(CLowerScreenMenu& m) {
     for (const CDisplayObject* const part : std::initializer_list<const CDisplayObject*>{m.m_top_gallery.get(), m.m_gallery.get()}) show_tree(*part, 0);
     show_placed(m.m_fade.get()), show_placed(m.m_top_fade.get());
     for (const MenuButton* const b : {&m.m_back, &m.m_gallery_left, &m.m_gallery_right}) {
-        std::printf("button %x", b->m_is_on | b->m_is_pressed << 8);
+        print("button %x", b->m_is_on | b->m_is_pressed << 8);
         show(b->m_seconds_left);
         for (const Color& color : b->m_from) show(color);
-        std::printf("\n");
+        print("\n");
     }
-    std::printf("eyes");
+    print("eyes");
     for (const CSprite* const part : {m.m_picture_left.get(), m.m_picture_right.get(), m.m_picture_center.get(), m.m_transition_left.get(), m.m_transition_right.get(), m.m_transition_center.get()})
-        std::printf(" %d", part->m_shown_to);
-    std::printf("\n");
+        print(" %d", part->m_shown_to);
+    print("\n");
 }
 
 // By the function that the original has for it: see answer() in menu_scripts.py, whose arguments follow it in `given`.
@@ -1258,7 +1290,7 @@ int main() {
         } else if (what == "letters") {
             static_cast<CLowerScreenMenu*>(mode->m_menu.get())->m_intro_text.get()->m_glyphs = std::stoi(part[1]);
         } else if (what == "gallery") {
-            show_gallery(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
+            show_changes(what, [&] { show_gallery(*static_cast<CLowerScreenMenu*>(mode->m_menu.get())); });
         } else if (what == "press") {
             show_press(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), uint32_t(std::stoi(part[1])));
         } else if (what == "story") {
@@ -1600,6 +1632,8 @@ int main() {
             }
         } else if (what == "language") {
             std::printf("language %s\n", text::language_name(std::stoi(part[1])));
+        } else if (what == "tree_changes") {
+            show_changes(what, [] { show_tree(*g_menus->m_root, 0); });
         } else if (what == "tree") {
             show_tree(*g_menus->m_root, 0);
         }

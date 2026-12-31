@@ -1030,6 +1030,19 @@ def tree(at=None, depth=0):
             node = word(node + 4)
 
 
+LAST_LINES = {}
+
+
+def changes(name, shows):
+    """What shows() says, but only the lines that aren't as the time before, each with its number. Nothing is lost by it, and what hardly changes takes a hundredth."""
+    start = len(out)
+    shows()
+    lines = "".join(out[start:]).split("\n")[:-1]
+    before = LAST_LINES.get(name, ())
+    out[start:] = [f"{len(lines)} lines\n", *(f"{i}: {line}\n" for i, line in enumerate(lines) if i >= len(before) or line != before[i])]
+    LAST_LINES[name] = lines
+
+
 # The window with messages (docs/tutorials.md, "The window"), in the big menu of play. Only its part of the function that makes that menu is run: up to there each call is left out,
 # and what is between them sets the registers. The word that the label is first given is left out too, as it is in ours.
 PLAY_MENU_FROM, WINDOW_FROM, WINDOW_END, FIRST_WORD = 0x45648C, 0x458530, 0x459EA4, 0x459E3C
@@ -1079,8 +1092,8 @@ def window_does(what, value):
     window_state()
 
 
-COMMANDS = {"window": window, "window_does": window_does, "new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "seen": seen, "opened": opened, "played": played, "looked": looked, "last_pictures": last_pictures, "press": press, "gallery": gallery, "to_credits": to_credits, "to_message": message, "popped": popped, "profile": profile, "profile_shown": profile_shown, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
+COMMANDS = {"window": window, "window_does": window_does, "new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "tree_changes": lambda: changes("tree_changes", tree), "sprite": sprite,
+            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "seen": seen, "opened": opened, "played": played, "looked": looked, "last_pictures": last_pictures, "press": press, "gallery": lambda: changes("gallery", gallery), "to_credits": to_credits, "to_message": message, "popped": popped, "profile": profile, "profile_shown": profile_shown, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
             "answer": answer, "ready": files_are_read, "record": record, "files": files, "screen": screen, "plain": plain, "letters": letters, "story": story, "to_big": to_big, "step_big": step_big, "big_shown": big_shown, "lines": lines, "corners": corners, "shown": shown, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
@@ -1651,12 +1664,12 @@ def the_game_file():
             for count in 9, 1, 1, 3, 4, 3, 5, 1, 20:
                 yield "steps", count, 0.0625, 0
                 yield from show()
-            yield ("tree",)
+            yield ("tree_changes",)
             yield "answer", BACK if big < 0 else ACCEPT, GAME_FILE, 0, 0, 0, max(big, 0), file, 7, 0, 0, 1, 7
             for count in 1, 2, 1, 1, 4, 5, 2, 1, 1, 10, 20:
                 yield "steps", count, 0.0625, 0
                 yield from show()
-            yield ("tree",)
+            yield ("tree_changes",)
     # Entered from each state that it tells apart and from another, with each kind of mark, and left again.
     kinds = [("000000", nothing, nothing, 0), ("111111", all_of_it, all_of_it, 0), ("000100", nothing, nothing, 0), ("110100", nothing, nothing, 0), ("111100", nothing, nothing, 1),
              ("110010", nothing, nothing, 0), ("111011", "00000000010", nothing, 0), ("111011", "00000000010", nothing, 1), ("111011", "0" * 10 + "4", nothing, 0),
@@ -1710,7 +1723,7 @@ def the_new_game_questions():
                 yield "screen", other, 11, state, 1, 1, a145, 1, 0.0, 0, 0.25, 0, *at_rest   # entered, and the change's first step
                 yield "steps", 1, 0.0625, 0
                 yield from show()
-                yield ("tree",)
+                yield ("tree_changes",)
                 for done in 0.0, 0.06, 0.12, 0.2, 0.24, 0.3, 0.45, 0.6, 0.7, 0.8, 0.93, 0.97, float("nan"):
                     for leaves in 0, 1:
                         yield "screen", state, 11 if leaves else other, other if leaves else state, 1, leaves, a145, 0, done, 1, -0.3, 0, *at_rest
@@ -1722,7 +1735,7 @@ def the_new_game_questions():
         yield "screen", state, others[0], GAME_FILE, 0, 0, 0, 0, 0.0, 1, 0.1, 0, *at_rest   # left at once
         yield "go", GAME_FILE, 0, 1
         yield from show()
-        yield ("tree",)
+        yield ("tree_changes",)
         for before in others:
             for file in 0, 1:
                 for function in ACCEPT, BACK, UP, DOWN, YES, NO:
@@ -1738,12 +1751,12 @@ def the_new_game_questions():
         for count in 1, 4, 5, 5, 10:
             yield "steps", count, 0.0625, 0
             yield from show()
-        yield ("tree",)
+        yield ("tree_changes",)
         yield "answer", function, state, 0, 0, 0, 0, 0, 3, 0, 0, 0, 1
     for count in 1, 4, 5, 5, 10:
         yield "steps", count, 0.0625, 0
         yield from show()
-    yield ("tree",)
+    yield ("tree_changes",)
 
 
 def the_ways_to_play():
@@ -1781,7 +1794,7 @@ def the_ways_to_play():
                 yield "steps", 1, 0.0625, 0
                 yield from show()
                 yield ("profile_shown",)
-                yield ("tree",)
+                yield ("tree_changes",)
                 yield ("parts",)
                 yield "screen", WAYS, before, GAME_FILE, 0, 0, 0, 0, 0.0, file, 0.1, 0, *at_rest   # left at once
                 yield "go", GAME_FILE, 0, 1
@@ -1813,7 +1826,7 @@ def the_ways_to_play():
                     yield "screen", other, 11, state, 1, 1, a145, 1, 0.0, 1, 0.25, 0, *at_rest
                     yield "steps", 1, 0.0625, 0
                     yield from show()
-                    yield ("tree",)
+                    yield ("tree_changes",)
                     for done in ways:
                         for leaves in 0, 1:
                             yield "screen", state, 11 if leaves else other, other if leaves else state, 1, leaves, a145, 0, done, 1, -0.3, 0, *at_rest
@@ -1864,13 +1877,13 @@ def the_ways_to_play():
                 yield "steps", count, 0.0625, 0
                 yield from show()
                 yield ("popped",)
-            yield ("tree",)
+            yield ("tree_changes",)
             yield "answer", ACCEPT, state, 0, 0, 0, big, 1, 3 if state in (HARD_SURE, FUSION_SURE) else 7, 0, 0, 0, 7
         for count in 1, 4, 5, 5, 10:
             yield "steps", count, 0.0625, 0
             yield from show()
         yield ("files",)
-        yield ("tree",)
+        yield ("tree_changes",)
 
 
 def the_file_options():
@@ -1914,7 +1927,7 @@ def the_file_options():
                 yield "steps", 1, 0.0625, 0
                 yield from show()
                 yield ("profile_shown",)
-                yield ("tree",)
+                yield ("tree_changes",)
                 yield ("parts",)
                 yield "screen", OPTIONS, before, GAME_FILE, 0, 0, 0, 0, 0.0, 2, 0.1, 0, *at_rest   # left at once
                 yield "go", GAME_FILE, 0, 1
@@ -1960,7 +1973,7 @@ def the_file_options():
         yield "screen", before, 11, CREDITS, 1, 1, 1, 1, 0.0, 2, 0.25, 0, *at_rest
         yield "steps", 1, 0.0625, 0
         yield from show()
-        yield ("tree",)
+        yield ("tree_changes",)
         yield ("parts",)
     for a145 in 0, 1:
         for done in ways:
@@ -1983,7 +1996,7 @@ def the_file_options():
                 yield "steps", count, 0.0625, 0
                 yield from show()
                 yield ("to_credits",)
-            yield ("tree",)
+            yield ("tree_changes",)
     yield "profile", 2   # what our side still writes is dropped, before the mode is entered anew and tells of it
 
 
@@ -2022,7 +2035,7 @@ def the_gallery():
                 yield "screen", before, 11, GALLERY, 1, 1, 0, 1, 0.0, 2, 0.25, 0, *AT_REST
                 yield "steps", 1, 0.0625, 0
                 yield from show()
-                yield ("tree",)
+                yield ("tree_changes",)
                 yield ("parts",)
                 yield "screen", GALLERY, before, OPTIONS, 0, 0, 0, 0, 0.0, 2, 0.1, 0, *AT_REST
                 yield "go", OPTIONS, 0, 1
@@ -2068,7 +2081,7 @@ def the_images():
         yield "press", BACK
         yield from run(20, 2)
         yield ("profile_shown",)
-        yield ("tree",)
+        yield ("tree_changes",)
         yield ("parts",)
         yield "go", GALLERY, 0, 1
     yield "plain", 14, GALLERY, IMAGES
@@ -2079,7 +2092,7 @@ def the_images():
     nothing, all_seen = "0" * 11, "4" * 11
     for won, seen in (nothing, nothing), ("31402" + "0" * 6, "31402" + "0" * 6), (all_seen, all_seen):   # nothing is new
         yield from enter(won, seen, 25)
-        yield ("tree",)
+        yield ("tree_changes",)
         yield ("parts",)
         for function in LEFT, RIGHT, RIGHT, ACCEPT, RIGHT, LEFT, *[RIGHT] * 11, LEFT, ARROW_LEFT, ARROW_RIGHT:   # past both ends
             yield "press", function
@@ -2120,7 +2133,7 @@ def the_images():
     yield from run(360, 3)
     yield from run(700, 2)
     yield ("profile_shown",)
-    yield ("tree",)
+    yield ("tree_changes",)
     yield from enter(all_seen, all_seen, 20)
     yield from leave()
 
@@ -2159,7 +2172,7 @@ def the_erasing():
                         yield "screen", ERASING, 11 if leaves else other, other if leaves else ERASING, 1, leaves, a145, 0, done, file, -0.3, 0, *at_rest
                         yield "steps", 1, 0.03125, 0
                         yield from show()
-            yield ("tree",)
+            yield ("tree_changes",)
         for to in GAME_FILE, FILES:   # left at once
             yield "screen", ERASING, GAME_FILE, to, 0, 0, 0, 0, 0.0, file, 0.1, 0, *at_rest
             yield "go", to, 0, 1
@@ -2186,7 +2199,7 @@ def the_erasing():
                 yield "steps", count, 0.0625, 0
                 yield from show()
             yield ("files",)
-            yield ("tree",)
+            yield ("tree_changes",)
 
 
 def the_copying():
@@ -2233,7 +2246,7 @@ def the_copying():
                             yield "steps", 1, 0.03125, 0
                             yield from show()
                 if file == 0:
-                    yield ("tree",)
+                    yield ("tree_changes",)
             for to in others:   # left at once
                 yield "screen", state, 11, to, 0, 0, 0, 0, 0.0, file, 0.1, 0, *at_rest, target
                 yield "go", to, 0, 1
@@ -2259,7 +2272,7 @@ def the_copying():
                         yield from show()
                 yield ("files",)
                 if state != FILES and is_used:
-                    yield ("tree",)
+                    yield ("tree_changes",)
 
 
 def the_story():
