@@ -29,6 +29,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/aim_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/held_player.h"
 #include "game/world/level_shapes.h"
@@ -1120,7 +1121,6 @@ void CSamusMovement::fall_ended() {
     jumps_off_wall = turned_by_wall = false;
 }
 
-// Left out: the dust (from 0x002CC6F8).
 void CSamusMovement::landed() {
     seconds_in_air = seconds_on_ground = 0;
     jumps_off_wall = turned_by_wall = false;
@@ -1135,6 +1135,10 @@ void CSamusMovement::landed() {
     crt::random();
     sound_of(*entity, kFalls, {.volume = 0.15f, .near = 500, .far = 3000, .pitch = 1.3f});
     sound_of(*entity, any_of({&kStep, &kOtherStep}), {.volume = 0.3f, .near = 500, .far = 3000, .pitch = 0.9f});
+    static const StringId kDust("actors/characters/samus/fx/groundlanding.bcptl");
+    auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+    if (!effects) return;
+    for (const Vector3& at : {Vector3{55, 0, 60}, Vector3{-25, 0, -70}}) effects->set_off_on_floor(kDust, "DC_Floor", at);   // each at one foot
 }
 
 }  // namespace msr::game

@@ -132,7 +132,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 
 **Left out by name:** 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), and
 0x2DD7F4 and 0x2DDD08 (round ground), the factor on the fastest fall (at 0x2C69B4),
-the dust of landing (in 0x2CC62C), and being put on the ground (0x2C5660, 0x2C4318, 0x2C4920). The blocks that break under her weight, and those that she breaks by touching them:
+being put on the ground (0x2C5660, 0x2C4318, 0x2C4920). The blocks that break under her weight, and those that she breaks by touching them:
 [blocks.md](blocks.md), "Under Samus" and "The Screw Attack".
 
 ## Samus jumps
@@ -278,7 +278,7 @@ about, so a spin goes on until she lands or does something else.
 | "relax" or "run" (0x2C89AC) | L held keeps "run" from being forced, unless the action says "WhileAimPressed" | done |
 | a jump (0x2CB7B0) | in the free aim straight up, with "fallanalog"; the gun's +0xB0 at 2 with +0xDA keeps her from a spin | done |
 | a jump begins (0x2CC388) | in the free aim a sound; the lock ends (0x2A1370), the gun takes back a shot that waits (0x2AB1A0) | done |
-| landing (0x2CC62C) | in the free aim sounds and dust; the gun is told (0x2AD274) | the sounds |
+| landing (0x2CC62C) | in the free aim sounds and dust, one puff at each foot, `groundlanding.bcptl` on the floor below `DC_Floor` (`CFXComponent::set_off_on_floor`); the gun is told (0x2AD274) | done |
 | her step (0x2C6478) | with the gun's +0xC8 set, "Set Action If Charging" names an action | done |
 | what she touches (0x2C9384, 0x2CAD70) | whether the gun's state lets her go through a creature | creatures aren't ported |
 | the camera (0x3366C0 to 0x336750) | in the free aim or locked on it looks 150 to the side and as high as the region allows, by the angle | done |

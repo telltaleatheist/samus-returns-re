@@ -80,6 +80,8 @@ class CFXComponent : public CComponent {
     void go_with_entity(HeldEffect& effect, const Vector3& at, const Vector3& angles) { put(effect, {at, angles, Link::kWithEntity, nullptr}, ""); }   // the same
     HeldEffect* begin_once(const StringId& path, bool made_ahead = true);                    // one that it doesn't keep, on until its last particle is gone; null: there is none. As at 0x00414A48
     HeldEffect* begin(const StringId& path) { return make(path, false, 0); }   // the same, on until who asked for it gives it back
+    // One that it doesn't keep: on the floor below the joint, that far beside it and turned as the joint is, until its last particle is gone. As at 0x002CC9B0
+    void set_off_on_floor(const StringId& path, const char* joint, const Vector3& at);
     void give_back(HeldEffect& effect);                              // such a one. @ 0x002661AC
     void end_and_let_go(const StringId& name);                       // no more are born, and it is given back after the last. 0x00267330, 0x002673EC
 

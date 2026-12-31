@@ -153,6 +153,36 @@ def oil_shown():
     return 0
 
 
+def dust_taken():
+    if guest.arg(0) != EFFECTS or guest.arg(1) or guest.arg(3):
+        raise SystemExit("dust from elsewhere")
+    guest.put(0x70813C, name(b"DC_Floor"))
+    movements.current.slipped.append("dust " + guest.texts[word(guest.arg(2))].decode())
+    return DUST
+
+
+def dust_put():
+    its = movements.current.slipped
+    if guest.arg(0) != EFFECTS or guest.arg(1) != DUST or guest.arg(2) != 3 or guest.arg(3) != word(name(b"DC_Floor")):
+        raise SystemExit("dust put elsewhere")
+    its[-1] += " DC_Floor" + movements.bits(*(guest.uc.reg_read(guest.arm.UC_ARM_REG_S0 + i) for i in range(6)))
+    return 0
+
+
+def dust_let_go():
+    if guest.arg(1) != DUST:
+        raise SystemExit("another effect than the dust")
+    movements.current.slipped[-1] += " flies"
+    found["puffs of dust as she lands"] += 1
+    return 0
+
+
+DUST = guest.RETURN + 0xA60
+for at, answers in ((0x2657FC, dust_taken), (0x269F7C, dust_put), (0x2673EC, dust_let_go)):
+    guest.CALLED[at] = answers
+    guest.HOOKS[at] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+for at, part in ((0x2CC95C, EFFECTS), (0x2CCBB0, 0)):                 # she has that part only while the dust is asked for
+    guest.uc.hook_add(guest.UC_HOOK_CODE, lambda *_, part=part: guest.put(movements.current.entity + 0x194, part), begin=at, end=at)
 guest.CALLED[0x1A058C] = oil_shown
 guest.uc.hook_del(guest.HOOKS.pop(0x5A9C7C))
 

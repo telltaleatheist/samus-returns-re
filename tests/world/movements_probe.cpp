@@ -76,6 +76,19 @@
 
 using namespace said_shapes;
 
+// What an entity's part for effects is asked for as she lands.
+std::string dust;
+
+namespace msr::game {
+
+void CFXComponent::set_off_on_floor(const StringId& path, const char* joint, const Vector3& at) {
+    dust += std::string("dust ") + path.c_str() + " " + joint;
+    for (const float value : {at.x, at.y, at.z, 0.0f, 0.0f, 0.0f}) add_number(dust, value);
+    dust += " flies\n";
+}
+
+}  // namespace msr::game
+
 namespace {
 
 struct Cartridge : file::Storage {
@@ -407,7 +420,9 @@ void say_touch(const char* what, const Touch& touch) {
     said += "\n";
 }
 
+
 void say_shared_effects() {
+    said += dust, dust.clear();
     for (Noted& each : noted) {
         const Vector3 scale = each.held->m_object.m_place.scale();
         for (const float value : {scale.x, scale.y, scale.z}) add_number(each.line, value);
@@ -635,7 +650,11 @@ int main() {
                 test_stick.now = {}, fill(bag, 0);
                 static SoundsNoted sounds;
                 entity->ways[static_cast<size_t>(Way::kAudio)] = &sounds;
-                if (made.player == 2) entity->ways[static_cast<size_t>(Way::kInput)] = &test_stick;
+                if (made.player == 2) {
+                    static CFXComponent& effects = *new CFXComponent;   // it stays to the end
+                    entity->ways[static_cast<size_t>(Way::kInput)] = &test_stick, entity->ways[static_cast<size_t>(Way::kFX)] = &effects;
+                    effects.entity = entity.get();
+                }
                 if (made.player == 3) entity->ways[static_cast<size_t>(Way::kInput)] = &balls_input, balls_life.m_hurts_in_flight = false, balls_input.m_is_deaf = false, balls_input.ignore_nothing(), balls_input.m_hearers.clear(), movement->prepare(), balls_look = std::make_unique<BallsLook>(*entity, dynamic_cast<CMorphBallMovement&>(*movement));
                 if (entity->way(Way::kMovement) != movement || entity->way(Way::kCollision) != colliders) return 1;
                 break;
