@@ -281,7 +281,7 @@ int main() {
         surroundings.start();
         for (const SurroundingsPreset& one : looks)
             if (one.m_name == StringId("exterior")) surroundings.apply(&one, true);
-        surroundings.step(1.0f / 30);
+        surroundings.step(1.0f / 30, nullptr, 0.0f);
         look_through(kSurface);
         step();
         step();

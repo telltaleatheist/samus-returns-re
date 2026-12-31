@@ -33,6 +33,9 @@ float world_fog_reach() {
 void turn_world_fog(bool on) {
     if (WorldItemDrawer* const drawer = world()) drawer->m_fog = on;
 }
+void turn_own_light_off() {
+    if (g_frame_drawing) g_frame_drawing->m_scene->set_own_light(false);
+}
 void set_world_fog_range(float start, float end) {
     if (WorldItemDrawer* const drawer = world()) drawer->set_fog(drawer->m_fog_color, start, end);
 }
@@ -52,9 +55,5 @@ void choose_picture_effect(PictureEffect which) {
         tell_world_effect(EffectNumber::kWhich, {static_cast<float>(which), 0, 0, 0});
     }
 }
-
-void step_player_light(float) {}
-void color_player_light(const float (&)[3][4]) {}
-void set_player_light_range(float, float) {}
 
 }  // namespace msr::game

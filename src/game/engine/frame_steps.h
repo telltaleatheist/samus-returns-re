@@ -1,5 +1,5 @@
-// What a frame calls that isn't ported, but for the drawing: each a function with the original's address, that does nothing or gives the answer
-// the game has at rest. They stand in the original's order. One that is ported moves to its own file, and its line goes.
+// What a frame calls, but for the drawing. Without an @ it isn't ported: a function with the original's address, that does nothing or gives the
+// answer the game has at rest. They stand in the original's order.
 #pragma once
 
 #include "game/math/vector3.h"
@@ -8,9 +8,9 @@ namespace msr::game {
 
 // Called by run_frame (0x001099AC).
 void step_sub_areas(float delta);              // 0x00146300, a crossing's
-void step_lighting(float delta);               // 0x00110718, the surroundings' step
+void step_lighting(float delta);               // @ 0x00110718, the surroundings' step
 void drop_unused_resources(bool now);          // 0x0010FE58: when not now, 20 frames after the last load
-bool player_position(Vector3* position);       // 0x001A5654, then Samus's +0x70, +0x80 and +0x90; false without Samus
+bool player_position(Vector3* position);       // @ 0x001A5654, then Samus's +0x70, +0x80 and +0x90; false without Samus
 void set_layer_player_position(unsigned layer, const Vector3& position);   // 0x0013D93C, the shader constant at 0x0070461C
 bool loading_screen_is_active();               // 0x001755F0, which the scripts know as IsLoadingScreenActive
 void gate_menu_input(float delta);             // 0x0010C5C8

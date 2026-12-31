@@ -397,7 +397,7 @@ void read_level_surroundings(const String& path) {
     forget_level_music();
     forget_surrounding_sounds();
     read_file((std::string(path.c_str()) + ".bmsev").c_str(), [](data::Bytes bytes) { return read_surroundings(bytes.data(), bytes.size(), &level->looks); });
-    turn_world_fog(level && level->looks.size());        // from 0x001644F4
+    if (g_surroundings) g_surroundings->begin_level(level && level->looks.size());
     read_file((std::string(path.c_str()) + ".bmses").c_str(), read_surrounding_sounds);
     read_file((std::string(path.c_str()) + ".bmsem").c_str(), read_level_music);
 }

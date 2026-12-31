@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/picture_effects.h"
+#include "game/graphics/player_light.h"
 #include "game/math/interpolate.h"
 #include "game/math/unit.h"
 
@@ -152,15 +153,18 @@ void SurroundingValues::go_to_picture_strength(float to, float speed) {
 
 void SurroundingValues::go_to_player_colors(const float (&to)[3][4], float speed) {
     set_off(kPlayerColors, speed);
+    float now[3][4];
+    const bool has_light = player_light_colors(now);
     for (int i = 0; i < 3; ++i) {
-        copy_held(to[0], m_player_colors[i].from);   // the first for all three
+        copy_held(has_light ? now[i] : to[0], m_player_colors[i].from);   // without a light the first for all three
         copy_held(to[i], m_player_colors[i].to);
     }
 }
 
 void SurroundingValues::go_to_player_range(const float (&to)[2], float speed) {
     set_off(kPlayerRange, speed);
-    for (int i = 0; i < 2; ++i) m_player_range_from[i] = m_player_range_to[i] = to[i];
+    if (!player_light_range(m_player_range_from)) std::copy_n(to, 2, m_player_range_from);
+    std::copy_n(to, 2, m_player_range_to);
 }
 
 void SurroundingValues::go_to_sky(const Vector3& to, float speed) {
@@ -186,8 +190,18 @@ void Surroundings::start() {
     g_drawer->set_depth_color({1.0f, 1.0f, 1.0f, -150.0f});
 }
 
-void Surroundings::step(float delta) {
-    step_player_light(delta);
+void Surroundings::begin_level(bool has_looks) {
+    turn_world_fog(has_looks);
+    m_has_light = true;
+    turn_own_light_off();
+    if (has_looks) return;
+    constexpr float kYellow[4] = {0.4f, 0.35f, 0.1f, 1.0f};
+    m_values.go_to_player_colors({{kYellow[0], kYellow[1], kYellow[2], kYellow[3]}, {kYellow[0], kYellow[1], kYellow[2], kYellow[3]}, {kYellow[0], kYellow[1], kYellow[2], kYellow[3]}}, 0.0f);
+    m_values.go_to_player_range({200.0f, 700.0f}, 0.0f);
+}
+
+void Surroundings::step(float delta, const Vector3* her, float now) {
+    step_player_light(*this, delta, her, now);
     m_values.step(delta);
 }
 

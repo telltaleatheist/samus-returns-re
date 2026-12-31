@@ -4,7 +4,7 @@
 #include "used_in_play.h"
 
 #include "game/camera/camera_component.h"
-#include "game/graphics/light_in_pass.h"
+#include "game/graphics/player_light.h"
 #include "game/graphics/surroundings.h"
 #include "game/math/matrix.h"
 #include "game/world/cutscene.h"
@@ -24,6 +24,14 @@ uint32_t lights() {
     PassObject* const* const all = g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_objects->all(&count);
     for (uint32_t i = 0; i < count; ++i) on += dynamic_cast<const LightInPass*>(all[i]) != nullptr;
     return on;
+}
+// The light that goes along with her: black, before her and above, and how far behind her it is.
+float light_is_behind() {
+    const PlayerLight* const held = g_surroundings->m_light;
+    if (!held) return 1e9f;
+    const SceneLight& light = *held->m_object.m_item->light();
+    const bool as_meant = held->m_object.m_on && !(light.m_diffuse[0] | light.m_diffuse[1] | light.m_diffuse[2]) && light.m_farthest == 0 && std::abs(light.m_place.z - at().z - 250) < 1 && std::abs(light.m_place.y - at().y - 100) < 200;   // she drops off the ship
+    return as_meant ? at().x - light.m_place.x : 1e9f;
 }
 bool has_own_look() { return !(g_surroundings->m_name == look_of_sub_area()); }
 bool level_camera() { const auto* const first = game_camera(game_entities())->first(); return first && !(first->m_name == StringId("ANIMATED")); }
@@ -78,10 +86,13 @@ bool arrives(uint32_t since) {
     if (since < over + 70) return false;
     if (since == over + 70) {
         check(level_camera() && !g_drawer->m_in_cutscene && !g_game->m_first_fade.m_is_out && menu().m_state == CIngameMenu::kPlay, "the level's camera has her, and the health and the map are there");
+        check(std::abs(light_is_behind()) < 1, "a light stands before her, and it is black");
         from = at().x;
     }
     push(1, 0);
     if (since < over + 90) return false;
+    std::printf("  the light is %.1f behind her\n", light_is_behind());
+    check(light_is_behind() > 10 && light_is_behind() < 300, "the light comes after her as she runs");
     return check(at().x > from + 100, "and she can be moved"), true;
 }
 
@@ -119,4 +130,4 @@ void each_step() {}
 
 }  // namespace
 
-int main() { return play("arrival-in-play", 2000, 1 + 9 + 4); }
+int main() { return play("arrival-in-play", 2000, 1 + 11 + 4); }

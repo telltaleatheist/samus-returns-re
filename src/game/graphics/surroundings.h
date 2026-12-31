@@ -9,6 +9,8 @@
 
 namespace msr::game {
 
+struct PlayerLight;
+
 // One of a level's looks, by name. Speeds are parts of the way in a second; one below a thousandth: at once.
 // @ 0x001A78A4, copied @ 0x001C71D4
 struct SurroundingsPreset {
@@ -77,8 +79,8 @@ struct SurroundingValues {
     void go_to_depth_color(const float (&to)[3], float depth, float speed);   // @ 0x001A9AC0
     void go_to_picture_color(const float (&to)[4], float speed);    // @ 0x001A9D9C
     void go_to_picture_strength(float to, float speed);             // @ 0x001A9D30
-    void go_to_player_colors(const float (&to)[3][4], float speed);   // 0x001A9B68, without a light
-    void go_to_player_range(const float (&to)[2], float speed);     // 0x001A9E1C, without a light
+    void go_to_player_colors(const float (&to)[3][4], float speed);   // @ 0x001A9B68
+    void go_to_player_range(const float (&to)[2], float speed);     // @ 0x001A9E1C
     void go_to_sky(const Vector3& to, float speed);                 // @ 0x001A9EBC
     void go_to_ground(const Vector3& to, float speed);              // @ 0x001A9F18
     void go_to_bloom(const Vector3& to, float speed);               // @ 0x001A9F74
@@ -128,13 +130,17 @@ struct Surroundings {
     static constexpr uint32_t k3dsSize = 0x1F8;
 
     void start();                                               // 0x0011066C, less its flags for sounds and scripts
-    void step(float delta);                                     // @ 0x00110718
+    void begin_level(bool has_looks);                           // in 0x001644F4, once its file was read
+    void step(float delta, const Vector3* her, float now);      // @ 0x00110718, with the player's place, null without one, and the seconds since the start
     void apply(const SurroundingsPreset* preset, bool at_once);   // @ 0x001D092C
 
     // +0x00 not kept, 4 bytes: the level's presets, sounds and music
     StringId m_name;                             // +0x04, the preset's
     SurroundingValues m_values;                  // +0x08
-    // +0x1D4 not kept, 36 bytes: the sounds, the player's light, and what scripts lock
+    // +0x1D4 not kept, 8 bytes: the sounds
+    PlayerLight* m_light = nullptr;              // +0x1DC, player_light.h
+    bool m_has_light = false;                    // +0x1E0, on from the first level on
+    // +0x1E1 not kept, 23 bytes: whether there is fog, and what scripts lock
 };
 extern Surroundings* g_surroundings;             // @ 0x0076F28C
 
@@ -146,10 +152,6 @@ void set_world_fog_reach(float reach);                  // @ 0x00155454
 float world_fog_reach();                                // @ 0x001D993C
 void turn_world_fog(bool on);                           // @ 0x001B73A8 with 0, 0x0058FD88
 void set_world_fog_range(float start, float end);       // @ 0x0012BB44
-
-// The light that follows the player, which isn't ported: these do nothing.
-void step_player_light(float delta);                    // 0x00120964
-void color_player_light(const float (&colors)[3][4]);   // the end of 0x001355BC
-void set_player_light_range(float nearest, float farthest);   // the end of 0x001357C4
+void turn_own_light_off();                              // 0x001B7478 with 0, the one the world begins with
 
 }  // namespace msr::game

@@ -19,6 +19,7 @@
 #include "game/graphics/draw.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/picture_pool.h"
+#include "game/graphics/player_light.h"
 #include "game/graphics/shader_list.h"
 #include "game/graphics/surroundings.h"
 #include "game/input/input_devices.h"
@@ -258,6 +259,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     menus->m_sheets.remove_all();   // in 0x00126AFC
     menus.reset();
     game::g_menus = nullptr;
+    game::delete_player_light(surroundings);   // while its pass is there
     game::g_surroundings = nullptr;
     game::g_shots.end();
     game::picture_pool().end();

@@ -283,7 +283,7 @@ has, in a straight line and at its own speed (0x1D092C sets off, 0x120C4C goes o
 | 2 | overall light | the drawer, +0x8C58 | falls on everything alike |
 | 3 | depth color, with a fourth number | the drawer, +0x8B88 | constant color 3. The fourth stands last in two of the vertex program's rows, and isn't mixed: it is there at once |
 | 4, 5 | a color of the picture and its strength | the drawer, +0x8B74 | constant color 5, which no shader takes |
-| 6, 7 | three colors and a range | the light that follows the player | nothing: black with range 0 in all 232 presets |
+| 6, 7 | three colors and a range | the light that follows Samus | black with range 0 in all 232 presets |
 | 8, 9 | sky and ground | the drawer, +0x8B98 and +0x8BA4 | light at the corners (0x19A2A4; [renderer.md](renderer.md)) |
 | 10 | bloom's color | +0x15C, then `PP_BLOOM_COLOR_FACTOR` | what glows: "The finished picture" |
 
@@ -308,15 +308,12 @@ its name and then seven blocks in this order, each with the numbers below, a cou
 
 All 232 presets have a count of 0 in every block. The original keeps the rows a list had when the count is 0 or less; the game always reads into a new list (0x14B4CC), so it doesn't show.
 
-**Compared with the original:** the values' step and applying a preset (`test_surroundings.py`); the fog's way to the world's pass and back, through the original's own pass, kind and drawer (`test_world_fog.py`); and the file's reader, on made-up files and on the
+**Compared with the original:** the values' step and applying a preset, with and without a light that follows Samus (`test_surroundings.py`); the fog's way to the world's pass and back, through the original's own pass, kind and drawer (`test_world_fog.py`); and the file's reader, on made-up files and on the
 cartridge's 19 (`surroundings_files.py`).
 
 **Who picks a preset:** the sub-area the player is in (0x15E3BC, by name through 0x164658), the script function `SetCurrentEnvironmentPreset` (0x2424AC), the actions of a cutscene's actors ([cutscenes.md](cutscenes.md)), and the code of file 738, a boss (0x39DF48, 0x39E378, 0x39F1E4).
 
-**Not ported:**
-
-- what picks a preset for the boss of file 738;
-- the light that follows the player: its step (0x120964), its colors (0x1355BC, 0x1A9B68) and its range (0x1357C4, 0x1A9E1C). `step_player_light`, `color_player_light` and `set_player_light_range` have its place and do nothing.
+**Not ported:** what picks a preset for the boss of file 738.
 
 ## The lights
 
@@ -352,7 +349,7 @@ with the farther one last. Then the sky's and the ground's color. The program's 
 
 - the script function `EnableDefaultLight` (0x233B94). No file on the cartridge has "DefaultLight" in it;
 - the start of a cutscene (0x1BA3F4), by a byte that its file gives, but the reader puts 0 there right after reading it (0x17646C): so it is switched off, and put back at the end (0x13FFB4);
-- the light that follows the player (0x1644F4), which switches it off.
+- the start of a level (0x1644F4), which switches it off, as the light that follows Samus takes over.
 
 So as far as was found, the game never has it on. `own_light_test.cpp` draws two models with it off and on.
 
@@ -361,8 +358,19 @@ with 6 (0x58F59C), for models with a stencil number: those are drawn first into 
 
 **A room's lights** come from its files: [scenery.md](scenery.md), "The lights".
 
-**Not ported yet:** the light that follows the player (0x120964, 0x1355BC, 0x1357C4, 0x1A9B68, 0x1A9E1C), whose colors and range the place's
-surroundings set.
+**The light that follows Samus** (`player_light.h`; 0x120964, before the surroundings' other values) shines from a point, 100 above her and 250 before her. It is made in the first step with a player, and stays to the game's end.
+
+- **Its way:** in each step it goes 7 times the step's length of the way to her. If its last step was more than a second ago, it is there at once.
+- **What it looks like** is up to the place: the light's color, one for each of the two highlights, and the two distances it falls off between (0x1355BC, 0x1357C4). A new preset lets them go over from what the light has now (0x1A9B68, 0x1A9E1C);
+  without a light yet they are there at once.
+- **It shines nowhere.** All 232 presets of the 19 files give it black and the distances 0 and 0. Only a level without any preset would have it warm yellow (0.4, 0.35, 0.1), from 200 to 700 (0x1644F4), and each of the 19 has some. Nothing else in the code
+  that was found gives it a color.
+- **It still counts** as a light on pixels, always seen as it has no end, and takes one of the 7 places. The levels' own all fall on corners ([scenery.md](scenery.md), "The lights"), so it takes none away from them.
+- **Where it stands shows all the same,** on one kind of surface. `mp_standardrefmtl00` takes the strength of what is mirrored in it from Fresnel's table by N·H (the first color's alpha), and H lies between the way to the light and the way to the eye.
+  A light's color isn't in that. Nine models have it: the crystals of Areas 3, 4 and 5 (`crystal0401`, `0404`, `0405`, `0406`, `0411`, `crystalpath01`), `rockdamage01`, `rockdamage01x5` and the Space Jump lying there. All other surfaces with that table look
+  it up by the eye alone. How much one sees of it wasn't looked at.
+
+Compared with the original (`test_player_light.py`, `test_surroundings.py`): its making, its way, the start of a level, and colors and distances on their way.
 
 ## Pictures and text
 

@@ -1047,7 +1047,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00120940	12	4	returns constant	150	enemies	high	file 150: reads its variable 0077BE10			
 0012094C	12	4	returns constant	669	world	high	file 669: reads its variable 0078EB88			
 00120958	12	4	returns constant	782	samus	high	file 782: reads its variable 007935A0	src/game/world/homing_movement.h CEnergyWaveMovement	registrations	
-00120964	744	32			graphics-engine	high	read: steps the light that follows the player			
+00120964	744	32			graphics-engine	high	read: steps the light that follows the player	src/game/graphics/player_light.cpp	player_light_goes_along_00120964 player_light_is_made_00120964	
 00120C4C	1136	44			graphics-engine	high	read: steps what a place's surroundings do to the picture	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 001210BC	12	4	returns constant	157	enemies	high	file 157: reads its variable 0077C1E4			
 001210C8	12	4	returns constant	784	bosses	high	file 784: reads its variable 007936B8			
@@ -1711,8 +1711,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001353F4	140	20		852	samus	high	class 00799010: sets its vtable			
 00135480	88			852	samus	high	file 852: between 001353F4 and 00135AA4	src/game/world/blocks.cpp Blocks::step	blocks	
 001354D8	228	48		852	samus	high	file 852: between 001353F4 and 00135AA4			
-001355BC	520	4		852	graphics-engine	high	read: colors the light that follows the player			
-001357C4	232	12		852	graphics-engine	high	read: sets the range of the light that follows the player			
+001355BC	520	4		852	graphics-engine	high	read: colors the light that follows the player	src/game/graphics/player_light.cpp	surroundings_step_00120C4C	
+001357C4	232	12		852	graphics-engine	high	read: sets the range of the light that follows the player	src/game/graphics/player_light.cpp	surroundings_step_00120C4C	
 001358AC	504	8		852	samus	high	file 852: between 001353F4 and 00135AA4	src/game/graphics/surroundings.cpp		
 00135AA4	132	20		852	samus	high	class 00799010: sets its vtable			
 00135B28	204	4		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/graphics/picture_pool.h PictureMovement	drop_looks	
@@ -2122,8 +2122,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00154AF4	44	4			unknown	none	no evidence			
 00154B20	44	4			unknown	none	no evidence			
 00154B4C	44	4			unknown	none	no evidence	src/game/graphics/picture_object.cpp	pictures_on_stages	
-00154B78	24				unknown	none	no evidence			
-00154B90	132	12			graphics-engine	weak	related code 0.77, strength 0.9: callers			
+00154B78	24				unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	player_light_goes_along_00120964	
+00154B90	132	12			graphics-engine	weak	related code 0.77, strength 0.9: callers	src/game/graphics/player_light.cpp	player_light_is_made_00120964	
 00154C14	104	8			unknown	none	no evidence	src/game/graphics/held_model.cpp HeldModel	model_component model_component_real	
 00154C7C	52	4			unknown	none	no evidence			
 00154CB0	44	4			unknown	none	no evidence			
@@ -2348,7 +2348,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00163F50	324	12			world	weak	related code 0.73, strength 1.8: callers	src/game/world/blocks.cpp BlockGroup::add	blocks blocks_real	
 00164094	220	12			world	weak	related code 0.71, strength 1.8: callers	src/game/world/blocks.cpp BlockGroup::BlockGroup	blocks blocks_real	
 00164170	900	28			world	weak	related code 0.61, strength 1.8: callers	src/game/world/blocks.cpp BlockGroup::finish	blocks blocks_real	
-001644F4	356	32			graphics-engine	high	read: reads a level's environment visuals			
+001644F4	356	32			graphics-engine	high	read: reads a level's environment visuals	src/game/graphics/surroundings.cpp	level_begins_with_its_light_001644F4	
 00164658	88				unknown	none	no evidence	src/game/world/level_loading_steps.cpp choose_look	arrival_in_play title_in_play	
 001646B0	204	4			world	weak	related code 0.67, strength 1.5: callers	src/game/world/level_music.cpp choose_level_music	level_music level_music_in_play	
 0016477C	84				world	weak	related code 0.69, strength 1.5: callers	src/game/world/surrounding_sounds.cpp choose_surrounding_sound	level_music surroundings_in_play	
@@ -3323,10 +3323,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A9A38	136	8			graphics-engine	weak	related code 0.82, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001A9AC0	112	4			graphics-engine	weak	related code 0.86, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001A9B30	56	4			graphics-engine	weak	related code 0.88, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
-001A9B68	456	4			graphics-engine	weak	related code 0.92, strength 1.8: callers			
+001A9B68	456	4			graphics-engine	weak	related code 0.92, strength 1.8: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C level_begins_with_its_light_001644F4	
 001A9D30	108	8			graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001A9D9C	128	8			graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
-001A9E1C	160	4			graphics-engine	weak	related code 0.92, strength 1.8: callers			
+001A9E1C	160	4			graphics-engine	weak	related code 0.92, strength 1.8: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C level_begins_with_its_light_001644F4	
 001A9EBC	92	4			graphics-engine	weak	related code 0.88, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001A9F18	92	4			graphics-engine	weak	related code 0.86, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001A9F74	72				graphics-engine	weak	related code 0.82, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
