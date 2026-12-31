@@ -1,0 +1,476 @@
+# From the Queen's room up to the last save station with the Baby, by a gamepad's buttons alone. It begins at the checkpoint that her death makes, with what the Queen's fight leaves. docs/area10.md, "On foot, from the Queen's room to the ship".
+# The words are in first_level.buttons and ridley.buttons. More: eaten<700: no block that only the Baby breaks is that near any more; missiles900, charges1200, shoots1200: she strikes or shoots at the nearest creature that she sees within so far, with missiles, the charged beam or the beam; beaten:Metroid=10, after begin: how many she has beaten.
+# Its last mark is where ridley.buttons takes over, which passes over its own begin.
+
+# The Queen's room
+none 60
+begin s100_area10 ST_Queen_001_Checkpoint ITEM_MORPH_BALL ITEM_WEAPON_BOMB ITEM_SPIDER_BALL ITEM_WEAPON_CHARGE_BEAM ITEM_WEAPON_POWER_BOMB_MAX=5 ITEM_WEAPON_POWER_BOMB_CURRENT=5 ITEM_WEAPON_ICE_BEAM ITEM_SPECIAL_ENERGY_SCANNING_PULSE ITEM_WEAPON_WAVE_BEAM ITEM_VARIA_SUIT ITEM_HIGH_JUMP_BOOTS ITEM_SPRING_BALL ITEM_SPECIAL_ENERGY_ENERGY_SHIELD ITEM_WEAPON_GRAPPLE_BEAM ITEM_SPECIAL_ENERGY_ENERGY_WAVE ITEM_WEAPON_SPAZER_BEAM ITEM_WEAPON_PLASMA_BEAM ITEM_SPECIAL_ENERGY_PHASE_DISPLACEMENT ITEM_GRAVITY_SUIT ITEM_SCREW_ATTACK ITEM_SPACE_JUMP ITEM_WEAPON_SUPER_MISSILE_MAX=5 ITEM_WEAPON_SUPER_MISSILE_CURRENT=5 ITEM_MAX_SPECIAL_ENERGY=1300 ITEM_METROID_COUNT=37 ITEM_MAX_LIFE=399 ITEM_CURRENT_LIFE=332 ITEM_WEAPON_MISSILE_MAX=87 ITEM_WEAPON_MISSILE_CURRENT=84 ITEM_CURRENT_SPECIAL_ENERGY=1300 beaten:Metroid=10
+none 60
+none free 1500
+left 24
+left 24
+left 24
+left 8
+left 90
+none free 3000
+
+# With the Baby, to the left and through the first wall of crystal
+left 24
+left 24
+left 24
+left 24
+left 24
+none eaten<700 600
+none 10
+
+# Up to the save station
+left 8
+left 24
+left 24
+left+b 16
+left ground 40
+left 24
+b 14
+left+b 10
+left 14
+none ground 40
+left 12
+left 12
+charges1200 50
+charges1200 50
+charges1200 50
+charges1200 50
+missiles1200 14
+charges1200 50
+missiles1200 14
+shoots1200 14
+charges1200 50
+none 10
+left 12
+charges1200 50
+right+x 12
+left+b 14
+none ground 30
+left+b 14
+none ground 30
+right+b 14
+left 6
+none ground 30
+right 8
+missiles1200 14
+down message 60
+a 4
+none 60
+a 4
+none 60
+a 4
+none 60
+a 4
+none 60
+mark saved
+
+# Up to the left
+right 8
+right+b 8
+right 5
+left+b 8
+right+b 8
+left 5
+right+b 8
+b 6
+right 5
+left+b 8
+left+b 8
+left ground 40
+left 8
+left 8
+missiles1200 14
+missiles1200 14
+missiles1200 14
+charges1200 50
+charges1200 50
+missiles1200 14
+missiles1200 14
+none 45
+none 10
+
+# It sees the wall overhead only as she aims up
+left 24
+left+b 16
+left 5
+left+b 8
+left+b 8
+left 5
+left+b 8
+right+b 8
+right 5
+b 6
+right ground 40
+left x<-11640 20
+l+up eaten<700 300
+
+# Up the shaft, and as a ball under the ceiling
+right x>-11530 30
+none 8
+b 14
+right+b 10
+right ground 40
+right 40
+right+b 16
+right 5
+right+b 8
+b 6
+left 5
+left+b 8
+right+b 8
+right 5
+left+b 8
+b 6
+left 5
+right+b 8
+none 5
+right+b 8
+right ground 40
+right x>-9420 60
+none ground 40
+right+b 16
+right 5
+right+b 8
+b 6
+right+b 8
+right ground 40
+right x>-8390 20
+right+b 16
+right 5
+left+b 8
+b 6
+left 5
+left+b 8
+right+b 8
+right ground 20
+right x>-8080 40
+right+b 6
+none 1
+down 2
+none 2
+down 2
+l+right 8
+l+right 10
+up* stands 40
+none 10
+none eaten<700 600
+
+# Through the wall there
+none 90
+right+b 16
+none 1
+down 2
+none 2
+down 2
+l+right 8
+l+right 10
+right 8
+up* stands 40
+right+b 8
+right 10
+
+# Before the next wall, which it eats from afar
+b 6
+right ground 40
+right x>-4900 60
+right 1
+none 10
+l+right eaten<900 300
+none 10
+
+# And before the one after it
+missiles1200 14
+right+x 12
+right x>-4250 40
+none 8
+l+right eaten<900 300
+none 10
+
+# Over the creatures to the recharge
+missiles900 20
+missiles900 20
+right 6
+right+b 16
+right ground 40
+right+b 16
+right ground 40
+right x>-2780 60
+b 14
+right+b 10
+right 14
+none ground 40
+right+b 6
+right ground 40
+left x<-2090 40
+none message 200
+a 4
+none free 300
+mark recharged
+
+# Right, and up the step
+right 8
+right+b 16
+right ground 40
+b 14
+right+b 10
+right 14
+none ground 40
+right x>2600 140
+none 6
+right+b 6
+right ground 40
+none 10
+l+right 60
+
+# Below the shaft to the elevator
+right x>3560 40
+right 3
+none 8
+b 6
+none 2
+right+b 14
+left 8
+none 20
+
+# The Spider Ball holds her under the ceiling of crystal until it is eaten
+right+b 6
+left+b 8
+left 5
+right+b 8
+right+b 8
+right 5
+left+b 8
+b 6
+left 5
+right+b 8
+right+b 8
+right 5
+right+b 8
+right ground 60
+right x>4720 40
+left 2
+none 8
+missiles1200 40
+missiles1200 40
+down 2
+none 2
+down 2
+none 2
+down ball 20
+right x>5000 60
+none 15
+b 8
+l+along 40
+l 70
+right x>5010 60
+none 15
+b 8
+l+along 40
+l eaten<750 80
+none 20
+none ground 60
+up* stands 40
+
+# Up to the elevator
+right+b 6
+b 6
+left 5
+left+b 8
+right+b 8
+right 8
+b 14
+right x>5300 100
+left+b 8
+right+b 8
+right ground 40
+right x>5760 60
+left+b 16
+left 5
+left+b 8
+left 5
+b 6
+right ground 40
+right 24
+right x>6480 40
+left 1
+none message 200
+a 4
+none area 1500
+none free 900
+none 30
+mark surface
+
+# The surface: up to the first wall, in the ceiling
+right 24
+left+b 16
+right 5
+b 6
+right+b 8
+none 35
+none 5
+
+# Up through it, and as a ball through the tunnel
+left 8
+left+b 16
+right 5
+right+b 8
+b 6
+right 5
+right+b 8
+none 1
+down 2
+none 2
+down 2
+l+right 8
+l+right 10
+l+along 110
+l+along 110
+l 35
+l 35
+none 5
+none ground 60
+up* stands 40
+
+# Down the other side; she waits before the pit, whose floor hurts
+b 14
+right+b 10
+right 14
+none ground 40
+b 14
+left+b 10
+left 14
+none ground 40
+right+b 16
+none 1
+down 2
+none 2
+down 2
+l+right 8
+l+right 10
+right 25
+l+along 40
+right x>-35300 60
+none ground 60
+up* stands 40
+missiles900 50
+right x>-34680 40
+none 8
+missiles900 50
+l+right eaten<650 200
+missiles900 14
+none 10
+right+b 16
+right 5
+right+b 8
+right ground 60
+
+# On over the next pit
+missiles900 14
+none 10
+right+b 16
+b 6
+right 5
+right+b 8
+right ground 60
+right+b 16
+right+b 8
+right ground 60
+missiles900 28
+
+# To the wall in the floor
+right x>-31750 60
+missiles900 14
+none 10
+right+b 16
+right 5
+right+b 8
+right ground 60
+missiles900 14
+none 10
+right x>-30200 60
+none 10
+
+# Through it, and on below
+none 90
+none ground 60
+right x>-28400 90
+b 14
+right+b 10
+right x>-26600 120
+right ground 60
+right x>-26400 60
+none 8
+l+right eaten<900 200
+
+# Before the wall in the next floor
+right 24
+right 8
+right+b 16
+right x>-25180 40
+none 8
+l+right eaten<900 200
+
+# Over its hole as a ball, to the recharge, and up the long shaft
+right x>-24980 40
+none 6
+down* ball 60
+l+along 10
+b 8
+l+along 40
+none 10
+up* stands 40
+right x>-24290 30
+none 6
+right+b 16
+right 5
+right+b 8
+right ground 60
+right x>-23470 20
+none message 200
+a 4
+none free 300
+left x<-23560 40
+left+b 16
+right 5
+left+b 8
+right+b 8
+right 5
+left+b 8
+right+b 8
+right 5
+left+b 8
+right+b 8
+right 5
+left+b 8
+right+b 8
+right 5
+left+b 8
+right+b 8
+right 5
+left+b 8
+right+b 8
+right 5
+left+b 8
+left 5
+left+b 8
+left ground 60
+none 6
+l+right eaten<1000 300
+
+# Over the shaft, and before the last wall
+none 12
+right+b 16
+right 5
+right+b 8
+right ground 60
+none 8
+l+right eaten<1000 300
+none 8
+right x>-21960 90
+none 20
+mark station

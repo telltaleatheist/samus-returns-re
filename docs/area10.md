@@ -6,11 +6,11 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 - **Tried** (2026-12-30): ours ran without a window, with Samus put at one of a level's own starting points, and the scripts' own functions called where no player could get to yet.
 - **Read:** taken from the levels' files, their scripts, the original's code, and a map of which places are joined, and by which doors and blocks. What doesn't say "tried" is only read.
-- **Walked** (2026-12-30): from the elevator up to the Queen's door with a gamepad's buttons and nothing else, below. From behind the Queen to the title too, below and in [ridley.md](ridley.md), "Played with the buttons alone". Nobody has walked from her death to the Baby.
+- **Walked** (2026-12-30): from the elevator up to the Queen's door with a gamepad's buttons and nothing else, below. From behind the Queen to the title too, below and in [ridley.md](ridley.md), "Played with the buttons alone". From the checkpoint that her death makes, the way to the title is one test (`queen_to_title`); the fight before it is another (`queen_beaten_in_play`, which goes on past that checkpoint).
 
 ## In short
 
-**The game can be finished,** as far as tests show: Ridley can be beaten, and from there it goes through the credits to the title (`ridley_beaten_in_play`). It is done with a gamepad's buttons alone from the last save station on (`ridley_by_buttons`).
+**The game can be finished,** as far as tests show: Ridley can be beaten, and from there it goes through the credits to the title (`ridley_beaten_in_play`). It is done with a gamepad's buttons alone from the Queen's death on (`queen_to_title`).
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
@@ -77,18 +77,20 @@ The buttons were found by a program, stage by stage, with many tries from save s
 
 ## On foot, from the Queen's room to the ship
 
-Walked on 2026-12-30, rows 7 to 10 of the way, in some seven minutes of the game's time. The Queen can't be beaten yet, so she began at the level's own starting point behind the fight, `ST_Queen_001_Checkpoint`, with 37 Metroids counted and what the walk above ends with. Played back in one go the buttons end at the same step, in the same place, with the same energy and missiles. A program found them, as those of the walk above.
+Walked on 2026-12-30, rows 7 to 10 of the way, in some seven minutes of the game's time. The Queen couldn't be beaten yet, so she began at the level's own starting point behind the fight, `ST_Queen_001_Checkpoint`, with 37 Metroids counted and what the walk above ends with. Played back in one go the buttons end at the same step, in the same place, with the same energy and missiles. A program found them, as those of the walk above.
 
 **She stands beside her ship** with 389 of 399 energy and 81 of 87 missiles, and Ridley hung in the air and did nothing then. The walk ends there. The fight from there on: [ridley.md](ridley.md), "Played with the buttons alone".
+
+**Walked again as a test** (2026-12-31): `queen_to_title`, with `tests/world/queen_to_surface.buttons`. It begins at that same starting point, the checkpoint that the Queen's death makes, with the same things and with ten Metroids beaten, without which the valve on the way is shut. She is at the last save station after some five minutes, with all her energy, 51 of 87 missiles, and both recharges used. `ridley.buttons` goes on from there without a new beginning: she saves, goes to the title and on with the file, beats Ridley, and the credits lead to the title. That is 32,000 steps in one run. Nothing is given to her on the way.
 
 1. To the left out of the Queen's room. The scene `metroidhatchlingintro` plays, and the Baby comes along.
 2. Through the first wall of crystal, up to `SaveStation_005`, where she saves, and on up through two more walls.
 3. Up and over to the right, through two walls that stand close together and two more, to the recharge. Then through four walls, up and to the right, to the elevator.
-4. On the surface up through one wall, down through the next, and to the right along the floor through five more, some of them among thorns.
+4. On the surface up through one wall, down through the next, and to the right along the floor through five more, some of them among thorns. The floor of the pits there hurts at every step, so she waits for the Baby before them.
 5. Up through another wall and to the right through the last one to `SaveStation_004`, where she saves again.
 6. Up the long shaft into the open, and over the hills to the right to `TG_Ridley1`.
 
-**What to do at a wall:** stand still where all of it that is in the way can be seen, and the way there too. Mostly that is the floor before it. At the last wall before the elevator the Baby didn't set out from either of two places on the floor, but did when she held on under the wall as a Spider Ball. The walk does that at some of the surface's walls too; whether a floor does there wasn't tried. The Baby needn't eat a whole wall. She goes through as soon as there is room.
+**What to do at a wall:** stand still where all of it that is in the way can be seen, and the way there too. Mostly that is the floor before it. At the last wall before the elevator the Baby didn't set out from either of two places on the floor, but did when she held on under the wall as a Spider Ball. The walk does that at some of the surface's walls too; whether a floor does there wasn't tried. At the wall over the first shaft (`x` -11,465, `y` 16,577) it is enough that she aims up: that moves the picture up, and the Baby sees the blocks. The Baby needn't eat a whole wall. She goes through as soon as there is room.
 
 **What this way needs** besides the Baby wasn't tried. The way used the Space Jump and the Spider Ball.
 
@@ -207,7 +209,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 20c | the credits, third part: Samus at the end, with the time she took and the suits that are now to be had (0x25EA80, 0x260AC4, 0x261B14, 0x262C88, 0x5A4018) | the picture that belongs to the time | **done**, 5.8 | 3 | 20b |
 | 21 | the end: saved as complete, `postcredits`, the way to the title screen | a finished game is one in the menu | **done**, 3.1 | 3 | 19, 20c |
 | 22 | on foot, Area 10 up to the Queen | with a gamepad's buttons alone | **done** | 5 | 1, 2 |
-| 23 | on foot, from the Queen to Ridley | the same | **done** with row 12, but not from her death on | 5 | 9, 12 |
+| 23 | on foot, from the Queen to Ridley | the same | **done**, `queen_to_title` | 5 | 9, 12 |
 
 **Rows 3 to 7, 9 and 15 to 19 were measured anew** (2026-12-30) without each class's registration, which was more than half of rows 3 and 4. Of row 3's 48.8 KB there are some 6 left to do for 3b, and 7.4 belong to rows 6, 8 and 9. Row 8 still has its first size.
 

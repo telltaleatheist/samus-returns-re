@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -187,6 +188,40 @@ const CEntity* find_nearest(float* angle) {
     return near;
 }
 
+bool sees_it(const CEntity& its) {
+    const Vector3 place = its.place.place();
+    for (const float up : {0.0f, 60.0f})
+        if (!wall_between(g_level_shapes->m_space, {at().x, at().y + 40}, {place.x, place.y + up})) return true;
+    return false;
+}
+// The nearest creature that lives and that she sees, if one is as near as that.
+const CEntity* find_foe(float within) {
+    const CEntity* near = nullptr;
+    for (const CEntity* const each : game_entities().m_stepped.m_entities) {
+        if (!each || !each->on || each->is_going || !each->way(Way::kAI) || only_hangs(*each)) continue;
+        const CLifeComponent* const life = life_of(*each);
+        const Vector3 place = each->place.place();
+        const float far = std::hypot(place.x - at().x, place.y - at().y);
+        if (life && !life->is_dead() && far < within && sees_it(*each)) near = each, within = far;
+    }
+    return near;
+}
+// What she holds in this step to beat it: she strikes one that attacks near her, and else shoots at it, with missiles as long as there are any, or with the beam, charged or not.
+std::string beats_foe(const std::string& with, float within, uint32_t since) {
+    static uint32_t blow = 0, charging = 0;
+    const CEntity* const foe = who() ? find_foe(within) : nullptr;
+    if (!foe) return "none";
+    const Vector3 place = foe->place.place();
+    const float x = place.x - at().x, y = place.y - at().y, far = std::hypot(x, y);
+    if (actions_of(*foe).find("attack") != std::string::npos && far < 260 && step_now > blow + 26) blow = step_now;
+    if (blow && step_now - blow < 4) return x < 0 ? "left+x" : "right+x";
+    const std::string aims = "l+@" + std::to_string(std::atan2(y - 40, x) * 57.29578f);
+    const bool has_missiles = with == "missiles" && amount("ITEM_WEAPON_MISSILE_CURRENT") > 0;
+    if (has_missiles || with == "shoots") return charging = 0, aims + (has_missiles ? "+r" : "") + (since % 8 < 4 ? "+y" : "");
+    if (++charging > 45 && far < 700) charging = 0;
+    return aims + (charging ? "+y" : "");
+}
+
 void tell_state() {
     if (!who()) return std::printf("step %u: no Samus, mode %s\n", step_now, g_game->m_mode ? g_game->m_mode->m_name.c_str() : "none"), void();
     std::printf("step %u %s: %.0f %.0f%s%s%s%s energy %.0f missiles %.0f/%.0f  %s\n", step_now, g_game->m_scenario.c_str(), double(at().x), double(at().y), on_ground() ? "" : " in the air", is_ball() ? " ball" : "", is_free() ? "" : " NOT FREE",
@@ -260,8 +295,11 @@ namespace {
 struct Command {
     std::string text;
     std::string (*player)() = nullptr;               // says in each step what is held (ridley_player.h)
+    std::string beats;                               // missiles, charges or shoots: at the nearest creature that she sees
+    float within = 0;                                // and how near it has to be
     float x = 0, y = 0;                              // the stick
     bool at_nearest = false;                         // it follows the nearest creature
+    bool taps = false;                               // the stick up or down, again and again
     float along = 0;                                 // the Spider Ball, along what it holds on to: 1 is to the right on a floor
     std::vector<std::pair<int, bool>> buttons;       // each held, or pressed again and again
     std::string until;                               // empty: for `most` steps
@@ -273,6 +311,7 @@ std::optional<Command> now;
 uint32_t since = 0;
 std::vector<std::string> done;                       // the lines, to be written into a file
 
+constexpr const char* kBeats[] = {"missiles", "charges", "shoots"};
 bool read_controls(const std::string& text, Command& to) {
     std::istringstream words(text);
     for (std::string one; std::getline(words, one, '+');) {
@@ -280,10 +319,11 @@ bool read_controls(const std::string& text, Command& to) {
         if (again) one.pop_back();
         if (one == "none") continue;
         if (one == "left" || one == "right") to.x = one == "left" ? -1 : 1;
-        else if (one == "up" || one == "down") to.y = one == "down" ? -1 : 1;
+        else if (one == "up" || one == "down") to.y = one == "down" ? -1 : 1, to.taps = again;
         else if (one == "@near") to.at_nearest = true;
         else if (one == "goes_to_ridley") to.player = goes_to_ridley;
         else if (one == "fights_ridley") to.player = plays_ridley;
+        else if (const auto of = std::ranges::find_if(kBeats, [&](const char* each) { return one.rfind(each, 0) == 0 && one.size() > std::strlen(each); }); of != std::end(kBeats)) to.beats = *of, to.within = std::strtof(one.c_str() + to.beats.size(), nullptr);
         else if (one == "along" || one == "back") to.along = one == "along" ? 1 : -1;
         else if (one[0] == '@') {
             const float angle = std::strtof(one.c_str() + 1, nullptr) * 0.017453292f;
@@ -307,6 +347,13 @@ bool holds(const Command& command) {
     if (command.until == "energy" || command.until == "missiles") {
         const float value = command.until == "energy" ? energy() : amount("ITEM_WEAPON_MISSILE_CURRENT");
         return who() && (command.than == '>' ? value > command.bound : value < command.bound);
+    }
+    if (command.until == "eaten") {                  // no block that only the Baby breaks is left that near
+        if (g_level_blocks)
+            for (const auto& group : g_level_blocks->m_groups)
+                for (const Block& each : group->m_blocks)
+                    if (group->m_on && each.m_kind == BlockKind::kBaby && each.m_state != BlockState::kBroken && std::hypot(each.m_at.x + 50 - at().x, each.m_at.y + 50 - at().y) < command.bound) return false;
+        return true;
     }
     if (command.until == "ground") return on_ground();
     if (command.until == "air") return who() && !on_ground();
@@ -428,6 +475,10 @@ void begin_in(std::istringstream& words) {
     game.m_board.set(String("GAME").hash(), StringId("DNAMechIntroDone"), true);   // the first seal of all has been seen
     for (std::string one; words >> one;) {
         const size_t is = one.find('=');
+        if (one.rfind("beaten:", 0) == 0) {          // how many of a kind of creature she has beaten
+            game.m_board.set(String("DEFEATED_ENEMIES").hash(), StringId(one.substr(7, is - 7).c_str()), std::atoi(one.c_str() + is + 1));
+            continue;
+        }
         game.m_board.set(String("PLAYER_INVENTORY").hash(), StringId(one.substr(0, is).c_str()), is == std::string::npos ? 1.0f : std::strtof(one.c_str() + is + 1, nullptr));
     }
     game.ask_for_mode(String("INGAME"));
@@ -449,7 +500,7 @@ bool obeys(const std::string& line) {
     if (what == "sees") return words >> name, sees(name), done.push_back(line), true;
     if (what == "came") return expect_came(words), done.push_back(line), true;
     if (what == "expect") return expect(words), done.push_back(line), true;
-    if (what == "begin") return begin_in(words), done.push_back(line), true;
+    if (what == "begin") return who() ? void() : begin_in(words), done.push_back(line), true;   // passed over as she comes from another file's end
     if (!asks) return false;
     float across = 2000, up = 900, wide = 50;
     if (what == "map") words >> across >> up >> wide, draw_map(across, up, wide);
@@ -503,6 +554,7 @@ void at_step(uint32_t frame) {
         now->x = now->y = 0, now->buttons.clear();
         if (const std::string held = now->player(); !read_controls(held, *now)) fail("the player's controls aren't known: " + held);
     }
+    if (!now->beats.empty()) now->x = now->y = 0, now->buttons.clear(), read_controls(beats_foe(now->beats, now->within, since), *now);
     if (now->along != 0) {
         const auto* const ball = who() ? dynamic_cast<const CMorphBallMovement*>(who()->way(Way::kMovement)) : nullptr;
         now->x = now->along, now->y = 0;
@@ -514,7 +566,7 @@ void at_step(uint32_t frame) {
     }
     const auto axis = [](float value) { return Sint16(std::lround(value * 32767)); };
     SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, axis(now->x));
-    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, axis(-now->y));
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, axis(now->taps && since % 12 >= 5 ? 0 : -now->y));
     std::vector<int> down;
     for (const auto& [button, again] : now->buttons)
         if (!again || since % 8 < 4) down.push_back(button);
