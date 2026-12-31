@@ -29,7 +29,8 @@ void play_camera_around(CEntity& around, NamedValues& given, bool corner, const 
         else if (given.get(name.hash(), &text)) options.set(name, std::string(text.c_str()));
     }
     String file;
-    given.get((corner ? kCorner : kFile).hash(), &file);
+    given.get(kFile.hash(), &file);
+    if (corner) given.get(kCorner.hash(), &file);    // without one it stays the usual one
     part->play_file(options, StringId(file.c_str()), &around, calls);
 }
 

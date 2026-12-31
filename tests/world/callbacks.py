@@ -376,7 +376,7 @@ def of_model(rng, kind, parts, materials):
     if kind in (CAMERA_ENDS, OFF):
         return []
     if kind in FILES:
-        return [("AnimationPath", "s", "one.bccam"), ("AnimationPathCorner", "s", "corner.bccam")]
+        return [("AnimationPath", "s", "one.bccam"), ("AnimationPathCorner", "s", "corner.bccam")][:rng.choice((1, 2, 2))]
     if kind == SHAKES_NO_MORE:
         return [("Preset", "s", rng.choice((*PRESETS, *PRESETS, "neither", ""))) for _ in range(rng.random() < 0.9)]
     if kind == SHOWN:
