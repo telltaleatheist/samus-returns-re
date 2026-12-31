@@ -1,0 +1,122 @@
+# Gift bags
+
+The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is the groundwork: what the original has, where ours stands, and a cut into stories. **None of it is written yet.** Read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31; nothing was run for it.
+
+## Decided, suggested, open
+
+**Decided:**
+
+- Every 30 minutes of play bring a bag. Common ones hold refills of our own (energy, missiles), rare ones the original's permanent gifts.
+- Everything can be had by the time a whole game is played through. A permanent gift stays with that save.
+- A bag waits in the menu and pulses softly until it is looked at. Nothing opens by itself, and nothing interrupts play.
+- What is in a bag is seen before it is used, and it can be used at any time, in a boss fight too. That refills change the balance a little is accepted.
+- It sits where the button for amiibo is. A setting has three ways: won by playing (the default), all open, none. "None" is exactly the original without a figure.
+- One screen only.
+
+**Suggested so far,** not decided:
+
+- Super missiles, power bombs, Aeion and the Metroid finder as common bags too.
+- 28 bags in an order that is shuffled once for each save: 7 permanent and 21 common, so 14 hours. The Reserve Tanks come in the first half, Fusion Mode and the Gallery in the second. After the 28th only common ones come.
+- Bags of a kind stack, with a number. A Reserve Tank asks before it goes in. A refill that would do nothing is refused or asks.
+
+What is open stands at the end.
+
+## What the original has
+
+| figure (its number in the code) | in play, by the pause menu | at the title |
+|---|---|---|
+| 0 | Reserve Tank for missiles; Gallery: concept art | the same for a chosen file |
+| 1 | Reserve Tank for energy; Gallery: music | the same |
+| 2 | Reserve Tank for Aeion; Gallery: art of Metroid II | the same |
+| 3 | marks the next Metroid on the map, as often as one likes | Fusion Mode |
+
+### Who gives it
+
+- **The page for amiibo** in the pause menu is state 16 (0x4507E8; its step 0x453638 sees which figure it is). Tanks: 0x492484 (energy), 0x495B48 (Aeion), 0x495CD4 (missiles). Each looks whether the tank and the Gallery's part are there already.
+- **A tank asks first** (state 27, 0x47782C, "#GUI_AMIIBO_RESERVE_TANK_WARNING"). Yes (0x47F4C4, 0x49AB4C) sets it as there and fills it.
+- **The Gallery's part follows the tank** (0x49B64C), **but only if the file's game was finished once** (`GAME_COMPLETED`). Else only a message says so.
+- **The Metroid:** state 23 (0x47E86C, 0x483B04) moves the map there, and the mark appears.
+- **At the title** state 28 (0x4AC888, its step 0x4AD72C) does the same for a file that is chosen in 47 and 48, and 49 (0x4DF588) gives it. The Gallery wants a finished game there too.
+- **Fusion Mode** (0x4DDE10) is set for the file at once, finished or not. But only a new game over a finished one offers the ways to play, so it can't be used before the ending ([menus.md](menus.md), "The ways to play").
+- **The page's button** is lit once `AMIIBO_MENU_UNLOCKED` is set, by `Game.UnlockAmiiboMenu` (0x2305B8), after the first larva.
+
+### What each does, and what is missing
+
+| gift | what it does | where it is kept | ported | missing |
+|---|---|---|---|---|
+| **Reserve Tanks** | fills up once as she runs out: energy at none, Aeion at none, missiles or super missiles after the last one. Then it is empty until she recharges what it is for at a station or the ship | `ITEM_RESERVE_TANK_LIFE_`, `_SPECIAL_ENERGY_`, `_MISSILE_`, each `ACTIVE` and `FULL`: in the save's `GAME`, and in the profile's `SETTINGS` | that they are refilled (`fill_reserve_tank`), the scripts' three functions, the two pictures on the page of what she has, the saving, how much each holds (`CTunableReserveTanks`) | that they fill her up: 0x382A18, 0x49CE14 (energy), 0x48EB2C, 0x18C994 and a branch of 0x168724 (Aeion), 0x48A420 and branches of 0x252170 and 0x2F82B8 (missiles), 0x5BD534 (Aeion with what its tank holds, for abilities that ask how much is left), 0x1BB840 (empties one) and small ones: some 1.6 KB. In the HUD 0x498900 (1.6 KB), and 0x498F50 (2.6 KB), in which a tank fills her up step by step with the panels locked |
+| **Metroid finder** | marks the next Metroid of the level | where it keeps the mark wasn't checked; no setting says that a player has it | nothing | finding it 0x4E7034 (2.7 KB); the mark 0x16C32C, 0x18F6FC, 0x508C7C and the rest of 0x18E534 (some 1.9 KB and that rest); that it goes with the Metroid 0x1F58B0, 0x204CD4 (1.2 KB); state 23 (4.8 KB), which moves the 3DS's map and isn't needed with ours |
+| **Fusion Mode** | a third way to play | `FusionMode` in the profile's `SETTINGS`: it belongs to the file, not to one game | all of the mode, and its button at a new game | only that something sets it |
+| **Gallery: Metroid II, concept art, music** | three more buttons in the Gallery | `GalleryMetroidIIUnlocked`, `GalleryConceptArtUnlocked`, `GalleryMusicUnlocked`, and a `...Seen` each, in the profile's `SETTINGS` | the menu with its buttons and their marks | what is behind them: states 31 and 32 (2.7 KB each, nearly the same code) and 33 (2.7 KB). In the one view they need the place that state 30 has |
+
+**Not needed in ours,** as they are about the reader and its figures: state 16 (6.2 KB), 24 (4.9 KB) and 27 (4.8 KB) of the pause menu, and 28, 47, 48 and 49 of the title (14.8 KB). Whether they are ported for preservation is a question of its own. The texts of the original speak of figures, so ours need their own, in `strings.csv`.
+
+The original has no refill among its gifts. But all that ours need is there: `CUsableComponent::fill_life`, `fill_special_energy` and `fill_ammunition`, which the ship and the stations use. The last fills missiles, super missiles and power bombs at once, and each of the three fills its Reserve Tank too; a bag needs them one by one.
+
+## The time played
+
+- **`GameObject::m_time_played`** (+0x3B0), in seconds. It is counted in play and in cutscenes, by at most one second a step (`count_time_played`). It stands still in the pause menu, under a message, and at the title.
+- **It is kept with each checkpoint and save** as `TotalPlayTime` in `GAME`, if it differs by a second or more. A new game begins at 0 (`Game.ResetTotalPlayTime`).
+- **It goes back after a death,** to what the checkpoint has (`go_back_to`), and with a reload to what the save has.
+- **So it can count the half hours:** `floor(time / 1800)` bags are due, less those that were given. No clock of our own is needed. As long as the bags are kept in the same place as the time, both go back together: nothing is won twice, and nothing is lost.
+- **Very long games:** it is a float, so past some 73 hours it counts 6 percent too little, past 146 hours nearly twice too much, and past 291 hours at 30 steps a second it stands still. That is the original's. It touches only common bags.
+
+## Where a player finds them
+
+| place | what is there today | what a bag needs there |
+|---|---|---|
+| the pause menu's second button (`kPauseAmiibo`) | dark and passed over until `AMIIBO_MENU_UNLOCKED`; pressed, only the log says something | lit once there is a bag, a number for several, the pulse while one wasn't looked at |
+| behind it, state 16's place | nothing | **our page:** the kinds with their numbers, what the chosen one does, and Use. In the one view it lies in the middle of the darkened view, as every page. `src/upgrades/loudness_page.cpp` is a page of our own to go by |
+| the page of what she has (R) | the Reserve Tanks, full or empty | nothing |
+| the HUD | no tanks | the three tanks of the original |
+| a file's options at the title | the button for amiibo isn't shown, and state 28 is missing | with "all open" a list of what the file has, or nothing |
+| the Gallery | three buttons that lead nowhere | states 31 to 33 |
+| a new game over a finished one | without Fusion Mode a small button with the amiibo's sign, which leads nowhere | say how it is won, or show no button |
+
+The pulse should be only in the menu, as decided. After the first larva the original says that the amiibo option is unlocked: that text must be ours, or not come at all while there are no bags.
+
+## Keeping our own counts
+
+**Suggested: a section of our own in the game's blackboard,** beside `GAME`, with the order of the bags, how many were given, how many of each common kind are left, which permanent ones wait, and which kinds were looked at.
+
+- **It goes along by itself** with checkpoint, death, save and copy, as the time does: these take over whole sections (`take_from`, `copy_from`). A new game empties the board, so it begins its own count. It has to be marked as changed when it is written, as `Blackboard::set` does.
+- **What we have now can read it.** A file is a count of sections, each with its id; `Blackboard::read` adds each one, known or not, and writes it back. A section that no package names goes into the default package's file. By the code the original does the same (0x24C0F4, 0x1A4534), so the save should go back to a console; that wasn't tried.
+- **With the setting at "none"** nothing reads or writes it, and a game that never had bags has the original's files byte for byte. One that had them keeps the section unread, and it goes on when the setting is turned back.
+- **Not in the profile's `SETTINGS`:** that doesn't go back after a death, so bags and time would drift apart. **Not in a file of our own** in the save's folder either: that would need its own copying, erasing and keeping of the save before.
+- **The order itself is kept,** not only a number that it is made from. So a later change of how it is shuffled doesn't change a game that is under way. It must not come from the game's own random numbers, or play would differ from the original's.
+- **Gallery and Fusion Mode go into the profile at once,** as in the original, and so don't go back after a death, though their bag does. Opening it again then changes nothing. If the file has them already from an earlier game, a common bag takes their place.
+- **Reserve Tanks need nothing more:** the original keeps them with the save. A new game over an old one takes them away, as in the original.
+- **A save from before the bags** has no section. The order is made then, and all bags that its time is worth are due at once.
+
+## The stories
+
+Until the last one the setting stays at "none" by itself, so that nobody finds a bag that can't be opened.
+
+| | story | points | what a player gets |
+|---|---|---|---|
+| 1 | Bags are counted and kept: the order, the half hours, the section, the setting. Tests with death, reload, copy, an old save, and "none" byte for byte | 3 | nothing to see yet |
+| 2 | The page behind the second button, with the refills | 5 | the first bags: a refill for whenever it is needed |
+| 3 | The button's number and pulse, and our own text after the first larva | 2 | sees that something waits |
+| 4 | Reserve Tanks fill her up, and their bag asks before it goes in | 3 | a second chance at no energy, and no empty launcher |
+| 5 | The tanks in the HUD, their flash and how they fill her up there | 3 | sees what is left in reserve |
+| 6 | The Metroid finder, marked on our map | 5 | no more searching for the last one |
+| 7 | The Gallery's art: states 31 and 32, their place in the one view, their two bags | 3 | two collections of pictures |
+| 8 | The Gallery's music: state 33, its place, its bag | 3 | a music player |
+| 9 | Fusion Mode's bag, and what the third button says without it | 2 | the hardest way to play |
+| 10 | "All open", the title's side of it, and the default to "won by playing" | 2 | everything at once for who wants that |
+
+31 points. 1 to 3 already make a game of it. 4 comes before 5, as the HUD only shows what 4 does. 6 to 9 don't rest on each other.
+
+## Open
+
+Each with what I would do without an answer.
+
+1. **Is what opens only after the ending worth winning before it?** In the original the Gallery's parts can't be had before the ending, and Fusion Mode can't be used before. *Default:* the Gallery opens at once; Fusion Mode is kept, and its bag says that it waits for the next new game after the ending.
+2. **Are 14 hours too long?** Someone who is done sooner misses permanent gifts. How long a whole game takes wasn't checked. *Default:* the permanent ones all lie within the first 20 bags, 10 hours, and what is still missing is given with the ending.
+3. **Are super missiles, power bombs and Aeion in it, and the Metroid finder?** *Default:* yes, all four. A kind that she can't use yet isn't drawn; energy or missiles take its place.
+4. **How much does a refill fill?** *Default:* all of its one kind, but not the Reserve Tank.
+5. **What of a bag that would do nothing?** *Default:* it can't be used, and the page says why.
+6. **Does an old save get all its bags at once?** *Default:* yes.
+7. **What does "none" do with what was won already?** *Default:* tanks, Gallery and Fusion Mode stay, as they would after a figure; bags that weren't opened wait unseen.
+8. **What does "all open" open?** *Default:* the three tanks can be put in, the finder is there without limit, Gallery and Fusion Mode are open; no refills. It is written into the save only as each is used.
+9. **Are the pages for the figures ported for preservation?** *Default:* no, as with the 3DS's other hardware; they are noted here.
