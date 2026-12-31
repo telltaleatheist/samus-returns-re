@@ -40,6 +40,7 @@
 #include "platform/input/button_names.h"
 #include "platform/settings/settings.h"
 #include "platform/text/strings.h"
+#include "upgrades/gift_page.h"
 #include "upgrades/loudness_page.h"
 #include "upgrades/map_cursor.h"
 #include "upgrades/station_choice.h"
@@ -275,6 +276,7 @@ int main(int argc, char** argv) {
         msr::g_station_choice_help = [with_signs] { return with_signs("map.station_choice"); };
         msr::g_map_words = [with_signs](const std::string& what) { return with_signs("map." + what); };
         msr::g_loudness_words = [with_signs](const std::string& what) { return with_signs("sound." + what); };
+        msr::g_gift_words = [with_signs](const std::string& what) { return with_signs("gifts." + what); };
         msr::SoundSettings loudness = settings.sound;
         const auto keep_loudness = [&loudness, &settings_file, &say] {
             if (!msr::remember_loudness(settings_file, loudness)) say(stderr, {"settings.not_written", {{"file", settings_file}}});

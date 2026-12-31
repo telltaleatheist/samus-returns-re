@@ -123,6 +123,7 @@ void CIngameMenu::enter_pause() {
     }
     m_amiibo_is_unlocked = false;
     g_game->m_board.get(kGame.hash(), kUnlocked, &m_amiibo_is_unlocked);
+    m_amiibo_is_unlocked |= g_has_gifts && g_has_gifts();
     choose_pause_button(m_chosen_in_pause, true, false, false);
     m_back.turn_off(true);
     m_accept.turn_off(true);
@@ -194,6 +195,7 @@ void CIngameMenu::accept_pause() {
         if (!g_open_pins_page) return log_once("The pause menu was asked for the map's pins, and this run has no map for them");
         return g_open_pins_page();
     }
+    if (kPages[which] == kAmiiboPage && g_open_gift_page && g_open_gift_page()) return;
     if (find_state(kPages[which])) choose_pause_button(PauseButton(which), false, true, false);
     go_to_state(kPages[which], true, false, true);
 }
@@ -289,6 +291,7 @@ void CIngameMenu::restart(bool at_save) {
 
 std::function<void()> g_open_controls_page;
 std::function<void()> g_open_pins_page;
+std::function<bool()> g_open_gift_page, g_has_gifts;
 
 // Not while the game is paused, a cutscene plays or the picture fades, nor while she is dead or does what START may not break into. Left out: the tutorials' queue
 // (of the object at *0x0076F220), and a switch of the game's (+0xC61 of *0x0076F320).

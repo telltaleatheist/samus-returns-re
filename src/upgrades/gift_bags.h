@@ -1,5 +1,7 @@
 // Ours: the gift bags in the game that runs. Every half hour of play brings one, and what is won is kept in the game's own blackboard, so it goes back with the time after a death. docs/gift-bags.md.
 #pragma once
+#include <vector>
+
 #include "platform/settings/settings.h"
 #include "upgrades/gift_order.h"
 
@@ -14,7 +16,13 @@ public:
 
     void step();                                          // once a step
     GiftBook book() const;                                // of the game now
-    void use(GiftSetting setting) { setting_ = setting; }
+    void set(GiftSetting setting) { setting_ = setting; }
+    bool are_won() const { return setting_ == GiftSetting::kPlay; }
+
+    enum class Use { kYes, kFull, kNotNow, kLater };      // kFull: it would do nothing; kNotNow: she has nothing that it fills; kLater: this version can't open it
+    Use can_use(Gift gift) const;
+    bool use(Gift gift);                                  // whether it could; then there is one less
+    void look_at(const std::vector<Gift>& gifts);         // they aren't new any more
 
 private:
     void finish(game::Blackboard& saved);

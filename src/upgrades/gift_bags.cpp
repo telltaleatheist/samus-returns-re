@@ -4,9 +4,12 @@
 
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/script/script_host.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
+#include "game/world/life_component.h"
+#include "game/world/special_energy_component.h"
 
 namespace msr {
 namespace {
@@ -44,6 +47,37 @@ bool is_of_use(Gift gift) {
     }
 }
 
+struct Ammunition {
+    const char *now, *most;
+};
+const Ammunition* ammunition_of(Gift gift) {
+    static constexpr Ammunition kMissiles{"ITEM_WEAPON_MISSILE_CURRENT", "ITEM_WEAPON_MISSILE_MAX"}, kSuperMissiles{"ITEM_WEAPON_SUPER_MISSILE_CURRENT", "ITEM_WEAPON_SUPER_MISSILE_MAX"},
+        kPowerBombs{"ITEM_WEAPON_POWER_BOMB_CURRENT", "ITEM_WEAPON_POWER_BOMB_MAX"};
+    switch (gift) {
+        case Gift::kMissiles: return &kMissiles;
+        case Gift::kSuperMissiles: return &kSuperMissiles;
+        case Gift::kPowerBombs: return &kPowerBombs;
+        default: return nullptr;
+    }
+}
+
+CLifeComponent* life_of_player() {
+    const CEntity* const player = game_entities().m_player.get();
+    return player ? life_of(*player) : nullptr;
+}
+
+GiftBags::Use can_fill(float now, float most) { return !(most > 0) ? GiftBags::Use::kNotNow : now < most ? GiftBags::Use::kYes : GiftBags::Use::kFull; }
+
+// All of that kind, as a station does (CUsableComponent), but nothing else and no Reserve Tank.
+void fill(Gift gift) {
+    if (gift == Gift::kEnergy) return life_of_player()->set_life(life_of_player()->most(), true);
+    if (gift == Gift::kAeion) return void(aeion_of_player()->fill());
+    const Ammunition& its = *ammunition_of(gift);
+    auto& items = *static_cast<CInventoryComponent*>(game_entities().m_player.get()->way(Way::kInventory));
+    items.set(StringId(its.now), items.amount(StringId(its.most)));
+    script::call("guicallbacks.OnPlayerSecondaryGunsFire");   // the HUD counts anew
+}
+
 bool is_in_play() {
     return g_game && g_game->m_mode && g_game->m_mode->m_name == "INGAME" && !g_game->m_scenario_is_loading && !g_game->m_request.m_asked && game_entities().m_player.get();
 }
@@ -74,6 +108,38 @@ void GiftBags::step() {
 }
 
 GiftBook GiftBags::book() const { return g_game ? read_gifts(g_game->m_board, gift_bags_due(g_game->m_time_played)) : GiftBook{}; }
+
+GiftBags::Use GiftBags::can_use(Gift gift) const {
+    if (!g_game || g_game->m_board.is_locked()) return Use::kNotNow;
+    if (gift == Gift::kEnergy) {
+        const CLifeComponent* const life = life_of_player();
+        return life && life->life() > 0 ? can_fill(life->life(), life->most()) : Use::kNotNow;
+    }
+    if (gift == Gift::kAeion) {
+        const CSpecialEnergyComponent* const aeion = aeion_of_player();
+        return aeion && is_of_use(gift) ? can_fill(aeion->amount(), aeion->most()) : Use::kNotNow;
+    }
+    const Ammunition* const its = ammunition_of(gift);
+    if (!its) return Use::kLater;
+    const CInventoryComponent* const items = items_of_player();
+    return items ? can_fill(items->amount(StringId(its->now)), items->amount(StringId(its->most))) : Use::kNotNow;
+}
+
+bool GiftBags::use(Gift gift) {
+    GiftBook now = book();
+    if (!are_won() || !now.of(gift) || can_use(gift) != Use::kYes) return false;
+    fill(gift);
+    --now.of(gift);
+    write_gifts(g_game->m_board, now);
+    return true;
+}
+
+void GiftBags::look_at(const std::vector<Gift>& gifts) {
+    GiftBook now = book();
+    const auto before = now.looked_at;
+    for (const Gift gift : gifts) now.looked_at[size_t(gift)] = true;
+    if (are_won() && now.looked_at != before && !g_game->m_board.is_locked()) write_gifts(g_game->m_board, now);
+}
 
 void GiftBags::finish(Blackboard& saved) {
     if (setting_ != GiftSetting::kPlay) return;

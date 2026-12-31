@@ -1,6 +1,6 @@
 # Gift bags
 
-The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is what the original has, where ours stands, and a cut into stories. **Written so far:** the counting and keeping ("What is written"); nothing of it is seen in the game yet, and the setting is "none" by itself. The original was read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31, without running it.
+The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is what the original has, where ours stands, and a cut into stories. **Written so far:** the counting and keeping ("What is written"), and the page with the refills ("The page"). The setting is "none" by itself. The original was read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31, without running it.
 
 ## Decided, suggested, open
 
@@ -65,8 +65,8 @@ The original has no refill among its gifts. But all that ours need is there: `CU
 
 | place | what is there today | what a bag needs there |
 |---|---|---|
-| the pause menu's second button (`kPauseAmiibo`) | dark and passed over until `AMIIBO_MENU_UNLOCKED`; pressed, only the log says something | lit once there is a bag, a number for several, the pulse while one wasn't looked at |
-| behind it, state 16's place | nothing | **our page:** the kinds with their numbers, what the chosen one does, and Use. In the one view it lies in the middle of the darkened view, as every page. `src/upgrades/loudness_page.cpp` is a page of our own to go by |
+| the pause menu's second button (`kPauseAmiibo`) | dark and passed over until `AMIIBO_MENU_UNLOCKED`, or with `'play'` until the first bag. With `'none'` only the log says something when it is pressed | a number for several, the pulse while one wasn't looked at |
+| behind it, state 16's place | with `'play'` our page (below) | Use for what isn't a refill |
 | the page of what she has (R) | the Reserve Tanks, full or empty | nothing |
 | the HUD | no tanks | the three tanks of the original |
 | a file's options at the title | the button for amiibo isn't shown, and state 28 is missing | with "all open" a list of what the file has, or nothing |
@@ -106,6 +106,26 @@ The pulse should be only in the menu, as decided. After the first larva the orig
 
 **Tests:** `gift_order` has the order, the times, a time that goes back, the file, 216 damaged sections, a later version and the game's random numbers. `gift_bags_in_play` has the same in the game: `'none'`, an old save, the way back that a death takes, the last save, a copied file, a new game over the old one, and going on after the ending. The time is set there, not waited for.
 
+## The page
+
+`src/upgrades/gift_page.h` is what is seen, `GiftBags::can_use` and `use` in `gift_bags.h` what a bag does.
+
+- **The second button opens it** in place of state 16, which isn't ported (`g_open_gift_page` in `ingame_menu.h`). With `'play'` the button is lit from the first bag on, also when all are used up (`g_has_gifts`). If the first larva unlocked it before any bag came, the page says that there is none.
+- **It lists the kinds that wait** with their numbers, in the order of the table above. A yellow mark means that a kind wasn't looked at before this time; opening the page counts as looking at all of them. What can't be used now is darker. Below stands what the chosen one does, and then what A and B do, or why it can't be used.
+- **Up and down choose,** by the D-pad, the Circle Pad and the keys for them, and around at the ends. A uses one bag, and the page stays open. B leads back to the menu. While it is open the game stands still, and its sound goes on, as on the page for how loud it is.
+
+| a bag of | fills | can't be used while |
+|---|---|---|
+| energy | all energy | it is full |
+| missiles, super missiles, power bombs | all of that kind | it is full, or she has none of that kind yet |
+| Aeion | all Aeion | it is full, or she has no ability that needs it |
+| anything else | nothing yet: the stories below | always, so far |
+
+- **One kind only, and no Reserve Tank.** The stations and the ship fill all kinds of missiles and bombs at once, and the tanks too.
+- **It counts at once,** in a boss fight too. What was used goes into the game's blackboard with what it filled, so a death brings both back to the last checkpoint, and a save keeps both.
+- **The texts** are the rows `gifts.` in `shared/strings.csv`.
+- **Test:** `gift_page_in_play`. In Ridley's fight the page is opened by a gamepad and gone through by its buttons, its stick and by keys; each refill, each reason why not, that he waits and then goes on, a death, a save. The page was looked at in one view with none, some and all kinds.
+
 ## Keeping our own counts
 
 **A section of our own in the game's blackboard,** beside `GAME`:
@@ -126,7 +146,7 @@ Until the last one the setting stays at "none" by itself, so that nobody finds a
 | | story | points | what a player gets |
 |---|---|---|---|
 | 1 (written) | Bags are counted and kept: the order, the half hours, the section, the setting. Tests with death, reload, copy, an old save, and "none" byte for byte | 3 | nothing to see yet |
-| 2 | The page behind the second button, with the refills | 5 | the first bags: a refill for whenever it is needed |
+| 2 (written) | The page behind the second button, with the refills | 5 | the first bags: a refill for whenever it is needed |
 | 3 | The button's number and pulse, and our own text after the first larva | 2 | sees that something waits |
 | 4 | Reserve Tanks fill her up, and their bag asks before it goes in | 3 | a second chance at no energy, and no empty launcher |
 | 5 | The tanks in the HUD, their flash and how they fill her up there | 3 | sees what is left in reserve |

@@ -124,6 +124,39 @@ sound.all,"On that page: how loud all of the game is, before a bar and a number 
 sound.music,,Music
 sound.effects,"All that isn't music: shots, creatures, menus, wind and water.",Effects
 sound.help,"Below them. {back} and {move} are what is pressed, each a small picture of the button or a few letters. It should stay on one line of about 40 letters.",{move}: change    {back}: done
+gifts.title,"Above the page that the second button of the pause menu opens. A gift bag comes for every half hour of play. The page lists the bags that weren't used yet, with their numbers.",Gift bags
+gifts.none,"In the middle of that page when it has nothing to list. It should stay on one line of about 60 letters; so should all lines of this page.",No bags right now. Every half hour of play brings one.
+gifts.back,"Below that. {back} is what is pressed, a small picture of the button or a few letters.",{back}: done
+gifts.use,"Below the list, for a bag that can be used now. {accept} and {back} are what is pressed, each a small picture of the button or a few letters.",{accept}: use    {back}: done
+gifts.full,"In the same place, for a bag that would do nothing.","Nothing to fill, it's all there.    {back}: done"
+gifts.not_now,"In the same place, for a bag that fills something Samus doesn't have.",Samus has no use for it now.    {back}: done
+gifts.later,"In the same place, for a bag that this version of the program can't open.",This one can't be opened yet.    {back}: done
+gifts.Energy,"A kind of bag, in the list, before its number. There is room for about 25 letters; so in the rows of the other kinds.",Energy
+gifts.Energy_does,"What it does, under the list, while that bag is chosen. It should stay on one line of about 60 letters; so should the rows of the other kinds.",Fills all of Samus's energy.
+gifts.Missiles,,Missiles
+gifts.Missiles_does,,Fills up her missiles.
+gifts.SuperMissiles,,Super Missiles
+gifts.SuperMissiles_does,,Fills up her Super Missiles.
+gifts.PowerBombs,,Power Bombs
+gifts.PowerBombs_does,,Fills up her Power Bombs.
+gifts.Aeion,,Aeion
+gifts.Aeion_does,,Fills up her Aeion.
+gifts.MetroidFinder,,Metroid finder
+gifts.MetroidFinder_does,,Marks the next Metroid on the map.
+gifts.EnergyTank,,Energy Reserve Tank
+gifts.EnergyTank_does,,Fills her energy once when it runs out.
+gifts.AeionTank,,Aeion Reserve Tank
+gifts.AeionTank_does,,Fills her Aeion once when it runs out.
+gifts.MissileTank,,Missile Reserve Tank
+gifts.MissileTank_does,,Fills her missiles once when they run out.
+gifts.FusionMode,,Fusion Mode
+gifts.FusionMode_does,,"The hardest way to play, for a new game after the ending."
+gifts.Metroid2Art,,Gallery: Metroid II
+gifts.Metroid2Art_does,,Opens the pictures of Metroid II in the gallery.
+gifts.ConceptArt,,Gallery: concept art
+gifts.ConceptArt_does,,Opens the concept art in the gallery.
+gifts.Music,,Gallery: music
+gifts.Music_does,,Opens the music in the gallery.
 button.short.south,"The button.short.* and button.key.* rows stand in the place of a small picture of a button: three narrow letters or two wide ones, or what comes after is cut off. This is the lowest of the four buttons under the right thumb, when nothing says what is printed on it.",Low
 button.short.east,"The one on the right of the same four.",Rgt
 button.short.west,"The one on the left of the same four.",Lft

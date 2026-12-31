@@ -29,15 +29,11 @@ struct Row {
 };
 constexpr Row kRows[] = {{"all", &SoundSettings::all}, {"music", &SoundSettings::music}, {"effects", &SoundSettings::effects}};
 constexpr int kStep = 5;                             // percent
-constexpr int kPushed = 77;                          // half of the way that a stick goes
-constexpr int kFirstWait = 10, kNextWait = 3;        // steps, while a direction is held
 constexpr const char* kUpSound = "gui/hud_up.wav";       // of 0x00755588
 constexpr const char* kDownSound = "gui/hud_down.wav";   // of 0x00755584
 constexpr const char* kOpenSound = "gui/hud_ok.wav";     // of 0x00755560
 constexpr const char* kBackSound = "gui/hud_back.wav";   // of 0x00755564
 constexpr Color kPale{0.7f, 0.85f, 0.95f, 1}, kWhite{1, 1, 1, 1};
-
-int way_of(uint32_t held, uint32_t up, uint32_t down, int stick) { return held & up || stick >= kPushed ? 1 : held & down || stick <= -kPushed ? -1 : 0; }
 
 // The pause menu's options, or those of a file at the title.
 bool shows_options() {
@@ -77,23 +73,17 @@ void LoudnessPage::step(const PadSample& pad, bool cancelled) {
     is_offered_ = shows_options();
     if (!is_open_) {
         if (!is_offered_ || !(pressed & kButtonY)) return;
-        is_open_ = waits_ = true;
+        is_open_ = true;
         chosen_ = 0;
-        across_before_ = up_before_ = 0;
+        way_.begin();
         return play_menu_sound(kOpenSound);
     }
     if (cancelled || !is_offered_) {
         play_menu_sound(kBackSound);
         return close();
     }
-    int across = way_of(pad.held, kButtonRight, kButtonLeft, pad.x), up = way_of(pad.held, kButtonUp, kButtonDown, pad.y);
-    waits_ = waits_ && (across || up);               // what is held as it opens does nothing until it is let go
-    if (waits_) across = up = 0;
-    if (up) across = 0;
-    const bool is_new = across != across_before_ || up != up_before_;
-    across_before_ = across, up_before_ = up;
-    if ((!across && !up) || (!is_new && --to_next_ > 0)) return;
-    to_next_ = is_new ? kFirstWait : kNextWait;
+    const auto [across, up] = way_.step(pad);
+    if (!across && !up) return;
     if (across) return change(across);
     chosen_ = (chosen_ + std::size(kRows) - size_t(up)) % std::size(kRows);
     play_menu_sound(up > 0 ? kUpSound : kDownSound);

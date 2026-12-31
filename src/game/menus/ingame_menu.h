@@ -496,6 +496,9 @@ class CIngameMenu : public CDisplayObjectContainer {
 extern std::function<void()> g_open_controls_page;
 // Ours: opens the map with the cursor for the player's pins, over the pause menu. The program sets it with its map.
 extern std::function<void()> g_open_pins_page;
+// Ours: opens the page with the gift bags in place of amiibo's, and says whether it does. The program sets both.
+extern std::function<bool()> g_open_gift_page;
+extern std::function<bool()> g_has_gifts;             // then its button is lit, whether or not the level's script has unlocked amiibo's page
 
 // What the legend says under that sign, as a key of the game's texts; "???" while she doesn't know it, and null for one that isn't in it.
 const char* legend_text_of(const StringId& sign);

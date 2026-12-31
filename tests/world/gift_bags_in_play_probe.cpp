@@ -63,7 +63,7 @@ const Part kParts[] = {
      }},
     {"less than half an hour", 200,
      [](uint32_t since) {
-         if (since == 0) g_gift_bags->use(GiftSetting::kPlay), g_game->m_time_played = 100;
+         if (since == 0) g_gift_bags->set(GiftSetting::kPlay), g_game->m_time_played = 100;
          if (since < 60) return false;
          return check(!has_section(g_game->m_board), "won by playing, nothing is written before the first one"), true;
      }},
@@ -114,8 +114,8 @@ const Part kParts[] = {
      }},
     {"none after all", 200,
      [](uint32_t since) {
-         if (since == 0) g_gift_bags->use(GiftSetting::kNone), g_game->m_time_played = 25 * kBag;
-         if (since == 30) check(g_gift_bags->book().given == 20, "with none again it stays as it is"), g_gift_bags->use(GiftSetting::kPlay);
+         if (since == 0) g_gift_bags->set(GiftSetting::kNone), g_game->m_time_played = 25 * kBag;
+         if (since == 30) check(g_gift_bags->book().given == 20, "with none again it stays as it is"), g_gift_bags->set(GiftSetting::kPlay);
          if (since < 60) return false;
          return check(g_gift_bags->book().given == 25, "and goes on when it is turned back"), true;
      }},

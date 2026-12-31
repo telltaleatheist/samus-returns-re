@@ -6,6 +6,7 @@
 
 #include "game/input/input_source.h"
 #include "platform/settings/settings.h"
+#include "upgrades/held_way.h"
 #include "upgrades/panel.h"
 
 namespace msr {
@@ -30,10 +31,10 @@ private:
     void change(int way);
 
     SoundSettings settings_;
-    bool is_open_ = false, is_offered_ = false, waits_ = false;
+    bool is_open_ = false, is_offered_ = false;
     size_t chosen_ = 0;
     uint32_t held_before_ = 0;
-    int across_before_ = 0, up_before_ = 0, to_next_ = 0;
+    HeldWay way_;
 };
 
 // What is said there, in the player's language: "open", "title", "all", "music", "effects", "help". Not set: nothing.

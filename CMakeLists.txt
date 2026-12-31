@@ -385,6 +385,7 @@ add_library(msr_game STATIC
   src/upgrades/behind_map.cpp
   src/upgrades/gift_bags.cpp
   src/upgrades/gift_order.cpp
+  src/upgrades/gift_page.cpp
   src/upgrades/loudness_page.cpp
   src/upgrades/lower_screen_buttons.cpp
   src/upgrades/map_cursor.cpp
@@ -1222,6 +1223,9 @@ target_include_directories(ways_to_play_in_play_probe PRIVATE tests/graphics)
 add_executable(gift_bags_in_play_probe EXCLUDE_FROM_ALL tests/world/gift_bags_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gift_bags_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gift_bags_in_play_probe PRIVATE tests/graphics)
+add_executable(gift_page_in_play_probe EXCLUDE_FROM_ALL tests/world/gift_page_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(gift_page_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(gift_page_in_play_probe PRIVATE tests/graphics)
 add_executable(file_options_in_play_probe EXCLUDE_FROM_ALL tests/world/file_options_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(file_options_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(file_options_in_play_probe PRIVATE tests/graphics)
