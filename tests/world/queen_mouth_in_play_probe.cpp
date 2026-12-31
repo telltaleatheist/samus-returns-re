@@ -211,10 +211,10 @@ bool dies_inside(uint32_t since) {
     return true;
 }
 bool is_new(uint32_t since) {
-    static bool rolls = false;
-    if (since == 0) rolls = false;
-    press(!is_ball() ? (since % 10 < 5 ? std::vector{kBall} : kNone) : std::vector{kRight});
-    rolls |= is_ball() && movement().speed.x > 100;
+    static bool rolls = false, to_left = false;
+    if (since == 0) rolls = false, to_left = here().x > 1200;   // she may stand at the wall by now
+    press(!is_ball() ? (since % 10 < 5 ? std::vector{kBall} : kNone) : std::vector{to_left ? kLeft : kRight});
+    rolls |= is_ball() && std::fabs(movement().speed.x) > 100;
     if (since < 60) return false;
     check(rolls && is_solid() && is_usual() && !queen().ai->m_inside.get()->on && !her_camera() && may_scan() && !is_ignored(), "after that the fight begins anew, with nothing left of it");
     return true;
