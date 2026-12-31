@@ -4459,7 +4459,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F1EE0	108				graphics-engine	weak	related code 0.62, strength 1.7: callers, neighbors	src/game/world/fx_component.cpp CFXComponent::kept	fx_component	
 001F1F4C	180				unknown	none	no evidence	src/game/world/fx_component.cpp	usables	
 001F2000	116	8			lua	weak	related code 0.75, strength 1.9: callers	src/game/script/level_functions.cpp	level_functions scene_ends_in_play	
-001F2074	232	12			samus	weak	related code 0.63, strength 1.9: callers	src/game/world/player_change.cpp ask_for_ball	player_changes	
+001F2074	232	12			samus	weak	related code 0.63, strength 1.9: callers	src/game/world/player_change.cpp ask_for_ball	player_changes player_life	
 001F215C	28	4			graphics-engine	likely	related code 0.92, strength 2.7: callers, neighbors	src/game/graphics/animation_nodes.cpp CAnimTreeNode::clear	tree_steps, tree_steps_real	
 001F2178	532	4			graphics-engine	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/graphics/animation_nodes.cpp CAnimTreeNode::hang	animation_trees, animation_trees_real	
 001F238C	12	4	returns constant	109	graphics-engine	high	file 109: reads its variable 00779CB0			

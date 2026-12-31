@@ -129,14 +129,14 @@ void say_draws() {
 
 // In place of the game's, which would need an animation.
 bool msr::game::action_has(const CEntity&, const char* tag) {
-    static const char* const kTags[] = {"Ignore Impact", "Ignore Reaction", "Ignore Rotate To Damage", "Climbing", "Ignore Damage", "Ignore Death", "Melee Damage", "Attack"};
-    for (int i = 0; i < 8; ++i)
+    static const char* const kTags[] = {"Ignore Impact", "Ignore Reaction", "Ignore Rotate To Damage", "Climbing", "Ignore Damage", "Ignore Death", "Melee Damage", "Attack", "Convert To Mb On Damage"};
+    for (int i = 0; i < 9; ++i)
         if (std::string(tag) == kTags[i]) return tags >> i & 1;
     return false;
 }
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
-bool msr::game::plays_action(const CEntity&, const char*) { return false; }
+bool msr::game::plays_action(const CEntity&, const char* name) { return std::string(name) == "crouch2mb" && tags >> 9 & 1; }
 bool msr::game::start_action(const CEntity&, const char*, uint32_t, int32_t) { return false; }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
@@ -164,6 +164,7 @@ int main() {
     of_melee.name = StringId("ABILITY"), melee.entity = &entity, melee.settings = &of_melee;
     entity.parts.append(&melee);
     game_entities().m_first_player = EntityHandle(&entity);
+    game_entities().m_player_is_stepping = true;             // she becomes the ball when that is over
     Moves moves;
     static CInputComponent input;
     input.entity = &entity;
@@ -325,6 +326,8 @@ int main() {
         for (int i = 0; i < 2; ++i)
             if (items && items->knows(kItems[i])) std::printf(" %x", bits(items->amount(kItems[i])));
             else std::printf(" -");
+        std::printf("\nball %d", g_game->m_change == PlayerChange::kToBall ? 1 + g_game->m_change_to_place + 2 * g_game->m_change_is_forced : 0);
+        g_game->m_change = PlayerChange::kNone, g_game->m_change_is_forced = false;
         std::printf("\nignores %d\n", std::exchange(input.m_ignores_all, false));
         say_panels();
         say_tanks();

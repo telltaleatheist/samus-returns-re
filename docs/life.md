@@ -111,11 +111,13 @@ This is the way out of spikes. In the test in the first level she drifts against
 **Her Reserve Tank of energy** (0x382A18, `lost_all`) helps within the hit that takes the last of it, before anybody asks whether she is dead: so nothing of her death comes, and what follows in that hit finds her alive. It doesn't help in a place of
 hazard, nor where it is hot unless she has the Varia Suit ([gift-bags.md](gift-bags.md), "The Reserve Tanks"). `player_life` compares it.
 
+**A hit on her way into a narrow gap** (the tag "Convert To Mb On Damage", 0x385B3C) makes her the ball at once (0x1F2074), in place of throwing her back: she couldn't stand there. One while she becomes the ball from a crouch ("crouch2mb", 0x3849D4) does so too, and throws her back.
+
 **Not ported of her part**, by what it does:
 
 - Of her death: an action that the hit names for it (its +0x5C; nothing ported
   sets it), the level's `OnPlayerDeadControl` while the game's +0x154 is set (what sets it: not checked), and two lists for other bosses that are emptied (0x3A3984, [checkpoints.md](checkpoints.md), "Before a boss").
-- That she becomes the ball by a tag of her action, "Convert To Mb On Damage", or in "crouch2mb" (0x1F2074), and when the ball counts a hit of nothing.
+- That with both ways shut the ball counts a hit of nothing.
 - The game's switch at +0xC61 of `*0x76F320`, with which nothing hurts her (0x5A9960), her start point after a reset (+0xBC), and who else is told of hits and of her life (the game's +0x1750, +0x16B0).
 
 ## What isn't ported

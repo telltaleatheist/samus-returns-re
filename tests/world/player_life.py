@@ -6,7 +6,7 @@ she flashes (0x382CBC, 0x382CF0, 0x382BBC, 0x383114, 0x3831C4), by the two color
 compared, with the inventory, the hit, her speed, where she looks, the colors of both players' models and whether a random number was drawn.
 Of a ball in its Spider Boost whoever hits it is hit back: with what, and what becomes of the hit by the answer. And her death (0x383D14) and coming alive (0x384094): the action for it, what her movement and the scripts are told, and that nothing hurts her from then on in the game itself.
 
-Stood in for: the action's tags (0x1ED38C), the inventory's own work (0x1A9FE0, 0x1C895C, 0x368CD8), her movement's stop and its changes of ground, whether it
+Stood in for: the action's tags (0x1ED38C), that she plays "crouch2mb" (0x19E888), that she is asked to become the ball (0x1F2074), the inventory's own work (0x1A9FE0, 0x1C895C, 0x368CD8), her movement's stop and its changes of ground, whether it
 keeps her angles, the turning itself (0x1D7200), what the gun gives up (0x2AB1A0), the start of an action (0x1E1FF8), the materials that get the colors (0x404920), a script's call (0x18406C), whether the mode INGAME is there (0x1A5608) and what her movement does when she dies or lives again. Her
 Reserve Tank of energy (0x382A18) is as tanks_noted.py has it: it fills her up within the hit, so that all that follows in it finds her alive. What a blow of hers keeps off is asked (0x3099DC), and that the blow answers then is only noted
 (0x308D14): `melee_hits` has both. Left out, as in ours: her abilities (0x5A99A4, 0x270C60, 0x2711DC), the ball (0x19E888; and 0x1BECA4, which ours has and nothing here checks),
@@ -76,13 +76,19 @@ def ignores():
     return 0
 
 
+def becomes_ball():
+    scene["ball"] = 1 + guest.arg(1) + 2 * guest.arg(2)
+    return 0
+
+
 def draws():
     return base.say("draws", drawn[0][out.count("draws")])
 
 
 colors, scene = {}, {"keeps": 0, "ingame": 0, "melee": 0}
-NOTHING = (0x5A99A4, 0x5ACD34, 0x1C84BC, 0x2711DC, 0x19E888, 0x1BECA4, 0x26EFC0, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, 0x2A7CE4, 0x24F68C, 0x3A3984)
+NOTHING = (0x5A99A4, 0x5ACD34, 0x1C84BC, 0x2711DC, 0x1BECA4, 0x26EFC0, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, 0x2A7CE4, 0x24F68C, 0x3A3984)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
+    0x19E888: lambda: int(guest.arg(1) == 0x7080F8 and "crouch2mb" in base.tags), 0x1F2074: becomes_ball,
     0x1A9FE0: keeps, 0x18406C: tells, 0x1A5608: lambda: scene["ingame"], ALIVE: lambda: base.say("lives again"), DEAD: lambda: base.say("is dead"), HEARS: lambda: base.say(f"hears {guest.arg(0)}", 1),
     STRUCK: lambda: struck(), 0x1A4D30: lambda: scene["menu"], 0x145164: ignores, 0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
     0x270C60: lambda: scene["melee"], 0x308D14: lambda: base.say("strikes back"),
@@ -290,13 +296,14 @@ class Original:
         for each in (self.looks, self.others_looks):
             out.append("colors " + " ".join(f"{bits(one):x}" for one in colors.get(each, [0] * 8)))
         out.append(" ".join(["speed"] + [f"{word(self.moves + 0x128 + 4 * i):x}" for i in range(3)] + [f"{base.amounts[name]:x}" if name in base.amounts else "-" for name in HAS[:2]]))
-        done = [*out, f"ignores {scene.pop('ignores', 0)}", panels_noted.said(), tanks_noted.said()]
+        found["becomes the ball"] += "ball" in scene
+        done = [*out, f"ball {scene.pop('ball', 0)}", f"ignores {scene.pop('ignores', 0)}", panels_noted.said(), tanks_noted.said()]
         out.clear()
         return done
 
 
 HAS = ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE", "ITEM_VARIA_SUIT", "ITEM_GRAVITY_SUIT")
-TAGS = ("Ignore Impact", "Ignore Reaction", "Ignore Rotate To Damage", "Climbing", "Ignore Damage", "Ignore Death", "Melee Damage", "Attack")
+TAGS = ("Ignore Impact", "Ignore Reaction", "Ignore Rotate To Damage", "Climbing", "Ignore Damage", "Ignore Death", "Melee Damage", "Attack", "Convert To Mb On Damage", "crouch2mb")
 SIDE = 0x3FC90FDB
 NAN, LEAST = 0x7FC00000, 0x34000000
 KINDS = [1 << i for i in (0, 11, 16, 16, 16, 17, 18, 19, 21, 23, 25)]
@@ -305,7 +312,7 @@ KINDS = [1 << i for i in (0, 11, 16, 16, 16, 17, 18, 19, 21, 23, 25)]
 def requests(rng, others):
     a, f = rng.choice, lambda *values: bits(rng.choice(values))
     yield ("around", a((3, 3, 0, 2)) | a((0, 0, 4, 8, 12)) | a((16, 16, 0)) | a((32, 32, 32, 0)) | rng.randrange(4) << 6 | a((0, 0, 256, 512, 768)) | a((0, 1024, 3072)),
-           f(99, 45.5, 0, 250), f(99, 199, 299), f(1, 1, 0), f(1, 1, 0), (1 << rng.randrange(6) if rng.random() < 0.35 else 0) | a((0, 0, 192, 192, 64)))
+           f(99, 45.5, 0, 250), f(99, 199, 299), f(1, 1, 0), f(1, 1, 0), (1 << rng.randrange(6) if rng.random() < 0.35 else 0) | a((0, 0, 192, 192, 64)) | (others.random() < 0.15) << 8 | (others.random() < 0.1) << 9)
     yield ("poke", f(99, 199, 299), a((bits(99), bits(99), bits(150.5), bits(20), bits(8), 0, NAN)), f(0, 0, 0, 0.5), a((0, 0, 0, 1)), f(0, 0, 0, 0.5), a((0, 0, 0, 0, 1)),
            f(0, 0, 0, 1.2, -1), a((0, 0, 0, 0, 0, 1)), a((1, 1, 1, 1, 1, 2, 0)), f(1.5, 1), f(0, 0.25, 0.01))
     yield ("scene", a((0, 1)) | a((0, 0, 2)) | a((0, 4)) | a((8, 8, 8, 0)) | a((16, 16, 0)) | a((0, 32)) | a((0, 64)) | a((0, 128)) | a((256, 256, 0)) | a((512, 512, 1536, 0)), f(100, -100, 0, 0.001), f(50, -50, 0),
@@ -377,7 +384,7 @@ def main():
                 found["boost " + ("with" if any(each.startswith("struck") for each in wanted) else "without") + f" a blow {next(each[:9] for each in wanted if each.startswith('answers'))}"] += 1
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("hears", "died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 4", "strikes", "hit answers 7", "sound", "spikes_pain_01.wav", "spikes_pain_02.wav", "struck", "boost with a blow answers 0", "boost with a blow answers 7", "boost without a blow answers 1"):
+    for each in ("becomes the ball", "hears", "died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 4", "strikes", "hit answers 7", "sound", "spikes_pain_01.wav", "spikes_pain_02.wav", "struck", "boost with a blow answers 0", "boost with a blow answers 7", "boost without a blow answers 1"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
     if min(found[f"boost with a blow answers {each}"] for each in (1, 4)) < 1:

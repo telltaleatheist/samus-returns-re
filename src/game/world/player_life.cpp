@@ -34,6 +34,7 @@
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/player_change.h"
 #include "game/world/reserve_tanks.h"
 #include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
@@ -46,6 +47,7 @@ using crt::canonical;
 constinit CClass CPlayerLifeComponent::s_class = a_class<CPlayerLifeComponent, CCharacterLifeComponent>("CPlayerLifeComponent");
 
 namespace {
+constexpr const char* kHalfBall = "Convert To Mb On Damage";    // on her way from the edge into a gap
 
 CInventoryComponent* items_of(const CEntity* entity) { return entity ? static_cast<CInventoryComponent*>(entity->way(Way::kInventory)) : nullptr; }
 
@@ -174,8 +176,7 @@ float CPlayerLifeComponent::factor(uint32_t kinds, bool* never) const {
     return 1.0f;
 }
 
-// Left out: that in the ball with both ways shut nothing at all counts as with her;
-// that she becomes the ball by the tag "Convert To Mb On Damage" (0x001F2074) and what others hear (+0x1750 of the game's object).
+// Left out: that in the ball with both ways shut nothing at all counts as with her, and what others hear (+0x1750 of the game's object).
 bool CPlayerLifeComponent::hits_back(Hit& hit) {
     CLifeComponent* const its = hit.m_by ? life_of(*hit.m_by) : nullptr;   // FIX (A): without anyone the original reads near null
     if (!its) return hit.m_kinds & kSpikes;
@@ -249,7 +250,9 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
         }
         return result;
     }
-    if (reacts) react(hit);
+    // On her way into a narrow gap she is the ball at once, and nothing else comes of it: she couldn't stand there.
+    if (reacts && action_has(*entity, kHalfBall)) ask_for_ball(*g_game, true, false);
+    else if (reacts) react(hit);
     if (counters) return melee->counter(*hit.m_by, &hit), result;
     if (result == HitResult::kBlocked) return melee->answer(hit), result;
     if (result != HitResult::kNoHarm && result != HitResult::kShielded && !hit.m_without_reaction && is_safe_then) {
@@ -268,12 +271,12 @@ void CPlayerLifeComponent::throw_back(const Hit& hit) {
     if (hit.m_strength == 2 || hit.m_strength == 3) shake_camera(StringId("DAMAGE_STRENGTH_HARD"), one_long(way));
 }
 
-// Left out: that she becomes the ball in "crouch2mb" and by a tag (0x001F2074),
-// and what the gun does after a hit with an action of its own (0x002A89AC).
+// Left out: what the gun does after a hit with an action of its own (0x002A89AC).
 void CPlayerLifeComponent::react(Hit& hit) {
     if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnBeforeDamage", {hit.m_strength == 2 || hit.m_strength == 3});
     if (CGrabComponent* const holds = grab_of(*entity); holds && holds->is_in_grab()) holds->let_go();
     if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->let_go_when_hurt();
+    if (plays_action(*entity, "crouch2mb") || action_has(*entity, kHalfBall)) ask_for_ball(*g_game, true, false);
     if (hit.m_kinds & kLaser) {
         static const StringId kOne("weapons/grapple_hit_01.wav"), kOther("weapons/grapple_hit_02.wav");
         const float share = canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f);
