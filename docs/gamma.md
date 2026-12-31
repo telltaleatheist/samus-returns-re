@@ -22,6 +22,9 @@ A hit counts by the kind of the collider that it touches (0x3141A8):
 | `mouth`, `neck`, `chin` | hurts it, unless its action has "Gamma FX Mouth": then there is lightning on it. In ten seconds of flight it had that but for a step between two ways to move |
 | elsewhere | nothing |
 
+**Its lightning is seen to keep a hit off** (the end of 0x3141A8): while its core is protected, at the mouth with lightning on it, and at the `back` while its shell has some. Sparks fly from where it was hit
+(`m_sPlasmaProtectionFX`), along with its body, at most every 0.3 seconds, and lightning runs about a missile that hits it (`m_sMissilePlasmaProtectionFX`, an effect of the missile's own). A hit elsewhere shows nothing.
+
 There, a missile, ice or a boost of Samus's counts, a plain beam doesn't. A bomb does only at its core, where its action has "Gamma Bomb Vulnerable" (which ones have it wasn't looked up): then it is thrown into the air and thaws. The damage is multiplied by the numbers in the balance file, of their own for an Evolved one and for while Samus holds it (0x312728).
 
 This one has 2000 of life: twenty missiles at its core.
@@ -142,4 +145,4 @@ Tests: `gamma_valves`, all of this with drawn places, lives, times and settings,
 
 
 - That it dodges a Super Missile.
-- **What its settings don't ask for:** effects of plasma, and that a hit has it go faster for a time. The speed itself is there (0x313468): it dodges with it.
+- **What its settings don't ask for:** that a hit has it go faster for a time. The speed itself is there (0x313468): it dodges with it.

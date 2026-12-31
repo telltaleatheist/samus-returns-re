@@ -367,7 +367,7 @@ void CGammaAIComponent::renew() {
     m_since_stagger = -1.0f;
     m_thrown_for = 0;
     m_ground.m_collider = {};
-    m_shell_seen_for = 0;
+    m_shell_seen_for = m_no_sparks_for = 0;
     m_since_cry = m_cries_at = -1.0f;
     m_lair_tile = {0, 0, 0};
     m_lair_callback = StringId("");
@@ -430,7 +430,7 @@ const Touch* CGammaAIComponent::ground_touch() const { return flies(*entity) ? &
 
 // Only its core and its mouth can be hurt, and there beams do nothing without ice, a missile or a boost of Samus's in them.
 HitResult CGammaAIComponent::met_hit(Hit& hit) {
-    static const StringId kCore("core"), kMouth("mouth"), kNeck("neck"), kChin("chin");
+    static const StringId kCore("core"), kMouth("mouth"), kNeck("neck"), kChin("chin"), kBack("back");
     if (entity->sleeps) entity->sleeps = m_may_sleep = false;
     const auto* const colliders = dynamic_cast<const CCollisionComponent*>(entity->way(Way::kCollision));
     const StringId part = colliders && hit.m_touched ? colliders->kind_of(*hit.m_touched) : StringId("");
@@ -439,7 +439,9 @@ HitResult CGammaAIComponent::met_hit(Hit& hit) {
     const MetroidFactors& all = settings().m_is_evolved ? static_cast<const MetroidFactors&>(CTunableCharClassGammaEvolvedAIComponent::s_tunable) : CTunableCharClassGammaAIComponent::s_tunable;
     if (in_core || in_mouth || (hit.m_touched && colliders && holds && holds->is_in_grab())) hit.m_damage = canonical(hit.m_damage * factor(all, hit, in_mouth));
     if (!entity->way(Way::kAnimation) || action_has(*entity, "Gamma Ignore Damage")) return HitResult::kCannotBeHurt;
-    if (in_core ? m_core_is_protected && !(hit.m_kinds & kWeaponBoost) : !in_mouth || action_has(*entity, "Gamma FX Mouth")) return HitResult::kCannotBeHurt;
+    const bool kept_off = in_core ? m_core_is_protected && !(hit.m_kinds & kWeaponBoost) : in_mouth ? action_has(*entity, "Gamma FX Mouth") : m_shell_tag && part == kBack;
+    if (kept_off && show_kept_off(hit, settings().m_plasma_effect, settings().m_missile_plasma_effect, !(m_no_sparks_for > 0))) m_no_sparks_for = 0.3f;
+    if (kept_off || (!in_core && !in_mouth)) return HitResult::kCannotBeHurt;
     if (const HitResult answer = CBaseAlphaAIComponent::met_hit(hit); answer != HitResult::kNothing) return answer;
     if (hit.m_kinds & kSuperMissile) {
         if (m_thrown_for <= 0 && !action_has(*entity, "Gamma Ignore Super Missile Reaction") && holds && !holds->is_in_grab() && entity->way(Way::kMovement) && flies(*entity)) thrown_by_super_missile(hit);
@@ -502,6 +504,7 @@ void CGammaAIComponent::step(float delta) {
     step_shell(delta);
     if (m_thrown_for > 0) m_thrown_for = std::max(canonical(m_thrown_for - delta), 0.0f);
     if (m_since_stagger >= 0) m_since_stagger = canonical(m_since_stagger + delta);
+    if (m_no_sparks_for >= 0) m_no_sparks_for = canonical(m_no_sparks_for - delta);
     if (flies(*entity)) find_ground(m_ground, kDown);
     step_speed(delta);
     const bool climbs = action_has(*entity, "Climbing");

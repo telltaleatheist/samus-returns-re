@@ -239,9 +239,10 @@ int main() {
             now->ai.m_since_cry = words.real(), now->ai.m_cries_at = words.real();
             const float delta = words.real();
             drawn = {int32_t(words.next())};
+            now->ai.m_no_sparks_for = words.real();
             now->ai.step(delta);
             drawn.clear();
-            std::printf("cry %x %x\n", bits(now->ai.m_since_cry), bits(now->ai.m_cries_at));
+            std::printf("cry %x %x no sparks %x\n", bits(now->ai.m_since_cry), bits(now->ai.m_cries_at), bits(now->ai.m_no_sparks_for));
         } else if (what == "uncovered") {
             now->ai.m_lair_callback = StringId(words.next() ? "Lair.goes" : "");
             const float x = words.real(), y = words.real();

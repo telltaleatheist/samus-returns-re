@@ -74,6 +74,8 @@ class CFXComponent : public CComponent {
     void show_at_joint(const StringId& name, const StringId& path, const char* joint);
     // The same beside the joint, and turning with it. In 0x002592F8
     void show_with_joint(const StringId& name, const StringId& path, const char* joint, const Vector3& at, const Vector3& angles);
+    // One that it doesn't keep, beside the joint and turning with it, until its last particle is gone. False: there is none. In 0x0030CA44
+    bool fire_with_joint(const StringId& path, const char* joint, const Vector3& at, const Vector3& angles);
     void play_to_end(const StringId& name);                          // from its start, on until its last particle is gone; as at 0x0037C1AC
     void go_with_joint(HeldEffect& effect, const Vector3& at, const char* joint) { put(effect, {at, {0, 0, 0}, Link::kWithJointPlace, joint}, ""); }   // one that isn't its own
     void go_with_model(HeldEffect& effect, const Vector3& at) { put(effect, {at, {0, 0, 0}, Link::kWithModel, nullptr}, ""); }   // the same

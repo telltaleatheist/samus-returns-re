@@ -31,7 +31,7 @@ In this order (0x30CA44):
 
 1. The damage is multiplied by a factor for the weapon and the part that is hit (0x30B218), if that part's kind is `core` or `head`. The 30 factors of each kind of Alpha are tunables (`fCore...`, `fMouth...`, `fGrab...`, [metroid_tunables.h](../src/game/tunables/metroid_tunables.h)); an Evolved has its own.
 2. A spin attack (0x1000000) always counts as a hit.
-3. Any other part than those two can't be hurt.
+3. Any other part than those two can't be hurt. Nor can those two **while it rams three times in a row**: lightning is all around it then (its actions' tag "FX Control", with "lightningbody" as what is active), and nothing but a weapon boost gets through. Sparks fly where it was hit (`m_sPlasmaProtectionFX`), along with its body, and lightning runs about a missile that hits it (`m_sMissilePlasmaProtectionFX`, an effect of the missile's own). A newborn never does those rams.
 4. **Before the fight has begun the damage is 0** (0x2E98E0), and so it is again while the fight is off.
 5. Only the Ice Beam, missiles, super missiles and a beam in a weapon boost (0x86, 8) do something. Any other beam bounces off.
 
@@ -202,7 +202,6 @@ Of every boss, `src/game/world/boss_colors.cpp`. Its file says whether it shows 
 - **Of its death:** a newborn's message (0x496658, 0x492430); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the number 55.
 - **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC).
 - **Of a boss:** where its arena ends (0x5A0384).
-- **Of an Alpha:** what plasma keeps off (`FX Control`, in 0x30CA44).
 - **Of the hold:** that the camera METROID is told of it (0x337338).
 
 ## Tests
@@ -213,7 +212,8 @@ Of every boss, `src/game/world/boss_colors.cpp`. Its file says whether it shows 
 `dna`: ADN, the DNA's flight, and where her hand points, step by step against the original; her part's states and what she plays aren't compared.
 `alpha_rams`: all by the player's keys: (in the first fight it is told to use the ram alone; in the second its mines come too) the passage to it, a ram that hits, one that misses, a death by it, the fight once more, won with her own missiles, and the way out through the door. Only where she begins, the Morph Ball, and how little energy she has left before that death are given.
 `alpha_mines`: both attacks with mines: when they may come, what each step orders, each mine that is left and where, and whether a path turns round within a distance, against the original; not that a ram follows at once. How a mine flies and goes off is in `missiles_among_shapes` and its kin.
-`metroid_reacts`: ice, the dodge, the speed after a hit and what a Super Missile does, to an Alpha and to a [Gamma](gamma.md), on drawn paths, against the original. The effects, the color and the script's calls aren't compared.
+`metroid_reacts`: ice, the dodge, the speed after a hit and what a Super Missile does, to an Alpha and to a [Gamma](gamma.md), on drawn paths, against the original, and what lightning keeps off, with where its sparks fly. The other effects, the color and the script's calls aren't compared.
 `alpha_reacts_in_play`: the game itself, by the keys: a charged shot of the Ice Beam throws it back and makes it slower, it is seen in ice and thaws, and a Super Missile throws it. The two weapons are given to her, and she is kept well.
+`alpha_lightning_in_play`: the game itself: an Alpha of Area 1 rams three times; a missile does nothing to it then, one with a boost does. Then she shoots it by the keys with missiles alone until it is dead; she is kept well, and her missiles are given to her.
 `alpha_mines_in_play`: the game itself: the newborn is told to leave mines, which fall, hurt Samus and are shot; then it attacks by chance.
 `alpha_grip`: by the keys too: she counters its ram and lets it go by, counters it again, holds it, shoots it, and it fights on. Its factors for the other weapons are compared by `alpha_ai` alone.

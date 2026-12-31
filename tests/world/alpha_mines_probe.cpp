@@ -22,6 +22,8 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
+#include "game/graphics/held_effect.h"
+#include "game/graphics/particle_system.h"
 #include "game/graphics/shared_effects.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
@@ -43,7 +45,9 @@
 #include "game/world/enemy_life.h"
 #include "game/world/life_component.h"
 #include "game/world/grab_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/gamma_ai.h"
+#include "game/world/model_joint.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/projectile_movement.h"
@@ -193,6 +197,38 @@ void show_giant(const Creature& of) {
     std::printf("giant %x %d %d taken %d\n", bits(its.m_for), its.m_was_ahead, its.m_left_it, shared_effects().m_electric_ground.m_taken);
 }
 
+// What a missile's effect is told.
+struct Told : EffectObject {
+    void set_angles(const Vector3&) override {}
+    void set_scale(const Vector3&) override {}
+    void show_file(resource::Resource*) override {}
+    void set_on(bool on) override { m_on = on; }
+    DrawnItem* item() override { return nullptr; }
+    ParticleSystem* particles() override { return &system; }
+    void restart() override { ++restarts; }
+    void end_after_last() override { ends = true; }
+    ParticleSystem system;
+    int restarts = 0;
+    bool ends = false;
+};
+struct Shot {
+    Shot() {
+        entity.ways[size_t(Way::kFX)] = &effects, effects.entity = &entity, entity.on = true;
+        effects.m_kept.push_back({.m_effect = &held, .m_name = StringId("dissabled")});
+    }
+    ~Shot() { effects.m_kept.clear(); }
+    CEntity entity;
+    CFXComponent effects, its_effects;
+    CMissileMovement missile;
+    CProjectileMovement other;
+    HeldEffect held{std::make_unique<Told>(), HeldEffect::kOfParticles};
+};
+bool makes_sparks, has_joint, shot_is;
+const char* kind = "core";
+Shot* shot;                                          // stays to the end
+Matrix body_at;
+const ActionCall::Span* its_control;
+
 // What metroid_reacts.py asks for: the two that ice and Super Missiles do something to.
 bool reacts(Creature& of, const std::string& what, Words& words) {
     static const char* const kTags[] = {"Flying", "Alpha Allow Missile Stagger", "Alpha Ignore Super Missile Reaction", "Gamma Ignore Super Missile Reaction"};
@@ -238,6 +274,31 @@ bool reacts(Creature& of, const std::string& what, Words& words) {
         of.holds.m_holder = EntityHandle(held == 2 ? &entity : nullptr);
         entity.ways[size_t(Way::kLife)] = &of.life;
         of.life.m_state = words.next() ? CLifeComponent::State::kDead : CLifeComponent::State(1);
+    } else if (what == "keeps_off") {
+        static const char* const kParts[] = {"core", "head", "mouth", "neck", "chin", "back", "arm"};
+        static ActionCall::Span spans[6];
+        static const char* const kSays[][2] = {{nullptr, "lightningbody"}, {"trail", "lightningbody"}, {"", "lightningbody"}, {nullptr, "trail"}, {"lightningbody", nullptr}, {nullptr, nullptr}};
+        if (!spans[0].arguments)
+            for (size_t i = 0; i < std::size(spans); ++i) {
+                spans[i].arguments = std::make_unique<NamedValues>();
+                for (int side = 0; side < 2; ++side)
+                    if (kSays[i][side]) spans[i].arguments->set(StringId(side ? "Active" : "Enabled"), kSays[i][side]);
+            }
+        const uint32_t which = words.next();
+        its_control = which ? &spans[which - 1] : nullptr;
+        g.m_core_is_protected = words.next();
+        const uint32_t how = words.next();
+        if (how & 1) its_tags.insert("Gamma FX Mouth");
+        g.m_shell_tag = how & 2 ? &spans[0] : nullptr;
+        of.settings.m_plasma_effect = of.gamma_settings.m_plasma_effect = StringId(how & 4 ? "sparks" : "");
+        of.settings.m_missile_plasma_effect = of.gamma_settings.m_missile_plasma_effect = StringId(how & 8 ? "dissabled" : "");
+        makes_sparks = how & 16, has_joint = how & 128;
+        shot->entity.ways[size_t(Way::kMovement)] = how & 32 ? static_cast<CComponent*>(&shot->missile) : &shot->other;
+        shot_is = how & 96, entity.ways[size_t(Way::kFX)] = &shot->its_effects;
+        kind = kParts[words.next()];
+        g.m_no_sparks_for = words.real();
+        for (auto& row : body_at.rows)
+            for (float& each : row) each = words.real();
     } else if (what == "hurts") {
         a.was_hurt(hit());
     } else if (what == "passes") {
@@ -248,12 +309,18 @@ bool reacts(Creature& of, const std::string& what, Words& words) {
         entity.ways[size_t(Way::kAI)] = &its;
         its.m_fights = true;
         auto& colliders = *dynamic_cast<CCollisionComponent*>(entity.way(Way::kCollision));
-        colliders.m_rows[0].m_kind = StringId("core");
+        colliders.m_rows[0].m_kind = StringId(kind);
         Hit its_hit = hit();
+        its_hit.m_contact.m_at = {120, -40, 7}, its_hit.m_contact.m_toward.z = 0.25f, its_hit.m_by = shot_is ? &shot->entity : nullptr;
+        auto& told = static_cast<Told&>(shot->held.m_object);
+        shot->effects.m_kept.begin()->m_was_on = told.system.m_emits = told.ends = false, told.restarts = 0;
         its_hit.m_touched = colliders.m_rows[0].m_collider.get();
         const HitResult answer = its.met_hit(its_hit);
         if (const Vector3& at = of.moves.speed; !std::isnan(at.x)) std::printf("thrown %x %x %x\n", bits(at.x), bits(at.y), bits(at.z)), of.moves.speed.x = NAN;
+        if (told.restarts) std::printf("activate dissabled %d %d\nenable dissabled %d %d\n", told.system.m_emits, told.ends, shot->effects.m_kept.begin()->m_was_on, told.restarts);
         std::printf("answers %d\n", int(answer));
+        kind = "core", its_control = nullptr, makes_sparks = shot_is = false, entity.ways[size_t(Way::kFX)] = nullptr;
+        of.settings.m_plasma_effect = of.settings.m_missile_plasma_effect = of.gamma_settings.m_plasma_effect = of.gamma_settings.m_missile_plasma_effect = StringId("");
         entity.ways[size_t(Way::kAI)] = &a;
     } else {
         return false;
@@ -264,7 +331,7 @@ bool reacts(Creature& of, const std::string& what, Words& words) {
     std::printf(" speed");
     for (const float each : {a.m_speed.m_now, a.m_speed.m_wanted, a.m_speed.m_left, a.m_speed.m_for}) std::printf(" %x", bits(each));
     std::printf(" so %x thrown %x %x gamma", bits(a.speed_factor()), bits(a.m_thrown_for), bits(a.m8C4));
-    for (const float each : {g.m_speed.m_now, g.m_speed.m_wanted, g.m_speed.m_left, g.m_speed.m_for, g.m_thrown_for}) std::printf(" %x", bits(each));
+    for (const float each : {g.m_speed.m_now, g.m_speed.m_wanted, g.m_speed.m_left, g.m_speed.m_for, g.m_thrown_for, g.m_no_sparks_for}) std::printf(" %x", bits(each));
     std::puts("");
     return true;
 }
@@ -275,7 +342,17 @@ FollowingMode* following(Creature& of) { return const_cast<FollowingMode*>(dynam
 
 // In place of the game's, which would need the actions of a file.
 bool msr::game::action_has(const CEntity& of, const char* tag) { return (&of == she ? her_tags : its_tags).contains(tag); }
-const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
+const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) { return std::string(tag) == "FX Control" ? its_control : nullptr; }
+bool msr::game::matrix_of_joint(const CEntity&, const StringId&, Matrix* out) {
+    if (has_joint) *out = body_at;
+    return has_joint;
+}
+void CFXComponent::show_with_joint(const StringId&, const StringId&, const char*, const Vector3&, const Vector3&) {}
+void CFXComponent::end_and_let_go(const StringId&) {}
+bool CFXComponent::fire_with_joint(const StringId& path, const char*, const Vector3& at, const Vector3& angles) {
+    if (makes_sparks) std::printf("sparks %s", path.c_str()), say(at), say(angles), std::printf("\n");
+    return makes_sparks;
+}
 bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t frame) {
     std::printf("starts '%s' bf800000 %x %d\n", name, flags, frame);
     return may_start.contains(name);
@@ -287,6 +364,7 @@ bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
     build_classes();
+    shot = new Shot;
     SoundsNoted sounds;
     crt::set_game_float_mode();
     CInterpolationComponent seen;

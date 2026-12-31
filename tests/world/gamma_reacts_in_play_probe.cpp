@@ -1,5 +1,5 @@
 // The game itself, without a window, with what a Super Missile does to the first Gamma Metroid of Area 2. What Samus does comes from the keyboard; the test gives her Super Missiles and keeps her well.
-// One throws it as it flies, and one doesn't as it is on the ground.
+// One throws it as it flies, and one doesn't as it is on the ground. Then a missile meets the lightning about its core.
 #include "gamma_in_play.h"
 
 #include "game/world/action_tags.h"
@@ -79,6 +79,35 @@ const Part kParts[] = {
         check(!it.moves->is_flying() && !thrown_by(it) && it.ai->m_thrown_for == 0, "on the ground it takes the damage alone");
         return true;
     }},
+    {"lightning about its core keeps a missile off", 2400, [](uint32_t since) {
+        static uint32_t hit = 0;
+        static float life = 0;                       // in the step before
+        const Gamma it = gamma();
+        is_well();
+        if (since == 0) has("ITEM_WEAPON_MISSILE_MAX", 99), has("ITEM_WEAPON_MISSILE_CURRENT", 99), it.life->set_life(it.life->most(), false), hit = 0;
+        it.ai->m_core_protected_for = 1;             // as when it has just thawed
+        if (hit) {
+            press({});
+            if ((since - hit) % 3 == 0) save("gamma_kept_off_" + std::to_string(since - hit));
+            if (since < hit + 21) return false;
+            check(!(it.ai->m_no_sparks_for > 0), "0.3 seconds later the next may make some");
+            return true;
+        }
+        if (it.ai->m_no_sparks_for > 0 && since > 2) {
+            hit = since;
+            std::printf("  hit at step %u, %.2f seconds without more\n", since, double(it.ai->m_no_sparks_for));
+            check(it.ai->m_core_is_protected && it.life->life() == life, "sparks fly where a missile hits it, and it isn't hurt");
+            save("gamma_kept_off_0");
+            return false;
+        }
+        life = it.life->life();
+        bool in_line = false;
+        std::vector<SDL_Scancode> keys = aims_at(it.at(), &in_line);
+        keys.push_back(kMissiles);
+        if (in_line && since % 20 < 3) keys.push_back(kFires);
+        press(keys);
+        return false;
+    }},
 };
 const std::span<const Part> parts = kParts;
 
@@ -86,5 +115,5 @@ const std::span<const Part> parts = kParts;
 
 int main() {
     static_cast<void>(&doors_are);
-    return play(6500, 5);
+    return play(9000, 7);
 }

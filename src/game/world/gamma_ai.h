@@ -250,6 +250,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent,           // +0x000
     float m_since_stagger = -1.0f;                   // +0xE10, seconds; below 0: never
     float m_arena_life = -1.0f;                      // +0xE14, it came with that much of its life, and recovers no more; below 0: with all
     StringId m_last_sting{""};                       // +0xE18, the action with which its last one began
+    float m_no_sparks_for = 0;                       // +0xE2C, seconds, after those of a hit that was kept off
     CGammaAerialRammingAttack m_ram;                 // +0xE30
     CGammaElectricDischargeAirAttack m_discharge_air;   // +0xFA8
     CGammaElectricDischargeTargetedAttack m_aimed_discharge_air;   // +0xFC0

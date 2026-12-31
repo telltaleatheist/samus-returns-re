@@ -161,14 +161,15 @@ class Original(alpha_ai.Original):
                 out.append("no path")
             out.append(f"ground {self.place_of(word(a + 0xDAC))}")
         elif what == "cries":
-            waits, since, delta, drawn = given
+            waits, since, delta, drawn, no_sparks = given
+            guest.put(a + 0xE2C, no_sparks)
             now["random"] = [drawn, 0, 0, 0, 0]
             now["tags"][0].clear()
             now["tags"][0].update({"Gamma In Lair"} if waits else ())
             guest.put(a + 0xDF4, *since)
             uc.reg_write(attack_choice.S0, delta)
             guest.call(0x313A94, a)
-            out[:] = [f"cry {word(a + 0xDF4):x} {word(a + 0xDF8):x}"]
+            out[:] = [f"cry {word(a + 0xDF4):x} {word(a + 0xDF8):x} no sparks {word(a + 0xE2C):x}"]
         elif what == "uncovered":
             calls, *numbers = given
             guest.new_name(a + 0xE08, b"Lair.goes" if calls else b"")
@@ -238,7 +239,7 @@ def requests(rng):
         yield "falls", bits(1 / 60)
         yield "falls", bits(1 / 60)
         for _ in range(4):
-            yield "cries", a((0, 1, 1, 1)), (bits(a((-1, 0, rng.uniform(0, 8)))), bits(a((-1, 4, rng.uniform(0, 8))))), bits(a((0, 1 / 60, 1))), rng.randrange(1 << 31)
+            yield "cries", a((0, 1, 1, 1)), (bits(a((-1, 0, rng.uniform(0, 8)))), bits(a((-1, 4, rng.uniform(0, 8))))), bits(a((0, 1 / 60, 1))), rng.randrange(1 << 31), bits(a((0, -0.01, 0.01, 0.3)))
             x, y = rng.uniform(-9000, 9000), rng.uniform(-9000, 9000)
             aside = lambda: a((0, 0, 0, 0.05, -0.09, 0.1, 0.11, -0.2, 100, float("nan") if rng.random() < 0.2 else 0))         # noqa: E731
             yield "uncovered", a((0, 1, 1, 1)), bits(x), bits(y), bits(x + aside()), bits(y + aside())

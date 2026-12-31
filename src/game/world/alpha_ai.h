@@ -118,6 +118,8 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
     void start_mines(int32_t first);                                 // `first`: so many of the three are passed over; below 0: by chance. @ 0x003913FC
     void stop_mines();                                               // @ 0x00390DD8
     void step_mines(float delta);                                    // in 0x00391AC0
+    // A hit that its lightning keeps off: sparks fly where it met it, along with its body, and lightning runs about a missile. False: there were no sparks. The ends of 0x0030CA44 and 0x003141A8
+    bool show_kept_off(const Hit& hit, const StringId& sparks, const StringId& on_missile, bool with_sparks) const;
     virtual const List<String>& mine_paths() const;                  // its preset's. vtable +0x1B8. @ 0x005BA5B8
 
     float m_mine_distance = 260.0f;                  // +0xA84, from the last mine, for the next ones
@@ -194,7 +196,7 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x0030D780
     void step(float delta) override;                                 // the ground under it, and its path along that. @ 0x0030BF84
     bool goes_by_motion_speed() const override;                      // while it flies. @ 0x005AD820
-    HitResult met_hit(Hit& hit) override;                            // Left out: what plasma keeps off. @ 0x0030CA44
+    HitResult met_hit(Hit& hit) override;                            // @ 0x0030CA44
     void died(const Hit& hit) override;                              // it is thrown away from her. A newborn's message goes, and its ice. @ 0x0030BE64
     void countered(CEntity& by) override;                            // the message of a newborn goes, and its ram counts as over. @ 0x0030A10C
     bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // @ 0x005AD90C, 0x005AD920

@@ -19,6 +19,8 @@
 #include "game/engine/easing.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/model_in_pass.h"
+#include "game/math/directions.h"
+#include "game/math/matrix.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_sounds.h"
 #include "game/tunables/metroid_tunables.h"
@@ -35,7 +37,9 @@
 #include "game/world/grab_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
+#include "game/world/model_joint.h"
 #include "game/world/movement.h"
+#include "game/world/projectile_movement.h"
 #include "game/world/script_component.h"
 #include "game/world/spawn_point.h"
 #include "game/world/tutorial_message.h"
@@ -383,6 +387,35 @@ bool CAlphaAIComponent::goes_by_motion_speed() const {
     return moves && moves->is_flying();
 }
 
+bool CBaseAlphaAIComponent::show_kept_off(const Hit& hit, const StringId& sparks, const StringId& on_missile, bool with_sparks) const {
+    constexpr const char* kBody = "C01_Master_SKN";
+    if (sparks.empty()) return false;
+    bool made = false;
+    if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX)); effects && with_sparks) {   // FIX (A): the original reads through null without a part for effects
+        Matrix body = scale_matrix(1, 1, 1);
+        matrix_of_joint(*entity, StringId(kBody), &body);
+        Matrix there = turn_by(angles_to(hit.m_contact.m_toward));
+        const Vector3& at = hit.m_contact.m_at;
+        there.rows[0][3] = at.x, there.rows[1][3] = at.y, there.rows[2][3] = at.z;
+        there = product(inverse(body), there);
+        made = effects->fire_with_joint(sparks, kBody, {there.rows[0][3], there.rows[1][3], there.rows[2][3]}, angles_of(there));
+    }
+    if (on_missile.empty() || !hit.m_by || !dynamic_cast<const CMissileMovement*>(hit.m_by->way(Way::kMovement))) return made;
+    if (auto* const effects = dynamic_cast<CFXComponent*>(hit.m_by->way(Way::kFX))) effects->activate(on_missile, true, false), effects->enable(on_missile, true, true);
+    return made;
+}
+
+// Whether lightning is all around it, as its action says, so that only a boost of Samus's gets through. In 0x0030CA44
+static bool is_in_lightning(const CEntity& entity) {
+    static const StringId kEnabled("Enabled"), kActive("Active");
+    const ActionCall::Span* const says = action_tag(entity, "FX Control");
+    if (!says || !says->arguments) return false;
+    String enabled(""), active("");
+    says->arguments->get(kEnabled.hash(), &enabled);
+    says->arguments->get(kActive.hash(), &active);
+    return !*enabled.c_str() && active == "lightningbody";
+}
+
 // Only its core and its head can be hurt, and there beams do nothing without ice, a missile or a boost of Samus's in them.
 HitResult CAlphaAIComponent::met_hit(Hit& hit) {
     static const StringId kCore("core"), kHead("head");
@@ -394,8 +427,10 @@ HitResult CAlphaAIComponent::met_hit(Hit& hit) {
     const bool in_core = part == kCore, in_head = part == kHead;
     const CGrabComponent* const holds = grab_of(*entity);
     if (in_core || in_head || (hit.m_touched && colliders && holds && holds->is_in_grab())) hit.m_damage = canonical(hit.m_damage * factor(all, hit, in_head));
+    const bool kept_off = !(hit.m_kinds & kWeaponBoost) && is_in_lightning(*entity);
+    if (kept_off) show_kept_off(hit, settings().m_plasma_effect, settings().m_missile_plasma_effect, true);
     if (hit.m_kinds & kSpinAttack) return HitResult::kHurt;
-    if (!in_core && !in_head) return HitResult::kCannotBeHurt;
+    if ((!in_core && !in_head) || kept_off) return HitResult::kCannotBeHurt;
     if (const HitResult answer = CBaseAlphaAIComponent::met_hit(hit); answer != HitResult::kNothing) return answer;
     if (hit.m_kinds & kSuperMissile && m_thrown_for <= 0 && !action_has(*entity, "Alpha Ignore Super Missile Reaction")) thrown_by_super_missile(hit);
     return hit.m_kinds & (kIceBeam | kMissile | kSuperMissile | kWeaponBoost) ? HitResult::kNothing : HitResult::kCannotBeHurt;
