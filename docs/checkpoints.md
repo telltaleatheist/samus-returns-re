@@ -53,6 +53,8 @@ Each part but the first lasts one step longer than its seconds. During the end t
 - **The level is hidden** by a mark on each thing of the world's layer (0x1D4F3C), scenery that stands in many places too, and the mark is taken from her and the third player. A new level, or the end of the layer, takes it from all.
 - **She flashes** as after a hit that did no harm ([life.md](life.md)), white and as usual by turns.
 - **The third player** (`samuszero`) is turned on, put where she is, turned as she is, and plays `death`. She is hidden, and shown again when the level starts (0x12FEEC).
+- **Her suit flies off in pieces** as the third player comes (0x250418 on): an effect that `samuszero` has from its actor's file, `powerdeath`, `variadeath` or `gravitydeath` by the suit she has, or `fusiondeath` in Fusion Mode for all three.
+  That one's third material gets a color by the suit: gray, green for the Varia Suit, purple for the Gravity Suit; the others' gets black. The effect begins anew, gives birth only as its file says, and goes off after its last piece. Its mark of a hidden thing is taken away, as all of the level has it by then.
 - **The fog** goes from 10 to 7000. Its color is 0 to 1 in the 0.2 seconds of the third part. The screen is cleared to it, so all is white but the third player.
 
 **The question** is state 25 of the pause menu ([menus.md](menus.md), "The question after Samus's death"), which the fifth part asks for as it ends (0x49E630). "Go on" leads back to play. "Leave" asks once more; "no" leads back to the first
@@ -82,7 +84,6 @@ The object also keeps **the doors of a room that are shut until all in it are de
 
 ## What isn't ported
 
-- **An effect at the third player** as she comes, in the color of Samus's suit (in 0x24FD90, from 0x250418 on). It needs the effects' component, which isn't ported.
 - **That a script can let the music go on** at her end (0x2457A4).
 - **What a checkpoint doesn't keep yet:** the line of text that a save is shown with (0x1A4F4C).
 - **Triggers** that were turned off by going off are on again. Whether the original's board keeps any of that: not checked.

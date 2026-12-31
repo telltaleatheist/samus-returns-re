@@ -918,7 +918,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 | Her picture on the status page and on the page of a new suit | | the Fusion suit's | yes |
 | The picture at the credits' end | by the mode and the time | one for the mode | yes |
 | What the file shows in the menu | its name | its name | yes |
-| The effect as she dies, in the color of her suit | | an effect of its own | no, for no suit yet |
+| Her suit, which flies off in pieces as she dies ([checkpoints.md](checkpoints.md)) | | the Fusion suit's | yes |
 
 Nothing else changes. The enemies' life, what they drop, where things are and how the creatures behave are the same in all three.
 

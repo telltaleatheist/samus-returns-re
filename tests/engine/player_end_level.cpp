@@ -13,14 +13,18 @@
 #include <cstring>
 #include <new>
 #include <string>
+#include <utility>
 
 #include "game/camera/camera_controller.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/effect_in_pass.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/held_model.h"
+#include "game/graphics/particle_system.h"
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/surroundings.h"
 #include "game/menus/ingame_menu.h"
@@ -28,6 +32,9 @@
 #include "game/world/audio_component.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
+#include "game/world/inventory_component.h"
+#include "game/world/laser_show.h"
 #include "game/world/level_loading_steps.h"
 #include "game/world/movement.h"
 
@@ -58,6 +65,20 @@ struct Plays : CCameraCtrl {
 };
 Room<Plays> plays;
 bool with_level;
+Room<CFXComponent> effects_part;
+Room<CInventoryComponent> her_items;
+Room<ParticleSystem> system_of_effect;
+struct Burst : EffectObject {                        // hers
+    void set_angles(const Vector3&) override {}
+    void set_scale(const Vector3&) override {}
+    void show_file(resource::Resource*) override {}
+    DrawnItem* item() override { return nullptr; }
+    ParticleSystem* particles() override { return system_of_effect.get(); }
+};
+CFXComponent::Kept& burst() {
+    static CFXComponent::Kept* const its = new CFXComponent::Kept{new HeldEffect(std::make_unique<Burst>(), HeldEffect::kOfParticles)};
+    return *its;
+}
 const EntityHandle player_handle(player.get()), third_handle(third.get()), boss_handle(boss.get());   // not in a case, where they would count
 
 std::string numbers(const float* from, int count) {
@@ -94,6 +115,8 @@ void begin_player(const uint32_t* given) {
     new (&lists->m_first_player) EntityHandle(given[23] ? player_handle : third_handle);
     new (&lists->m_third_player) EntityHandle(third_handle);
     with_level = given[24];
+    g_game->m_fusion = given[25];
+    burst().m_effect->m_object.m_left_out = true;
     player->ways[size_t(Way::kLife)] = life.get();
     player->ways[size_t(Way::kModelUpdater)] = models[0].get();
     third->ways[size_t(Way::kModelUpdater)] = models[1].get();
@@ -113,7 +136,7 @@ std::string left_player() {
     said("effects" + numbers(effects, 3));
     const ObjectPlace& at = player->place;
     char end[64];
-    std::snprintf(end, sizeof end, " %X %d hidden %d %d", at.m_known, player->was_turned, held[0]->m_object.m_left_out, held[1]->m_object.m_left_out);
+    std::snprintf(end, sizeof end, " %X %d hidden %d %d %d", at.m_known, player->was_turned, held[0]->m_object.m_left_out, held[1]->m_object.m_left_out, burst().m_effect->m_object.m_left_out);
     return "place" + numbers(&at.m_matrix.rows[0][0], 16) + numbers(at.m_angles) + numbers(at.m_scale) + end;
 }
 
@@ -126,7 +149,8 @@ void begin_boss(bool there) {
 std::string left_boss() { return "boss " + std::to_string(boss_life->m_only_reacts); }
 
 namespace msr::game {
-GameObject* g_game;
+Room<GameObject> the_game;
+GameObject* g_game = the_game.get();
 Room<FrameDrawing> drawing;
 FrameDrawing* g_frame_drawing = [] { drawing->m_effect = PictureEffect::kBloom; return drawing.get(); }();
 void choose_picture_effect(PictureEffect which) { char all[16]; std::snprintf(all, sizeof all, "effect %08X", unsigned(which)); said(all); }
@@ -145,6 +169,17 @@ bool CAnimationComponent::play(const StringId& name, float seconds, uint32_t fla
     said("plays " + std::string(name.c_str()) + numbers(&seconds, 1) + " " + std::to_string(flags) + " " + std::to_string(frame) + (from ? " 1" : " 0"));
     return true;
 }
+const CInventoryComponent* items_of_player() { return her_items.get(); }
+float CInventoryComponent::amount(const StringId& name) const { return said("item " + std::string(name.c_str())), std::bit_cast<float>(answer("item")); }
+CFXComponent* laser_show::effects_of(const CEntity* of) { return of == third.get() ? effects_part.get() : nullptr; }
+CFXComponent::Kept* CFXComponent::kept(const StringId& name) {
+    static bool again = false;                       // effect() asks twice
+    if (!std::exchange(again, !again)) said("effect " + std::string(name.c_str()));
+    return &burst();
+}
+void CFXComponent::enable(const StringId& name, bool on, bool restarts) { said("enables " + std::string(name.c_str()) + " " + std::to_string(on) + " " + std::to_string(restarts)); }
+void CFXComponent::activate(const StringId& name, bool on, bool then_off) { said("activates " + std::string(name.c_str()) + " " + std::to_string(on) + " " + std::to_string(then_off)); }
+void ParticleSystem::set_mix_color(uint32_t material, uint32_t which, const float (&color)[4]) { said("colors " + std::to_string(material) + " " + std::to_string(which) + numbers(color, 4)); }
 void AnimationTree::start_again() { said("starts again"); }
 Vector3 CMovementComponent::angles_along(const Vector3& way) {
     said("along" + numbers(way));
@@ -177,6 +212,11 @@ void set_sound_volume(SoundGroup group, float volume, float seconds) {
 }
 void silence_effects() { said("silences 1 1"); }
 void end_muffling() { said("muffles FFFFFFFF"); }
+// The rest of an effect, so that it can be made:
+void PassObject::enter(SceneLayer&) {}
+void PassObject::set_on(bool) {}
+Attachment::~Attachment() {}
+HeldEffect::~HeldEffect() {}
 // The rest of a controller, so that it can be made:
 CClass CCameraCtrl::s_class;
 void CCameraCtrl::begin(CameraObject&) {}

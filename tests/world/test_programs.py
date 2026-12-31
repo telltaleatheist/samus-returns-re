@@ -197,6 +197,8 @@ program("model_component_real", **MODELS, arguments=["real"], needs=["MSR_CODE_B
 program("samus_model", **MODELS, arguments=["suits"], needs=["MSR_CODE_BIN"], files=MODEL_FILES)
 program("samus_in_play", target="samus_in_play_probe", needs=["MSR_DUMP"])
 program("samus_dies", target="samus_dies_probe", needs=["MSR_DUMP"])
+for dress in ("varia", "gravity", "fusion", "fusion_varia", "fusion_gravity"):
+    program(f"samus_dies_{dress}", target="samus_dies_probe", needs=["MSR_DUMP"], arguments=[dress])
 program("pause_in_play", target="pause_in_play_probe", needs=["MSR_DUMP"])
 program("map_pins_in_play", target="map_pins_in_play_probe", needs=["MSR_DUMP"])
 program("lower_screen_in_play", target="lower_screen_in_play_probe", needs=["MSR_DUMP"])

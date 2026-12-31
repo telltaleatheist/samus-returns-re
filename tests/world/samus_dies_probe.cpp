@@ -2,7 +2,8 @@
 // and after four the pause menu asks whether to go on. The game waits until a made-up gamepad's A says so, and she stands at the beginning again, with what the new game gave her. Then the level's
 // script makes a checkpoint further on, and she dies once more: she is back there with the energy, the items and what the blackboard had then, and what came after it is gone. That is a
 // save station, where she stands up from its platform first. Both times she hears the stick again. The third time the answer is to leave: the menu asks once more, and the game goes back to the title.
-// On the way of her first end: the picture gets darker, the camera goes in front of her, the level is hidden and she flashes, then the third player lies in her place in a fog that turns white.
+// On the way of her first end: the picture gets darker, the camera goes in front of her, the level is hidden and she flashes, then the third player lies in her place in a fog that turns white,
+// and it bursts from the third player in the color of the suit that the argument names (kDresses; none: the first).
 // It prints what is so on the way. With MSR_PICTURES, a folder, pictures of that end are saved there, which asks the graphics card: dies_1 to dies_11 the level gets dark, dies_30 and dies_46 she
 // flashes alone, dies_63 to dies_118 the third player and the fog. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
@@ -31,8 +32,10 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/flat_pass.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/item_pools.h"
+#include "game/graphics/particle_system.h"
 #include "game/graphics/world_drawer.h"
 #include "game/input/inputs.h"
 #include "game/menus/ingame_menu.h"
@@ -46,6 +49,7 @@
 #include "game/world/blocks.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
@@ -108,6 +112,17 @@ int seen_of_menu(const CDisplayObject& widget) {
     return seen;
 }
 
+// The suit in which she dies the first time, and what is to burst from the third player then, with the color of its third material.
+struct Dress {
+    const char *name, *item, *burst;
+    float color[4];
+    bool fusion = false;
+};
+constexpr Dress kDresses[] = {{"power", nullptr, "powerdeath", {0, 0, 0, 1}}, {"varia", "ITEM_VARIA_SUIT", "variadeath", {0, 0, 0, 1}}, {"gravity", "ITEM_GRAVITY_SUIT", "gravitydeath", {0, 0, 0, 1}},
+                              {"fusion", nullptr, "fusiondeath", {0.1f, 0.1f, 0.1f, 1}, true}, {"fusion_varia", "ITEM_VARIA_SUIT", "fusiondeath", {0, 0.2f, 0, 1}, true},
+                              {"fusion_gravity", "ITEM_GRAVITY_SUIT", "fusiondeath", {0.35f, 0, 0.22f, 1}, true}};
+const Dress* dress = &kDresses[0];
+
 const char* const pictures = std::getenv("MSR_PICTURES");
 
 struct Told {
@@ -160,6 +175,27 @@ struct Seen {
     uint8_t part = 0;
     float darkest = 2, brightest = -1;
     bool darker = true, whiter = true;
+    size_t most = 0;                                 // particles of the burst
+
+    // The one that is to burst, and no other.
+    void look_at_burst(const CEntity& third) {
+        const auto* const effects = dynamic_cast<const CFXComponent*>(third.way(Way::kFX));
+        for (const char* const name : {"powerdeath", "variadeath", "gravitydeath", "fusiondeath"}) {
+            const auto at = std::ranges::find(effects->m_kept, StringId(name), &CFXComponent::Kept::m_name);
+            const bool wanted = std::string(name) == dress->burst, there = at != effects->m_kept.end();
+            check(there && (at->m_effect->m_object.m_on && !at->m_effect->m_object.m_left_out) == wanted, std::string(name) + (wanted ? " bursts from the third player" : " doesn't"));
+            if (there && wanted) {
+                const auto& its = at->m_effect->m_object.particles()->m_materials;
+                check(its.size() > 2 && std::equal(dress->color, dress->color + 4, its[2].m_mix[0]), "in its color");
+            }
+        }
+    }
+    void count_particles(const CEntity& third) {
+        size_t now = 0;
+        if (HeldEffect* const its = dynamic_cast<CFXComponent*>(third.way(Way::kFX))->effect(StringId(dress->burst)))
+            for (const ParticleSet& set : its->m_object.particles()->m_sets) now += set.m_alive;
+        most = std::max(most, now);
+    }
 
     void watch(uint32_t since, const CEntity& samus) {
         const uint8_t now = static_cast<const IngameMode*>(g_game->m_mode)->m_end;
@@ -191,7 +227,9 @@ struct Seen {
                 check(third.on && far(third.place.place(), at) == 0 && actions_of(third).find("death") != std::string::npos, "the third player lies in her place, and plays the same end");
                 check(!model_of(samus).m_shown && model_of(third).m_shown && !model_of(third).m_left_out, "of the two only the third is seen");
                 check(world.m_fog && world.m_fog_color[0] == 0 && color[4] == 1, "in black fog");
+                look_at_burst(third);
             }
+            count_particles(third);
             whiter = whiter && world.m_fog_color[0] >= brightest;
             brightest = world.m_fog_color[0];
             if (part == 4 && count == 0) check(whiter && brightest == 1, "which turned white");
@@ -199,6 +237,8 @@ struct Seen {
         }
     }
     void after(const CEntity& samus) {
+        std::printf("  at most %zu particles\n", most);
+        check(most > 0, "particles flew");
         uint32_t left = 0, all = 0;
         for (PassObject* const* each = g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_objects->all(&all); left < all && !each[left]->m_left_out;) ++left;
         check(left == all && g_large_items->m_on && model_of(samus).m_shown && !game_entities().m_third_player.get()->on, "the level and she are seen again, and the third player is off");
@@ -384,6 +424,7 @@ void at_step(uint32_t frame) {
     // As Init.CreateNewGameData does, less the profile. That the level is asked for here, and not by the title's menu, is this test's own way.
     if (frame == kAsk) {
         check(script::call("Init.InitGameBlackboard") && script::call("Game.SaveNewGame"), "the game's scripts begin a new game");
+        game.m_fusion_is_forced = dress->fusion;
         String start("");
         check(game.m_checkpoint_board.get(StringId("PLAYER").hash(), StringId("StartPoint"), &start) && start == "StartPoint0" && game.m_saved_board.has_section(StringId("PLAYER").hash()),
               "it is the first checkpoint, and the first save");
@@ -399,6 +440,7 @@ void at_step(uint32_t frame) {
     static std::string start;
     if (frame == kPut) {
         script::call("Game.SetItemAmount", {"Samus", kBall.c_str(), 1.0f});
+        if (dress->item) script::call("Game.SetItemAmount", {"Samus", dress->item, 1.0f});
         game.m_board.set(section_of_level(), kMark, true);
         break_block();
         check(is_broken(), "a block is broken for good");
@@ -443,7 +485,9 @@ void at_step(uint32_t frame) {
 msr::MadeUpInput::~MadeUpInput() = default;
 void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
 
-int main() {
+int main(int count, char** given) {
+    if (count > 1) dress = std::ranges::find(kDresses, std::string(given[1]), &Dress::name);
+    if (dress == std::end(kDresses)) return 1;
     if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
     std::string why;
@@ -474,7 +518,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 65;
+    constexpr int kChecks = 72;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

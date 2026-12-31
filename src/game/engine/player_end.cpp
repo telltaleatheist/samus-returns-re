@@ -10,8 +10,11 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/effect_in_pass.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/held_model.h"
+#include "game/graphics/particle_system.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/surroundings.h"
@@ -22,6 +25,9 @@
 #include "game/world/audio_component.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
+#include "game/world/inventory_component.h"
+#include "game/world/laser_show.h"
 #include "game/world/level_loading_steps.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
@@ -33,6 +39,8 @@ namespace {
 
 using crt::canonical;
 
+const StringId kPower("powerdeath"), kGravity("gravitydeath"), kVaria("variadeath"), kFusion("fusiondeath");   // what flies off the third player. @ 0x0075FF50 to 0x0075FF5C
+const StringId kGravitySuit("ITEM_GRAVITY_SUIT"), kVariaSuit("ITEM_VARIA_SUIT");   // @ 0x007086CC, 0x00708708
 constexpr float kSeconds[] = {0, 0.5f, 1.5f, 0.2f, 0.25f, 1.75f, 0.4f};   // of each part of the end
 
 void let_boss_be_hurt(bool can) {
@@ -77,7 +85,24 @@ void leave_her_alone(CEntity& player) {
     if (CPlayerLifeComponent* const life = life_of_player(player)) life->flash(CPlayerLifeComponent::Flash::kUnhurt);
 }
 
-// The third player comes in her place, in the same pose, before black fog, and all effects of the level are silent until the next one. Left out: an effect of the third player's in the color of her suit.
+// Her suit flies off the third player in pieces. Fusion Mode has one effect for all suits, to which the suit gives the color.
+void break_suit(CEntity& third) {
+    constexpr uint32_t kColored = 2;                 // of its materials
+    constexpr float kBlack[4] = {0, 0, 0, 1}, kOfFusion[3][4] = {{0.1f, 0.1f, 0.1f, 1}, {0, 0.2f, 0, 1}, {0.35f, 0, 0.22f, 1}};
+    const CInventoryComponent* const items = items_of_player();
+    CFXComponent* const effects = laser_show::effects_of(&third);
+    if (!items || !effects) return;                  // FIX (A): the original reads through null, as without the effect
+    const int suit = items->amount(kGravitySuit) > 0 ? 2 : items->amount(kVariaSuit) > 0 ? 1 : 0;
+    const StringId& name = g_game->m_fusion ? kFusion : suit == 2 ? kGravity : suit == 1 ? kVaria : kPower;
+    HeldEffect* const its = effects->effect(name);
+    if (!its) return;
+    if (ParticleSystem* const particles = its->m_object.particles()) particles->set_mix_color(kColored, 0, g_game->m_fusion ? kOfFusion[suit] : kBlack);
+    effects->enable(name, true, true);
+    effects->activate(name, true, true);
+    its->m_object.m_left_out = false;                // as all the level's things are by now
+}
+
+// The third player comes in her place, in the same pose, before black fog, and all effects of the level are silent until the next one.
 void change_to_third(CEntity& player) {
     if (CEntity* const third = game_entities().m_third_player.get()) {
         third->turn(true);
@@ -93,6 +118,7 @@ void change_to_third(CEntity& player) {
     set_world_fog_color({0, 0, 0, 1});
     silence_effects();
     set_sound_volume(kSoundGroup0, 1.0f, 0.0f);
+    if (CEntity* const third = game_entities().m_third_player.get()) break_suit(*third);
 }
 
 void put_third_away() {
