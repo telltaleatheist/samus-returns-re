@@ -102,7 +102,7 @@ Then she can be hurt again, and act again after 0.1 seconds; in the first level 
 **Enough for the seal:** the action in which she looks up (`recievednalastinit`) sets off 138, and with that (0x3C046C) the lower screen begins to say so (0x49B5D4). It counts 7 seconds down (0x480128): its map goes to the seal's square, which flashes after two and a half of them, and goes back after five. At the end it tells her part (0x3C2004), and only then can she go on. In ours the small map does that ([minimap.md](minimap.md), "How it goes to a square and back").
 
 **The first DNA leads her to the seal** (0x3C0FE4, 0x3C08BC, 0x3C0794). The part of the level around the seal is turned on and kept. In the dark the level's script is called (`FirstTimeDNAStatueHint.OnEnterWithDNA`), which plays a camera's file around the seal ([scene.md](scene.md)); the state lasts as long as that. Two
-seconds in, the script is told that it was explained, and the seal is found: from then on it is of use, and she needs its one DNA ([seal.md](seal.md)). As it gets dark again the checkpoint is made, and she is back.
+seconds in, the script is told that it was explained, and the seal is found: from then on it is of use, and she needs its one DNA ([seal.md](seal.md)). That has a sound (`gui/hud_eggfound.wav`, 0x18C940), and its square on the map flashes until she feeds it (0x16B900). As it gets dark again the checkpoint is made, and she is back.
 
 ### The scene of its death
 
@@ -199,7 +199,7 @@ Of every boss, `src/game/world/boss_colors.cpp`. Its file says whether it shows 
 
 ## Not ported
 
-- **Of its death:** that the HUD's map shows the seal that she has enough DNA for (0x51002C, 0x16B914), and goes once more while the seal is shown (0x16B900, 0x18C940); a newborn's message (0x496658, 0x492430); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the number 55.
+- **Of its death:** a newborn's message (0x496658, 0x492430); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the number 55.
 - **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC).
 - **Of a boss:** where its arena ends (0x5A0384).
 - **Of an Alpha:** what plasma keeps off (`FX Control`, in 0x30CA44).

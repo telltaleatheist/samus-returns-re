@@ -100,6 +100,7 @@ class CMetroidDNAUsableComponent : public CUsableComponent {
 
 // Samus came to the level's seal: that is the one she needs DNA for from now on, and so much, unless it has some or another is; and it is found. False without an entity of that name.
 // Left out: the lower screen's count (0x00478138). @ 0x00235A78
-bool approach_seal(const char* seal, int32_t wants);
+// sounds: with a sound, if it becomes the one; so in 0x003C08BC, not for a script.
+bool approach_seal(const char* seal, int32_t wants, bool sounds = false);
 
 }  // namespace msr::game

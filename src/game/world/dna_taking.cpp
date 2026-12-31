@@ -397,7 +397,6 @@ void CADNScannerUserComponent::begin_seeing_seal() {
     if (g_sub_areas) g_sub_areas->keep(kAreaOfSeal, kAllSubAreaParts, true);
 }
 
-// Left out: the map's square that flashes (0x0016B900, 0x0018C940).
 void CADNScannerUserComponent::step_seeing_seal(float delta) {
     const auto& settings = CTunableADNScannerUserComponent::s_tunable;
     const float dark = settings.first_time_fade_step_time, stays_dark = settings.first_time_faded_idle_time;
@@ -419,7 +418,8 @@ void CADNScannerUserComponent::step_seeing_seal(float delta) {
     } else if (m_seal_step == 1) {
         if (!m_seal_is_known && std::bit_cast<int32_t>(m_seal_for) > std::bit_cast<int32_t>(2.0f)) {
             script::call("FirstTimeDNAStatueHint.SetHintUseDNAExecuted");
-            approach_seal("LE_ChozoUnlockAreaDNA", 1);
+            approach_seal("LE_ChozoUnlockAreaDNA", 1, true);
+            if (g_minimap) g_minimap->flash_seal();                  // its square, on the map that has gone there. @ 0x0016B900
             m_seal_is_known = true;
         }
         if (!(canonical(canonical(m_seal_seconds - dark) - stays_dark) < m_seal_for)) return;

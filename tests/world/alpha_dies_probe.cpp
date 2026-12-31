@@ -15,6 +15,7 @@
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
 #include "game/menus/ingame_menu.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/boss_checkpoints.h"
 #include "game/world/death_scene.h"
 #include "game/world/dna_seal.h"
@@ -266,12 +267,17 @@ const Part kParts[] = {
         if (shows) last = since;
         if (shows && (since - shown) % 30 == 15) save("dna_seal_" + std::to_string(since - shown));
         if (its->m_is_explained && !known) known = since;
+        static uint32_t heard = 0, flashes = 0;
+        if (!heard && sounds_heard_of(StringId("gui/hud_eggfound.wav")) > 0) heard = since;
+        if (!flashes && g_minimap->m_flashes_for >= 0) flashes = since;
         if (!kept && start_of(GameObject::Kept::kCheckpoint) == "ST_Alpha_001_Checkpoint") kept = since;
         if (takes().m_state != Taking::kIdle) return false;
         std::printf("  the camera goes around the seal from step %u to %u, it is of use from %u, the checkpoint is made at %u, she is back at %u\n", shown, last, known, kept, since);
         check(shown && dark && last - shown > 180, "in the dark the camera goes to the seal, and around it");
         check(known > shown && known < last && its->may_be_used() && its->can_be_used(), "meanwhile it lights up, and is of use to her");
         check(kept > known && kept < since, "as it gets dark again the checkpoint is made, the one after the fight");
+        std::printf("  its sound from step %u, its square flashes from %u\n", heard, flashes);
+        check(heard == known && flashes == known && g_minimap->m_flash_is_seal, "with a sound, and on the map its square flashes from then on");
         check(held, "until she is back she can neither act nor be hurt");
         String which("");
         g_game->m_board.get(StringId("GAME").hash(), StringId("CurrentDNAMechID"), &which);
@@ -397,5 +403,5 @@ int main(int count, char** arguments) {
     has_another = count > 1 && std::string_view(arguments[1]) == "enough";
     if (has_another) return play(2400, 43);
     is_near_it = count > 1;                          // it ends as the DNA is hers: what follows is the same
-    return is_near_it ? play(1100, 33) : play(1900, 55);
+    return is_near_it ? play(1100, 33) : play(1900, 56);
 }

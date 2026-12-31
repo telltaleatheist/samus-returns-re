@@ -12,6 +12,7 @@
 #include "game/graphics/model_object.h"
 #include "game/graphics/shared_effects.h"
 #include "game/menus/ingame_menu.h"
+#include "game/menus/main_menu_calls.h"
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_music.h"
@@ -379,7 +380,7 @@ void CMetroidDNAUsableComponent::drain_pool() {
     fill_special_energy();
 }
 
-bool approach_seal(const char* seal, int32_t wants) {
+bool approach_seal(const char* seal, int32_t wants, bool sounds) {
     static const StringId kSeal("CurrentDNAMechID"), kLevel("CurrentDNAMechScenario"), kWants("CurrentDNAMechMax"), kUsable("USABLE");
     Blackboard& board = g_game->m_board;
     String now("");
@@ -391,6 +392,7 @@ bool approach_seal(const char* seal, int32_t wants) {
         board.set(game_section().hash(), kLevel, String(g_game->m_scenario.c_str()));
         board.set(game_section().hash(), kWants, wants);
         tell_of_seal(true);
+        if (sounds) play_menu_sound("gui/hud_eggfound.wav");      // @ 0x0018C940
     }
     const CEntity* const its = game_entities().find(StringId(seal), EntityLists::kAsScripts);
     if (auto* const part = its ? dynamic_cast<CMetroidDNAUsableComponent*>(its->part(kUsable)) : nullptr; part && !part->was_found()) part->find();
