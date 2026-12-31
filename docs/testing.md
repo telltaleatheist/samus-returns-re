@@ -141,6 +141,7 @@ tools/pc_tests.py run samus_gaps 'label_*'                # one batch
   what has changed.
 - **The ledger** keeps the halves apart, `"half": "x86-64"`, with the PC's system and compiler as the machine. A half is due
   again when the ARM64 half's key changes, or our code as ARM64 has it, even if its answers stay the same.
+  A change that only an x86-64 build has, in the x86-64 part of `src/crt/arm_float.h`, isn't seen there: then `--force`.
 - **What the PC needs:** Python 3.9 or later without other modules, CMake, Ninja, SDL3 (`MSR_PC="ssh pc env CMAKE_PREFIX_PATH=..."` when it stands
   apart), a C++20 compiler (`CXX` names one). Tests on the game's objects read our classes with `clang++` (`MSR_CLANG`), so without it they are `left out`.
 - **Its limits:** 4 files compiled at once (`--jobs`), 6 GB for everything together (`--mem-gb`), 300 seconds a program
