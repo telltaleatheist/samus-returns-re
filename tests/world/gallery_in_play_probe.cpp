@@ -30,6 +30,12 @@ std::string number() {
     return text;
 }
 
+// How much of our bar is seen over the image.
+float bar() {
+    const auto over = g_one_view->parts({0, 0, 1920, 1080});
+    return over.size() == 2 && over[0].seen == over[1].seen ? over[0].seen : -1;
+}
+
 // What the file on the disk has as seen of the first three.
 bool file_says(int32_t first, int32_t second) {
     Blackboard settings, common;
@@ -86,6 +92,9 @@ const Part kParts[] = {
          if (!rests_in(kImages)) return false;
          static int opens = 0;
          if (menu().m_quarters[0].m_opening.m_runs && ++opens) {
+             static float most = 0;
+             if (opens > 12) most = std::max(most, bar());
+             if (opens == 90) check(most == 0, "our bar with the number stays away while it opens, whatever is pressed");
              if (opens == 10) check(quarters() == "01" && number() == "1 / 10", "the first image comes with its quarter locked, which begins to open");
              for (const int at : {15, 45, 75, 85, 90}) if (opens == at) save_both("gallery_opens_" + std::to_string(at));
              taps(kGoesBack, uint32_t(opens));              // that does nothing meanwhile
@@ -116,7 +125,17 @@ const Part kParts[] = {
          check(number() == "2 / 10" && shows_whole(), "the pad's right leads to the second, whose four quarters open one after the other until all of it is seen");
          return true;
      }},
-    {"a large picture", 60, [](uint32_t since) { let_go(); return since == 40 && (save_both("gallery_whole"), check(file_says(1, 4), "and that is in the file"), true); }},
+    {"a large picture", 200,
+     [](uint32_t since) {
+         let_go();
+         if (since == 40) save_both("gallery_whole"), check(file_says(1, 4) && bar() == 1, "and that is in the file. Our bar is there again");
+         if (since == 70) check(bar() == 1, "it stays for two and a half seconds");
+         if (since == 78) save_both("gallery_fades"), check(bar() > 0 && bar() < 1, "and fades");
+         if (since == 100) save_both("gallery_alone"), check(bar() == 0, "until only the image is seen");
+         push(kPadUp, since == 101);
+         if (since == 104) check(bar() == 1 && number() == "2 / 10", "any press brings it back");
+         return since == 105;
+     }},
     {"a locked one", 200,
      [](uint32_t since) {
          let_go();
@@ -185,7 +204,7 @@ void at_step(uint32_t frame) {
 
 int main() {
     void(&alpha), void(&fight_is_on), void(&press);  // of the first Metroid's
-    const int failed = play(16000, 17);
+    const int failed = play(16000, 22);
     saving().keep_in(nullptr);
     std::filesystem::remove_all(folder);
     return failed;

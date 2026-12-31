@@ -44,8 +44,8 @@ public:
     void on_refused_texture(const std::function<void(const RefusedTexture& texture)>& told) { renderer_->on_refused_texture = together_->on_refused_texture = told; }
     // Asked each time the screens have been put together: draws over them. Where the top one lies, and the picture's height, in pixels.
     std::function<void(Renderer& renderer, const Rect& top, int height)> draw_over;
-    // For `draw_over`: that part of the touch screen, in the console's points, over what is there, at `to` in the picture's pixels.
-    void draw_touch(const Rect& part, const Rect& to);
+    // For `draw_over`: that part of the touch screen, in the console's points, over what is there, at `to` in the picture's pixels, and how much of it is seen, 0 to 1.
+    void draw_touch(const Rect& part, const Rect& to, float seen = 1);
     // For `draw_over`: the part of it that lies over the game's picture, which is in the window's middle.
     void draw_picture(const WindowPicture& picture);
     SDL_Window* window() const { return window_; }   // null when none is shown

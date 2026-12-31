@@ -1,5 +1,6 @@
 #include "platform/gfx/game_window.h"
 
+#include <cmath>
 #include <cstddef>
 #include <vector>
 
@@ -128,12 +129,17 @@ bool GameWindow::put_together() {
     return together_->failed() == failed;
 }
 
-void GameWindow::draw_touch(const Rect& part, const Rect& to) {
-    if (part.width < 1 || part.height < 1 || to.width < 1 || to.height < 1) return;
+void GameWindow::draw_touch(const Rect& part, const Rect& to, float seen) {
+    if (seen <= 0 || part.width < 1 || part.height < 1 || to.width < 1 || to.height < 1) return;
     const Corners corners = corners_of(part, SettingsRenderer::kAcross, SettingsRenderer::kBottomLength);
     DrawSettings s = stood_up(&touch_, SettingsRenderer::kAcross, SettingsRenderer::kBottomLength, to, layout_.height);
     s.blend.color_target = s.blend.alpha_target = 7;   // its colors are multiplied by its alpha already
     s.stages[0].alpha_sources[0] = 3;                  // the picture's
+    if (seen < 1) {
+        s.stages[0].combine[0] = s.stages[0].combine[1] = 1;                   // multiplied
+        s.stages[0].color_sources[1] = s.stages[0].alpha_sources[1] = 14;      // by the constant
+        for (uint8_t& each : s.stages[0].color) each = uint8_t(std::lround(seen * 255));
+    }
     s.inputs[0].data = corners.at[0].place;
     s.inputs[2].data = corners.at[0].uv;
     together_->draw(s, {kIndices, 6, false});

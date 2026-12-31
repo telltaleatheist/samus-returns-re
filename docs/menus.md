@@ -912,7 +912,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **The tenth image leads to the last one** (0x4DC8A8): two seconds after it is whole it turns red, and out of the black comes the eleventh, for twenty seconds with its own music. It is then marked as seen, and the menu of the gallery comes. Someone who leaves the program before that finds the
   tenth image locked again, and it opens anew: 0x3FA034 counts it as not seen until the last one was.
 - **What it sounds like:** its own tune in place of the menu's; the sounds behind the menu are hushed until it is left.
-- **In the one view** an image fills the view as on the 3DS, and of the lower screen only the way back and the number between its arrows are seen, small at the bottom ([one-view.md](one-view.md)).
+- **In the one view** an image fills the view as on the 3DS, and of the lower screen only the way back and the number between its arrows are seen, small at the bottom, and only for a moment ([one-view.md](one-view.md)).
 - **A slip of the original's that stays:** going from one image to the next it lets go of the sheet for both eyes of the new one, not of the old one. So those stay in memory until the menu goes; nothing of it is seen.
 - **Checked:** `menu_scripts_of_the_dump` compares both states: the menu with each set of what an amiibo opens, from and to each state, every button; the images with none, some and all quarters, both ends, presses at thirteen times of a change, new quarters in one to three images, one that becomes whole, the
   tenth with the last one, and what goes into the file. `gallery_in_play` goes by keys alone from the title to an image whose quarter opens, one that becomes whole and one that is locked, and back.

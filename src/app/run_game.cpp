@@ -149,7 +149,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
             const ViewRect at{view.x, view.y, view.width, view.height};
             const auto draw_parts = [window](const std::vector<TouchPart>& parts) {
                 for (const TouchPart& each : parts)
-                    window->draw_touch({each.part.x, each.part.y, each.part.width, each.part.height}, {each.to.x, each.to.y, each.to.width, each.to.height});
+                    window->draw_touch({each.part.x, each.part.y, each.part.width, each.part.height}, {each.to.x, each.to.y, each.to.width, each.to.height}, each.seen);
             };
             one_view->draw(renderer, at, height);
             draw_parts(one_view->parts(at));
@@ -178,6 +178,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
             take_events(input, over);
             game::PadSample pad;
             input.newest_pad(&pad);
+            one_view->see_press(pad);
             if (!over || !over->holds_game()) {
                 const bool cancelled = input.cancel_pressed();
                 map_view->step(input.map_pressed(), cancelled, pad);

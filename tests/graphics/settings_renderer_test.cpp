@@ -708,11 +708,13 @@ void one_over_the_other() {
         CHECK(top.x == 0 && top.y == 0 && top.width == 800 && top.height == 480 && height == 480);
         window->draw_touch({160, 0, 160, 120}, {100, 50, 320, 240});
         window->draw_touch({0, 0, 160, 240}, {500, 0, 160, 240});
+        window->draw_touch({0, 120, 80, 120}, {700, 0, 50, 100}, 0.5f);
+        window->draw_touch({0, 120, 80, 120}, {750, 0, 50, 100}, 0);
     };
     Image got;
     CHECK(window->read(&got) && got.width == 800 && got.height == 480);
-    const Color blue = {0, 0, 255, 255}, half = {128, 128, 255, 255}, lit = {179, 128, 255, 255}, green = {0, 255, 0, 255};
-    const struct { int x, y; Color wanted; } points[] = {{99, 60, blue}, {101, 60, lit}, {418, 60, lit}, {420, 60, blue}, {200, 49, blue}, {200, 168, lit}, {200, 171, half}, {200, 288, half}, {200, 289, blue},
+    const Color blue = {0, 0, 255, 255}, half = {128, 128, 255, 255}, lit = {179, 128, 255, 255}, green = {0, 255, 0, 255}, faded = {0, 128, 128, 255};
+    const struct { int x, y; Color wanted; } points[] = {{720, 50, faded}, {720, 101, blue}, {770, 50, blue}, {99, 60, blue}, {101, 60, lit}, {418, 60, lit}, {420, 60, blue}, {200, 49, blue}, {200, 168, lit}, {200, 171, half}, {200, 288, half}, {200, 289, blue},
                                                          {510, 60, blue}, {600, 170, blue}, {600, 190, green}, {600, 239, green}, {600, 240, blue}};
     int number = 0;
     for (const auto& p : points) expect("one screen over the other", number++, got, p.x, p.y, p.wanted, 2);

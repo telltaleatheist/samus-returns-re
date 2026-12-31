@@ -2,6 +2,7 @@
 #pragma once
 #include <vector>
 
+#include "game/input/input_source.h"
 #include "platform/settings/settings.h"
 #include "upgrades/map_view.h"
 #include "upgrades/panel.h"
@@ -11,6 +12,7 @@ namespace msr {
 struct TouchPart {
     ViewRect part;   // of the lower screen, in the console's points
     ViewRect to;     // in pixels, as the view is
+    float seen = 1;
 };
 
 class OneView {
@@ -23,6 +25,7 @@ public:
     OneView& operator=(const OneView&) = delete;
 
     void step(const MapView& map);                                                   // once a step, by what the game has just drawn
+    void see_press(const game::PadSample& pad);                                      // the player's buttons, once a step
     Shown shown() const { return shown_; }
     float ground() const { return ground_; }                                         // how much of the view is hidden under what lies there, 0 to 1
     void draw(gfx::Renderer& renderer, const ViewRect& view, int height) const;      // the ground
@@ -32,11 +35,15 @@ public:
 
 private:
     void see_question();
+    void see_image();
 
     ViewSettings settings_;
     Shown shown_ = Shown::kNothing;
     bool goes_through_door_ = false;
     float ground_ = 0;
+    int image_ = -1, bar_rests_ = 0;                // for the gallery's bar: the image, and how many steps nothing happened there
+    bool image_opens_ = false;
+    float bar_ = 1;                                 // how much of it is seen
     float question_top_ = 0, question_right_ = 0;   // of the window that asks before this ride, from the middle of the view and in its heights; 0: none did
 };
 

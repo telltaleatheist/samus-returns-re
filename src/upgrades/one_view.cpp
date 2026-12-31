@@ -12,6 +12,7 @@
 #include "game/world/cutscene.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
+#include "platform/clock/step_pacer.h"
 
 namespace msr {
 
@@ -35,6 +36,9 @@ constexpr double kBarHeight = 13.5;                   // in percent of the lower
 constexpr int kLeastRide = 10;                       // in percent, as in the settings
 constexpr ViewRect kImageBack = {4, 216, 37, 19}, kImageNumber = {50, 110, 220, 21};   // of the gallery's images: the button to go back, and the number between two arrows
 constexpr int kImageMargin = 3;                      // around them, in the console's points
+constexpr float kBarStep = 0.1f;                    // it fades in a third of a second
+constexpr int kStickMoves = 8000;                    // of 32767: more than a stick that rests may say
+constexpr int32_t kFirstOpening = 5;                 // m_gallery_part, from there on quarters open and images become whole
 constexpr int32_t kGalleryImages = 30;               // the main menu's state
 constexpr double kGap = 0.01;                        // between the question and the map of the world, in heights of the view
 constexpr float kGroundStep = 0.125f;                // it comes and goes in a quarter of a second
@@ -109,9 +113,27 @@ void OneView::step(const MapView& map) {
         for (CSprite* const part : {credits->m_background, credits->m_logo})
             if (part) part->set_visible(false);
     see_question();
+    see_image();
     const float wanted = float(shown_ == Shown::kMenu || shown_ == Shown::kImage ? settings_.menu_ground : shown_ == Shown::kRide ? settings_.ride_ground : 0) / 100;
     if (shown_ != before && (shown_ == Shown::kRide || before == Shown::kRide || shown_ == Shown::kImage || before == Shown::kImage)) ground_ = 0;   // it has another place
     ground_ += std::clamp(wanted - ground_, -kGroundStep, kGroundStep);
+}
+
+void OneView::see_press(const PadSample& pad) {
+    if (pad.held || std::max(std::abs(int(pad.x)), std::abs(int(pad.y))) > kStickMoves) bar_rests_ = 0;
+}
+
+// What opens is seen whole; the bar comes back with the end of it, with another image and with any press.
+void OneView::see_image() {
+    const CLowerScreenMenu* const menu = shown_ == Shown::kImage ? main_menu() : nullptr;
+    if (!menu) return void(image_ = -1);
+    const bool opens = menu->m_gallery_part >= kFirstOpening;
+    if (menu->m_image != image_ || opens != image_opens_) bar_rests_ = 0;
+    if (image_ < 0) bar_ = 1;
+    image_ = menu->m_image, image_opens_ = opens;
+    const bool stays = !opens && (settings_.image_bar == 0 || bar_rests_ * 10 < settings_.image_bar * int(kStepsPerSecond));
+    ++bar_rests_;
+    bar_ = stays ? 1.0f : std::max(0.0f, bar_ - kBarStep);
 }
 
 // The window may still grow as its text's buttons change, and once it has gone the map stays as it is until the ride's end.
@@ -131,11 +153,13 @@ void OneView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
     ViewRect at = parts(view)[0].to;
     if (shown_ == Shown::kImage) {                   // under both parts
         const ViewRect number = parts(view)[1].to;
+        if (bar_ <= 0) return;
         const int margin = std::max(1, view.height * kImageMargin / kWhole.height);
         at = {at.x - margin, number.y - margin, number.x + number.width - at.x + 2 * margin, number.height + 2 * margin};
     }
-    draw_ground(renderer, at, ground_, height);
-    draw_edge(renderer, at, view.height, height);
+    const float seen = shown_ == Shown::kImage ? bar_ : 1;
+    draw_ground(renderer, at, ground_ * seen, height);
+    draw_edge(renderer, at, view.height, height, seen);
 }
 
 ViewRect OneView::map_place(const ViewRect& view, int width) const {
@@ -207,7 +231,7 @@ std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
         ViewRect back = sized(kImageBack, settings_.menu_size), number = sized(kImageNumber, settings_.menu_size);
         back.x += (view.width - back.width - margin - number.width) / 2, number.x = back.x + back.width + margin;
         number.y += view.height - margin - number.height, back.y = number.y + (number.height - back.height) / 2;
-        return {{kImageBack, back}, {kImageNumber, number}};
+        return {{kImageBack, back, bar_}, {kImageNumber, number, bar_}};
     }
     if (shown_ == Shown::kRide) {
         const int from_right = part_of(view.width, settings_.ride_across), from_top = part_of(view.height, settings_.ride_down);

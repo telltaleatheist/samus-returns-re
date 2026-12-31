@@ -434,7 +434,7 @@ void the_settings_file(const std::string& folder) {
     CHECK(read.map.small_ground == 55 && read.map.small_behind == 40 && read.map.whole_width == 92 && read.map.whole_height == 90 && read.map.whole_zoom == 160 && read.map.whole_ground == 88);
     CHECK(read.map.cursor_zoom == 60 && read.map.cursor_speed == 12 && read.map.list_height == 6);
     CHECK(read.view.one && read.view.wide && read.view.hud && read.view.hud_size == 75 && read.view.hud_across == 1 && read.view.hud_down == 2 && read.view.menu_size == 100 && read.view.menu_ground == 70 && read.view.ride_size == 45);
-    CHECK(read.view.title_down == 82 && read.view.skip_down == 88 && read.view.ride_across == 2 && read.view.ride_down == 3 && read.view.ride_ground == 55);
+    CHECK(read.view.title_down == 82 && read.view.skip_down == 88 && read.view.image_bar == 25 && read.view.ride_across == 2 && read.view.ride_down == 3 && read.view.ride_ground == 55);
     CHECK(read.sound.ahead == 70);
     std::ofstream(path) << "[sound]\nahead = 120\n";
     CHECK(load_settings(path, &problems).sound.ahead == 120 && problems.empty());
