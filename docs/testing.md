@@ -316,6 +316,8 @@ half minutes take about a second. Everything drawn by chance is the same each ti
 
 `area7_between_seals` begins elsewhere: the line `begin` of `tests/world/first_seal_of_area7.buttons` names a level, a starting point and what she has, in place of the title and a new game. The rest is buttons alone, from the first seal of Area 7 to the second. It waits for places and not for numbers of steps, so it held at each of ten different moments of the beginning. The view's parts aren't looked at in it, as those are the first level's.
 
+`area1_bomb` and `area1_to_area2` are the same for Area 1. The first, with `tests/world/bomb_of_area1.buttons`, takes the Bomb, reads its page, blows her way out and goes up to the scene of the Teleport Station. The second, with `tests/world/seal_of_area1.buttons`, gives the seal the DNA, goes down through the drained pool and rides to Area 2. Each held at each of ten moments of the beginning.
+
 `area9_drained_bed` is the same for Area 9, with `tests/world/drained_bed_of_area9.buttons`: from its seal down over the drained bed, a missile fired as she hangs at an edge, the big block pulled over by the Grapple Beam, and up where it was. It held at each of thirteen moments of the beginning.
 
 `ridley_by_buttons` is the end of the game, with `tests/world/ridley.buttons`: the last save station, the title, the way up, Ridley and the credits. As no list of buttons lasts through his fight, two words, `goes_to_ridley` and `fights_ridley`, hand the gamepad to `tests/world/ridley_player.h`, which says in each step what is held by what is to be seen. A number after the file's name takes the place of its `$`, to try another beginning. `ridley_after_death` goes the same way up to the mark `fight`, and on by `ridley_after_death.buttons`.

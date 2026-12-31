@@ -403,6 +403,10 @@ void expect(std::istringstream& words) {
         const bool is_none = std::ranges::none_of(loaded, [](const auto& each) { return each.name == "hud"; });
         return is_none ? void(std::printf("ok: step %u: the scripts have no HUD\n", step_now)) : fail("step " + std::to_string(step_now) + ": the scripts still have the HUD");
     }
+    if (what == "level") {                           // that one, and she can move there
+        words >> name;
+        return is_free() && g_game->m_scenario == StringId(name.c_str()) ? void(std::printf("ok: step %u: she is in %s\n", step_now, name.c_str())) : fail("step " + std::to_string(step_now) + ": she isn't in " + name);
+    }
     words >> least;
     if (what == "gone") return blocks_shown() ? fail("step " + std::to_string(step_now) + ": hidden blocks are still shown") : void(std::printf("ok: step %u: no hidden blocks are shown\n", step_now));
     const bool is_light = !g_game->m_first_fade.m_is_out && !g_game->m_first_fade.m_fade_in_waits;

@@ -6,7 +6,7 @@
 #   along, back: with l held, by the Spider Ball along what it holds on to; on a floor along is to the right, and back to the left.
 # begin: a level, a starting point and items, in place of the title and a new game. expect off: that thing of the level is gone.
 # came: what of the lower screen lay over the view since the last time, one after another (docs/one-view.md), else the run fails.
-# mark: a picture of that name, with MSR_PICTURES. expect: what she has by then, area (another level) or light (the picture isn't dark), else the run fails.
+# mark: a picture of that name, with MSR_PICTURES. expect: what she has by then, area (another level) or light (the picture isn't dark), or a level by its name (she can move there), else the run fails.
 
 # The title, an empty file, the story and the landing; right, past the first creature
 a* free 3000

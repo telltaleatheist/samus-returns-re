@@ -83,6 +83,8 @@ program("first_level", target="first_level_probe", arguments=["tests/world/first
 program("pulse_in_first_level", target="first_level_probe", arguments=["tests/world/first_level.buttons", "tests/world/scanning_pulse.buttons", "scan_message"],
         files=["tests/world/first_level.buttons", "tests/world/scanning_pulse.buttons"], needs=["MSR_DUMP"])
 program("map_in_first_level", target="first_level_probe", arguments=["tests/world/map_in_first_level.buttons"], files=["tests/world/map_in_first_level.buttons"], needs=["MSR_DUMP"])
+program("area1_bomb", target="first_level_probe", arguments=["tests/world/bomb_of_area1.buttons"], files=["tests/world/bomb_of_area1.buttons"], needs=["MSR_DUMP"])
+program("area1_to_area2", target="first_level_probe", arguments=["tests/world/seal_of_area1.buttons"], files=["tests/world/seal_of_area1.buttons"], needs=["MSR_DUMP"])
 program("area7_between_seals", target="first_level_probe", arguments=["tests/world/first_seal_of_area7.buttons"], files=["tests/world/first_seal_of_area7.buttons"], needs=["MSR_DUMP"])
 program("area9_drained_bed", target="first_level_probe", arguments=["tests/world/drained_bed_of_area9.buttons"], files=["tests/world/drained_bed_of_area9.buttons"], needs=["MSR_DUMP"])
 program("surface_first_crystal", target="first_level_probe", arguments=["tests/world/first_crystal_of_surface.buttons"], files=["tests/world/first_crystal_of_surface.buttons"], needs=["MSR_DUMP"])

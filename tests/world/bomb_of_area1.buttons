@@ -1,0 +1,96 @@
+# The Bomb of Area 1: she takes it, reads its page, blows two blocks out of the way, and goes up to the tunnel to the Teleport Station, into which a bomb lifts her as the ball.
+# tests/world/first_level_probe.cpp reads it, and first_level.buttons says how the lines are written. $ is a number of steps from the command line.
+begin s010_area1 ST_CheckPoint_005 ITEM_MORPH_BALL ITEM_WEAPON_CHARGE_BEAM ITEM_SPECIAL_ENERGY_SCANNING_PULSE ITEM_MAX_LIFE=99 ITEM_CURRENT_LIFE=99 ITEM_WEAPON_MISSILE_MAX=24 ITEM_WEAPON_MISSILE_CURRENT=7 ITEM_MAX_SPECIAL_ENERGY=1000 ITEM_CURRENT_SPECIAL_ENERGY=1000 ITEM_METROID_COUNT=1
+none 60
+none free 900
+none $
+
+# The sphere breaks by shots; the page is read to its end
+l+left 6
+l+left+y* 40
+none 10
+left message 200
+none 40
+mark the_bomb
+a* read 1500
+none 20
+b* free 600
+expect ITEM_WEAPON_BOMB 1
+none 5
+right x>-1200 200
+none ground 60
+none 10
+down 2
+none 3
+down ball 30
+none 10
+y 3
+none 60
+left 5
+none 20
+none ground 60
+right x>-230 120
+y 3
+none 45
+right x>450 120
+up* stands 60
+
+# Past the drivels, up the shaft and through the door
+right x>3400 400
+none ground 60
+charges900 150
+mark at_the_shaft
+right+b 14
+right ground 60
+charges900 150
+left+b 16
+left 5
+none ground 60
+right ground 60
+none 5
+left+b 16
+none ground 60
+none 5
+right x>3040 30
+none 5
+left+b 6
+right 5
+none 10
+b 14
+right+b 10
+right x>3300 90
+none ground 60
+charges900 200
+l+right 4
+l+right+y 45
+none 20
+mark at_the_door
+
+# The tunnel lies higher than the ball gets by itself: her own bomb lifts her
+right x>4100 200
+charges900 150
+right x>5140 300
+none ground 60
+charges900 100
+none 5
+mark before_the_tunnel
+down 2
+none 3
+down ball 30
+none 10
+y 3
+none 12
+right 36
+mark in_the_tunnel
+right x>5840 90
+none 5
+y 3
+none 12
+right 30
+none 20
+right scene 200
+mark the_scene
+none free 1500
+none 20
+right x>6430 60
+mark at_the_station                # which asks nothing yet: she knows no other one

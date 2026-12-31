@@ -1,0 +1,107 @@
+# The seal of Area 1 with the DNA of its four Metroids, down through the drained pool, and by the elevator into Area 2.
+# tests/world/first_level_probe.cpp reads it, and first_level.buttons says how the lines are written. $ is a number of steps from the command line.
+# What she has is what she had there on foot from the title (docs/area1.md, "On foot").
+begin s010_area1 ST_ChozoUnlockAreaDNA_Checkpoint ITEM_MORPH_BALL ITEM_WEAPON_BOMB ITEM_SPIDER_BALL ITEM_WEAPON_CHARGE_BEAM ITEM_WEAPON_ICE_BEAM ITEM_SPECIAL_ENERGY_SCANNING_PULSE ITEM_MAX_LIFE=199 ITEM_CURRENT_LIFE=120 ITEM_WEAPON_MISSILE_MAX=30 ITEM_WEAPON_MISSILE_CURRENT=9 ITEM_MAX_SPECIAL_ENERGY=1000 ITEM_CURRENT_SPECIAL_ENERGY=1000 ITEM_METROID_COUNT=5 ITEM_ADN=4
+none 60
+none free 900
+none $
+
+# The seal takes the DNA, and the pool drains
+expect ITEM_ADN 4
+left x<-12830 60
+none 200
+none free 1500
+none 30
+expect energy 199                 # the seal fills her up
+expect ITEM_WEAPON_MISSILE_CURRENT 30
+mark drained
+
+# Down beside the platform, as the Spider Ball along the walls and past weight blocks
+right x>-12320 90
+none ground 60
+left x<-12640 60
+none ground 90
+right x>-12560 60
+none 10
+down 2
+none 3
+down ball 30
+none 10
+l+right y<150 60
+l+along y<-640 300
+none 5
+right x>-13060 60
+none 5
+up* stands 40
+charges1200 150
+right x>-12400 200
+none 10
+down 2
+none 3
+down ball 30
+none 10
+right y<-750 90
+l+along y<-930 200
+l+along x<-14300 400
+
+# The fan at the bottom swallows bombs; up the left wall, to an edge from which two missiles open the way round
+left x<-14600 60
+none ground 90
+l+left 10
+l+back y>-1420 300
+none 1
+up* stands 40
+left 12
+none 20
+l+r+@-2 6
+l+r+@-2+y* 24
+none 6
+b ball 60
+none 10
+right 8
+l+right 9
+l+up y>-1595 90
+l+@60 8
+l+right x>-13600 200
+right y<-2100 90
+none ground 30
+none 10
+left+b 14
+left 8
+up* stands 40
+left 12
+none 10
+b ball 60
+none 10
+y 3
+none 30
+left x<-13850 60
+y 3
+none 30
+left y<-2500 90
+none ground 60
+left x<-14500 90
+none ground 90
+right x>-14080 90
+right y<-3150 90
+none ground 90
+left y<-3420 200
+none ground 90
+up* stands 40
+charges900 100
+right y<-3900 200
+none ground 60
+charges900 100
+right x>-13300 200
+none ground 60
+charges900 150
+right x>-12490 200
+none 30
+left x<-12495 90
+none message 200
+mark the_elevator_asks
+a 4
+none 60
+none free 1500
+expect level s028_area2c
+mark area_2

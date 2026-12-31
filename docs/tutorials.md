@@ -49,7 +49,7 @@ each a picture for the left half and the same one the other way around for the r
 
 - **As high as the text:** one to four rows, and the upper edge and the text go up with them. A text of more lines leaves the window as the last one had it.
 - **It fades** in 0.2 seconds each way. One that is asked for while another is there waits until that one is gone. A message that is taken away while it still comes turns around where it is.
-- **Not ported:** the window stands still while the big menu is open (its +0x140 and +0x25B8), and an Alpha Metroid that dies takes it away at once (0x30A658, of `CAlphaAIComponent`, which isn't ported).
+- **Not ported:** the window stands still while the big menu is open (its +0x140 and +0x25B8). An Alpha Metroid that dies takes the message away at once (0x30A658, of `CAlphaAIComponent`; [alpha.md](alpha.md)).
 
 **Its place** is the original's, at the bottom in the middle, where it hides neither Samus nor the block in the three places. The player can move it and choose its size: `[messages]` in settings.toml ([config.md](config.md)). Its parts are made that much smaller themselves:
 a widget moved later doesn't take its container's scale again ([menus.md](menus.md), "Place"), and a label's glyphs have no size of their own in the original, so ours has one more number for it.
