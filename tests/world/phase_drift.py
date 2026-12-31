@@ -51,7 +51,7 @@ def number(i):
     return f" {uc.reg_read(ab.base.S0 + i):x}"
 
 
-STANDS = {0x20F0F0: script, 0x1E9878: part_of, 0x1EB828: lambda: int(guest.arg(0) != ab.now["no_boss"]), 0x4035CC: lambda: 0, 0x12B8B4: look,
+STANDS = {0x20F0F0: script, 0x306BC0: lambda: 0, 0x1E9878: part_of, 0x1EB828: lambda: int(guest.arg(0) != ab.now["no_boss"]), 0x4035CC: lambda: 0, 0x12B8B4: look,
           0x16C948: sounds_noted.STANDS[0x16C948], 0x19BB6C: lambda: note("loudness" + number(0)), 0x19BB40: lambda: note("fades" + number(0) + number(1))}
 for at, its in STANDS.items():
     if at in guest.HOOKS:

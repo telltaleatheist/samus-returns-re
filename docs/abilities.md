@@ -26,8 +26,9 @@ Which it should be is found anew (0x5946A4) when she gets or loses the item, and
 
 ## The buttons
 
-- **Choosing** (0x301174): up is the Scan Pulse, down the Phase Drift, left the Lightning Armor, right the Beam Burst. One that she lacks can't be chosen (0x307364). With none in use the first that she has is taken as she gets an item (0x308ED4), in the order right, left, down, up.
-- **The ability button** counts as it is let go (0x3092A0), and only if it was held for less than `hold_to_start_deactivating_all`. It turns the chosen one on, or off if it is on. If it can't, that is a refusal: for a tenth of a second nothing is heard. With too little Aeion nothing happens at all.
+- **Choosing** (0x301174): up is the Scan Pulse, down the Phase Drift, left the Lightning Armor, right the Beam Burst. One that she lacks can't be chosen (0x307364). Another one than before is heard: her script's `OnAbilityTypeChanged` takes one of a few sounds by a random number. With none in use the first that she has is taken as she gets an item (0x308ED4), in the order right, left, down, up.
+- **The ability button** counts as it is let go (0x3092A0), and only if it was held for less than `hold_to_start_deactivating_all`. It turns the chosen one on, or off if it is on. If it can't, that is a refusal: for a tenth of a second no button of hers is listened to. With too little Aeion nothing happens either, but there is no such pause.
+- **What does nothing is heard and seen** (0x309044, 0x4F9744): too little Aeion, and a Scan Pulse that goes on and can't be broken off, with a low sound; anything while a blow has taken the abilities from her with another one; an ability that isn't ready again without a sound. Each time the icon in the cross goes red and back in half a second: [menus.md](menus.md), "The HUD".
 - **Held** until `hold_to_complete_deactivating_all`, it turns all off, if she has two or more (0x307A68).
 - **Only the D-pad or the arrow keys choose** in play; no touch of the lower screen does. One that she just took is chosen at once: the script that all levels share asks for it.
 - All go off when she dies or is set up anew (0x3080C0, 0x30771C), and when a script forbids abilities (the game's +0x13CC).
@@ -37,7 +38,7 @@ Which it should be is found anew (0x5946A4) when she gets or loses the item, and
 `CAbilityScanningPulse` (record 0x77B198, vtable 0x6D57F4, 0x260 bytes).
 
 1. **It charges** for `charging_time`, with an effect about her that grows to its size (0x38DCFC, 0x38DBD8), half as large for the ball. It can be broken off by the button. The wave on the map begins here ([minimap.md](minimap.md), "The Scan Pulse").
-2. **It goes off** (0x38D850): the Aeion is taken, an effect begins where she is and another goes along with her, and the hidden blocks are shown. The wave lasts as long as the script said; the one on her stops giving birth to particles while she is further than `discovered_tiles_distance` from where it began (0x38EE3C).
+2. **It goes off** (0x38D850): the Aeion is taken, her script's `OnAbilitySPBegin` sounds, an effect begins where she is and another goes along with her, and the hidden blocks are shown. The wave lasts as long as the script said; the one on her stops giving birth to particles while she is further than `discovered_tiles_distance` from where it began (0x38EE3C).
 3. **The blocks stay shown** for `discovered_tiles_time` from the start, over all that is in front of them, and come and go in 0.3 seconds.
 4. **A Metroid that is near screams** meanwhile (0x4A48E0): [radar.md](radar.md).
 
@@ -109,14 +110,12 @@ Both this and the Beam Burst can be on at once: a shot of the burst then has ano
 
 - **A model over the whole screen in the Phase Drift,** "fsclock", which her part makes (0x4035CC). It is made turned off and not shown, and what is called later only fades its color (0x403E9C). Nothing found turns it on, so it isn't seen. The emulator agrees (2026-12-29): over some 42 pictures, from a drift's begin through its end, it wasn't seen, and it stayed off and not shown at every look. How the world looks in the drift is in [graphics.md](graphics.md), "While time is slowed".
 
-- Samus's scripts `OnAbilitySPBegin` and `OnAbilityTypeChanged` (0x20F0F0), which sound.
-- What a refusal looks and sounds like (0x309044, 0x4F7804).
 - That a hold ends her abilities (0x3084C0, 0x308480, 0x306054, 0x307340), and that her guns and her aim hear of a choice (0x2BE470, 0x33DD6C, 0x2BFD5C, 0x2BFD6C, 0x2BF110).
 - What is seen while a blow has taken them from her: the effect "sedebuf", a part of her guns' models, and the lower screen (0x4F8900, 0x4F6ED8, 0x4FC730).
 
 ## How it was compared
 
-- **`abilities`:** her part with the Scan Pulse and a plain ability, given drawn buttons, Aeion, items, interruptions and blows that take them from her for a time, against the original's whole step: which is chosen, each one's state and time, the refusals, her Aeion, and how long the pulse and its blocks last. Without effects, pictures, a map or blocks.
+- **`abilities`:** her part with the Scan Pulse and a plain ability, given drawn buttons, Aeion, items, interruptions and blows that take them from her for a time, against the original's whole step: which is chosen, each one's state and time, the refusals and what is heard of them, which of her scripts are called, her Aeion, and how long the pulse and its blocks last. Without effects, pictures, a map or blocks.
 - **`beam_burst`:** the Beam Burst with her gun part, in drawn steps, presses, beams, amounts of Aeion, choices, cutscenes and changes to the ball and back: its state, her Aeion, what the gun is asked to fire, sounds, scripts, and all that is told to the three effects. Also what the guns show at their muzzles and the color of her cannon ([shots.md](shots.md), "At the muzzle"). The shots themselves are in `beam_guns`.
 - **`beam_burst_in_play`:** Area 3, by a gamepad and the keyboard: it is chosen, goes on and off and costs Aeion, kills an adamant gravitt, whose shield the same beam alone only warms, and a ramulken.
 - **`phase_drift`:** the Phase Drift beside the Scan Pulse in her part's whole step, with drawn buttons, Aeion, interruptions, bosses, crossings, modes of the game and steps of four lengths: its state and price, how fast time goes and the pitch, bit by bit, the sounds that are asked for, and the scripts.
@@ -128,5 +127,5 @@ Both this and the Beam Burst can be on at once: a shot of the burst then has ano
 - **`armor_shocks`:** what the three functions do to a creature, with drawn places, speeds, floors and actions: the hit, the actions, how it flies off, how long it is electrified. The lightning on it was seen in play alone.
 - **`armor_shocks_in_play`:** Area 1: a gullugg is pushed, shocked and dies, and a chute leech is thrown away.
 - **`electric_blow_in_play`:** Areas 1 and 2: her blow with the armor on and off, an Alpha's electric mine, set before her, that only the electric one breaks, and a moto that is pushed by the armor and by the blow. The looks were seen on pictures of it.
-- **`lightning_armor_in_play`:** Area 2, from the statue on: she takes it, both abilities are chosen and switched with a gamepad and with the keyboard, and hits, a moto, thorns, a blow, the ball and too little Aeion are tried. The looks were seen on pictures of it.
+- **`lightning_armor_in_play`:** Area 2, from the statue on: she takes it, both abilities are chosen and switched with a gamepad and with the keyboard, which is heard, the Scan Pulse goes off and is refused for want of Aeion, with its icon red in the HUD, and hits, a moto, thorns, a blow, the ball and too little Aeion are tried. The looks were seen on pictures of it.
 - **Not compared:** which blocks are found, and the effects' places.

@@ -5,6 +5,9 @@
 #include "new_item_page.h"
 
 #include "game/combat/damage_source.h"
+#include "game/menus/hud.h"
+#include "game/menus/menu_looks.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
@@ -54,6 +57,15 @@ CEntity* creature(const char* kind) {
         if (one->way(Way::kAI) && one->on && std::string(one->actor_class->name.c_str()) == kind) return one;
     return nullptr;
 }
+std::vector<std::string> asked;                      // the sounds, since they were looked at
+bool is_heard(const char* begins) {
+    const bool found = std::ranges::any_of(asked, [&](const std::string& each) { return each.starts_with(begins); });
+    asked.clear();
+    return found;
+}
+constexpr const char *kChosen = "actors/samus/ener_select_0", *kRefused = "actors/samus/no_energy.wav", *kPulse = "actors/samus/ener_sonar.wav";
+// Of an ability's icon in the HUD, of which our one view has the panel.
+const CDisplayObject* icon(size_t which) { return hud_in_play() ? part_of<CDisplayObject>(hud_in_play()->m_ability_signs[which].m_parts.get(), "Icon") : nullptr; }
 float aeion() { return aeion_of(who())->amount(); }
 
 const std::vector<Part> kParts = {
@@ -90,16 +102,37 @@ const std::vector<Part> kParts = {
     }},
     {"she chooses", 120, [](uint32_t since) {
         tap("up", since, 45);
-        if (since == 52) check(chosen() == "ScanningPulse", "up on the directional pad chooses the Scan Pulse");
+        if (since == 45) asked.clear();
+        if (since == 52) check(is_heard(kChosen), "that is heard"), check(chosen() == "ScanningPulse", "up on the directional pad chooses the Scan Pulse");
         tap("left", since, 55);
         if (since == 62) check(chosen() == "EnergyShield", "left the armor");
         tap("key Up", since, 65);
         if (since == 72) check(chosen() == "ScanningPulse", "the up arrow key chooses the Scan Pulse");
         tap("key Left", since, 75);
-        if (since == 82) check(chosen() == "EnergyShield", "the left arrow key the armor");
+        if (since == 75) asked.clear();
+        if (since == 82) check(is_heard(kChosen), "each time"), check(chosen() == "EnergyShield", "the left arrow key the armor");
         tap("right", since, 85), tap("down", since, 95);
-        if (since == 102) check(chosen() == "EnergyShield", "right and down do nothing, as she hasn't those yet");
+        if (since == 102) check(!is_heard(kChosen) && chosen() == "EnergyShield", "right and down do nothing, as she hasn't those yet");
         return since == 102;
+    }},
+    {"the Scan Pulse", 200, [](uint32_t since) {
+        tap("up", since, 5);
+        if (since == 15) asked.clear();
+        tap("a", since, 15);
+        if (since == 90) {
+            for (const std::string& each : asked) std::printf("  heard: %s\n", each.c_str());
+            check(is_heard(kPulse), "the Scan Pulse is heard as it goes off");
+            aeion_of(who())->set_amount(10);
+        }
+        tap("a", since, 100);
+        if (since == 107) {
+            save("refused");
+            check(is_heard(kRefused), "with too little Aeion that is refused, which is heard");
+            check(icon(0) && icon(0)->m_own.m_color.r > 0.3f, "and its icon is red");
+        }
+        if (since == 130) check(icon(0) && icon(0)->m_own.m_color.r < 0.1f, "for half a second"), aeion_of(who())->fill();
+        tap("left", since, 135);
+        return since == 150;
     }},
     {"on and off", 200, [](uint32_t since) {
         static float before = 0;
@@ -183,7 +216,7 @@ const std::vector<Part> kParts = {
         if (since == 30) save("ball_without");
         tap("a", since, 40);
         if (since < 100) return false;
-        check(!is_on(), "without Aeion it can't be turned on");
+        check(!is_on() && is_heard(kRefused), "without Aeion it can't be turned on");
         return true;
     }},
 };
@@ -196,4 +229,7 @@ const std::vector<Part>& parts() { return kParts; }
 
 }  // namespace
 
-int main() { return play("lightning-armor-in-play", 2400, 21); }
+int main() {
+    on_sound_asked = [](const sound::Effect& what, const Vector3*, float, float) { asked.emplace_back(what.file.c_str()); };
+    return play("lightning-armor-in-play", 2600, 27);
+}

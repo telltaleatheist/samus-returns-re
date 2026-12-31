@@ -47,6 +47,7 @@
 #include "game/script/report.h"
 #include "game/script/delayed_calls.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
 #include "game/tunables/samus_tunables.h"
@@ -1536,6 +1537,21 @@ int main() {
             light.is_fading();                           // makes the effect
             light.m_effects[0]->step(0.0625f);
             show_ingame_part("UpperComposition.StatusComposition.UpperScreenHighlight");
+        } else if (what == "hud_refuses") {
+            on_sound_asked = [](const sound::Effect& its, const Vector3*, float, float) {
+                std::printf("heard %s", its.file.c_str());
+                for (const float each : {its.volume, its.pitch, its.fade_in}) std::printf(" %08x", std::bit_cast<uint32_t>(each));
+                std::printf(" %u %s %d\n", unsigned(its.group), its.limited_as.c_str(), its.repeats);
+            };
+            CHUD& hud = hud_of(ingame_menu(ingame));
+            hud.m_abilities_are_taken = part[4] == "1";
+            hud.refuse_ability(StringId(part[1].c_str()), part[2] == "1", part[3] == "1");
+            on_sound_asked = nullptr;
+            const std::string path = "UpperComposition.SpecialAbilitiesIconsComposition.AbilitiesSelector." + part[1] + ".Icon";
+            CDisplayObject& icon = *hud.find(String(path.c_str()));
+            icon.is_fading();                            // makes the effect
+            for (int i = 0; i < 4; ++i) show_ingame_part(path), icon.m_effects[0]->step(0.1875f);
+            show_ingame_part(path);
         } else if (what == "message") {
             show_message(ingame_menu(ingame));
         } else if (what == "message_steps") {

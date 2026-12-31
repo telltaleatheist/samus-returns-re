@@ -20,6 +20,7 @@
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/held_effect.h"
 #include "game/graphics/shared_effects.h"
+#include "game/menus/hud.h"
 #include "game/menus/panels_lock.h"
 #include "game/menus/placement.h"
 #include "game/reflection/class_table.h"
@@ -213,11 +214,12 @@ bool CAbilityComponent::has_any_ability() {
     return std::ranges::any_of(m_abilities, [](const auto& each) { return each->is_unlocked(); });
 }
 
-// Left out: her script's "OnAbilityTypeChanged", which sounds.
-bool CAbilityComponent::choose_ability(const char* name, bool, bool tells) {
+bool CAbilityComponent::choose_ability(const char* name, bool sounds, bool tells) {
     CAbility* const its = ability(StringId(name));
     if (!its || !its->m_can_be_chosen || !its->is_unlocked()) return false;
-    if (its != m_chosen) choose(its, tells);
+    if (its == m_chosen) return true;
+    choose(its, tells);
+    if (sounds) call_script("OnAbilityTypeChanged");
     return true;
 }
 
@@ -284,12 +286,16 @@ void CAbilityComponent::disable_for(float seconds) {
     m_disabled_for = seconds;
     if (seconds > 0) call_script("OnResetAbilitiesDisabled");   // @ 0x00306BC0
     allow(false, true);
+    if (CHUD* const hud = hud_in_play()) hud->m_abilities_are_taken = true;
 }
 
 void CAbilityComponent::see_whether_allowed(float delta) {
     if (m_disabled_for > 0) {
         m_disabled_for = crt::canonical(m_disabled_for - delta);
-        if (m_disabled_for <= 0) call_script("OnEndAbilitiesDisabled");
+        if (m_disabled_for <= 0) {
+            call_script("OnEndAbilitiesDisabled");
+            if (CHUD* const hud = hud_in_play()) hud->m_abilities_are_taken = false;
+        }
         return allow(false, true);
     }
     const CEntity* const player = game_entities().m_player.get();
@@ -330,21 +336,27 @@ void CAbilityComponent::hear_abilities() {
     if (name && !m_was_refused) choose_ability(name, true, true);
 }
 
-// Left out: what a refusal sounds like and shows (0x00309044), and that her guns and aim hear of it.
+// Left out: that her guns and aim hear of it.
 void CAbilityComponent::release_button() {
     constexpr float kLeast = 0x1.4f8b58p-17f;                // 1e-5
     if (!(CTunableAbilityComponent::s_tunable.hold_to_start_deactivating_all > m_button_seconds) || !m_chosen) return;
     if (m_chosen->is_on()) {
         if (m_chosen->can_be_turned_off()) m_chosen->turn_off(true);
-        else refuse();
+        else show_refusal(false, true), refuse();
         return;
     }
     const CSpecialEnergyComponent* const aeion = aeion_of(*entity);
     if (!aeion) return;                                      // FIX (A): the original reads through null
     static const StringId kScanPulse("ScanningPulse");       // which costs all at once, and what is in her Reserve Tank doesn't count for it here
-    if ((m_chosen->m_kind->m_name == kScanPulse ? aeion->amount() : aeion_with_tank(*aeion)) < std::max(m_chosen->m_cost, kLeast)) return;
+    if ((m_chosen->m_kind->m_name == kScanPulse ? aeion->amount() : aeion_with_tank(*aeion)) < std::max(m_chosen->m_cost, kLeast)) return show_refusal(true, false);
     if (m_chosen->can_be_turned_on()) m_chosen->turn_on();
-    else refuse();
+    else show_refusal(false, false), refuse();
+}
+
+void CAbilityComponent::show_refusal(bool too_little, bool cannot_stop) const {
+    static const StringId kPulse("ScanningPulse");
+    const StringId& name = m_chosen->m_kind->m_name;
+    if (CHUD* const hud = hud_in_play()) hud->refuse_ability(name, too_little, cannot_stop && name == kPulse);
 }
 
 void CAbilityComponent::refuse() {

@@ -10,6 +10,7 @@
 #include "game/menus/menu_manager.h"
 #include "game/menus/widget_call.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/ability_component.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
@@ -19,6 +20,11 @@
 #include "game/world/special_energy_component.h"
 
 namespace msr::game {
+
+CHUD* hud_in_play() {
+    const auto* const menu = g_game ? static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get()) : nullptr;
+    return menu ? static_cast<CHUD*>(menu->m_composition.get()) : nullptr;
+}
 
 constinit CClass CHUD::s_class = a_class<CHUD, CDisplayObjectContainer>("CHUD");
 
@@ -41,10 +47,10 @@ struct AbilityLook {
     Color m_colors[3];
 };
 constexpr AbilityLook kAbilityLooks[CHUD::kAbilities] = {
-    {"ScanningPulse", {{0.0667f, 0.2549f, 0.3412f, 1}, {0.0274f, 0.8068f, 0.996f, 0.6f}, {0.0274f, 0.8068f, 0.996f, 1}}},
-    {"EnergyShield", {{0.0667f, 0.2549f, 0.3412f, 1}, {0, 1, 0, 0.6f}, {0, 1, 0, 1}}},
-    {"EnergyWave", {{0.0667f, 0.2549f, 0.3412f, 1}, {1, 0.75f, 0, 0.6f}, {1, 0.75f, 0, 1}}},
-    {"PhaseDisplacement", {{0.0667f, 0.2549f, 0.3412f, 1}, {0.9882f, 0.3058f, 1, 0.6f}, {0.9882f, 0.3058f, 1, 1}}},
+    {"ScanningPulse", {{0.066666f, 0.254901f, 0.341176f, 1}, {0.0274f, 0.8068f, 0.996f, 0.6f}, {0.0274f, 0.8068f, 0.996f, 1}}},
+    {"EnergyShield", {{0.066666f, 0.254901f, 0.341176f, 1}, {0, 1, 0, 0.6f}, {0, 1, 0, 1}}},
+    {"EnergyWave", {{0.066666f, 0.254901f, 0.341176f, 1}, {1, 0.75f, 0, 0.6f}, {1, 0.75f, 0, 1}}},
+    {"PhaseDisplacement", {{0.066666f, 0.254901f, 0.341176f, 1}, {0.9882f, 0.3058f, 1, 0.6f}, {0.9882f, 0.3058f, 1, 1}}},
 };
 constexpr Color kHasNone{0.062f, 0.219f, 0.298f, 1}, kHasIt{0.298f, 0.407f, 0.529f, 1};
 constexpr uint32_t kGlowFrames = 21, kBurstFrames = 15, kBurstPictures = 13;
@@ -275,6 +281,19 @@ void CHUD::step_ability_signs() {
         if (!its || !its->is_on()) continue;
         glow(sign, kAbilityLooks[i], *its);
         if (its->state() == CAbility::kActive && ++sign.m_steps == 2) sign.m_frame = (sign.m_frame + 1) % kGlowFrames, sign.m_steps = 0;
+    }
+}
+
+void CHUD::refuse_ability(const StringId& name, bool too_little, bool cannot_stop) {
+    if (m_abilities_are_taken) begin_sound({.file = StringId("actors/autoad/autoad_deactiv_cannot.wav"), .volume = 0.45f, .group = sound::kMenus});
+    else if (too_little || cannot_stop) begin_sound({.file = StringId("actors/samus/no_energy.wav"), .volume = 0.25f, .pitch = 0.8f, .group = sound::kMenus});
+    for (size_t i = 0; i < kAbilities; ++i) {
+        if (name != StringId(kAbilityLooks[i].m_name)) continue;
+        auto* const icon = part_of<CDisplayObject>(m_ability_signs[i].m_parts.get(), "Icon");
+        if (!icon) return;
+        icon->set_color({1, 0, 0, 1});                       // 0x0079C65C
+        icon->fade_to(kAbilityLooks[0].m_colors[cannot_stop ? 2 : 0]);   // the darker one is the same for all four: 0x0079C64C
+        icon->start_fading(0.5f);
     }
 }
 

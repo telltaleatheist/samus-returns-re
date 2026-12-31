@@ -58,7 +58,7 @@ class CAbilityComponent : public CComponent {
     void unlock_ability(const char* name, bool unlocked);            // @ 0x00305D48
     bool is_ability_active(const char* name);                        // @ 0x00302968
     bool has_any_ability();                                          // @ 0x00306860
-    bool choose_ability(const char* name, bool sounds, bool tells);  // whether she has it. The sound is left out. @ 0x0030761C, 0x00307364
+    bool choose_ability(const char* name, bool sounds, bool tells);  // whether she has it. `sounds`: another one than before is heard. @ 0x0030761C, 0x00307364
 
     CAbility* ability(const StringId& name) const;                   // null: she can't have it. @ 0x001C84BC
     void choose(CAbility* next, bool tells);                         // null: none. @ 0x00305E14
@@ -121,6 +121,7 @@ class CAbilityComponent : public CComponent {
     void release_button();                                           // the chosen one goes on or off. @ 0x003092A0
     void step_button(float delta);                                   // @ 0x00307A68
     void refuse();
+    void show_refusal(bool too_little, bool cannot_stop) const;      // of the chosen one, by the HUD. @ 0x00309044
     void see_whether_allowed(float delta);                           // @ 0x00308514
     void hear_input();                                               // @ 0x00301174
     bool may_strike();                                               // or it waits. @ 0x003017F0

@@ -18,6 +18,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/picture_pool.h"
 #include "game/lua/script_garbage.h"
+#include "game/menus/hud.h"
 #include "game/reflection/class_table.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/ability_component.h"
@@ -26,6 +27,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
 #include "game/world/scanning_pulse.h"
+#include "game/world/script_component.h"
 #include "game/world/special_energy_component.h"
 #include "panels_noted.h"
 #include "sounds_noted.h"
@@ -37,6 +39,7 @@ using namespace msr::game;
 namespace {
 
 bool ignores = false;
+std::string scripts_called;                          // a line for each
 
 const AbilityKind& kind(uint32_t which) {
     static const AbilityKind kKinds[] = {{StringId("ScanningPulse"), StringId("ITEM_SPECIAL_ENERGY_SCANNING_PULSE")}, {StringId("EnergyWave"), StringId("ITEM_SPECIAL_ENERGY_ENERGY_WAVE")}};
@@ -68,7 +71,14 @@ int main() {
     crt::set_game_float_mode();
     g_game = new GameObject;
     listen_to_sounds();
-    lua::g_state = luaL_newstate();                  // without scripts, so nobody hears what is called
+    lua::g_state = luaL_newstate();
+    lua_newtable(lua::g_state);
+    for (const char* const each : {"OnAbilityTypeChanged", "OnAbilitySPBegin", "OnBeginAbilitiesDisabled", "OnResetAbilitiesDisabled", "OnEndAbilitiesDisabled"}) {
+        lua_pushstring(lua::g_state, each);
+        lua_pushcclosure(lua::g_state, [](lua_State* state) { return scripts_called += std::string("script ") + lua_tostring(state, lua_upvalueindex(1)) + "\n", 0; }, 1);
+        lua_setfield(lua::g_state, -2, each);
+    }
+    lua_setfield(lua::g_state, LUA_GLOBALSINDEX, "Heard");
     auto& pulse_numbers = CTunableAbilityScanningPulse::s_tunable;
     pulse_numbers.energy_on_activation = 300, pulse_numbers.discovered_tiles_time = 6, pulse_numbers.discovered_tiles_distance = 1500, pulse_numbers.charging_time = 0.5f;
     CTunableAbilityComponent::s_tunable.hold_to_start_deactivating_all = 0.25f;
@@ -88,10 +98,13 @@ int main() {
         const auto real = [&next] { return std::bit_cast<float>(next()); };
         if (what == "new") {                         // the one before stays, as nothing here takes it apart
             begin_panels();
+            panels().m_composition = new CHUD;   // without its icons
             take_tanks(0, 0, 0, 0, 0);
             entity = new CEntity;
             entity->name = StringId("samus"), entity->on = true, entity->waits_for_group = false;
             input = new CInputComponent, items = new CInventoryComponent, aeion = new CSpecialEnergyComponent, part = new CAbilityComponent;
+            auto* const script = new CScriptComponent;
+            script->m_name.set("Heard"), script->entity = entity, entity->ways[size_t(Way::kScript)] = script;
             for (CComponent* const each : std::initializer_list<CComponent*>{input, items, aeion, part}) each->entity = entity, entity->parts.append(each);
             entity->ways[size_t(Way::kInput)] = input, entity->ways[size_t(Way::kInventory)] = items;
             aeion->settings = &aeion_settings, part->settings = &ability_settings;
@@ -153,7 +166,8 @@ int main() {
         say_tanks();
         std::istringstream asked(std::exchange(sounds_asked, {}));
         for (std::string its; std::getline(asked, its);)
-            if (its.find("scream") != std::string::npos) std::puts(its.c_str());
+            if (its.find("scream") != std::string::npos || its.find("no_energy") != std::string::npos || its.find("autoad_deactiv_cannot") != std::string::npos) std::puts(its.c_str());
+        std::fputs(scripts_called.c_str(), stdout), scripts_called.clear();
         say_panels();
         std::puts(".");
         std::fflush(stdout);

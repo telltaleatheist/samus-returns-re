@@ -55,6 +55,9 @@ class CHUD : public CDisplayObjectContainer {
         uint32_t m_steps = 0;                             // +0x08, that this frame has been seen; at +0x138
     };
     std::array<AbilitySign, kAbilities> m_ability_signs;  // +0x338
+    // One of them does nothing: that is heard, and its icon is red for a moment. `cannot_stop`: the Scan Pulse goes on. @ 0x004F9744
+    void refuse_ability(const StringId& name, bool too_little, bool cannot_stop);
+    bool m_abilities_are_taken = false;                       // +0x390, by a blow, for a time: another sound. @ 0x004F8900, 0x004F6ED8
     std::array<PartRef<CDisplayObject>, 4> m_cancel_signs;    // +0x368, for all of them at once, which takes two that are on
     std::array<PartRef<CDisplayObject>, 4> m_corners;     // +0x378, above at the left and the right, then below
 
@@ -81,5 +84,7 @@ class CHUD : public CDisplayObjectContainer {
     Listeners<>::Listener m_hears_aeion;                  // +0x19C
     Listeners<>::Listener m_hears_life;                   // +0x18C
 };
+
+CHUD* hud_in_play();                                      // null: none. @ 0x001A4D30, its +0x15C
 
 }  // namespace msr::game

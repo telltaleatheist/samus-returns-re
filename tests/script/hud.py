@@ -2,7 +2,7 @@
 """The HUD in play, ours against the original's: the pause menu made by its script from your own dump (MSR_DUMP), its state 2 (0x49E70C, 0x49E3F4, 0x44CC48, 0x472264) coming, going and
 making way for a cutscene, and Samus's energy, step by step: what the HUD hears (0x4F88BC, 0x4FA29C) and what scripts call (0x4F6EE4), how it counts to a new amount, its flare, its
 tanks and the two alarms (0x4F9994, 0x44F788, 0x478D54, 0x47F864, 0x49CE54, 0x16A0A8). The same of the missiles, super missiles and power bombs, by what she has and which of them she is about to
-fire (0x4FC894, 0x4F9A64, 0x478E98, 0x47FBC4, 0x47A188). The bar of her Aeion (0x4FB15C, 0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0), that she has enough DNA for a seal, and when Samus may go on after that (0x49B5D4, 0x480128), and how it goes and comes back as she gets the Scan Pulse (0x4984B4, 0x498810, 0x49883C, 0x4988DC, 0x48ACC0). What the HUD does about steady harm (0x4FC7AC, 0x4FC67C, 0x6A96B0, 0x6A97A4, 0x4F8740, 0x4F8680), with the two
+fire (0x4FC894, 0x4F9A64, 0x478E98, 0x47FBC4, 0x47A188). The bar of her Aeion (0x4FB15C, 0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0), how an ability's icon goes red as it does nothing (0x4FA808, 0x4F9744), that she has enough DNA for a seal, and when Samus may go on after that (0x49B5D4, 0x480128), and how it goes and comes back as she gets the Scan Pulse (0x4984B4, 0x498810, 0x49883C, 0x4988DC, 0x48ACC0). What the HUD does about steady harm (0x4FC7AC, 0x4FC67C, 0x6A96B0, 0x6A97A4, 0x4F8740, 0x4F8680), with the two
 values set by hand; it fails if anything of what runs here sets them.
 
 Stood in for: the player, of whom only the life part, the amounts (0x1C895C) and the name of the gun in use (0x2A9274) are asked, her part for Aeion, and all of the state that ours leaves out. The rest is as in ingame_menu.py. Run by the test ledger (docs/testing.md)."""
@@ -127,12 +127,15 @@ STANDS = {**dict.fromkeys(LEFT_OUT, lambda: 0), 0x16C948: plays, 0x19BB6C: loude
           0x186F58: whole_amount, 0x1A9FBC: takes, 0x51019C: goes_to_husk, 0x16B914: flashes("seal"), 0x16BD84: flashes("husk"), 0x335D70: was_shown, 0x1802E0: keeps, 0x1E472C: knows}
 
 
+hooks = {}
+
+
 def stand_in():
     for address, does in STANDS.items():
         known = address in sc.CALLED
         sc.CALLED[address] = does
         if not known:
-            uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
+            hooks[address] = uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
 
 
 def make():
@@ -292,13 +295,41 @@ def harm(least=None, low=None):
     look(STATUS + "UpperScreenHighlight")
 
 
+def heard():
+    """A sound that plays once: how loud and high, how it begins, for which group and limit."""
+    sp = uc.reg_read(ms.arm.UC_ARM_REG_SP)
+    out.append(f"heard {text_at(word(word(arg(3))))}" + "".join(f" {uc.reg_read(ms.arm.UC_ARM_REG_S0 + i):08x}" for i in range(3)) + f" {arg(2)} {text_at(word(word(word(sp + 4))))} {word(sp)}\n")
+    put(arg(0), 0, 0)
+    return 0
+
+
+def refuses(name, too_little, cannot_stop, taken):
+    """An ability does nothing (0x4F9744), and the half second after it."""
+    at = hud()
+    kept, sc.CALLED[0x16C948] = sc.CALLED[0x16C948], heard
+    if 0x4FA808 in hooks:                            # which finds the icons
+        uc.hook_del(hooks.pop(0x4FA808))
+        call(0x4FA808, at)
+    uc.mem_write(at + 0x390, bytes([taken]))
+    named = allocate(4)
+    put(named, word(ms.name_id(name)))
+    call(0x4F9744, at, named, too_little, cannot_stop)
+    icon = f"UpperComposition.SpecialAbilitiesIconsComposition.AbilitiesSelector.{name}.Icon"
+    for _ in range(4):
+        look(icon)
+        fade = call(0x4A8944, im.part(icon))
+        call(word(word(fade) + 0xC), fade, floats=(bits(0.1875),))
+    look(icon)
+    sc.CALLED[0x16C948] = kept
+
+
 def steps(count):
     for _ in range(count):
         call(0x49DFDC, menu(), floats=struct.unpack("<I", struct.pack("<f", 0.0625)))
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_refuses": refuses, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
 
 
 def script(number, line):
@@ -518,6 +549,11 @@ def commands():
             yield from script(30 + i, line)
         yield "hud_harm", *values
     yield "hud_harm", -1, 0
+    # An ability does nothing: each of them, for each reason, and while a blow has taken them from her.
+    for ability in "ScanningPulse", "EnergyShield", "EnergyWave", "PhaseDisplacement":
+        for reason in (0, 0), (1, 0), (0, 1):
+            for taken in 0, 1:
+                yield "hud_refuses", ability, *reason, taken
     for _ in range(60):
         if rng.random() < 0.7:
             yield "hud_fires", rng.choice(("Missile", "SuperMissile", "PowerBomb", "-")), *(x for most in (rng.choice((0, 24, 99, 255)), rng.choice((0, 10, 30)), rng.choice((0, 5, 15))) for x in (rng.choice((0, most, rng.randint(0, most), rng.randint(0, most))), most))

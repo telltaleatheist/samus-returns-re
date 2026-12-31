@@ -9359,7 +9359,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00306D40	12				sdk	high	Thumb code: only the libraries have any			
 00306D4C	1524	60		725	samus	high	file 725: reads its variable 00791554	src/game/world/ball_inside.cpp CMorphBallMovement::hold_inside	queen_mouth queen_mouth_in_play	00307340
 00307340	36				samus	weak	related code 0.63, strength 2.4: neighbors, callers, callees			
-00307364	260	28			samus	weak	related code 0.67, strength 3.0: callers, callees, neighbors	src/game/world/ability_component.cpp choose_ability	abilities	
+00307364	260	28			samus	weak	related code 0.67, strength 3.0: callers, callees, neighbors	src/game/world/ability_component.cpp choose_ability	abilities lightning_armor_in_play	
 00307468	20	6			sdk	high	Thumb code: only the libraries have any			
 0030747C	232	8			sdk	high	Thumb code: only the libraries have any			
 00307564	28	2			sdk	high	Thumb code: only the libraries have any			
@@ -9428,7 +9428,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00308D10	4			128	samus	high	class 0077A6DC: vtable			
 00308D14	448	8		128	samus	high	file 128: between 00308D10 and 003092A0	src/game/world/ability_component.cpp CAbilityComponent::answer	melee_hits melee_in_play	
 00308ED4	368	16		128	samus	high	file 128: between 00308D10 and 003092A0	src/game/world/ability_component.cpp choose_any	abilities	
-00309044	148	16		128	samus	high	file 128: between 00308D10 and 003092A0			
+00309044	148	16		128	samus	high	file 128: between 00308D10 and 003092A0	src/game/world/ability_component.cpp CAbilityComponent::show_refusal	abilities lightning_armor_in_play	
 003090D8	456	24		128	samus	high	file 128: between 00308D10 and 003092A0	src/game/world/ability_component.cpp CAbilityComponent::strikes_who_touches	melee_hits lightning_armor_in_play	
 003092A0	504	28		128	samus	high	file 128: reads its variable 0077A678	src/game/world/ability_component.cpp release_button	abilities	
 00309498	240	32		128	samus	high	file 128: between 003092A0 and 00309588	src/game/world/ability_component.cpp blow_reaches	melee_hits melee_in_play samus_in_play swarm_controller	
@@ -11278,7 +11278,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038D808	4			132	samus	high	class 0077B198: vtable			
 0038D80C	64		create	132	samus	high	class 0077B198: create			
 0038D84C	4			132	samus	high	class 0077B198: vtable			
-0038D850	560	56		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp begin_active	abilities, pulse_in_first_level	
+0038D850	560	56		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp begin_active	abilities lightning_armor_in_play pulse_in_first_level	
 0038DA80	344	36		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp end_charging	abilities, pulse_in_first_level	
 0038DBD8	292	12		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp step_charging	abilities, pulse_in_first_level	
 0038DCFC	228	28		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp begin_charging	abilities, pulse_in_first_level	
@@ -16081,7 +16081,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F6DA0	20			945	gui	high	file 945: between 004F6D60 and 004F6EE4			
 004F6DB4	56			945	gui	high	file 945: between 004F6D60 and 004F6EE4			
 004F6DEC	236	4		945	gui	high	file 945: between 004F6D60 and 004F6EE4			
-004F6ED8	12			945	gui	high	file 945: between 004F6D60 and 004F6EE4			
+004F6ED8	12			945	gui	high	file 945: between 004F6D60 and 004F6EE4	src/game/world/ability_component.cpp see_whether_allowed	abilities	
 004F6EE4	2336	360		945	gui	high	class 0079C574: vtable	src/game/menus/hud.h CHUD::call		
 004F7804	840	140		945	gui	high	file 945: reads its variable 0079C63C			
 004F7B4C	380	68		945	gui	high	file 945: between 004F7804 and 004F7CC8	src/game/menus/hud.cpp CHUD::show_dna	hud_of_the_dump seal_in_play	
@@ -16099,7 +16099,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F950C	8			945	gui	high	file 945: between 004F8930 and 004F9744			
 004F9514	24			945	gui	high	file 945: between 004F8930 and 004F9744	src/game/menus/hud.cpp CHUD::step_harm	hud_of_the_dump	
 004F952C	536	36		945	gui	high	file 945: between 004F8930 and 004F9744	src/game/menus/hud.cpp CHUD::on_start	hud_of_the_dump	
-004F9744	580	136		945	gui	high	file 945: reads its variable 0079C65C			
+004F9744	580	136		945	gui	high	file 945: reads its variable 0079C65C	src/game/menus/hud.cpp CHUD::refuse_ability	hud_of_the_dump abilities lightning_armor_in_play	
 004F9988	12			945	gui	high	file 945: between 004F9744 and 004FA3D0			004F9994
 004F9994	140	8		945	gui	high	file 945: between 004F9744 and 004FA3D0	src/game/menus/hud.cpp CHUD::show_energy	hud_of_the_dump	
 004F9A20	8			945	gui	high	file 945: between 004F9744 and 004FA3D0			

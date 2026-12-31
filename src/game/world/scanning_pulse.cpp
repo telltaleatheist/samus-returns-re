@@ -170,6 +170,7 @@ void CAbilityScanningPulse::end_charging() {
 
 void CAbilityScanningPulse::begin_active() {
     CAbility::begin_active();
+    if (CScriptComponent* const script = script_of(whose()); script && m_states.before() != kUnavailable) script->call_own("OnAbilitySPBegin");
     constexpr Vector3 kUpright{1.57f, 0, 0};
     const Vector3 at = whose().place.place();
     for (HeldEffect* const each : {m_place_effect, m_her_effect}) {
