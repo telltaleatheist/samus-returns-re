@@ -41,9 +41,15 @@ found that changes it. So 33 ms is the shortest frame, not a promise. A model of
 | two to three refreshes | 50.14 ms | 19.9 fps |
 
 The emulator agrees with the first row. The game's own clock, sampled while it ran freely, gave a mean of 32.9 to 33.0 ms at the title
-screen and in the first area with Samus running and shooting (243 to 652 ticks a sample). Frames alternate between about 32.4 and 33.4 ms.
-That doesn't come from the drawing (2026-12-30, standing still in play): with one frame drawn in 60 the mean was 33.001 ms over 600 steps, 43 % of them short; with every frame drawn 33.001 ms over 214 steps, 43 % short too; none skipped.
-A console also waits for its screen (the table); its own alternation wasn't measured.
+screen and in the first area with Samus running and shooting (243 to 652 ticks a sample). Frames alternate between about 32.4 and 33.4 ms:
+standing still in play the mean was 33.001 ms over 600 steps, 43 % of them short, and the same with every frame drawn or one in 60; none skipped.
+
+**The alternation is the original's own, not the emulator's.** `dt` is taken in whole microseconds (0x19E1E8), but the limiter works in whole
+milliseconds: after the refresh it takes the time without its fraction (0x17AB90), sleeps the whole milliseconds that are missing to 33, and moves its stamp
+on by them. So a frame ends at a multiple of 33 ms plus whatever fraction of a millisecond the refresh had. The model of that, with a refresh
+of 16.7137 ms and any work below one refresh, gives steps of 32.4 ms (43 %), 33.4 ms (55 %) and a few of 32.7 and 33.7, with a mean of
+33.000 ms: what the emulator showed. A console with light frames should do the same. With one to two refreshes of work the model has every
+step at 33.427 ms, a little *longer* than 1/30. Which of the two a console has in a given scene was not measured.
 In every sample `dt` was `min(elapsed, 0.1)`; with the game slowed by breakpoints the 0.1 s cap showed too. The FixedStepTime flag was
 off, the minimum frame time 0 and the game speed 1. An emulator doesn't time a 3DS's processor and graphics, so this confirms the code path,
 not the rate of heavy scenes. How often real scenes fall in the other rows is **not checked**: it needs a console.
@@ -132,12 +138,72 @@ back out, so slow motion does not affect them. 0x2D4EE0 and 0x2D54F8 (free camer
 | slow frames, up to 100 ms | one long step: longer collision sweeps, input read less often | several normal steps, or none owed | **Yes**: smoother and quicker to respond in heavy scenes |
 | frames over 100 ms | game time is lost | lost beyond our own stall limit | Only as a short hitch |
 | pushing out of walls (0x543E5C) | limit fixed at 1/30, step varies | limit and step agree | No |
-| an action that moves its creature times as much on single frames (Ridley's first swipe) | 525 units, seen in the emulator | 662 | **Hardly**: he comes a little farther. With steps of 0.0324 and 0.0334 s ours came to 548 |
+| an action that moves its creature times as much on single frames (Ridley's first swipe) | 525 units, seen in the emulator | 662 | **Hardly**: he comes a little farther. It is the step's length: see "Would 0.033 s be nearer?" |
 | random rolls | one set per step, so the count varies with load | steady count | No. The original's sequence already varies from run to run on this point |
 
 The 0.5 s row shows a trap: at exactly 1/30, waits that are whole numbers of steps land on the edge, and float rounding decides whether
 they take one more step. In a simple float model, 226 of the 300 waits from 1 to 300 steps take the extra one. It is
 deterministic and never more than one step, so it should be left alone, not "fixed".
+
+## Would 0.033 s be nearer?
+
+Asked on 2026-12-31, because Ridley's swipe reaches a quarter farther in ours. **No step was changed.** For the measuring only, the game was built with a
+step that could be chosen, and all 200 test programs that play the game itself ran with six: ours (1/30 s), 0.033 s, 33.427 ms (the
+original's heavier frames), and the original's light sequence of 32.4 and 33.4 ms, begun at three places. The original's columns are therefore
+*our code with the original's step*, not the original itself; only the swipe was also seen in the emulator.
+
+**The answer: 1/30 plays like the original's heavier frames, 0.033 like its light ones.** The programs print about 1500 step counts that can be
+compared. About a third are alike in all. Of the rest, ours at 1/30 is nearer to 33.427 ms in 742, nearer to 0.033 in 158, equally near in 75. The light sequence is
+nearer to 0.033 in 938 and to 33.427 ms in 32. (Many programs play the same thing from another random start, so these aren't independent.)
+
+| place | ours, 1/30 | heavier, 33.427 ms | 0.033 s | light, 32.4 / 33.4 |
+|---|---|---|---|---|
+| Ridley's first swipe carries him (seen in the original in the emulator: 525, where ours was counted as 662) | 651 | 638 | 514 | 511 |
+| Ridley's landing hits Samus as she stands | 100, at step 78 | 100, at step 77 | **50**, at step 79 | **50**, at step 79 |
+| Ridley's landing, she runs: over after | 80 steps | 80 | 85 | 85 |
+| a Gamma warns before it rams | 28 steps, 0.93 s | 28, 0.94 s | 31, 1.02 s | 31, 1.02 s |
+| an Autrack opens, aims, shoots at step | 21, 37, 97 | 21, 37, 96 | 23, 40, 100 | 23, 40, 100 |
+| a wall's flame opens, burns, burns again at step | 8, 48, 220 | 8, 48, 220 | 9, 51, 228 | 9, 51, 228 |
+| a Gullugg shows its dive, dives, ends at step | 20, 31, 43 | 19, 30, 42 | 22, 34, 46 | 21, 33, 44 |
+| a Zeta hangs exhausted for ten seconds | 300 steps | 300 | 304 | 304 |
+| Samus's jump from the ship | 355.4 high | 355.8 | 354.0 | 354.4 |
+| Samus on the grapple, to each side | 196 | 194 | 200 | 200 |
+| the first of the arrival's four takes; all four | 730; 1460 steps | 728; 1458 | 738; 1477 | 738; 1477 |
+| a script's wait of 0.5 s; of 1 s | 16; 30 steps | 15; 30 | 16; 31 | 16; 31 |
+
+**Where a whole frame's edge decides.** Creatures act by chains of short actions, and one that lasts a whole number of 30ths ends at the first step at or after its
+end. At 33.427 ms that is the frame itself, at 0.033 it is one step more, and at exactly 1/30 the rounding decides, mostly for the frame itself in the chains above. So the warnings of
+attacks are up to a tenth of a second longer in light frames. In the swipe, few frames carry most of the way, and it counts which times the steps
+fall on: his longest steps are 239 and 139 units at 1/30, 242 and 130 at 33.427 ms, 190 and 84 at 0.033. Why the landing takes 100 or 50 wasn't followed further than
+the step on which it hits.
+
+**What isn't shown by this.** Of the 200 programs 34 fail at 0.033, 24 at 33.427 ms and 34 to 39 with the light sequence. Not all were read. Of those that were, some hold a fixed count
+of steps (cutscenes, the Zeta's ten seconds), and in others the buttons are pressed at fixed steps and the play takes another course (the melee, the
+grapple's second point, the fight with the Queen). None that was read showed a fault in the game.
+
+### What a change would touch
+
+| | what | cost |
+|---|---|---|
+| the clock | `StepPacer` counts in thirtieths, `tick_after_steps` and `GameClock::step` make 1/30 | small |
+| the screen | 33 ms isn't two refreshes of 60 Hz: about every 50 steps (1.65 s) a picture would stay one refresh instead of two. At 1/30 each stays two | **a small, regular judder for everybody with a 60 Hz screen** |
+| the sound | mixed in the step: `game_sounds.cpp` and `run_game.cpp` take the length from the rate, which is a whole number of steps a second now | small |
+| the music | runs by the sound device, not by the step; cutscenes hold to it as well as now, if the clock is paced by 33 ms too | none expected, not tried |
+| `docs/fixes.md` | the clock's two rows; the end of the credits would no longer need its own | small |
+| tests | 34 programs in play to be gone through one by one, and `step_pacer`, `game_clock`, `loop_order` | the largest part |
+
+Handing the game 0.033 but keeping 30 steps a second would spare the screen, but the game would run 1 % slow against the clock and
+its music, 0.6 s in a minute. The light sequence itself brings nothing over 0.033: the two agree nearly everywhere.
+
+### Recommendation
+
+**Stay at 1/30 s.** It is not a third way beside the original's two, but close to one of them, and it is the one that fits a 60 Hz screen. A change
+would make Ridley's swipe and the warnings right for light frames and wrong for heavier ones, and cost the even picture. No single place
+should be bent to 525 either: with heavier frames the original's own rule gives what ours has.
+
+What could turn this is a console: whether its frames in play take less than one refresh or more. Without tools it shows in play: Ridley's
+landing takes twice as much from a Samus who stands in one case as in the other (100 or 50 in our test; her suit there wasn't looked at), and a filmed Gamma warns for 28 or 31 steps. If a console turns out to have light
+frames in most fights, 0.033 s with a pace of 33 ms is the better one, and the judder is what has to be weighed against it.
 
 ## Does ALBW's clock fit?
 
@@ -215,7 +281,7 @@ An optional interpolated mode would need:
 
 ## Not checked
 
-- Frame times on real hardware, and which scenes slow down (the emulator can't show this).
+- Frame times on real hardware, and which scenes slow down (the emulator can't show this). "Would 0.033 s be nearer?" rests on it.
 - Which components set an update period, and the values.
 - Whether the draw pass uses the random generator outside effects. (It is seeded with 0 at the start and again at the end of set-up, [drops.md](drops.md); no script seeds it.)
 - Whether game logic waits on sound playback.
