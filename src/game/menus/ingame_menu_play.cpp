@@ -54,18 +54,26 @@ void CIngameMenu::go_on_to_play() {
     m_play_follows = false;
 }
 
-// From states 1 and 26: the numbers stand still at what they were to count to. Left out: the map and its hints, the numbers that aren't here, the reserve tanks (0x001E2FEC, 0x0048A420, 0x0048EB2C).
+// From states 1 and 26: the numbers stand still at what they were to count to. Left out: the map and its hints, the numbers that aren't here.
 void CIngameMenu::enter_hud() {
     m_radar.look(false);
     settle_lock();
-    if (m_state_before != kResting && m_state_before != kRide) return show_hud_again();
-    settle_hud();
-    show_weapons(true);
+    if (m_state_before == kResting || m_state_before == kRide) {
+        settle_hud();
+        show_weapons(true);
+    } else {
+        show_hud_again();
+    }
+    end_tank_flashes();
+    show_tanks(m_hud_tanks);
     show_seal_dna();
+    use_missile_tank();
+    use_aeion_tank();
     g_menus->set_focus(this, false);
 }
 
 void CIngameMenu::settle_hud() {
+    end_tank_flashes();
     HudNumber& energy = m_energy;
     energy.m_phase = HudNumber::kStill;
     energy.m_seconds = kFlareSeconds;
@@ -85,8 +93,6 @@ void CIngameMenu::show_hud_again() {
     enable(true, m_circle);
     set_alpha(m_circle.get(), 0);
     show_weapons(true);
-    show_seal_dna();
-    g_menus->set_focus(this, false);
 }
 
 // Left out: what becomes of the touch that a widget has hold of (0x00449CF8).
@@ -138,8 +144,7 @@ void CIngameMenu::step_enough_dna(float seconds) {
     if (auto* const takes = samus ? dna_taking_of(*samus) : nullptr) takes->let_go();
 }
 
-// Left out: the map, a sign for what was found (0x0047BB30), and the
-// reserve tanks (0x00498900, and all the steps of +0x25B8, in which one fills up what it is for).
+// While a Reserve Tank fills her up nothing else is done, and it waits for the end of another lock. Left out: the map, a sign for what was found (0x0047BB30).
 void CIngameMenu::step_hud(float seconds) {
     if (in_cutscene() && g_cutscenes.plays() && g_cutscenes.take().m_can_be_skipped && !m_is_changing) {   // through one that can't be skipped the HUD stays
         rest();
@@ -151,11 +156,16 @@ void CIngameMenu::step_hud(float seconds) {
     step_enough_dna(seconds);
     step_message(seconds);
     step_aeion_back(seconds);
-    step_weapons(seconds);
-    if (m_is_changing) return;
+    if (m_is_changing) return step_weapons(seconds);
+    if (m_fill_step != kNothingFills) {
+        if (m_fill_step != kFillBegins || !m_is_locked) fill_from_tank(seconds);
+        return;
+    }
     m_tutorial.step(seconds);
     if (g_cutscenes.plays()) m_radar.look(false);
     m_radar.step(seconds, m_message.m_is_open);
+    step_weapons(seconds);
+    flash_tanks(seconds);
     step_energy(seconds);
     step_aeion(seconds);
     for (size_t kind = 0; kind < m_ammo.size(); ++kind) step_ammo(kind, seconds);
@@ -172,6 +182,7 @@ void CIngameMenu::change_hud(float seconds) {
     if (!is_change_over()) return;
     if (!m_is_leaving) {
         choose_alarm(whole_energy(m_energy.m_shown));
+        if (a_tank_flashes()) m_kept_input = kKeptNone;
     } else if (!m_goes_by_a) {
         m_tutorial.forget(true);
         m_tutorial.m_waiting = TutorialMessage::kNone;
@@ -179,9 +190,10 @@ void CIngameMenu::change_hud(float seconds) {
     end_change();
 }
 
-// The upper screen gets dark meanwhile, or light again. Left out: that START isn't kept while a sign for what was found is there.
+// The upper screen gets dark meanwhile, or light again. With a tank that is about to fill her up the game waits on, until it has. Left out: that START isn't kept while a sign for what was found is there.
 void CIngameMenu::change_hud_and_pause(float seconds) {
-    if (m_change_seconds == 0 && m_goes_by_a) stop_alarm();
+    const bool fills = m_fill_step == kFillBegins;
+    if (!fills && m_change_seconds == 0 && m_goes_by_a) stop_alarm();
     const float shown = step_change(seconds);
     step_hud(seconds);
     move_panels(shown);
@@ -189,9 +201,13 @@ void CIngameMenu::change_hud_and_pause(float seconds) {
     set_alpha(m_top_fade.get(), std::min(1.0f - shown, 0.8f));
     if (!is_change_over()) return;
     if (!m_is_leaving) {
-        g_game->ask_for_mode(String("INGAME"));       // 0x0027379C
+        if (!fills) {
+            m_is_in_play = true;
+            g_game->ask_for_mode(String("INGAME"));   // 0x0027379C
+        }
         enable(false, m_top_fade);
-        choose_alarm(whole_energy(m_energy.m_shown));
+        if (!fills) choose_alarm(whole_energy(m_energy.m_shown));
+        if (a_tank_flashes()) m_kept_input = kKeptNone;
     }
     end_change();
 }
@@ -213,8 +229,8 @@ void CIngameMenu::lock_panels(const LitPanels& stay_lit) {
     choose_alarm(whole_energy(m_energy.m_shown));
 }
 
-// Left out: that a reserve tank that fills her up keeps the lock (+0x25B8), which ours doesn't have.
-void CIngameMenu::unlock_panels() {
+void CIngameMenu::unlock_panels(bool while_it_fills) {
+    if (!while_it_fills && m_fill_step != kNothingFills && m_fill_step != kFillBegins) return;
     m_is_locked = false;
     m_stay_lit = kAllLit;
     choose_alarm(whole_energy(m_energy.m_shown));

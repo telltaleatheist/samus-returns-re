@@ -38,11 +38,11 @@ def told(what):
     return tell
 
 
-# The map's marks and what becomes of the sounds are left out in ours. The renderer says that a cutscene plays, so that the menu rests.
+# What becomes of the sounds is left out in ours. The renderer says that a cutscene plays, so that the menu rests.
 sc.CALLED[0x16C948] = sound   # which menu_scripts.py has hooked
 for address, does in {0x14369C: fades_out, 0x13FA98: lambda: 1, 0x250980: told(lambda: "end is over"), 0x24F23C: told(lambda: "goes on"),
                       0x12F7C8: told(lambda: f"mode {text_at(word(arg(1)))}"),
-                      **dict.fromkeys((0x4966CC, 0x1BCF10, 0x1510D8, 0x57A988, 0x172CA4, 0x51CA14), lambda: 0)}.items():
+                      **dict.fromkeys((0x1BCF10, 0x1510D8, 0x57A988, 0x172CA4, 0x51CA14), lambda: 0)}.items():
     sc.CALLED[address] = does
     uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
 

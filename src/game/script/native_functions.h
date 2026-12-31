@@ -186,6 +186,7 @@ int get_from_game_blackboard(lua_State* L);          // @ 0x0023A320
 int write_to_game_blackboard(lua_State* L);          // @ 0x0023B0E8
 int write_to_game_blackboard_section(lua_State* L);  // @ 0x0024376C
 int unlock_amiibo_menu(lua_State* L);                // @ 0x002305B8
+int lock_aeion_reserve_tank(lua_State* L);           // @ 0x00237714
 int update_legend_special_energy_cloud(lua_State* L); // @ 0x002448B8
 int update_legend_special_energy_bestowal_statue(lua_State* L); // @ 0x002457EC
 

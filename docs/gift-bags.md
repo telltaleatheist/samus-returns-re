@@ -1,6 +1,6 @@
 # Gift bags
 
-The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is what the original has, where ours stands, and a cut into stories. **Written so far:** the counting and keeping ("What is written"), the page with the refills ("The page"), and its button with our own words ("The button"). The setting is "none" by itself. The original was read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31, without running it.
+The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is what the original has, where ours stands, and a cut into stories. **Written so far:** the counting and keeping ("What is written"), the page with the refills ("The page"), its button with our own words ("The button"), and the Reserve Tanks ("The Reserve Tanks"). The setting is "none" by itself. The original was read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31, without running it.
 
 ## Decided, suggested, open
 
@@ -44,7 +44,7 @@ What is open stands at the end.
 
 | gift | what it does | where it is kept | ported | missing |
 |---|---|---|---|---|
-| **Reserve Tanks** | fills up once as she runs out: energy at none, Aeion at none, missiles or super missiles after the last one. Then it is empty until she recharges what it is for at a station or the ship | `ITEM_RESERVE_TANK_LIFE_`, `_SPECIAL_ENERGY_`, `_MISSILE_`, each `ACTIVE` and `FULL`: in the save's `GAME`, and in the profile's `SETTINGS` | that they are refilled (`fill_reserve_tank`), the scripts' three functions, the two pictures on the page of what she has, the saving, how much each holds (`CTunableReserveTanks`) | that they fill her up: 0x382A18, 0x49CE14 (energy), 0x48EB2C, 0x18C994 and a branch of 0x168724 (Aeion), 0x48A420 and branches of 0x252170 and 0x2F82B8 (missiles), 0x5BD534 (Aeion with what its tank holds, for abilities that ask how much is left), 0x1BB840 (empties one) and small ones: some 1.6 KB. In the HUD 0x498900 (1.6 KB), and 0x498F50 (2.6 KB), in which a tank fills her up step by step with the panels locked |
+| **Reserve Tanks** | fills up once as she runs out: energy at none, Aeion at none, missiles or super missiles after the last one. Then it is empty until she recharges what it is for at a station or the ship | `ITEM_RESERVE_TANK_LIFE_`, `_SPECIAL_ENERGY_`, `_MISSILE_`, each `ACTIVE` and `FULL`: in the save's `GAME`, and in the profile's `SETTINGS` | all of it | nothing |
 | **Metroid finder** | marks the next Metroid of the level | where it keeps the mark wasn't checked; no setting says that a player has it | nothing | finding it 0x4E7034 (2.7 KB); the mark 0x16C32C, 0x18F6FC, 0x508C7C and the rest of 0x18E534 (some 1.9 KB and that rest); that it goes with the Metroid 0x1F58B0, 0x204CD4 (1.2 KB); state 23 (4.8 KB), which moves the 3DS's map and isn't needed with ours |
 | **Fusion Mode** | a third way to play | `FusionMode` in the profile's `SETTINGS`: it belongs to the file, not to one game | all of the mode, and its button at a new game | only that something sets it |
 | **Gallery: Metroid II, concept art, music** | three more buttons in the Gallery | `GalleryMetroidIIUnlocked`, `GalleryConceptArtUnlocked`, `GalleryMusicUnlocked`, and a `...Seen` each, in the profile's `SETTINGS` | the menu with its buttons and their marks | what is behind them: states 31 and 32 (2.7 KB each, nearly the same code) and 33 (2.7 KB). In the one view they need the place that state 30 has |
@@ -66,9 +66,9 @@ The original has no refill among its gifts. But all that ours need is there: `CU
 | place | what is there today | what a bag needs there |
 |---|---|---|
 | the pause menu's second button (`kPauseAmiibo`) | with `'play'` a bag, its number and its pulse ("The button"), dark and passed over until the first bag or `AMIIBO_MENU_UNLOCKED`. With `'none'` the original's sign, dark | nothing |
-| behind it, state 16's place | with `'play'` our page (below) | Use for what isn't a refill |
+| behind it, state 16's place | with `'play'` our page (below) | Use for the Metroid finder, Fusion Mode and the Gallery |
 | the page of what she has (R) | the Reserve Tanks, full or empty | nothing |
-| the HUD | no tanks | the three tanks of the original |
+| the HUD | the three tanks of the original | nothing |
 | a file's options at the title | no button for amiibo, as state 28 is missing | with "all open" a list of what the file has, or nothing |
 | the Gallery | three buttons that lead nowhere | states 31 to 33 |
 | a new game over a finished one | without Fusion Mode two buttons, not the original's small third one with the amiibo's sign | say how it is won, or leave it so |
@@ -119,8 +119,10 @@ The pulse is only in the menu, as decided.
 | energy | all energy | it is full |
 | missiles, super missiles, power bombs | all of that kind | it is full, or she has none of that kind yet |
 | Aeion | all Aeion | it is full, or she has no ability that needs it |
+| a Reserve Tank | puts it in, full; it asks first | she has it |
 | anything else | nothing yet: the stories below | always, so far |
 
+- **A Reserve Tank asks before it goes in,** as in the original: it stays until a new game. A says yes. B leads back to the list, and nothing else does anything meanwhile.
 - **One kind only, and no Reserve Tank.** The stations and the ship fill all kinds of missiles and bombs at once, and the tanks too.
 - **It counts at once,** in a boss fight too. What was used goes into the game's blackboard with what it filled, so a death brings both back to the last checkpoint, and a save keeps both.
 - **The texts** are the rows `gifts.` in `shared/strings.csv`.
@@ -150,6 +152,26 @@ The two texts are the rows `game.GUI_AMIIBO_AVAILABLE` and `game.GUI_ENDING_AMII
 
 **Tests:** `gift_page_in_play` has the sign, the number, the pulse and the message, with bags and without. `ending_in_play`, `ways_to_play_in_play` and `file_options_in_play` have the other places with `'none'`. Our words after the ending weren't seen in play.
 
+## The Reserve Tanks
+
+`src/game/world/reserve_tanks.h` has what they are, [menus.md](menus.md), "The Reserve Tanks", how the HUD shows them.
+
+- **Each has two switches** in the game's blackboard, whether she has it and whether it is full. How much each holds is in the game's own numbers (`CTunableReserveTanks`), missiles and Super Missiles apart. She never gets more than she can have.
+- **All happens in the very step** in which she would have none:
+
+| | when | but not |
+|---|---|---|
+| energy (0x382A18) | within the hit that takes the last of it, so she never counts as dead | in a place of hazard, or where it is hot without the Varia Suit |
+| Aeion (0x168724) | in the call that would leave her none | during the scene in which she gets the Scan Pulse, for which a script locks it (0x237714) |
+| missiles (0x252170, 0x2F82B8) | as the last missile or the last Super Missile is counted | |
+
+- **An ability asks for what is left with what is in the tank** (0x5BD534): it stays ready, and one that goes on isn't ended, as the tank can still fill her up. The Scan Pulse doesn't (0x5B9574): it costs all at once, and she needs it without the tank.
+- **What gets through the Lightning Armor** when she has too little Aeion for it is less with a full tank.
+- **They are filled again** at the stations, each what it recharges, and at the ship, all three.
+
+**Tests:** `player_life`, `special_energy`, `abilities`, `lightning_armor`, `guns` and `usables` have the tanks among all that they compare with the original's code: there and full, each by chance, and locked, or where one doesn't help. `reserve_tanks_in_play` puts the three in out
+of their bags, has her live on once and die the second time, uses up her Aeion and shoots her last missile, and goes through a save and two deaths. That a new game over an old one has none is in `new_game_in_play`.
+
 ## Keeping our own counts
 
 **A section of our own in the game's blackboard,** beside `GAME`:
@@ -172,8 +194,8 @@ Until the last one the setting stays at "none" by itself, so that nobody finds a
 | 1 (written) | Bags are counted and kept: the order, the half hours, the section, the setting. Tests with death, reload, copy, an old save, and "none" byte for byte | 3 | nothing to see yet |
 | 2 (written) | The page behind the second button, with the refills | 5 | the first bags: a refill for whenever it is needed |
 | 3 (written) | The button's number and pulse, and our own text after the first larva | 2 | sees that something waits |
-| 4 | Reserve Tanks fill her up, and their bag asks before it goes in | 3 | a second chance at no energy, and no empty launcher |
-| 5 | The tanks in the HUD, their flash and how they fill her up there | 3 | sees what is left in reserve |
+| 4 (written) | Reserve Tanks fill her up, and their bag asks before it goes in | 3 | a second chance at no energy, and no empty launcher |
+| 5 (written) | The tanks in the HUD, their flash and how they fill her up there | 3 | sees what is left in reserve |
 | 6 | The Metroid finder, marked on our map | 5 | no more searching for the last one |
 | 7 | The Gallery's art: states 31 and 32, their place in the one view, their two bags | 3 | two collections of pictures |
 | 8 | The Gallery's music: state 33, its place, its bag | 3 | a music player |

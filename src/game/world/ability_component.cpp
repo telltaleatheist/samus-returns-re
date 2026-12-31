@@ -49,6 +49,7 @@
 #include "game/world/model_component.h"
 #include "game/world/model_joint.h"
 #include "game/world/player_change.h"
+#include "game/world/reserve_tanks.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scanning_pulse.h"
 #include "game/world/special_energy_component.h"
@@ -339,7 +340,9 @@ void CAbilityComponent::release_button() {
         return;
     }
     const CSpecialEnergyComponent* const aeion = aeion_of(*entity);
-    if (!aeion || aeion->amount() < std::max(m_chosen->m_cost, kLeast)) return;   // FIX (A): without the part the original reads through null
+    if (!aeion) return;                                      // FIX (A): the original reads through null
+    static const StringId kScanPulse("ScanningPulse");       // which costs all at once, and what is in her Reserve Tank doesn't count for it here
+    if ((m_chosen->m_kind->m_name == kScanPulse ? aeion->amount() : aeion_with_tank(*aeion)) < std::max(m_chosen->m_cost, kLeast)) return;
     if (m_chosen->can_be_turned_on()) m_chosen->turn_on();
     else refuse();
 }

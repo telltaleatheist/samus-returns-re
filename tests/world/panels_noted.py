@@ -6,7 +6,7 @@ import sub_areas as guest
 from sub_areas import uc, word
 
 found = collections.Counter()
-now = {"count": 0, "locked": 0, "lit": (1, 1, 1, 1), "dont": 0, "comes": 0}
+now = {"count": 0, "locked": 0, "lit": (1, 1, 1, 1), "dont": 0, "comes": 0, "plays": False}   # plays: the HUD is there already, and nothing comes of it that it is asked for
 
 
 def begin(can_be_locked=True):
@@ -39,7 +39,7 @@ def leaves():
 
 
 def comes():
-    now["comes"] = 1
+    now["comes"] = int(not now["plays"])
     found["comes"] += 1
     return 0
 

@@ -51,6 +51,7 @@ void CIngameMenu::go_along(bool down) {
 }
 
 void CIngameMenu::press_start() {
+    if (m_is_changing && a_tank_flashes()) return;
     if (keeps(kKeptStart)) return;
     if (m_state == kPlay) open_pause();
     else if (m_state == kPause || m_state == kAbilitiesPage || m_state == kStatusPage) go_back();

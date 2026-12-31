@@ -9,7 +9,7 @@ are compared.
 The shot that a button asks for is samus_shoots.
 
 Stood in for in the original: the actor out of the store (0x1C8540), whether she stands at a wall (0x2DC0A8: no); the search for a class by its name, the inventory's amounts, the ability at play (none), the scripts that are told, a beam's effects (0x2AF76C, 0x2AF958), the effect at the
-muzzle (0x51A7C0, 0x51B248), how many missiles are at rest in the store (0x3300CC), the reserve tank (she has none), and the part of her model that is shown or not (0x553F20), whether a charge may begin (0x5CC460: no; samus_shoots has that), its sounds and effects (0x2A94F0, 0x51A8AC), and the tags of her action (none). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+muzzle (0x51A7C0, 0x51B248), how many missiles are at rest in the store (0x3300CC), of her Reserve Tank of missiles what tanks_noted.py says, and the part of her model that is shown or not (0x553F20), whether a charge may begin (0x5CC460: no; samus_shoots has that), its sounds and effects (0x2A94F0, 0x51A8AC), and the tags of her action (none). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
 import os
@@ -21,13 +21,14 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sub_areas as guest  # noqa: E402
+import tanks_noted  # noqa: E402
 from sub_areas import uc, word, words  # noqa: E402
 
 RECORDS = 0x78FFFC, 0x78F79C, 0x790214, 0x78FAA4, 0x7994B0      # the power beam's class and those it derives from
 MISSILES = 0x78FDC4, 0x78FD38, 0x79038C, 0x78FAA4
 SUPER, SUPER_FLIES, SUPER_NUMBERS, SUPER_GUNS = 0x790548, 0x793AF4, 0x790568, 0x6CFAFC      # the Super Missile's classes, its numbers, its gun's table
 FLYING, NUMBERS = (0x793A68, 0x793C8C, 0x7944DC), 0x78FDE4        # the classes of its movement, and the tunable numbers
-CREATE, CREATE_MISSILE, CREATE_SUPER, RETURNS_0 = 0x2AF698, 0x2520E0, 0x2F8228, 0x5CC458
+CREATE, CREATE_MISSILE, CREATE_SUPER = 0x2AF698, 0x2520E0, 0x2F8228
 GRAPPLE, GRAPPLE_GUNS, CREATE_GRAPPLE = 0x78F9B8, 0x6CE498, 0x2D5E14
 PARTS = "C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_MuzzleOpened_Ch", "C01_SuperMissile_Ch"
 HERS, OTHERS = 1, 2
@@ -84,6 +85,7 @@ for at, its in {0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1BEDB4: lambda
                 0x2AF76C: lambda: 0, 0x2AF958: lambda: 0}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+tanks_noted.listen()
 
 
 class Original:
@@ -102,8 +104,7 @@ class Original:
         for at, each in zip((0x707F68, 0x707F6C, 0x707F70, 0x707F74), PARTS):
             guest.new_name(at, each.encode())
         uc.mem_write(guest.GAME, bytes(0x1C00))
-        guest.put(table := room(0x100), *[RETURNS_0] * 0x40)
-        guest.put(guest.GAME + 0x184, table)
+        tanks_noted.begin()
         shown.update(dict.fromkeys(PARTS, 1))
         self.entity, other, self.inventory, self.others = room(0x200), room(0x200), room(0x64), room(0x64)
         for at, whose in ((0xF0, self.entity), (0xF4, other)):
@@ -224,6 +225,7 @@ class Original:
             last.append(f"second {guest.said(gun + 0x10)} {guest.said(gun + 8)} {guest.said(gun + 0x14) or '-'} {guest.said(gun + 0x15AC)} {word(gun + 0x18):x} {word(gun + 0x20):x} {byte(gun + 0x15A9)} {can} {left:x} {uc.reg_read(guest.arm.UC_ARM_REG_S0):x}")
         out += [*last, " ".join(("what is called:", *called)), "shown " + " ".join(str(shown[each]) for each in PARTS)]
         called.clear()
+        out.append(tanks_noted.said())
         return [f"part {in_use} {byte(part + 0xA4)} {byte(part + 0xA5)} {word(part + 0xA8):x} {byte(part + 0xAC)} {word(part + 0xB0)} {byte(part + 0xC8)} {byte(part + 0xDA)} {byte(part + 0xAD)} {word(part + 0xCC):x} {byte(part + 0xD1)} {byte(part + 0xD9)} {byte(part + 0xD0)} {byte(part + 0xDD)} {byte(part + 0xDE)} {word(part + 0xB4)} {guest.said(part + 0xB8) or '-'} {guest.said(part + 0xBC) or '-'}", *out]
 
 
@@ -269,6 +271,10 @@ def main():
             steps.insert(extra.randrange(first + 1, len(steps)), extra.choice((*[("choose", extra.choice((grapple, grapple, grapple, names[0])), extra.choice((1, 1, 2)), int(extra.random() < 0.2))] * 3, *[("no_more", extra.choice((grapple, grapple, names[0])))] * 2,
                          *[("step",)] * 2, *[("aims", *(int(extra.random() < 0.3) for _ in range(4)))] * 2, *[("charge", bits(extra.choice((0, 0, 0, 0.0099, 0.01, 1))), 0, 0)] * 3, *[("hear", 0, *[(extra.choice((0x10, 4, 0x800)), extra.choice((1, 2, 3))) for _ in range(extra.randrange(3))])] * 2,
                          ("use", 0, extra.randrange(2)), ("select", extra.choice((names[0], grapple))), ("stops",))))
+        holds = random.Random(f"tanks {turn}")
+        for i in reversed(range(first + 1, len(steps))):
+            if steps[i][0] in ("count", "fire") and holds.random() < 0.5:   # the last one, mostly, or another
+                steps[i:i] = [("tanks", *tanks_noted.drawn(holds, 0, 0, bits(holds.choice((1, 10, 24, 400))), bits(holds.choice((1, 5, 12, 400))))), ("has", HERS, holds.choice(("left", "left_too")), 1)]
         for step in steps:
             what, *given = step
             if what in ("count", "fire") and not has:              # the original reads through null without an inventory
@@ -310,6 +316,9 @@ def main():
                 part = theirs.ball if given[0] else theirs.part
                 guest.call(*((0x2A8C14, part, given[1], 0) if what == "use" else (0x2AABEC, part)))
                 mine = send(what, *given)
+            elif what == "tanks":
+                tanks_noted.take(*given)
+                mine = send(what, *(f"{each:x}" for each in given))
             elif what == "count":
                 gun = word(theirs.part + 0xA0)
                 guest.call(word(word(gun) + 0xA8), gun)
@@ -389,15 +398,17 @@ def main():
             found[what] += 1
             if what not in ("has", "there"):
                 found[what + " that changes something"] += said != before
-            found["a gun that comes by itself, or goes back"] += "a beam by itself" in said[-2]
-            found["it goes back in its own step"] += what in ("step", "hear") and "a beam by itself" in said[-2] and before[0].split()[-2] != "-" and said[0].split()[-2] == "-"
-            found["one that waited comes in her step"] += what == "hear" and before[0].split()[-1] != "-" and "a beam by itself" in said[-2]
-            found["it goes back as she stops playing"] += what == "stops" and before[0].split()[-2] != "-" and "a beam by itself" in said[-2]
+            found["a gun that comes by itself, or goes back"] += "a beam by itself" in said[-3]
+            found["it goes back in its own step"] += what in ("step", "hear") and "a beam by itself" in said[-3] and before[0].split()[-2] != "-" and said[0].split()[-2] == "-"
+            found["one that waited comes in her step"] += what == "hear" and before[0].split()[-1] != "-" and "a beam by itself" in said[-3]
+            found["it goes back as she stops playing"] += what == "stops" and before[0].split()[-2] != "-" and "a beam by itself" in said[-3]
             found["none waits then"] += what == "stops" and before[0].split()[-1] != "-"
-            found["with a missile out"] += said[-1] == "shown 1 0 1 0"
-            found["with a Super Missile out"] += said[-1] == "shown 0 0 1 1"
-            found["with the cannon open and none in it"] += said[-1] == "shown 0 0 1 0"
+            found["with a missile out"] += said[-2] == "shown 1 0 1 0"
+            found["with a Super Missile out"] += said[-2] == "shown 0 0 1 1"
+            found["with the cannon open and none in it"] += said[-2] == "shown 0 0 1 0"
             found["other guns made the first of their group"] += what == "reset" and [each.split()[2] for each in said[1:]] != [each.split()[2] for each in before[1:]]
+    for each in ("missiles", "of missiles", "of Super Missiles"):
+        found["a tank used, " + each] = tanks_noted.found[each]
     if min(found.values()) < 3:
         sys.exit(f"too few of a kind: {dict(found)}")
     print(", ".join(f"{count} {what}" for what, count in ((" ".join(each) if isinstance(each, tuple) else each, count) for each, count in found.items())))

@@ -36,6 +36,7 @@
 #include "game/world/projectile_movement.h"
 #include "game/world/script_component.h"
 #include "panels_noted.h"
+#include "tanks_noted.h"
 
 extern "C" {
 #include "lauxlib.h"
@@ -168,7 +169,9 @@ void show(const CGunComponent& part) {
     ModelObject* const model = part.entity->way(Way::kModelUpdater)->drawn_model()->model();
     std::printf("shown");
     for (const char* const each : kParts) std::printf(" %d", model->find_id(name_hash(each))->m_shown);
-    std::printf("\n.\n");
+    std::puts("");
+    say_tanks();
+    std::puts(".");
     std::fflush(stdout);
 }
 
@@ -178,6 +181,7 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    new (&g_game->m_board) Blackboard;
     lua::g_state = luaL_newstate();              // making an entity collects the scripts' garbage
     listen_to_all();
     Actor file("CMissileMovement"), super_file("CSuperMissileMovement");
@@ -206,6 +210,7 @@ int main() {
             two.reset();
             two = std::make_unique<Two>(has);
             g_game->m_scenario_is_loading = false;
+            take_tanks(0, 0, 0, 0, 0);
         } else if (what == "add") {
             uint32_t between = 0;
             int32_t group = 0, rank = 0;
@@ -228,6 +233,11 @@ int main() {
             float amount = 0;
             words >> whose >> item >> amount;
             (whose == 1 ? two->hers : two->others).set(StringId(item.c_str()), amount);
+        } else if (what == "tanks") {
+            std::array<uint32_t, 5> given{};
+            for (uint32_t& each : given) words >> std::hex >> each;
+            const auto number = [&](size_t i) { return std::bit_cast<float>(given[i]); };
+            take_tanks(given[0], number(1), number(2), number(3), number(4));
         } else if (what == "add2") {
             uint32_t between = 0;
             std::string left;

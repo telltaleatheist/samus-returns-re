@@ -63,7 +63,7 @@ void GiftPage::list() {
 }
 
 void GiftPage::open() {
-    is_open_ = true;
+    is_open_ = true, asks_ = false;
     chosen_ = 0;
     way_.begin();
     list();
@@ -80,22 +80,30 @@ void GiftPage::step(const PadSample& pad, bool cancelled) {
         if (asked && is_paused()) open();
         return;
     }
+    if (cancelled && std::exchange(asks_, false)) return play_menu_sound(kBackSound);
     if (cancelled || !is_paused()) {
         is_open_ = false;
         return play_menu_sound(kBackSound);
     }
     if (kinds_.empty()) return;
     if (pressed & kButtonA) {
-        if (bags_.use(kinds_[chosen_])) play_menu_sound(kOpenSound), list();
+        const Gift gift = kinds_[chosen_];
+        const bool is_sure = std::exchange(asks_, false) || !GiftBags::is_asked_first(gift);
+        if (!is_sure && bags_.can_use(gift) == GiftBags::Use::kYes) {
+            asks_ = true;
+            return play_menu_sound(kOpenSound);
+        }
+        if (bags_.use(gift)) play_menu_sound(kOpenSound), list();
         return;
     }
+    if (asks_) return;
     const int up = way_.step(pad).up;
     if (!up || kinds_.size() < 2) return;
     chosen_ = (chosen_ + kinds_.size() - size_t(up)) % kinds_.size();
     play_menu_sound(up > 0 ? kUpSound : kDownSound);
 }
 
-std::string GiftPage::says() const { return kinds_.empty() ? "back" : name_of(bags_.can_use(kinds_[chosen_])); }
+std::string GiftPage::says() const { return kinds_.empty() ? "back" : asks_ ? "sure" : name_of(bags_.can_use(kinds_[chosen_])); }
 
 void GiftPage::draw(gfx::Renderer& renderer, const ViewRect& view, int height) const {
     const text::Font* const font = is_open_ && text::g_fonts ? text::g_fonts->get(0, "digital_medium") : nullptr;
@@ -122,7 +130,7 @@ void GiftPage::draw(gfx::Renderer& renderer, const ViewRect& view, int height) c
         texts.add_text(*font, name, room * 1.8f + Panel::width_of(*font, name, size) / 2, middle, size, color);
         texts.add_text(*font, std::u16string(number.begin(), number.end()), wide * 0.92f, middle, size, color);
     }
-    if (!kinds_.empty()) texts.add_text(*font, words(std::string(gift_kind(kinds_[chosen_]).name) + "_does"), wide / 2, high * 0.82f, line, kWhite);
+    if (!kinds_.empty()) texts.add_text(*font, words(asks_ ? "put_in" : std::string(gift_kind(kinds_[chosen_]).name) + "_does"), wide / 2, high * 0.82f, line, kWhite);
     texts.add_text(*font, words(says()), wide / 2, high * 0.91f, line, kPale);
     shapes.draw(renderer, nullptr, height);
     texts.draw_text(renderer, *font, height);

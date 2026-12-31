@@ -1064,12 +1064,36 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 **Not ported**, and not seen in ours:
 
 - of the cross of the abilities: how a refusal flashes (0x4F7804), how it blinks (0x46AA94), and the circle that fills as she ends two abilities at once (0x4F7CE0);
-- the map (0x4966CC, 0x5089BC);
-- the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);
+- the map (0x5089BC);
 - the signs over the map for what was found (0x47BB30, 0x48ACC0).
 
 `hud_of_the_dump` makes the menu by the dump's scripts in ours and in the original's code, brings the HUD, sends it away and has cutscenes come between, and compares after each step the state, the number, the panels, the ten tanks and each sound
 that is asked for, over changes of energy, missiles and Aeion by chance and by hand, and of her DNA, the seal in use and the Metroids by hand. `seal_in_play` has a seal's counter come, count and go, and `gamma_in_play` a Metroid less. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and her missiles go down with a shot, and the bar of Aeion with what is used up and up with a drop, and `samus_dies` that the HUD is back after her death.
+
+### The Reserve Tanks
+
+What they do is in [gift-bags.md](gift-bags.md), "The Reserve Tanks". `src/game/menus/ingame_menu_tanks.cpp` has what is seen.
+
+- **Three pictures** in the HUD's upper panel, full or empty, and nothing for one that she doesn't have. They are set as play begins or comes back out of a menu (0x1E2FEC).
+- **One that is filled flashes** white for 2 seconds, then yellow for a quarter, in which its picture becomes the full one: so at a station. One that was full already doesn't. As the HUD comes back, all flashes end (0x4966CC), so one that is put in on the page of gifts is just there. Without that there would always be a glow where the tanks are: the screen's own file has the three lights shine.
+- **One that is used fills her up while the game waits** (0x498F50, by the number at +0x25B8). The upper screen gets dark but for the upper panel, and the other panels are locked:
+
+| | what happens | it ends |
+|---|---|---|
+| 0 | the numbers are to count to none; those of a kind of missiles lose their light | at once |
+| 1 | they count, and the screen gets dark, to 0.8 in 0.4 seconds | when all of it is done |
+| 2 | the tank flashes red for 2 seconds, less and less, and is empty | with that |
+| 3 | what it is for counts up, with a sound that rises with it | with that |
+| 4 | the screen gets light again, and the panels are unlocked | when both are done |
+| 5 | the game goes on | at once |
+
+- **All of it takes** some 4 to 5 seconds. START does nothing meanwhile, and isn't kept. Nothing else can unlock the panels (0x47BD2C). The time played runs on.
+- **She has what it gave from the first step on.** Only the HUD counts later.
+- **As play begins or comes back** a full tank for missiles or Aeion is used at once if she has none (0x48A420, 0x48EB2C). For Super Missiles only if she can have more than one: the original compares with one.
+- **If it was used as a save station began,** it fills her up as the station lets her go (0x49ADC8).
+- **Left out:** a sound that the HUD keeps ends then (0x4FC730).
+
+`reserve_tanks_of_the_dump` compares it step by step with the original's code; `reserve_tanks_in_play` plays each of the three.
 
 ### The lock of the panels
 
@@ -1094,7 +1118,7 @@ For a while the HUD's parts can't be used: as she rides an elevator, uses a stat
 - An ordinary question, as an elevator's, and the Scan Pulse's messages lock nothing by themselves.
 - **After a ride inside an area** the script locks once more as she arrives (0x2427D0); her abilities end it as she steps off.
 
-**Left out:** the button for the menu, which goes out too (+0x29C, 0x492D74, 0x485F18) and which ours doesn't show; the lock of a reserve tank that fills her up (0x49989C), which isn't ported.
+**Left out:** the button for the menu, which goes out too (+0x29C, 0x492D74, 0x485F18) and which ours doesn't show.
 
 **Tests:** `hud`, `message_window` and `pause_menu` compare the lock itself, its light and the messages with the original's code; `usables`, `seal`, `pool`, `abilities`, `guns` and `player_life` who locks and unlocks. `panels_lock_in_play` goes through an elevator, a place for missiles, a save station, the messages of no DNA and of a tank, a script, a Metroid's DNA and her death, and presses START after each; `seal_in_play` and `teleporter_in_play` do so after theirs, and `new_game_in_play` sees her ship lock and unlock. No test covers the small map's dimming.
 
@@ -1163,7 +1187,7 @@ State 26 ([ingame_menu_ride.cpp](../src/game/menus/ingame_menu_ride.cpp); 0x46A3
 
 - **In state 1 START skips a cutscene** (0x2ED658; [cutscenes.md](cutscenes.md), "How one is skipped"), when the HUD is to follow. The first press brings the text `PressStartToSkip` over the lower screen, which comes and goes in half a second (0x49B470). It is the game's own, with the player's button for START in it.
 
-**Left out:** that START closes the developers' menu; that it waits while the HUD's panels are locked or a reserve tank fills; the game's own map with its cursor and its hints (0x49D7E4, 0x47AD90), of which ours shows its whole map with a cursor of its own instead; the messages that open the amiibo's and the markers' pages the first time (state 22; the markers' tells how to drag them); what becomes of the sounds and the music at a restart (0x1510D8, 0x57A988, 0x172CA4, 0x51CA14); and a touch of any of it.
+**Left out:** that START closes the developers' menu; the game's own map with its cursor and its hints (0x49D7E4, 0x47AD90), of which ours shows its whole map with a cursor of its own instead; the messages that open the amiibo's and the markers' pages the first time (state 22; the markers' tells how to drag them); what becomes of the sounds and the music at a restart (0x1510D8, 0x57A988, 0x172CA4, 0x51CA14); and a touch of any of it.
 
 `pause_menu_of_the_dump` compares all this with the original step by step, with what each button does, what is kept while the menu changes, and which restart is asked for; the map and the game around it are stood in for. `pause_in_play` has a gamepad open and close it in the first level, sees that she and the clock stand still, goes through the options,
 each question with no and with yes, and the title, and compares the bytes of the save's files before and after.
@@ -1183,7 +1207,7 @@ each question with no and with yes, and the title, and compares the bytes of the
 - **The text** (0x476490, 0x493374) comes by 33 letters a second, with a sound that goes on as long. **A** shows the page whole, then the next (0x46B510); the **D-pad's up and down** turn the pages (0x473EA8, 0x479D08), and the two arrows show whether there is one. While there is another, a sign blinks. In English 14 of the 19 texts have two pages or more, the Grapple Beam's five.
 - **The counts:** energy, rounded up as the HUD has it; Aeion, only once she has an ability; missiles, super missiles and power bombs, each only if she can have any.
 - **Her picture** is that of the suit: the Gravity Suit's, else the Varia Suit's, else the first; in Fusion Mode another one.
-- **The reserve tanks** (0x1E2FEC) are full or empty, by "ITEM_RESERVE_TANK_LIFE_ACTIVE", "..._FULL" and so on in the game's blackboard. The HUD's own, by the same function, aren't there yet.
+- **The reserve tanks** (0x1E2FEC) are full or empty, by "ITEM_RESERVE_TANK_LIFE_ACTIVE", "..._FULL" and so on in the game's blackboard. The HUD's own come by the same function.
 - **In our one view** it lies in the middle of the darkened view, as every page does, and our map isn't seen meanwhile.
 
 **Left out:** touches; that the 3DS's map moves back to where she is as the menu closes (0x492E30). If it was another area's it is hers again (0x150980).

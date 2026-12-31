@@ -152,7 +152,7 @@ void CIngameMenu::show_items() {
     const char* suit = "Samus_GravitySuit";
     if (!g_game->m_fusion) suit = amount_she_has(kStatusItems[kGravity].m_item) > 0 ? "Samus_Gravity" : amount_she_has(kStatusItems[kVaria].m_item) > 0 ? "Samus_Varia" : "Samus_power";
     if (CSprite* const her = m_samus_picture.get()) her->set_picture(String(suit));
-    show_reserve_tanks();
+    show_tanks(m_reserve_tanks);
 }
 
 // The page for a new item rounds her energy to the nearest, the other up.
@@ -173,24 +173,6 @@ void CIngameMenu::write_counts(bool whole_energy) {
     for (size_t i = 0; i < std::size(kKinds); ++i) {
         const int32_t most = crt::to_s32(amount_she_has(kKinds[i][1]));
         write(2 + i, most >= 1, crt::to_s32(amount_she_has(kKinds[i][0])), most);
-    }
-}
-
-// Left out: that it keeps what it found, by which the HUD fills them.
-void CIngameMenu::show_reserve_tanks() {
-    static const StringId kGame("GAME");
-    static constexpr struct {
-        const char *m_there, *m_full, *m_full_picture, *m_empty_picture;
-    } kTanks[] = {{"ITEM_RESERVE_TANK_LIFE_ACTIVE", "ITEM_RESERVE_TANK_LIFE_FULL", "ReseveTank_E_full", "ReseveTank_E_Empty"},
-                  {"ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE", "ITEM_RESERVE_TANK_SPECIAL_ENERGY_FULL", "ReseveTank_S_full", "ReseveTank_S_Empty"},
-                  {"ITEM_RESERVE_TANK_MISSILE_ACTIVE", "ITEM_RESERVE_TANK_MISSILE_FULL", "ReseveTank_M_full", "ReseveTank_M_Empty"}};
-    for (size_t i = 0; i < std::size(kTanks); ++i) {
-        bool there = false, full = false;
-        g_game->m_board.get(kGame.hash(), StringId(kTanks[i].m_there), &there);
-        if (there) g_game->m_board.get(kGame.hash(), StringId(kTanks[i].m_full), &full);
-        CSprite* const tank = m_reserve_tanks[i].get();
-        if (tank) tank->set_picture(String(full ? kTanks[i].m_full_picture : kTanks[i].m_empty_picture));
-        enable(there, m_reserve_tanks[i]);
     }
 }
 

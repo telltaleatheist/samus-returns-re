@@ -17,7 +17,9 @@
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
 #include "game/menus/placement.h"
+#include "game/menus/tank_signs.h"
 #include "game/reflection/declare.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_classes.h"
@@ -35,6 +37,7 @@
 #include "game/world/level_shapes.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/reserve_tanks.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/script_component.h"
@@ -580,10 +583,18 @@ float CMissileGun::damage() const { return CTunableMissile::s_tunable.damage; }
 uint32_t CMissileGun::kinds() const { return CTunableMissile::s_tunable.source.kinds; }
 float CMissileGun::heat() const { return CTunableMissile::s_tunable.heat; }
 
-// Left out: after the last one the missiles of the amiibo's reserve tank (+0x184 of the game's object).
+// After the last one: what her Reserve Tank has, but no more than she can have.
+float CMissileBaseGun::with_tank(float left, float in_tank, bool super_missiles) const {
+    if (crt::gt_or_nan(left, 0) || !tank_helps(ReserveTank::kMissiles)) return left;
+    const float most = this->most();
+    show_missile_tank_used(super_missiles);
+    empty_tank(ReserveTank::kMissiles);
+    return most < in_tank ? most : in_tank;
+}
+
 void CMissileGun::count_one() {
     auto* const items = dynamic_cast<CInventoryComponent*>(m_entity->way(Way::kInventory));
-    if (items) items->set(m_left_item, items->amount(m_left_item) - 1);   // FIX (A): the original reads through null without one
+    if (items) items->set(m_left_item, with_tank(items->amount(m_left_item) - 1, amount_in_tank(ReserveTank::kMissiles), false));   // FIX (A): the original reads through null without one
 }
 
 void CSuperMissileGun::put_away() {
@@ -599,11 +610,10 @@ float CSuperMissileGun::damage() const { return CTunableSuperMissile::s_tunable.
 uint32_t CSuperMissileGun::kinds() const { return CTunableSuperMissile::s_tunable.source.kinds; }
 float CSuperMissileGun::heat() const { return CTunableSuperMissile::s_tunable.heat; }
 
-// Left out: as the missile's.
 void CSuperMissileGun::count_one() {
     auto* const items = dynamic_cast<CInventoryComponent*>(m_entity->way(Way::kInventory));
     if (!items) return;
-    const float left = items->amount(m_left_item) - 1;
+    const float left = with_tank(items->amount(m_left_item) - 1, CTunableReserveTanks::s_tunable.super_missiles, true);
     items->set(m_left_item, left);
     auto* const guns = left == 0 ? dynamic_cast<CGunComponent*>(m_entity->way(Way::kGun)) : nullptr;
     if (guns) guns->leave_empty();

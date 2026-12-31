@@ -2,6 +2,7 @@
 from harness.program import program
 
 SUB_AREAS = dict(target="sub_areas_probe", script="tests/world/sub_areas.py")
+TANKS_NOTED = "tests/world/tanks_noted.py", "tests/world/tanks_noted.h"   # what stands in for the Reserve Tanks
 program("sub_areas", **SUB_AREAS, needs=["MSR_CODE_BIN"], files=["tests/harness/original.py"])
 program("sub_areas_real", **SUB_AREAS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=["tests/harness/original.py", "tools/packs.py"])
 program("sub_area_parts", target="sub_area_parts_probe", script="tests/world/sub_area_parts.py", needs=["MSR_CODE_BIN"],
@@ -294,10 +295,10 @@ program("shot_picture_corners", **PICTURES, arguments=["corners"])
 program("shot_picture_boxes", **PICTURES, arguments=["boxes"])
 program("shot_hits", target="shots_probe", script="tests/world/shot_hits.py", needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, *(f"tests/world/{each}.py" for each in ("shots", "shot_pictures", "effects_noted"))])
 program("gun_sounds", target="gun_sounds_probe", script="tests/world/gun_sounds.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tools/reflection.py", *(f"tests/world/{each}.py" for each in ("sub_areas", "sounds_noted", "effects_noted"))])
-program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
+program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=[*TANKS_NOTED, "tests/harness/original.py", "tests/world/sub_areas.py"])
 program("phase_drift", target="phase_drift_probe", script="tests/world/phase_drift.py", needs=["MSR_CODE_BIN"],
-        files=["tests/harness/original.py", *(f"tests/world/{each}" for each in ("sub_areas.py", "life.py", "abilities.py", "panels_noted.py", "sounds_noted.py", "sounds_noted.h"))])
-program("beam_burst", target="beam_burst_probe", script="tests/world/beam_burst.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", *(f"tests/world/{each}.py" for each in ("sub_areas", "guns", "sounds_noted"))])
+        files=[*TANKS_NOTED, "tests/harness/original.py", *(f"tests/world/{each}" for each in ("sub_areas.py", "life.py", "abilities.py", "panels_noted.py", "sounds_noted.py", "sounds_noted.h"))])
+program("beam_burst", target="beam_burst_probe", script="tests/world/beam_burst.py", needs=["MSR_CODE_BIN"], files=[*TANKS_NOTED, "tests/harness/original.py", *(f"tests/world/{each}.py" for each in ("sub_areas", "guns", "sounds_noted"))])
 program("grapple_beam", target="grapple_beam_probe", script="tests/world/grapple_beam.py", needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("samus_pulls", target="samus_pulls_probe", script="tests/world/samus_pulls.py", needs=["MSR_CODE_BIN"], files=["tests/world/grapple_beam.py", *MOVEMENT_FILES])
 program("samus_hangs_at_points", target="samus_pulls_probe", script="tests/world/samus_hangs_at_points.py", needs=["MSR_CODE_BIN"], files=["tests/world/grapple_beam.py", "tests/world/samus_pulls.py", *MOVEMENT_FILES])
@@ -350,7 +351,7 @@ program("bee_swarm", target="swarm_controller_probe", script="tests/world/bee_sw
 program("armor_shocks", target="armor_shocks_probe", script="tests/world/armor_shocks.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("lightning_armor", target="lightning_armor_probe", script="tests/world/lightning_armor.py", needs=["MSR_CODE_BIN"],
-        files=["tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/abilities.py", "tests/world/effects_noted.py", "tests/world/effects_noted.h"])
+        files=[*TANKS_NOTED, "tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/abilities.py", "tests/world/effects_noted.py", "tests/world/effects_noted.h"])
 program("blocking_plant", target="blocking_plant_probe", script="tests/world/blocking_plant.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/pool.py"])
 program("wallfires", target="wallfires_probe", script="tests/world/wallfires.py", needs=["MSR_CODE_BIN"],
@@ -613,15 +614,15 @@ program("enemy_life", target="enemy_life_probe", script="tests/world/enemy_life.
 program("melee", target="melee_probe", script="tests/world/melee.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("abilities", target="abilities_probe", script="tests/world/abilities.py", needs=["MSR_CODE_BIN"],
-        files=["tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/sounds_noted.py", "tests/world/sounds_noted.h"])
+        files=[*TANKS_NOTED, "tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/sounds_noted.py", "tests/world/sounds_noted.h"])
 program("melee_hits", target="melee_hits_probe", script="tests/world/melee_hits.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("countered", target="countered_probe", script="tests/world/countered.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("special_energy", target="special_energy_probe", script="tests/world/special_energy.py", needs=["MSR_CODE_BIN"],
-        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+        files=[*TANKS_NOTED, "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("player_life", target="player_life_probe", script="tests/world/player_life.py", needs=["MSR_CODE_BIN"],
-        files=["tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/effects_noted.py"])
+        files=[*TANKS_NOTED, "tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/effects_noted.py"])
 TRIGGERS = dict(target="triggers_probe", script="tests/world/triggers.py", needs=["MSR_CODE_BIN"],
                 files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/effects_noted.py"])
 program("triggers", **TRIGGERS)
@@ -681,5 +682,6 @@ program("ending_in_play", target="ending_in_play_probe", needs=["MSR_DUMP"])
 program("ways_to_play_in_play", target="ways_to_play_in_play_probe", needs=["MSR_DUMP"])
 program("gift_bags_in_play", target="gift_bags_in_play_probe", needs=["MSR_DUMP"])
 program("gift_page_in_play", target="gift_page_in_play_probe", needs=["MSR_DUMP"])
+program("reserve_tanks_in_play", target="reserve_tanks_in_play_probe", needs=["MSR_DUMP"])
 program("file_options_in_play", target="file_options_in_play_probe", needs=["MSR_DUMP"])
 program("gallery_in_play", target="gallery_in_play_probe", needs=["MSR_DUMP"])

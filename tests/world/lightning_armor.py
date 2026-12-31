@@ -18,6 +18,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import abilities as ab  # noqa: E402
 import effects_noted  # noqa: E402
+import tanks_noted  # noqa: E402
 from life import amounts, bits, byte, guest, room, uc, word  # noqa: E402
 
 ARMOR, ITEM, TUNABLES = b"EnergyShield", b"ITEM_SPECIAL_ENERGY_ENERGY_SHIELD", 0x77A788
@@ -245,6 +246,8 @@ class Original(ab.Original):
         elif what == "aeion":
             uc.reg_write(ab.base.S0, given[0])
             guest.call(0x168724, self.aeion)
+        elif what == "tanks":
+            tanks_noted.take(*given)
         elif what == "suits":
             amounts["ITEM_VARIA_SUIT"], amounts["ITEM_GRAVITY_SUIT"] = bits(given[0]), bits(given[1])
         elif what == "on":
@@ -282,7 +285,7 @@ class Original(ab.Original):
         handle = word(armor + 0x1E4)
         by = word(handle + 8) if handle else 0
         number = next((i + 1 for i, each in enumerate(self.who) if each["at"] == by), 0)
-        lines = said[:] + effects_noted.said()
+        lines = said[:] + effects_noted.said() + [tanks_noted.said()]
         said.clear()
         return lines + [f"answer {answer}", f"armor {self.state(armor)} {byte(armor + 0x55)} {w(0x5C)} {byte(armor + 0x15E)} {w(0x1D0)} {w(0x1D4)} {w(0x1D8)} by {number} {w(0x1E8)} {w(0x1EC)} "
                         f"{byte(armor + 0x1F0)} {int(word(armor + 0x200) != 0)} aeion {word(self.aeion + 0x34):x}"]
@@ -328,7 +331,7 @@ def requests(rng):
 
 
 def main():
-    rng = random.Random("lightning_armor")
+    rng, tanks = random.Random("lightning_armor"), random.Random("tanks")
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
@@ -342,7 +345,7 @@ def main():
     for _ in range(600):
         theirs, history, before = Original(), [], ""
         send("new", *(bits(each) for each in NUMBERS))
-        for line in requests(rng):
+        for line in ab.with_tanks(requests(rng), tanks):
             history.append(line)
             wanted, got = theirs.do(*line), send(*line)
             count += 1
@@ -361,6 +364,8 @@ def main():
     for each in ("hit 5", "hit 0", "again 1", "again 0", "gives 1", "gives 0", "fired", "crackles", "sound", "ends", "plays", "multiplied", "pushes", "throws", "swarm", "shocks", "blow costs", "counters costs", "reacted 0", "reacted 1"):
         if found[each] < 50:
             raise SystemExit(f"hardly any case of {each}: {found}")
+    if tanks_noted.found["Aeion"] < 30:
+        raise SystemExit(f"hardly any tank used: {tanks_noted.found}")
     print(f"{count} requests alike: " + ", ".join(f"{case} {times}" for case, times in sorted(found.items())))
 
 

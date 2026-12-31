@@ -417,6 +417,7 @@ class CMissileBaseGun : public CSecondaryGun {
 
  protected:
     CMissileBaseGun() = default;                     // @ 0x002DC88C
+    float with_tank(float left, float in_tank, bool super_missiles) const;   // in count_one() of both
 
  public:
     // It leaves the gun: not from inside or behind a wall that she stands at. True when it ends there at once. @ 0x002DC0A8

@@ -103,6 +103,7 @@ void CIngameMenu::change_abilities_a(float seconds) { change_page(seconds, -0.09
 void CIngameMenu::show_new_item(bool ability) {
     auto* const mode = static_cast<IngameMode*>(g_game->find_mode(String("INGAME")));
     if (!mode) return;                                    // FIX (A): the original reads through null
+    m_is_in_play = false;
     play_menu_sound("gui/hud_start.wav");                 // of 0x00755568
     mode->open_map_menu();
     go_to_state(ability ? kNewAbilityPage : kNewItemPage, true, false, true);

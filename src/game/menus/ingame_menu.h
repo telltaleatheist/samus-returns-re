@@ -16,6 +16,7 @@
 #include "game/menus/tutorial_window.h"
 #include "game/menus/world_map_areas.h"
 #include "game/minimap/minimap.h"
+#include "game/world/reserve_tanks.h"
 
 namespace msr::game {
 
@@ -31,6 +32,15 @@ struct AeionBar {
     Strip m_cost;                      // +0x284, +0x288, +0x28C
     PartRef<CSprite> m_frame;          // +0x290
     PartRef<CSprite> m_frame_end;      // +0x294
+};
+
+// What the HUD knows of a Reserve Tank.
+struct TankSign {
+    bool m_is_there = false;           // +0x00
+    bool m_is_full = false;            // +0x01
+    bool m_flashes = false;            // +0x02
+    float m_seconds = 0;               // +0x04, that it still does
+    PartRef<CSprite> m_flare;          // +0x08
 };
 
 // What is done while the menu is in a state. The original's record has eleven functions of the menu (0x58 bytes, filled by 0x0046CC14).
@@ -95,7 +105,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void play_with_hud();                                 // goes from state 1 to state 2. @ 0x00470424
     // The HUD's parts can't be used for a while: they are dimmed but for some, START opens nothing, and her guns hear nothing. docs/menus.md, "The lock of the panels"
     void lock_panels(const LitPanels& stay_lit);          // @ 0x00480BD8
-    void unlock_panels();                                 // @ 0x0047BD2C
+    void unlock_panels(bool while_it_fills = false);      // or not while a Reserve Tank fills her up. @ 0x0047BD2C
     void unlock_for_abilities();                          // as she may use her abilities again. @ 0x0047BD24, in 0x00306410
     void set_energy(float energy, float most);            // the HUD counts to it. @ 0x0044F788, with 0x00478D54
     void set_ammo(size_t kind, float has, float most);    // the same, of kAmmo. @ 0x00478E88, 0x00479354, 0x0046FE20, with 0x00478E98
@@ -109,6 +119,11 @@ class CIngameMenu : public CDisplayObjectContainer {
     void fill_aeion();                                    // @ 0x004984F8
     void grow_aeion_as_ever();                            // @ 0x00498810
     void grow_aeion(float faster);                        // so many times as fast. @ 0x0049DFA0
+    // Of the Reserve Tanks, in ingame_menu_tanks.cpp; tank_signs.h says what for.
+    void read_tanks();
+    void show_tank_filled(ReserveTank tank);
+    void show_tank_used(ReserveTank tank);
+    void begin_to_fill();                                 // @ 0x0049ADC8
     void hide_rest();                                     // ours alone, with m_rests_unseen
     void hide_parts_of_hud();                             // the same, of the upper panel
     void color_top(const Color& color);                   // covers the upper screen with it. @ 0x0047A678
@@ -146,6 +161,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     int32_t m_change_wait = 0;        // +0x148, 2: the old state is done, 1: the next step enters the new one
     int32_t m_kept_input = kKeptNone; // +0x14C
     bool m_waits_longer = false;      // +0x150, begins that with 2
+    bool m_is_in_play = true;         // +0x151, and false from when a page is asked for until play has come back
     PartRef<CDisplayObjectContainer> m_composition;       // +0x15C, the widget its script makes, with all the parts
     HudNumber m_energy;                                   // +0x164
     HudNumber m_aeion;                                    // +0x18C, no text: what the bar shows, in parts of 2200
@@ -155,6 +171,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     HudNumber m_dna;                                      // +0x33C
     HudNumber m_seal_dna;                                 // +0x364
     HudNumber m_metroids;                                 // +0x38C, which never counts
+    std::array<PartRef<CSprite>, kReserveTanks> m_hud_tanks;   // +0x254
     PartRef<CDisplayObjectContainer> m_aeion_parts;       // +0x260, all of the bar
     void show_abilities(bool on);                         // the cross and the bar. @ 0x001AF6D4
     PartRef<CDisplayObjectContainer> m_abilities;         // +0x264, the cross of her abilities
@@ -258,6 +275,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     bool m_list_scrolls = false;                          // +0x2518, it is longer than the screen
     float m_on_map_seconds = 0;                           // +0x2530, of how her mark on the map glows
     LoopedMenuSound m_aeion_rises;                        // +0x2544
+    LoopedMenuSound m_life_fills;                         // +0x254C, out of a Reserve Tank
+    LoopedMenuSound m_ammo_fills;                         // +0x2554, the same, missiles of either kind
     float m_aeion_before = 0;                             // +0x255C, what the bar shows behind, in red: it comes after what is used up
     float m_aeion_blinks = 0;                             // +0x2560, the seconds of what an ability would take
     float m_aeion_cost_alpha = 0;                         // +0x2564, of the same
@@ -273,6 +292,12 @@ class CIngameMenu : public CDisplayObjectContainer {
     bool m_tells_of_skip = false;                         // +0x2594
     LoopedMenuSound m_alarm;                              // +0x2598, of low energy
     LoopedMenuSound m_second_alarm;                       // +0x25A0, of very low energy
+    // How one of them fills up what it is for. The numbers are the original's.
+    enum FillStep : int32_t { kNothingFills = -1, kFillBegins, kEmpties, kTankFlashes, kFills, kGetsLight, kFillEnds };
+    FillStep m_fill_step = kNothingFills;                 // +0x25B8
+    std::array<float, 4> m_fill_to{-1, -1, -1, -1};       // +0x25BC, energy, Aeion, missiles and Super Missiles
+    bool m_fills_missiles = true;                         // +0x25CC, or else Super Missiles
+    std::array<TankSign, kReserveTanks> m_tank_signs;     // +0x296C
     bool m_rests_unseen = false;                          // ours alone: what isn't ported of the HUD and the map isn't seen
     bool m_reaches_all = true;                            // ours alone: the stick finds a thing on the status page where the original finds none, and the D-pad's left and right choose too
     bool m_ground_unseen = false;                         // ours alone: the pictures behind the whole of the lower screen aren't seen
@@ -332,6 +357,15 @@ class CIngameMenu : public CDisplayObjectContainer {
     void write_energy(float energy, bool without_alarm);  // @ 0x0049CE54
     void choose_alarm(int32_t energy);                    // @ 0x0016A0A8
     void stop_alarm();
+    // In ingame_menu_tanks.cpp.
+    void find_tanks(const CDisplayObjectContainer* status);   // in the menu's start
+    void show_tanks(const std::array<PartRef<CSprite>, kReserveTanks>& tanks);   // on the HUD or on the status page. @ 0x001E2FEC
+    bool a_tank_flashes() const;
+    void end_tank_flashes();                              // the screen's file has the flares shine. @ 0x004966CC
+    void flash_tanks(float seconds);                      // @ 0x00498900
+    void use_missile_tank();                              // @ 0x0048A420
+    void use_aeion_tank();                                // @ 0x0048EB2C
+    void fill_from_tank(float seconds);                   // @ 0x00498F50
     // In ingame_menu_weapons.cpp.
     void find_weapons();                                  // in the menu's start
     void step_weapon_groups(float seconds);               // @ 0x0049C12C
@@ -424,7 +458,6 @@ class CIngameMenu : public CDisplayObjectContainer {
     static float amount_she_has(const char* item);
     void show_items();
     void write_counts(bool whole_energy);
-    void show_reserve_tanks();                            // @ 0x001E2FEC, without the HUD's own
     void go_along_items(KeptInput way);                   // @ 0x0048F50C, 0x0048CB54, 0x00484814, 0x0048C390
     BigMenuButton* item_at(int32_t place) const;           // of the grid; null: none, or she hasn't it
     BigMenuButton* next_item(KeptInput way) const;        // null where the original finds none

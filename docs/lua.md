@@ -305,7 +305,7 @@ with the letter `o`, an object, one is ported (0x3C1884, as a creature with DNA 
 ### The player's info
 
 `Game.GetPlayerInfo()` (0x22BAC8) gives the `CPlayerInfo` in the game object at +0x100 (0x2532A0; `src/game/world/player_info.h`): which button layout is in use, how many places of hazard and of heat Samus is in, which only the levels' scripts count,
-whether an enemy that is hit may freeze before its AI is asked (`m_bIgnoreShellWithIceBeam`), and three functions that fill her reserve tanks. Of the last, what the lower screen shows isn't ported.
+whether an enemy that is hit may freeze before its AI is asked (`m_bIgnoreShellWithIceBeam`), and three functions that fill her Reserve Tanks, which the HUD shows.
 
 ### The start-up scripts
 

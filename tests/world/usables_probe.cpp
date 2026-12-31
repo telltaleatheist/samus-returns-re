@@ -46,6 +46,8 @@
 #include "game/world/special_energy_component.h"
 #include "game/world/teleporter_component.h"
 #include "game/world/usable_component.h"
+#include "game/menus/menu_manager.h"
+#include "game/menus/tank_signs.h"
 #include "panels_noted.h"
 #include "sounds_noted.h"
 
@@ -393,6 +395,8 @@ int main() {
     for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board, &g_game->m_saved_board, &g_game->m_profile_board}) new (board) Blackboard;
     g_game->m_profile = String("p");
     g_game->m_scenario = StringId("s000");
+    static MenuManager menus;                        // which the HUD tells that the game waits
+    g_menus = &menus;
     static GameClock clock;
     g_clock = &clock;
     lua::g_state = lua::new_state();
@@ -409,6 +413,11 @@ int main() {
         else obey(*level, given);
         say_sounds();
         say_panels();
+        auto& signs = panels().m_tank_signs;
+        std::printf("filled %d\n", signs[0].m_flashes | signs[1].m_flashes << 1 | signs[2].m_flashes << 2);
+        for (auto& each : signs) each.m_flashes = false;
+        read_tanks();
+        if (level->is_station) panels().m_state = CIngameMenu::kPlay, panels().m_fill_step = CIngameMenu::kFillBegins, panels().m_is_in_play = false;   // as one was used just then
         dynamic_cast<Open&>(level->part).show();
         if (level->fills) {
             uint32_t tanks = 0;

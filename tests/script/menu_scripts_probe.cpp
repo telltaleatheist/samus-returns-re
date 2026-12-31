@@ -29,6 +29,7 @@
 #include "game/lua/script_garbage.h"
 #include "game/menus/display_container.h"
 #include "game/menus/hud.h"
+#include "game/menus/tank_signs.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/label.h"
 #include "game/menus/main_menu.h"
@@ -1027,6 +1028,55 @@ void look_at_weapons(CIngameMenu& m) {
         for (const char* const its : {"Base", "Icon"}) show_ingame_part("SideComposition." + std::string(i == 3 ? "Morph" : "Samus") + "Weapons.Weapon" + std::to_string(i) + its);
 }
 
+// Her Reserve Tanks, on the requests of reserve_tanks.py.
+struct TankRequests {
+    static constexpr const char *kKinds[] = {"LIFE", "SPECIAL_ENERGY", "MISSILE"}, *kWhat[] = {"_ACTIVE", "_FULL"};
+    static StringId key(size_t i) { return StringId((std::string("ITEM_RESERVE_TANK_") + kKinds[i / 2] + kWhat[i % 2]).c_str()); }
+    static void set(size_t i, bool on) { g_game->m_board.set(StringId("GAME").hash(), key(i), on); }
+    static void show(const CIngameMenu& m) {
+        std::printf("tanks %d %d %d %d %d", m.m_fill_step, m.m_fills_missiles, m.m_is_in_play, g_menus->m_pauses_game_too, g_game->m_menu_fades_sound);
+        for (const float to : m.m_fill_to) ::show(to);
+        std::printf("\n");
+        for (size_t i = 0; i < 3; ++i) {
+            const TankSign& its = m.m_tank_signs[i];
+            std::printf("tank %d%d%d", its.m_is_there, its.m_is_full, its.m_flashes), ::show(its.m_seconds);
+            std::printf(" %d%d\n", has_tank(ReserveTank(i)), tank_is_full(ReserveTank(i)));
+        }
+        const CInventoryComponent& items = *items_of_player();
+        const CSpecialEnergyComponent* const aeion = aeion_of_player();
+        std::printf("has"), ::show(items.amount(StringId(kAmmo[0].m_has))), ::show(items.amount(StringId(kAmmo[1].m_has))), ::show(aeion ? aeion->m_amount : 0), std::printf("\n");
+        for (const HudNumber* const number : {&m.m_energy, &m.m_aeion, &m.m_ammo[0], &m.m_ammo[1]}) {
+            std::printf("number %d", number->m_phase);
+            for (const float x : {number->m_seconds, number->m_shown, number->m_wanted, number->m_speed, number->m_most}) ::show(x);
+            std::printf(" %d\n", number->m_phase ? number->m_rises : 0);
+        }
+        show_lock(m);
+    }
+    static void take(CIngameMenu& m, const std::string& what, const std::vector<std::string>& part, const std::vector<std::string>& looked) {
+        if (what == "tanks") {
+            CTunableReserveTanks& holds = CTunableReserveTanks::s_tunable;
+            holds.life = std::stof(part[1]), holds.energy = std::stof(part[2]), holds.missiles = std::stof(part[3]), holds.super_missiles = std::stof(part[4]);
+        } else if (what == "tanks_have") {
+            for (size_t i = 0; i < 6; ++i) set(i, part[1 + i] == "1");
+        } else if (what == "tanks_filled") {
+            show_tank_filled(ReserveTank(std::stoi(part[1])));
+            fill_tank(ReserveTank(std::stoi(part[1])));
+            show(m);
+        } else if (what == "tanks_used") {
+            const auto which = ReserveTank(std::stoi(part[1]));
+            if (which == ReserveTank::kMissiles) show_missile_tank_used(part[2] != "1");
+            else show_tank_used(which);
+            empty_tank(which);
+            show(m);
+        } else if (what == "tanks_begin") {
+            begin_to_fill();
+            show(m);
+        } else {
+            for (int i = std::stoi(part[1]); i > 0; --i) step_ingame(m, looked, 1), show(m);
+        }
+    }
+};
+
 void set_cutscene(bool plays) {
     g_drawer->m_in_cutscene = plays;
     g_cutscenes.end();
@@ -1527,6 +1577,8 @@ int main() {
         } else if (what == "pause_side") {
             ingame_menu(ingame).go_along_pause(part[1] == "1");
             show_ingame_kept(ingame_menu(ingame));
+        } else if (what.starts_with("tanks")) {
+            TankRequests::take(ingame_menu(ingame), what, part, ingame_parts);
         } else if (what == "ingame_go") {
             ingame_menu(ingame).go_to_state(std::stoi(part[1]), part[2] == "1", part[3] == "1", part[4] == "1");
         } else if (what == "ingame_rest") {

@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
 #include "game/menus/ingame_menu.h"
+#include "game/menus/tank_signs.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_sounds.h"
 #include "game/world/audio_component.h"
@@ -92,6 +93,11 @@ void CSaveStationUsableComponent::leave_steps(float delta) {
     const CEntity* const player = m_player.get();
     if (CScriptComponent* const script = script_of(*entity); script) script->call_own("OnLevelChangeUseEnd", {player ? player->name.c_str() : ""});
     end_use(false);
+}
+
+void CSaveStationUsableComponent::end_ends() {
+    CUsableComponent::end_ends();
+    begin_to_fill();
 }
 
 }  // namespace msr::game

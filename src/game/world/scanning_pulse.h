@@ -32,6 +32,7 @@ class CAbilityScanningPulse : public CAbility {
     void turn_off(bool shows) override;                               // @ 0x0038D7AC
     bool can_be_turned_off() const override { return state() == kCharging; }   // @ 0x005B9540
     Color color() const override;                                     // @ 0x005B94F4
+    bool has_enough_aeion() const override;                           // it costs all at once: the Reserve Tank doesn't count. @ 0x005B9574
     void blocks_have_turned(BlockGroup& group, bool on) override;     // while they are shown. @ 0x001AACA0
     void hide(bool at_once);                                          // the blocks and the wave. @ 0x0038DF40
 

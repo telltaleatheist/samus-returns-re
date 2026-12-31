@@ -30,6 +30,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/reserve_tanks.h"
 #include "game/world/samus_model.h"
 #include "game/world/script_component.h"
 #include "game/world/special_energy_component.h"
@@ -245,7 +246,6 @@ float CAbilityEnergyShield::price_of(const Hit& hit) const {
     return hit.m_damage_name.empty() ? numbers.default_impact_consumption : canonical(numbers.default_impact_consumption * multiplier(hit.m_damage_name));
 }
 
-// Left out: that a reserve of Aeion counts too (0x005BD534).
 float CAbilityEnergyShield::price_of_blow(const StringId& damage) const {
     const float price = CTunableAbilityEnergyShield::s_tunable.default_impact_consumption;
     if (!m_part->m_electric_costs) return 0;
@@ -276,7 +276,7 @@ void CAbilityEnergyShield::cost(Hit& hit, float aeion) {
         return;
     }
     const CSpecialEnergyComponent* const its = aeion_of(whose());
-    const float share = canonical((its ? its->amount() : 0.0f) / aeion);
+    const float share = canonical((its ? aeion_with_tank(*its) : 0.0f) / aeion);
     hit.m_damage = canonical(canonical(hit.m_damage * CTunableAbilityEnergyShield::s_tunable.not_enough_energy_damage_factor) * canonical(1.0f - (share <= 1 ? share : 1.0f)));
     m_part->use_aeion(aeion);
 }

@@ -76,7 +76,7 @@ def not_the_huds(*_):
 
 
 del hud.STANDS[0x1E2FEC]                         # the page's own reserve tanks come, the HUD's stay out
-uc.hook_add(sc.UC_HOOK_CODE, not_the_huds, begin=0x1E2FEC, end=0x1E2FEC)
+HUDS = uc.hook_add(sc.UC_HOOK_CODE, not_the_huds, begin=0x1E2FEC, end=0x1E2FEC)
 
 
 def has(aeion, fusion, tank_bits, *amounts):
@@ -176,9 +176,9 @@ def commands():
         yield "ingame_press", button
         yield from then(24)
     yield from everything
-    # Much, and each count, and then all of it, by START out of it.
+    # Much, and each count, and then all of it, by START out of it. With missiles left, or the full tank would be used as play goes on: reserve_tanks.py has that.
     some = OWNED[::2]
-    for energy, most, missiles, owned, how in ((98.6, 299, (3, 24, 0, 0, 1, 2), some, {"aeion": 1, "tank_bits": 0b000111}), (1099, 1099, (0, 250, 9, 30, 0, 0), OWNED, {"aeion": 1, "tank_bits": 0b111101}),
+    for energy, most, missiles, owned, how in ((98.6, 299, (3, 24, 0, 0, 1, 2), some, {"aeion": 1, "tank_bits": 0b000111}), (1099, 1099, (5, 250, 9, 30, 0, 0), OWNED, {"aeion": 1, "tank_bits": 0b111101}),
                                                (0.4, 99, (0, 0, 0, 1, 2, 3), OWNED[9:10], {"fusion": 1}), (50, 99, (1, 2, 0, 0, 0, 0), (OWNED[9],), {"tank_bits": 0b101010})):
         yield "hud_life", energy, most
         yield "hud_fires", "-", *missiles

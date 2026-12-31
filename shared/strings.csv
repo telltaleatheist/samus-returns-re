@@ -128,6 +128,8 @@ gifts.title,"Above the page that the second button of the pause menu opens. A gi
 gifts.none,"In the middle of that page when it has nothing to list. It should stay on one line of about 60 letters; so should all lines of this page.",No bags right now. Every half hour of play brings one.
 gifts.back,"Below that. {back} is what is pressed, a small picture of the button or a few letters.",{back}: done
 gifts.use,"Below the list, for a bag that can be used now. {accept} and {back} are what is pressed, each a small picture of the button or a few letters.",{accept}: use    {back}: done
+gifts.put_in,"Under the list, in place of what a Reserve Tank does, once the player chose to use it: a question. It should stay on one line of about 60 letters.",It stays in until a new game. Put it in?
+gifts.sure,"Below that question. {accept} and {back} are what is pressed, each a small picture of the button or a few letters.",{accept}: yes    {back}: no
 gifts.full,"In the same place, for a bag that would do nothing.","Nothing to fill, it's all there.    {back}: done"
 gifts.not_now,"In the same place, for a bag that fills something Samus doesn't have.",Samus has no use for it now.    {back}: done
 gifts.later,"In the same place, for a bag that this version of the program can't open.",This one can't be opened yet.    {back}: done

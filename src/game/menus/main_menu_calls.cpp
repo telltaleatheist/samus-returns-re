@@ -76,22 +76,24 @@ void LoopedMenuSound::play(const char* file, float loudness) {
     m_sound = begin_sound(menu_effect(file, loudness, true));
 }
 
-void LoopedMenuSound::play_at(const char* file, float pitch) {
-    if (sound_is_heard(m_sound)) {
-        note(0x19BC68, as_text(pitch));
-        if (g_sounds) g_sounds->set_pitch(m_sound, pitch);
-        return;
-    }
+void LoopedMenuSound::set_pitch(float pitch) {
+    if (!sound_is_heard(m_sound)) return;
+    note(0x19BC68, as_text(pitch));
+    if (g_sounds) g_sounds->set_pitch(m_sound, pitch);
+}
+
+void LoopedMenuSound::play_at(const char* file, float pitch, float fade_in) {
+    if (sound_is_heard(m_sound)) return set_pitch(pitch);
     note(0x16C948, std::string(file) + " 1 over and over at " + as_text(pitch));
     sound::Effect effect = menu_effect(file, 1, true);
-    effect.pitch = pitch;
+    effect.pitch = pitch, effect.fade_in = fade_in;
     m_sound = begin_sound(effect);
 }
 
-void LoopedMenuSound::fade() {
+void LoopedMenuSound::fade(float seconds) {
     if (!sound_is_heard(m_sound)) return;
-    note(0x1E490C, "0.25");
-    if (g_sounds) g_sounds->fade_out(m_sound, 0.25f);   // and is still this one until it is over
+    note(0x1E490C, as_text(seconds));
+    if (g_sounds) g_sounds->fade_out(m_sound, seconds);   // and is still this one until it is over
     else m_sound = 0;
 }
 

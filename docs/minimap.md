@@ -219,7 +219,7 @@ About 111 KB in all, by the functions' sizes; about half of them are what is des
 |---|---|---|
 | **How it moves** on the lower screen, but for the way to a square and back: its edges, and the touch | 11 | the rest of 0x506F30, 0x16B774, 0x18EFFC |
 | **What flashes** about the Metroid that an amiibo marks | 2 | 0x18F6FC, 0x508C7C, the rest of 0x18E534 |
-| **The map in the pause menu** | 21 | 0x49D7E4, 0x4966CC, 0x5089BC |
+| **The map in the pause menu** | 21 | 0x49D7E4, 0x5089BC |
 | **A faint ring** that goes out from her mark with the Scan Pulse | not measured | 0x508A5C, 0x18F3F0 |
 | **An amiibo's mark** for the next Metroid, by the pause menu | 4 | 0x4E7034, 0x16C32C, 0x1F58B0, 0x204CD4 |
 | **A pool that goes down:** the squares lose its color one after another, and their items its look | 28 | 0x509054, 0x4E7D78 |

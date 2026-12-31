@@ -9,6 +9,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/menus/panels_lock.h"
+#include "game/menus/tank_signs.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/world/action_by_name.h"
@@ -22,6 +23,7 @@
 #include "game/world/life_component.h"
 #include "game/world/movement.h"
 #include "game/world/player_info.h"
+#include "game/world/reserve_tanks.h"
 #include "game/world/script_component.h"
 #include "game/world/smart_object.h"
 #include "game/world/special_energy_component.h"
@@ -259,12 +261,14 @@ const Ammunition (&ammunition())[3] {
     return kAll;
 }
 
-// Of a reserve tank, which the game's blackboard keeps: whether the player has it, and whether it is full. @ 0x005AC4D4, 0x005AC3F4
-bool kept_of_tank(const char* tank, const char* what) {
-    bool on = false;
-    return g_game && g_game->m_board.get(StringId("GAME").hash(), StringId((std::string("ITEM_RESERVE_TANK_") + tank + what).c_str()), &on) && on;
+// One that she doesn't have is no reason to fill it.
+bool needs_nothing(ReserveTank tank) { return !has_tank(tank) || tank_is_full(tank); }
+
+void fill_if_there(ReserveTank tank) {
+    if (!has_tank(tank)) return;
+    show_tank_filled(tank);
+    fill_tank(tank);
 }
-bool tank_is_full(const char* tank) { return !kept_of_tank(tank, "_ACTIVE") || kept_of_tank(tank, "_FULL"); }
 
 }  // namespace
 
@@ -277,31 +281,31 @@ bool CUsableComponent::is_ammunition_full() const {
         const float most = items->amount(each.most);
         if (most != items->amount(each.now) && (&each == ammunition() || !(most < 0))) return false;
     }
-    return tank_is_full("MISSILE");
+    return needs_nothing(ReserveTank::kMissiles);
 }
 
 bool CUsableComponent::is_life_full() const {
     const CEntity* const player = m_player.get();
     const CLifeComponent* const life = player ? life_of(*player) : nullptr;
-    return life && life->most() <= life->life() && tank_is_full("LIFE");
+    return life && life->most() <= life->life() && needs_nothing(ReserveTank::kEnergy);
 }
 
 bool CUsableComponent::is_all_full() const {
     if (!is_life_full() || !is_ammunition_full()) return false;
     const CSpecialEnergyComponent* const aeion = aeion_of(*m_player.get());
-    return aeion && aeion->most() <= aeion->amount() && tank_is_full("SPECIAL_ENERGY");
+    return aeion && aeion->most() <= aeion->amount() && needs_nothing(ReserveTank::kAeion);
 }
 
 void CUsableComponent::fill_life() {
     const CEntity* const player = m_player.get();
     if (CLifeComponent* const life = player ? life_of(*player) : nullptr; life && life->most() > 0 && life->life() < life->most()) life->set_life(canonical(life->life() + life->most()), true);   // 0x00145114
-    fill_reserve_tank("LIFE");
+    fill_if_there(ReserveTank::kEnergy);
 }
 
 void CUsableComponent::fill_special_energy() {
     const CEntity* const player = m_player.get();
     if (CSpecialEnergyComponent* const aeion = player ? aeion_of(*player) : nullptr) aeion->fill();
-    fill_reserve_tank("SPECIAL_ENERGY");
+    fill_if_there(ReserveTank::kAeion);
 }
 
 void CUsableComponent::fill_ammunition() {
@@ -310,7 +314,7 @@ void CUsableComponent::fill_ammunition() {
     if (!items) return;
     for (const Ammunition& each : ammunition())
         if (const float most = items->amount(each.most); most > 0) items->set(each.now, most);
-    fill_reserve_tank("MISSILE");
+    fill_if_there(ReserveTank::kMissiles);
     if (const CComponent* const gun = player->part(StringId("GUN")); gun && is_a(*gun, &CGunComponent::s_class)) script::call("guicallbacks.OnPlayerSecondaryGunsFire");   // 0x0015D9BC
 }
 

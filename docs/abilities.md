@@ -108,7 +108,6 @@ Both this and the Beam Burst can be on at once: a shot of the burst then has ano
 ## Left out
 
 - **A model over the whole screen in the Phase Drift,** "fsclock", which her part makes (0x4035CC). It is made turned off and not shown, and what is called later only fades its color (0x403E9C). Nothing found turns it on, so it isn't seen. The emulator agrees (2026-12-29): over some 42 pictures, from a drift's begin through its end, it wasn't seen, and it stayed off and not shown at every look. How the world looks in the drift is in [graphics.md](graphics.md), "While time is slowed".
-- **Of the Lightning Armor:** a reserve of Aeion that would count too (0x5BD534).
 
 - Samus's scripts `OnAbilitySPBegin` and `OnAbilityTypeChanged` (0x20F0F0), which sound.
 - What a refusal looks and sounds like (0x309044, 0x4F7804).

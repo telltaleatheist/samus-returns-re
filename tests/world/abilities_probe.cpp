@@ -29,6 +29,7 @@
 #include "game/world/special_energy_component.h"
 #include "panels_noted.h"
 #include "sounds_noted.h"
+#include "tanks_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -87,6 +88,7 @@ int main() {
         const auto real = [&next] { return std::bit_cast<float>(next()); };
         if (what == "new") {                         // the one before stays, as nothing here takes it apart
             begin_panels();
+            take_tanks(0, 0, 0, 0, 0);
             entity = new CEntity;
             entity->name = StringId("samus"), entity->on = true, entity->waits_for_group = false;
             input = new CInputComponent, items = new CInventoryComponent, aeion = new CSpecialEnergyComponent, part = new CAbilityComponent;
@@ -105,6 +107,10 @@ int main() {
             items->set(kind(which).m_item, float(next()));
         } else if (what == "aeion") {
             aeion->set_amount(real());
+        } else if (what == "tanks") {
+            const uint32_t those = next();
+            const float life = real(), energy = real(), missiles = real(), supers = real();
+            take_tanks(those, life, energy, missiles, supers);
         } else if (what == "scream") {
             static_cast<CAbilityScanningPulse&>(*part->m_abilities[0]).m_screams_in = real();
             crt::seed_random(next());
@@ -144,6 +150,7 @@ int main() {
         for (const auto& each : p.m_abilities) std::printf("ability %d %d %x\n", int(each->state()), each->m_is_on, bits(each->m_seconds));
         const auto& pulse = static_cast<const CAbilityScanningPulse&>(*p.m_abilities[0]);
         std::printf("pulse %x %x %x\n", bits(pulse.m_left), bits(pulse.m_shows_for), bits(pulse.m_screams_in));
+        say_tanks();
         std::istringstream asked(std::exchange(sounds_asked, {}));
         for (std::string its; std::getline(asked, its);)
             if (its.find("scream") != std::string::npos) std::puts(its.c_str());

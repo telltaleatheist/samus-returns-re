@@ -1,14 +1,17 @@
 #include "upgrades/gift_bags.h"
 
 #include <chrono>
+#include <optional>
 
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/menus/tank_signs.h"
 #include "game/script/script_host.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
+#include "game/world/reserve_tanks.h"
 #include "game/world/special_energy_component.h"
 
 namespace msr {
@@ -23,11 +26,18 @@ bool is_on(Blackboard& board, uint32_t section, const char* name) {
     return board.has_section(section) && board.get(section, StringId(name), &on) && on;
 }
 
-bool has(Gift gift) {
+std::optional<ReserveTank> tank_of(Gift gift) {
     switch (gift) {
-        case Gift::kEnergyTank: return is_on(g_game->m_board, kGame, "ITEM_RESERVE_TANK_LIFE_ACTIVE");
-        case Gift::kAeionTank: return is_on(g_game->m_board, kGame, "ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE");
-        case Gift::kMissileTank: return is_on(g_game->m_board, kGame, "ITEM_RESERVE_TANK_MISSILE_ACTIVE");
+        case Gift::kEnergyTank: return ReserveTank::kEnergy;
+        case Gift::kAeionTank: return ReserveTank::kAeion;
+        case Gift::kMissileTank: return ReserveTank::kMissiles;
+        default: return std::nullopt;
+    }
+}
+
+bool has(Gift gift) {
+    if (const auto tank = tank_of(gift)) return has_tank(*tank);
+    switch (gift) {
         case Gift::kFusionMode: return is_on(g_game->m_profile_board, kSettings, "FusionMode");
         case Gift::kMetroid2Art: return is_on(g_game->m_profile_board, kSettings, "GalleryMetroidIIUnlocked");
         case Gift::kConceptArt: return is_on(g_game->m_profile_board, kSettings, "GalleryConceptArtUnlocked");
@@ -68,8 +78,17 @@ CLifeComponent* life_of_player() {
 
 GiftBags::Use can_fill(float now, float most) { return !(most > 0) ? GiftBags::Use::kNotNow : now < most ? GiftBags::Use::kYes : GiftBags::Use::kFull; }
 
+// As the original does after a yes (0x0049AB4C): it is there, and full.
+void put_in(ReserveTank tank) {
+    static constexpr const char* kThere[] = {"ITEM_RESERVE_TANK_LIFE_ACTIVE", "ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE", "ITEM_RESERVE_TANK_MISSILE_ACTIVE"};
+    g_game->m_board.set(kGame, StringId(kThere[size_t(tank)]), true);
+    show_tank_filled(tank);
+    fill_tank(tank);
+}
+
 // All of that kind, as a station does (CUsableComponent), but nothing else and no Reserve Tank.
 void fill(Gift gift) {
+    if (const auto tank = tank_of(gift)) return put_in(*tank);
     if (gift == Gift::kEnergy) return life_of_player()->set_life(life_of_player()->most(), true);
     if (gift == Gift::kAeion) return void(aeion_of_player()->fill());
     const Ammunition& its = *ammunition_of(gift);
@@ -119,11 +138,14 @@ GiftBags::Use GiftBags::can_use(Gift gift) const {
         const CSpecialEnergyComponent* const aeion = aeion_of_player();
         return aeion && is_of_use(gift) ? can_fill(aeion->amount(), aeion->most()) : Use::kNotNow;
     }
+    if (tank_of(gift)) return has(gift) ? Use::kFull : Use::kYes;
     const Ammunition* const its = ammunition_of(gift);
     if (!its) return Use::kLater;
     const CInventoryComponent* const items = items_of_player();
     return items ? can_fill(items->amount(StringId(its->now)), items->amount(StringId(its->most))) : Use::kNotNow;
 }
+
+bool GiftBags::is_asked_first(Gift gift) { return tank_of(gift).has_value(); }
 
 bool GiftBags::use(Gift gift) {
     GiftBook now = book();

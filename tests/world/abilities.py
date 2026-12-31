@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
 import panels_noted  # noqa: E402
 import sounds_noted  # noqa: E402
+import tanks_noted  # noqa: E402
 from life import amounts, bits, byte, guest, room, uc, word  # noqa: E402
 
 NAMES = {0x707D2C: b"ABILITY", 0x708C6C: b"ScanningPulse", 0x70824C: b"EnergyShield", 0x708250: b"EnergyWave", 0x708A80: b"PhaseDisplacement", 0x708D8C: b"SPECIALENERGY",
@@ -25,7 +26,6 @@ NAMES = {0x707D2C: b"ABILITY", 0x708C6C: b"ScanningPulse", 0x70824C: b"EnergyShi
 PULSE, WAVE = b"ScanningPulse", b"EnergyWave"
 ITEMS = {PULSE: b"ITEM_SPECIAL_ENERGY_SCANNING_PULSE", WAVE: b"ITEM_SPECIAL_ENERGY_ENERGY_WAVE"}
 COST, CHARGES = bits(300), bits(0.5)      # as good as any
-NO_TANK = guest.RETURN + 0x910
 SEED = 0x101000
 found, now = collections.Counter(), {}
 
@@ -42,9 +42,9 @@ def no_scream():                                       # `metroid_radar` has whe
 
 
 STANDS = {each: lambda: 0 for each in (0x3017F0, 0x300E40, 0x18406C, 0x20F0F0, 0x2499C8, 0x1A4D30, 0x1AE62C, 0x270C3C, 0x1A3BEC, 0x6A3ED0, 0x14CFB0, 0x14D830, 0x189320, 0x1C8ED8,
-                                       0x5B959C, 0x306BC0, 0x307788, 0x4F8900, 0x4F6ED8, 0x4FC730, 0x309588, 0x309044, 0x26A488, 0x3A8288, 0x26656C, 0x1AE614, 0x18F3F0, 0x5AC4D4, 0x4E802C, 0x4E7EA8, 0x4EB7FC, 0x4ED9F0, 0x20EEBC, 0x593378, 0x1E2FB8, 0x1B1CA8, 0x19BB6C)} | {
+                                       0x5B959C, 0x306BC0, 0x307788, 0x4F8900, 0x4F6ED8, 0x4FC730, 0x309588, 0x309044, 0x26A488, 0x3A8288, 0x26656C, 0x1AE614, 0x18F3F0, 0x4E802C, 0x4E7EA8, 0x4EB7FC, 0x4ED9F0, 0x20EEBC, 0x593378, 0x1E2FB8, 0x1B1CA8, 0x19BB6C)} | {
     0x4A48E0: no_scream, 0x1A5654: lambda: now["entity"], 0x1A9FE0: give_item, 0x1ED38C: lambda: now["ignores"], 0x1300C8: lambda: now["loading"],
-    0x1E9878: lambda: {"ABILITY": now["part"], "SPECIALENERGY": now["aeion"]}.get(guest.said(guest.arg(1)), 0), 0x1EB828: lambda: 1, NO_TANK: lambda: 0}
+    0x1E9878: lambda: {"ABILITY": now["part"], "SPECIALENERGY": now["aeion"]}.get(guest.said(guest.arg(1)), 0), 0x1EB828: lambda: 1}
 for at, its in STANDS.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
@@ -53,6 +53,7 @@ for at, its in STANDS.items():
 guest.CALLED[0x1B1CA8] = lambda: sounds_noted.STANDS[0x1B1CA8]() if word(sounds_noted.stack(2)) and guest.said(guest.arg(3)).startswith("generic/scream") else 0
 
 panels_noted.listen()
+tanks_noted.listen()
 
 
 class Original:
@@ -66,8 +67,7 @@ class Original:
         for each in (0x70E9CC, 0x70E9D0, 0x70E9D4):         # the names of the three screams, each made once
             guest.put(each, 0)
         uc.mem_write(guest.GAME + 0x13CC, b"\1")
-        guest.put(guest.GAME + 0x170, table := room(0x40))
-        guest.put(table + 0x18, NO_TANK)                    # no reserve of Aeion
+        tanks_noted.begin()
         amounts.clear()
         guest.put(0x77B1B8 + 0x38, COST)                    # the pulse's tunables
         guest.put(0x77B1B8 + 0x3C, bits(6), bits(1500))
@@ -116,6 +116,8 @@ class Original:
         elif what == "aeion":
             uc.reg_write(base.S0, given[0])
             guest.call(0x168724, self.aeion)
+        elif what == "tanks":
+            tanks_noted.take(*given)
         elif what == "scream":
             guest.put(self.abilities[0] + 0x25C, given[0])
             guest.call(SEED | 1, given[1])
@@ -142,7 +144,7 @@ class Original:
                  f"{byte(part + 0x85)} {byte(part + 0x86)} {byte(part + 0x99)} disabled {w(part + 0x9C)} aeion {w(self.aeion + 0x34)}"]
         lines += [f"ability {self.state(one)} {byte(one + 0x55)} {w(one + 0x5C)}" for one in self.abilities]
         pulse = self.abilities[0]
-        return lines + [f"pulse {w(pulse + 0x170)} {w(pulse + 0x178)} {w(pulse + 0x25C)}"] + [each for each in sounds_noted.asked if "scream" in each] + [panels_noted.said()]
+        return lines + [f"pulse {w(pulse + 0x170)} {w(pulse + 0x178)} {w(pulse + 0x25C)}", tanks_noted.said()] + [each for each in sounds_noted.asked if "scream" in each] + [panels_noted.said()]
 
 
 def requests(rng):
@@ -183,8 +185,16 @@ def requests(rng):
             yield a((("any",), ("off", 0), ("off", 1), ("level",), ("turned",), ("begins",), ("over",)))
 
 
+def with_tanks(lines, rng):
+    """Her Reserve Tanks in between, which count for whether she has enough."""
+    for line in lines:
+        if rng.random() < 0.12:
+            yield "tanks", *tanks_noted.drawn(rng, 0, bits(rng.choice((1000, 500, 90, 20, 0.3))), 0, 0)
+        yield line
+
+
 def main():
-    rng = random.Random("abilities")
+    rng, tanks = random.Random("abilities"), random.Random("tanks")
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
@@ -198,7 +208,7 @@ def main():
     for _ in range(400):
         theirs = Original()
         send("new")
-        for line in requests(rng):
+        for line in with_tanks(requests(rng), tanks):
             wanted, got = theirs.do(*line), send(*line)
             count += 1
             if wanted != got:
@@ -214,6 +224,8 @@ def main():
     for each in ("pulse 2", "pulse 3", "pulse 4", "pulse 5", "pulse 6", "wave 4", "wave 6", "refused", "disabled", "screams"):
         if found[each] < 3:
             raise SystemExit(f"hardly any case of {each}: {found}")
+    if tanks_noted.found["Aeion"] < 30:
+        raise SystemExit(f"hardly any tank used: {tanks_noted.found}")
     print(f"{count} requests alike: " + ", ".join(f"{case} {times}" for case, times in sorted(found.items())))
 
 

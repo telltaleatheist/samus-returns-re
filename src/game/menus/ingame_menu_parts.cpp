@@ -179,6 +179,7 @@ void CIngameMenu::find_hud() {
         keep_part(m_ammo[kind].m_flare, status, kAmmo[kind].m_flare);
         keep_part(m_ammo[kind].m_icon, status, kAmmo[kind].m_icon);
     }
+    find_tanks(status);
     const auto* const tanks = part_of<CDisplayObjectContainer>(status, "EnergyTanksContainerComposition");
     for (size_t i = 0; i < m_energy_tanks.size(); ++i) keep_part(m_energy_tanks[i], tanks, "Tank" + std::to_string(i + 1));
 }

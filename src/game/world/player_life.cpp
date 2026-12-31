@@ -18,6 +18,7 @@
 #include "game/graphics/shared_effects.h"
 #include "game/math/directions.h"
 #include "game/menus/panels_lock.h"
+#include "game/menus/tank_signs.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/tunables/samus_tunables.h"
@@ -33,6 +34,7 @@
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/reserve_tanks.h"
 #include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
 #include "game/world/script_component.h"
@@ -136,6 +138,13 @@ void CPlayerLifeComponent::set_most(float most) {
     set_life(m_life < most ? m_life : most, true);
     m_most_tanks = crt::to_s32(canonical(m_most / m_tank));
     if (CInventoryComponent* const items = items_of(entity)) items->set(kMost, m_most);
+}
+
+void CPlayerLifeComponent::lost_all(float, const Hit&) {
+    if (!tank_helps(ReserveTank::kEnergy)) return;
+    set_life(amount_in_tank(ReserveTank::kEnergy), true);
+    show_tank_used(ReserveTank::kEnergy);
+    empty_tank(ReserveTank::kEnergy);
 }
 
 void CPlayerLifeComponent::die(bool with_action, bool) {

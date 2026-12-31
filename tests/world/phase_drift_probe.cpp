@@ -32,6 +32,7 @@
 #include "game/world/sub_areas.h"
 #include "panels_noted.h"
 #include "sounds_noted.h"
+#include "tanks_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -224,6 +225,7 @@ int main() {
             for (const auto& each : p.m_abilities) std::printf("ability %d %d %x\n", int(each->state()), each->m_is_on, bits(each->m_seconds));
             const auto& pulse = static_cast<const CAbilityScanningPulse&>(*p.m_abilities[0]);
             std::printf("pulse %x %x %x\n", bits(pulse.m_left), bits(pulse.m_shows_for), bits(pulse.m_screams_in));
+            say_tanks();
             say_panels();
         }
         std::printf("drift %d %x\nslows %x %x", drift->m_has_begun, bits(drift->m_price), bits(slows->m_factor), bits(slows->m_pitch));

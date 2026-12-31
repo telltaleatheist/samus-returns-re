@@ -4,6 +4,7 @@
 #include <string>
 
 #include "game/engine/game_object.h"
+#include "game/menus/tank_signs.h"
 
 namespace msr::game {
 
@@ -34,25 +35,18 @@ CPlayerInfo& player_info() {
 
 const ButtonLayout& layout_in_use() { return g_game ? *player_info().m_layout : kAnalogLayout; }
 
-namespace {
-StringId key(const char* tank, const char* what) { return StringId((std::string("ITEM_RESERVE_TANK_") + tank + what).c_str()); }
-}  // namespace
-
-void fill_reserve_tank(const char* tank) {
-    const uint32_t section = StringId("GAME").hash();
-    bool has = false;
-    if (g_game->m_board.get(section, key(tank, "_ACTIVE"), &has) && has) g_game->m_board.set(section, key(tank, "_FULL"), true);
-}
-
 void CPlayerInfo::use_layout(const char* name) {
     for (const ButtonLayout* const each : {&kDigitalLayout, &kAnalogLayout})
         if (std::strcmp(each->name, name) == 0) m_layout = each;
 }
 void CPlayerInfo::use_next_layout() { m_layout = m_layout == &kDigitalLayout ? &kAnalogLayout : &kDigitalLayout; }
 
-// Left out of the three: what the lower screen shows of it (0x0049C9F8, 0x0049BAF4, 0x0049D358, 0x001E32A8).
-void CPlayerInfo::fill_life_tank() { fill_reserve_tank("LIFE"); }
-void CPlayerInfo::fill_special_energy_tank() { fill_reserve_tank("SPECIAL_ENERGY"); }
-void CPlayerInfo::fill_missile_tank() { fill_reserve_tank("MISSILE"); }
+static void fill_and_show(ReserveTank tank) {
+    show_tank_filled(tank);
+    fill_tank(tank);
+}
+void CPlayerInfo::fill_life_tank() { fill_and_show(ReserveTank::kEnergy); }
+void CPlayerInfo::fill_special_energy_tank() { fill_and_show(ReserveTank::kAeion); }
+void CPlayerInfo::fill_missile_tank() { fill_and_show(ReserveTank::kMissiles); }
 
 }  // namespace msr::game

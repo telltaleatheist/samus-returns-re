@@ -36,6 +36,7 @@
 #include "game/world/triggered_action.h"
 #include "panels_noted.h"
 #include "sounds_noted.h"
+#include "tanks_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -47,7 +48,7 @@ float number(uint32_t bits) { return std::bit_cast<float>(bits); }
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 
 struct Told : CPlayerLifeComponent {
-    void lost_all(float before, const Hit&) override { std::printf("lost all of %x\n", bits(before)); }
+    void lost_all(float before, const Hit& hit) override { std::printf("lost all of %x\n", bits(before)), CPlayerLifeComponent::lost_all(before, hit); }
     void died(State before, const Hit* hit) override { std::printf("died %d %d %d\n", int(before), !hit->m_by, hit->m_without_action), CPlayerLifeComponent::died(before, hit); }
     void came_alive(State before) override { std::printf("alive %d\n", int(before)), CPlayerLifeComponent::came_alive(before); }
     void play(const StringId& action, float seconds, uint32_t flags) override { std::printf("plays %s %x %x 0\n", action.c_str(), bits(seconds), flags); }
@@ -133,6 +134,7 @@ int main() {
     SoundsNoted sounds;
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    new (&g_game->m_board) Blackboard;
     static int32_t who[] = {1, 2};
     static Listeners<>::Listener hears[2];
     for (int i = 0; i < 2; ++i) {
@@ -149,9 +151,11 @@ int main() {
     CCharClassAbilityComponent of_melee;
     of_melee.name = StringId("ABILITY"), melee.entity = &entity, melee.settings = &of_melee;
     entity.parts.append(&melee);
+    game_entities().m_first_player = EntityHandle(&entity);
     Moves moves;
     static CInputComponent input;
     input.entity = &entity;
+    input.ignore_all(true, false), input.m_ignores_all = false;   // it has told her parts already that she hears nothing: input_part.py compares that
     moves.entity = &entity;
     Told other_life;
     static Looks looks, others_looks;
@@ -172,6 +176,7 @@ int main() {
         words.line >> what;
         if (what == "new") {
             part = std::make_unique<Told>();
+            take_tanks(0, 0, 0, 0, 0);
             begin_panels();
             part->entity = &entity, part->settings = &settings, entity.ways[size_t(Way::kLife)] = part.get();
             action = TriggeredAction();
@@ -210,6 +215,10 @@ int main() {
             entity.place.take_angles({0, words.real(), 0});
             box.m_bounds.least.x = words.real(), box.m_bounds.most.x = words.real();
             for (float* const each : {&moves.m_impact_x, &moves.m_impact_y, &moves.m_impact_air_y, &moves.m_hard_impact_x, &moves.m_hard_impact_y, &moves.m_hard_impact_air_y}) *each = words.real();
+        } else if (what == "hers") {
+            const uint32_t those = words.next();
+            const float life = words.real(), energy = words.real(), missiles = words.real(), supers = words.real();
+            take_tanks(those, life, energy, missiles, supers);
         } else if (what == "flash") {
             part->m_flash_left = words.real(), part->m_red_left = words.real(), part->m_flash_since = words.real();
             part->m_flash = CPlayerLifeComponent::Flash(words.next());
@@ -301,6 +310,7 @@ int main() {
             else std::printf(" -");
         std::printf("\nignores %d\n", std::exchange(input.m_ignores_all, false));
         say_panels();
+        say_tanks();
         std::puts(".");
         std::fflush(stdout);
     }

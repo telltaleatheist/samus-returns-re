@@ -19,8 +19,9 @@ public:
     void set(GiftSetting setting) { setting_ = setting; }
     bool are_won() const { return setting_ == GiftSetting::kPlay; }
 
-    enum class Use { kYes, kFull, kNotNow, kLater };      // kFull: it would do nothing; kNotNow: she has nothing that it fills; kLater: this version can't open it
+    enum class Use { kYes, kFull, kNotNow, kLater };      // kFull: it would do nothing, or she has that tank; kNotNow: she has nothing that it fills; kLater: this version can't open it
     Use can_use(Gift gift) const;
+    static bool is_asked_first(Gift gift);                // a Reserve Tank, which can't be taken out again
     bool use(Gift gift);                                  // whether it could; then there is one less
     void look_at(const std::vector<Gift>& gifts);         // they aren't new any more
 

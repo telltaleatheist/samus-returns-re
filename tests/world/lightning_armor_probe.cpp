@@ -40,6 +40,7 @@
 #include "game/world/tsumuri_ai.h"
 #include "game/world/tsumuri_trail.h"
 #include "game/world/wallfire_ai.h"
+#include "tanks_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -174,6 +175,7 @@ int main() {
             aeion->settings = &aeion_settings, part->settings = &ability_settings;
             aeion->m_most = aeion->m_amount = 1000;
             game_entities().m_player = EntityHandle(her);
+            take_tanks(0, 0, 0, 0, 0);
             g_game->m_scenario_is_loading = false, g_game->m13CC = true, g_game->m_game_time = 0;
             items->set(kind().m_item, 1);
             part->m_abilities.push_back(std::make_unique<CAbilityEnergyShield>(kind()));
@@ -214,6 +216,10 @@ int main() {
             leeches->m_state = CFleechSwarmEffectsComponent::State(next());
         } else if (what == "aeion") {
             aeion->set_amount(real());
+        } else if (what == "tanks") {
+            const uint32_t those = next();
+            const float life = real(), energy = real(), missiles = real(), supers = real();
+            take_tanks(those, life, energy, missiles, supers);
         } else if (what == "suits") {
             const float varia = float(next());
             items->set(StringId("ITEM_VARIA_SUIT"), varia), items->set(StringId("ITEM_GRAVITY_SUIT"), float(next()));
@@ -257,6 +263,7 @@ int main() {
             answer = text;
         }
         say_effects();
+        say_tanks();
         size_t number = 0;
         for (size_t i = 0; i < met.size(); ++i)
             if (armor->m_hit_by.get() == &met[i]->entity) number = i + 1;

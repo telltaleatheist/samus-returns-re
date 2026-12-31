@@ -9,6 +9,7 @@
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
 #include "game/tunables/samus_tunables.h"
+#include "game/world/player_info.h"
 #include "game/world/special_energy_component.h"
 
 namespace msr::game {
@@ -211,8 +212,11 @@ void CIngameMenu::step_aeion_back(float seconds) {
     if (over) m_aeion_comes_back = false, m_aeion_clear = -1;
 }
 
-// Left out, here and in the next: that her reserve tank of Aeion can't be used meanwhile.
-void CIngameMenu::grow_aeion_as_ever() { m_aeion.m_speed = 0x1.d40eep-7f; }
+// Her Reserve Tank of Aeion helps again too.
+void CIngameMenu::grow_aeion_as_ever() {
+    m_aeion.m_speed = 0x1.d40eep-7f;
+    player_info().m_aeion_tank_is_locked = false;
+}
 void CIngameMenu::grow_aeion(float faster) { m_aeion.m_speed = crt::canonical(faster * 0x1.d40eep-7f); }
 
 // As she gets the Scan Pulse: all of it, half as fast. Left out: what changes on the map.

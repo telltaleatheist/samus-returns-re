@@ -19,9 +19,10 @@ void stop_typing_sound();                            // 0x001B237C
 class LoopedMenuSound {
  public:
     void play(const char* file, float loudness);     // or only as loud as that, if it plays. 0x0016C948, 0x0019BB6C
-    void play_at(const char* file, float pitch);     // or only at that pitch, if it plays. 0x0016C948, 0x0019BC68
+    void play_at(const char* file, float pitch, float fade_in = 0);   // or only at that pitch, if it plays. 0x0016C948, 0x0019BC68
+    void set_pitch(float pitch);                     // if it plays. 0x0019BC68
     void stop();                                     // 0x001B237C
-    void fade();                                     // stops within a quarter of a second. 0x001E490C
+    void fade(float seconds = 0.25f);                // stops within that time. 0x001E490C
 
  private:
     sound::SoundId m_sound = 0;

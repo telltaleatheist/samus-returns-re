@@ -29,6 +29,7 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
     void die(bool with_action, bool by_player) override;             // @ 0x00385CE0
     // The way in for all that hurts her. @ 0x00384C94
     HitResult hit(Hit& hit) override;
+    void lost_all(float before, const Hit& hit) override;            // her Reserve Tank fills her before she counts as dead. @ 0x00382A18
     Passes lets_through(uint32_t kinds, const Collider*) const override;   // all, while nothing can hurt her. @ 0x003832E4
     void died(State before, const Hit* hit) override;                // @ 0x00383D14
     void came_alive(State before) override;                          // @ 0x00384094

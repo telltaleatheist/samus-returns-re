@@ -48,11 +48,11 @@ bool has_scan_pulse() {
 
 }  // namespace
 
-// Left out: that it waits while a reserve tank fills (+0x25B8), which isn't there yet.
 void CIngameMenu::open_pause() {
     if (m_is_locked) return;
     IngameMode* const mode = playing();
-    if (!mode || !mode->can_open_menu()) return;
+    if (!mode || !mode->can_open_menu() || m_fill_step != kNothingFills) return;
+    m_is_in_play = false;
     play_menu_sound(kStartSound);
     mode->open_map_menu();
     go_to_state(kPause, true, false, true);

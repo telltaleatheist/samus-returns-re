@@ -5,11 +5,14 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/menus/tank_signs.h"
 #include "game/reflection/declare.h"
 #include "game/world/ability_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
+#include "game/world/player_info.h"
+#include "game/world/reserve_tanks.h"
 
 namespace msr::game {
 
@@ -74,12 +77,17 @@ void CSpecialEnergyComponent::set_most(float most) {
     keep(*this, id_of_most(), most);
 }
 
-// Less than a half is none. Left out: when none is left, that her reserve tank of Aeion (the game's +0x170) fills it again.
+// Less than a half is none. As none is left her Reserve Tank fills it again at once: nobody hears of the moment without any.
 void CSpecialEnergyComponent::set_amount(float amount) {
     if (amount <= 0) amount = 0;
     else if (amount >= m_most) amount = m_most;
     if (is_below(amount, 0.5f)) amount = 0;
     if (!differs(amount, m_amount)) return;
+    if (!crt::gt_or_nan(amount, 0) && tank_helps(ReserveTank::kAeion) && !player_info().m_aeion_tank_is_locked) {
+        show_tank_used(ReserveTank::kAeion);
+        empty_tank(ReserveTank::kAeion);
+        return set_amount(amount_in_tank(ReserveTank::kAeion));
+    }
     m_amount = amount;
     keep(*this, id_of_amount(), amount);
     if (!entity) return;

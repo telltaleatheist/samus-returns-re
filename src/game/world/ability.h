@@ -46,7 +46,8 @@ class CAbility {
     virtual bool can_be_turned_on() const;                            // +0x44 @ 0x005E32DC
     virtual bool can_be_turned_off() const;                           // +0x48 @ 0x005E33DC
     virtual Color color() const;                                      // +0x50, of the effect on her. @ 0x005E3310
-    virtual bool has_enough_aeion() const;                            // +0x7C @ 0x005E3384
+    bool is_enough(float aeion) const;                                // @ 0x005E3354
+    virtual bool has_enough_aeion() const;                            // with what is in her Reserve Tank. +0x7C @ 0x005E3384
     virtual void blocks_have_turned(BlockGroup&, bool) {}             // ours alone: 0x001AACA0 for the Scan Pulse, of which the original asks by its class
 
     void turn_on();                                                   // @ 0x00594070

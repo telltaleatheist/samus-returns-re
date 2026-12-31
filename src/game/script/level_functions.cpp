@@ -480,6 +480,11 @@ int write_to_game_blackboard_section(lua_State* L) {
     return 0;
 }
 
+int lock_aeion_reserve_tank(lua_State*) {
+    game::player_info().m_aeion_tank_is_locked = true;
+    return 0;
+}
+
 int unlock_amiibo_menu(lua_State*) {
     game::g_game->m_board.set(StringId("GAME").hash(), StringId("AMIIBO_MENU_UNLOCKED"), true);
     return 0;

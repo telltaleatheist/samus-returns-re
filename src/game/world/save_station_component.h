@@ -19,7 +19,7 @@ class CCharClassSaveStationUsableComponent : public CCharClassUsableComponent {
     StringId m_save_effect;                          // +0xA0, one of the station's own, on while it saves
 };
 
-// vtable 0x006DC910. Left out: what else the lower screen's menu is told (0x0049ADC8).
+// vtable 0x006DC910
 class CSaveStationUsableComponent : public CUsableComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x214;
@@ -39,6 +39,7 @@ class CSaveStationUsableComponent : public CUsableComponent {
     void use_steps(float delta) override;                            // @ 0x004053E0
     void use_ends() override;                                        // @ 0x004058F0
     void leave_steps(float delta) override;                          // @ 0x00405750
+    void end_ends() override;                                        // @ 0x00405460
 
     void show_saving(bool on);                                       // the settings' effect
     String start_point() const;                                      // ST_SaveStation_001 of LE_SaveStation_001. In 0x004051A0

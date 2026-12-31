@@ -15,6 +15,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
 #include "game/world/special_energy_component.h"
+#include "tanks_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -66,7 +67,7 @@ int main() {
         words >> what >> std::hex;
         const auto next = [&words] { uint32_t value = 0; words >> value; return value; };
         const auto real = [&next] { return std::bit_cast<float>(next()); };
-        if (what == "new") world = std::make_unique<World>();
+        if (what == "new") world = std::make_unique<World>(), take_tanks(0, 0, 0, 0, 0);
         CSpecialEnergyComponent& part = world->part;
         int answers = -1;
         if (what == "around") {
@@ -83,7 +84,11 @@ int main() {
             world->other.ways[size_t(Way::kInventory)] = items & 2 ? &world->other_items : nullptr;
             game_entities().m_player = who == 0 ? EntityHandle() : EntityHandle(who == 1 ? &world->entity : &world->other);
         } else if (what == "has") part.m_most = real(), part.m_amount = real(), part.m_locked = next();
-        else if (what == "begin") part.pre_begin_play();
+        else if (what == "tanks") {
+            const uint32_t those = next();
+            const float life = real(), energy = real(), missiles = real(), supers = real();
+            take_tanks(those, life, energy, missiles, supers);
+        } else if (what == "begin") part.pre_begin_play();
         else if (what == "renew") part.renew();
         else if (what == "reset") part.player_is_reset(g_game->m_board);
         else if (what == "set") part.set_amount(real());
@@ -96,7 +101,9 @@ int main() {
         std::printf("\nitems");
         for (const CInventoryComponent* const its : {&world->items, &world->other_items})
             for (const StringId& each : {most_id(), StringId("ITEM_CURRENT_SPECIAL_ENERGY")}) std::printf(" %x", bits(its->amount(each)));
-        std::puts("\n.");
+        std::puts("");
+        say_tanks();
+        std::puts(".");
         std::fflush(stdout);
     }
     std::_Exit(0);

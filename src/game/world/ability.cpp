@@ -16,6 +16,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
 #include "game/world/phase_drift.h"
+#include "game/world/reserve_tanks.h"
 #include "game/world/scanning_pulse.h"
 #include "game/world/special_energy_component.h"
 
@@ -60,10 +61,14 @@ void CAbility::step(float delta) {
     m_seconds = crt::canonical(m_seconds + delta);
 }
 
-bool CAbility::has_enough_aeion() const {
+bool CAbility::is_enough(float aeion) const {
     constexpr float kLeast = 0x1.4f8b58p-17f;        // 1e-5, of which the bits are compared
+    return std::bit_cast<int32_t>(aeion) > std::bit_cast<int32_t>(kLeast) && !crt::lt_or_nan(aeion, m_cost);
+}
+
+bool CAbility::has_enough_aeion() const {
     const CSpecialEnergyComponent* const aeion = aeion_of(whose());
-    return aeion && std::bit_cast<int32_t>(aeion->amount()) > std::bit_cast<int32_t>(kLeast) && !crt::lt_or_nan(aeion->amount(), m_cost);
+    return aeion && is_enough(aeion_with_tank(*aeion));
 }
 
 bool CAbility::can_be_turned_on() const { return state() == kReady; }

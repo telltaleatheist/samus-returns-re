@@ -7,8 +7,8 @@ compared, with the inventory, the hit, her speed, where she looks, the colors of
 And her death (0x383D14) and coming alive (0x384094): the action for it, what her movement and the scripts are told, and that nothing hurts her from then on in the game itself.
 
 Stood in for: the action's tags (0x1ED38C), the inventory's own work (0x1A9FE0, 0x1C895C, 0x368CD8), her movement's stop and its changes of ground, whether it
-keeps her angles, the turning itself (0x1D7200), what the gun gives up (0x2AB1A0), the start of an action (0x1E1FF8), the materials that get the colors (0x404920), what comes of no
-life (0x382A18), a script's call (0x18406C), whether the mode INGAME is there (0x1A5608) and what her movement does when she dies or lives again. What a blow of hers keeps off is asked (0x3099DC), and that the blow answers then is only noted
+keeps her angles, the turning itself (0x1D7200), what the gun gives up (0x2AB1A0), the start of an action (0x1E1FF8), the materials that get the colors (0x404920), a script's call (0x18406C), whether the mode INGAME is there (0x1A5608) and what her movement does when she dies or lives again. Her
+Reserve Tank of energy (0x382A18) is as tanks_noted.py has it: it fills her up within the hit, so that all that follows in it finds her alive. What a blow of hers keeps off is asked (0x3099DC), and that the blow answers then is only noted
 (0x308D14): `melee_hits` has both. Left out, as in ours: her abilities (0x5A99A4, 0x270C60, 0x2711DC), the ball (0x19E888; and 0x1BECA4, which ours has and nothing here checks),
 the camera's shaking (0x26EFC0), whoever else is told,
 and of her death the gun's charge (0x2A7CE4), what is shown of it (0x24F68C) and a boss's lists (0x3A3984). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -25,6 +25,7 @@ import effects_noted  # noqa: E402
 import life as base  # noqa: E402
 import panels_noted  # noqa: E402
 import sounds_noted  # noqa: E402
+import tanks_noted  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
 NAMES = {0x708578: b"Ignore Impact", 0x7085A4: b"Ignore Reaction", 0x7085A8: b"Ignore Rotate To Damage", 0x708010: b"Climbing", 0x75E984: b"Convert To Mb On Damage",
@@ -86,7 +87,7 @@ STANDS = {each: lambda: 0 for each in NOTHING} | {
     0x1A4D30: lambda: scene["menu"], 0x145164: ignores, 0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
     0x270C60: lambda: scene["melee"], 0x308D14: lambda: base.say("strikes back"),
     0x2AB1A0: lambda: 0, KEEPS: lambda: scene["keeps"], 0x103580: draws,
-    0x382A18: lambda: base.say(f"lost all of {uc.reg_read(base.S0):x}"), STOPS: lambda: base.say(f"stops {guest.arg(1)}"), GROUND: lambda: base.say("ground"), AIR: lambda: base.say("air")}
+    STOPS: lambda: base.say(f"stops {guest.arg(1)}"), GROUND: lambda: base.say("ground"), AIR: lambda: base.say("air")}
 for at, its in STANDS.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
@@ -96,6 +97,8 @@ base.player = 0
 effects_noted.listen()
 sounds_noted.listen()
 panels_noted.listen()
+tanks_noted.listen()
+uc.hook_add(guest.UC_HOOK_CODE, lambda *_: out.append(f"lost all of {uc.reg_read(base.S0):x}") and None, begin=0x382A18, end=0x382A18)   # and goes on
 
 
 class Original:
@@ -106,6 +109,7 @@ class Original:
         for at, text in (base.NAMES | NAMES).items():
             guest.new_name(at, text)
         uc.mem_write(guest.GAME, bytes(0x1C00))
+        tanks_noted.begin()
         listeners = room(8)                                           # two who hear of it when her energy changes
         for i in range(2):
             guest.put(listeners + 4 * i, room(12))
@@ -114,6 +118,8 @@ class Original:
         guest.put(0x79B174 + 0x38, bits(0.75), bits(0.5), bits(2), bits(1.5))
         guest.put(0x76F320, room(0xC70))
         self.entity, self.moves, self.items, self.animation, self.other, self.other_life = (room(size) for size in (0x1C8, 0xC00, 0x64, 0x40, 0x1C8, 0xC0))
+        guest.put(guest.GAME + 0xF0, first := room(12))               # by which her Varia Suit is found, where a tank helps in the heat only with it
+        guest.put(first + 8, self.entity)
         self.part = guest.call(0x382AFC, 0) or uc.reg_read(guest.R[0])
         guest.put(self.part + 8, self.entity)
         guest.new_name(self.entity + 0x3C, b"Samus")
@@ -184,6 +190,8 @@ class Original:
             guest.put(entity + 0xA4, 0, angle, 0)
             guest.put(self.box + 0x78, left, 0, right, 0)
             guest.put(self.moves + 0x224, *impacts)
+        elif what == "hers":
+            tanks_noted.take(*given)
         elif what == "flash":
             guest.put(part + 0xE8, *given)
         elif what == "poke":
@@ -265,7 +273,7 @@ class Original:
         for each in (self.looks, self.others_looks):
             out.append("colors " + " ".join(f"{bits(one):x}" for one in colors.get(each, [0] * 8)))
         out.append(" ".join(["speed"] + [f"{word(self.moves + 0x128 + 4 * i):x}" for i in range(3)] + [f"{base.amounts[name]:x}" if name in base.amounts else "-" for name in HAS[:2]]))
-        done = [*out, f"ignores {scene.pop('ignores', 0)}", panels_noted.said()]
+        done = [*out, f"ignores {scene.pop('ignores', 0)}", panels_noted.said(), tanks_noted.said()]
         out.clear()
         return done
 
@@ -285,8 +293,15 @@ def requests(rng):
            f(0, 0, 0, 1.2, -1), a((0, 0, 0, 0, 0, 1)), a((1, 1, 1, 1, 1, 2, 0)), f(1.5, 1), f(0, 0.25, 0.01))
     yield ("scene", a((0, 1)) | a((0, 0, 2)) | a((0, 4)) | a((8, 8, 8, 0)) | a((16, 16, 0)) | a((0, 32)) | a((0, 64)) | a((0, 128)) | a((256, 256, 0)) | a((512, 512, 1536, 0)), f(100, -100, 0, 0.001), f(50, -50, 0),
            a((SIDE, SIDE | 1 << 31, 0, NAN)), f(-300, 20), f(290, 310, 50), f(700, 500), f(1700, 1500), f(1200, 0), f(2000, 333.3), f(3400, 2222.2), f(2400, 0.1))
+    yield "hers", *tanks_noted.drawn(rng, f(99, 99, 299, 0.5, 0, NAN), 0, 0, 0)
     if rng.random() < 0.5:
         yield "flash", f(0, 1.5, 1.2, 0.7, 0.01), f(0, 0.3, 0.1), f(0, 0.1, 0.35, 0.5, 1.4), a((0, 1, 2))
+    if rng.random() < 0.2:                                        # lives on once, and dies the second time
+        yield "hers", 0b11 | a((0, 0, 1)) << 9, bits(99), 0, 0, 0
+        yield "life", f(8, 20, 99), 1
+        for _ in range(2):
+            yield "hit", a((0, 16)) | a((0, 4, 32)), bits(500), a(KINDS), a((0, 8)), f(7, -7), a((0, 1, 2, 3))
+            yield "step", bits(1.5)
     for _ in range(6):
         what = a(("hit", "hit", "hit", "hit", "trigger", "trigger", "trigger", "life", "most", "step", "step", "step", "step", "renew", "die", "reset", "level", "ends", "plays", "lets", "tanks", "flashes", "flashes"))
         damage = a((bits(15), bits(15), bits(14), bits(30), bits(500), bits(0.05), bits(0.1), 0, bits(-5), LEAST, LEAST + 1, NAN))
@@ -324,19 +339,26 @@ def main():
             said.append(its.rstrip("\n"))
         return said
 
-    count = 0
+    count, heat, before = 0, False, 0
     for _ in range(1200):
         theirs = Original()
         send("new")
         for line in (each for _ in range(4) for each in requests(rng)):
             wanted, got = theirs.do(*line), send(*line)
             count += 1
+            if line[0] == "hers":
+                heat, before = line[1] >> 9 & 3 and not line[1] >> 7 & 3 and line[1] & 3 == 3, tanks_noted.found["energy"]
+            if any(each.startswith("lost") for each in wanted) and heat:
+                found["helps in the heat" if tanks_noted.found["energy"] > before else "doesn't in the heat"] += 1
+                heat = False
             found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "spee", "look", "colo")] + [f"{line[0]} {each[:9]}" for each in wanted if each[:7] == "answers"] + ["plays dead" for each in wanted if each[:10] == "plays dead"])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
     for each in ("hears", "died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 4", "strikes", "hit answers 7", "sound", "spikes_pain_01.wav", "spikes_pain_02.wav"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
+    if min(found["helps in the heat"], found["doesn't in the heat"]) < 10 or tanks_noted.found["energy"] < 100 or found["lost"] < tanks_noted.found["energy"] + 200:
+        raise SystemExit(f"hardly any case with a tank or without: {tanks_noted.found}, {found}")
     if panels_noted.found[0, 0, 0, 0] < 30:
         raise SystemExit(f"hardly any case of the panels being locked: {panels_noted.found}")
     print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['died']} deaths, {found['plays']} actions of being hurt")

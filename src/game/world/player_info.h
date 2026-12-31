@@ -32,7 +32,9 @@ class CPlayerInfo : public CTypedObject {
     bool m_ice_first = false;                                        // +0x55, an enemy that is hit may freeze before its AI is asked about the hit
     int32_t m_hazards = 0;                                           // +0x58, how many places of hazard she is in, by the level's scripts
     int32_t m_heat_zones = 0;                                        // +0x5C, how many hot ones
-    // +0x60 not kept, 52 bytes: the three reserve tanks, whose state is on the blackboard
+    // +0x60 not kept, 32 bytes: the three Reserve Tanks (reserve_tanks.h), whose state is on the blackboard
+    bool m_aeion_tank_is_locked = false;                             // +0x80, it doesn't help: by the scene in which she gets the Scan Pulse
+    // +0x84 not kept, 16 bytes: the third of them
 
  private:
     const char* layout() const { return m_layout ? m_layout->name : ""; }   // @ 0x005E3DD0
@@ -46,13 +48,10 @@ class CPlayerInfo : public CTypedObject {
     void add_heat_zone() { ++m_heat_zones; }                         // @ 0x00253B44
     void take_heat_zone() { --m_heat_zones; }                        // @ 0x00253ADC
     void forget_heat_zones() { m_heat_zones = 0; }                   // @ 0x00253A58
-    void fill_life_tank();                                           // @ 0x00253A68
-    void fill_special_energy_tank();                                 // @ 0x00253E54
-    void fill_missile_tank();                                        // @ 0x00253AF0
+    void fill_life_tank();                                           // @ 0x00253A68, 0x00253A94
+    void fill_special_energy_tank();                                 // @ 0x00253E54, 0x00253E80
+    void fill_missile_tank();                                        // @ 0x00253AF0, 0x00253B1C
 };
 CPlayerInfo& player_info();                                          // of the game now
-
-// "LIFE", "SPECIAL_ENERGY" or "MISSILE": nothing unless the player has that one. @ 0x005AC4E8
-void fill_reserve_tank(const char* tank);
 
 }  // namespace msr::game

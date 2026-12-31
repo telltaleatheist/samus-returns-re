@@ -7,7 +7,7 @@ for the two places that fill up only her ammunition or only her energy (0x3A22EC
 
 Stood in for: what the player has of life and items (0x145114's last call, 0x1C895C, 0x1A9FE0), filling her Aeion (0x3BC410; special_energy compares that), the ship's music, that the game is saved (0x26F074; of a station's under which names), after which the ship's
 original's use is ended by the test as ours does by itself, the player's input (0x145164), the actions (0x1E1FF8, 0x203F64, 0x19E888), scripts (0x20F0F0, 0x18406C), the smart object it belongs to, and the
-blackboard's section (0x1C5428). What is heard is compared as both ask for it (sounds_noted.py). That the gun's charge ends (0x2A7CE4), the camera's file stops (0x1344BC) what the lower screen is told (0x480BD8, 0x470424, 0x49ADC8), and an elevator's music and map (0x172CA4, 0x365CF4, 0x508660, 0x50885C, 0x270EA8), which ours leaves out, isn't compared. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+blackboard's section (0x1C5428). What is heard is compared as both ask for it (sounds_noted.py). That the gun's charge ends (0x2A7CE4), the camera's file stops (0x1344BC) what the lower screen is told (0x480BD8, 0x470424, 0x49ADC8, and of Reserve Tanks 0x49C9F8, 0x49BAF4, 0x49D358), and an elevator's music and map (0x172CA4, 0x365CF4, 0x508660, 0x50885C, 0x270EA8), which ours leaves out, isn't compared. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path
@@ -162,6 +162,20 @@ def switches():
     return 0
 
 
+def shows_filled(tank):                                # in the HUD, a Reserve Tank
+    if now["full"] >> 2 * tank & 3 != 3:               # or it was shown as full already
+        now["filled"] |= 1 << tank
+        now["full"] |= 3 << 2 * tank
+        found["a Reserve Tank filled"] += 1
+    return 0
+
+
+def begins_to_fill():                                  # the HUD, if one was used just then: it leaves the upper panel lit alone. Ours has one used before each request to a station
+    panels_noted.now.update(locked=1, lit=(1, 0, 0, 0))
+    found["the HUD fills her at once"] += 1
+    return 0
+
+
 def fills():
     found["Aeion filled"] += word(guest.arg(0) + 0x34) != word(guest.arg(0) + 0x30)
     guest.put(guest.arg(0) + 0x34, word(guest.arg(0) + 0x30))
@@ -174,8 +188,8 @@ def part_of():
 
 for at, its in {0x586048: mixes, 0x5E0D98: mix_of, 0x586214: mix_changes, 0x499C24: asks, 0x270C3C: lambda: 0, 0x1E1FF8: starts, 0x203F64: can_do, 0x19E888: plays, 0x20F0F0: calls_script,
                 0x18406C: calls_any_script, 0x1C895C: lambda: base.real(now["items"].get(guest.said(guest.arg(1)), 0)), 0x1A9FE0: set_item,
-                SET_LIFE: lambda: say(f"life {uc.reg_read(S0):x} {guest.arg(1)}"), 0x145164: ignores, 0x1B21C0: music_is_there, 0x365CF4: own_music, 0x49ADC8: lambda: 0, 0x1AE614: lambda: 0, 0x18F964: lambda: guest.ALLOCATOR, SWITCHED: switches, 0x1B6054: switches, RESTARTED: lambda: say(f"effect {now['effects'][guest.arg(0)]} begins again"), 0x581568: lambda: say(f"effect {now['effects'][guest.arg(0) - 0x14]} begins again"), 0x26F074: saves, 0x1802E0: keeps, 0x3A03CC: lambda: now["there"] and say("script All"), 0x172CA4: lambda: 0, 0x508660: lambda: 0, 0x50885C: lambda: 0, 0x270EA8: lambda: 0, 0x1A4D30: lambda: now["screen"],
-                0x49C9F8: lambda: 0, 0x49BAF4: lambda: 0, 0x49D358: lambda: 0, 0x3BC410: fills, 0x2A7CE4: lambda: 0,
+                SET_LIFE: lambda: say(f"life {uc.reg_read(S0):x} {guest.arg(1)}"), 0x145164: ignores, 0x1B21C0: music_is_there, 0x365CF4: own_music, 0x49ADC8: begins_to_fill, 0x1AE614: lambda: 0, 0x18F964: lambda: guest.ALLOCATOR, SWITCHED: switches, 0x1B6054: switches, RESTARTED: lambda: say(f"effect {now['effects'][guest.arg(0)]} begins again"), 0x581568: lambda: say(f"effect {now['effects'][guest.arg(0) - 0x14]} begins again"), 0x26F074: saves, 0x1802E0: keeps, 0x3A03CC: lambda: now["there"] and say("script All"), 0x172CA4: lambda: 0, 0x508660: lambda: 0, 0x50885C: lambda: 0, 0x270EA8: lambda: 0, 0x1A4D30: lambda: now["screen"],
+                0x49C9F8: lambda: shows_filled(0), 0x49BAF4: lambda: shows_filled(1), 0x49D358: lambda: shows_filled(2), 0x3BC410: fills, 0x2A7CE4: lambda: 0,
                 0x1802CC: lambda: now["camera"], 0x1344BC: lambda: 0, 0x1C5428: section, 0x1A5654: lambda: now["there"],
                 0x1E9878: part_of, 0x1EB828: lambda: 1, FOUND: lambda: say("the thing is told")}.items():
     if at in guest.HOOKS:
@@ -204,6 +218,7 @@ class Original:
             guest.new_name(at, text)
         uc.mem_write(guest.GAME, bytes(0x1C00))
         panels_noted.begin()
+        now["filled"] = now["full"] = 0
         create, size = KINDS[kind]
         self.part, self.thing, self.player, its = room(size), room(0x1C8), room(0x1C8), room(0xD0)
         self.kind = kind
@@ -327,6 +342,7 @@ class Original:
             life, most, tanks, items, speed, input_, deaf, gun = given[:8]
             guest.put(self.life + 0x34, most, life)
             self.keep_tanks(tanks)
+            now["full"] = tanks
             now["items"] = dict(zip(ITEMS, given[8:] if items else (0,) * 6))
             guest.put(self.movement + 0x90, speed)
             guest.put(self.player + 0x13C, self.input if input_ else 0)
@@ -400,7 +416,8 @@ class Original:
         if what in ("use", "leave", "may", "can"):
             lines.append(f"answer {answers}")
         lines.extend(sounds_noted.said())
-        lines.append(panels_noted.said())
+        lines += [panels_noted.said(), f"filled {now['filled']}"]
+        now["filled"] = 0
         part = self.part
         lines.append(f"state {word(word(part + 0xD0) + 8) if word(part + 0xD0) else 8} moves {byte(part + 0x9C)} {word(part + 0xA0):x} {word(part + 0xA4):x} " + " ".join(f"{word(part + at):x}" for at in (0xA8, 0xAC, 0xB0))
                      + f" player {int(word(part + 0xB8) != 0)} timed {byte(part + 0xBC)} {word(part + 0xC0):x} found {byte(part + 0xC4)} active {byte(part + 0xC5)}" + self.more())
@@ -592,6 +609,7 @@ def main(kind="usable", also=()):
         return said
 
     count = 0
+    panels_noted.now["plays"] = kind == "station"        # else nothing could begin to fill
     for _ in range(1500):
         drawn = settings(rng, kind)
         theirs, asked = Original(kind, drawn), []

@@ -27,6 +27,7 @@
 #include "game/world/fx_component.h"
 #include "game/world/pickable_component.h"
 #include "game/world/scenario_entities.h"
+#include "game/world/special_energy_component.h"
 #include "game/world/sub_areas.h"
 
 namespace msr::game {
@@ -94,6 +95,11 @@ void CAbilityScanningPulse::begin(CAbilityComponent& part) {
 }
 
 Color CAbilityScanningPulse::color() const { return {0, 0.33f, 1, 1}; }
+
+bool CAbilityScanningPulse::has_enough_aeion() const {
+    const CSpecialEnergyComponent* const aeion = aeion_of(whose());
+    return aeion && is_enough(aeion->amount());
+}
 
 PictureGroup* CAbilityScanningPulse::pictures() const { return picture_pool().group(m_pictures); }
 

@@ -246,6 +246,7 @@ add_library(msr_game STATIC
   src/game/menus/ingame_menu_aeion.cpp
   src/game/menus/ingame_menu_ammo.cpp
   src/game/menus/ingame_menu_counters.cpp
+  src/game/menus/ingame_menu_tanks.cpp
   src/game/menus/ingame_menu_weapons.cpp
   src/game/menus/metroid_radar.cpp
   src/game/menus/ingame_menu_play.cpp
@@ -343,6 +344,7 @@ add_library(msr_game STATIC
   src/game/world/animation_component.cpp
   src/game/world/callbacks_component.cpp
   src/game/world/inventory_component.cpp
+  src/game/world/reserve_tanks.cpp
   src/game/world/special_energy_component.cpp
   src/game/world/ability.cpp
   src/game/world/ability_component.cpp
@@ -1227,6 +1229,9 @@ target_include_directories(gift_bags_in_play_probe PRIVATE tests/graphics)
 add_executable(gift_page_in_play_probe EXCLUDE_FROM_ALL tests/world/gift_page_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gift_page_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gift_page_in_play_probe PRIVATE tests/graphics)
+add_executable(reserve_tanks_in_play_probe EXCLUDE_FROM_ALL tests/world/reserve_tanks_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(reserve_tanks_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(reserve_tanks_in_play_probe PRIVATE tests/graphics)
 add_executable(file_options_in_play_probe EXCLUDE_FROM_ALL tests/world/file_options_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(file_options_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(file_options_in_play_probe PRIVATE tests/graphics)

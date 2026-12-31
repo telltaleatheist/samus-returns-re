@@ -525,7 +525,7 @@ const std::vector<Native> kGameNatives = {
     {"LockSamusOnMinimap", 0x234038, lock_map},
     {"UnlockSamusOnMinimap", 0x238160, unlock_map},
     {"UnlockAmiiboMenu", 0x2305B8, unlock_amiibo_menu},
-    {"LockAeionReserveTank", 0x237714},
+    {"LockAeionReserveTank", 0x237714, lock_aeion_reserve_tank},
     {"ScanVisitDiscoverEverything", 0x240F60, show_all_of_maps},
     {"CurrentMinimapVisitAndScanAllCells", 0x244FB8, visit_and_scan_all_of_map},
     {"CurrentMinimapVisitAllCells", 0x240A88, visit_all_of_map},

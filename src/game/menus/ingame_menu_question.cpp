@@ -90,8 +90,11 @@ void CIngameMenu::show_map_alone() {
     show_known_areas();
 }
 
-// Left out: the marks on the map (0x004966CC).
-void CIngameMenu::leave_play() { g_menus->set_focus(this, false); }
+void CIngameMenu::leave_play() {
+    m_fill_step = kNothingFills;
+    end_tank_flashes();
+    g_menus->set_focus(this, false);
+}
 
 void CIngameMenu::change_play_b(float seconds) {
     const float shown = step_change(seconds);

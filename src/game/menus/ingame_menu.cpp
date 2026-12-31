@@ -158,7 +158,8 @@ void CIngameMenu::hide_parts_of_hud() {
     keep(upper, {"StatusComposition"_name, "SpecialAbilitiesIconsComposition"_name});
     keep(part_of<CDisplayObjectContainer>(upper, "StatusComposition"), {"EnergyCounter"_name, "EnergyFlare"_name, "EnergyTanksContainerComposition"_name, "SpecialEnergyBarComponents"_name, "FlareSE"_name,
         "SGC_Missile"_name, "MissilesFlare"_name, "SGI_Missile"_name, "MissilesSelection"_name, "SGC_SuperMissile"_name, "SuperMissilesFlare"_name, "SGI_SuperMissile"_name,
-        "SuperMissilesSelection"_name, "SGC_PowerBomb"_name, "PowerBombsFlare"_name, "SGI_PowerBomb"_name, "PowerBombsSelection"_name});
+        "SuperMissilesSelection"_name, "SGC_PowerBomb"_name, "PowerBombsFlare"_name, "SGI_PowerBomb"_name, "PowerBombsSelection"_name,
+        "ReserveTankE"_name, "ReserveTankS"_name, "ReserveTankM"_name, "FlareReserveTankE"_name, "FlareReserveTankA"_name, "FlareReserveTankM"_name});
 }
 
 // Not by the time that has passed. Left out: the amiibo reader, as in the main menu.

@@ -160,4 +160,6 @@ From then on they do as the drop does: its place, its size, shown or not as it b
 - **Used up** (0x3BC088): she needs only to have some; what costs more than she has takes the rest. While it is locked nothing is used up, and an ability gets the answer no.
 - **Filled** by the script function `Fill` (0x3BC3F8) and by the ship (0x2FAD44, 0x3BC410).
 
-**Left out:** her reserve tank of Aeion (the game's +0x170), which fills it once as the last is used up; and what scripts can ask (`Game.GetPlayerSpecialEnergyStatus`, 0x242F34; no script on the cartridge was found that does).
+**Her Reserve Tank of Aeion** fills it once in the very call that would leave her none, so nobody hears of a moment without any ([gift-bags.md](gift-bags.md), "The Reserve Tanks").
+
+**Left out:** what scripts can ask (`Game.GetPlayerSpecialEnergyStatus`, 0x242F34; no script on the cartridge was found that does).
