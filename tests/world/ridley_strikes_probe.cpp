@@ -287,8 +287,8 @@ int main() {
             read_values(words, values);
             std::printf("follows %d\n", ai.may_follow(values));
         }
-        std::printf("wants %d for %x of %x forced %d low %x high %x stands %x turned %d state %d usual %d deaf %d reacts %d\n", int(ai.m_wants), bits(ai.m_moves_so_for), bits(ai.m_is_to_for), ai.m_forced_up,
-                    bits(ai.m_target_low_for), bits(ai.m_target_high_for), bits(ai.m_target_stands_for), ai.m810, int(moves.state), moves.collider() == &usual, input.is_input_ignored(), her_life.m_only_reacts);
+        std::printf("wants %d for %x of %x forced %d low %x high %x stands %x not_down %x turned %d state %d usual %d deaf %d reacts %d\n", int(ai.m_wants), bits(ai.m_moves_so_for), bits(ai.m_is_to_for), ai.m_forced_up,
+                    bits(ai.m_target_low_for), bits(ai.m_target_high_for), bits(ai.m_target_stands_for), bits(ai.m_not_down_for), ai.m810, int(moves.state), moves.collider() == &usual, input.is_input_ignored(), her_life.m_only_reacts);
         done();
     }
 }

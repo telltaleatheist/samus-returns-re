@@ -165,6 +165,16 @@ void CCharClassRidleyAIComponent::after_reading() {
 void CCharClassRidleyAIComponent::add_attacks() {
     using enum CCharClassAttack::Flying;
     constexpr uint32_t kAnywhere = 0, kOnFloor = CAttackPreset_Default::kOnFloor;
+    fill(m_tail_pricks, "TAILPRICKS", "attacktailpricks", kOnly, {preset_of(1, 1, kAnywhere), no_preset(), no_preset()});
+    m_tail_pricks.m_least_distance = 550, m_tail_pricks.m_most_distance = 900;
+    fill(m_tail_pricks_advanced, "TAILPRICKSADVANCED", "attacktailpricksadvanced", kOnly, {no_preset(), preset_of(1, 1, kAnywhere), preset_of(1, 0.5f, kAnywhere)});
+    m_tail_pricks_advanced.m_least_distance = 550, m_tail_pricks_advanced.m_most_distance = 750;
+    m_tail_pricks_advanced.m_shock_wave_radius = m_shock_wave_radius;
+    fill(m_circular_tail, "CIRCULARTAIL", "attackcirculartail", kOnly, {preset_of(2, 1, kAnywhere), preset_of(2, 0.5f, kAnywhere), preset_of(2, 0.25f, kAnywhere)});
+    m_circular_tail.m_after_begin = 2, m_circular_tail.m_most_distance = 1400;
+    fill(m_tail_sweep, "TAILSWEEP", "attacktailsweepinit", kOnly, {no_preset(), preset_of(2, 0.5f, kAnywhere), preset_of(2, 0.25f, kAnywhere)});
+    m_tail_sweep.m_least_distance = 600, m_tail_sweep.m_most_distance = 1800;
+    m_tail_sweep.m_stops_from_wall = m_sweep_stops_from_wall, m_tail_sweep.m_goes_past = m_sweep_goes_past;
     fill(m_fire_balls_air, "FIREBALLSAIR", "attackfireballsair", kOnly, {preset_of(2, 1, kAnywhere), preset_of(2, 0.5f, kAnywhere), preset_of(2, 0.25f, kAnywhere)});
     m_fire_balls_air.m_balls = CCharClassRidleyFireBallsAttack::Balls::kFive, m_fire_balls_air.m_speed = m_fire_balls_air_speed;
     fill(m_landing, "LANDING", "attacklandinginit", kOnly, {no_preset(), preset_of(2, 1, kOnFloor), preset_of(2, 1, kOnFloor)});
@@ -212,6 +222,10 @@ void CRidleyAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     const auto* const own = dynamic_cast<const CCharClassRidleyAIComponent*>(its);
     const auto add = [this](CAttack& attack, const CCharClassAttack* of) { m_attacks.append(&attack), attack.take_settings(of); };
     add(m_fire_balls_air, own ? &own->m_fire_balls_air : nullptr);
+    add(m_tail_pricks, own ? &own->m_tail_pricks : nullptr);
+    add(m_tail_pricks_advanced, own ? &own->m_tail_pricks_advanced : nullptr);
+    add(m_circular_tail, own ? &own->m_circular_tail : nullptr);
+    add(m_tail_sweep, own ? &own->m_tail_sweep : nullptr);
     add(m_fire_ball_ground, own ? &own->m_fire_ball_ground : nullptr);
     add(m_swipe, own ? &own->m_swipe : nullptr);
     add(m_fire_sweep, own ? &own->m_fire_sweep : nullptr);
@@ -251,7 +265,7 @@ void CRidleyAIComponent::begin_play() {
 void CRidleyAIComponent::renew() {
     CBossAIComponent::renew();
     m_moves_so_for = 0, m_is_to_for = -1.0f, m_forced_up = false;
-    m_target_low_for = m_target_high_for = m_target_stands_for = 0;
+    m_target_low_for = m_target_high_for = m_target_stands_for = m_not_down_for = 0;
     m_has_swept_fire = m_has_swept = m_stage_was_seen = false, m_shown_for = -1.0f;
     m_shown_loss = 0;
     for (auto& each : m_colors) std::fill(std::begin(each), std::end(each), 0.0f);
@@ -291,6 +305,7 @@ void CRidleyAIComponent::step_target(float delta) {
     const CMovementComponent* const its = target ? movement_of(*target) : nullptr;
     const bool stands = !its || (canonical(its->real_speed_length - kStands) <= 0 && 0 <= canonical(its->real_speed_length + kStands));
     m_target_stands_for = stands ? canonical(m_target_stands_for + delta) : 0.0f;
+    m_not_down_for = can_come_down(0) ? 0.0f : canonical(m_not_down_for + delta);
 }
 
 bool CRidleyAIComponent::can_come_down(float seconds) const {
@@ -309,10 +324,10 @@ float CRidleyAIComponent::seconds_for(State way) const {
 }
 
 // By the life that he has left, where the settings' name means a share of the most that he can have: so with theirs it is never due.
-bool CRidleyAIComponent::sweep_is_due() const {
+bool CRidleyAIComponent::sweep_is_due(int32_t preset) const {
     const CEntity* const target = target_of(*entity);
     const CLifeComponent* const life = life_of(*entity);
-    if (m_has_swept || m_preset != 1 || !life || !target || !(target->place.place().x < entity->place.place().x) || settings().m_presets <= 2) return false;
+    if (m_has_swept || preset != 1 || !life || !target || !(target->place.place().x < entity->place.place().x) || settings().m_presets <= 2) return false;
     return canonical(settings().m_sweep_forced_from + canonical(life->life() * settings().preset_from(2))) >= life->life();
 }
 
@@ -331,7 +346,7 @@ void CRidleyAIComponent::step_ways(float delta) {
     if (m_wants != moves->state) return;
     m_moves_so_for = canonical(m_moves_so_for + delta);
     if (m_moves_so_for < m_is_to_for) {
-        if (canonical(m_is_to_for * 0.5f) <= m_moves_so_for && moves->state == State::kWalking && sweep_is_due()) m_wants = State::kFlying;
+        if (canonical(m_is_to_for * 0.5f) <= m_moves_so_for && moves->state == State::kWalking && sweep_is_due(m_preset)) m_wants = State::kFlying;
         return;
     }
     const auto* const attacks = dynamic_cast<const CAIAttackComponent*>(entity->way(Way::kAIAttack));
@@ -367,7 +382,17 @@ void CRidleyAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool)
     };
     if (preset == 1 || preset == 2) goes_first([this](const CAttack* each) { return each == &m_landing || each == &m_take_off; });
     if (preset == 2 && !m_has_swept_fire) goes_first([this](const CAttack* each) { return each == &m_fire_sweep; });
+    const CAttack* const last = asked.m_done && !asked.m_done->empty() ? asked.m_done->end()[-1].m_attack : nullptr;
+    if (last != &m_tail_sweep && sweep_is_due(preset)) goes_first([this](const CAttack* each) { return each == &m_tail_sweep; });
     order_varied(asked, preset, 1, 4);
+}
+
+void CRidleyAIComponent::attack_begun(const CAttack& attack) {
+    constexpr float kNear = 1000.0f;                 // where the settings' m_sweep_forced_from is meant
+    CBossAIComponent::attack_begun(attack);
+    const CLifeComponent* const life = life_of(*entity);
+    if (m_has_swept || m_preset != 1 || &attack != &m_tail_sweep || !life || !(entity->place.angles().y < 0) || settings().m_presets <= 2) return;
+    if (canonical(canonical(life->life() * settings().preset_from(2)) + kNear) >= life->life()) m_has_swept = true;
 }
 
 void CRidleyAIComponent::step_looks(float delta) {
@@ -549,6 +574,7 @@ void CRidleyAIComponent::begin_stage() {
             script::push_object(L, *entity);
             script::push_values(L, {m_preset});
             script::call_pushed(L, 2, kTells);
+            if (CEntity* const wave = m_prick_wave.get()) game_entities().delete_later(*wave);   // 0x001D71EC
         }
     }
     const CEntity* const target = target_of(*entity);

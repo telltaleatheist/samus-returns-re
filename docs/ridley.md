@@ -127,6 +127,16 @@ Each belongs to the air or the ground, by a number in its settings, and to some 
 
 **Left out:** in the original there is no sweep, and none goes on, while the Baby is about to drain him (0x5B2990). The draining isn't there, so in ours that rule would keep the sweep away for good once his life is low enough. It belongs to piece 18.
 
+## His tail
+
+`src/game/world/ridley_tail.h`, files 549 and 557 to 559 for the settings, 562 and 570 to 572 for the attacks. All four are for the air. Where the tail itself hurts, and how much, the actions say (the tag "Modify Damage"); any other part of him does the harm of his touch meanwhile.
+
+- **The pricks** (0x5BD3A4) don't come for a Space Jump, for a ball on a steep floor 150 above the ground, nor where he couldn't come down. The tail goes into the ground at step 47 (seen). Running alone doesn't help, as he follows; a jump begun up to 20 steps before it does.
+- **The advanced ones** (0x431540) end with a wave, by event 148, at the tip of the tail. It grows 400 long in a quarter of a second and then runs on at 1,600 a second to the end of the room, so she has to jump over it. It goes only ahead of him. He comes to 400 for them, but 550 to 750 for one who comes toward him; the original asks the speed of her ball for that even while she is on foot (0x5C88D0), and whether that one is an old one then wasn't checked. A new stage takes the wave away (0x348544).
+- **The circular tail** (0x5C1510) is for a Samus who is high up: he couldn't have come down for 2 seconds, she isn't more than 300 above him, and not low since. Or for a ball that hangs on a wall. At event 148 he gives it up if she is less than 200 above the ground by then (0x3E08A0). Before the tail comes round, an area of the action, 1,400 wide and ahead of him, hurts her as his touch does (seen: 50, with her suits).
+- **The sweep** (0x3AF4E8): he goes back a little, and at step 80 he rushes over the ground at some 7,700 a second (seen). He ends it 1,200 past her, by turning, or 1,000 before the end of the room, and there he turns to her if she is behind him (0x3AF3B4). The tail does more harm than his body. Running didn't help, nor did one jump; she got away in a Space Jump that began with him, over him and out of reach of the tail (tried).
+- **The settings' names promise more than is read:** nothing found reads the wave's radius (+0x1F0) or how much room a sweep needs ahead (+0x1E4).
+
 ## What the level's script asks
 
 - As he is made: `AI.bPlaceholder` off and `AI:AddBossCamera("CAM_Ridley")`. As the fight's room begins: `AI:SetBossCamera(true)`, the group of his spawn point on, the Baby linked to his hand.
@@ -139,8 +149,7 @@ Each belongs to the air or the ground, by a number in its settings, and to some 
 
 The rows are those of [area10.md](area10.md), "What is missing".
 
-- **16 and 17** are done, `src/game/world/ridley_attacks.h` and `ridley_fire.h`.
-- **16b, the tail:** how far the wall before him is (0x5A89B8, asked by the sweeps only), and the tail's sweep that is forced (rule 3; when it is due is there).
+- **16, 16b and 17** are done, `src/game/world/ridley_attacks.h`, `ridley_tail.h` and `ridley_fire.h`.
 - **18, the grab and the draining:** rule 2; events 6, 94 and 174; `CRidleyAttackComponent`'s first half, which holds Samus instead of hurting her; the Baby; and that the sweep of fire waits while he is about to be drained ("His fire").
 - **19, from stage to stage:** the scenes, his camera with what event 2 does, event 23, his death.
 
@@ -153,14 +162,16 @@ In the emulator, 2026-12-30, by the same numbers read from both, the attacks cho
 - **The first swipe carries him farther in ours,** 662 units and not 525. Its action has him move times as much on single frames ("Tweak Displacement"), and the original's steps alternate between 0.0324 and 0.0334 seconds, ours are all 1/30.
   With such steps ours came to 548. So it is the step's length and no fault ([timing.md](timing.md), "Where a constant step differs").
 - **Missing in ours:** the camera at a new stage and the scenes `ridley2` and `ridley3`. After `ridley3` the original has the Baby free beside Samus; in ours it stays far off. Samus's life was full again 0.4 seconds after that scene: not explained.
-- **Not compared:** what is missing yet, and what chance chooses.
+- **Not compared:** his tail, what is missing yet, and what chance chooses.
 
 ## Tests
 
 - `ridley_ai` compares with the original's code, over some 20,000 drawn requests: what a hit does, his cries, colors and flash, his touch, how far from her he is to be, the box for the camera, and the flying chase.
 - `ridley_strikes` does so for his attacks, over 40,000 places with one request each: the settings, whether each attack may come, what it does as it begins and ends, which goes first, his turns, his stages, and what follows an action.
 - `ridley_fire` does so for his fire, over some 53,000 requests: where and how fast the balls go, his head, the sweep's distance and passes, and what each ball does at a wall or at somebody.
+- `ridley_tail` does so for his tail, over some 24,000 requests: the settings, whether each may come and from how far, when the circle is given up, how the sweep goes on and ends, the wave, and the sweep that is due.
 - `hung_model` does so for a model that hangs on another, over some 6,000 requests.
 - `ridley_in_play`, `_2`, `_3`: the game itself, with random numbers of its own each: his scene, what it hides and shows, his flight, high up, each weapon, his touch, her beam by the buttons, his colors down to the next stage; then Samus dies, and scene and flight come again. His attacks are held off there.
 - `ridley_strikes_in_play`, `_2`, `_3`: his attacks in the game itself. The stomp, the landing and both swipes each hit Samus as she stands and miss her as she runs, by the buttons; the take-off never hurt her. Both changes of stage, his time in the air and on foot, a Samus high above him, and the stomp after three turns. Her place and which attack may come are set by the test.
 - `ridley_fire_in_play`, `_2`, `_3`: his fire in the game itself. The balls of the air, the big one, the one after each swipe and the sweep each hit Samus as she stands, and miss her as she runs, jumps, or runs under him; her shots do nothing to the small balls; and at the end of his room he stomps.
+- `ridley_tail_in_play`, `_2`, `_3`: his tail in the game itself. The pricks, the advanced ones with their wave, the circle and the sweep each hit Samus as she stays, and miss her as she jumps, falls down in time, or gets over him in a Space Jump. For the circle the test holds her high up.

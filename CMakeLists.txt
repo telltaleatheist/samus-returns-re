@@ -405,6 +405,7 @@ add_library(msr_game STATIC
   src/game/world/ridley_fire.cpp
   src/game/world/ridley_room.cpp
   src/game/world/ridley_storm.cpp
+  src/game/world/ridley_tail.cpp
   src/game/world/queen_attacks.cpp
   src/game/world/queen_combos.cpp
   src/game/world/queen_plasma_arc.cpp
@@ -1155,6 +1156,9 @@ target_include_directories(ridley_in_play_probe PRIVATE tests/graphics)
 add_executable(ridley_fire_in_play_probe EXCLUDE_FROM_ALL tests/world/ridley_fire_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ridley_fire_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ridley_fire_in_play_probe PRIVATE tests/graphics)
+add_executable(ridley_tail_in_play_probe EXCLUDE_FROM_ALL tests/world/ridley_tail_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(ridley_tail_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(ridley_tail_in_play_probe PRIVATE tests/graphics)
 add_executable(ridley_strikes_in_play_probe EXCLUDE_FROM_ALL tests/world/ridley_strikes_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ridley_strikes_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ridley_strikes_in_play_probe PRIVATE tests/graphics)
@@ -1443,6 +1447,8 @@ add_executable(ridley_strikes_probe EXCLUDE_FROM_ALL tests/world/ridley_strikes_
 target_link_libraries(ridley_strikes_probe PRIVATE msr_game)
 add_executable(ridley_fire_probe EXCLUDE_FROM_ALL tests/world/ridley_fire_probe.cpp)
 target_link_libraries(ridley_fire_probe PRIVATE msr_game)
+add_executable(ridley_tail_probe EXCLUDE_FROM_ALL tests/world/ridley_tail_probe.cpp)
+target_link_libraries(ridley_tail_probe PRIVATE msr_game)
 add_executable(ridley_storm_probe EXCLUDE_FROM_ALL tests/world/ridley_storm_probe.cpp)
 target_link_libraries(ridley_storm_probe PRIVATE msr_game)
 add_executable(queen_balls_probe EXCLUDE_FROM_ALL tests/world/queen_balls_probe.cpp)

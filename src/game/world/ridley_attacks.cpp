@@ -38,11 +38,6 @@ CEnemyMovement* movement_of(const CEntity& entity) { return dynamic_cast<CEnemyM
 
 float x_of(const CEntity& entity) { return entity.place.place().x; }
 
-bool is_behind(CEntity& own, const CEntity& target) {
-    const float angle = own.place.angles().y, here = x_of(own), there = x_of(target);
-    return (angle > 0 && there < here) || (angle < 0 && here < there);
-}
-
 void go_over_to(const CEntity& own, State to) {
     CEnemyMovement* const moves = movement_of(own);
     if (!moves) return;
@@ -61,17 +56,12 @@ void distances_from_above(CEntity& own, float* least, float* most) {
     *least = *most = target && is_behind(own, *target) ? std::fabs(canonical(x_of(*target) - x_of(own))) : 0.0f;
 }
 
-// Not a target that is a ball on a steep floor, higher than `high` above the ground of his room; nor one in a Space Jump's spin well above him.
+// Not a ball on a steep floor, nor a target in a Space Jump's spin well above him.
 bool swipe_can_hit(const CEntity& own, float high) {
-    constexpr float kSteep = 0.7f, kAbove = 100.0f;
-    const CRidleyAIComponent* const ai = ridley_of(own);
+    constexpr float kAbove = 100.0f;
     const CEntity* const target = target_of(own);
     if (!target) return true;
-    const float at = target->place.place().y;
-    const auto* const ball = ai ? dynamic_cast<const CMorphBallMovement*>(target->way(Way::kMorphBallMovement)) : nullptr;
-    if (ball && !ball->in_air && ball->kept_touch.m_collider && plane::whole(ball->kept_touch.m_contact.m_normal.y) < plane::whole(kSteep) &&
-        plane::whole(high) < plane::whole(std::fabs(canonical(at - ai->m_room.least.y)))) return false;
-    return !(in_space_jump(*target) && plane::whole(kAbove) < plane::whole(canonical(at - own.place.place().y)));
+    return !is_ball_on_slope(own, *target, high) && !(in_space_jump(*target) && plane::whole(kAbove) < plane::whole(canonical(target->place.place().y - own.place.place().y)));
 }
 
 }  // namespace
@@ -79,6 +69,19 @@ bool swipe_can_hit(const CEntity& own, float high) {
 bool in_space_jump(const CEntity& her) {
     const auto* const samus = dynamic_cast<const CSamusMovement*>(her.way(Way::kSamusMovement));
     return samus && samus->space_jumps > 0 && action_has(her, "Spin Jump");
+}
+
+bool is_behind(CEntity& own, const CEntity& target) {
+    const float angle = own.place.angles().y, here = x_of(own), there = x_of(target);
+    return (angle > 0 && there < here) || (angle < 0 && here < there);
+}
+
+bool is_ball_on_slope(const CEntity& own, const CEntity& target, float high) {
+    constexpr float kSteep = 0.7f;
+    const CRidleyAIComponent* const ai = ridley_of(own);
+    const auto* const ball = ai ? dynamic_cast<const CMorphBallMovement*>(target.way(Way::kMorphBallMovement)) : nullptr;
+    return ball && !ball->in_air && ball->kept_touch.m_collider && plane::whole(ball->kept_touch.m_contact.m_normal.y) < plane::whole(kSteep) &&
+           plane::whole(high) < plane::whole(std::fabs(canonical(target.place.place().y - ai->m_room.least.y)));
 }
 
 CRidleyAttack::~CRidleyAttack() { listen_to(nullptr); }

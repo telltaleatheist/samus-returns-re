@@ -148,5 +148,8 @@ class CRidleyTakeOffAttack : public CRidleyAttack {
 };
 
 bool in_space_jump(const CEntity& her);              // Samus, in its spin. @ 0x005A9F00
+bool is_behind(CEntity& own, const CEntity& target);
+// The target is a ball on a steep floor, higher than `high` above the ground of his room. In 0x005B2DEC, 0x005BCA74, 0x005BD3A4 and 0x005C8774
+bool is_ball_on_slope(const CEntity& own, const CEntity& target, float high);
 
 }  // namespace msr::game

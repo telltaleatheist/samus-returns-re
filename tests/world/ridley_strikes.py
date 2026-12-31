@@ -9,7 +9,7 @@ him stomp or shoot instead (8 and 83 of the same) and whether an attack goes on 
 Stood in for: as in `ridley_ai`, and what all attacks ask first (0x5E19D4: drawn), his movement's change to another way (0x2BC838), its collider and its turn (its table's +0x100, 0x2BC504), her Space Jump
 (0x5A9F00), the start of an attack (0x325124, 0x2E674C) and that he gives his turn up (0x2744D4), the usual order (0x5A1DA8), the start of an action (0x1E1FF8), whether her input counts (0x145164), who plays
 (0x1A5654), his level's script (0x1DE238, 0x20D9EC, 0x17F304, 0x1C3BAC), and his colors (0x349DE4).
-Not run, as ours leaves it out: the attacks of the tail and the grab, and the camera that shows his next stage.
+Not run: the attacks of the tail, which `ridley_tail` has, and, as ours leaves it out, the grab and the camera that shows his next stage.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -158,7 +158,7 @@ class Original(ridley_ai.Original):
 
     def tell_ways(self):
         ai = self.ai
-        host.out.append(f"wants {word(ai + 0xAA4)} for {word(ai + 0xAA8):x} of {word(ai + 0xAAC):x} forced {byte(ai + 0xAB0)} low {word(ai + 0xABC):x} high {word(ai + 0xAC0):x} stands {word(ai + 0xAC4):x} turned "
+        host.out.append(f"wants {word(ai + 0xAA4)} for {word(ai + 0xAA8):x} of {word(ai + 0xAAC):x} forced {byte(ai + 0xAB0)} low {word(ai + 0xABC):x} high {word(ai + 0xAC0):x} stands {word(ai + 0xAC4):x} not_down {word(ai + 0xACC):x} turned "
                         f"{word(ai + 0x810)} state {now['state']} usual {int(now['collider'] == self.usual)} deaf {now['deaf']} reacts {byte(self.her_life + 0x50)}\n")
 
     def values(self, given):
