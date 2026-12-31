@@ -28,6 +28,7 @@
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/menus/display_container.h"
+#include "game/menus/effects.h"
 #include "game/menus/hud.h"
 #include "game/menus/tank_signs.h"
 #include "game/menus/ingame_menu.h"
@@ -1537,6 +1538,17 @@ int main() {
             light.is_fading();                           // makes the effect
             light.m_effects[0]->step(0.0625f);
             show_ingame_part("UpperComposition.StatusComposition.UpperScreenHighlight");
+        } else if (what == "hud_taken") {
+            CIngameMenu& menu = ingame_menu(ingame);
+            CHUD& hud = hud_of(menu);
+            hud.take_abilities();
+            for (CDisplayObject* const each : {static_cast<CDisplayObject*>(menu.m_aeion_parts.get()), static_cast<CDisplayObject*>(menu.m_abilities.get())})
+                for (uint32_t i = 0; i < std::min(each->m_effect_count, 3u); ++i)
+                    if (auto* const shakes = dynamic_cast<ShakeEffect*>(each->m_effects[i]); shakes && shakes->m_time == 0) {
+                        std::printf("%s shakes by %s %g for %g\n", each == menu.m_abilities.get() ? "cross" : "bar", shakes->m_curve.c_str(), double(shakes->m_strength), double(shakes->m_length));
+                        shakes->m_time = 0.25f;
+                    }
+            std::printf("taken %d\n", hud.m_abilities_are_taken);
         } else if (what == "hud_refuses") {
             on_sound_asked = [](const sound::Effect& its, const Vector3*, float, float) {
                 std::printf("heard %s", its.file.c_str());

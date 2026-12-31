@@ -61,6 +61,7 @@ namespace msr::game {
 namespace {
 
 
+const StringId kWeakens("sedebuf");                      // the burst as a blow takes her abilities
 const StringId& her_effect() { static const StringId kIt("specialab"); return kIt; }
 
 bool plays_samus() {
@@ -173,22 +174,42 @@ void CAbilityComponent::begins_to_play(CEntity*) {
 
 void CAbilityComponent::left(ScenarioEntities&) {
     for (const auto& each : m_abilities) each->left();
+    show_weakness(false, false);
 }
 
-// Left out: that her effects and her guns begin anew (0x0026656C, 0x003A8288).
 void CAbilityComponent::player_is_reset(Blackboard&) {
     turn_all_off(true);
     for (const auto& each : m_abilities) each->settle();
     choose(nullptr, false);
     choose_any();
+    show_weakness(false, false);
 }
 
-// Left out: the ball's effect "sedebuf", which nothing ported shows.
 void CAbilityComponent::level_changed() {
     if (!g_game->m13CC) choose(nullptr, true), turn_all_off(true);
     for (const auto& each : m_abilities) each->renew();
     m_button_seconds = 0;
     m_disabled_for = -1.0f;
+    const CEntity* const ball = game_entities().m_second_player.get();
+    if (auto* const effects = ball ? dynamic_cast<CFXComponent*>(ball->way(Way::kFX)) : nullptr) effects->enable(kWeakens, false, true), effects->activate(kWeakens, false, false);
+}
+
+void CAbilityComponent::show_weakness(bool weak, bool ends) {
+    static const StringId kEnds("sereset"), kPart("C01_SPEnergy");
+    const CEntity* const player = game_entities().m_player.get();
+    if (auto* const effects = player ? dynamic_cast<CFXComponent*>(player->way(Way::kFX)) : nullptr) {
+        const StringId& burst = weak ? kWeakens : kEnds;
+        if (HeldEffect* const its = weak || ends ? effects->effect(burst) : nullptr) {
+            effects->enable(burst, true, true);
+            effects->activate(burst, true, false);
+            its->m_object.m_with_scene = entity->drift_factor != 1.0f;
+            its->m_object.m_least_speed = entity->drift_factor;
+        }
+        if (weak) effects->show_weak(0.4f);
+        else effects->end_weak();
+    }
+    for (const EntityHandle& each : {game_entities().m_first_player, game_entities().m_second_player})
+        if (auto* const model = each.get() ? dynamic_cast<CModelUpdaterComponent*>(each.get()->way(Way::kModelUpdater)) : nullptr) model->show_part(kPart, weak);
 }
 
 void CAbilityComponent::turned_off() {
@@ -280,19 +301,19 @@ void CAbilityComponent::cutscene_begins() {
     if (auto* const its = dynamic_cast<CAbilityScanningPulse*>(ability(kPulse)); its && its->is_unlocked()) its->hide(false);
 }
 
-// Left out: her effect "sedebuf", a part of her guns' models, and what the lower screen shows, here and in the next.
 void CAbilityComponent::disable_for(float seconds) {
     if (m_disabled_for <= 0 && seconds > 0) call_script("OnBeginAbilitiesDisabled");
     m_disabled_for = seconds;
-    if (seconds > 0) call_script("OnResetAbilitiesDisabled");   // @ 0x00306BC0
+    if (seconds > 0) show_weakness(true, false), call_script("OnResetAbilitiesDisabled");
     allow(false, true);
-    if (CHUD* const hud = hud_in_play()) hud->m_abilities_are_taken = true;
+    if (CHUD* const hud = hud_in_play()) hud->take_abilities();
 }
 
 void CAbilityComponent::see_whether_allowed(float delta) {
     if (m_disabled_for > 0) {
         m_disabled_for = crt::canonical(m_disabled_for - delta);
         if (m_disabled_for <= 0) {
+            show_weakness(false, true);
             call_script("OnEndAbilitiesDisabled");
             if (CHUD* const hud = hud_in_play()) hud->m_abilities_are_taken = false;
         }

@@ -28,6 +28,7 @@
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/shared_effects.h"
 #include "game/graphics/skeleton.h"
+#include "game/world/ability_component.h"
 #include "game/world/actor_actions.h"
 #include "game/world/actor_class.h"
 #include "game/world/animation_component.h"
@@ -153,6 +154,8 @@ void say_lit(const CFXComponent& part) {
     said += "dissolves ", say_cover(part.m_dissolving);
     said += "and ", say_cover(part.m_dissolving_too);
     said += "hurt", say(part.m_hurt_left), said += part.m_hurt_model ? " 1 " : " 0 ", say_cover(covers[0].held);
+    said += "loses", say(part.m_loss_in), said += part.m_loss_model ? " 1 weak" : " 0 weak", say(part.m_weak_in), said += "\n";
+    for (int i = 1; i < 3; ++i) said += "in ", say_cover(covers[i].held);
 }
 
 // Those that the part keeps, in its order, with what was done to each since the last time; and what became of others.
@@ -213,6 +216,7 @@ HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead, EffectKin
 }
 HeldEffect* SharedEffects::make_cover(const StringId& name, bool in_pass) { return cover(name.c_str(), in_pass); }
 HeldEffect* SharedEffects::hurt_cover() { return covers[0].held; }
+HeldEffect* SharedEffects::loss_cover(bool from_right) { return covers[from_right ? 2 : 1].held; }
 void SharedEffects::begin(HeldEffect* effect) { effect->set_on(true), let_fly(effect); }
 void SharedEffects::let_fly(HeldEffect* effect) {
     for (Taken& each : effects)
@@ -251,6 +255,10 @@ int main() {
     who[2].entity.name = StringId("other");
     game_entities().m_stepped.add(StringId("other"), &who[2].entity);
     game_entities().m_player = EntityHandle(&who[1].entity);
+    game_entities().m_first_player = EntityHandle(&who[0].entity);
+    static CAbilityComponent abilities;                      // of who plays; it stays to the end
+    static CCharClassComponent of_abilities;
+    of_abilities.name = StringId("ABILITY"), abilities.settings = &of_abilities, who[1].entity.parts.append(&abilities);
     std::unique_ptr<CFXComponent> part;
     CCharClassComponent settings;
     std::vector<std::unique_ptr<PartCall>> told;
@@ -287,10 +295,11 @@ int main() {
             case 'N': {                                      // a new part. which: it is told to dissolve, by the texts
                 part.reset();
                 covers.clear();
-                cover("hurt", true);
+                cover("hurt", true), cover("loss", true), cover("loss from the right", true);
                 part = std::make_unique<CFXComponent>();
                 node.m_playing.m28 = nullptr;
                 part->entity = &who[0].entity, part->settings = &settings;
+                who[2].entity.ways[size_t(Way::kFX)] = part.get();
                 who[0].entity.on = false;
                 who[0].entity.ways[size_t(Way::kLife)] = nullptr;
                 went.clear();
@@ -337,6 +346,8 @@ int main() {
                 who[0].entity.on = step.a != 0, who[0].entity.waits_for_group = false;
                 for (const CFXComponent::Kept& each : part->m_kept)
                     if (ParticleSystem* const its = each.m_effect->m_object.particles()) its->m_alive = step.b != 0;
+                if (step.which == 'Y') part->entered(*static_cast<ScenarioEntities*>(nullptr));
+                if (step.which == 'B') abilities.m_disabled_for = float(step.b) - 1, part->begins_to_play(&who[2].entity);
                 if (step.which == 'I') part->turned_on();
                 if (step.which == 'O') part->turned_off();
                 if (step.which == 'A') part->put_away();
@@ -346,6 +357,15 @@ int main() {
                 if (step.which == 'S')                       // as if each that is on had faded halfway by itself
                     for (const Cover& each : covers)
                         if (each.held->m_object.m_on) each.held->m_object.cover()->m_item.m_cover.m_color[3] = each.held->m_object.m_alpha = 0.5f;
+                say_kept(*part);
+                break;
+            case 'F':                                        // she loses Aeion. which: anew, a: how soon it is seen, b: to which side
+                part->show_loss(std::bit_cast<float>(step.a), {std::bit_cast<float>(step.b), 0.5f, 0.25f}, step.which != 0);
+                say_kept(*part);
+                break;
+            case 'Q':                                        // her abilities are gone, or are back
+                if (step.which) part->show_weak(std::bit_cast<float>(step.a));
+                else part->end_weak();
                 say_kept(*part);
                 break;
             case 'T': {                                      // another action. which: it switches effects, by the names in what follows

@@ -323,13 +323,26 @@ def refuses(name, too_little, cannot_stop, taken):
     sc.CALLED[0x16C948] = kept
 
 
+def taken():
+    """A blow takes her abilities (0x4F8900): what of the menu shakes, and how. The shaking itself (0x4A82B0) tests/menus/test_effects.py has."""
+    def shakes():
+        which = {word(word(menu() + at) + 8): name for at, name in ((0x260, "bar"), (0x264, "cross"))}[arg(0)]
+        out.append(f"{which} shakes by {text_at(word(arg(1)))} {ms.as_g(ms.arm.UC_ARM_REG_S0)} for {ms.as_g(ms.arm.UC_ARM_REG_S1)}\n")
+        return 0
+    sc.CALLED[0x4A82B0] = shakes
+    hook = uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=0x4A82B0, end=0x4A82B0)
+    call(0x4F8900, hud())
+    uc.hook_del(hook)
+    out.append(f"taken {uc.mem_read(hud() + 0x390, 1)[0]}\n")
+
+
 def steps(count):
     for _ in range(count):
         call(0x49DFDC, menu(), floats=struct.unpack("<I", struct.pack("<f", 0.0625)))
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_refuses": refuses, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_refuses": refuses, "hud_taken": taken, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
 
 
 def script(number, line):
@@ -554,6 +567,15 @@ def commands():
         for reason in (0, 0), (1, 0), (0, 1):
             for taken in 0, 1:
                 yield "hud_refuses", ability, *reason, taken
+    # Such a blow: the cross shakes, and the bar while it still shows what she lost.
+    for behind in False, True:
+        yield "hud_aeion", 1000, 1000, 0, 1, 1
+        yield "hud_hears", "aeion"
+        yield "hud_steps", 40
+        if behind:
+            yield "hud_aeion", 300, 1000, 0, 1, 1
+            yield "hud_hears", "aeion"
+        yield ("hud_taken",)
     for _ in range(60):
         if rng.random() < 0.7:
             yield "hud_fires", rng.choice(("Missile", "SuperMissile", "PowerBomb", "-")), *(x for most in (rng.choice((0, 24, 99, 255)), rng.choice((0, 10, 30)), rng.choice((0, 5, 15))) for x in (rng.choice((0, most, rng.randint(0, most), rng.randint(0, most))), most))

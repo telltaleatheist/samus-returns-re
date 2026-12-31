@@ -1,5 +1,5 @@
 // The game itself, without a window, with an autoad of Area 4 near the save station: it walks round a block over the shaft. When it sees Samus it gets angry, runs along its path toward her and strikes the ground; the wave
-// takes Aeion of her, and for a time she can use no ability. Out of its sight it loses her. A missile makes it angry too, and a strong one kills it: those hits are made up. With MSR_PICTURES, a folder, pictures are saved
+// takes Aeion of her, and for a time she can use no ability, which is seen on her and on the ball. Out of its sight it loses her. A missile makes it angry too, and a strong one kills it: those hits are made up. With MSR_PICTURES, a folder, pictures are saved
 // there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this. With "black" it is a black one of Area 7, below the area's pools, which are kept as drained. Its shield keeps missiles
 // off until the Beam Burst has heated it through.
 #include <algorithm>
@@ -23,8 +23,11 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_object.h"
+#include "game/graphics/particle_system.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -37,6 +40,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/enemy_shield_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
 #include "game/world/input_component.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
@@ -151,9 +155,9 @@ struct Kind {
     int checks;
     bool has_shield;
 };
-constexpr Kind kPlain{"s040_area4", "ST_SaveStation", "Autoad_004", "fDamageAutoadShockwave", "fDamageSEAutoadShockwave", "fDamageAutoadDisableTime", {5600, -1500}, {4600, -1450}, {4050, -1900}, 5200, -1, 140, 200, "five seconds later it has lost her and walks again", 12, false};
+constexpr Kind kPlain{"s040_area4", "ST_SaveStation", "Autoad_004", "fDamageAutoadShockwave", "fDamageSEAutoadShockwave", "fDamageAutoadDisableTime", {5600, -1500}, {4600, -1450}, {4050, -1900}, 5200, -1, 140, 200, "five seconds later it has lost her and walks again", 16, false};
 // On the black one's ledge, ahead of it; in the hollow under its left end; and on the ledge below its right end.
-constexpr Kind kBlack{"s070_area7", "ST_ChozoUnlockAreaDNA_Checkpoint_001", "AutoadBlack_001", "fDamageAutoadBlackShockwave", "fDamageSEAutoadBlackShockwave", "fDamageAutoadBlackDisableTime", {-15067, -4650}, {-14000, -4040}, {-13632, -4340}, -14600, 1, 30, 200, "from where it can't get to her it lets her go, and walks again", 15, true};
+constexpr Kind kBlack{"s070_area7", "ST_ChozoUnlockAreaDNA_Checkpoint_001", "AutoadBlack_001", "fDamageAutoadBlackShockwave", "fDamageSEAutoadBlackShockwave", "fDamageAutoadBlackDisableTime", {-15067, -4650}, {-14000, -4040}, {-13632, -4340}, -14600, 1, 30, 200, "from where it can't get to her it lets her go, and walks again", 17, true};
 const Kind* its_kind = &kPlain;
 void stands_at(CEntity& samus, const Vector2& at) { samus.put_at(ground_under(samus, {at.x, at.y, samus.place.place().z})); }
 
@@ -190,16 +194,45 @@ void walks(uint32_t frame, CEntity& samus, const Autoad& it) {
     next(frame);
 }
 
+// What is seen on whoever plays of a blow that took Aeion and her abilities.
+struct Shows {
+    bool glows = false;                              // over the model
+    bool sparkles = false;                           // the burst to one side
+    bool weak = false;                               // what stays on her
+    bool shell = false;                              // over the ball, a part of its model
+    explicit Shows(CEntity& whom) {
+        auto* const effects = dynamic_cast<CFXComponent*>(whom.way(Way::kFX));
+        const auto flies = [&](const char* name) {
+            const HeldEffect* const its = effects ? effects->effect(StringId(name)) : nullptr;
+            return its && its->m_object.m_on && its->m_object.particles() && its->m_object.particles()->m_alive;
+        };
+        glows = effects && effects->m_loss_model;
+        sparkles = flies("sedisolvepartl") || flies("sedisolvepartr");
+        weak = flies("sedebufpart");
+        const CEntity* const ball = game_entities().m_second_player.get();
+        const auto* const drawn = ball ? dynamic_cast<const CModelUpdaterComponent*>(ball->way(Way::kModelUpdater)) : nullptr;
+        ModelObject* const model = drawn && drawn->m_held ? drawn->m_held->m_object.m_item->model() : nullptr;
+        const ObjectMeshId* const its = model ? model->find_id(StringId("C01_SPEnergy").hash()) : nullptr;
+        shell = its && its->m_shown;
+    }
+};
+
 // She stands in its sight.
 void strikes(uint32_t frame, CEntity& samus, const Autoad& it) {
     static Seen seen;
     static float energy = 0, aeion = 0;
     static uint32_t hurt = 0;
+    static bool unhurt = false;
     CSpecialEnergyComponent* const hers = aeion_of_player();
     const CAbilityComponent* const abilities = abilities_of_who_plays();
     if (!it || !hers || !abilities) return gives_up("it sees her");
     if (frame == began) return hers->m_most = hers->m_amount = 1000, energy = life_of(samus)->life(), aeion = hers->m_amount, stands_at(samus, its_kind->beside);
     seen.step(frame, it, "strikes");
+    static bool sparkled = false;
+    const Shows shows(samus);
+    if (hurt && frame - hurt <= 20 && (frame - hurt) % 4 == 0) save("weakened_" + std::to_string(frame - hurt));
+    if (hurt) sparkled = sparkled || shows.sparkles;
+    if (!hurt && abilities->m_disabled_for <= 0) unhurt = !shows.glows && !shows.sparkles && !shows.weak && !shows.shell;
     if (!hurt && abilities->m_disabled_for > 0) {
         hurt = frame;
         check(!abilities->m_can_be_used, "she can use no ability from then on");
@@ -212,23 +245,51 @@ void strikes(uint32_t frame, CEntity& samus, const Autoad& it) {
     check(it.ai->m_detected && seen.fastest > 1.5f * walks_at, "it runs faster than it walks");
     check(aeion - hers->m_amount == attack_damage(its_kind->aeion), "the wave takes Aeion of her, once");
     check(energy - life_of(samus)->life() == attack_damage(its_kind->shockwave), "and as much energy as the game's numbers say: none");
+    check(unhurt && shows.glows && sparkled && shows.weak && shows.shell, "a glow runs over her, sparks fly off, and it is seen on her that she has no abilities");
     next(frame);
 }
 
-// She goes where it can't see her.
+void press_down(CEntity& whom, bool last) {
+    static bool held = false;
+    InputListener& to = dynamic_cast<CInputComponent*>(whom.way(Way::kInput))->m_listener;
+    for (const uint64_t key : {kInputStickY, kInputStickYFull}) {
+        if (!held) to.take({key, InputEvent::kPressed, 0.0f, -1});
+        to.take({key, InputEvent::kHeld, 0.0f, -1});
+        if (last) to.take({key, InputEvent::kReleased, 0.0f, 0.0f});
+    }
+    held = !last;
+}
+
+// She goes where it can't see her, and becomes the ball there.
 void loses(uint32_t frame, CEntity& samus, const Autoad& it) {
     static Seen seen;
     static uint32_t lost = 0;
-    const CAbilityComponent* const abilities = abilities_of_who_plays();
+    CAbilityComponent* const abilities = abilities_of_who_plays();
     if (!it || !abilities) return gives_up("it loses her");
-    if (frame == began) return stands_at(samus, its_kind->behind);
+    if (frame == began) return script::call("Game.SetItemAmount", {"Samus", "ITEM_MORPH_BALL", its_kind->has_shield ? 0.0f : 1.0f}), stands_at(samus, its_kind->behind);
     seen.step(frame, it, "loses");
     if (!lost && !it.ai->m_detected) lost = frame;
+    const Shows shows(samus);
+    const bool is_ball = &samus == game_entities().m_second_player.get();
+    if (lost && !its_kind->has_shield) {                 // a second blow, made up; then she becomes the ball
+        const uint32_t since = frame - lost;
+        if (since == 1) abilities->disable_for(2.5f);
+        for (const uint32_t at : {5u, 35u})
+            if (since >= at && since < at + 4) press_down(samus, since == at + 3);
+        if (since == 36) check(!is_ball && shows.glows, "the glow stays on her, though it has run through");
+        if (since == 50) {
+            save("weak_ball");
+            check(is_ball && shows.weak && shows.shell && !shows.glows, "as she becomes the ball it is seen on that, but for the glow");
+            CEntity* const first = game_entities().m_first_player.get();
+            check(first && !Shows(*first).weak && !Shows(*first).glows, "and no more on her");
+        }
+    }
     if (frame > began + 400) return gives_up("it loses her, and she has her abilities again");
     if (!lost || frame < lost + 30 || !abilities->m_can_be_used) return;
     std::printf("  %u: %s; lost after %u steps\n", frame, seen.all.c_str(), lost - began);
     check(lost - began > its_kind->least && lost - began < its_kind->most && it.moves->side_walk == StringId("walk"), its_kind->lost);
     check(abilities->m_disabled_for <= 0, "she can use her abilities again");
+    check(is_ball != its_kind->has_shield && !shows.weak && !shows.shell, "and nothing of it is seen any more");
     next(frame);
 }
 

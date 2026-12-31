@@ -57,7 +57,8 @@ class CHUD : public CDisplayObjectContainer {
     std::array<AbilitySign, kAbilities> m_ability_signs;  // +0x338
     // One of them does nothing: that is heard, and its icon is red for a moment. `cannot_stop`: the Scan Pulse goes on. @ 0x004F9744
     void refuse_ability(const StringId& name, bool too_little, bool cannot_stop);
-    bool m_abilities_are_taken = false;                       // +0x390, by a blow, for a time: another sound. @ 0x004F8900, 0x004F6ED8
+    bool m_abilities_are_taken = false;                       // +0x390, by a blow, for a time: another sound. Off @ 0x004F6ED8
+    void take_abilities();                                    // @ 0x004F8900
     std::array<PartRef<CDisplayObject>, 4> m_cancel_signs;    // +0x368, for all of them at once, which takes two that are on
     std::array<PartRef<CDisplayObject>, 4> m_corners;     // +0x378, above at the left and the right, then below
 

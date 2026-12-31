@@ -50,6 +50,7 @@ class CAbilityComponent : public CComponent {
     void player_is_reset(Blackboard& kept) override;                 // @ 0x0030771C
     void level_changed() override;                                   // @ 0x00306978
     void turned_off() override;                                      // @ 0x003009BC
+    void show_weakness(bool weak, bool ends);                        // on her and her ball; as it `ends` there is a burst. @ 0x00306BC0, 0x00307788
     void step(float delta) override;                                 // @ 0x00309840
     void happened(int16_t kind, NamedValues& with);                  // in an action: 28, the trail of the blow. vtable +0x74. @ 0x003061EC
     int32_t call(FunctionCall& given) override;                      // "AddAbility". @ 0x00309B9C

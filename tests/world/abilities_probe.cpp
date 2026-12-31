@@ -16,7 +16,12 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/held_effect.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/model_object.h"
+#include "game/graphics/particle_system.h"
 #include "game/graphics/picture_pool.h"
+#include "game/graphics/scene.h"
 #include "game/lua/script_garbage.h"
 #include "game/menus/hud.h"
 #include "game/reflection/class_table.h"
@@ -25,7 +30,9 @@
 #include "game/world/action_tags.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/model_component.h"
 #include "game/world/scanning_pulse.h"
 #include "game/world/script_component.h"
 #include "game/world/special_energy_component.h"
@@ -45,6 +52,36 @@ const AbilityKind& kind(uint32_t which) {
     static const AbilityKind kKinds[] = {{StringId("ScanningPulse"), StringId("ITEM_SPECIAL_ENERGY_SCANNING_PULSE")}, {StringId("EnergyWave"), StringId("ITEM_SPECIAL_ENERGY_ENERGY_WAVE")}};
     return kKinds[which];
 }
+
+// What is seen of her or of the ball: effects without particles, and a model of one part. They stay to the end.
+constexpr const char* kEffects[] = {"sedebuf", "sedebufpart", "sereset"};
+struct Looks {
+    CFXComponent* effects = new CFXComponent;
+    HeldModel* model = new HeldModel;
+    explicit Looks(CEntity& of) {
+        of.ways[size_t(Way::kFX)] = effects, effects->entity = &of;
+        auto* const part = new CModelUpdaterComponent;
+        of.ways[size_t(Way::kModelUpdater)] = part, part->entity = &of, part->m_held = model;
+        auto* const object = new ModelObject;
+        object->m_ids.push_back({StringId("C01_SPEnergy")});
+        model->m_object.m_item->m_drawn = object;
+        for (const char* const each : kEffects) {
+            auto* const its = new HeldEffect;
+            its->m_marks = kNoPass;
+            static_cast<EffectInPass&>(its->m_object).m_item->m_drawn = std::calloc(1, sizeof(ParticleSystem));
+            its->m_object.set_on(false);
+            CFXComponent::Kept& kept = effects->m_kept.emplace_back();
+            kept.m_effect = its, kept.m_name = StringId(each);
+        }
+    }
+    void say() const {
+        std::printf(" %x %d", std::bit_cast<uint32_t>(effects->m_weak_in), static_cast<ModelObject*>(model->m_object.m_item->m_drawn)->m_ids[0].m_shown);
+        for (const auto& each : effects->m_kept) {
+            EffectObject& its = each.m_effect->m_object;
+            std::printf(" %d%d%d %x", its.m_on, its.particles()->m_emits, its.m_with_scene, std::bit_cast<uint32_t>(its.m_least_speed));
+        }
+    }
+};
 
 }  // namespace
 
@@ -90,6 +127,7 @@ int main() {
     CInventoryComponent* items = nullptr;
     CSpecialEnergyComponent* aeion = nullptr;
     CAbilityComponent* part = nullptr;
+    Looks *hers = nullptr, *its_own = nullptr;
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream words(line);
         std::string what;
@@ -109,7 +147,10 @@ int main() {
             entity->ways[size_t(Way::kInput)] = input, entity->ways[size_t(Way::kInventory)] = items;
             aeion->settings = &aeion_settings, part->settings = &ability_settings;
             aeion->m_most = aeion->m_amount = 1000;
-            game_entities().m_player = EntityHandle(entity);
+            auto* const ball = new CEntity;
+            ball->on = true, ball->waits_for_group = false;
+            hers = new Looks(*entity), its_own = new Looks(*ball);
+            game_entities().m_player = game_entities().m_first_player = EntityHandle(entity), game_entities().m_second_player = EntityHandle(ball);
             ignores = false, g_game->m_scenario_is_loading = false, g_game->m13CC = true;
             part->m_abilities.push_back(std::make_unique<CAbilityScanningPulse>(kind(0)));
             part->m_abilities.push_back(std::make_unique<CAbility>(kind(1)));
@@ -129,6 +170,11 @@ int main() {
             crt::seed_random(next());
         } else if (what == "disable") {
             part->disable_for(real());
+        } else if (what == "drift") {
+            entity->drift_factor = real();
+        } else if (what == "reset") {
+            Blackboard none;
+            part->player_is_reset(none);
         } else if (what == "unlock") {
             CAbility& its = *part->m_abilities[next()];
             its.unlock(next());
@@ -164,6 +210,7 @@ int main() {
         const auto& pulse = static_cast<const CAbilityScanningPulse&>(*p.m_abilities[0]);
         std::printf("pulse %x %x %x\n", bits(pulse.m_left), bits(pulse.m_shows_for), bits(pulse.m_screams_in));
         say_tanks();
+        std::printf("seen"), hers->say(), its_own->say(), std::puts("");
         std::istringstream asked(std::exchange(sounds_asked, {}));
         for (std::string its; std::getline(asked, its);)
             if (its.find("scream") != std::string::npos || its.find("no_energy") != std::string::npos || its.find("autoad_deactiv_cannot") != std::string::npos) std::puts(its.c_str());

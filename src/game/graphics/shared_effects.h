@@ -60,6 +60,7 @@ class SharedEffects {                                  // @ 0x001A3BEC
     HeldEffect* take(const StringId& name, bool made_ahead = true, EffectKind kind = EffectKind{});   // @ 0x006A3ED0
     HeldEffect* make_cover(const StringId& name, bool in_pass);   // a material to lay on models, on; its textures are looked for among those of models too. In 0x001A3BEC and 0x0026A5E8
     HeldEffect* hurt_cover();                          // the one that all share who flash as they are hurt; null as with `take`
+    HeldEffect* loss_cover(bool from_right);           // the same, as Samus loses Aeion to a wave from that side
     void begin(HeldEffect* effect);                    // it is on, and given back once it is over
     void let_fly(HeldEffect* effect);                  // the second alone. @ 0x001C534C
     void give_back(HeldEffect* effect);                // one that was taken and doesn't fly. @ 0x00142AA4
@@ -69,7 +70,8 @@ class SharedEffects {                                  // @ 0x001A3BEC
 
     // Left out: the damage numbers (its +0x0C to +0x34).
     std::vector<std::unique_ptr<EffectFollower>> m_followers;  // +0x04, the last one made first
-    HeldEffect* m_hurt = nullptr;                      // +0x40, made when first asked for; the original makes it and six more, not used yet, at once
+    HeldEffect* m_hurt = nullptr;                      // +0x40, made when first asked for; the original makes it, the next two and four more, not used yet, at once
+    HeldEffect* m_loss[2]{};                           // +0x54, from the left and from the right
     std::map<uint32_t, std::unique_ptr<EffectPool>> m_pools;   // +0x5C, by the names' hashes
     std::vector<HeldEffect*> m_fired;                  // +0xB4, in order
     std::vector<uint32_t> m_unused;                    // +0x124, pools that nobody asks for any more and that got their last one back

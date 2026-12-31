@@ -27,7 +27,8 @@ class CFXComponent : public CComponent {
     ~CFXComponent() override;                                        // @ 0x0026BBC4
     void renew() override;                                           // @ 0x00265604
     void put_away() override;                                        // @ 0x0026B724
-    void begins_to_play(CEntity*) override {}                        // @ 0x00267434, which has only what a special ability shows
+    void begins_to_play(CEntity* before) override;                   // what lights that one up goes on here. @ 0x00267434
+    void entered(ScenarioEntities&) override;                        // @ 0x00269150
     void turned_on() override;                                       // @ 0x0026A49C
     void turned_off() override;                                      // @ 0x002651D8
     void set_visible(bool visible) override;                         // @ 0x00265544
@@ -37,6 +38,13 @@ class CFXComponent : public CComponent {
     void happened(int16_t kind, NamedValues& with);                  // vtable +0x74. @ 0x00267B7C
     void dissolve(float seconds);                                    // its model, and it bursts. @ 0x00266F50
     void show_hurt(float seconds);                                   // it is lit up. @ 0x002666E8
+
+    // What is seen of Samus and of her ball as a wave takes Aeion from them: a glow that runs over the model, away from where the wave came from, and a burst to that side.
+    // `after` some seconds, or at once. Without `anew` the glow alone, as far as it is. @ 0x00266B14
+    void show_loss(float after, const Vector3& away, bool anew);
+    void end_loss();                                                 // @ 0x00266580
+    void show_weak(float after);                                     // what stays on her while she has no abilities. @ 0x002668FC
+    void end_weak();                                                 // @ 0x0026656C
 
     // From scripts: whether particles are born, and whether it is on.
     void set_all_active(MemoryStream& given);                        // @ 0x002690A0
@@ -83,13 +91,17 @@ class CFXComponent : public CComponent {
     HeldEffect* m_dissolving_too = nullptr;          // +0x90, a second one, such as a glow; only with the first
     StringId m_burst;                                // +0x94, the effect as it begins to dissolve; empty: enemydeath
     bool m_bursts = true;                            // +0x98
+    float m_weak_in = 0.0f;                          // +0xA0, seconds until that is seen
     float m_selected_low_radius = 1000.0f;           // +0xA8
     float m_selected_high_radius = 400.0f;           // +0xAC
-    // +0xB0 not kept, 24 bytes: times of what isn't ported
+    // +0xB0 not kept, 8 bytes: times of what isn't ported
+    float m_loss_in = 0.0f;                          // +0xB8, seconds until it is seen that she loses Aeion
+    Vector3 m_loss_away{0, 0, 0};                    // +0xBC
     const ActionCall::Span* m_tag = nullptr;         // +0xC8, its action's "FX Control", by which effects are switched
     ModelObject* m_hurt_model = nullptr;             // +0xCC, null: it isn't lit up as one that was hurt
     std::vector<StringId> m_hurt_parts;              // +0xD0, +0xD4, the meshes that are; none: all of them
-    // +0xD8 not kept, 20 bytes: other models that something is laid on
+    // +0xD8 not kept, 12 bytes: other models that something is laid on
+    ModelObject* m_loss_model = nullptr;             // +0xE4, what the glow lies on; null: none
 
  private:
     void take_tag(const ActionCall::Span* now);      // what its action has on, from its beginning to its end. In 0x002691B4, and as it ends in 0x002651D8

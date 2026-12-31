@@ -102,6 +102,13 @@ void CIngameMenu::draw_aeion_cost(const Vector2& right) {
 
 void CIngameMenu::show_abilities(bool on) { enable(on, m_abilities, m_aeion_parts); }
 
+// The bar only while it still shows in red what she lost. FIX (A): without those parts the original reads through null.
+void CIngameMenu::shake_abilities() {
+    const String curve("SqooooooszI");
+    if (CDisplayObject* const bar = m_aeion_parts.get(); bar && m_aeion_before > 0) bar->shake(curve, 0.01f, 0.5f);
+    if (CDisplayObject* const cross = m_abilities.get()) cross->shake(curve, 0.01f, 0.5f);
+}
+
 // Less is shown at once, unless the bar grows just then; what is lost goes in red. More is counted up to.
 void CIngameMenu::set_aeion(float has, float most) {
     HudNumber& its = m_aeion;

@@ -297,6 +297,11 @@ void CHUD::refuse_ability(const StringId& name, bool too_little, bool cannot_sto
     }
 }
 
+void CHUD::take_abilities() {
+    m_abilities_are_taken = true;
+    if (m_menu) m_menu->shake_abilities();                   // FIX (A): the original reads through null
+}
+
 // The kind that a shot would use up now stands out.
 void CHUD::show_weapons(bool at_once) {
     if (m_menu) m_menu->show_weapons(at_once);

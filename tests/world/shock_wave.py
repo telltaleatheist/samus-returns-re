@@ -56,6 +56,13 @@ def takes():
     return 0
 
 
+def flashes():
+    """What is seen of her as she loses Aeion: when, and which way it goes."""
+    now["flashes"].append(f"flashes in {uc.reg_read(S0):x} anew {guest.arg(1)} to the {'left' if real(word(guest.arg(2))) < 0 else 'right'}")
+    found["flashes"] += 1
+    return 0
+
+
 def disables():
     now["off"] = uc.reg_read(S0)
     return 0
@@ -65,14 +72,14 @@ class Original:
     def __init__(self):
         guest.begin()
         for at, its in {0x1EB828: lambda: 1, 0x5DE3CC: floor, 0x1D73E0: put_there, 0x1D71EC: lambda: out.append("goes") or 0, HIT: hit, 0x1A5654: lambda: now["player"],
-                        0x144C58: lambda: now["aeion"], 0x270C60: lambda: now["abilities"], 0x168724: takes, 0x305940: disables, 0x266B14: lambda: 0, 0x20F0F0: lambda: 0}.items():
+                        0x144C58: lambda: now["aeion"], 0x270C60: lambda: now["abilities"], 0x168724: takes, 0x305940: disables, 0x266B14: flashes, 0x20F0F0: lambda: 0}.items():
             stand_in(at, its)
         guest.put(guest.GAME + 0x318, scenario := room(0x54C))
         guest.put(scenario + 0x4D8, room(0x10))
         self.entity, self.sender, self.so, self.handle = room(0x1C8), room(0x1C8), room(0xFC), room(0xC)
         guest.put(self.handle, 0, 9, self.sender)
         self.aeion, self.abilities = room(0x3C), room(0xD4)
-        now.update(player=0, aeion=0, abilities=0, her_aeion=self.aeion, off=bits(-1))
+        now.update(flashes=[], player=0, aeion=0, abilities=0, her_aeion=self.aeion, off=bits(-1))
         now["wave"] = self.entity
         self.waves = []
         for table in (0x6D43A0, 0x6D96D8):
@@ -86,6 +93,7 @@ class Original:
         self.those, now["lives"], now["answers"] = [], [], [0] * 4
         for _ in range(4):
             whom, life, side, moves = room(0x1C8), room(0x100), room(0x48), room(0x100)
+            guest.put(whom + 0x194, room(0x108))
             guest.put(life, table := room(0x100))
             guest.put(table + 0x8C, HIT)
             guest.put(side + 8, whom)
@@ -142,6 +150,8 @@ class Original:
             if "goes" in out:                                     # once or twice is the same
                 out[:] = [each for each in out if each != "goes"] + ["goes"]
             out.append(f"far {row(guest.words(self.at + 0x144, 4))} stays {word(self.at + 0xDC):x} she {word(self.aeion + 0x34):x} {now['off']:x}")
+            out.extend(now["flashes"])
+            now["flashes"].clear()
             found["has"] += word(self.aeion + 0x34) != self.had
             found["no"] += now["off"] != bits(-1)
             now["off"] = bits(-1)                         # for a second time to be seen
@@ -189,7 +199,7 @@ def main():
         found.update(each.split()[0] for each in wanted)
         if not alike(wanted, got):
             raise SystemExit(f"request {count}: {line}\n  original " + "\n           ".join(wanted) + "\n  ours     " + "\n           ".join(got))
-    if min(found["hits"], found["goes"]) < 200 or min(found["has"], found["no"]) < 30:
+    if min(found["hits"], found["goes"]) < 200 or min(found["has"], found["no"]) < 30 or found["flashes"] < 30:
         raise SystemExit(f"hardly any of something: {found}")
     print(f"{count} requests alike; it hit someone {found['hits']} times and went {found['goes']} times, took Aeion {found['has']} times and the abilities {found['no']} times")
 

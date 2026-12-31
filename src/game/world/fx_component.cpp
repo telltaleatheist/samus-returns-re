@@ -1,6 +1,7 @@
 #include "game/world/fx_component.h"
 
 #include <algorithm>
+#include <bit>
 #include <string>
 #include <string_view>
 
@@ -16,6 +17,7 @@
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
+#include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -42,6 +44,8 @@ void CFXComponent::declare(Declare<CFXComponent>& d) {
 }
 
 namespace {
+
+const StringId kWeak("sedebufpart"), kLossLeft("sedisolvepartl"), kLossRight("sedisolvepartr");   // as Samus's and the ball's files call them
 
 void isnt_ported(const char* what) { log_once(std::string("An effects part's ") + what + " isn't ported"); }
 
@@ -173,10 +177,14 @@ void CFXComponent::take_tag(const ActionCall::Span* now) {
     m_tag = now;
 }
 
-// Left out: the times of what a special ability shows and of a boss that nothing hurts.
+// Left out: the times of a boss that nothing hurts. The original would also end the glow of a loss here once it is no longer alive, but a material always is.
 void CFXComponent::step(float delta) {
     CComponent::step(delta);
     if (!entity->is_going && !(m_hurt_left > 0 && (m_hurt_left = canonical(m_hurt_left - delta)) > 0)) end_hurt();
+    if (!entity->is_going) {
+        if (m_loss_in > 0 && (m_loss_in = canonical(m_loss_in - delta)) <= 0) show_loss(0, m_loss_away, true);
+        if (m_weak_in > 0 && (m_weak_in = canonical(m_weak_in - delta)) <= 0) show_weak(0);
+    }
     for (const Follower* const each : m_followers) each->step(false);
     take_tag(action_tag(*entity, "FX Control"));
 }
@@ -222,6 +230,7 @@ void CFXComponent::forget(const HeldEffect& effect) {
 }
 
 void CFXComponent::give_back(bool all) {
+    if (entity && game_entities().is_a_player(*entity)) end_loss();
     for (size_t i = 0; i < m_kept.size();) {
         if (!all && m_kept[i].m_lasts) {
             ++i;
@@ -332,6 +341,26 @@ void CFXComponent::put_away() {
     end_hurt();
     end_dissolving();
     give_back(false);
+}
+
+void CFXComponent::entered(ScenarioEntities&) {
+    if (entity && game_entities().is_a_player(*entity)) end_loss();
+    m_weak_in = 0.0f;
+}
+
+// As Samus becomes a ball, and back.
+void CFXComponent::begins_to_play(CEntity* before) {
+    auto* const its = before ? dynamic_cast<CFXComponent*>(before->way(Way::kFX)) : nullptr;
+    if (!its) return;
+    if (std::bit_cast<int32_t>(its->m_hurt_left) > std::bit_cast<int32_t>(0x1p-23f)) show_hurt(its->m_hurt_left), its->end_hurt();
+    if (its->m_loss_model) show_loss(0, {0, 0, 0}, false), its->end_loss();
+    const CAbilityComponent* const abilities = abilities_of_who_plays();
+    if (abilities && abilities->m_disabled_for > 0) {   // FIX (A): the original reads through null
+        its->enable(kWeak, false, false);
+        show_weak(0);
+    } else {
+        end_weak();
+    }
 }
 
 void CFXComponent::turned_on() {
@@ -577,6 +606,58 @@ void CFXComponent::end_hurt() {
     if (HeldEffect* const held = shared_effects().hurt_cover()) held->m_object.cover()->m_item.m_cover.take_off(*m_hurt_model);
     m_hurt_model = nullptr;
 }
+
+void CFXComponent::show_loss(float after, const Vector3& away, bool anew) {
+    m_loss_in = after > 0 ? after : 0.0f;
+    if (after > 0) return void(m_loss_away = away);
+    if (entity->is_going || (m_dissolving && m_dissolving->m_object.m_on)) return;
+    if (const CLifeComponent* const life = life_of(*entity); life && (!life->enabled() || life->m_state == CLifeComponent::State::kDead)) return;
+    ModelObject* const model = drawn_model_of(*entity);
+    if (!model) return;
+    HeldEffect* const covers[] = {shared_effects().loss_cover(false), shared_effects().loss_cover(true)};
+    if (!covers[0] || !covers[1]) return;            // FIX (A): without the files the original reads through null
+    if (m_loss_model)
+        for (HeldEffect* const each : covers) each->m_object.cover()->m_item.m_cover.take_off(*m_loss_model);
+    m_loss_model = model;
+    const bool from_right = !(away.x < 0);
+    if (anew) {
+        for (HeldEffect* const each : covers) each->m_object.restart();
+        HeldEffect* const burst = effect(from_right ? kLossRight : kLossLeft);
+        if (ParticleSystem* const its = burst ? burst->m_object.particles() : nullptr) {
+            burst->set_on(true);
+            burst->m_object.restart();
+            its->set_emits(true);
+            burst->m_object.m_with_scene = entity->drift_factor != 1.0f;
+            burst->m_object.m_least_speed = entity->drift_factor;
+        }
+    }
+    covers[from_right]->m_object.cover()->m_item.lay_on(*model, false);
+}
+
+void CFXComponent::end_loss() {
+    m_loss_in = 0.0f;
+    if (m_loss_model)
+        for (const bool from_right : {false, true})
+            if (HeldEffect* const held = shared_effects().loss_cover(from_right)) held->m_object.cover()->m_item.m_cover.take_off(*m_loss_model);
+    m_loss_model = nullptr;
+    for (const StringId& each : {kLossRight, kLossLeft}) {
+        HeldEffect* const burst = effect(each);
+        ParticleSystem* const its = burst ? burst->m_object.particles() : nullptr;
+        if (!its) continue;
+        burst->set_on(false);
+        burst->m_object.restart();
+        its->set_emits(false);
+    }
+}
+
+void CFXComponent::show_weak(float after) {
+    m_weak_in = after > 0 ? after : 0.0f;
+    if (after > 0) return;
+    enable(kWeak, true, true);
+    activate(kWeak, true, false);
+}
+
+void CFXComponent::end_weak() { enable(kWeak, false, false); }
 
 // FIX (A): what isn't said is 0, where the original takes the kind, the link and whether it is on the floor from what its stack holds.
 void CFXComponent::show_once(NamedValues& with) {

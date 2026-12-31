@@ -7,6 +7,8 @@ Stood in for in the original: the effects themselves and the pool they come from
 model_component.py's models have, the lookup of an entity (0x1C5E0C, 0x1A5654), and the material that a model dissolves with (0x17E190, 0x580EB4, 0x212BB4). Not drawn, as ours leaves them out: effects of another
 kind than particles.
 
+What is seen of Samus and her ball as a wave takes Aeion (0x266B14, 0x266580) and abilities (0x2668FC, 0x26656C) from her, at once and later in the step, and how it goes over to who plays next (0x267434).
+
 Then effects that are kept by name: made, linked and switched by the calls of an actor file (0x26A5E8), by scripts (0x267388, 0x267580, 0x2690A0) and by events, and with their entity, which is turned on (0x26A49C), off, put away,
 renewed (0x265604) and hidden. The part's step switches them too, by the tag "FX Control" of the action at play (0x1ED304, stood in for). Those that go along by themselves (0x24A9A8) do so in the part's step (0x2691B4). After each step all that are kept are compared, in their order, and which fly or are given back (0x142AA4, stood in for).
 
@@ -72,6 +74,8 @@ def taken():
     guest.put(at + 0xF4, bits(1))
     guest.put(at + 0x6C, *(bits(2),) * 3, 7)
     guest.put(at + 0x12C, at)
+    guest.put(at + 0x114, item := room(0x48))
+    guest.put(item + 0x44, at)
     guest.put(at + 0x128, 2)
     guest.put(at + 0x118 + 0xB4, 0xFFFFFFFF)
     uc.mem_write(at + 0x118 + 0xBD, b"\1")
@@ -169,6 +173,20 @@ def model_stands(held):
     return {"place": (matrix[3], matrix[7], matrix[11]), "angles": words(held + 0x60, 3), "scale": words(held + 0x6C, 3), "with_scene": byte(held + 0x10F), "speed": word(held + 0xCC)}
 
 
+def let_emit(on, held):
+    """By its object, or by its particles, which the stand-in has the address of itself for."""
+    def one():
+        of(guest.arg(0) - held)["emits"] = on() == 1
+        return 0
+    return one
+
+
+def burst_restarted():
+    uc.mem_write(guest.arg(0) - 0x14 + 0x111, b"\1")
+    of(guest.arg(0) - 0x14)["emits"] = True
+    return 0
+
+
 def of(at):
     return next(each for each in effects + covers if each["held"] == at)
 
@@ -263,7 +281,7 @@ def tag_of_action():
     return int(scene["tag"] != 0)
 
 
-scene = {"tag": 0}
+scene = {"tag": 0, "weak": 0}
 SCRIPTS = {"SetAllEffectsActive": 0x2690A0, "SetEffectActive": 0x267388, "SetEffectEnabled": 0x267580}
 nothing = (0x1D8124, 0x267A34, 0x16C8BC, 0x16C864, 0x18FDA0, 0x1A3BEC, 0x1B28E8)
 for at, its in ({each: lambda: guest.arg(0) for each in nothing} | {0x1BEDB4: lambda: guest.allocate(guest.arg(0)), 0x6A3ED0: taken, 0x1C534C: begins, 0x1ED304: tag_of_action, 0x19E630: joint, 0x212C44: laid, 0x209B04: taken_off, 0x217874: all_taken_off, 0x588ABC: shown_file, 0x1C5E0C: entity_of_name,
@@ -274,7 +292,11 @@ for at, its in ({each: lambda: guest.arg(0) for each in nothing} | {0x1BEDB4: la
     guest.CALLED[at] = its
     if at not in guest.HOOKS:
         guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
-guest.CALLED[0x1D8124] = lambda: 0
+guest.CALLED[0x1D8124] = lambda: int(guest.arg(1) == scene["entities"][0]["at"])      # is it Samus or the ball
+for at, its in {0x270C60: lambda: scene["weak"], 0x18406C: lambda: 0, 0x581C04: let_emit(lambda: guest.arg(1), 0x14), 0x577320: let_emit(lambda: guest.arg(1), 0), 0x581568: burst_restarted}.items():
+    guest.CALLED[at] = its
+    if at not in guest.HOOKS:
+        guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 uc.hook_del(guest.HOOKS.pop(0x1D1318))                # a text out of a call: the original's own
 uc.hook_add(guest.UC_HOOK_CODE, lambda *_: floors.append(1), begin=0x6B93CC, end=0x6B93CC)   # it is told of a floor
 uc.hook_add(guest.UC_HOOK_CODE, model_made, begin=0x57D564, end=0x57D564)
@@ -318,8 +340,24 @@ class Original(shapes.Original):
                 for its in covers:                       # as if each that is on had faded halfway by itself
                     if byte(its["held"] + 0xE5):
                         guest.put(word(its["held"] + 0x110) + 0x74, bits(0.5))
+            if chr(which) == "Y":                        # another scenario
+                guest.call(0x269150, self.part, 0)
+            if chr(which) == "B":                        # it plays after the last of them, whose part is the same one
+                guest.put(weak := room(0xA0), 0)
+                guest.put(weak + 0x9C, bits(b - 1))
+                scene["weak"] = weak
+                guest.call(0x267434, self.part, scene["entities"][2]["at"])
             if chr(which) in "IOARV":
                 guest.call({"I": 0x26A49C, "O": 0x2651D8, "A": 0x26B724, "R": 0x265604, "V": 0x265544}[chr(which)], self.part, b)
+            return self.kept()
+        if what == "F":                         # she loses Aeion: how soon it is seen, and to which side
+            guest.put(away := room(0xC), b, bits(0.5), bits(0.25))
+            uc.reg_write(guest.arm.UC_ARM_REG_S0, a)
+            guest.call(0x266B14, self.part, which, away)
+            return self.kept()
+        if what == "Q":                         # her abilities are gone, or are back
+            uc.reg_write(guest.arm.UC_ARM_REG_S0, a)
+            guest.call(0x2668FC if which else 0x26656C, self.part)
             return self.kept()
         if what == "T":                         # another action, which may have the tag
             scene["tag"] = 0
@@ -372,6 +410,13 @@ class Original(shapes.Original):
         guest.put(word(0x76F218) + 0x40, shared)
         uc.reg_write(guest.R[0], word(shared + 0x110))
         shown_file()
+        for place, name in (0x54, "loss"), (0x58, "loss from the right"):
+            guest.call(0x194F68, its := room(0x114))
+            cover(its, name)
+            covers[-1]["in"] = True
+            guest.put(word(0x76F218) + place, its)
+            uc.reg_write(guest.R[0], word(its + 0x110))
+            shown_file()
         if given:
             call = room(0x34)
             guest.put(call + 4, word(0x708628))
@@ -468,7 +513,8 @@ class Original(shapes.Original):
     def lit(self):
         """The two materials that it dissolves in, and whether it is lit up as one that was hurt."""
         return [f"dissolves {cover_stands(word(self.part + 0x8C))}", f"and {cover_stands(word(self.part + 0x90))}",
-                f"hurt {word(self.part + 0x78):x} {int(word(self.part + 0xCC) != 0)} {cover_stands(word(word(0x76F218) + 0x40))}"]
+                f"hurt {word(self.part + 0x78):x} {int(word(self.part + 0xCC) != 0)} {cover_stands(word(word(0x76F218) + 0x40))}",
+                f"loses {word(self.part + 0xB8):x} {int(word(self.part + 0xE4) != 0)} weak {word(self.part + 0xA0):x}", *(f"in {cover_stands(word(word(0x76F218) + place))}" for place in (0x54, 0x58))]
 
     def said(self):
         for each in effects:
@@ -524,6 +570,15 @@ def asked(rng):
     """One step with effects that are kept by name: what it is called, and what `do` is given."""
     name = rng.choice((b"left", b"left", b"right", b"third", b"none"))
     flag, three = lambda: rng.random() < 0.5, lambda numbers: [("f", rng.choice(numbers)) for _ in range(3)]
+    if rng.random() < 0.25:                         # what is seen of Samus as a wave takes Aeion and her abilities
+        which = rng.choice("FFFQQB-Y")
+        if which == "F":
+            return "she loses Aeion", dict(what="F", which=int(rng.random() < 0.8), a=bits(rng.choice((0, 0, 0.1, 0.3))), b=bits(rng.choice((-1.5, 0, 0.25))))
+        if which == "Q":
+            return "her abilities", dict(what="Q", which=int(rng.random() < 0.7), a=bits(rng.choice((0, 0.2, 0.4))))
+        return f"own {which}", dict(what="W", which=ord(which), a=1, b=rng.randrange(3))
+    if rng.random() < 0.2:
+        name = rng.choice((b"sedebufpart", b"sedisolvepartl", b"sedisolvepartr"))
     asks = rng.choice(("make", "make", "make", "cover", "link", "size", "view", "starts off", "event", "event", "event", "event", "event", "script", "script", "own", "own", "own", "lit parts"))
     if asks == "event":
         kind = rng.choice((114, 115, 116, 128, 128, 130, 130, 132, 62, 86))
@@ -587,7 +642,7 @@ def kept(rng, both, spots):
         what, step = asked(rng)
         said = both.do(**step)
         found[what] += 1
-        found["kept"] = max(found["kept"], sum(not each.startswith(("flies ", "is given back ", "dissolves ", "and ", "hurt ")) for each in said))
+        found["kept"] = max(found["kept"], sum(not each.startswith(("flies ", "is given back ", "dissolves ", "and ", "hurt ", "loses ", "in ")) for each in said))
         for each in ("flies", "is given back"):
             found[each] += sum(line.startswith(each + " ") for line in said)
 
@@ -626,7 +681,7 @@ def drawn(rng):
                 else:
                     kind, (what, data) = 114, shown_once(rng, how)
                 floors.clear()
-                said = both.do("E", kind, len(data), more=data)[:-3]
+                said = both.do("E", kind, len(data), more=data)[:-6]
                 found["on a floor that is there"] += bool(floors)
                 if len(said) > 1:
                     raise SystemExit("the original shows more than one")

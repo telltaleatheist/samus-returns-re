@@ -1045,7 +1045,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
     Its end takes a quarter of a second (0x1E490C). If more comes meanwhile, only its pitch changes, and it still ends.
   - **A strip in blue at its end** is what the Scan Pulse would take, blinking. Its alpha (+0x2564) is 0, and nothing was found that sets it, so it isn't seen in ours.
   - **It is hidden until she has an ability**, and so is the cross (0x1AF6D4), by the script that begins the HUD. Three functions change its container's color: 0x49883C makes it clear and 0x48ACC0 brings it back, in the scene in which she gets the Scan Pulse
-    (`Game.ScanningPulseTutorialSE_XY`, 0x2401B4), which has emptied her Aeion before; 0x46AA94 makes it blink, which isn't ported.
+    (`Game.ScanningPulseTutorialSE_XY`, 0x2401B4), which has emptied her Aeion before. 0x46AA94 shakes it as a wave takes her abilities ([abilities.md](abilities.md), "What is seen of that blow").
   - **The scene of the Scan Pulse** has four functions for scripts. `Game.ScanningPulseTutorialSE_XY` makes the bar and the cross of her abilities (+0x264) clear, and they come back within a second (0x48ACC0), also while the HUD comes or goes. `..._A` (0x23F5B0, 0x4984B4) shows
     at once what she has. `..._B` (0x23F5D0) fills her up and `..._C` (0x23F5F0, 0x498810) has the bar grow as fast as ever again; no script of the game calls these two, as the message does both itself.
 - **An ability that does nothing** (0x4F9744) has its icon in the cross go red and fade in half a second: to the dark blue of one that can't be used, or for a Scan Pulse that goes on and can't be broken off to its own light blue. When that happens and what is heard is in [abilities.md](abilities.md), "The buttons".
@@ -1074,7 +1074,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 
 **Not ported**, and not seen in ours:
 
-- of the cross of the abilities: how it blinks (0x46AA94), and the circle that fills as she ends two abilities at once (0x4F7CE0);
+- of the cross of the abilities: the circle that fills as she ends two abilities at once (0x4F7CE0);
 - the map (0x5089BC);
 - the signs over the map for what was found (0x47BB30, 0x48ACC0).
 

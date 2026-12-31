@@ -21,6 +21,7 @@
 #include "game/world/faction_component.h"
 #include "game/world/item_life.h"
 #include "game/world/level_shapes.h"
+#include "game/world/fx_component.h"
 #include "game/world/shock_wave.h"
 #include "game/world/special_energy_component.h"
 
@@ -46,6 +47,7 @@ struct Someone {
     Life life;
     CFactionComponent side;
     CEnemyMovement moves;
+    CFXComponent effects;
 };
 
 }  // namespace
@@ -66,6 +68,7 @@ int main() {
         one.life.number = i, one.life.wave = &entity;
         one.life.entity = one.side.entity = one.moves.entity = &one.entity;
         one.entity.ways[size_t(Way::kFaction)] = &one.side;
+        one.entity.ways[size_t(Way::kFX)] = &one.effects, one.effects.entity = &one.entity;
         game_entities().m_stepped.add(one.entity.name, &one.entity);
     }
     her = new Her;
@@ -131,6 +134,8 @@ int main() {
             if (entity.is_going) std::puts("goes"), entity.is_going = false, game_entities().m_going.clear();
             std::printf("far %x %x %x %x stays %x she %x %x\n", bits(wave->m_since), bits(wave->m_far), bits(wave->m_fast), bits(wave->m_open), bits(wave->m_so.m_stays), bits(her->aeion.m_amount), bits(her->abilities.m_disabled_for));
             her->abilities.m_disabled_for = -1;              // for a second time to be seen
+            for (int i = 0; i < 4; ++i)
+                if (float& in = those[i].effects.m_loss_in; in != 0) std::printf("flashes in %x anew 1 to the %s\n", bits(in), those[i].effects.m_loss_away.x < 0 ? "left" : "right"), in = 0;
         }
         const Vector3 at = entity.place.place();
         std::printf("at %x %x\n.\n", bits(at.x), bits(at.y));

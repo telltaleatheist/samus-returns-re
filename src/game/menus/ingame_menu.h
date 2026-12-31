@@ -175,6 +175,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CDisplayObjectContainer> m_aeion_parts;       // +0x260, all of the bar
     void show_abilities(bool on);                         // the cross and the bar. @ 0x001AF6D4
     PartRef<CDisplayObjectContainer> m_abilities;         // +0x264, the cross of her abilities
+    void shake_abilities();                               // and the bar, as a wave takes them from her. @ 0x0046AA94
     AeionBar m_aeion_bar;                                 // +0x268
     MetroidRadar m_radar;                                 // +0x334, one of its widgets in the original
     Minimap m_minimap;                                    // +0x550, one of its widgets in the original

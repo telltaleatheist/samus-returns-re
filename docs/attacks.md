@@ -408,7 +408,7 @@ Whoever touches the autoad itself is hurt as by others.
 
 **The black one's wave** has numbers of its own, with `AutoadBlack` in their names: twice the Aeion, and 10 seconds. It doesn't hurt either.
 
-`autoad` compares its settings, its look, its nodes, the attack and the wave that it asks for with the original's code, on drawn paths, places and times. `autoad_in_play`: the game itself in Area 4. It walks, sees her, gets angry, runs and strikes; she loses the Aeion and her abilities, and no energy; behind a rock she is let go, and has her abilities again; a hit makes it run once more, and it dies. `autoad_black_in_play`: the same with a black one in Area 7, whose shield keeps a missile off until hits that heat it get through.
+`autoad` compares its settings, its look, its nodes, the attack and the wave that it asks for with the original's code, on drawn paths, places and times. `autoad_in_play`: the game itself in Area 4. It walks, sees her, gets angry, runs and strikes; she loses the Aeion and her abilities, which is seen on her and on the ball, and no energy; behind a rock she is let go, and has her abilities again; a hit makes it run once more, and it dies. `autoad_black_in_play`: the same with a black one in Area 7, whose shield keeps a missile off until hits that heat it get through.
 
 ## A shock wave (0x791E7C)
 
@@ -420,7 +420,8 @@ Whoever touches the autoad itself is hurt as by others.
 - **Along the floor**, `CFloorShockWaveComponent` 0x78F14C: it is put on the ground up to 1500 below where it is sent. It reaches only who isn't in the air and whose foot is at most 50 above or below it (0x3C7ED8), so a jump gets over it.
   Its tilt's sign says to which side alone it goes.
 - **It can take Aeion** of Samus, once (+0x10C), and with it her abilities for some seconds (+0x114). Only one that takes Aeion can take the abilities, though she needn't have any left. Both come before its harm is looked at, so a wave without harm does them too.
-- **Left out:** that it follows a joint of its sender (+0xE0), as nothing ported asks for it, and the flash of her as she loses Aeion (0x266B14).
+- **As it takes Aeion** a glow runs over her and sparks fly off ([abilities.md](abilities.md), "What is seen of that blow").
+- **Left out:** that it follows a joint of its sender (+0xE0), as nothing ported asks for it.
 
 Arachnus's stomp sends one ([area2.md](area2.md), "As a ball"), and the autoad.
 

@@ -15,6 +15,7 @@
 #include "game/world/actor_classes.h"
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
@@ -104,11 +105,13 @@ bool CShockWaveComponent::reaches(const CEntity& whom, const Vector3& middle) co
     return ball_meets_box(m_far, at, box_of(whom));
 }
 
-// Her abilities only by a wave that may take Aeion and didn't yet, as in the original. Left out: the flash of her as she loses some (0x00266B14).
+// Her abilities only by a wave that may take Aeion and didn't yet, as in the original.
 void CShockWaveComponent::weaken(CEntity& whom) {
     if (!m_so.m_aeion || m_took_aeion || &whom != game_entities().m_player.get()) return;
     if (CSpecialEnergyComponent* const aeion = aeion_of_player(); aeion && aeion->use(*m_so.m_aeion)) {
         m_took_aeion = true;
+        const Vector3 there = whom.place.place(), at = entity->place.place();
+        if (auto* const effects = dynamic_cast<CFXComponent*>(whom.way(Way::kFX))) effects->show_loss(0.1f, one_long({canonical(there.x - at.x), canonical(there.y - at.y), canonical(there.z - at.z)}), true);
         if (auto* const script = dynamic_cast<CScriptComponent*>(whom.way(Way::kScript))) script->call_own("OnSpecialEnergyLost");
     }
     if (!m_so.m_disables_for || m_disabled) return;

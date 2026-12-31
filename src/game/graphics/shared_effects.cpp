@@ -70,7 +70,8 @@ bool EffectPool::is_whole() const {
 }
 
 SharedEffects::~SharedEffects() {
-    if (m_hurt) give_back(m_hurt);
+    for (HeldEffect* const each : {m_hurt, m_loss[0], m_loss[1]})
+        if (each) give_back(each);
     end_all();
 }
 
@@ -106,6 +107,13 @@ HeldEffect* SharedEffects::hurt_cover() {
     static const StringId kFile("system/engine/models/damage.bcmdl");
     if (!m_hurt) m_hurt = make_cover(kFile, true);
     return m_hurt;
+}
+
+HeldEffect* SharedEffects::loss_cover(bool from_right) {
+    static const StringId kFiles[] = {StringId("system/engine/models/sedisolve.bcmdl"), StringId("system/engine/models/sedisolver.bcmdl")};
+    HeldEffect*& its = m_loss[from_right];
+    if (!its) its = make_cover(kFiles[from_right], true);
+    return its;
 }
 
 void SharedEffects::begin(HeldEffect* effect) {

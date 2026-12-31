@@ -147,6 +147,8 @@ effects_noted.listen()
 
 
 class Original(ab.Original):
+    WITH_EFFECTS = False                                    # it has its own
+
     def __init__(self):
         super().__init__()
         for at, text in NAMES.items():

@@ -115,6 +115,7 @@ class Original(ab.Original):
             guest.call(0x3CBDFC, self.drift)
         else:
             lines = super().do(what, *given)
+            lines = [each for each in lines if not each.startswith("seen ")]     # what a blow shows: tests/world/abilities.py
         w = lambda at: f"{word(at):x}"                      # noqa: E731
         return lines + [f"drift {byte(self.drift + 0x148)} {w(self.drift + 0x14C)}", "slows " + " ".join(w(self.slows + at) for at in range(0x30, 0x60, 4)), f"time {w(TIME)} pitch {w(self.sounds + 0x1D3C)} look {ab.now['look']}", *noted]
 

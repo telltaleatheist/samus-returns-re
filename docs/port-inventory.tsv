@@ -6384,19 +6384,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026616C	64		create	913	graphics-engine	high	class 0079AEA8: create	src/game/world/fx_component.h CFXComponent	registrations	
 002661AC	92	8		913	graphics-engine	high	file 913: between 0026616C and 0026656C	src/game/world/fx_component.cpp CFXComponent::give_back	fleech_swarm_in_play	
 00266208	868	12		913	graphics-engine	high	file 913: between 0026616C and 0026656C	src/game/world/fx_component.cpp CFXComponent::keep	fx_component	
-0026656C	20	4		913	graphics-engine	high	file 913: reads its variable 0075E208			
-00266580	360	20		913	graphics-engine	high	file 913: reads its variable 0075E218			
+0026656C	20	4		913	graphics-engine	high	file 913: reads its variable 0075E208	src/game/world/fx_component.cpp CFXComponent::end_weak	fx_component autoad_in_play	
+00266580	360	20		913	graphics-engine	high	file 913: reads its variable 0075E218	src/game/world/fx_component.cpp CFXComponent::end_loss	fx_component autoad_in_play	
 002666E8	532	8		913	graphics-engine	high	file 913: between 00266580 and 002668FC	src/game/world/fx_component.cpp CFXComponent::show_hurt	fx_component	
-002668FC	80	8		913	graphics-engine	high	file 913: reads its variable 0075E208			
+002668FC	80	8		913	graphics-engine	high	file 913: reads its variable 0075E208	src/game/world/fx_component.cpp CFXComponent::show_weak	fx_component autoad_in_play	
 0026694C	456	16		913	graphics-engine	high	file 913: between 002668FC and 00266B14			
-00266B14	932	24		913	graphics-engine	high	file 913: reads its variable 0075E218			
+00266B14	932	24		913	graphics-engine	high	file 913: reads its variable 0075E218	src/game/world/fx_component.cpp CFXComponent::show_loss	fx_component autoad_in_play	
 00266EB8	152	4		913	graphics-engine	high	file 913: between 00266B14 and 00266F50	src/game/world/fx_component.cpp CFXComponent::end_dissolving	fx_component effect_in_level	
 00266F50	656	28		913	graphics-engine	high	file 913: reads its variable 0079AEC8	src/game/world/fx_component.cpp CFXComponent::dissolve	fx_component effect_in_level	
 002671E0	336	8		913	graphics-engine	high	file 913: between 00266F50 and 00267388	src/game/world/fx_component.cpp CFXComponent::forget	fx_component	
 00267330	88			913	graphics-engine	high	file 913: between 00266F50 and 00267388	src/game/world/fx_component.cpp CFXComponent::end_and_let_go	frozen_in_play	
 00267388	100	4		913	graphics-engine	high	class 0079AEA8: accessor	src/game/world/fx_component.cpp CFXComponent::set_active	fx_component	
 002673EC	72	8		913	graphics-engine	high	file 913: between 00267388 and 00267434	src/game/world/fx_component.cpp CFXComponent::end_and_let_go	frozen_in_play	
-00267434	332	44		913	graphics-engine	high	class 0079AEA8: vtable			
+00267434	332	44		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::begins_to_play	fx_component autoad_in_play	
 00267580	108	4		913	graphics-engine	high	class 0079AEA8: accessor	src/game/world/fx_component.cpp CFXComponent::set_enabled	fx_component	
 002675EC	108			913	graphics-engine	high	file 913: between 00267580 and 0026787C			
 00267658	172	4		913	graphics-engine	high	file 913: between 00267580 and 0026787C			
@@ -6405,7 +6405,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00267A34	328	8		913	graphics-engine	high	file 913: between 0026787C and 00267B7C			
 00267B7C	5412	200		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.h CFXComponent::happened		
 002690A0	176	4		913	graphics-engine	high	class 0079AEA8: accessor	src/game/world/fx_component.cpp CFXComponent::set_all_active	fx_component	
-00269150	64	8		913	graphics-engine	high	class 0079AEA8: vtable			
+00269150	64	8		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::entered	fx_component	
 00269190	36			913	graphics-engine	high	file 913: between 00269150 and 002691B4			
 002691B4	3528	56		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::step	fx_component wallfires_in_play	
 00269F7C	868	76		913	graphics-engine	high	file 913: between 002691B4 and 0026A470	src/game/world/fx_component.cpp CFXComponent::put_on_floor	fx_component	
@@ -9354,7 +9354,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00306A6C	16			128	sdk	high	Thumb code: only the libraries have any			
 00306A7C	308	8		128	sdk	high	Thumb code: only the libraries have any			
 00306BB0	16	2		128	sdk	high	Thumb code: only the libraries have any			
-00306BC0	344	28		128	samus	high	file 128: reads its variable 0070E1C0	src/game/world/ability_component.cpp CAbilityComponent::disable_for	abilities autoad_in_play	
+00306BC0	344	28		128	samus	high	file 128: reads its variable 0070E1C0	src/game/world/ability_component.cpp CAbilityComponent::show_weakness	abilities autoad_in_play	
 00306D18	40	4			sdk	high	Thumb code: only the libraries have any			
 00306D40	12				sdk	high	Thumb code: only the libraries have any			
 00306D4C	1524	60		725	samus	high	file 725: reads its variable 00791554	src/game/world/ball_inside.cpp CMorphBallMovement::hold_inside	queen_mouth queen_mouth_in_play	00307340
@@ -9368,7 +9368,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030761C	132	4		128	samus	high	class 0077A658: accessor	src/game/world/ability_component.cpp choose_ability		
 003076A0	124	10		128	sdk	high	Thumb code: only the libraries have any			
 0030771C	108			128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp player_is_reset		00307788
-00307788	284	12		128	samus	high	file 128: reads its variable 0070E1C0			
+00307788	284	12		128	samus	high	file 128: reads its variable 0070E1C0	src/game/world/ability_component.cpp CAbilityComponent::show_weakness	abilities autoad_in_play	
 003078A4	16	4		128	sdk	high	Thumb code: only the libraries have any			
 003078B4	96	12		128	sdk	high	Thumb code: only the libraries have any			
 00307914	52	6		128	sdk	high	Thumb code: only the libraries have any			
@@ -15006,7 +15006,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004563F4	152	4		815	gui	high	file 815: between 00455BE8 and 0045648C			
 0045648C	81608	8860		815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu.h CIngameMenu::on_start		
 0046A354	1856	108		815	gui	high	file 815: reads its variable 0079530C	src/game/menus/ingame_menu_ride.cpp enter_ride	ride_state_of_the_dump elevator_in_play	
-0046AA94	196	24		815	gui	high	file 815: between 0046A354 and 0046B470			
+0046AA94	196	24		815	gui	high	file 815: between 0046A354 and 0046B470	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::shake_abilities	hud_of_the_dump autoad_in_play	
 0046AB58	2328	96		815	gui	high	file 815: between 0046A354 and 0046B470	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 0046B470	144	20		815	gui	high	file 815: reads its variable 00755564	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::go_back_world_map	world_map_page_of_the_dump pause_in_play	
 0046B500	16			815	gui	high	file 815: between 0046B470 and 0046B510			0046B510
@@ -16094,7 +16094,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F888C	40			945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp show_weapons	weapon_buttons_of_the_dump, lower_screen_in_play	
 004F88B4	8			945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::change_harm	hud_of_the_dump	
 004F88BC	68	4		945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::on_start	hud_of_the_dump	
-004F8900	48			945	gui	high	file 945: between 004F7CC8 and 004F8930			004F8930
+004F8900	48			945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::take_abilities	hud_of_the_dump autoad_in_play	004F8930
 004F8930	3036	76		945	gui	high	file 945: reads its variable 0079C69C	src/game/menus/hud.cpp show_abilities	pulse_in_first_level	
 004F950C	8			945	gui	high	file 945: between 004F8930 and 004F9744			
 004F9514	24			945	gui	high	file 945: between 004F8930 and 004F9744	src/game/menus/hud.cpp CHUD::step_harm	hud_of_the_dump	

@@ -24,6 +24,15 @@ Which it should be is found anew (0x5946A4) when she gets or loses the item, and
 
 **A blow can take them from her for some seconds** (0x305940), as the autoad's shock wave does. Those that are on go off at once. A second blow begins the time anew. The scripts hear when it begins, at each new blow, and when it is over.
 
+**What is seen of that blow:**
+
+- **As the wave takes Aeion,** a tenth of a second later a glow runs over her within a second, `sedisolve.bcmdl`, and sparks fly off her to the side that the wave went to (0x266B14, "sedisolvepartl" and "sedisolvepartr"). There is a glow for each side, too.
+  It lies on her until she goes to another place or becomes the ball, though by then it has run through: what would take it off asks whether its material is still "alive", and a material always is (0x2691B4).
+- **As it takes her abilities,** a burst (0x306BC0, "sedebuf"). 0.4 seconds later something stays on her (0x2668FC, "sedebufpart"), and the ball's model has a shell of its own shown, "C01_SPEnergy", which only the ball's three models have.
+- **In the HUD** the cross of her abilities shakes for half a second, and the bar if it still shows in red what she lost (0x4F8900, 0x46AA94).
+- **As they come back,** another burst, "sereset" (0x307788), and the rest goes off. In another place, or as she begins anew, it goes off without it.
+- **As she becomes the ball or stands up** it goes on on that one (0x267434). The glow would go over, too. But the ball isn't in play yet at that moment, and so gets none (0x1E0E34).
+
 ## The buttons
 
 - **Choosing** (0x301174): up is the Scan Pulse, down the Phase Drift, left the Lightning Armor, right the Beam Burst. One that she lacks can't be chosen (0x307364). Another one than before is heard: her script's `OnAbilityTypeChanged` takes one of a few sounds by a random number. With none in use the first that she has is taken as she gets an item (0x308ED4), in the order right, left, down, up.
@@ -111,11 +120,11 @@ Both this and the Beam Burst can be on at once: a shot of the burst then has ano
 - **A model over the whole screen in the Phase Drift,** "fsclock", which her part makes (0x4035CC). It is made turned off and not shown, and what is called later only fades its color (0x403E9C). Nothing found turns it on, so it isn't seen. The emulator agrees (2026-12-29): over some 42 pictures, from a drift's begin through its end, it wasn't seen, and it stayed off and not shown at every look. How the world looks in the drift is in [graphics.md](graphics.md), "While time is slowed".
 
 - That a hold ends her abilities (0x3084C0, 0x308480, 0x306054, 0x307340), and that her guns and her aim hear of a choice (0x2BE470, 0x33DD6C, 0x2BFD5C, 0x2BFD6C, 0x2BF110).
-- What is seen while a blow has taken them from her: the effect "sedebuf", a part of her guns' models, and the lower screen (0x4F8900, 0x4F6ED8, 0x4FC730).
+- While a blow has taken them from her, a red light on the lower screen (0x4F7808), and the end of a sound that the menu's screen plays (0x4FC730).
 
 ## How it was compared
 
-- **`abilities`:** her part with the Scan Pulse and a plain ability, given drawn buttons, Aeion, items, interruptions and blows that take them from her for a time, against the original's whole step: which is chosen, each one's state and time, the refusals and what is heard of them, which of her scripts are called, her Aeion, and how long the pulse and its blocks last. Without effects, pictures, a map or blocks.
+- **`abilities`:** her part with the Scan Pulse and a plain ability, given drawn buttons, Aeion, items, interruptions and blows that take them from her for a time, against the original's whole step: which is chosen, each one's state and time, the refusals and what is heard of them, which of her scripts are called, her Aeion, how long the pulse and its blocks last, and what her effects and the ball's shell are told as a blow takes the abilities. Without pictures, a map or blocks.
 - **`beam_burst`:** the Beam Burst with her gun part, in drawn steps, presses, beams, amounts of Aeion, choices, cutscenes and changes to the ball and back: its state, her Aeion, what the gun is asked to fire, sounds, scripts, and all that is told to the three effects. Also what the guns show at their muzzles and the color of her cannon ([shots.md](shots.md), "At the muzzle"). The shots themselves are in `beam_guns`.
 - **`beam_burst_in_play`:** Area 3, by a gamepad and the keyboard: it is chosen, goes on and off and costs Aeion, kills an adamant gravitt, whose shield the same beam alone only warms, and a ramulken.
 - **`phase_drift`:** the Phase Drift beside the Scan Pulse in her part's whole step, with drawn buttons, Aeion, interruptions, bosses, crossings, modes of the game and steps of four lengths: its state and price, how fast time goes and the pitch, bit by bit, the sounds that are asked for, and the scripts.
