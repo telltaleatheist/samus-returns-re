@@ -135,4 +135,5 @@ It jumps back from her (in 0x317BF0, 0x5AEBD8) with "abusejumpback" if it has at
 ## What is missing
 
 - **The burst at its mouth** and the place of the glow weren't compared with the original, only written after it. The glow was looked at in play.
+- **How long the anger and "attackturn180" warn** was timed in ours alone. That it is as short in the original follows from the files, which give the lengths; seen there it wasn't.
 - Tried only in the test beside the original, not in the game: both jumps back and the stagger; that the bite and the tail leave a ball alone, the leap a clinging one, and the slap's places.
