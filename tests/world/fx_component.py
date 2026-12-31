@@ -58,6 +58,20 @@ def s(i):
     return uc.reg_read(guest.arm.UC_ARM_REG_S0 + i)
 
 
+class Hanging(str):
+    """What is said of a kept effect that hangs on something. Its size is compared within 0.001: the original gives it another one only when that is off by more
+    (0x195264 in 0x194FC4, and 0x1B7138, both by the number at 0x6C85A0), so which of two that near it has depends on when it was last worked out."""
+    __hash__ = str.__hash__
+
+    def __eq__(self, other):
+        mine, its = self.split(" "), other.split(" ")       # the last seven: the size, and four of how it fades
+        return len(mine) == len(its) and mine[:-7] + mine[-4:] == its[:-7] + its[-4:] and all(
+            a == b or abs(real(int(a, 16)) - real(int(b, 16))) <= 0.001 for a, b in zip(mine[-7:-4], its[-7:-4]))
+
+    def __ne__(self, other):
+        return not self == other
+
+
 # --- the original's side: an effect that only keeps what it is told ------------------------------------------------------------
 
 def taken():
@@ -511,9 +525,8 @@ class Original(shapes.Original):
             if "model" in its and not hangs:
                 its |= model_stands(held)
             flags = [*uc.mem_read(row + 4, 4), byte(held + 0xE5), byte(held + 0xE4), *((0, 0) if "model" in its else uc.mem_read(held + 0x111, 2)), byte(held + 0xE3), byte(held + 0x10D), its.get("emits"), hangs]
-            size = [int(real(each) * 100 + 0.5) for each in words(held + 0x6C, 3)] if hangs else words(held + 0x6C, 3)   # of what hangs in hundredths: it is worked out again only when it is off by 0.001
-            numbers = [*size, word(held + 0x104), word(held + 0xF8), word(held + 0xFC), word(held + 0x100), *(() if hangs else (*its["place"], *its["angles"]))]
-            said.append(" ".join([guest.said(names + 4 * i), *(str(int(bool(flag))) for flag in flags), *(f"{n:x}" for n in numbers)]))
+            numbers = [*words(held + 0x6C, 3), word(held + 0x104), word(held + 0xF8), word(held + 0xFC), word(held + 0x100), *(() if hangs else (*its["place"], *its["angles"]))]
+            said.append((Hanging if hangs else str)(" ".join([guest.said(names + 4 * i), *(str(int(bool(flag))) for flag in flags), *(f"{n:x}" for n in numbers)])))
             if "model" not in its:
                 uc.mem_write(held + 0x111, b"\0")
         return said + self.lit()

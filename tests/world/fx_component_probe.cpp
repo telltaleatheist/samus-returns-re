@@ -174,13 +174,8 @@ void say_kept(CFXComponent& part) {
         for (const bool flag : {each.m_was_on, each.m_was_shown, each.m_lasts, each.m_starts_off, object.m_on, object.m_shown, particles && particles->m_first, particles && particles->m_off_at_end, object.m_can_be_unseen, object.m_off_after_fade,
                                 particles && particles->m_item->effect()->m_emits, each.m_effect->m_attachment.m_carrier != nullptr})
             said += flag ? " 1" : " 0";
-        if (each.m_effect->m_attachment.m_carrier) {        // of what goes along as it is kept, worked out or not, in hundredths: when it was, may be another time as long as it is hardly off
-            const Vector3& its = object.m_place.m_scale;
-            for (const float one : {its.x, its.y, its.z}) say(uint32_t(double(one) * 100 + 0.5));
-        } else {
-            const Vector3 scale = object.m_place.scale();
-            say(scale.x, scale.y, scale.z);
-        }
+        const Vector3 scale = each.m_effect->m_attachment.m_carrier ? object.m_place.m_scale : object.m_place.scale();   // of what goes along as it is kept, worked out or not
+        say(scale.x, scale.y, scale.z);
         say(object.m_fade_to, object.m_fade_seconds, object.m_fade_left, object.m_fade_from);
         if (!each.m_effect->m_attachment.m_carrier)
             for (const Vector3& v : {object.m_place.place(), object.m_place.angles()}) say(v.x, v.y, v.z);
