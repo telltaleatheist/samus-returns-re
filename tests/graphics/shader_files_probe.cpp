@@ -1,6 +1,7 @@
 // Shader files as our program reads them, for shader_files.py. Without arguments the files come from stdin, each after its
 // size; with a dump and an empty folder for saves, the program's own list of shaders is filled from the dump.
 #include <cstdio>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -44,7 +45,8 @@ int from_dump(const char* dump, const char* folder) {
     const auto saves = open_save_files(folder);
     const auto files = file::start_files(rom.get(), saves.get());
     const auto resources = resource::start_resources(&files->devices);
-    ShaderList shaders(files->devices, *resources);
+    auto list = std::make_unique<ShaderList>(files->devices, *resources);
+    ShaderList& shaders = *list;
     shaders.read_materials();
     for (const std::string& name : files->devices.files("rom:system/shd")) {
         const std::string stem = name.substr(0, name.find("_ctr."));
@@ -60,6 +62,16 @@ int from_dump(const char* dump, const char* folder) {
     }
     std::printf("named\n");
     std::printf("missing %s\n", shaders.ask("no_such_shader") ? "found" : "none");
+    shaders.give_back(shaders.find(StringId("system/shd/pp_mixer_ctr.bshdat")));
+    shaders.give_back(shaders.find(StringId("system/shd/pp_mixer_ctr.bshdat")));
+    const auto loaded = [&] {
+        int count = 0;
+        for (const std::string& name : files->devices.files("rom:system/shd")) count += resources->find(StringId(("system/shd/" + name).c_str()).hash()) != nullptr;
+        return count;
+    };
+    const int before = loaded();
+    list.reset();
+    std::printf("held %d, after it %d\n", before, loaded());
     return 0;
 }
 

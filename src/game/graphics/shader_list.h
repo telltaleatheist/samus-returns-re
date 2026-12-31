@@ -42,6 +42,9 @@ const ProgramNumber* number_named(const Shader& shader, const char* name);   // 
 class ShaderList {
  public:
     ShaderList(file::Registry& devices, resource::ResourceManager& resources) : devices_(&devices), resources_(&resources) {}
+    ~ShaderList();                                          // gives back what read_materials() took, and what nobody uses. The original's list is never destroyed
+    ShaderList(const ShaderList&) = delete;
+    ShaderList& operator=(const ShaderList&) = delete;
     void read_materials();                                  // @ 0x001129E8 and 0x0013E284: the files whose names begin with mp_
     Shader* read_material(const std::string& name);         // one of them, kept by its name alone
     // A shader named by its file's path, read when it is first asked for. Null when neither it nor "error" can be read. Each
@@ -71,6 +74,7 @@ class ShaderList {
     resource::ResourceManager* resources_;
     std::unordered_map<uint32_t, std::unique_ptr<Shader>> shaders_;   // by their names' hashes
     std::vector<std::unique_ptr<Shader>> unused_;
+    std::vector<Shader*> materials_;                                  // what read_materials() took, once for each file
     int32_t next_number_ = 1;                                         // the original's at 0x38
     std::unordered_map<uint32_t, ShaderFile*> read_;                  // what is loaded now, by the resources' names
     std::vector<std::unique_ptr<ShaderFile>> files_;                  // all there ever were: the program chosen last may be from one given back

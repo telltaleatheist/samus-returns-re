@@ -19,11 +19,18 @@ VertexProgram* program_of(const Shader& shader) { return shader.m_file ? shader.
 const ProgramNumber* number_named(const Shader& shader, const char* name) { return shader.m_file ? shader.m_file->number(name, shader.m_program) : nullptr; }
 const ProgramNumber* number_of(const Shader& shader, uint32_t id) { return shader.m_file ? shader.m_file->number(id, shader.m_program) : nullptr; }
 
+ShaderList::~ShaderList() {
+    for (Shader* const each : materials_)
+        give_back(each);
+    destroy_unused();
+}
+
 void ShaderList::read_materials() {
     for (const std::string& file : devices_->files("rom:system/shd")) {
         if (!file.starts_with("mp_") || !file.ends_with(kEnding))
             continue;
-        read_material(file.substr(0, file.size() - kEnding.size()));
+        if (Shader* const shader = read_material(file.substr(0, file.size() - kEnding.size())))
+            materials_.push_back(shader);
     }
 }
 

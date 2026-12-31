@@ -28,6 +28,7 @@
 #include "game/menus/menu_text.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/world_map_areas.h"
+#include "game/menus/menu_manager.h"
 #include "game/minimap/minimap.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
@@ -117,6 +118,13 @@ struct Part {
 Vector3 stood{0, 0, 0};
 float clock_then = 0;
 int asked_for_controls = 0;
+// The widgets in the list of what can have the focus; 0 when one of them isn't on a stage any more.
+uint32_t focusable() {
+    for (const FocusNode* node = g_menus->m_focus_list.m_first; node; node = node->m_next)
+        if (!node->m_widget->on_stage().m_in_tree) return 0;
+    return g_menus->m_focus_list.m_count;
+}
+uint32_t can_be_chosen = 0;
 
 int loudest = 0;                                     // of the samples that were mixed since it was made 0
 std::vector<SoundSettings> kept_loudness;            // as the page asked for
@@ -235,7 +243,7 @@ const std::vector<Part>& all_parts() {
         {"its map", {"a"}, for_steps(20), [] {
              check(is_in(CIngameMenu::kPause) && map_is_of("s010_area1") && g_map_view->shows_in_pause() && menu().m_title_line.get()->m_given == u"#GUI_AREA_AREA_1_TITLE" && g_game->m_scenario == StringId("s000_surface"), "A: its map is shown, and named, and she is where she was");
          }},
-        {"B from there", {"b"}, plays, [] { check(map_is_of("s000_surface") && !g_game->is_paused(), "B: the game, with her own map again");
+        {"B from there", {"b"}, plays, [] { can_be_chosen = focusable(); check(map_is_of("s000_surface") && !g_game->is_paused(), "B: the game, with her own map again");
                                           check(g_music->states().mode() == sound::MusicMode::kInGame, "and the music is that of play again, or no fight could change it"); }},
         {"by the keyboard", {"key Return", "key L", "key S"}, for_steps(4), [] { check(is_in(CIngameMenu::kWorldMapPage) && is_area(1), "by a keyboard as well: Return, L and S choose the area"); }},
         {"and an arrow", {"key Up", "key Down", "key L"}, in(CIngameMenu::kPause), [] { check(map_is_of("s010_area1"), "the arrows too, and L shows its map"); }},
@@ -324,7 +332,8 @@ const std::vector<Part>& all_parts() {
              check(g_game->is_paused() && is_ability(1, "#GUI_SPECIALABILITIES_ENERGYSHIELD"), "a new ability has the other page, and stays the one that is chosen");
          }},
         {"it is read too", kReadsAll, page_can_go, [] {}},
-        {"it goes too", {"b"}, plays, [] { check(!g_game->is_paused(), "and it goes the same way"); }},
+        {"it goes too", {"b"}, plays, [] { check(!g_game->is_paused(), "and it goes the same way");
+                                        check(can_be_chosen > 0 && focusable() == can_be_chosen + 1, "all this left nothing behind in the list of what can have the focus: only the button of her second beam came to it"); }},
         {"the menu again", {"start"}, in(CIngameMenu::kPause), [] {}},
         {"START again", {"start"}, plays, [] {
              check(!g_game->is_paused() && far(samus()->place.place(), stood) == 0, "START again: the game goes on, and she is where she was");
@@ -494,7 +503,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 97;
+    constexpr int kChecks = 98;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

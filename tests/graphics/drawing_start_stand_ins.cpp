@@ -48,6 +48,7 @@ Shader* ShaderList::read_material(const std::string& name) {
     note_shader(name.c_str());
     return nullptr;
 }
+ShaderList::~ShaderList() = default;
 Shader* ShaderList::find(const StringId&) const { return nullptr; }
 void ShaderList::give_back(Shader*) {}
 }  // namespace msr::game

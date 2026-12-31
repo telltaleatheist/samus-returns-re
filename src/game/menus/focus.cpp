@@ -17,6 +17,13 @@ ObjectRef to(CDisplayObject* widget) { return widget ? ObjectRef(widget) : Objec
 
 }  // namespace
 
+FocusList::~FocusList() {
+    while (FocusNode* const node = m_first) {
+        m_first = node->m_next;
+        delete node;
+    }
+}
+
 FocusNode* FocusList::find(const CDisplayObject* widget) const {
     FocusNode* node = m_first;
     while (node && node->m_widget != widget) node = node->m_next;

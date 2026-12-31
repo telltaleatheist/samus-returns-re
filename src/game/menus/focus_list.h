@@ -17,8 +17,7 @@ class FocusList {
  public:
     static constexpr uint32_t k3dsSize = 0x40;
     FocusList() = default;
-    // As the menus' manager, it leaves its nodes behind.
-    ~FocusList() = default;
+    ~FocusList();                              // the nodes only: the widgets stay, as with the menus' manager
     FocusList(const FocusList&) = delete;
     FocusList& operator=(const FocusList&) = delete;
 

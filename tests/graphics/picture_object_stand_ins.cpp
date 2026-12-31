@@ -41,6 +41,7 @@ int ResourceManager::give_back(Resource*) {
 namespace msr::game {
 ShaderFile::~ShaderFile() {}
 ShaderList* g_shader_list;
+ShaderList::~ShaderList() = default;
 }  // namespace msr::game
 
 void start_resources(const game::Texture* texture, bool there) {
