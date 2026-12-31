@@ -20,7 +20,7 @@ import os
 import re
 import subprocess
 
-from harness import native
+from harness import native, registry
 from harness.native import ROOT
 
 
@@ -63,7 +63,7 @@ class _Tree:
         try:
             done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
         except FileNotFoundError:
-            raise RuntimeError(f"{clang} isn't here: tests on the game's objects read its classes with clang (docs/testing.md)") from None
+            raise registry.CannotRun(f"{clang} isn't here: tests on the game's objects read its classes with clang (docs/testing.md)") from None
         if done.returncode:
             raise RuntimeError(f"the test's glue doesn't compile:\n{native.from_first_error(done.stderr)}")
         self._file = self._line = None

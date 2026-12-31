@@ -327,7 +327,7 @@ class Scratch(unittest.TestCase):
         cls.scratch = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.scratch.cleanup)
         cls.root = Path(cls.scratch.name).resolve()
-        for file in ["tools/test_ledger.py", "shared/game_flags.txt", "CMakeLists.txt", "src/crt/arm_float.h", "src/game/base/string_id.h", "src/game/base/string_id.cpp",
+        for file in ["tools/test_ledger.py", "tools/pc_tests.py", "shared/game_flags.txt", "CMakeLists.txt", "src/crt/arm_float.h", "src/game/base/string_id.h", "src/game/base/string_id.cpp",
                      *(f"tests/harness/{f.name}" for f in (ROOT / "tests/harness").iterdir() if f.suffix in (".py", ".cpp") and f.name != "test_harness.py")]:
             (cls.root / file).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / file, cls.root / file)
@@ -654,7 +654,7 @@ class Any:
 
 class BothProcessors(Scratch):
     TESTS = FLOATS
-    PYTHON = os.environ.get("MSR_X86_64_PYTHON", "")
+    PYTHON = os.environ.get("MSR_X86_64_PYTHON", "none")   # through Rosetta, when one is named
 
     def setUp(self):
         super().setUp()
@@ -756,6 +756,76 @@ class WaitingForTheBuilder(Scratch):
         self.assertEqual(code, 0, said)
         self.assertIn("1 ok, 0 failed", said)
         self.assertLess(json.loads((self.root / "ledger.jsonl").read_text().splitlines()[-1])["secs"], 4)
+
+
+class OnAPC(Scratch):
+    """tools/pc_tests.py, with this machine as the PC, whose compiler sets ON_THE_PC."""
+    TESTS = FLOATS
+    PROGRAM = "\nfrom harness.program import program\n\nprogram('echo', target='echo', script='tests/toy/asks.py', x86_64=True)\n"
+
+    def setUp(self):
+        super().setUp()
+        shutil.rmtree(self.root / "pc", ignore_errors=True)
+        self.tool("other_compiler", '#!/bin/sh\nexec c++ -DON_THE_PC "$@"\n')
+
+    def tool(self, name, text):
+        self.write(f"made_up/{name}", text)
+        (self.root / "made_up" / name).chmod(0o755)
+
+    def on_pc(self, does="run", *args, env=""):
+        subprocess.run(["git", "-C", self.root, "add", "src", "shared", "tests", "tools", "CMakeLists.txt"], check=True)
+        there = dict(os.environ, MSR_TEST_LEDGER=str(self.root / "ledger.jsonl"), MSR_PC=f"env CXX={self.root}/made_up/other_compiler {env}", MSR_PC_FOLDER=str(self.root / "pc"))
+        done = subprocess.run([sys.executable, self.root / "tools/pc_tests.py", does, *(args or ["*"])], env=there, capture_output=True, text=True)
+        return done.returncode, done.stdout + done.stderr
+
+    def test_a_pass_there(self):
+        self.assertIn("left out       between: its ARM64 half hasn't passed on this code", self.on_pc()[1])
+        self.run_all()
+        self.assertIn("on a PC: 0 passed on this code, 2 not run", self.on_pc("status")[1])
+        code, said = self.on_pc()
+        self.assertEqual(code, 0, said)
+        self.assertIn("on a PC: 2 ok, 0 failed, 0 passed before, 0 left out", said)
+        rows = [row for row in map(json.loads, (self.root / "ledger.jsonl").read_text().splitlines()) if row.get("half")]
+        self.assertEqual([(row["test"], row["half"], row["result"]) for row in rows], [("between", "x86-64", "ok"), ("length", "x86-64", "ok")])
+        self.assertRegex(rows[0]["machine"], r"^\w+ \w+, .*\d")
+        self.assertFalse((self.root / "pc/batch").exists())
+        self.assertIn("on a PC: 2 passed on this code, 0 not run", self.on_pc("status")[1])
+        self.edit("tests/toy/test_toy.py", "if (t < 0.0f) return a;", "if (t < 0.0f) return a + 0.0f;")   # the same answers here, from other code
+        self.run_all()
+        self.assertIn("NOT RUN        between: changed since it passed: code", self.on_pc("status")[1])
+
+    def test_a_wrong_answer_there(self):
+        self.edit("tests/toy/test_toy.py", "    if (t < 0.0f)", "#ifdef ON_THE_PC\n    if (a > 1e30f) return -a;\n#endif\n    if (t < 0.0f)")
+        self.run_all()
+        code, said = self.on_pc()
+        self.assertEqual(code, 1, said)
+        self.assertIn("failed         between on a PC: case 1 of 2, arguments 0x7F800000, 0xFF800000, 0x3F000000: the original returned 0x7FC00000, ours 0xFF800000", said)
+        self.assertIn("on a PC: 1 ok, 1 failed", said)
+        self.assertIn("NOT RUN        between: it failed", self.on_pc("status")[1])
+
+    def test_a_crash_there_fails_its_test_alone(self):
+        self.edit("tests/toy/test_toy.py", "    if (t < 0.0f)", "#ifdef ON_THE_PC\n    *reinterpret_cast<volatile int*>(8) = 1;\n#endif\n    if (t < 0.0f)")
+        self.run_all()
+        said = self.on_pc()[1]
+        self.assertIn("failed         between on a PC: it crashed (SIGSEGV)", said)
+        self.assertIn("on a PC: 1 ok, 1 failed", said)
+
+    def test_a_program(self):
+        self.write("tests/toy/test_toy.py", self.PROGRAM)
+        self.write("tests/toy/asks.py", "import os, subprocess\n\nsubprocess.run([os.environ['MSR_PROGRAM'], 'two words'], input=b'four', check=True)\n")
+        self.tool("cmake", '#!/bin/sh\nmkdir -p "$4"\ntouch "$4/build.ninja"\n')
+        self.tool("ninja", '#!/bin/sh\nprintf "#!/bin/sh\\necho \\"\\$1\\"\\ncat\\n$MORE\\n" > "$2/echo"\nchmod +x "$2/echo"\n')
+        self.write("build/build.ninja", "")
+        with mock.patch.dict(os.environ, PATH=f"{self.root / 'made_up'}:{os.environ['PATH']}", MSR_BUILD=str(self.root / "build")):
+            self.run_all()
+            code, said = self.on_pc()
+            self.assertEqual(code, 0, said)
+            self.assertIn("ok             echo on a PC: the same 14 bytes", said)
+            code, said = self.on_pc("run", "echo", "--force", "--reason", "x", env="MORE=echo")
+            self.assertEqual(code, 1, said)
+            self.assertIn("failed         echo on a PC: the output differs from byte 14 of 14", said)
+            code, said = self.on_pc("run", "echo", "--force", "--reason", "x", env="MORE=exit\\ 3")
+            self.assertIn("failed         echo on a PC: exit code 3 there, 0 here", said)
 
 
 class OneBuilderAtATime(unittest.TestCase):

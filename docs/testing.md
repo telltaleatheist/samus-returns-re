@@ -122,24 +122,35 @@ hook that every test gets makes every test due when it changes.
 ## Both processors
 
 Most players' PCs are x86-64, and some slips can't show on an ARM Mac: a new NaN has a clear sign there and a set one on
-x86-64, so a missing `canonical()` (docs/arm-arithmetic.md) passes every ARM64 test. So on an ARM Mac our side runs twice,
-as ARM64 and, through Rosetta, as x86-64: in every differential and instruction test, and in the program tests that ask.
+x86-64, so a missing `canonical()` (docs/arm-arithmetic.md) passes every ARM64 test. So our side runs twice, as ARM64 on the
+Mac and as x86-64 on a real PC under Linux, built there by its own compiler: in every differential and instruction test, and in the
+program tests that ask.
 
-- **The original runs once.** When the ARM64 half has passed, its answers are the original's. The x86-64 half makes the same
-  cases and must give the same answers, memory included. A failure names the case, what the original gave and what ours
-  gave as x86-64.
-- **The ledger keeps the halves apart.** A test can have passed as ARM64 with `as x86-64: it never ran`, and the next run
-  fills that in. A test that fails as ARM64 isn't run as x86-64.
-- **How:** `tests/harness/x86_64.py` starts an x86-64 Python, 3.9 or later, that builds our side for itself and calls it.
-  macOS's own `/usr/bin/python3` will do; `MSR_X86_64_PYTHON` names another, and `none` leaves the half out. It needs no
-  Unicorn, so a test file imports `unicorn` only inside the functions that use it. If its Python makes other cases than
-  ours does, the test fails.
-- **A test that can't run there**, because it or one of its additions wants a module that Python lacks, is `left out`, with
-  the module's name. That is never counted or recorded as passed.
-- **Without one** (no Rosetta, or Linux) the ledger ends with `x86-64 left out` and why, and records only the half that ran.
+```sh
+export MSR_PC="ssh pc" MSR_PC_FOLDER=/a/folder/there      # with Windows, "ssh pc wsl.exe --"
+tools/pc_tests.py status samus_gaps 'label_*'             # which halves wait
+tools/pc_tests.py run samus_gaps 'label_*'                # one batch
+```
 
-**What a pass proves:** that our code, as the same clang builds it for x86-64, gives the original's answers when Rosetta runs
-it. It isn't a real PC, and it isn't MSVC or GCC, Windows or Linux.
+- **The original runs once, on the Mac.** When the ARM64 half has passed on this code (`tools/test_ledger.py`), its answers are
+  the original's. The PC gets our sources and, for a program, the input that the test's script gives it; it builds them and sends its
+  answers, which must be the same, memory included. The Mac compares. A failure names the case, what the original gave and
+  what ours gave there.
+- **What stays here:** `code.bin`, the dump and the original's answers. A program's input can hold something of the game's data, so the folder has to
+  be on a machine of your own; the inputs are deleted there after each batch. Our sources and the builds stay, so that the next one builds only
+  what has changed.
+- **The ledger** keeps the halves apart, `"half": "x86-64"`, with the PC's system and compiler as the machine. A half is due
+  again when the ARM64 half's key changes, or our code as ARM64 has it, even if its answers stay the same.
+- **What the PC needs:** Python 3.9 or later without other modules, CMake, Ninja, SDL3 (`MSR_PC="ssh pc env CMAKE_PREFIX_PATH=..."` when it stands
+  apart), a C++20 compiler (`CXX` names one). Tests on the game's objects read our classes with `clang++` (`MSR_CLANG`), so without it they are `left out`.
+- **Its limits:** 4 files compiled at once (`--jobs`), 6 GB for everything together (`--mem-gb`), 300 seconds a program
+  (`--secs`), an hour for a batch (`--limit`). It opens no window and makes no sound.
+- **`left out`** is also a test whose ARM64 half hasn't passed on this code, one that wants a module that Python lacks, and one with a script of its own for
+  the two programs (`x86_64="..."`), which needs both on one machine. That is never counted or recorded as passed.
+- **Through Rosetta** the other half runs with the ledger's own `run` when `MSR_X86_64_PYTHON` names a Python 3.9 or later that runs as x86-64
+  (macOS's `/usr/bin/python3` will do). `tests/harness/x86_64.py` has that. Without a name the ledger ends with `x86-64 left out`.
+
+**What a pass proves:** that our code, as GCC builds it for a PC under Linux, gives the original's answers there. It isn't Windows, nor MSVC.
 
 ## Adding a differential test
 
@@ -301,7 +312,7 @@ A program that plays the game itself (`src/app/run_game.cpp`) gets a clock that 
 (`tests/world/made_up_clock.cpp`, added by CMakeLists.txt), so that each step is due at once and no test waits. How
 the game waits for its steps by a clock is what `step_pacer` tests.
 
-A program that does the game's arithmetic also runs as x86-64 when the test says so ("Both processors"); the build folder
+A program that does the game's arithmetic also runs as x86-64 when the test says so ("Both processors"). Through Rosetta, the build folder
 for that, `build/x86_64`, is made at the first run. One test at a time builds there and the others wait
 (`build/x86_64.lock`; for the build folder itself, `build/ninja.lock`), so tests that share a program can start together, also from several runs. While a test waits for
 its turn its time limit stands still; the building itself counts.

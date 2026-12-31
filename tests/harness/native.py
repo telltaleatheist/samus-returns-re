@@ -95,7 +95,7 @@ def library(name, sources, glue, table=""):
     command, parts = compiler(), [str(glue_file.relative_to(ROOT)), *sources]
     try:
         was = json.loads(record.read_text())
-        if out.exists() and was["parts"] == parts and was["stamp"] == stamp(command, was["files"]):
+        if out.exists() and was["parts"] == parts and (folder / "code").exists() and was["stamp"] == stamp(command, was["files"]):
             return out
     except (OSError, ValueError, KeyError):
         pass
@@ -112,7 +112,13 @@ def library(name, sources, glue, table=""):
         raise RuntimeError(f"{name} doesn't link:\n{from_first_error(done.stderr)}")
     if all((ROOT / f).stat().st_mtime < started - 1 for f in files):   # else a file may have changed under the build
         record.write_text(json.dumps({"parts": parts, "stamp": stamp(command, sorted(files)), "files": sorted(files)}))
+    (folder / "code").write_text(hashlib.sha256(b"".join(hashlib.sha256(made.read_bytes()).digest() for made in objects)).hexdigest()[:20])
     return out
+
+
+def code_of(name):
+    """A digest of the machine code in the test's library, the same in every checkout."""
+    return (BUILD / name / "code").read_text()
 
 
 # Subclasses, because ctypes would turn a plain c_float into a Python number and lose a NaN's bits.

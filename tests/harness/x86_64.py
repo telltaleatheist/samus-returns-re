@@ -1,5 +1,5 @@
-"""The other processor: our side of a test once more, built as x86-64 and called by an x86-64 Python. On an ARM Mac both run
-through Rosetta. docs/testing.md, "Both processors".
+"""The other processor: our side of a test once more, built as x86-64 and called by an x86-64 Python, on a PC
+(tools/pc_tests.py) or, when one is named, through Rosetta on an ARM Mac. docs/testing.md, "Both processors".
 
 The original isn't run for it. A test's ARM64 half has passed, so its answers are the original's, and the x86-64 half passes
 when it gives the same ones to the same inputs. What is wrong here fails that half, so this file counts for no test by itself.
@@ -11,7 +11,6 @@ import os
 from pathlib import Path
 import pickle
 import platform
-import shutil
 import signal
 import subprocess
 import sys
@@ -30,23 +29,22 @@ OLDEST = (3, 9)
 def find():
     """(the command of an x86-64 Python this machine can run, None), or (None, why there is none)."""
     named = os.environ.get("MSR_X86_64_PYTHON")
-    if named == "none":
-        return None, "MSR_X86_64_PYTHON is none"
+    if not named or named == "none":
+        return None, "tools/pc_tests.py has a PC run it"
     if platform.machine() in ("x86_64", "AMD64"):
         return None, "this machine is x86-64 itself"
     if platform.machine() != "arm64" or sys.platform != "darwin":
         return None, "it needs an ARM Mac"
     asks = "import json, platform, sys; print(json.dumps([platform.machine(), sys.version_info[:2]]))"
-    for python in dict.fromkeys([named] if named else filter(None, [shutil.which("python3"), "/usr/local/bin/python3", "/usr/bin/python3"])):
-        command = ["arch", "-x86_64", python]
-        try:
-            said = subprocess.run([*command, "-c", asks], capture_output=True, text=True, timeout=60)
-            machine, version = json.loads(said.stdout)
-        except (OSError, ValueError, subprocess.TimeoutExpired):
-            continue
+    command = ["arch", "-x86_64", named]
+    try:
+        said = subprocess.run([*command, "-c", asks], capture_output=True, text=True, timeout=60)
+        machine, version = json.loads(said.stdout)
         if machine == "x86_64" and tuple(version) >= OLDEST:
             return command, None
-    return None, "no Python 3.9 or later here runs as x86-64 (it needs Rosetta; MSR_X86_64_PYTHON names one)"
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+    return None, f"{named} is no Python 3.9 or later that runs as x86-64 (it needs Rosetta)"
 
 
 class LeftOut(Exception):
@@ -107,15 +105,15 @@ class Half:
             return "the x86-64 Python made other inputs from the same test: the two halves can't be compared", ""
         if mine["answers"] == key["answers"]:
             return None, "the same answers"
-        cases, theirs = _answers(test), self._ask(test=test.name, cases=True)["cases"]
+        cases, theirs = answers_of(test), self._ask(test=test.name, cases=True)["cases"]
         for i, (answer, digest) in enumerate(zip(cases, theirs)):
             if _digest(answer) != digest:
                 other = pickle.loads(bytes.fromhex(self._ask(test=test.name, case=i)["answer"]))
-                return f"case {i} of {len(cases)}{_told(test, i, answer, other)}. Ours as ARM64 gives what the original does", ""
+                return f"case {i} of {len(cases)}{told(test, i, answer, other)}. Ours as ARM64 gives what the original does", ""
         return "the answers are the same, but not what an addition's key() says of our side", ""
 
 
-def _answers(test):
+def answers_of(test):
     return [run[2] for run in test._runs] if isinstance(test, Differential) else test._answers
 
 
@@ -123,7 +121,7 @@ def _digest(answer):
     return hashlib.sha256(repr(answer).encode()).hexdigest()[:20]
 
 
-def _told(test, i, answer, other):
+def told(test, i, answer, other):
     if isinstance(test, Differential):
         shown = ", ".join(f"0x{a:08X}" for a in test._runs[i][0])
         return f", arguments {shown}: {test._difference(test._cases[i], answer, other)}"
@@ -160,7 +158,17 @@ def _judge_program(test, arm64, x86_64):
                               env=dict(env, MSR_PROGRAM=str(arm64), MSR_PROGRAM_X86_64=str(x86_64)))
         said = (done.stdout + done.stderr).strip()
         return (None, said.splitlines()[-1] if said else "") if done.returncode == 0 else (f"exit code {done.returncode}\n{said[-3000:]}", "")
-    # What the script gives our program, taken by one that ends with an error, so that the script goes no further.
+    arguments, given = recorded(test)
+    said = [subprocess.run([file, *arguments], stdin=open(given, "rb"), stdout=subprocess.PIPE, cwd=native.ROOT, env=env)
+            for file in (arm64, x86_64)]
+    given.unlink()
+    if any(s.returncode for s in said):
+        return f"exit code {said[0].returncode} as ARM64, {said[1].returncode} as x86-64", ""
+    return compared(*(s.stdout for s in said))
+
+
+def recorded(test):
+    """What the script gives our program, taken by one that ends with an error, so that the script goes no further: its arguments, and the file of its input."""
     folder = native.BUILD / test.name
     folder.mkdir(parents=True, exist_ok=True)
     recorder = folder / "recorder"
@@ -169,15 +177,15 @@ def _judge_program(test, arm64, x86_64):
         file.unlink(missing_ok=True)
     recorder.write_text(RECORDER)
     recorder.chmod(0o755)
-    done = subprocess.run([sys.executable, native.ROOT / test.script, *test.arguments], cwd=native.ROOT, env=dict(env, MSR_PROGRAM=str(recorder)), capture_output=True)
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", MSR_NO_USER_FOLDERS="1", MSR_PROGRAM=str(recorder))
+    done = subprocess.run([sys.executable, native.ROOT / test.script, *test.arguments], cwd=native.ROOT, env=env, capture_output=True)
     if done.returncode == 0 or not given.exists():
-        return f"{test.script} doesn't give our program all its input before anything else: x86_64=True needs that", ""
-    said = [subprocess.run([file, *arguments.read_text().splitlines()], stdin=open(given, "rb"), stdout=subprocess.PIPE, cwd=native.ROOT, env=env)
-            for file in (arm64, x86_64)]
-    given.unlink()
-    if any(s.returncode for s in said):
-        return f"exit code {said[0].returncode} as ARM64, {said[1].returncode} as x86-64", ""
-    a, b = (s.stdout for s in said)
+        raise RuntimeError(f"{test.script} doesn't give our program all its input before anything else: x86_64=True needs that")
+    return arguments.read_text().splitlines(), given
+
+
+def compared(a, b):
+    """What is wrong with the x86-64 program's output b, None when nothing is, and a note."""
     if a == b:
         return None, f"the same {len(a)} bytes"
     at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
@@ -197,7 +205,8 @@ def _serve():
     answers = os.fdopen(os.dup(1), "w")
     os.dup2(2, 1)
     plain, native.BUILD = native.compiler, native.ROOT / "build/tests-x86_64"
-    native.compiler = lambda: [*plain(), "-arch", "x86_64"]
+    if sys.platform == "darwin" and platform.machine() == "x86_64":
+        native.compiler = lambda: [*plain(), "-arch", "x86_64"]
     tests, at = registry.tests(may_lack=("unicorn",)), None
     for line in sys.stdin:
         question = json.loads(line)
@@ -206,14 +215,14 @@ def _serve():
                 raise ModuleNotFoundError("its file wants a module this Python lacks: " + ", ".join(f"{file} wants {module}" for file, module in registry.lacking.items()))
             test = tests[question["test"]]
             if "cases" in question:
-                said = {"cases": [_digest(a) for a in _answers(test)]}
+                said = {"cases": [_digest(a) for a in answers_of(test)]}
             elif "case" in question:
-                said = {"answer": pickle.dumps(_answers(test)[question["case"]], protocol=4).hex()}
+                said = {"answer": pickle.dumps(answers_of(test)[question["case"]], protocol=4).hex()}
             else:
                 if at:
                     at._runs = at._cases = at._answers = None
                 at, said = test, _instruction_answers(test) if isinstance(test, Instructions) else test.answers()
-        except ModuleNotFoundError as missing:
+        except (ModuleNotFoundError, registry.CannotRun) as missing:
             said = {"left out": str(missing)}
         except Exception as error:  # noqa: BLE001
             said = {"error": str(error) if isinstance(error, RuntimeError) else f"{type(error).__name__}: {error}"}
