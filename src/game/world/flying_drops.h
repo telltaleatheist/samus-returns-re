@@ -6,6 +6,7 @@
 
 #include "game/base/handle.h"
 #include "game/base/string_id.h"
+#include "game/collision/boxes.h"
 #include "game/math/vector3.h"
 #include "game/sound/sound_id.h"
 #include "game/world/drop_component.h"
@@ -84,6 +85,7 @@ class FlyingDrops {
     void start(const DropAsked& asked, const Vector3& from, CSpawnGroupComponent* group);
     void forget();                                   // the level goes. @ 0x0014DF28
     void step(float delta);                          // @ 0x001255F8
+    bool find_bounds(Bounds3& box) const;            // around all that fly, with 100 at each side of each; it stays as it was, and the answer is no, without any. @ 0x005BF6C8
     // Samus takes all of them, wherever they are: the scripts' "PickUpAllDroppedItems". @ 0x003C80B0
     void take_all(bool are_heard);
 
@@ -98,7 +100,7 @@ class FlyingDrops {
     float m_attraction_radius = 800.0f;              // +0x1BC0
     float m_attraction_acceleration = 160.0f;        // +0x1BC4, of those that come from farther
     std::array<float, 9> m_amounts{};                // of a DropKind. From +0x1BC8 on, where all is that a kind has
-    // +0x3310 not kept, 1 byte: 0 while the camera's own step, which isn't ported, has them go by the time without slow motion
+    bool m_keeps_to_slow_motion = true;              // +0x3310, else they go on as fast as ever; the camera of Ridley's stages turns it off for a moment
     int32_t m_effects_left = 0;                      // +0x3314, so many more may be shown as one is taken
 
  private:

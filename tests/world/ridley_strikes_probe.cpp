@@ -220,7 +220,7 @@ int main() {
             ball.kept_touch.m_collider = words.next() ? Handle<Collider>(&ground) : Handle<Collider>();
             ball.kept_touch.m_contact.m_normal = {0.5f, words.real(), 0};
             her_life.m_cannot_be_hurt = words.next(), her_life.m_only_reacts = false;
-            ai.m_forced_attack = StringId(words.next() ? "NAMED" : ""), ai.m_stage_was_seen = words.next(), ai.m_shown_for = -1;
+            ai.m_forced_attack = StringId(words.next() ? "NAMED" : ""), ai.m_stage_was_seen = words.next();
             moves.use_collider(words.next() ? &usual : &flying);
             hers->ways[size_t(Way::kLife)] = words.next() ? &her_life : nullptr;
             ai.m_fights = words.next();

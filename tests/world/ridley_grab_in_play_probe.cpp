@@ -9,10 +9,10 @@ namespace {
 
 enum class Does { kStands, kIsBall, kIsBallInAir, kRunsUnder, kStrikes };
 
-// He rests in the middle of his room and looks to that side, and she stands so far before him.
+// He rests before the middle of his room and looks to that side, and she stands so far before him.
 bool set_out(const Ridley& it, float side, float ahead, float height) {
     static uint32_t waits = 0;
-    if (!rests(it) || side_of(it) != side || std::fabs(it.at().x - kMiddle) > 1200) {
+    if (!rests(it) || side_of(it) != side || side * (it.at().x - kMiddle) > 0 || side * (it.at().x - kMiddle) < -1200) {
         if (rests(it) && waits++ % 40 == 0) it.own->put_at({kMiddle - side * 600, it.at().y, 0}), stands_at(her(), kMiddle + side * ahead, height);
         return false;
     }
@@ -154,8 +154,8 @@ constexpr Drained kAgainLeft{"ridleydrained03", 1, true, true, Does::kStrikes}, 
 const Part kParts[] = {
     {"goes in", 400, [](uint32_t) { press(std::vector{kRight}); return g_cutscenes.plays(); }},
     {"the scene", 1200, [](uint32_t) { press(kNone); return !g_cutscenes.plays(); }},
-    {"the second stage", 300, [](uint32_t since) { return changes(since, 1, "airpresetchange"); }},
-    {"the third stage", 300, [](uint32_t since) { return changes(since, 2, "presetchange"); }},
+    {"the second stage", 2000, [](uint32_t since) { return changes(since, 1, "airpresetchange"); }},
+    {"the third stage", 2000, [](uint32_t since) { return changes(since, 2, "presetchange"); }},
     {"takes off", 1500, [](uint32_t since) {
         const Ridley it = ridley_now();
         keeps_her_well(), press(kNone), hold_attacks(it, "TAKEOFF");
@@ -178,5 +178,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on), void(&strikes);   // of other tests
-    return play(14000, 50);
+    return play(17000, 50);
 }

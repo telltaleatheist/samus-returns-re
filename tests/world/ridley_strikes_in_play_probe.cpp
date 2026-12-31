@@ -51,7 +51,7 @@ const Part kParts[] = {
     {"the scene", 1200, [](uint32_t) { press(kNone); return !g_cutscenes.plays(); }},
     {"stomp", 1500, strike<kStomp>},
     {"stomp misses", 1500, strike<kStompMisses>},
-    {"the second stage", 300, [](uint32_t since) { return changes(since, 1, "airpresetchange"); }},
+    {"the second stage", 2000, [](uint32_t since) { return changes(since, 1, "airpresetchange"); }},
     {"swipe", 1500, strike<kSwipe>},
     {"swipe misses", 1500, strike<kSwipeMisses>},
     {"takes off", 1500, [](uint32_t since) { return goes_over(since, true, false); }},
@@ -93,7 +93,7 @@ const Part kParts[] = {
         return true;
     }},
     {"lands, she runs", 1500, [](uint32_t since) { return goes_over(since, false, true); }},
-    {"the third stage", 300, [](uint32_t since) { return changes(since, 2, "presetchange"); }},
+    {"the third stage", 2000, [](uint32_t since) { return changes(since, 2, "presetchange"); }},
     {"mega swipe", 1500, strike<kMega>},
     {"mega swipe misses", 1500, strike<kMegaMisses>},
 };
@@ -104,5 +104,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(9000, 26);
+    return play(12000, 26);
 }

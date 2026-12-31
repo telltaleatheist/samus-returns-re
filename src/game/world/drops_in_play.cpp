@@ -3,6 +3,7 @@
 
 #include "crt/arm_float.h"
 #include "game/collision/find_contact.h"
+#include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/shared_effects.h"
 #include "game/math/vector2.h"
@@ -220,8 +221,30 @@ void FlyingDrops::end_bringing() {
 
 void FlyingDrops::step(float delta) {
     if (m_effects_left < 3) ++m_effects_left;
+    if (!m_keeps_to_slow_motion) delta = canonical(delta / game_speed());
     for (FlyingDrop& each : m_drops)
         if (each.m_used) step_one(each, delta);
+}
+
+// Around a single one the box is inside out, as the original's is: least and most are changed over.
+bool FlyingDrops::find_bounds(Bounds3& box) const {
+    constexpr float kAround = 100.0f;
+    bool any = false;
+    const auto less = [](float& least, float than) { if (!(least < than)) least = than; };
+    const auto more = [](float& most, float than) { if (!(most > than)) most = than; };
+    for (const FlyingDrop& each : m_drops) {
+        if (!each.m_used) continue;
+        const Vector3 high{canonical(each.m_at.x + kAround), canonical(each.m_at.y + kAround), each.m_at.z}, low{canonical(each.m_at.x - kAround), canonical(each.m_at.y - kAround), each.m_at.z};
+        if (!any) {
+            any = true, box = {high, low};
+            continue;
+        }
+        for (const Vector3& corner : {high, low}) {
+            less(box.least.x, corner.x), less(box.least.y, corner.y), less(box.least.z, corner.z);
+            more(box.most.x, corner.x), more(box.most.y, corner.y), more(box.most.z, corner.z);
+        }
+    }
+    return any;
 }
 
 void FlyingDrops::take(FlyingDrop& its, CEntity& player, bool is_heard) {

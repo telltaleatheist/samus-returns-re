@@ -55,7 +55,8 @@ bool fires(uint32_t since, const Fire& what) {
         stands_at(her(), it.at().x + way * (what.ahead + 40 * float(first_number)), kFloor);
         return false;
     }
-    if (seen.empty() && rests(it) && !has_space(it)) return is_ready = false;   // near the end of his room he doesn't shoot after a swipe
+    const bool ran_far = std::fabs(it.at().x - here().x) > 1500;   // out of a swipe that no ball followed: there he stands and waits, as only the swipe is allowed him
+    if (seen.empty() && rests(it) && (ran_far || !has_space(it))) return is_ready = false;   // near the end of his room he doesn't shoot after a swipe
     const bool does = now.rfind(what.action, 0) == 0;
     hold_attacks(it, seen.empty() ? what.only : "none of them");
     if (does && seen.empty()) fired = since;
@@ -92,12 +93,12 @@ const Part kParts[] = {
     {"the scene", 1200, [](uint32_t) { press(kNone); return !g_cutscenes.plays(); }},
     {"balls out of the air", 3000, fire<kAir>},
     {"and they miss", 3000, fire<kAirMisses>},
-    {"the second stage", 300, [](uint32_t since) { return changes(since, 1, "airpresetchange"); }},
+    {"the second stage", 2000, [](uint32_t since) { return changes(since, 1, "airpresetchange"); }},
     {"the ball on the ground", 3000, fire<kGround>},
     {"and it misses", 3000, fire<kGroundMisses>},
     {"after a swipe", 3000, fire<kSwipe>},
     {"and it misses", 3000, fire<kSwipeMisses>},
-    {"the third stage", 300, [](uint32_t since) { return changes(since, 2, "presetchange"); }},
+    {"the third stage", 2000, [](uint32_t since) { return changes(since, 2, "presetchange"); }},
     {"after the big swipe", 3000, fire<kMega>},
     {"and it misses", 3000, fire<kMegaMisses>},
     {"takes off", 1500, [](uint32_t since) {
@@ -119,5 +120,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on), void(&strikes);   // of other tests
-    return play(12000, 32);
+    return play(15000, 32);
 }

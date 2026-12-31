@@ -333,6 +333,12 @@ int main() {
             make_camera_entity(*lists, name.c_str());
             entity = lists->m_waiting.back();
             part = static_cast<CCameraComponent*>(entity->way(Way::kCamera));
+            for (CCameraCtrl*& each : part->m_controllers)   // as the test has the original's: only what all share
+                if (each->m_name == StringId("RIDLEYPRESETCHANGE")) {
+                    auto* const plain = new CCameraCtrl;
+                    *plain = *each;
+                    delete std::exchange(each, plain);
+                }
             std::printf("waiting %zu\n", lists->m_waiting.size());
         } else if (what == "play") {
             const StringId one = text();

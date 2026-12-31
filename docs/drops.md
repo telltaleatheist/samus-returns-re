@@ -102,6 +102,8 @@ It flies through walls. Whether it is in the rock is turned over at each wall it
 
 **What it gives** (0x157158): energy (0x141D24, 0x145114), if she lacks any; missiles, Super Missiles or power bombs up to the most (0x14DD78), and the menus are told. At most three effects of taking begin at once, one more each step (0x16888C).
 
+**In slow motion** they are as slow as the rest, but while +0x3310 is off they go by the time without it. Only the camera of Ridley's stages turns that off ([ridley.md](ridley.md), "The stages"); it also asks what is around all of them (0x5BF6C8), with 100 at each side of each. Around a single one that box is inside out: the original has the two corners changed over.
+
 ## What is seen of it (0x12355C, 0x3C812C)
 
 At the program's start two groups are made in the [pool of pictures](pictures.md): 60 pictures of `droppables00`, and 300 of `droppables01`, whose light is added. Both stay off until something falls.

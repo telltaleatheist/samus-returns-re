@@ -213,6 +213,7 @@ void CIngameMenu::step_aeion_back(float seconds) {
 
 // Left out, here and in the next: that her reserve tank of Aeion can't be used meanwhile.
 void CIngameMenu::grow_aeion_as_ever() { m_aeion.m_speed = 0x1.d40eep-7f; }
+void CIngameMenu::grow_aeion(float faster) { m_aeion.m_speed = crt::canonical(faster * 0x1.d40eep-7f); }
 
 // As she gets the Scan Pulse: all of it, half as fast. Left out: what changes on the map.
 void CIngameMenu::fill_aeion() {

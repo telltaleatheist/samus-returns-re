@@ -74,6 +74,16 @@ float straight(float share, float from, float to) {
     if (std::bit_cast<int32_t>(share) >= 0x3F800000) return to;
     return share < 0 ? from : canonical((1.0f - share) * from + to * share);
 }
+// Which of the file's cameras has that name, or -1. @ 0x001BE2F4
+int32_t camera_named(const KeptCameraAnimation* animation, const char* name) {
+    if (!animation || !animation->m_file) return -1;
+    const std::vector<resource::MovedCamera>& cameras = animation->m_file->cameras();
+    const auto its = std::ranges::find_if(cameras, [name](const resource::MovedCamera& each) { return !std::strcmp(each.name, name); });
+    return its == cameras.end() ? -1 : static_cast<int32_t>(its - cameras.begin());
+}
+
+}  // namespace
+
 float by_sine(float share, float from, float to) {                   // @ 0x005229C4
     if (std::bit_cast<int32_t>(share) >= 0x3F800000) return to;
     if (share < 0) return from;
@@ -85,16 +95,6 @@ Vector3 by_sine(float share, const Vector3& from, const Vector3& to) {   // @ 0x
     const float sine = crt::f32_sin(share * 0x1.921fb6p+0f), rest = 1.0f - sine;
     return kept({from.x * rest + to.x * sine, from.y * rest + to.y * sine, from.z * rest + to.z * sine});
 }
-
-// Which of the file's cameras has that name, or -1. @ 0x001BE2F4
-int32_t camera_named(const KeptCameraAnimation* animation, const char* name) {
-    if (!animation || !animation->m_file) return -1;
-    const std::vector<resource::MovedCamera>& cameras = animation->m_file->cameras();
-    const auto its = std::ranges::find_if(cameras, [name](const resource::MovedCamera& each) { return !std::strcmp(each.name, name); });
-    return its == cameras.end() ? -1 : static_cast<int32_t>(its - cameras.begin());
-}
-
-}  // namespace
 
 float field_across(float high) {
     const float half = canonical(high * 0x1.921fb6p+1f * 0x1.6c16c2p-8f * 0.5f);

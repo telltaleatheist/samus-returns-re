@@ -10,11 +10,11 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 ## In short
 
-**Nobody can finish the game yet.** Ridley comes, stomps, swipes, strikes with his tail, shoots fire and grabs, and can be hurt, but he can't be beaten. Some of the scenes are missing too. That is some 135 KB of the original's code.
+**The game can be finished,** as far as tests show: Ridley can be beaten, and from there it goes through the credits to the title (`ridley_beaten_in_play`). Nobody has played his fight with the buttons alone yet.
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
-**Where a game stops today:** beside the ship on the surface, where Ridley attacks her and can't be beaten ([ridley.md](ridley.md)). The Queen can be beaten ([queen.md](queen.md), "Played with the buttons alone"). The ten Metroids are as in the original, and the valve breaks with the tenth ([larva.md](larva.md), tried).
+**No place is known where a game stops.** Ridley: [ridley.md](ridley.md). The Queen can be beaten ([queen.md](queen.md), "Played with the buttons alone"). The ten Metroids are as in the original, and the valve breaks with the tenth ([larva.md](larva.md), tried).
 
 ## The way
 
@@ -30,7 +30,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 | 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [baby.md](baby.md), "It eats walls of crystal" | it eats them (tried, walked) |
 | 9 | the elevator up to `s110_surfaceb`; more walls for the Baby, then the open surface with `SaveStation_004` | the same | all of it works (tried, walked) |
 | 10 | up to `TG_Ridley1`. The picture goes dark, she stands beside her ship, and **Ridley** comes | below, "Ridley and the surface" | his scene plays, and he flies after her with the Baby in his hand, stomps, comes down and swipes (tried; the way there is walked) |
-| 11 | the scene `ridley4`, the credits, the scene `postcredits`, and the title screen or, the first time, a screen of its own | below, "The ending" | `ridley4` is passed over; the rest is there (`ending_in_play`), but he can't be beaten, so only a test gets there |
+| 11 | the scene `ridley4`, the credits, the scene `postcredits`, and the title screen or, the first time, a screen of its own | below, "The ending" | all of it (`ending_in_play`, `ridley_beaten_in_play`) |
 
 Row 4's rooms lie in a line: the doors `Door011` to `Door017` follow each other.
 
@@ -137,7 +137,7 @@ It is ported, but for what it does to Ridley: [baby.md](baby.md). Its actor come
 **The storm** is ported, below. Of Ridley, what he is and what is there of him: [ridley.md](ridley.md).
 
 - **The clouds** at the top (`LE_RidleyClouds`) are drawn (tried). By the level's file whoever goes into them is hurt, without being thrown; that wasn't tried.
-- **Three parts of the fight.** After the first comes the scene `ridley2`, after the second `ridley3`, each by a camera of its own (0x5BF6C8 and the class of file 737).
+- **Three parts of the fight.** After the first comes the scene `ridley2`, after the second `ridley3`, each after a camera of its own ([ridley.md](ridley.md), "The stages").
 - **His attacks:** claws, a stamp, the tail in four ways, a landing and a take-off, balls of fire, a sweep of fire, and a grab. 0x5A2448 picks the next one by conditions.
 - **The Baby drains him**, twice, seen in `ridleydrained`, in four takes for the two times and the two sides.
 - **The action events** of his scenes: 165 (0x35A684), which gives his model in a scene the colors that he has, 152 (0x3591B4), which hides or shows a thing of the scenery, and 187 and 188 (0x359CA4, 0x359CE8), which say how near the camera may come, are ported.
@@ -170,7 +170,7 @@ After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08)
 
 ## Small things
 
-- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `ridley2` to `ridley4`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
+- **No scene** that a script asks for is missing from `kPlayed` in `src/game/world/cutscene.cpp`. One, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
 - **Two things in the background** of Area 10, `LE_Event_1001` and `LE_Event_1002`, pass once each. Not looked at.
 - **A function for scripts** that isn't ported and that only matters here: `SetSafeFarPlaneFactor`, under 140 bytes.
 
@@ -201,7 +201,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 16b | Ridley: the tail, in its four ways ([ridley.md](ridley.md), "His tail") | each one hits her | **done**, 3.5 | 3 | 16 |
 | 17 | Ridley: the balls and the sweep of fire ([ridley.md](ridley.md), "His fire") | each one hits her | **done**, 6.6 | 5 | 16 |
 | 18 | Ridley: the grab, and the Baby that drains him; `ridleydrained` ([ridley.md](ridley.md), "His grab", "The Baby drains him") | all four takes | **done**, 5.6 | 5 | 11, 16 |
-| 19 | Ridley: the change from part to part, with the cameras, `ridley2`, `ridley3` and `ridley4`; the whole fight played | he is beaten | 3.3 and part of the AI | 3 | 16 to 18 |
+| 19 | Ridley: the change from part to part, with the cameras, `ridley2`, `ridley3` and `ridley4`; the whole fight played | he is beaten | **done** but for the fight by the buttons alone, 3.3 and part of the AI | 3 | 16 to 18 |
 | 20 | the credits, first part: the mode, the names, how START ends them ([game-object.md](game-object.md), "CREDITS") | they run through and end, and what comes next is asked for | **done**, 13.1 | 5 | |
 | 20b | the credits, second part: the 13 small scenes behind the names, with the suits' packs (0x231264, 0x25D63C, 0x260F18, 0x25DDCC, 0x25F2E8, 0x25FB4C, 0x25FD58, 0x261AE0, 0x262964) | they come and go behind the names | **done**, 13.8 | 5 | 20 |
 | 20c | the credits, third part: Samus at the end, with the time she took and the suits that are now to be had (0x25EA80, 0x260AC4, 0x261B14, 0x262C88, 0x5A4018) | the picture that belongs to the time | **done**, 5.8 | 3 | 20b |

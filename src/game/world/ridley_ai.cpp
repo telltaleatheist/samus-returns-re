@@ -273,7 +273,7 @@ void CRidleyAIComponent::renew() {
     m_moves_so_for = 0, m_is_to_for = -1.0f, m_forced_up = false;
     m_target_low_for = m_target_high_for = m_target_stands_for = m_not_down_for = 0;
     m_was_drained[0] = m_was_drained[1] = false;
-    m_has_grabbed = m_has_swept_fire = m_has_swept = m_stage_was_seen = false, m_shown_for = -1.0f;
+    m_has_grabbed = m_has_swept_fire = m_has_swept = m_stage_was_seen = false;
     m_shown_loss = 0;
     for (auto& each : m_colors) std::fill(std::begin(each), std::end(each), 0.0f);
     m_cries_again_in = m_flashes_for = m_flashed_for = 0;
@@ -289,16 +289,9 @@ void CRidleyAIComponent::put_away() {
 }
 
 void CRidleyAIComponent::step(float delta) {
-    constexpr float kSlowFor = 0.85f, kShown = kSlowFor + 1.0f;   // seconds, in 0x00421240 and 0x00421C44
     CBossAIComponent::step(delta);
     step_target(delta);
     step_ways(delta);
-    if (m_shown_for >= 0) {
-        const float before = m_shown_for;
-        m_shown_for = canonical(before + canonical(canonical(delta / g_time_speed) / game_speed()));
-        if (before <= kSlowFor && m_shown_for > kSlowFor) g_game->ease_speed(1.0f, 0);
-        if (m_shown_for >= kShown) m_shown_for = -1.0f, m_stage_was_seen = true;
-    }
     if (std::exchange(m_stage_was_seen, false)) begin_stage();
     step_looks(delta);
     step_abuse();
@@ -488,7 +481,6 @@ void CRidleyAIComponent::died(const Hit& hit) {
     static const StringId kHasBaby("BABYHATCHLINGCREATION");
     CBossAIComponent::died(hit);
     show_loss(true);
-    log_once("Ridley dies without his last scene, and the way to the end stays shut, as that isn't ported");
     const CEntity* const her = game_entities().m_player.get();
     const auto* const has = her ? dynamic_cast<const CBabyHatchlingCreationComponent*>(her->part(kHasBaby)) : nullptr;
     if (CBabyHatchlingAIComponent* const mind = has ? baby_ai_of(has->m_baby.get()) : nullptr) mind->CComponent::enable(false);
@@ -501,7 +493,7 @@ void CRidleyAIComponent::happened(int16_t kind, NamedValues* arguments) {
         DrawnModel* const drawn = model_of(*entity);
         for (int i = 0; drawn && i < 2; ++i) drawn->change_mix_color(kShowsLoss[i], 0, m_colors[i], kFades);
     }
-    if (kind == 2) m_shown_for = 0, g_game->ease_speed(0.2f, 0);   // 0x004212AC
+    if (kind == 2) show_stage();
     if (kind == 6) {                                 // he beats her against the wall
         const CEntity* const target = target_of(*entity);
         CLifeComponent* const life = target ? life_of(*target) : nullptr;
@@ -512,6 +504,7 @@ void CRidleyAIComponent::happened(int16_t kind, NamedValues* arguments) {
     }
     if (kind == 8) stomp_at_end();
     if (kind == 11 && arguments) follow_up(*arguments);
+    if (kind == 23) lie_dead();
     if (kind == 83 && arguments) shoot_after(*arguments);
     if (kind == 94) go_over_to(State::kWalking), drain();
     if (kind == 174) {

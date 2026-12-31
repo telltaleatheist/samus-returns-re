@@ -175,7 +175,7 @@ const Part kParts[] = {
         last = shown;
         return since / 60 == 3;
     }},
-    {"his next stage", 200, [](uint32_t since) {
+    {"his next stage", 2000, [](uint32_t since) {
         const Ridley it = ridley_now();
         keeps_her_well(), press(kNone);
         if (since == 0) {
@@ -183,7 +183,9 @@ const Part kParts[] = {
             hits(it, kPlasmaBeam, 1000, "head");
             check(it.ai->m_preset == 1 && it.ai->m_shown_loss < 0.1f, "below a border of his life he is in his next stage, and begins it unhurt");
         }
-        if (since < 150) return false;
+        static uint32_t over = 0;
+        if (g_cutscenes.plays()) over = since;       // the scene of that stage: ridley_beaten_in_play
+        if (!over || since < over + 60) return false;
         save("second_stage");
         tells("down");
         check(it.ai->m_wants == CEnemyMovement::State::kWalking && it.at().y < it.ai->m_room.least.y + 350, "then he comes down");
@@ -223,5 +225,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(9000, 32);
+    return play(11000, 32);
 }

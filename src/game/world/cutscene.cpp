@@ -56,7 +56,7 @@ void mark(Section& section, const StringId& name) {
 // The cutscenes that ours has all of: each with all of its takes.
 constexpr std::string_view kPlayed[] = {
     "cutscenes/planetarrival/", "cutscenes/introdnastatue/", "cutscenes/firstchozostatue/", "cutscenes/introspenergystatue/", "cutscenes/introteleporter/", "cutscenes/brokenchozostatue/", "cutscenes/area2cam/", "cutscenes/area3cam/", "cutscenes/scaningpulse/", "cutscenes/energywave/", "cutscenes/energyshield/", "cutscenes/intrometroidlarvasurface/", "cutscenes/introalpha/", "cutscenes/meleetuto/", "cutscenes/introteleporterarea01/", "cutscenes/introgamma/", "cutscenes/variasuit/", "cutscenes/intromanicminerbotarea3/",
-    "cutscenes/intromanicminerbotchase/", "cutscenes/manicminerbotchaseend/", "cutscenes/introzeta/", "cutscenes/introomega/", "cutscenes/manicminerbotstealorb/", "cutscenes/phasedisplacement/", "cutscenes/gravitysuit/", "cutscenes/manicminerbotfinalbattle/", "cutscenes/manicminerbotdeath/", "cutscenes/intrometroidboss/", "cutscenes/introqueen/", "cutscenes/metroidqueenspit/", "cutscenes/metroidqueenspitpowerbomb/", "cutscenes/metroidqueendeath/", "cutscenes/metroidhatchlingintro/", "cutscenes/ridley1/", "cutscenes/ridleydrained/", "cutscenes/postcredits/"};
+    "cutscenes/intromanicminerbotchase/", "cutscenes/manicminerbotchaseend/", "cutscenes/introzeta/", "cutscenes/introomega/", "cutscenes/manicminerbotstealorb/", "cutscenes/phasedisplacement/", "cutscenes/gravitysuit/", "cutscenes/manicminerbotfinalbattle/", "cutscenes/manicminerbotdeath/", "cutscenes/intrometroidboss/", "cutscenes/introqueen/", "cutscenes/metroidqueenspit/", "cutscenes/metroidqueenspitpowerbomb/", "cutscenes/metroidqueendeath/", "cutscenes/metroidhatchlingintro/", "cutscenes/ridley1/", "cutscenes/ridleydrained/", "cutscenes/ridley2/", "cutscenes/ridley3/", "cutscenes/ridley4/", "cutscenes/postcredits/"};
 
 // An actor that stands for Samus, or for the ball, has that one play from here on, whichever does now. In 0x001EB080
 void change_player_for(const Take& take) {
@@ -179,6 +179,7 @@ void Cutscenes::end() {
 bool Cutscenes::launch(const String& name) {
     const CEntity* const before = game_entities().m_player.get();
     if (const auto* const life = before ? static_cast<const CLifeComponent*>(before->way(Way::kLife)) : nullptr; life && !(life->m_life > 0)) return false;
+    g_game->ease_speed(1.0f, 0);
     Take take;
     take.m_name = name;
     m_plays = m_read && m_read(name, take);

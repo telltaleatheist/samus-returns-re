@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The drops in play, ours (src/game/world/drops_in_play.cpp) against the original's: their step (0x1255F8, 0x136B58), how Samus takes one (0x157158) or all (0x3C80B0), what she gets (0x141D24, 0x145114, 0x14DD78
-from 0x141E08, 0x141E30 and 0x141E58; Aeion: 0x141E80), and that their creatures' group counts them and waits no longer (0x1570DC, 0x165F2C). The places are drawn anew before a step, near to her and far, in and out of what the
+from 0x141E08, 0x141E30 and 0x141E58; Aeion: 0x141E80), and that they go on as fast as ever in slow motion where a camera asks for it, and that their creatures' group counts them and waits no longer (0x1570DC, 0x165F2C). The places are drawn anew before a step, near to her and far, in and out of what the
 code compares with, NaN among them; so are the balance file's numbers, her energy, missiles, beam and aim. Compared bit by bit: all that the places keep, the group's count and time, and what she has.
 
 Stood in for: a wall (0x158E4C: one line, here by its formula), her parts by name (0x1E9878, 0x1EB828), her action's tag (0x1ED38C), the setting of her energy (her vtable's +0x80) and amounts (0x1C895C, 0x1A9FE0), that
@@ -204,7 +204,10 @@ def main():
                 what, delta = "all", [int(rng.random() < 0.7)]
                 guest.call(0x3C80B0, theirs.holds, *delta)
             else:
-                what, delta = "step", [bits(a((1 / 60, 1 / 30, 0.1)))]
+                what, delta = "step", [bits(a((1 / 60, 1 / 30, 0.1))), int(rng.random() < 0.7), bits(a((1.0, 0.2, 0.5)))]
+                uc.mem_write(theirs.holds + 0x3310, bytes([delta[1]]))   # they keep to slow motion
+                guest.put(word(0x76F314) + 0x374, delta[2])
+                found["by the time without slow motion"] += not delta[1] and delta[2] != bits(1)
                 uc.reg_write(S[0], delta[0])
                 guest.call(0x1255F8, theirs.holds)
             heard = sounds_noted.said()
@@ -224,7 +227,7 @@ def main():
                     found["fades"] += is_[5] != was[5]
                     found["blinks"] += is_[6] != was[6]
             found["the group goes on"] += group[0] and group[1] == bits(2) and waited > 0 and word(theirs.group + 0xBC) == 0 and word(theirs.group + 0x98) == 0
-    for each in ("steps", "gone or taken", "comes", "pulled by her beam", "flies out on", "slows down", "fades", "blinks", "the group goes on", "energy given", "missiles given", "Aeion given", "through a wall", "ener_bringloop", "lifeget", "energyget", "obtencion"):
+    for each in ("steps", "by the time without slow motion", "gone or taken", "comes", "pulled by her beam", "flies out on", "slows down", "fades", "blinks", "the group goes on", "energy given", "missiles given", "Aeion given", "through a wall", "ener_bringloop", "lifeget", "energyget", "obtencion"):
         if found[each] < 25:
             sys.exit(f"hardly any case of {each}: {found}")
     print(", ".join(f"{count} {what}" for what, count in sorted(found.items())))

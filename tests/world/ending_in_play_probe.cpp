@@ -82,7 +82,7 @@ bool to_ship(uint32_t since) {
     return true;
 }
 
-// The credits as the script begins them once he is dead; his last scene is passed over yet.
+// The credits as the script begins them once he is dead, after his last scene.
 bool asks_for_credits(uint32_t since) {
     if (since == 0) check(script::call("s110_surfaceb.OnRidleyDead"), "the surface's script is told that Ridley is dead");
     return is_mode("CREDITS") && is_level("s020_credits") && credits().m_seconds > 3.2f;
@@ -154,7 +154,7 @@ const Part kParts[] = {
          return true;
      }},
     {"to her ship", 900, to_ship},
-    {"the credits", 900, asks_for_credits},
+    {"the credits", 2500, asks_for_credits},
     {"through them", 4000,
      [](uint32_t since) {
          if (since == 0) check(!credits().m_can_be_skipped && !g_game->m_was_finished_before, "the first time they can't be skipped"), credits().m_can_be_skipped = true;   // to be quick
@@ -226,7 +226,7 @@ const Part kParts[] = {
          if (since == 60) script::call("Game.LoadScenario", {"c10_samus", kSurface, "ST_SG_Ridley", "", 1.0f});
          return since > 60 && to_ship(since - 60);
      }},
-    {"the credits again", 900, asks_for_credits},
+    {"the credits again", 2500, asks_for_credits},
     {"through them again", 4000,
      [](uint32_t since) {
          if (since == 0) check(credits().m_can_be_skipped && g_game->m_was_finished_before, "the second time they can be skipped");
@@ -274,7 +274,7 @@ void at_step(uint32_t frame) {
 int main() {
     void(&alpha), void(&fight_is_on), void(&press);  // of the first Metroid's
     saves = new Saves;
-    const int failed = play(16000, 17);
+    const int failed = play(20000, 17);
     std::filesystem::remove_all(saves->folder);
     return failed;
 }

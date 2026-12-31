@@ -108,6 +108,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void bring_aeion_back();                              // @ 0x0049883C with 0x004988DC
     void fill_aeion();                                    // @ 0x004984F8
     void grow_aeion_as_ever();                            // @ 0x00498810
+    void grow_aeion(float faster);                        // so many times as fast. @ 0x0049DFA0
     void hide_rest();                                     // ours alone, with m_rests_unseen
     void hide_parts_of_hud();                             // the same, of the upper panel
     void color_top(const Color& color);                   // covers the upper screen with it. @ 0x0047A678

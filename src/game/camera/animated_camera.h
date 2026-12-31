@@ -94,6 +94,10 @@ class CAnimatedCameraCtrl : public CCameraBoundaryCtrl {
     float length() const;                    // inline in two
 };
 
+// From one to the other by a sine, fast at first.
+float by_sine(float share, float from, float to);
+Vector3 by_sine(float share, const Vector3& from, const Vector3& to);
+
 // How wide a camera sees that sees `high`, both in degrees, on a screen of 5 by 3. @ 0x005838A0
 float field_across(float high);
 

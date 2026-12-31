@@ -81,7 +81,7 @@ class CCharClassRidleyAIComponent : public CCharClassBossAIComponent {
     CCharClassRidleyStompAttack m_stomp;             // +0x92C
 };
 
-// Left out: what belongs to his death (the event 23 of 0x003486AC), and the camera that shows his next stage (the event 2 there; the AI counts its time instead). vtable 0x006D263C
+// vtable 0x006D263C
 class CRidleyAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xD80;
@@ -162,7 +162,6 @@ class CRidleyAIComponent : public CBossAIComponent {
     CRidleyFireSweepAttack m_fire_sweep;             // +0xCF8
     CRidleyMegaSwipeAttack m_mega_swipe;             // +0xD30
     CRidleyStompAttack m_stomp;                      // +0xD58
-    float m_shown_for = -1.0f;                       // ours alone: seconds that the camera would have shown his new stage; below 0 while it wouldn't
 
  protected:
     void preset_changed() override;                                  // an action begins, and Samus can't act nor be hurt. @ 0x00349C74
@@ -178,6 +177,8 @@ class CRidleyAIComponent : public CBossAIComponent {
     void step_ways(float delta);                                     // whether he means to land or to take off. In 0x0034A15C
     void step_abuse();                                               // he turned round three times for a target under him or beside him. In 0x0034A15C
     bool sweep_is_due(int32_t preset) const;                         // his tail's, near the end of his second stage. In 0x0034A15C, 0x00349618
+    void show_stage();                                               // the camera goes to what flies out of him. In 0x003486AC
+    void lie_dead();                                                 // where his last scene begins, and the others are hidden. In 0x003486AC
     void follow_up(NamedValues& arguments);                          // his attack goes on with another action. In 0x003486AC
     void shoot_after(NamedValues& arguments);                        // his attack gives way to his fire. In 0x003486AC
     void stomp_at_end();                                             // or to a stomp, where his room ends behind him. The same

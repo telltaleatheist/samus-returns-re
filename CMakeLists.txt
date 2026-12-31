@@ -150,6 +150,7 @@ add_library(msr_game STATIC
   src/game/camera/dna_camera.cpp
   src/game/camera/melee_camera.cpp
   src/game/camera/metroid_camera.cpp
+  src/game/camera/ridley_camera.cpp
   src/game/combat/damage_source.cpp
   src/game/combat/added_speed.cpp
   src/game/combat/gun_effects.cpp
@@ -404,6 +405,7 @@ add_library(msr_game STATIC
   src/game/world/ridley_ai.cpp
   src/game/world/ridley_attacks.cpp
   src/game/world/ridley_fire.cpp
+  src/game/world/ridley_end.cpp
   src/game/world/ridley_grab.cpp
   src/game/world/ridley_room.cpp
   src/game/world/ridley_storm.cpp
@@ -850,6 +852,8 @@ add_executable(boundary_camera_probe EXCLUDE_FROM_ALL tests/world/boundary_camer
 target_link_libraries(boundary_camera_probe PRIVATE msr_data)
 add_executable(melee_camera_probe EXCLUDE_FROM_ALL tests/world/melee_camera_probe.cpp)
 target_link_libraries(melee_camera_probe PRIVATE msr_data)
+add_executable(ridley_camera_probe EXCLUDE_FROM_ALL tests/world/ridley_camera_probe.cpp)
+target_link_libraries(ridley_camera_probe PRIVATE msr_data)
 add_executable(stun_camera_probe EXCLUDE_FROM_ALL tests/world/stun_camera_probe.cpp)
 target_link_libraries(stun_camera_probe PRIVATE msr_game)
 add_executable(queen_camera_probe EXCLUDE_FROM_ALL tests/world/queen_camera_probe.cpp)
@@ -1164,6 +1168,9 @@ target_include_directories(ridley_tail_in_play_probe PRIVATE tests/graphics)
 add_executable(ridley_grab_in_play_probe EXCLUDE_FROM_ALL tests/world/ridley_grab_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ridley_grab_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ridley_grab_in_play_probe PRIVATE tests/graphics)
+add_executable(ridley_beaten_in_play_probe EXCLUDE_FROM_ALL tests/world/ridley_beaten_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(ridley_beaten_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(ridley_beaten_in_play_probe PRIVATE tests/graphics)
 add_executable(ridley_strikes_in_play_probe EXCLUDE_FROM_ALL tests/world/ridley_strikes_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ridley_strikes_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ridley_strikes_in_play_probe PRIVATE tests/graphics)

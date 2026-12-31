@@ -19,6 +19,7 @@ namespace {
 
 const char* const kLevel = "s110_surfaceb";
 [[maybe_unused]] const std::vector<SDL_Scancode> kNone;
+bool goes_on_without_her = false;                     // the parts go on when the level has no player
 uint32_t first_number = 1;                            // the test's argument: what the random numbers begin with
 
 struct Ridley {
@@ -79,14 +80,14 @@ void at_step(uint32_t frame) {
     if (frame == kPut) g_renderer = &keeper;
     if (static bool has_all = false; game_entities().m_player.get() && !std::exchange(has_all, true)) {
         for (const auto& [item, how_many] : std::initializer_list<std::pair<const char*, float>>{{"ITEM_WEAPON_MISSILE_MAX", 200.0f}, {"ITEM_WEAPON_MISSILE_CURRENT", 200.0f}, {"ITEM_WEAPON_CHARGE_BEAM", 1.0f}, {"ITEM_WEAPON_ICE_BEAM", 1.0f},
-                 {"ITEM_WEAPON_PLASMA_BEAM", 1.0f}, {"ITEM_VARIA_SUIT", 1.0f}, {"ITEM_GRAVITY_SUIT", 1.0f}, {"ITEM_MORPH_BALL", 1.0f}, {"ITEM_WEAPON_BOMB", 1.0f}, {"ITEM_WEAPON_POWER_BOMB_MAX", 5.0f}, {"ITEM_WEAPON_POWER_BOMB_CURRENT", 5.0f}})
+                 {"ITEM_WEAPON_PLASMA_BEAM", 1.0f}, {"ITEM_SPECIAL_ENERGY_SCANNING_PULSE", 1.0f}, {"ITEM_VARIA_SUIT", 1.0f}, {"ITEM_GRAVITY_SUIT", 1.0f}, {"ITEM_MORPH_BALL", 1.0f}, {"ITEM_WEAPON_BOMB", 1.0f}, {"ITEM_WEAPON_POWER_BOMB_MAX", 5.0f}, {"ITEM_WEAPON_POWER_BOMB_CURRENT", 5.0f}})
             script::call("Game.SetItemAmount", {"Samus", item, how_many});
         dynamic_cast<CSamusModelUpdaterComponent*>(her().way(Way::kModelUpdater))->choose_model();   // an item alone doesn't change what she wears
     }
     static size_t now = 0;
     static uint32_t began = kPut;
     keeper.told.clear();
-    if (frame < kPut || !game_entities().m_player.get() || now == parts.size()) return;
+    if (frame < kPut || (!game_entities().m_player.get() && !goes_on_without_her) || now == parts.size()) return;
     const Part& part = parts[now];
     const bool late = frame - began >= part.most;
     if (late) check(false, std::string(part.name) + ": it takes too long"), tells("late");

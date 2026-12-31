@@ -14,6 +14,7 @@
 #include "game/camera/melee_camera.h"
 #include "game/camera/metroid_camera.h"
 #include "game/camera/queen_camera.h"
+#include "game/camera/ridley_camera.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/scene_layers.h"
@@ -52,7 +53,7 @@ const Kind& kind(size_t i) {
         {StringId("ADN"), 3, true, kInRounds, 0, 1000.0f, [] () -> CCameraCtrl* { return new CADNCameraCtrl; }},   // @ 0x002B3524
         {StringId("FREECAMERA"), 6, false, kByTime, kRound},             // @ 0x002D5B78
         {StringId("ANIMATED"), 5, false, kByTime, kRound, -1.0f, [] () -> CCameraCtrl* { return new CAnimatedCameraCtrl; }},   // @ 0x00350F58
-        {StringId("RIDLEYPRESETCHANGE"), 3, true, kInRounds, 0, 1.0f},   // @ 0x00421EDC
+        {StringId("RIDLEYPRESETCHANGE"), 3, true, kInRounds, 0, 1.0f, [] () -> CCameraCtrl* { return new CRidleyPresetChangeCameraCtrl; }},   // @ 0x00421EDC
         {StringId("SYNCRONIZEDBLOCK"), 3, true, kInRounds, 0, 1000.0f, [] () -> CCameraCtrl* { return new CSynchronizedBlockCameraCtrl; }},   // @ 0x0041BC20
         {StringId("MELEE"), 3, true, kInRounds, 0, 1000.0f, [] () -> CCameraCtrl* { return new CMeleeCameraCtrl; }},   // @ 0x002F4010
         {StringId("MANICMINERBOTSTUN"), 3, true, kByTime, 0, 20.0f, [] () -> CCameraCtrl* { return new CManicMinerBotStunCameraCtrl; }},   // @ 0x0041A810

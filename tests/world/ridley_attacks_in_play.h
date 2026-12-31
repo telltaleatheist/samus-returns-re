@@ -79,26 +79,29 @@ bool strikes(uint32_t since, const Strike& what) {
     return true;
 }
 
-// The next stage begins as his life is down to its border. She can do nothing until he has shown it, and nothing hurts her.
+// The next stage begins as his life is down to its border. She can do nothing until the camera has shown it, and nothing hurts her; then its scene plays (more of both in ridley_beaten_in_play).
 bool changes(uint32_t since, int stage, const char* action) {
     static float at = 0;
-    static uint32_t could_not = 0, slow = 0;
+    static uint32_t could_not = 0, slow = 0, over = 0;
+    static bool had_scene = false;
     const Ridley it = ridley_now();
     if (since == 0) {
         keeps_her_well(), press(kNone);
         hold_attacks(it, "none of them");
         it.life->set_life(it.ai->settings().preset_from(stage) * it.life->most() + 1, false);
         hits(it, kPlasmaBeam, 1000, "head");
-        could_not = slow = 0;
+        could_not = slow = over = 0, had_scene = false;
         return check(it.ai->m_preset == stage && plays(*it.own) == action && life_of(her())->m_only_reacts, std::string(action) + ": he cries out, and nothing hurts her"), false;
     }
     if (since == 5) at = here().x;
-    press(std::vector{kRight});
+    if (g_cutscenes.plays()) return press(kNone), had_scene = true, false;
+    if (had_scene && !over) over = since;
+    press(over ? kNone : std::vector{kRight});
     const bool is_deaf = dynamic_cast<CInputComponent*>(her().way(Way::kInput))->is_input_ignored();
     could_not += is_deaf, slow += game_speed() == 0.2f;
     if (since % 6 == 0) save(std::string(action) + "_" + std::to_string(1000 + since));
     if (is_deaf && since > 5 && std::fabs(here().x - at) > 60) check(false, "she runs meanwhile"), at = here().x;
-    if (since < 200) return false;
+    if (!over || since < over + 60) return false;
     tells("changed");
     press(kNone);
     std::printf("  she could do nothing for %u steps\n", could_not);

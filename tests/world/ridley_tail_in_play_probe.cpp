@@ -90,7 +90,7 @@ const Part kParts[] = {
     {"and they miss", 3000, whip<kPricksMiss>},
     {"the circular tail", 3000, whip<kCircle>},
     {"and it misses", 3000, whip<kCircleMisses>},
-    {"the second stage", 300, [](uint32_t since) { return changes(since, 1, "airpresetchange"); }},
+    {"the second stage", 2000, [](uint32_t since) { return changes(since, 1, "airpresetchange"); }},
     {"takes off", 1500, [](uint32_t since) {
         const Ridley it = ridley_now();
         keeps_her_well(), press(kNone), hold_attacks(it, "TAKEOFF");
@@ -109,5 +109,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on), void(&strikes);   // of other tests
-    return play(14000, 22);
+    return play(17000, 22);
 }

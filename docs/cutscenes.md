@@ -183,6 +183,10 @@ The sign's item is `ITEM_FAKE_POWER_BOMB`, which no script or actor of the game 
 
 **Ridley comes** (`ridley1`), 621 steps, begun by the script of `s110_surfaceb` through `TG_Ridley1`. Samus and the Baby reach her ship, he drops out of the storm, and he has the Baby. As it ends he is there with it in his hand, and the fight's camera is on ([ridley.md](ridley.md)). By event 152 it hides two things of the scenery for a while, and shows the storm's two models.
 
+**From stage to stage of Ridley's fight** (`ridley2`, `ridley3`): sixteen takes in some 1,170 steps and thirteen in some 810, begun by the script of `s110_surfaceb` once his camera has shown the new stage. **His end** (`ridley4`): seven takes in some 1,500 steps, on the ground, in the ship and in space; its end asks for the credits. All in [ridley.md](ridley.md), "The stages" and "His death".
+
+**A scene that is launched ends slow motion** at once (0x162A1C), whatever had begun it.
+
 **The Baby drains Ridley** (`ridleydrained`), four takes of some 127 steps, of which one plays: the first or the second time, she to his left or his right. Begun by the script of `s110_surfaceb` as his action's event 94 asks for it ([ridley.md](ridley.md), "The Baby drains him"). By event 165 his model in it has the colors for the life that he has lost.
 
 **After the credits** (`postcredits`), one take of some 930 steps. A creature of the surface finds what is left of Ridley, and something comes of it. It is the only scene with no player in the level: the script begins it as the camera enters the room ([area10.md](area10.md), "The ending"), in the middle of the camera's own step. So the controller that had just been given the camera has lost it to the scene's as it goes on; the original looks for that (0x24CF88), and ours does. The take can be skipped as any other.

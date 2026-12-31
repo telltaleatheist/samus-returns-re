@@ -2,9 +2,9 @@
 
 The last boss, on the surface in `s110_surfaceb` ([area10.md](area10.md), "Ridley and the surface"). He is a boss with a behavior tree ([ai.md](ai.md)), over what bosses share ([alpha.md](alpha.md)).
 
-**In the game** he comes with his scene `ridley1`, the Baby in his hand, flies after Samus in his room and can be hurt. He stomps on her, and from his second stage on he comes down, swipes at her on foot, once or twice, and flies up again; in the third his big swipe comes too. He shoots balls of fire out of the air and on the ground, and in the third stage sweeps the ground with fire and grabs her; twice in it the Baby drains him, and Samus can strike back. He strikes with his tail in four ways. From stage to stage he cries out and comes down, but the scenes `ridley2` and `ridley3` are passed over, and the camera doesn't go to him. If he dies, his last scene is missing and the way to the end stays shut. The log says both once.
+**In the game** he comes with his scene `ridley1`, the Baby in his hand, flies after Samus in his room and can be hurt. He stomps on her, and from his second stage on he comes down, swipes at her on foot, once or twice, and flies up again; in the third his big swipe comes too. He shoots balls of fire out of the air and on the ground, and in the third stage sweeps the ground with fire and grabs her; twice in it the Baby drains him, and Samus can strike back. He strikes with his tail in four ways. From stage to stage he cries out and comes down, the camera shows what flies out of him, and `ridley2` or `ridley3` plays. His last blow leads through his death and `ridley4` to the credits, the scene after them and the title. **Not tried:** the whole fight with the buttons alone.
 
-**Ported and compared with the original:** "How he moves" in the air, "What hurts him", the Baby's draining, his colors, his flash, his cries, what his body does to Samus, his turns between air and ground, his stages, what his attacks share and which comes next, landing, take-off, stomp, swipes, fire, the tail and the grab.
+**Ported and compared with the original:** "How he moves" in the air, "What hurts him", the Baby's draining, his colors, his flash, his cries, what his body does to Samus, his turns between air and ground, his stages and their camera, what his attacks share and which comes next, landing, take-off, stomp, swipes, fire, the tail and the grab.
 
 ## His classes
 
@@ -31,7 +31,15 @@ Three, by the share of his life that is left: `m_fStage2LifePct` and `m_fStage3L
 
 **A new stage** (0x349C74): his color changes, an action begins, on foot or in the air, and Samus can't be hurt or do anything. As the action's tag "Ridley Stage Cutscene Raw" comes, or if it is there already, 0x348544 puts him on the ground (from the second stage on) and calls the script's `OnRidleyPresetChange` with the number of the stage. That launches `ridley2` or `ridley3`.
 
-**What brings the tag's part about without the tag** is his camera, `RIDLEYPRESETCHANGE`: event 2 at frame 16 of the action begins it, and it sets +0xB25 after 1.85 seconds (0x421C44) or at its end (0x421DCC), which his next step takes for 0x348544. For the first 0.85 of them time goes at a fifth (0x4212AC, 0x421D50), and the camera goes over to him. The camera isn't ported, so ours slows the time and counts these seconds itself, and the picture stays with Samus. In play Samus can do nothing for 71 steps (seen), and he comes down where he is. A change from the second to the third stage leaves his time on foot as it was.
+**What brings the tag's part about without the tag** is his camera, `RIDLEYPRESETCHANGE` (`src/game/camera/ridley_camera.h`), which event 2 at frame 16 of the action begins. It tells him so (+0xB25) once 1.85 seconds are over (0x421C44) or at its end (0x421DCC), and his next step takes that for 0x348544.
+
+1. **For 0.85 seconds it shows the drops that fly out of him,** all of them, as near as they let it (0x421240, 0x5BF6C8), and time goes at a fifth. The corners of what it shows go at most 50 a step. The drops themselves are slow only from 0.17 to 0.425 seconds; before and after that they go as fast as ever (the drops' +0x3310).
+2. **For one second it goes back** to where the camera behind it wants to be.
+3. **The first Aeion that she takes meanwhile fills all of hers,** and the menu's bar grows five times as fast (0x49DFA0). His scene waits for that, unless hers was full: his drops of Aeion fly to her by themselves. For a Samus without any Aeion ability the drops fade instead and the scene never comes, which can't happen in a game (seen in a test).
+
+In play Samus can do nothing for 71 steps, and time goes slowly for 26 (seen). A change from the second to the third stage leaves his time on foot as it was.
+
+**After `ridley3`** the script gives her 200 energy, 0.3 seconds after the scene, also if it is skipped, and the Baby is free beside her.
 
 **He gets redder** with the life that he loses in a stage (0x349DE4), on two materials, in steps of a set size. Green and blue go up from what he has unhurt toward 1, by 0.8 of the share that he has lost, half of that on the second material; in the picture his purple turns to red (seen). Not while his action has "Ignore Color Change". Each stage begins with his own colors again: they come back within 0.75 seconds, by event 44 of its action.
 
@@ -164,6 +172,19 @@ Twice in the third stage, once he has less than a share of the life that the sta
 - **The sweep** (0x3AF4E8): he goes back a little, and at step 80 he rushes over the ground at some 7,700 a second (seen). He ends it 1,200 past her, by turning, or 1,000 before the end of the room, and there he turns to her if she is behind him (0x3AF3B4). The tail does more harm than his body. Running didn't help, nor did one jump; she got away in a Space Jump that began with him, over him and out of reach of the tail (tried).
 - **The settings' names promise more than is read:** nothing found reads the wave's radius (+0x1F0) or how much room a sweep needs ahead (+0x1E4).
 
+## His death
+
+`src/game/world/ridley_end.cpp`, tried in play from the last blow to the title.
+
+1. **He falls:** `deathgroundinit`, 21 steps, with a camera of its own.
+2. **He lies there:** event 23 (0x34878C) puts him at `LM_RidleyDeadLeft` or `LM_RidleyDeadRight`, by the side that he looks to, hides Samus and the Baby, shows the scenery group `sg_circus`, and calls the script's `OnRidleyDeathCamera`, which takes the HUD away. That action, `deathground`, takes some 270 steps.
+3. **The script's `OnRidleyDead`** keeps whether the file had been finished before ([saves.md](saves.md)), takes him and his group out of the level, and sets the room `collision_camera_021` up as "AfterRidley". That launches `ridley4`, seven takes in some 1,500 steps.
+4. **Its end** asks for the credits ([area10.md](area10.md), "The ending").
+
+By another event 2 near the end of `deathground` his camera begins once more and slows time. The scene ends that: whatever is launched sets the game's speed back to 1 at once (0x162A84).
+
+A blow that would kill him from above the shares for the draining has the Baby drain him first.
+
 ## What the level's script asks
 
 - As he is made: `AI.bPlaceholder` off and `AI:AddBossCamera("CAM_Ridley")`. As the fight's room begins: `AI:SetBossCamera(true)`, the group of his spawn point on, the Baby linked to his hand.
@@ -177,7 +198,7 @@ Twice in the third stage, once he has less than a share of the life that the sta
 The rows are those of [area10.md](area10.md), "What is missing".
 
 - **16, 16b, 17 and 18** are done, `src/game/world/ridley_attacks.h`, `ridley_tail.h`, `ridley_fire.h` and `ridley_grab.h`.
-- **19, from stage to stage:** the scenes, with the Baby beside Samus after `ridley3`, his camera with what event 2 does, event 23, his death.
+- **19, from stage to stage,** is done, `src/game/camera/ridley_camera.h` and `src/game/world/ridley_end.cpp`.
 
 ## Beside the original
 
@@ -187,8 +208,9 @@ In the emulator, 2026-12-30, by the same numbers read from both, the attacks cho
   the colors by the life he has lost, the Baby in his hand, how far each thing throws Samus, and the 1.85 seconds at a new stage.
 - **The first swipe carries him farther in ours,** 662 units and not 525. Its action has him move times as much on single frames ("Tweak Displacement"), and the original's steps alternate between 0.0324 and 0.0334 seconds, ours are all 1/30.
   With such steps ours came to 548. So it is the step's length and no fault ([timing.md](timing.md), "Where a constant step differs").
-- **Missing in ours:** the camera at a new stage and the scenes `ridley2` and `ridley3`. After `ridley3` the original has the Baby free beside Samus; in ours it stays far off. Samus's life was full again 0.4 seconds after that scene. A guess: the Baby gives it to her, as after a draining; not checked.
-- **Not compared:** his tail, what is missing yet, and what chance chooses.
+- **A new stage and its scene,** for the second and the third: slow time from 0.53 seconds on, the camera to the drops and back, how long the scenes take, where Samus stands and which way the fight's camera then sees, and the energy that she gets after `ridley3`. The first third of both scenes looks the same in pictures.
+- **Behind the sky, in `grabsamusridley`, ours is wrong:** where the camera sees past the end of the storm's sky, the original shows one flat dark green (29, 59, 9), ours a gray-blue (51, 64, 89). It can be seen in `ridley3` and `ridley4` too. Not mended.
+- **Not compared:** his tail, his death and `ridley4` ([emulator.md](emulator.md) says why), and what chance chooses.
 
 ## Tests
 
@@ -197,9 +219,11 @@ In the emulator, 2026-12-30, by the same numbers read from both, the attacks cho
 - `ridley_strikes` does so for his attacks, over 40,000 places with one request each: the settings, whether each attack may come, what it does as it begins and ends, which goes first, his turns, his stages, and what follows an action.
 - `ridley_fire` does so for his fire, over some 53,000 requests: where and how fast the balls go, his head, the sweep's distance and passes, and what each ball does at a wall or at somebody.
 - `ridley_tail` does so for his tail, over some 24,000 requests: the settings, whether each may come and from how far, when the circle is given up, how the sweep goes on and ends, the wave, and the sweep that is due.
+- `ridley_camera` does so for the camera of a new stage, over 8,100 steps: with up to 40 drops that fly and are taken, her Aeion, and one or two cameras behind it.
 - `hung_model` does so for a model that hangs on another, over some 6,000 requests.
 - `ridley_in_play`, `_2`, `_3`: the game itself, with random numbers of its own each: his scene, what it hides and shows, his flight, high up, each weapon, his touch, her beam by the buttons, his colors down to the next stage; then Samus dies, and scene and flight come again. His attacks are held off there.
 - `ridley_strikes_in_play`, `_2`, `_3`: his attacks in the game itself. The stomp, the landing and both swipes each hit Samus as she stands and miss her as she runs, by the buttons; the take-off never hurt her. Both changes of stage, his time in the air and on foot, a Samus high above him, and the stomp after three turns. Her place and which attack may come are set by the test.
 - `ridley_fire_in_play`, `_2`, `_3`: his fire in the game itself. The balls of the air, the big one, the one after each swipe and the sweep each hit Samus as she stands, and miss her as she runs, jumps, or runs under him; her shots do nothing to the small balls; and at the end of his room he stomps.
 - `ridley_tail_in_play`, `_2`, `_3`: his tail in the game itself. The pricks, the advanced ones with their wave, the circle and the sweep each hit Samus as she stays, and miss her as she jumps, falls down in time, or gets over him in a Space Jump. For the circle the test holds her high up.
+- `ridley_beaten_in_play`, `_2`, `_3`: from his coming to the title. Each stage with its camera, its scene and what she has after it, his death, `ridley4`, the credits, `postcredits`. In the second Samus dies in the second stage, in the third in the third; "Continue" has her before his room, and the scenes that were seen are skipped with START. The test sets his life before each hit, keeps his attacks and the draining off, and lets the credits be skipped.
 - `ridley_grab_in_play`, `_2`, `_3`: the grab in the game itself, to either side, over a ball on the ground and of one in the air; and all four takes of the draining, each with its Baby and the 200 energy. In one of them Samus stands and is hit, in two she strikes him back by the buttons and hurts him as she holds him, and in the last she gets away.

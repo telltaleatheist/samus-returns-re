@@ -248,7 +248,9 @@ int main() {
             d.m_flies_out = next(), d.m_toward = three(), d.m_to_go = real(), d.m_seconds_out = real(), d.m_age = real(), d.m_speed = real(), d.m_way = three(), d.m_in_rock = next();
             d.m_at = three(), d.m_aims_at = three(), d.m_attracted = next(), d.m_fades = next(), d.m_opacity = real(), d.m_size = real(), d.m_taken_at_once = next();
         } else if (what == "step") {
-            flying_drops().step(real());
+            const float delta = real();
+            flying_drops().m_keeps_to_slow_motion = next(), g_game->m_speed = real();
+            flying_drops().step(delta);
         } else if (what == "quiet") {
             flying_drops().m_taken = 0;
         } else if (what == "all") {
