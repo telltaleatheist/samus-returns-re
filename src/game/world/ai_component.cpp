@@ -28,6 +28,7 @@
 #include "game/world/attack_settings.h"
 #include "game/world/attack_turns.h"
 #include "game/world/audio_component.h"
+#include "game/world/boss_ai.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement.h"
@@ -913,6 +914,43 @@ void CAIComponent::begin_preset(int32_t which) {
     if (!m_own || which < 0 || which >= m_own->m_presets) return;   // FIX (A): below 0 the original reads what is before them
     m_preset = which;
     if (!is_dead(entity)) preset_changed();
+}
+
+bool CAIComponent::may_follow(NamedValues& says) const {
+    static const StringId kAction("Action"), kChance("Probability"), kAhead("Player On View Dir"), kNotSafe("Check Player Not Invulnerable"), kSafe("Check Player Invulnerable"),
+        kMostFar("Check Player Max Distance"), kLeastFar("Check Player Min Distance"), kMostUp("Check Player Max Up Distance"), kLeastUp("Check Player Min Up Distance"),
+        kMostToEnd("Check NavPath Max Distance"), kLeastToEnd("Check NavPath Min Distance"), kLeastPreset("Behavior Preset Min"), kMostPreset("Behavior Preset Max"), kInFight("Check In Combat");
+    const auto number = [&says](const StringId& name) {
+        float value = 0;
+        says.get_number(name, &value);
+        return value;
+    };
+    const auto is_on = [&says](const StringId& name) {
+        bool value = false;
+        says.get(name.hash(), &value);
+        return value;
+    };
+    const auto is_between = [&number](float value, const StringId& least, const StringId& most) {   // 0 or less for any
+        return !(number(most) > 0 && number(most) <= value) && !(number(least) > 0 && value <= number(least));
+    };
+    String action;
+    int32_t least_preset = -1, most_preset = -1;
+    says.get(kAction.hash(), &action);
+    says.get(kLeastPreset.hash(), &least_preset);
+    says.get(kMostPreset.hash(), &most_preset);
+    const float chance = number(kChance);
+    if (!*action.c_str() || !(chance > 0) || (least_preset >= 0 && m_preset < least_preset) || (most_preset >= 0 && most_preset < m_preset)) return false;
+    if (chance <= canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f)) return false;   // 1 / 32767
+    const CEntity* const target = target_of(*entity);
+    if (!target) return true;
+    const Vector3 at = entity->place.place(), there = target->place.place();
+    if (is_on(kAhead) && !is_ahead(*entity, at.x, there.x)) return false;
+    if (const CLifeComponent* const life = life_of(*target); life && is_on(life->cannot_be_hurt() ? kNotSafe : kSafe)) return false;
+    if (!is_between(std::fabs(canonical(there.x - at.x)), kLeastFar, kMostFar) || !is_between(canonical(there.y - at.y), kLeastUp, kMostUp)) return false;
+    if (const auto* const boss = dynamic_cast<const CBossAIComponent*>(this); boss && is_on(kInFight) && !boss->m_fights) return false;
+    if (!(number(kMostToEnd) > 0) && !(number(kLeastToEnd) > 0)) return true;
+    const std::optional<float> end = path_end(!(entity->place.angles().y > 0));
+    return !end || is_between(std::fabs(canonical(*end - at.x)), kLeastToEnd, kMostToEnd);
 }
 
 std::optional<float> CAIComponent::path_end(bool to_left) const {

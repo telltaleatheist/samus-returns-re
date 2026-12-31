@@ -2,9 +2,9 @@
 
 The last boss, on the surface in `s110_surfaceb` ([area10.md](area10.md), "Ridley and the surface"). He is a boss with a behavior tree ([ai.md](ai.md)), over what bosses share ([alpha.md](alpha.md)).
 
-**In the game** he comes with his scene `ridley1`, the Baby in his hand, flies after Samus in his room and can be hurt. He never attacks; only his touch hurts her. As his life falls he comes to his next stage, but without its scene and without landing. If he dies, his last scene is missing and the way to the end stays shut. The log says both once.
+**In the game** he comes with his scene `ridley1`, the Baby in his hand, flies after Samus in his room and can be hurt. He stomps on her, and from his second stage on he comes down, swipes at her on foot, once or twice, and flies up again; in the third his big swipe comes too. His tail, his fire and the grab are missing, so in the air he only stomps, and far oftener than in the original. From stage to stage he cries out and comes down, but the scenes `ridley2` and `ridley3` are passed over, and the camera doesn't go to him. If he dies, his last scene is missing and the way to the end stays shut. The log says both once.
 
-**Ported and compared with the original:** "How he moves" in the air, "What hurts him" without the Baby's draining, his colors, his flash, his cries, and what his body does to Samus. **Only read** in the original's code and files: his attacks, landing and taking off, the draining, the grab, and what his stages do beyond the colors.
+**Ported and compared with the original:** "How he moves" in the air, "What hurts him" without the Baby's draining, his colors, his flash, his cries, what his body does to Samus, his turns between air and ground, his stages, what his attacks share and which comes next, landing, take-off, stomp and swipes. **Only read** in the original's code and files: the tail, the fire, the draining and the grab.
 
 ## His classes
 
@@ -30,6 +30,8 @@ Three, by the share of his life that is left: `m_fStage2LifePct` and `m_fStage3L
 **In the first he only flies.** In the second and third he goes by turns: so many seconds in the air, then on foot, each drawn between two numbers of that stage (0x5B2A30). When the time is up he means to change, and the next attack that is chosen is his landing or his take-off.
 
 **A new stage** (0x349C74): his color changes, an action begins, on foot or in the air, and Samus can't be hurt or do anything. As the action's tag "Ridley Stage Cutscene Raw" comes, or if it is there already, 0x348544 puts him on the ground (from the second stage on) and calls the script's `OnRidleyPresetChange` with the number of the stage. That launches `ridley2` or `ridley3`.
+
+**What brings the tag's part about without the tag** is his camera, `RIDLEYPRESETCHANGE`: event 2 at frame 16 of the action begins it, and it sets +0xB25 after 1.85 seconds (0x421C44) or at its end (0x421DCC), which his next step takes for 0x348544. The camera isn't ported, so ours counts these seconds itself. In play Samus can do nothing for 71 steps (seen), and he comes down where he is. A change from the second to the third stage leaves his time on foot as it was.
 
 **He gets redder** with the life that he loses in a stage (0x349DE4), on two materials, in steps of a set size. Green and blue go up from what he has unhurt toward 1, by 0.8 of the share that he has lost, half of that on the second material; in the picture his purple turns to red (seen). Not while his action has "Ignore Color Change". Each stage begins with his own colors again: they come back within 0.75 seconds, by event 44 of its action.
 
@@ -88,9 +90,17 @@ Each belongs to the air or the ground, by a number in its settings, and to some 
 
 1. In the second and third stage, a landing or a take-off if it may come.
 2. In the second stage the grab, if it may come and he hasn't made one (+0xAD0); in the third the sweep of fire, the same way (+0xAD1). The grab's settings turn it off in the second stage, so there this rule finds nothing.
-3. In the second stage, near its end (`m_fStage2ForceTailSweepLife` of life more than the third needs), a tail sweep, if she is to his left and the last attack wasn't one. It is forced once (+0xB24).
+3. In the second stage, near its end (`m_fStage2ForceTailSweepLife` of life more than the third needs), a tail sweep, if she is to his left and the last attack wasn't one. It is meant to be forced once (+0xB24), and never is: the original takes the third stage's share (0.543) of the life that he has now, not of the most that he can have, so only some 2,200 or less would do, and the third stage begins at some 10,000 of his 18,400.
 
 **Two are forced from his step** once he has turned round three times since his last attack (+0x810) and she is within 300 to a side of him: a take-off when he is on foot, a stomp when he flies and she is 200 or more below him.
+
+**The stomp** has a rule of its own (0x5B2BE0). In the second and third stage it doesn't come when she is more than 600 from both ends of his room: there it only comes forced, after his three turns. Nor does it come while she runs, until she has stood for a tenth of a second, or in a Space Jump.
+
+**The swipes** don't come for a ball on a steep floor high above the ground (200, 250 for the big one), nor for a Space Jump more than 100 above him (0x5B2DEC, 0x5BCA74).
+
+**Landing and stomp** come down on the place where she is, if she isn't behind him (0x5B9198, 0x5B2D24), and only where he could come down (0x5B2888). As he lands he turns to her once (event 148).
+
+**The second swipe** is `attackswipe2`, or `attackswipe2fast` if she can be hurt at that moment, by event 11 at frame 47 of the first, when she is within 1,000. Otherwise the first one ends.
 
 **One follows another** by an action's events: event 11 has a condition list (0x5A2448: how near she is and to which side, how high, whether she can be hurt, a chance, the stage), event 83 begins balls of fire, of the air or the ground, event 8 a stomp in the sweep of fire if he has come to the room's end.
 
@@ -106,14 +116,16 @@ Each belongs to the air or the ground, by a number in its settings, and to some 
 
 The rows are those of [area10.md](area10.md), "What is missing".
 
-- **16, on foot, landing, take-off, swipes, stomp:** `CRidleyAttack` with its listener for action events; the turns between air and ground (0x349ABC, 0x5B2A30); the order of attacks with its rules; the combo events 11 and 83; 0x348544, which puts him on the ground for his second stage.
-- **16b, the tail:** what 16 makes, and the tail's sweep that is forced (rule 3).
+- **16** is done, `src/game/world/ridley_attacks.h`. Event 83, the balls of fire in the big swipe and at the first swipe's end, waits for 17.
+- **16b, the tail:** how far the wall before him is (0x5A89B8, asked by the sweeps only), and the tail's sweep that is forced (rule 3; when it is due is there).
 - **17, the fire:** what 16 makes, his mouth's place, and the Zeta's ball of fire for the two movements.
-- **18, the grab and the draining:** rule 2; events 6, 94 and 181; `CRidleyAttackComponent`'s first half, which holds Samus instead of hurting her; the Baby.
-- **19, from stage to stage:** the scenes, 0x349C74's action, events 2 and 23, his camera, his death.
+- **18, the grab and the draining:** rule 2; events 6, 94 and 174; `CRidleyAttackComponent`'s first half, which holds Samus instead of hurting her; the Baby.
+- **19, from stage to stage:** the scenes, his camera with what event 2 does, event 23, his death.
 
 ## Tests
 
 - `ridley_ai` compares with the original's code, over some 20,000 drawn requests: what a hit does, his cries, colors and flash, his touch, how far from her he is to be, the box for the camera, and the flying chase.
+- `ridley_strikes` does so for his attacks, over 30,000 places with one request each: the settings, whether each attack may come, what it does as it begins and ends, which goes first, his turns, his stages, and what follows an action.
 - `hung_model` does so for a model that hangs on another, over some 6,000 requests.
-- `ridley_in_play`, `_2`, `_3`: the game itself, with random numbers of its own each: his scene, what it hides and shows, his flight, high up, each weapon, his touch, her beam by the buttons, his colors down to the next stage; then Samus dies, and scene and flight come again.
+- `ridley_in_play`, `_2`, `_3`: the game itself, with random numbers of its own each: his scene, what it hides and shows, his flight, high up, each weapon, his touch, her beam by the buttons, his colors down to the next stage; then Samus dies, and scene and flight come again. His attacks are held off there.
+- `ridley_strikes_in_play`, `_2`, `_3`: his attacks in the game itself. The stomp, the landing and both swipes each hit Samus as she stands and miss her as she runs, by the buttons; the take-off never hurt her. Both changes of stage, his time in the air and on foot, a Samus high above him, and the stomp after three turns. Her place and which attack may come are set by the test.

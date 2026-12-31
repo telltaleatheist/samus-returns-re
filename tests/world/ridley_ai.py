@@ -6,7 +6,7 @@ his own speed (0x5B2944), and the flying chase (0x299734, 0x299D38). Places, num
 
 Stood in for: what the parents do at each of these, what an action has (0x1ED38C), the kind of a collider (0x5B4BCC) and his movement's (0x1EB9FC), whether a grab goes on (0x5A991C), a stage's share of his life
 (0x5BABF4), the colors of a material (0x5E0D98, 0x586048, 0x586214), sounds (0x593378), the order to his navigation (0x1E2360), who her target is (0x19E80C) and random numbers (0x103580: drawn).
-Not run, as ours leaves it out: his attacks, landing and taking off (0x349ABC), the Baby's draining and the grab's hold.
+Not run: his turns between air and ground (0x349ABC, in `ridley_strikes`), and, as ours leaves it out, the Baby's draining and the grab's hold.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os

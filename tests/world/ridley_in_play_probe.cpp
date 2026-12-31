@@ -46,6 +46,7 @@ bool comes(uint32_t since, const char* when) {
     if (g_cutscenes.plays()) return false;
     tells("over");
     const Ridley it = ridley_now();
+    if (it) it.ai->m_forced_attack = StringId("none of them");   // he attacks in ridley_strikes_in_play
     check(since > 500 && it && fight_camera() && fight_camera()->boss() == it.own && it.life->life() == it.life->most() && it.ai->m_preset == 0 && it.ai->m_shown_loss == 0,
           std::string(when) + "after it he is there, and the fight's camera with him");
     const std::optional<Bounds2> room = ridleys_room();
@@ -62,6 +63,7 @@ bool flies(uint32_t since) {
     static Vector3 before{0, 0, 0};
     const Ridley it = ridley_now();
     const Bounds2& room = it.ai->m_room;
+    it.ai->m810 = 0;                                 // the turns after which he stomps all the same
     keeps_her_well();
     if (since == 0) nearest = 1e9f, before = it.at();
     const uint32_t runs = 230 + 20 * first_number;
@@ -181,8 +183,11 @@ const Part kParts[] = {
             hits(it, kPlasmaBeam, 1000, "head");
             check(it.ai->m_preset == 1 && it.ai->m_shown_loss < 0.1f, "below a border of his life he is in his next stage, and begins it unhurt");
         }
-        if (since == 100) save("second_stage");
-        return since == 100;
+        if (since < 150) return false;
+        save("second_stage");
+        tells("down");
+        check(it.ai->m_wants == CEnemyMovement::State::kWalking && it.at().y < it.ai->m_room.least.y + 350, "then he comes down");
+        return true;
     }},
     {"Samus dies", 1500, [](uint32_t since) {
         press(kNone);
@@ -218,5 +223,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(9000, 31);
+    return play(9000, 32);
 }

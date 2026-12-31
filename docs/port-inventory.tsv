@@ -932,7 +932,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011EF44	12	4	returns constant	696	samus	high	file 696: reads its variable 0078FFFC			
 0011EF50	12	4	returns constant	697	samus	high	file 697: reads its variable 00790110			
 0011EF5C	136	20			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_RecoveryMode_0011EF5C	
-0011EFE4	12	4	returns constant	561	bosses	high	file 561: reads its variable 0078A9B0			
+0011EFE4	12	4	returns constant	561	bosses	high	file 561: reads its variable 0078A9B0	src/game/world/ridley_attacks.h CRidleyAttack	registrations	
 0011EFF0	12	4	returns constant	700	samus	high	file 700: reads its variable 0079038C			
 0011EFFC	12	4	returns constant	633	bosses	high	file 633: reads its variable 0078D474	src/game/world/zeta_movement.h	zeta_in_play	
 0011F008	12	4	returns constant	135	graphics-engine	high	file 135: reads its variable 0077B3F0			
@@ -1033,8 +1033,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00120898	12	4	returns constant	732	world	high	file 732: reads its variable 007918F8			
 001208A4	12	4	returns constant	778	samus	high	file 778: reads its variable 00793388			
 001208B0	12	4	returns constant	577	bosses	high	file 577: reads its variable 0078B320	src/game/world/ridley_ai.cpp ridley	ridley_in_play	
-001208BC	12	4	returns constant	568	bosses	high	file 568: reads its variable 0078AD84			
-001208C8	12	4	returns constant	569	bosses	high	file 569: reads its variable 0078AE10			
+001208BC	12	4	returns constant	568	bosses	high	file 568: reads its variable 0078AD84	src/game/world/ridley_attacks.h CRidleyStompAttack	registrations	
+001208C8	12	4	returns constant	569	bosses	high	file 569: reads its variable 0078AE10	src/game/world/ridley_attacks.h CRidleySwipeAttack	registrations	
 001208D4	12	4	returns constant	699	samus	high	file 699: reads its variable 007902A0			
 001208E0	12	4	returns constant	729	enemies	high	file 729: reads its variable 00791754			
 001208EC	12	4	returns constant	752	world	high	file 752: reads its variable 00792458	src/game/world/tutorial_component.cpp CTutorialComponent::s_class	tutorials scripts_in_play	
@@ -1086,8 +1086,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001214D0	12	4	returns constant	530	bosses	high	file 530: reads its variable 007897E8			
 001214DC	12	4	returns constant	537	bosses	high	file 537: reads its variable 00789BBC			
 001214E8	12	4	returns constant	547	enemies	high	file 547: reads its variable 0078A208			
-001214F4	12	4	returns constant	566	bosses	high	file 566: reads its variable 0078AC6C			
-00121500	12	4	returns constant	573	bosses	high	file 573: reads its variable 0078B040			
+001214F4	12	4	returns constant	566	bosses	high	file 566: reads its variable 0078AC6C	src/game/world/ridley_attacks.h CRidleyLandingAttack	registrations	
+00121500	12	4	returns constant	573	bosses	high	file 573: reads its variable 0078B040	src/game/world/ridley_attacks.h CRidleyTakeOffAttack	registrations	
 0012150C	12	4	returns constant	602	enemies	high	file 602: reads its variable 0078C0E8			
 00121518	12	4	returns constant	599	enemies	high	file 599: reads its variable 0078BF44			
 00121524	12	4	returns constant	616	bosses	high	file 616: reads its variable 0078C890	src/game/world/zeta_fire.h CZetaCloseFireAttack	registrations	
@@ -1143,7 +1143,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00122F7C	12	4	returns constant	344	enemies	high	file 344: reads its variable 00782920			
 00122F88	12	4	returns constant	139	samus	high	file 139: reads its variable 0077B818			
 00122F94	12	4	returns constant	145	enemies	high	file 145: reads its variable 0077BB54			
-00122FA0	12	4	returns constant	548	bosses	high	file 548: reads its variable 0078A294			
+00122FA0	12	4	returns constant	548	bosses	high	file 548: reads its variable 0078A294	src/game/world/ridley_attacks.h CCharClassRidleyAttack	registrations	
 00122FAC	12	4	returns constant	631	bosses	high	file 631: reads its variable 0078D264	src/game/world/zeta_movement.h	zeta_in_play	
 00122FB8	12	4	returns constant	370	enemies	high	file 370: reads its variable 007838DC			
 00122FC4	12	4	returns constant	844	engine	high	file 844: reads its variable 00798B40			
@@ -1157,7 +1157,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00123024	12	4	returns constant	578	bosses	high	file 578: reads its variable 0078B3CC			
 00123030	12	4	returns constant	563	bosses	high	file 563: reads its variable 0078AAC8			
 0012303C	12	4	returns constant	564	bosses	high	file 564: reads its variable 0078AB54			
-00123048	12	4	returns constant	567	bosses	high	file 567: reads its variable 0078ACF8			
+00123048	12	4	returns constant	567	bosses	high	file 567: reads its variable 0078ACF8	src/game/world/ridley_attacks.h CRidleyMegaSwipeAttack	registrations	
 00123054	12	4	returns constant	572	bosses	high	file 572: reads its variable 0078AFB4			
 00123060	12	4	returns constant	580	enemies	high	file 580: reads its variable 0078B4E4			
 0012306C	12	4	returns constant	765	world	high	file 765: reads its variable 00792C0C			
@@ -1289,8 +1289,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00125EA0	12	4	returns constant	489	enemies	high	file 489: reads its variable 00787F5C			
 00125EAC	12	4	returns constant	728	engine	high	file 728: reads its variable 007916D4			
 00125EB8	12	4	returns constant	576	bosses	high	file 576: reads its variable 0078B1E4			
-00125EC4	12	4	returns constant	555	bosses	high	file 555: reads its variable 0078A668			
-00125ED0	12	4	returns constant	556	bosses	high	file 556: reads its variable 0078A6F4			
+00125EC4	12	4	returns constant	555	bosses	high	file 555: reads its variable 0078A668	src/game/world/ridley_attacks.h CCharClassRidleyStompAttack	registrations	
+00125ED0	12	4	returns constant	556	bosses	high	file 556: reads its variable 0078A6F4	src/game/world/ridley_attacks.h CCharClassRidleySwipeAttack	registrations	
 00125EDC	12	4	returns constant	608	bosses	high	file 608: reads its variable 0078C430	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
 00125EE8	12	4	returns constant	426	enemies	high	file 426: reads its variable 00785A78			
 00125EF4	12	4	returns constant	465	enemies	high	file 465: reads its variable 00786FDC	src/game/world/hornoad_stronger_ai.h	registrations stronger_in_play	
@@ -1339,8 +1339,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001260F8	12	4	returns constant	520	bosses	high	file 520: reads its variable 00789270			
 00126104	12	4	returns constant	527	bosses	high	file 527: reads its variable 00789644			
 00126110	12	4	returns constant	546	enemies	high	file 546: reads its variable 0078A17C			
-0012611C	12	4	returns constant	553	bosses	high	file 553: reads its variable 0078A550			
-00126128	12	4	returns constant	560	bosses	high	file 560: reads its variable 0078A924			
+0012611C	12	4	returns constant	553	bosses	high	file 553: reads its variable 0078A550	src/game/world/ridley_attacks.h CCharClassRidleyLandingAttack	registrations	
+00126128	12	4	returns constant	560	bosses	high	file 560: reads its variable 0078A924	src/game/world/ridley_attacks.h CCharClassRidleyTakeOffAttack	registrations	
 00126134	12	4	returns constant	600	enemies	high	file 600: reads its variable 0078BFD0			
 00126140	12	4	returns constant	597	enemies	high	file 597: reads its variable 0078BE2C			
 0012614C	12	4	returns constant	607	bosses	high	file 607: reads its variable 0078C3A4	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
@@ -1395,7 +1395,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001266B4	12	4	returns constant	501	bosses	high	file 501: reads its variable 007885EC	src/game/world/omega_stalactites.h CCharClassOmegaPlasmaPoolAttack	registrations	
 001266C0	12	4	returns constant	550	bosses	high	file 550: reads its variable 0078A3AC			
 001266CC	12	4	returns constant	551	bosses	high	file 551: reads its variable 0078A438			
-001266D8	12	4	returns constant	554	bosses	high	file 554: reads its variable 0078A5DC			
+001266D8	12	4	returns constant	554	bosses	high	file 554: reads its variable 0078A5DC	src/game/world/ridley_attacks.h CCharClassRidleyMegaSwipeAttack	registrations	
 001266E4	12	4	returns constant	559	bosses	high	file 559: reads its variable 0078A898			
 001266F0	12	4	returns constant	579	enemies	high	file 579: reads its variable 0078B458			
 001266FC	12	4	returns constant	764	world	high	file 764: reads its variable 00792B8C			
@@ -7927,17 +7927,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B1F48	4				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002B1F4C	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002B1F54	76	4			bosses	weak	related code 1.00, strength 1.0: neighbors			
-002B1FA0	108	8	create	561	bosses	high	class 0078A9B0: create			
-002B200C	4		fields	561	bosses	high	class 0078A9B0: fields			
-002B2010	8			561	bosses	high	class 0078A9B0: vtable			
+002B1FA0	108	8	create	561	bosses	high	class 0078A9B0: create	src/game/world/ridley_attacks.h CRidleyAttack	ridley_strikes_in_play	
+002B200C	4		fields	561	bosses	high	class 0078A9B0: fields	src/game/world/ridley_attacks.h CRidleyAttack::declare	registrations	
+002B2010	8			561	bosses	high	class 0078A9B0: vtable	src/game/world/ridley_attacks.h CRidleyAttack	ridley_strikes_in_play	
 002B2018	4			565	bosses	high	class 0078ABE0: vtable			002B201C
-002B201C	112			561	bosses	high	class 0078A9B0: vtable			
-002B208C	400	8		561	bosses	high	class 0078A9B0: vtable			
-002B221C	56			561	bosses	high	class 0078A9B0: vtable			
-002B2254	56	8		561	bosses	high	class 0078A9B0: constructor			
-002B228C	116	8		561	bosses	high	class 0078A9B0: vtable			
+002B201C	112			561	bosses	high	class 0078A9B0: vtable	src/game/world/ridley_attacks.cpp CRidleyAttack::ends	ridley_strikes ridley_strikes_in_play	
+002B208C	400	8		561	bosses	high	class 0078A9B0: vtable	src/game/world/ridley_attacks.cpp CRidleyAttack::begins	ridley_strikes ridley_strikes_in_play	
+002B221C	56			561	bosses	high	class 0078A9B0: vtable	src/game/world/ridley_attacks.cpp CRidleyAttack::take_settings	ridley_strikes ridley_strikes_in_play	
+002B2254	56	8		561	bosses	high	class 0078A9B0: constructor	src/game/world/ridley_attacks.h CRidleyAttack	ridley_strikes_in_play	
+002B228C	116	8		561	bosses	high	class 0078A9B0: vtable	src/game/world/ridley_attacks.h CRidleyAttack	ridley_strikes_in_play	
 002B2300	4			565	bosses	high	class 0078ABE0: vtable			002B2304
-002B2304	108	8		561	bosses	high	class 0078A9B0: vtable			
+002B2304	108	8		561	bosses	high	class 0078A9B0: vtable	src/game/world/ridley_attacks.h CRidleyAttack	ridley_strikes_in_play	
 002B2370	4		fields	700	samus	high	class 0079038C: fields	src/game/combat/guns.h	registrations	
 002B2374	48	8		700	samus	high	class 0079038C: constructor	src/game/combat/guns.h	guns	
 002B23A4	44	4		700	samus	high	class 0079038C: vtable			
@@ -10266,41 +10266,41 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00347FB8	456	24		577	bosses	high	file 577: reads its variable 0073DE50	src/game/world/ridley_ai.cpp CRidleyAIComponent::show_flash	ridley_ai ridley_in_play	
 00348180	160	8		577	bosses	high	file 577: between 00347FB8 and 00348264			
 00348220	68	4		577	bosses	high	file 577: between 00347FB8 and 00348264	src/game/world/ridley_ai.cpp CRidleyAIComponent::flashes	ridley_ai ridley_in_play	
-00348264	228	8		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::renew	ridley_in_play	
+00348264	228	8		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::renew	ridley_in_play ridley_strikes ridley_strikes_in_play	
 00348348	268	16		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::put_away	ridley_in_play	
 00348454	236	16		577	bosses	high	file 577: between 00348348 and 00348540	src/game/world/ridley_ai.cpp CRidleyAIComponent::ignored_changed	ridley_ai ridley_in_play	
 00348540	4		fields	577	bosses	high	class 0078B320: fields	src/game/world/ridley_ai.h CRidleyAIComponent::declare	registrations	
-00348544	360	48		577	bosses	high	file 577: between 00348540 and 003486AC			
-003486AC	3384	388		577	bosses	high	class 0078B320: vtable			
+00348544	360	48		577	bosses	high	file 577: between 00348540 and 003486AC	src/game/world/ridley_ai.cpp CRidleyAIComponent::begin_stage	ridley_strikes ridley_strikes_in_play	
+003486AC	3384	388		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::happened	ridley_strikes ridley_strikes_in_play	
 003493E4	564	8		576	bosses	high	file 576: reads its variable 0078B204	src/game/world/ridley_ai.cpp CRidleyAIComponent::factor	ridley_ai ridley_in_play	
-00349618	1188				bosses	likely	related code 1.00, strength 2.0: neighbors			
-00349ABC	440	16		577	bosses	high	file 577: reads its variable 0073DDF8			
-00349C74	368	32		577	bosses	high	file 577: reads its variable 0073DE5C	src/game/world/ridley_ai.cpp CRidleyAIComponent::preset_changed	ridley_in_play	
+00349618	1188				bosses	likely	related code 1.00, strength 2.0: neighbors	src/game/world/ridley_ai.cpp CRidleyAIComponent::order_attacks	ridley_strikes ridley_strikes_in_play	
+00349ABC	440	16		577	bosses	high	file 577: reads its variable 0073DDF8	src/game/world/ridley_ai.cpp CRidleyAIComponent::step_target	ridley_strikes ridley_strikes_in_play	
+00349C74	368	32		577	bosses	high	file 577: reads its variable 0073DE5C	src/game/world/ridley_ai.cpp CRidleyAIComponent::preset_changed	ridley_in_play ridley_strikes ridley_strikes_in_play	
 00349DE4	716	36		577	bosses	high	file 577: reads its variable 0073DE40	src/game/world/ridley_ai.cpp CRidleyAIComponent::show_loss	ridley_ai ridley_in_play	
 0034A0B0	172	8		577	bosses	high	file 577: between 00349DE4 and 0034A15C	src/game/world/ridley_ai.cpp CRidleyAIComponent::died		
-0034A15C	1280	32		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::step	ridley_ai ridley_in_play	
+0034A15C	1280	32		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::step	ridley_ai ridley_in_play ridley_strikes ridley_strikes_in_play	
 0034A65C	636	52		577	bosses	high	file 577: reads its variable 0073DE10	src/game/world/ridley_ai.cpp CRidleyAIComponent::was_hurt	ridley_ai ridley_in_play	
 0034A8D8	184	12		577	bosses	high	file 577: reads its variable 0073DE04	src/game/world/ridley_ai.cpp CRidleyAIComponent::met_hit	ridley_ai ridley_in_play	
 0034A990	488	24		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::begin_play	ridley_in_play	
-0034AB78	752			577	bosses	high	class 0078B320: vtable			
+0034AB78	752			577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::take_settings	ridley_strikes_in_play	
 0034AE68	284	60		577	bosses	high	file 577: between 0034AB78 and 0034AF84			
 0034AF84	540	24		577	bosses	high	class 0078B320: constructor	src/game/world/ridley_ai.h CRidleyAIComponent	ridley_in_play	
 0034B1A0	16			577	bosses	high	class 0078B320: vtable			
 0034B1B0	220	4		577	bosses	high	class 0078B320: vtable			
-0034B28C	76	4	create	568	bosses	high	class 0078AD84: create			
-0034B2D8	4		fields	568	bosses	high	class 0078AD84: fields			
-0034B2DC	136	4		568	bosses	high	class 0078AD84: vtable			
-0034B364	96			568	bosses	high	class 0078AD84: vtable			
-0034B3C4	56			568	bosses	high	class 0078AD84: vtable			
-0034B3FC	32	4		568	bosses	high	class 0078AD84: sets its vtable			
-0034B41C	16			568	bosses	high	class 0078AD84: vtable			
-0034B42C	4			568	bosses	high	class 0078AD84: vtable			
-0034B430	76	4	create	569	bosses	high	class 0078AE10: create			
-0034B47C	4		fields	569	bosses	high	class 0078AE10: fields			
-0034B480	56			569	bosses	high	class 0078AE10: vtable			
-0034B4B8	32	4		569	bosses	high	class 0078AE10: sets its vtable			
-0034B4D8	16			569	bosses	high	class 0078AE10: vtable			
-0034B4E8	4			569	bosses	high	class 0078AE10: vtable			
+0034B28C	76	4	create	568	bosses	high	class 0078AD84: create	src/game/world/ridley_attacks.h CRidleyStompAttack	ridley_strikes_in_play	
+0034B2D8	4		fields	568	bosses	high	class 0078AD84: fields	src/game/world/ridley_attacks.h CRidleyStompAttack::declare	registrations	
+0034B2DC	136	4		568	bosses	high	class 0078AD84: vtable	src/game/world/ridley_attacks.cpp CRidleyStompAttack::ends	ridley_strikes ridley_strikes_in_play	
+0034B364	96			568	bosses	high	class 0078AD84: vtable	src/game/world/ridley_attacks.cpp CRidleyStompAttack::begins	ridley_strikes ridley_strikes_in_play	
+0034B3C4	56			568	bosses	high	class 0078AD84: vtable	src/game/world/ridley_attacks.h CRidleyStompAttack	ridley_strikes_in_play	
+0034B3FC	32	4		568	bosses	high	class 0078AD84: sets its vtable	src/game/world/ridley_attacks.h CRidleyStompAttack	ridley_strikes_in_play	
+0034B41C	16			568	bosses	high	class 0078AD84: vtable	src/game/world/ridley_attacks.h CRidleyStompAttack	ridley_strikes_in_play	
+0034B42C	4			568	bosses	high	class 0078AD84: vtable	src/game/world/ridley_attacks.h CRidleyStompAttack	ridley_strikes_in_play	
+0034B430	76	4	create	569	bosses	high	class 0078AE10: create	src/game/world/ridley_attacks.h CRidleySwipeAttack	ridley_strikes_in_play	
+0034B47C	4		fields	569	bosses	high	class 0078AE10: fields	src/game/world/ridley_attacks.h CRidleySwipeAttack::declare	registrations	
+0034B480	56			569	bosses	high	class 0078AE10: vtable	src/game/world/ridley_attacks.h CRidleySwipeAttack	ridley_strikes_in_play	
+0034B4B8	32	4		569	bosses	high	class 0078AE10: sets its vtable	src/game/world/ridley_attacks.h CRidleySwipeAttack	ridley_strikes_in_play	
+0034B4D8	16			569	bosses	high	class 0078AE10: vtable	src/game/world/ridley_attacks.h CRidleySwipeAttack	ridley_strikes_in_play	
+0034B4E8	4			569	bosses	high	class 0078AE10: vtable	src/game/world/ridley_attacks.h CRidleySwipeAttack	ridley_strikes_in_play	
 0034B4EC	44	4		852	samus	high	class 00799010: sets its vtable			
 0034B518	364	4			samus	likely	related code 1.00, strength 2.0: neighbors, shared data, callees	src/game/world/samus_grapple.cpp CSamusMovement::finish_grapple	samus_pulls grapple_in_play samus_hangs_at_points grapple_hang_in_play samus_swings grapple_swing_in_play	
 0034B684	8				samus	weak	related code 1.00, strength 1.5: neighbors			
@@ -11141,23 +11141,23 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003864AC	4			547	enemies	high	class 0078A208: vtable	src/game/world/ramulken_ai.h		
 003864B0	100			547	enemies	high	class 0078A208: vtable	src/game/world/ramulken_ai.cpp CRamulkenAIComponent::take_settings	ramulkens ramulken_in_play	
 00386514	40	4		547	enemies	high	class 0078A208: vtable	src/game/world/ramulken_ai.h		
-0038653C	76	4	create	566	bosses	high	class 0078AC6C: create			
-00386588	4		fields	566	bosses	high	class 0078AC6C: fields			
-0038658C	188	4		566	bosses	high	class 0078AC6C: vtable			
-00386648	4			566	bosses	high	class 0078AC6C: vtable			
-0038664C	108			566	bosses	high	class 0078AC6C: vtable			
-003866B8	56			566	bosses	high	class 0078AC6C: vtable			
-003866F0	32	4		566	bosses	high	class 0078AC6C: sets its vtable			
-00386710	16			566	bosses	high	class 0078AC6C: vtable			
-00386720	4			566	bosses	high	class 0078AC6C: vtable			
-00386724	76	4	create	573	bosses	high	class 0078B040: create			
-00386770	4		fields	573	bosses	high	class 0078B040: fields			
-00386774	4			573	bosses	high	class 0078B040: vtable			
-00386778	108			573	bosses	high	class 0078B040: vtable			
-003867E4	56			573	bosses	high	class 0078B040: vtable			
-0038681C	32	4		573	bosses	high	class 0078B040: sets its vtable			
-0038683C	16			573	bosses	high	class 0078B040: vtable			
-0038684C	4			573	bosses	high	class 0078B040: vtable			
+0038653C	76	4	create	566	bosses	high	class 0078AC6C: create	src/game/world/ridley_attacks.h CRidleyLandingAttack	ridley_strikes_in_play	
+00386588	4		fields	566	bosses	high	class 0078AC6C: fields	src/game/world/ridley_attacks.h CRidleyLandingAttack::declare	registrations	
+0038658C	188	4		566	bosses	high	class 0078AC6C: vtable	src/game/world/ridley_attacks.cpp CRidleyLandingAttack::event_148	ridley_strikes ridley_strikes_in_play	
+00386648	4			566	bosses	high	class 0078AC6C: vtable	src/game/world/ridley_attacks.h CRidleyLandingAttack	ridley_strikes_in_play	
+0038664C	108			566	bosses	high	class 0078AC6C: vtable	src/game/world/ridley_attacks.cpp CRidleyLandingAttack::begins	ridley_strikes ridley_strikes_in_play	
+003866B8	56			566	bosses	high	class 0078AC6C: vtable	src/game/world/ridley_attacks.h CRidleyLandingAttack	ridley_strikes_in_play	
+003866F0	32	4		566	bosses	high	class 0078AC6C: sets its vtable	src/game/world/ridley_attacks.h CRidleyLandingAttack	ridley_strikes_in_play	
+00386710	16			566	bosses	high	class 0078AC6C: vtable	src/game/world/ridley_attacks.h CRidleyLandingAttack	ridley_strikes_in_play	
+00386720	4			566	bosses	high	class 0078AC6C: vtable	src/game/world/ridley_attacks.h CRidleyLandingAttack	ridley_strikes_in_play	
+00386724	76	4	create	573	bosses	high	class 0078B040: create	src/game/world/ridley_attacks.h CRidleyTakeOffAttack	ridley_strikes_in_play	
+00386770	4		fields	573	bosses	high	class 0078B040: fields	src/game/world/ridley_attacks.h CRidleyTakeOffAttack::declare	registrations	
+00386774	4			573	bosses	high	class 0078B040: vtable	src/game/world/ridley_attacks.h CRidleyTakeOffAttack	ridley_strikes_in_play	
+00386778	108			573	bosses	high	class 0078B040: vtable	src/game/world/ridley_attacks.cpp CRidleyTakeOffAttack::begins	ridley_strikes ridley_strikes_in_play	
+003867E4	56			573	bosses	high	class 0078B040: vtable	src/game/world/ridley_attacks.h CRidleyTakeOffAttack	ridley_strikes_in_play	
+0038681C	32	4		573	bosses	high	class 0078B040: sets its vtable	src/game/world/ridley_attacks.h CRidleyTakeOffAttack	ridley_strikes_in_play	
+0038683C	16			573	bosses	high	class 0078B040: vtable	src/game/world/ridley_attacks.h CRidleyTakeOffAttack	ridley_strikes_in_play	
+0038684C	4			573	bosses	high	class 0078B040: vtable	src/game/world/ridley_attacks.h CRidleyTakeOffAttack	ridley_strikes_in_play	
 00386850	724	4		903	world	high	class 0079A818: vtable			
 00386B24	64		create	903	world	high	class 0079A818: create			
 00386B64	280			903	world	high	file 903: between 00386B24 and 003871F4	src/game/world/spawn_group.cpp CSpawnGroupComponent::belongs	tsumuri_in_play	
@@ -11698,12 +11698,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A4854	148	24		145	enemies	high	class 0077BB54: sets its vtable	src/game/world/charge_attack.h CCharClassChargeAttack	motos moto_in_play	
 003A48E8	76	4		145	enemies	high	class 0077BB54: vtable			
 003A4934	72	4		145	enemies	high	class 0077BB54: vtable			
-003A497C	92	8	create	548	bosses	high	class 0078A294: create			
-003A49D8	4		fields	548	bosses	high	class 0078A294: fields			
-003A49DC	48	8		548	bosses	high	class 0078A294: constructor			
-003A4A0C	16			548	bosses	high	class 0078A294: vtable			
+003A497C	92	8	create	548	bosses	high	class 0078A294: create	src/game/world/ridley_attacks.h CCharClassRidleyAttack	ridley_strikes_in_play	
+003A49D8	4		fields	548	bosses	high	class 0078A294: fields	src/game/world/ridley_attacks.h CCharClassRidleyAttack::declare	registrations	
+003A49DC	48	8		548	bosses	high	class 0078A294: constructor	src/game/world/ridley_attacks.h CCharClassRidleyAttack	ridley_strikes_in_play	
+003A4A0C	16			548	bosses	high	class 0078A294: vtable	src/game/world/ridley_attacks.h CCharClassRidleyAttack	ridley_strikes_in_play	
 003A4A1C	4			552	bosses	high	class 0078A4C4: vtable			003A4A20
-003A4A20	4			548	bosses	high	class 0078A294: vtable			
+003A4A20	4			548	bosses	high	class 0078A294: vtable	src/game/world/ridley_attacks.h CCharClassRidleyAttack	ridley_strikes_in_play	
 003A4A24	64	4	create	631	bosses	high	class 0078D264: create	src/game/world/zeta_movement.h	zeta_in_play	
 003A4A64	4		fields	631	bosses	high	class 0078D264: fields	src/game/world/zeta_movement.h CCharClassZetaMovement::declare	registrations	
 003A4A68	16			631	bosses	high	class 0078D264: vtable	src/game/world/zeta_movement.h	zeta_in_play	
@@ -11858,12 +11858,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003AF258	56	8		564	bosses	high	class 0078AB54: sets its vtable			
 003AF290	16			564	bosses	high	class 0078AB54: vtable			
 003AF2A0	4			564	bosses	high	class 0078AB54: vtable			
-003AF2A4	76	4	create	567	bosses	high	class 0078ACF8: create			
-003AF2F0	4		fields	567	bosses	high	class 0078ACF8: fields			
-003AF2F4	56			567	bosses	high	class 0078ACF8: vtable			
-003AF32C	32	4		567	bosses	high	class 0078ACF8: sets its vtable			
-003AF34C	16			567	bosses	high	class 0078ACF8: vtable			
-003AF35C	4			567	bosses	high	class 0078ACF8: vtable			
+003AF2A4	76	4	create	567	bosses	high	class 0078ACF8: create	src/game/world/ridley_attacks.h CRidleyMegaSwipeAttack	ridley_strikes_in_play	
+003AF2F0	4		fields	567	bosses	high	class 0078ACF8: fields	src/game/world/ridley_attacks.h CRidleyMegaSwipeAttack::declare	registrations	
+003AF2F4	56			567	bosses	high	class 0078ACF8: vtable	src/game/world/ridley_attacks.h CRidleyMegaSwipeAttack	ridley_strikes_in_play	
+003AF32C	32	4		567	bosses	high	class 0078ACF8: sets its vtable	src/game/world/ridley_attacks.h CRidleyMegaSwipeAttack	ridley_strikes_in_play	
+003AF34C	16			567	bosses	high	class 0078ACF8: vtable	src/game/world/ridley_attacks.h CRidleyMegaSwipeAttack	ridley_strikes_in_play	
+003AF35C	4			567	bosses	high	class 0078ACF8: vtable	src/game/world/ridley_attacks.h CRidleyMegaSwipeAttack	ridley_strikes_in_play	
 003AF360	80	4	create	572	bosses	high	class 0078AFB4: create			
 003AF3B0	4		fields	572	bosses	high	class 0078AFB4: fields			
 003AF3B4	308	20		572	bosses	high	class 0078AFB4: vtable			
@@ -13192,18 +13192,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003FF728	16			728	engine	high	class 007916D4: vtable			
 003FF738	4			663	engine	high	class 0078E840: vtable	src/game/world/dummy_movement.h	dummy_movement actor_files	003FF73C
 003FF73C	4			728	engine	high	class 007916D4: vtable			
-003FF740	336	24		576	bosses	high	class 0078B1E4: vtable			
+003FF740	336	24		576	bosses	high	class 0078B1E4: vtable	src/game/world/ridley_ai.cpp CCharClassRidleyAIComponent::add_attacks	ridley_strikes_in_play	
 003FF890	60			576	bosses	high	class 0078B1E4: vtable	src/game/world/ridley_ai.cpp CCharClassRidleyAIComponent::preset_from	ridley_ai ridley_in_play	
 003FF8CC	68	4	create	576	bosses	high	class 0078B1E4: create			
 003FF910	276	44		576	bosses	high	file 576: between 003FF8CC and 003FFF14			
-003FFA24	356	48		576	bosses	high	file 576: between 003FF8CC and 003FFF14			
-003FFB88	308	44		576	bosses	high	file 576: between 003FF8CC and 003FFF14			
-003FFCBC	308	44		576	bosses	high	file 576: between 003FF8CC and 003FFF14			
-003FFDF0	292	40		576	bosses	high	file 576: between 003FF8CC and 003FFF14			
+003FFA24	356	48		576	bosses	high	file 576: between 003FF8CC and 003FFF14	src/game/world/ridley_ai.cpp CCharClassRidleyAIComponent::add_attacks	ridley_strikes ridley_strikes_in_play	
+003FFB88	308	44		576	bosses	high	file 576: between 003FF8CC and 003FFF14	src/game/world/ridley_ai.cpp CCharClassRidleyAIComponent::add_attacks	ridley_strikes ridley_strikes_in_play	
+003FFCBC	308	44		576	bosses	high	file 576: between 003FF8CC and 003FFF14	src/game/world/ridley_ai.cpp CCharClassRidleyAIComponent::add_attacks	ridley_strikes ridley_strikes_in_play	
+003FFDF0	292	40		576	bosses	high	file 576: between 003FF8CC and 003FFF14	src/game/world/ridley_ai.cpp CCharClassRidleyAIComponent::add_attacks	ridley_strikes ridley_strikes_in_play	
 003FFF14	24			576	bosses	high	class 0078B1E4: vtable	src/game/world/ridley_ai.cpp CCharClassRidleyAIComponent::after_reading	ridley_in_play	
 003FFF2C	2300	1216	fields	576	bosses	high	class 0078B1E4: fields	src/game/world/ridley_ai.cpp CCharClassRidleyAIComponent::declare	registrations ridley_in_play	
 00400828	256	48		576	bosses	high	file 576: between 003FFF2C and 00400F54			
-00400928	272	52		576	bosses	high	file 576: between 003FFF2C and 00400F54			
+00400928	272	52		576	bosses	high	file 576: between 003FFF2C and 00400F54	src/game/world/ridley_ai.cpp CCharClassRidleyAIComponent::add_attacks	ridley_strikes ridley_strikes_in_play	
 00400A38	336	60		576	bosses	high	file 576: between 003FFF2C and 00400F54			
 00400B88	264	52		576	bosses	high	file 576: between 003FFF2C and 00400F54			
 00400C90	352	64		576	bosses	high	file 576: between 003FFF2C and 00400F54			
@@ -13217,16 +13217,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0040185C	4			576	bosses	high	class 0078B294: vtable			
 00401860	492	68		576	bosses	high	class 0078B1E4: constructor	src/game/world/ridley_ai.h CCharClassRidleyAIComponent	ridley_in_play	
 00401A4C	148	4		576	bosses	high	class 0078B1E4: vtable			
-00401AE0	64	4	create	555	bosses	high	class 0078A668: create			
-00401B20	4		fields	555	bosses	high	class 0078A668: fields			
-00401B24	24	4		555	bosses	high	class 0078A668: sets its vtable			
-00401B3C	16			555	bosses	high	class 0078A668: vtable			
-00401B4C	4			555	bosses	high	class 0078A668: vtable			
-00401B50	64	4	create	556	bosses	high	class 0078A6F4: create			
-00401B90	4		fields	556	bosses	high	class 0078A6F4: fields			
-00401B94	24	4		556	bosses	high	class 0078A6F4: sets its vtable			
-00401BAC	16			556	bosses	high	class 0078A6F4: vtable			
-00401BBC	4			556	bosses	high	class 0078A6F4: vtable			
+00401AE0	64	4	create	555	bosses	high	class 0078A668: create	src/game/world/ridley_attacks.h CCharClassRidleyStompAttack	ridley_strikes_in_play	
+00401B20	4		fields	555	bosses	high	class 0078A668: fields	src/game/world/ridley_attacks.h CCharClassRidleyStompAttack::declare	registrations	
+00401B24	24	4		555	bosses	high	class 0078A668: sets its vtable	src/game/world/ridley_attacks.h CCharClassRidleyStompAttack	ridley_strikes_in_play	
+00401B3C	16			555	bosses	high	class 0078A668: vtable	src/game/world/ridley_attacks.h CCharClassRidleyStompAttack	ridley_strikes_in_play	
+00401B4C	4			555	bosses	high	class 0078A668: vtable	src/game/world/ridley_attacks.h CCharClassRidleyStompAttack	ridley_strikes_in_play	
+00401B50	64	4	create	556	bosses	high	class 0078A6F4: create	src/game/world/ridley_attacks.h CCharClassRidleySwipeAttack	ridley_strikes_in_play	
+00401B90	4		fields	556	bosses	high	class 0078A6F4: fields	src/game/world/ridley_attacks.h CCharClassRidleySwipeAttack::declare	registrations	
+00401B94	24	4		556	bosses	high	class 0078A6F4: sets its vtable	src/game/world/ridley_attacks.h CCharClassRidleySwipeAttack	ridley_strikes_in_play	
+00401BAC	16			556	bosses	high	class 0078A6F4: vtable	src/game/world/ridley_attacks.h CCharClassRidleySwipeAttack	ridley_strikes_in_play	
+00401BBC	4			556	bosses	high	class 0078A6F4: vtable	src/game/world/ridley_attacks.h CCharClassRidleySwipeAttack	ridley_strikes_in_play	
 00401BC0	64	4	create	608	bosses	high	class 0078C430: create	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
 00401C00	4		fields	608	bosses	high	class 0078C430: fields	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
 00401C04	24	4		608	bosses	high	class 0078C430: sets its vtable	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
@@ -13683,16 +13683,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0041E5BC	736	504	fields	546	enemies	high	class 0078A17C: fields	src/game/world/ramulken_ai.cpp CCharClassRamulkenAIComponent::declare	registrations actor_files actor_files_real	
 0041E89C	668	48		546	enemies	high	class 0078A17C: vtable	src/game/world/ramulken_ai.cpp CCharClassRamulkenAIComponent::add_attacks	ramulkens ramulken_in_play	
 0041EB38	36	4		546	enemies	high	class 0078A17C: vtable	src/game/world/ramulken_ai.h		
-0041EB5C	64	4	create	553	bosses	high	class 0078A550: create			
-0041EB9C	4		fields	553	bosses	high	class 0078A550: fields			
-0041EBA0	24	4		553	bosses	high	class 0078A550: sets its vtable			
-0041EBB8	16			553	bosses	high	class 0078A550: vtable			
-0041EBC8	4			553	bosses	high	class 0078A550: vtable			
-0041EBCC	64	4	create	560	bosses	high	class 0078A924: create			
-0041EC0C	4		fields	560	bosses	high	class 0078A924: fields			
-0041EC10	24	4		560	bosses	high	class 0078A924: sets its vtable			
-0041EC28	16			560	bosses	high	class 0078A924: vtable			
-0041EC38	4			560	bosses	high	class 0078A924: vtable			
+0041EB5C	64	4	create	553	bosses	high	class 0078A550: create	src/game/world/ridley_attacks.h CCharClassRidleyLandingAttack	ridley_strikes_in_play	
+0041EB9C	4		fields	553	bosses	high	class 0078A550: fields	src/game/world/ridley_attacks.h CCharClassRidleyLandingAttack::declare	registrations	
+0041EBA0	24	4		553	bosses	high	class 0078A550: sets its vtable	src/game/world/ridley_attacks.h CCharClassRidleyLandingAttack	ridley_strikes_in_play	
+0041EBB8	16			553	bosses	high	class 0078A550: vtable	src/game/world/ridley_attacks.h CCharClassRidleyLandingAttack	ridley_strikes_in_play	
+0041EBC8	4			553	bosses	high	class 0078A550: vtable	src/game/world/ridley_attacks.h CCharClassRidleyLandingAttack	ridley_strikes_in_play	
+0041EBCC	64	4	create	560	bosses	high	class 0078A924: create	src/game/world/ridley_attacks.h CCharClassRidleyTakeOffAttack	ridley_strikes_in_play	
+0041EC0C	4		fields	560	bosses	high	class 0078A924: fields	src/game/world/ridley_attacks.h CCharClassRidleyTakeOffAttack::declare	registrations	
+0041EC10	24	4		560	bosses	high	class 0078A924: sets its vtable	src/game/world/ridley_attacks.h CCharClassRidleyTakeOffAttack	ridley_strikes_in_play	
+0041EC28	16			560	bosses	high	class 0078A924: vtable	src/game/world/ridley_attacks.h CCharClassRidleyTakeOffAttack	ridley_strikes_in_play	
+0041EC38	4			560	bosses	high	class 0078A924: vtable	src/game/world/ridley_attacks.h CCharClassRidleyTakeOffAttack	ridley_strikes_in_play	
 0041EC3C	4			600	enemies	high	class 0078BFD0: vtable			
 0041EC40	624	44		600	enemies	high	class 0078BFD0: vtable	src/game/world/wallfire_ball_ai.cpp CCharClassWallfireAIComponent::add_attacks	wallfire_balls wallfire_balls_in_play	
 0041EEB0	164			600	enemies	high	class 0078BFD0: vtable	src/game/world/wallfire_ball_ai.h	actor_files	
@@ -14282,11 +14282,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00430068	44	4		551	bosses	high	class 0078A438: sets its vtable			
 00430094	16			551	bosses	high	class 0078A438: vtable			
 004300A4	4			551	bosses	high	class 0078A438: vtable			
-004300A8	64	4	create	554	bosses	high	class 0078A5DC: create			
-004300E8	4		fields	554	bosses	high	class 0078A5DC: fields			
-004300EC	24	4		554	bosses	high	class 0078A5DC: sets its vtable			
-00430104	16			554	bosses	high	class 0078A5DC: vtable			
-00430114	4			554	bosses	high	class 0078A5DC: vtable			
+004300A8	64	4	create	554	bosses	high	class 0078A5DC: create	src/game/world/ridley_attacks.h CCharClassRidleyMegaSwipeAttack	ridley_strikes_in_play	
+004300E8	4		fields	554	bosses	high	class 0078A5DC: fields	src/game/world/ridley_attacks.h CCharClassRidleyMegaSwipeAttack::declare	registrations	
+004300EC	24	4		554	bosses	high	class 0078A5DC: sets its vtable	src/game/world/ridley_attacks.h CCharClassRidleyMegaSwipeAttack	ridley_strikes_in_play	
+00430104	16			554	bosses	high	class 0078A5DC: vtable	src/game/world/ridley_attacks.h CCharClassRidleyMegaSwipeAttack	ridley_strikes_in_play	
+00430114	4			554	bosses	high	class 0078A5DC: vtable	src/game/world/ridley_attacks.h CCharClassRidleyMegaSwipeAttack	ridley_strikes_in_play	
 00430118	100	12	create	559	bosses	high	class 0078A898: create			
 0043017C	4		fields	559	bosses	high	class 0078A898: fields			
 00430180	56	12		559	bosses	high	class 0078A898: sets its vtable			
@@ -18296,7 +18296,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A1DA8	1360	12			bosses	weak	related code 0.67, strength 2.4: callers	src/game/world/ai_component.cpp CAIComponent::order_varied	gamma_attacks gamma_attacks_in_play hornoad_spit stronger_in_play	
 005A22F8	192	4			enemies	weak	related code 0.81, strength 2.9: callers, neighbors	src/game/world/ai_component.cpp CAIComponent::choose_path	ai	
 005A23B8	144	4			enemies	weak	related code 1.00, strength 1.2: neighbors	src/game/world/ai_component.cpp CAIComponent::path_distance	crawl	
-005A2448	1832	64		900	enemies	high	file 900: reads its variable 0075CA5C			
+005A2448	1832	64		900	enemies	high	file 900: reads its variable 0075CA5C	src/game/world/ai_component.cpp CAIComponent::may_follow	ridley_strikes ridley_strikes_in_play	
 005A2B70	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.h CAIComponent::may_be_held		
 005A2B78	112	4		900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/enemy_movement.cpp CEnemyMovement::past_path	ground_steps	
 005A2BE8	1108	16		900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ground_path.cpp GroundPath::along	crawl moheek_ram	
@@ -18577,9 +18577,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A87AC	12	4	returns constant	697	samus	high	class 00790188: vtable			
 005A87B8	140	16		697	samus	high	class 00790110: vtable	src/game/combat/guns.cpp CPowerBombGun::can_fire	bombs ball_in_play	
 005A8844	12	4	returns constant	697	samus	high	class 00790110: vtable	src/game/combat/guns.h		
-005A8850	360	4		561	bosses	high	class 0078A9B0: vtable			
+005A8850	360	4		561	bosses	high	class 0078A9B0: vtable	src/game/world/ridley_attacks.cpp CRidleyAttack::may_be_chosen	ridley_strikes ridley_strikes_in_play	
 005A89B8	172	8		561	bosses	high	file 561: between 005A8850 and 005A8A64			
-005A8A64	12	4	returns constant	561	bosses	high	class 0078A9B0: vtable			
+005A8A64	12	4	returns constant	561	bosses	high	class 0078A9B0: vtable	src/game/world/ridley_attacks.h CRidleyAttack	ridley_strikes_in_play	
 005A8A70	12	4	returns constant	700	samus	high	class 0079038C: vtable			
 005A8A7C	56	8		633	bosses	high	file 633: reads its variable 0078D4AC	src/game/world/zeta_movement.cpp CZetaMovement::down	zeta_ai zeta_in_play	
 005A8AB4	72	4		633	bosses	high	file 633: between 005A8A7C and 005A8AFC	src/game/world/zeta_movement.cpp CZetaMovement::on_wall	zeta_ai zeta_in_play	
@@ -18635,7 +18635,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A9C7C	464	136			samus	likely	related code 1.00, strength 2.9: callers, shared data, neighbors			
 005A9E4C	112	4			samus	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/world/samus_movement.cpp CSamusMovement::stands_up_by_stick	samus_aims samus_aims_in_first_level	
 005A9EBC	68	8			samus	likely	related code 1.00, strength 2.8: callers, shared data, neighbors	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
-005A9F00	68	4			bosses	weak	related code 0.65, strength 3.8: callers	src/game/world/gamma_lightning.cpp space_jumps	gamma_attacks gamma_lightning_in_play	
+005A9F00	68	4			bosses	weak	related code 0.65, strength 3.8: callers	src/game/world/gamma_lightning.cpp space_jumps	gamma_attacks gamma_lightning_in_play ridley_strikes ridley_strikes_in_play	
 005A9F44	220	28		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_movement.cpp CSamusMovement::gravity_of_action	samus_falls samus_falls_in_levels samus_walks samus_walks_in_first_level	
 005AA020	32	4			samus	weak	related code 1.00, strength 1.2: neighbors	src/game/world/samus_movement.h	samus_wall_jumps samus_wall_jumps_in_first_level	
 005AA040	416	40			samus	weak	related code 0.76, strength 3.1: callers, shared data, neighbors	src/game/world/samus_movement.cpp CSamusMovement::air_friction	samus_falls samus_falls_in_levels samus_walks samus_walks_in_first_level	
@@ -18940,19 +18940,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B284C	12	4	returns constant	732	world	high	class 007918F8: vtable			
 005B2858	36				unknown	none	no evidence	src/game/world/bomb_movement.cpp CPowerBombMovement::breaks	bombs_into_blocks	
 005B287C	12	4	returns constant	778	samus	high	class 00793388: vtable	src/game/world/bomb_movement.h		
-005B2888	188	8		577	bosses	high	file 577: reads its variable 0073DDF8			
+005B2888	188	8		577	bosses	high	file 577: reads its variable 0073DDF8	src/game/world/ridley_ai.cpp CRidleyAIComponent::can_come_down	ridley_strikes ridley_strikes_in_play	
 005B2944	76	4		577	bosses	high	file 577: between 005B2888 and 005B2B78	src/game/world/ridley_ai.cpp CRidleyAIComponent::goes_by_motion_speed	ridley_ai ridley_in_play	
 005B2990	152			577	bosses	high	file 577: between 005B2888 and 005B2B78			
 005B2A28	8			577	bosses	high	file 577: between 005B2888 and 005B2B78			
-005B2A30	320	8		577	bosses	high	file 577: between 005B2888 and 005B2B78			
+005B2A30	320	8		577	bosses	high	file 577: between 005B2888 and 005B2B78	src/game/world/ridley_ai.cpp CRidleyAIComponent::seconds_for	ridley_strikes ridley_strikes_in_play	
 005B2B70	8			577	bosses	high	file 577: between 005B2888 and 005B2B78			
 005B2B78	92	8		577	bosses	high	file 577: reads its variable 0073DE3C			
 005B2BD4	12	4	returns constant	577	bosses	high	class 0078B320: vtable			
-005B2BE0	324	16		568	bosses	high	class 0078AD84: vtable			
-005B2D24	188	4		568	bosses	high	class 0078AD84: vtable			
-005B2DE0	12	4	returns constant	568	bosses	high	class 0078AD84: vtable			
-005B2DEC	332	16		569	bosses	high	class 0078AE10: vtable			
-005B2F38	12	4	returns constant	569	bosses	high	class 0078AE10: vtable			
+005B2BE0	324	16		568	bosses	high	class 0078AD84: vtable	src/game/world/ridley_attacks.cpp CRidleyStompAttack::may_be_chosen	ridley_strikes ridley_strikes_in_play	
+005B2D24	188	4		568	bosses	high	class 0078AD84: vtable	src/game/world/ridley_attacks.cpp CRidleyStompAttack::distances	ridley_strikes ridley_strikes_in_play	
+005B2DE0	12	4	returns constant	568	bosses	high	class 0078AD84: vtable	src/game/world/ridley_attacks.h CRidleyStompAttack	ridley_strikes_in_play	
+005B2DEC	332	16		569	bosses	high	class 0078AE10: vtable	src/game/world/ridley_attacks.cpp CRidleySwipeAttack::may_be_chosen	ridley_strikes ridley_strikes_in_play	
+005B2F38	12	4	returns constant	569	bosses	high	class 0078AE10: vtable	src/game/world/ridley_attacks.h CRidleySwipeAttack	ridley_strikes_in_play	
 005B2F44	16	4		852	samus	high	file 852: reads its variable 00799030			
 005B2F54	28				samus	likely	related code 1.00, strength 2.7: callers, neighbors			
 005B2F70	192				samus	weak	related code 0.77, strength 1.5: neighbors	src/game/world/samus_grapple.cpp CSamusMovement::step_grapple	samus_pulls grapple_in_play	
@@ -19109,11 +19109,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B90E8	4			537	bosses	high	class 00789BBC: vtable			
 005B90EC	12	4	returns constant	537	bosses	high	class 00789BBC: vtable			
 005B90F8	12	4	returns constant	547	enemies	high	class 0078A208: vtable			
-005B9104	148	8		566	bosses	high	class 0078AC6C: vtable			
-005B9198	188	4		566	bosses	high	class 0078AC6C: vtable			
-005B9254	12	4	returns constant	566	bosses	high	class 0078AC6C: vtable			
-005B9260	124	4		573	bosses	high	class 0078B040: vtable			
-005B92DC	12	4	returns constant	573	bosses	high	class 0078B040: vtable			
+005B9104	148	8		566	bosses	high	class 0078AC6C: vtable	src/game/world/ridley_attacks.cpp CRidleyLandingAttack::may_be_chosen	ridley_strikes ridley_strikes_in_play	
+005B9198	188	4		566	bosses	high	class 0078AC6C: vtable	src/game/world/ridley_attacks.cpp CRidleyLandingAttack::distances	ridley_strikes ridley_strikes_in_play	
+005B9254	12	4	returns constant	566	bosses	high	class 0078AC6C: vtable	src/game/world/ridley_attacks.h CRidleyLandingAttack	ridley_strikes_in_play	
+005B9260	124	4		573	bosses	high	class 0078B040: vtable	src/game/world/ridley_attacks.cpp CRidleyTakeOffAttack::may_be_chosen	ridley_strikes ridley_strikes_in_play	
+005B92DC	12	4	returns constant	573	bosses	high	class 0078B040: vtable	src/game/world/ridley_attacks.h CRidleyTakeOffAttack	ridley_strikes_in_play	
 005B92E8	12	4	returns constant	903	world	high	class 0079A818: vtable			
 005B92F4	12	4	returns constant	904	world	high	class 0079A8A4: vtable			
 005B9300	12	4	returns constant	918	world	high	class 0079B2B8: vtable			
@@ -19213,7 +19213,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BBCF8	12	4	returns constant	356	enemies	high	class 00782FD8: vtable	src/game/world/baby_movement.h CBabyHatchlingMovement	registrations	
 005BBD04	12	4	returns constant	139	samus	high	class 0077B818: vtable			
 005BBD10	12	4	returns constant	145	enemies	high	class 0077BB54: vtable			
-005BBD1C	12	4	returns constant	548	bosses	high	class 0078A294: vtable			
+005BBD1C	12	4	returns constant	548	bosses	high	class 0078A294: vtable	src/game/world/ridley_attacks.h CCharClassRidleyAttack	ridley_strikes_in_play	
 005BBD28	96	4		631	bosses	high	class 0078D264: vtable	src/game/world/zeta_movement.cpp CCharClassZetaMovement::walking_actions	zeta_ai zeta_in_play	
 005BBD88	12	4	returns constant	631	bosses	high	class 0078D264: vtable	src/game/world/zeta_movement.h	zeta_in_play	
 005BBD94	12	4	returns constant	370	enemies	high	class 007838DC: vtable	src/game/world/chute_leech_ai.h	chute_leech_in_play	
@@ -19246,8 +19246,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BC868	20			564	bosses	high	class 0078AB54: vtable			
 005BC87C	492	24		564	bosses	high	file 564: between 005BC868 and 005BCA68			
 005BCA68	12	4	returns constant	564	bosses	high	class 0078AB54: vtable			
-005BCA74	332	16		567	bosses	high	class 0078ACF8: vtable			
-005BCBC0	12	4	returns constant	567	bosses	high	class 0078ACF8: vtable			
+005BCA74	332	16		567	bosses	high	class 0078ACF8: vtable	src/game/world/ridley_attacks.cpp CRidleyMegaSwipeAttack::may_be_chosen	ridley_strikes ridley_strikes_in_play	
+005BCBC0	12	4	returns constant	567	bosses	high	class 0078ACF8: vtable	src/game/world/ridley_attacks.h CRidleyMegaSwipeAttack	ridley_strikes_in_play	
 005BCBCC	152	4		572	bosses	high	class 0078AFB4: vtable			
 005BCC64	20	4		572	bosses	high	class 0078AFB4: vtable			
 005BCC78	12	4	returns constant	572	bosses	high	class 0078AFB4: vtable			
@@ -19523,8 +19523,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C3D84	436	12		576	bosses	high	class 0078B1E4: vtable	src/game/world/ridley_ai.cpp CCharClassRidleyAIComponent::fight_box	ridley_ai ridley_in_play	
 005C3F38	12	4	returns constant	576	bosses	high	class 0078B294: vtable			
 005C3F44	12	4	returns constant	576	bosses	high	class 0078B1E4: vtable			
-005C3F50	12	4	returns constant	555	bosses	high	class 0078A668: vtable			
-005C3F5C	12	4	returns constant	556	bosses	high	class 0078A6F4: vtable			
+005C3F50	12	4	returns constant	555	bosses	high	class 0078A668: vtable	src/game/world/ridley_attacks.h CCharClassRidleyStompAttack	ridley_strikes_in_play	
+005C3F5C	12	4	returns constant	556	bosses	high	class 0078A6F4: vtable	src/game/world/ridley_attacks.h CCharClassRidleySwipeAttack	ridley_strikes_in_play	
 005C3F68	12	4	returns constant	608	bosses	high	class 0078C430: vtable	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
 005C3F74	4			426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.h CGawronKamikazeFlightAttack	gawron gawron_in_play	
 005C3F78	12	4	returns constant	426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.h CGawronKamikazeFlightAttack::get_class		
@@ -19621,8 +19621,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C5D4C	12	4	returns constant	527	bosses	high	class 00789644: vtable			
 005C5D58	80	4		546	enemies	high	class 0078A17C: vtable	src/game/world/ramulken_ai.h	ramulkens	
 005C5DA8	12	4	returns constant	546	enemies	high	class 0078A17C: vtable			
-005C5DB4	12	4	returns constant	553	bosses	high	class 0078A550: vtable			
-005C5DC0	12	4	returns constant	560	bosses	high	class 0078A924: vtable			
+005C5DB4	12	4	returns constant	553	bosses	high	class 0078A550: vtable	src/game/world/ridley_attacks.h CCharClassRidleyLandingAttack	ridley_strikes_in_play	
+005C5DC0	12	4	returns constant	560	bosses	high	class 0078A924: vtable	src/game/world/ridley_attacks.h CCharClassRidleyTakeOffAttack	ridley_strikes_in_play	
 005C5DCC	12	4	returns constant	600	enemies	high	class 0078BFD0: vtable			
 005C5DD8	12	4	returns constant	597	enemies	high	class 0078BE2C: vtable			
 005C5DE4	12	4	returns constant	607	bosses	high	class 0078C3A4: vtable	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
@@ -19706,7 +19706,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C86BC	12	4	returns constant	501	bosses	high	class 007885EC: vtable	src/game/world/omega_stalactites.h CCharClassOmegaPlasmaPoolAttack	omega_stalactites_in_play	
 005C86C8	12	4	returns constant	550	bosses	high	class 0078A3AC: vtable			
 005C86D4	12	4	returns constant	551	bosses	high	class 0078A438: vtable			
-005C86E0	12	4	returns constant	554	bosses	high	class 0078A5DC: vtable			
+005C86E0	12	4	returns constant	554	bosses	high	class 0078A5DC: vtable	src/game/world/ridley_attacks.h CCharClassRidleyMegaSwipeAttack	ridley_strikes_in_play	
 005C86EC	12	4	returns constant	559	bosses	high	class 0078A898: vtable			
 005C86F8	52			579	enemies	high	class 0078B458: vtable	src/game/world/rock_icicle.cpp CCharClassRockIcicleAIComponent::struck	motos moto_in_play	
 005C872C	12	4	returns constant	579	enemies	high	class 0078B458: vtable			

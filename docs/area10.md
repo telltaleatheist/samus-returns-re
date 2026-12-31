@@ -10,11 +10,11 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 ## In short
 
-**Nobody can finish the game yet.** Ridley comes, flies and can be hurt, but he never attacks and can't be beaten. Most of the scenes and what is behind the credits' names are missing too. That is some 190 KB of the original's code.
+**Nobody can finish the game yet.** Ridley comes, stomps and swipes and can be hurt, but his other attacks are missing and he can't be beaten. Most of the scenes and what is behind the credits' names are missing too. That is some 175 KB of the original's code.
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
-**Where a game stops today:** beside the ship on the surface, where Ridley flies after her and never attacks ([ridley.md](ridley.md)). The Queen can be beaten ([queen.md](queen.md), "Played with the buttons alone"). The ten Metroids are as in the original, and the valve breaks with the tenth ([larva.md](larva.md), tried).
+**Where a game stops today:** beside the ship on the surface, where Ridley attacks her and can't be beaten ([ridley.md](ridley.md)). The Queen can be beaten ([queen.md](queen.md), "Played with the buttons alone"). The ten Metroids are as in the original, and the valve breaks with the tenth ([larva.md](larva.md), tried).
 
 ## The way
 
@@ -29,7 +29,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 | 7 | on to the left: the scene `metroidhatchlingintro`, and from then on **the Baby** follows her | below, "The Baby" | the scene plays, and it follows her from then on (tried, walked) |
 | 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [baby.md](baby.md), "It eats walls of crystal" | it eats them (tried, walked) |
 | 9 | the elevator up to `s110_surfaceb`; more walls for the Baby, then the open surface with `SaveStation_004` | the same | all of it works (tried, walked) |
-| 10 | up to `TG_Ridley1`. The picture goes dark, she stands beside her ship, and **Ridley** comes | below, "Ridley and the surface" | his scene plays, and he flies after her with the Baby in his hand; he never attacks (tried; the way there is walked) |
+| 10 | up to `TG_Ridley1`. The picture goes dark, she stands beside her ship, and **Ridley** comes | below, "Ridley and the surface" | his scene plays, and he flies after her with the Baby in his hand, stomps, comes down and swipes (tried; the way there is walked) |
 | 11 | the scene `ridley4`, the credits, the scene `postcredits`, and the title screen or, the first time, a screen of its own | below, "The ending" | `ridley4` is passed over, then nothing more happens (tried) |
 
 Row 4's rooms lie in a line: the doors `Door011` to `Door017` follow each other.
@@ -195,7 +195,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 13 | the Baby, third part: what it does as she uses something, and behind the ship in Ridley's fight | it does so at a save station, a recharge, a Teleport Station and an elevator, and behind the ship | **done**, 3.2 | 3 | 11 |
 | 14 | the storm, with its lights and clouds | the surface's script runs through; lightning, light and thunder, far off and at the ship ("The storm") | **done**, 7.0 | 5 | |
 | 15 | Ridley, first part: `ridley1`, settings, AI, the two chases, his touch, what hurts him ([ridley.md](ridley.md)) | he comes, flies and is hurt | **done**, 10.1 | 8 | 14 |
-| 16 | Ridley: what his attacks share and which comes next; landing, take-off, the swipes, the stomp | each one hits her, and he comes to the ground | 15 | 5 | 15 |
+| 16 | Ridley: what his attacks share and which comes next; landing, take-off, the swipes, the stomp ([ridley.md](ridley.md)) | each one hits her, and he comes to the ground | **done**, 14.5 | 5 | 15 |
 | 16b | Ridley: the tail, in its four ways | each one hits her | 3.5 | 3 | 16 |
 | 17 | Ridley: the balls and the sweep of fire | each one hits her | 6.6 | 5 | 16 |
 | 18 | Ridley: the grab, and the Baby that drains him; `ridleydrained` | all four takes | 2.4 and part of the AI | 5 | 11, 16 |

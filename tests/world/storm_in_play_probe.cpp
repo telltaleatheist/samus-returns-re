@@ -12,6 +12,7 @@
 #include "game/graphics/scene.h"
 #include "game/graphics/surroundings.h"
 #include "game/world/cutscene.h"
+#include "game/world/ridley_ai.h"
 #include "game/world/ridley_storm.h"
 #include "game/world/sound_there.h"
 #include "game/world/sub_areas.h"
@@ -25,6 +26,14 @@ CRidleyStormComponent& storm_of(const char* name) {
 CRidleyStormComponent& far_storm() { return storm_of("LE_PreRain"); }
 CRidleyStormComponent& storm() { return storm_of("LE_RidleyStorm"); }
 bool is_at_ship() { return g_sub_areas->now() && g_sub_areas->now()->m_area->m_name == StringId("collision_camera_021"); }
+
+// He would kill her with one stomp, or knock her away from the ship. His attacks: ridley_strikes_in_play.
+void holds_ridley_off() {
+    for (const CSpawnGroupComponent* const group : groups())
+        for (const CSpawnPointComponent* const each : group->m_points)
+            if (const CEntity* const one = each->m_last.get())
+                if (auto* const ai = dynamic_cast<CRidleyAIComponent*>(one->way(Way::kAI))) ai->m_forced_attack = StringId("none of them"), ai->m810 = 0;
+}
 
 // How many lights of the level are on, and how many of its things are left out of the picture.
 std::pair<int, int> lights_and_hidden() {
@@ -108,6 +117,7 @@ const Part kParts[] = {
     {"the scene ends", 900, [](uint32_t since) { return since > 60 && !g_cutscenes.plays() && !is_ignored(); }},
     {"by the ship", 1300,
      [](uint32_t since) {
+         holds_ridley_off();
          look("ship", since, storm());
          if (since < 1200) return false;
          tells("by the ship", storm());
@@ -128,6 +138,7 @@ const Part kParts[] = {
      }},
     {"quiet", 1300,
      [](uint32_t since) {
+         holds_ridley_off();
          if (since == 0) script::call("s110_surfaceb.SetRidleyStormSoundEnabled", {false});
          look("quiet", since, storm());
          if (since < 700) return false;
@@ -135,9 +146,10 @@ const Part kParts[] = {
          check(seen.flashes >= 5 && seen.thunders.empty(), "told to be quiet it flashes without thunder");
          return true;
      }},
-    {"until it flashes", 700, [](uint32_t) { return storm().m_strength > 0.6f; }},
+    {"until it flashes", 700, [](uint32_t) { return holds_ridley_off(), storm().m_strength > 0.6f; }},
     {"off", 900,
      [](uint32_t since) {
+         holds_ridley_off();
          if (since == 0) script::call("s110_surfaceb.SetRidleyStormEnabled", {false});
          if (since < 150) return false;
          look("off", since - 150, storm());

@@ -8,10 +8,11 @@
 #include "game/reflection/class.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/boss_ai.h"
+#include "game/world/ridley_attacks.h"
 
 namespace msr::game {
 
-// Left out: his thirteen attacks (0x003FF740), and that the fight's camera sees higher during his sweep of fire. vtable 0x006DC3FC
+// Left out: eight of his thirteen attacks (0x003FF740: the tail, the fire and the grab), and that the fight's camera sees higher during his sweep of fire. vtable 0x006DC3FC
 class CCharClassRidleyAIComponent : public CCharClassBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x9BC;
@@ -21,6 +22,7 @@ class CCharClassRidleyAIComponent : public CCharClassBossAIComponent {
 
     CCharClassRidleyAIComponent() { m_follows = Follows::kGround; }  // @ 0x00401860
     void after_reading() override;                                   // @ 0x003FFF14
+    void add_attacks() override;                                     // @ 0x003FF740, with 0x003FFCBC, 0x003FFDF0, 0x003FFB88, 0x00400928 and 0x003FFA24
     void add_presets() override { m_presets += 3; }                  // his stages. @ 0x003FF890
     float preset_from(int32_t preset) const override;                // in 0x003FF890
     Bounds3 fight_box(const CEntity& own) const override;            // in the air down to the floor, as high as he flies. @ 0x005C3D84
@@ -61,10 +63,17 @@ class CCharClassRidleyAIComponent : public CCharClassBossAIComponent {
     StringId m_hurt_sound_2{""};                     // +0x20C
     float m_least_between_sounds = 3.0f;             // +0x210, seconds
     float m_most_between_sounds = 4.5f;              // +0x214
-    // +0x218 not kept, 1956 bytes: his attacks
+    // +0x218 not kept, 764 bytes: attacks of his tail, and his balls of fire in the air
+    CCharClassRidleyLandingAttack m_landing;         // +0x514
+    CCharClassRidleyTakeOffAttack m_take_off;        // +0x5A4
+    // +0x634 not kept, 320 bytes: his grab, and his ball of fire on the ground
+    CCharClassRidleySwipeAttack m_swipe;             // +0x774
+    // +0x804 not kept, 152 bytes: his sweep of fire
+    CCharClassRidleyMegaSwipeAttack m_mega_swipe;    // +0x89C
+    CCharClassRidleyStompAttack m_stomp;             // +0x92C
 };
 
-// Left out: his attacks and what has him land and take off (in 0x0034A15C, 0x00349618), what his actions' other events do (in 0x003486AC), his action for a new stage and what follows it (in 0x00349C74, 0x00348544),
+// Left out: what belongs to the attacks that aren't ported (in 0x00349618, 0x00348180 and 0x003486AC), the camera that shows his next stage (the event 2 of 0x003486AC; the AI counts its time instead),
 // that the Baby drains him (in 0x0034A65C), and that Samus holds him (0x00347ED8, 0x0034AE68). vtable 0x006D263C
 class CRidleyAIComponent : public CBossAIComponent {
  public:
@@ -74,6 +83,7 @@ class CRidleyAIComponent : public CBossAIComponent {
     const CClass* get_class() const override { return &s_class; }
 
     CRidleyAIComponent() = default;                                  // @ 0x0034AF84
+    void take_settings(CCharClassComponent* its, bool its_own) override;   // @ 0x0034AB78
     void pre_begin_play() override;                                  // the colors that he has unhurt. @ 0x00347F54
     void begin_play() override;                                      // his room; and the Baby gets a size of its own. @ 0x0034A990
     void renew() override;                                           // @ 0x00348264
@@ -82,31 +92,63 @@ class CRidleyAIComponent : public CBossAIComponent {
     HitResult met_hit(Hit& hit) override;                            // @ 0x0034A8D8
     void was_hurt(const Hit& hit) override;                          // he cries now and then. @ 0x0034A65C
     void died(const Hit& hit) override;                              // the Baby's mind rests. @ 0x0034A0B0
-    void happened(int16_t kind, NamedValues* arguments) override;    // his turn is over: he looks straight to his side; his colors come back. @ 0x003486AC
+    void happened(int16_t kind, NamedValues* arguments) override;    // @ 0x003486AC
+    void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // a landing or a take-off that may come goes before all others. @ 0x00349618
     bool goes_by_motion_speed() const override;                      // unless he walks. @ 0x005B2944
     bool flashes(float seconds) override;                            // @ 0x00348220
+
+    // He flies low, over a target that has been on the ground for longer than that. @ 0x005B2888
+    bool can_come_down(float seconds) const;
 
     const CCharClassRidleyAIComponent& settings() const { return *static_cast<const CCharClassRidleyAIComponent*>(own()); }
 
     Collider* m_usual = nullptr;                     // +0xA88, on foot
     Collider* m_flying = nullptr;                    // +0xA8C
     Bounds2 m_room{{0, 0}, {0, 0}};                  // +0xA90, there left, floor, right, top
+    // +0xAA0 not kept, 4 bytes: how he moved in the last step; nothing reads it
+    // In the air or on foot, by turns from his second stage on.
+    CEnemyMovement::State m_wants = CEnemyMovement::State::kFlying;   // +0xAA4, how he means to move
+    float m_moves_so_for = 0;                        // +0xAA8, seconds
+    float m_is_to_for = -1.0f;                       // +0xAAC, seconds after which he means to change; below 0: never
+    bool m_forced_up = false;                        // +0xAB0, as his target is high up
+    // +0xAB4 not kept, 6 bytes: steps in the grab, and whether the Baby drained him
+    float m_target_low_for = 0;                      // +0xABC, seconds
+    float m_target_high_for = 0;                     // +0xAC0
+    float m_target_stands_for = 0;                   // +0xAC4, it hasn't moved
+    // +0xAC8 not kept, 10 bytes: seconds that he could come down and couldn't, and whether he made a grab and a sweep of fire
     Vector3 m_babys_scale{0, 0, 0};                  // +0xAD4, before
     float m_shown_loss = 0;                          // +0xAE0, how much his colors show of what he has lost
     // Of two of his materials, as they are unhurt and as he is to look now.
     float m_unhurt[2][4]{};                          // +0xAE4 and +0xB04
     float m_colors[2][4]{};                          // +0xAF4 and +0xB14
+    bool m_has_swept = false;                        // +0xB24, his tail, as he is forced to near the end of his second stage
+    bool m_stage_was_seen = false;                   // +0xB25, the camera has shown his new stage
     float m_cries_again_in = 0;                      // +0xB28, seconds
     float m_flashes_for = 0;                         // +0xB2C, seconds left
     float m_flashed_for = 0;                         // +0xB30
+    // +0xB34 not kept, 4 bytes: something of his sweep of fire
+    CRidleyLandingAttack m_landing;                  // +0xC18
+    CRidleyTakeOffAttack m_take_off;                 // +0xC40
+    CRidleySwipeAttack m_swipe;                      // +0xCD0
+    CRidleyMegaSwipeAttack m_mega_swipe;             // +0xD30
+    CRidleyStompAttack m_stomp;                      // +0xD58
+    float m_shown_for = -1.0f;                       // ours alone: seconds that the camera would have shown his new stage; below 0 while it wouldn't
 
  protected:
-    void preset_changed() override;                                  // @ 0x00349C74
+    void preset_changed() override;                                  // an action begins, and Samus can't act nor be hurt. @ 0x00349C74
     void show_loss(bool anyway);                                     // or not while his action leaves his colors alone. @ 0x00349DE4
     void step_looks(float delta);                                    // his flash and his colors, in 0x0034A15C
     void ignored_changed() override;                                 // he stands where he is. @ 0x00348454
 
  private:
+    void begin_stage();                                              // on the ground, from his second on; and the level's script hears of it. @ 0x00348544
+    void go_over_to(CEnemyMovement::State way);                      // and he stays so for a time that is drawn. In 0x00348544 and 0x003486AC
+    float seconds_for(CEnemyMovement::State way) const;              // -1 in his first stage. @ 0x005B2A30
+    void step_target(float delta);                                   // where his target is, and for how long. @ 0x00349ABC
+    void step_ways(float delta);                                     // whether he means to land or to take off. In 0x0034A15C
+    void step_abuse();                                               // he turned round three times for a target under him or beside him. In 0x0034A15C
+    bool sweep_is_due() const;                                       // his tail's, near the end of his second stage. In 0x0034A15C, 0x00349618
+    void follow_up(NamedValues& arguments);                          // his attack goes on with another action. In 0x003486AC
     float factor(uint32_t kinds) const;                              // of a hit's harm. @ 0x003493E4
     void show_flash(bool on);                                        // @ 0x00347FB8
 };

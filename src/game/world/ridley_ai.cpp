@@ -2,21 +2,29 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 #include <numbers>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "crt/arm_int.h"
 #include "crt/random.h"
 #include "game/collision/collider.h"
+#include "game/collision/plane.h"
 #include "game/combat/damage_source.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/held_model.h"
 #include "game/reflection/declare.h"
+#include "game/lua/lua_api.h"
+#include "game/lua/script_garbage.h"
+#include "game/script/arguments.h"
+#include "game/script/script_host.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
+#include "game/world/attack_turns.h"
 #include "game/world/audio_component.h"
 #include "game/world/baby_ai.h"
 #include "game/world/baby_creation.h"
@@ -26,7 +34,10 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/grab_component.h"
+#include "game/world/gun_component.h"
+#include "game/world/input_component.h"
 #include "game/world/model_component.h"
+#include "game/world/samus_movement.h"
 #include "game/world/spawn_point.h"
 
 namespace msr::game {
@@ -40,6 +51,8 @@ constinit CClass CRidleyAttackComponent::s_class = a_class<CRidleyAttackComponen
 namespace {
 
 const StringId kShowsLoss[] = {StringId("MP_CharacterMtl00_01"), StringId("MP_CharacterMtl00_03")};
+
+using State = CEnemyMovement::State;
 
 constexpr float kFades = 0.75f;                      // seconds that his colors change for
 
@@ -68,6 +81,30 @@ const CMovementComponent* movement_of(const CEntity& entity) { return dynamic_ca
 bool flies(const CEntity& entity) {
     const CMovementComponent* const moves = movement_of(entity);
     return moves && moves->is_flying();
+}
+
+CEnemyMovement* enemy_movement_of(const CEntity& entity) { return dynamic_cast<CEnemyMovement*>(entity.way(Way::kEnemyMovement)); }
+
+// One that is as likely at any distance.
+CAttackPreset_Default preset_of(float abuse, float chance, uint32_t player_is) {
+    CAttackPreset_Default its;
+    its.set_defaults();
+    its.m_least_pause = its.m_most_pause = 0, its.m_abuse_time = abuse, its.m_player_is = player_is;
+    its.m_near = its.m_medium = its.m_far = its.m_abused_near = its.m_abused_medium = its.m_abused_far = chance;
+    return its;
+}
+CAttackPreset_Default no_preset() {
+    CAttackPreset_Default its;
+    its.set_defaults();
+    its.m_enabled = false;
+    return its;
+}
+
+void fill(CCharClassAttack& attack, const char* name, const char* action, CCharClassAttack::Flying flying, std::initializer_list<CAttackPreset_Default> stages) {
+    attack.m_name = StringId(name), attack.m_action = StringId(action);
+    attack.m_flying = flying;
+    attack.m_on_screen_for = 0.03f;
+    for (const CAttackPreset_Default& each : stages) attack.add_preset(std::make_unique<CAttackPreset_Default>(each));
 }
 
 }  // namespace
@@ -119,6 +156,21 @@ void CCharClassRidleyAIComponent::after_reading() {
     m_chooses_ahead = true;
 }
 
+void CCharClassRidleyAIComponent::add_attacks() {
+    using enum CCharClassAttack::Flying;
+    constexpr uint32_t kAnywhere = 0, kOnFloor = CAttackPreset_Default::kOnFloor;
+    fill(m_landing, "LANDING", "attacklandinginit", kOnly, {no_preset(), preset_of(2, 1, kOnFloor), preset_of(2, 1, kOnFloor)});
+    m_landing.m_on_screen = false;
+    fill(m_take_off, "TAKEOFF", "attacktakeoff", kNot, {no_preset(), preset_of(2, 1, kAnywhere), preset_of(2, 1, kAnywhere)});
+    m_take_off.m_on_screen = false;
+    fill(m_swipe, "SWIPE", "attackswipe1", kNot, {no_preset(), preset_of(2, 1, kAnywhere), preset_of(2, 1, kAnywhere)});
+    m_swipe.m_least_distance = -1, m_swipe.m_most_distance = 800;
+    fill(m_mega_swipe, "MEGASWIPE", "attackmegaswipe", kNot, {no_preset(), no_preset(), preset_of(2, 1, kAnywhere)});
+    m_mega_swipe.m_least_distance = -1, m_mega_swipe.m_most_distance = 900;
+    fill(m_stomp, "STOMP", "attackstompinit", kOnly, {preset_of(1, 1, kOnFloor), preset_of(1, 0.5f, kOnFloor), preset_of(1, 0.25f, kOnFloor)});
+    m_stomp.m_on_screen = false, m_stomp.m_after_begin = 2;
+}
+
 float CCharClassRidleyAIComponent::preset_from(int32_t preset) const { return preset == 1 ? m_stage_2_from : preset == 2 ? m_stage_3_from : 0.0f; }
 
 Bounds3 CCharClassRidleyAIComponent::fight_box(const CEntity& own) const {
@@ -140,6 +192,17 @@ void CCharClassRidleyAIComponent::chase_distances(const CEntity& own, float* lea
     const bool high = canonical(m_high_from + ai->m_room.least.y) < target->place.place().y;
     *least = high ? m_least_flying_high : m_least_flying;
     *most = high ? m_most_flying_high : m_most_flying;
+}
+
+void CRidleyAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
+    CBossAIComponent::take_settings(its, its_own);
+    const auto* const own = dynamic_cast<const CCharClassRidleyAIComponent*>(its);
+    const auto add = [this](CAttack& attack, const CCharClassAttack* of) { m_attacks.append(&attack), attack.take_settings(of); };
+    add(m_swipe, own ? &own->m_swipe : nullptr);
+    add(m_mega_swipe, own ? &own->m_mega_swipe : nullptr);
+    add(m_stomp, own ? &own->m_stomp : nullptr);
+    add(m_landing, own ? &own->m_landing : nullptr);
+    add(m_take_off, own ? &own->m_take_off : nullptr);
 }
 
 void CRidleyAIComponent::pre_begin_play() {
@@ -171,6 +234,9 @@ void CRidleyAIComponent::begin_play() {
 
 void CRidleyAIComponent::renew() {
     CBossAIComponent::renew();
+    m_moves_so_for = 0, m_is_to_for = -1.0f, m_forced_up = false;
+    m_target_low_for = m_target_high_for = m_target_stands_for = 0;
+    m_has_swept = m_stage_was_seen = false, m_shown_for = -1.0f;
     m_shown_loss = 0;
     for (auto& each : m_colors) std::fill(std::begin(each), std::end(each), 0.0f);
     m_cries_again_in = m_flashes_for = m_flashed_for = 0;
@@ -186,8 +252,101 @@ void CRidleyAIComponent::put_away() {
 }
 
 void CRidleyAIComponent::step(float delta) {
+    constexpr float kShown = 0.85f + 1.0f;           // seconds, in 0x00421C44
     CBossAIComponent::step(delta);
+    step_target(delta);
+    step_ways(delta);
+    if (m_shown_for >= 0) {
+        m_shown_for = canonical(m_shown_for + canonical(delta / g_time_speed));
+        if (m_shown_for >= kShown) m_shown_for = -1.0f, m_stage_was_seen = true;
+    }
+    if (std::exchange(m_stage_was_seen, false)) begin_stage();
     step_looks(delta);
+    step_abuse();
+}
+
+void CRidleyAIComponent::step_target(float delta) {
+    constexpr float kStands = 0.1f;
+    const CEntity* const target = target_of(*entity);
+    if (target && entity->way(Way::kAnimation) && canonical(target->place.place().y - m_room.least.y) < settings().m_high_from) m_target_high_for = 0, m_target_low_for = canonical(m_target_low_for + delta);
+    else m_target_low_for = 0, m_target_high_for = canonical(m_target_high_for + delta);
+    const CMovementComponent* const its = target ? movement_of(*target) : nullptr;
+    const bool stands = !its || (canonical(its->real_speed_length - kStands) <= 0 && 0 <= canonical(its->real_speed_length + kStands));
+    m_target_stands_for = stands ? canonical(m_target_stands_for + delta) : 0.0f;
+}
+
+bool CRidleyAIComponent::can_come_down(float seconds) const {
+    constexpr float kHigher = 25.0f;
+    return flies(*entity) && target_of(*entity) && entity->way(Way::kAnimation) && (seconds < m_target_low_for || action_has(*entity, "Ridley Lock To Ground")) &&
+           canonical(entity->place.place().y - m_room.least.y) <= canonical(settings().m_flies_at + kHigher);
+}
+
+float CRidleyAIComponent::seconds_for(State way) const {
+    const CCharClassRidleyAIComponent& its = settings();
+    const auto between = [](float least, float most) { return canonical(least + canonical(drawn() * canonical(most - least))); };
+    if (m_preset != 1 && m_preset != 2) return -1.0f;
+    if (way == State::kFlying) return m_preset == 1 ? between(its.m_least_flies_2, its.m_most_flies_2) : between(its.m_least_flies_3, its.m_most_flies_3);
+    if (way == State::kWalking) return m_preset == 1 ? between(its.m_least_walks_2, its.m_most_walks_2) : between(its.m_least_walks_3, its.m_most_walks_3);
+    return -1.0f;
+}
+
+// By the life that he has left, where the settings' name means a share of the most that he can have: so with theirs it is never due.
+bool CRidleyAIComponent::sweep_is_due() const {
+    const CEntity* const target = target_of(*entity);
+    const CLifeComponent* const life = life_of(*entity);
+    if (m_has_swept || m_preset != 1 || !life || !target || !(target->place.place().x < entity->place.place().x) || settings().m_presets <= 2) return false;
+    return canonical(settings().m_sweep_forced_from + canonical(life->life() * settings().preset_from(2))) >= life->life();
+}
+
+void CRidleyAIComponent::step_ways(float delta) {
+    const CCharClassRidleyAIComponent& its = settings();
+    const CEnemyMovement* const moves = enemy_movement_of(*entity);
+    if (m_is_to_for < 0 || !moves) return;
+    if (m_forced_up) {
+        if (!(m_target_low_for > 0)) return;
+        m_forced_up = false, m_wants = State::kWalking;
+        if (its.m_walks_after_forced > canonical(m_is_to_for - m_moves_so_for)) m_moves_so_for = canonical(m_is_to_for - its.m_walks_after_forced);
+    } else if (m_wants == State::kWalking && its.m_forced_after <= m_target_high_for) {
+        m_forced_up = true, m_wants = State::kFlying;
+        return;
+    }
+    if (m_wants != moves->state) return;
+    m_moves_so_for = canonical(m_moves_so_for + delta);
+    if (m_moves_so_for < m_is_to_for) {
+        if (canonical(m_is_to_for * 0.5f) <= m_moves_so_for && moves->state == State::kWalking && sweep_is_due()) m_wants = State::kFlying;
+        return;
+    }
+    const auto* const attacks = dynamic_cast<const CAIAttackComponent*>(entity->way(Way::kAIAttack));
+    if (attacks && attacks->m_attacks) return;
+    if (moves->state == State::kFlying) m_wants = State::kWalking;
+    else if (moves->state == State::kWalking) m_wants = State::kFlying;
+    m_is_to_for = seconds_for(m_wants), m_moves_so_for = 0;
+}
+
+void CRidleyAIComponent::step_abuse() {
+    constexpr int32_t kTurns = 3;
+    constexpr float kBeside = 300.0f, kUnder = 200.0f;
+    const CEntity* const target = target_of(*entity);
+    auto* const attacks = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack));
+    if (!target || !attacks || attacks->m_attacks || !entity->way(Way::kAnimation) || action_has(*entity, "Ignore Attack") || action_has(*entity, "Turn") || m810 < kTurns) return;
+    const Vector3 at = entity->place.place(), there = target->place.place();
+    const bool in_air = flies(*entity);
+    if (plane::whole(std::fabs(canonical(at.x - there.x))) >= plane::whole(kBeside) || (in_air && plane::whole(canonical(at.y - there.y)) <= plane::whole(kUnder))) return;
+    AttackTurns::give_up(*entity);
+    CAttack* const forced = in_air ? static_cast<CAttack*>(&m_stomp) : &m_take_off;
+    attacks->begin(-1.0f, forced, kOnlyAfter, StringId(""), 0);
+    m810 = 0;
+}
+
+void CRidleyAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool) const {
+    List<CAttack*>& may = asked.m_may;
+    CAttack** const first = std::find_if(may.begin(), may.end(), [this](const CAttack* each) { return each == &m_landing || each == &m_take_off; });
+    if ((preset == 1 || preset == 2) && may.size() > 1 && first != may.end()) {
+        CAttack* const only = *first;
+        may.clear();
+        may.append(only);
+    }
+    order_varied(asked, preset, 1, 4);
 }
 
 void CRidleyAIComponent::step_looks(float delta) {
@@ -257,9 +416,30 @@ void CRidleyAIComponent::happened(int16_t kind, NamedValues* arguments) {
         DrawnModel* const drawn = model_of(*entity);
         for (int i = 0; drawn && i < 2; ++i) drawn->change_mix_color(kShowsLoss[i], 0, m_colors[i], kFades);
     }
-    if (kind != 157) return;
+    if (kind == 2) m_shown_for = 0;
+    if (kind == 11 && arguments) follow_up(*arguments);
+    if (kind == 181) go_over_to(State::kFlying);
+    if (kind != 157) return;                         // his turn is over: he looks straight to his side
     entity->place.take_angles({0, entity->place.angles().y > 0 ? kSide : -kSide, 0});
     entity->was_turned = true;
+}
+
+void CRidleyAIComponent::follow_up(NamedValues& arguments) {
+    static const StringId kAction("Action"), kFast("Action Fast"), kFrame("Frame");
+    constexpr float kAbove = 400.0f;
+    String action, fast;
+    int32_t frame = -1;
+    arguments.get(kAction.hash(), &action);
+    arguments.get(kFast.hash(), &fast);
+    arguments.get(kFrame.hash(), &frame);
+    if (!*action.c_str() || !may_follow(arguments)) return;
+    const CEntity* const target = target_of(*entity);
+    const auto* const samus = target ? dynamic_cast<const CSamusMovement*>(target->way(Way::kSamusMovement)) : nullptr;
+    if (samus && samus->in_air && plane::whole(kAbove) < plane::whole(canonical(target->place.place().y - entity->place.place().y))) return;
+    if (samus && in_space_jump(*target)) return;
+    const CLifeComponent* const life = target ? life_of(*target) : nullptr;   // FIX (A): without a target the original reads through null
+    const bool is_fast = *fast.c_str() && life && !life->cannot_be_hurt();
+    if (auto* const attacks = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack))) attacks->start_attack(-1.0f, StringId((is_fast ? fast : action).c_str()), kOnlyAfter, true, frame);
 }
 
 bool CRidleyAIComponent::goes_by_motion_speed() const {
@@ -279,7 +459,42 @@ bool CRidleyAIComponent::flashes(float seconds) {
 void CRidleyAIComponent::preset_changed() {
     CBossAIComponent::preset_changed();
     show_loss(true);
-    log_once("Ridley comes to his next stage without the scene for it, as that isn't ported, and never lands");
+    if (!entity->way(Way::kAnimation) || action_has(*entity, "Ridley Stage Cutscene Raw")) {
+        begin_stage();
+    } else {
+        const bool in_air = action_has(*entity, "Ridley Tweak Preset Change Flying") || (!action_has(*entity, "Ridley Tweak Preset Change Ground") && action_has(*entity, "Flying"));
+        start_action(*entity, in_air ? "airpresetchange" : "presetchange", kOnlyAfter);
+        const CEntity* const target = target_of(*entity);
+        if (auto* const input = target ? dynamic_cast<CInputComponent*>(target->way(Way::kInput)) : nullptr) input->ignore_all(true, false);
+        if (auto* const gun = target ? dynamic_cast<CGunComponent*>(target->way(Way::kGun)) : nullptr) gun->end_charge(false);
+    }
+    const CEntity* const her = game_entities().m_player.get();
+    if (CLifeComponent* const life = her ? life_of(*her) : nullptr) life->m_only_reacts = true;
+}
+
+void CRidleyAIComponent::go_over_to(State way) {
+    CEnemyMovement* const moves = enemy_movement_of(*entity);
+    if (!moves) return;
+    m_forced_up = false;
+    m_is_to_for = seconds_for(way);
+    m_wants = way;
+    moves->go_over_to(way);
+    moves->use_collider(way == State::kFlying ? m_flying : m_usual);
+}
+
+void CRidleyAIComponent::begin_stage() {
+    const CLifeComponent* const life = life_of(*entity);
+    if (!(life && life->is_dead()) && (m_preset == 1 || m_preset == 2)) {
+        go_over_to(State::kWalking);
+        constexpr const char* kTells = "CurrentScenario.OnRidleyPresetChange";
+        if (lua_State* const L = lua::g_state; L && script::find_function(L, kTells)) {
+            script::push_object(L, *entity);
+            script::push_values(L, {m_preset});
+            script::call_pushed(L, 2, kTells);
+        }
+    }
+    const CEntity* const target = target_of(*entity);
+    if (auto* const input = target ? dynamic_cast<CInputComponent*>(target->way(Way::kInput)) : nullptr) input->ignore_all(false, false);
 }
 
 void CRidleyAIComponent::ignored_changed() {

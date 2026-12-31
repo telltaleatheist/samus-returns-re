@@ -264,6 +264,8 @@ class CAIComponent : public CComponent {
 
     // Its movement turns it round. vtable +0x158. @ 0x0025B61C
     void turned_round() { ++m810; }
+    // Whether an attack goes on with another action, as an event of its own says: by chance, the preset, how far off and how high its target is, whether that can be hurt, and how near the path's end is. @ 0x005A2448
+    bool may_follow(NamedValues& says) const;
 
     // One of its preset's paths: of those that its target is over or under the one whose middle is nearest to it, else the one with the nearest middle, else any.
     // Null without one. @ 0x005A22F8

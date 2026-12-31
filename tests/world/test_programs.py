@@ -408,6 +408,9 @@ program("queen_in_play_3", target="queen_in_play_probe", needs=["MSR_DUMP"], arg
 program("ridley_in_play", target="ridley_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("ridley_in_play_2", target="ridley_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("ridley_in_play_3", target="ridley_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("ridley_strikes_in_play", target="ridley_strikes_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("ridley_strikes_in_play_2", target="ridley_strikes_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("ridley_strikes_in_play_3", target="ridley_strikes_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("queen_strikes_in_play", target="queen_strikes_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("queen_strikes_in_play_2", target="queen_strikes_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("queen_strikes_in_play_3", target="queen_strikes_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
@@ -522,6 +525,8 @@ program("queen_balls", target="queen_balls_probe", script="tests/world/queen_bal
 program("storm_in_play", target="storm_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("storm_in_play_2", target="storm_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("storm_in_play_3", target="storm_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("ridley_strikes", target="ridley_strikes_probe", script="tests/world/ridley_strikes.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/ridley_ai.py", "tests/world/queen_combos.py", "tests/harness/original.py", "tests/script/script_calls.py"])
 program("ridley_storm", target="ridley_storm_probe", script="tests/world/ridley_storm.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/script/script_calls.py"])
 program("queen_attacks", target="queen_attacks_probe", script="tests/world/queen_attacks.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py"])
