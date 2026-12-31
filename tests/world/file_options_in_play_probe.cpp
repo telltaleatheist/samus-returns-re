@@ -1,4 +1,4 @@
-// The game itself, without a window, with a file whose game was finished: its options at the title, by keys alone. The controls open our own page and Y the one for how loud the game is; the gallery leads nowhere; B goes back to the file. The credits run with
+// The game itself, without a window, with a file whose game was finished: its options at the title, by keys alone. The controls open our own page and Y the one for how loud the game is; the gallery leads to its own menu; B goes back to the file. The credits run with
 // a picture of Samus at their end, each time the next of those that the file has, and lead back to the title. The file is marked as finished and given three of the pictures before all that, as the game's end would do it.
 #include "title_by_keys.h"
 
@@ -118,10 +118,11 @@ const Part kParts[] = {
     {"the gallery", 150,
      [](uint32_t since) {
          let_all_go();
-         takes_button(1, since);
-         if (since < 100) return false;
-         let_all_go();
-         check(rests_in(kOptions) && chosen() == 1, "the gallery leads nowhere");
+         static bool is_there = false;
+         if (rests_in(26)) return is_there = true, taps(kGoesBack, since), false;
+         if (!rests_in(kOptions)) return false;
+         if (!is_there) return takes_button(1, since), false;
+         check(chosen() == 1, "the gallery leads to its own menu, and that back here");
          return true;
      }},
     {"back", 100,

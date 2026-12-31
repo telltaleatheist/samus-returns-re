@@ -33,6 +33,9 @@ constexpr float kUpperAspect = 400.0f / 240.0f;
 constexpr ViewRect kFound = {4, 34, 80, 26};          // what was found in the area, which lies on the map
 constexpr double kBarHeight = 13.5;                   // in percent of the lower screen: the bar above and the one below, and a little more
 constexpr int kLeastRide = 10;                       // in percent, as in the settings
+constexpr ViewRect kImageBack = {4, 216, 37, 19}, kImageNumber = {50, 110, 220, 21};   // of the gallery's images: the button to go back, and the number between two arrows
+constexpr int kImageMargin = 3;                      // around them, in the console's points
+constexpr int32_t kGalleryImages = 30;               // the main menu's state
 constexpr double kGap = 0.01;                        // between the question and the map of the world, in heights of the view
 constexpr float kGroundStep = 0.125f;                // it comes and goes in a quarter of a second
 constexpr int32_t kLastOfTitle = 12;                 // the main menu's states 11 and 12
@@ -73,7 +76,7 @@ Shown what_is_shown() {
     if (!g_game || !g_game->m_mode) return Shown::kLoading;
     if (g_game->m_mode->m_name == "MAINMENU") {
         const auto* const menu = main_menu();
-        return !menu ? Shown::kLoading : menu->m_state <= kLastOfTitle ? Shown::kTitle : Shown::kMenu;
+        return !menu ? Shown::kLoading : menu->m_state <= kLastOfTitle ? Shown::kTitle : menu->m_state == kGalleryImages ? Shown::kImage : Shown::kMenu;
     }
     if (running_credits()) return g_game->m_scenario_is_loading ? Shown::kLoading : Shown::kNothing;
     const auto* const menu = menu_of_play();
@@ -100,14 +103,14 @@ void OneView::step(const MapView& map) {
     if (const auto* const menu = main_menu()) {
         for (const char* const name : {"Background", "BackgroundLogo"})
             if (auto* const part = part_of<CDisplayObject>(menu->m_composition.get(), name)) part->set_visible(false);
-        if (auto* const circle = menu->m_circle.get()) circle->set_visible(shown_ != Shown::kTitle);   // only a strip of the title's screen is seen
+        if (auto* const circle = menu->m_circle.get()) circle->set_visible(shown_ != Shown::kTitle && shown_ != Shown::kImage);   // only a strip of the screen is seen
     }
     if (const CreditsMode* const credits = running_credits())
         for (CSprite* const part : {credits->m_background, credits->m_logo})
             if (part) part->set_visible(false);
     see_question();
-    const float wanted = float(shown_ == Shown::kMenu ? settings_.menu_ground : shown_ == Shown::kRide ? settings_.ride_ground : 0) / 100;
-    if (shown_ != before && (shown_ == Shown::kRide || before == Shown::kRide)) ground_ = 0;   // it has another place
+    const float wanted = float(shown_ == Shown::kMenu || shown_ == Shown::kImage ? settings_.menu_ground : shown_ == Shown::kRide ? settings_.ride_ground : 0) / 100;
+    if (shown_ != before && (shown_ == Shown::kRide || before == Shown::kRide || shown_ == Shown::kImage || before == Shown::kImage)) ground_ = 0;   // it has another place
     ground_ += std::clamp(wanted - ground_, -kGroundStep, kGroundStep);
 }
 
@@ -124,8 +127,13 @@ void OneView::see_question() {
 
 void OneView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) const {
     if (ground_ <= 0) return;
-    if (shown_ != Shown::kRide) return draw_ground(renderer, view, ground_, height);
-    const ViewRect at = parts(view)[0].to;
+    if (shown_ != Shown::kRide && shown_ != Shown::kImage) return draw_ground(renderer, view, ground_, height);
+    ViewRect at = parts(view)[0].to;
+    if (shown_ == Shown::kImage) {                   // under both parts
+        const ViewRect number = parts(view)[1].to;
+        const int margin = std::max(1, view.height * kImageMargin / kWhole.height);
+        at = {at.x - margin, number.y - margin, number.x + number.width - at.x + 2 * margin, number.height + 2 * margin};
+    }
     draw_ground(renderer, at, ground_, height);
     draw_edge(renderer, at, view.height, height);
 }
@@ -193,6 +201,13 @@ std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
         to.x += (view.width - to.width) / 2, to.y += part_of(view.height, settings_.title_down) - to.height / 2;
         keep_inside(to, 0);
         return {{kPressStart, to}};
+    }
+    if (shown_ == Shown::kImage) {                   // small at the bottom, so that the image is seen
+        const int margin = 2 * std::max(1, view.height * kImageMargin / kWhole.height);
+        ViewRect back = sized(kImageBack, settings_.menu_size), number = sized(kImageNumber, settings_.menu_size);
+        back.x += (view.width - back.width - margin - number.width) / 2, number.x = back.x + back.width + margin;
+        number.y += view.height - margin - number.height, back.y = number.y + (number.height - back.height) / 2;
+        return {{kImageBack, back}, {kImageNumber, number}};
     }
     if (shown_ == Shown::kRide) {
         const int from_right = part_of(view.width, settings_.ride_across), from_top = part_of(view.height, settings_.ride_down);

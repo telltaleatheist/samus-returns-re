@@ -9,12 +9,9 @@
 
 namespace msr::game {
 
-class CLowerScreenMenu;
-
 // Tells the log of one that isn't ported, by its address in the original; `with` is for the tests: what it was given.
 void report_menu_call(uint32_t function, const std::string& with = {});
 
-void fill_gallery_numbers(CLowerScreenMenu& menu);   // 0x004DC018, 0x004DF0FC, 0x004E070C
 void play_menu_sound(const char* file, float loudness = 1);             // 0x0016C948
 bool start_typing_sound();                           // 0x0016C948, over and over and at half its loudness; whether it plays. One at a time
 void stop_typing_sound();                            // 0x001B237C
@@ -30,6 +27,9 @@ class LoopedMenuSound {
     sound::SoundId m_sound = 0;
 };
 void choose_menu_music(bool on, bool at_title, bool with_tune = true);   // 0x004C1570
+// The gallery's images: the noises behind the menu are hushed, or go on. Inline in 0x004C1740; 0x004D97A4
+void quiet_menu_surroundings(bool on);
+void play_last_image_tune();                         // 0x001B5CB0, over a second
 void play_menu_tune(const char* name);               // 0x001B5CB0
 void end_menu_music(float seconds);                  // 0x00172CA4
 

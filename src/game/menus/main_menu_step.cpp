@@ -29,7 +29,7 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4AC264: case 0x4AD018: case 0x4AE43C: case 0x4AE438: case 0x4C8358:
         case 0x4D2F60: case 0x4D2F64: case 0x4D2F68: case 0x4D2F6C: return [](Menu&, float) {};   // they do nothing in the original
         case 0x4A8F64: case 0x4E4170: return [](Menu& m, float) { g_menus->set_focus(m.m_composition.get(), false); };
-        case 0x4C76E0: case 0x4C8990: case 0x4DD264: return [](Menu& m, float) { m.end_change(); };
+        case 0x4C76E0: case 0x4C8990: case 0x4DD264: case 0x4D1DF4: return [](Menu& m, float) { m.end_change(); };
         case 0x4A8F88: return [](Menu& m, float) { m.enter_start(); };
         case 0x4AC268: return [](Menu& m, float seconds) { m.step_start(seconds); };
         case 0x4C228C: return [](Menu& m, float) { m.enter_title(); };
@@ -161,6 +161,22 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4CA4D8: return [](Menu& m, float seconds) { m.open_credits(seconds); };
         case 0x4C8EE0: return [](Menu& m, float) { m.end_change(); };
         case 0x4BFFB8: return [](Menu& m, float) { m.go_back_from_options(23); };
+        case 0x4AE440: return [](Menu& m, float) { m.enter_gallery(); };
+        case 0x4AD01C: return [](Menu& m, float) { m.leave_gallery(); };
+        case 0x4DA8C8: return [](Menu& m, float seconds) { m.step_file_options(seconds); };
+        case 0x4CA6E4: return [](Menu& m, float seconds) { m.change_gallery(seconds); };
+        case 0x4C8EE4: return [](Menu& m, float seconds) { m.open_gallery(seconds); };
+        case 0x4C0D58: return [](Menu& m, float) { m.go_back_from_options(23); };
+        case 0x4C0B68: return [](Menu& m, float) { m.accept_in_gallery(); };
+        case 0x4D7EC0: return [](Menu& m, float) { m.press_in_gallery(0); };
+        case 0x4D7F50: return [](Menu& m, float) { m.press_in_gallery(1); };
+        case 0x4D7FE4: return [](Menu& m, float) { m.press_in_gallery(2); };
+        case 0x4D8078: return [](Menu& m, float) { m.press_in_gallery(3); };
+        case 0x4C1740: return [](Menu& m, float) { m.enter_images(); };
+        case 0x4BFD98: return [](Menu& m, float) { m.leave_images(); };
+        case 0x4C46D4: return [](Menu& m, float seconds) { m.step_images(seconds); };
+        case 0x4D4AF8: return [](Menu& m, float seconds) { m.change_images(seconds); };
+        case 0x4C7594: return [](Menu& m, float) { m.go_back_from_images(); };
         case 0x4A94C0: return [](Menu& m, float) { m.start_game(); };
         case 0x4C91B8: return [](Menu& m, float) { m.enter_story(); };
         case 0x4C76E4: return [](Menu& m, float) { m.leave_story(); };
@@ -210,11 +226,11 @@ void CLowerScreenMenu::begin() {
     m_state_flag = false;
     m_lines_alpha = m_lines_width = 1;
     m_chosen_big_button = nullptr;
-    m_page = m_page_part = mF70 = 0;
-    mF74 = 0;
-    mF78 = -1;
-    mF7C = 0;
-    mF80 = false;
+    m_page = m_page_part = m_gallery_part = 0;
+    m_image = 0;
+    m_image_before = -1;
+    m_image_count = 0;
+    m_goes_to_image = false;
     m_animation_seconds = FLT_MAX;
     mF84 = 0;
     mF88 = 1;
@@ -223,13 +239,15 @@ void CLowerScreenMenu::begin() {
     m_message = 0;
     mFA4 = 0;
     mFA8 = -1;
-    mFAC = mFAD = m157 = mFAE = m158 = m159 = false;
+    mFAC = mFAD = m157 = mFAE = m_gallery_is_busy = m159 = false;
     m_reader_starts = m_reader_ends = m_reader_stops = false;
     m_reader_seconds = -1;
     mFC1 = mFC2 = false;
     mFC4 = 0;
     mFC8 = 0;
-    fill_gallery_numbers(*this);
+    for (GalleryQuarter& quarter : m_quarters) quarter.m_opening = {};
+    m_completion = {};
+    m_last_image = {};
     if (!mF0) {
         mF0 = true;
         if (!m_is_on_redraw_list) redraw_later(*this);   // 0x001E3788

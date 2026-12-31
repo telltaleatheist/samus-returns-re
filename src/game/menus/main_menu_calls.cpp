@@ -54,8 +54,6 @@ void play_menu_sound(const char* file, float loudness) {
     begin_sound(menu_effect(file, loudness, false));
 }
 
-void fill_gallery_numbers(CLowerScreenMenu&) {}
-
 bool start_typing_sound() {
     note(0x16C948, "gui/hud_typingtext.wav 0.5 over and over");   // of 0x00755A5C
     typing_sound = begin_sound(menu_effect("gui/hud_typingtext.wav", 0.5f, true));
@@ -106,20 +104,34 @@ void LoopedMenuSound::stop() {
 
 constexpr uint32_t kTuneWay = sound::kClearsWaiting | 8;   // the 8 counts for nothing
 
-void choose_menu_music(bool on, bool at_title, bool with_tune) {
-    note(0x4C1570, std::to_string(on) + " " + std::to_string(at_title) + " " + std::to_string(with_tune));
+static void quiet_surroundings(bool on, float seconds) {
     if (g_sounds) {
-        if (on) g_sounds->streams().fade_groups(1u << sound::kSurroundings, at_title ? 0 : 0.3f, 0);
+        if (on) g_sounds->streams().fade_groups(1u << sound::kSurroundings, seconds, 0);
         g_sounds->silence_groups(1u << sound::kEffects, on);   // the scene behind the menu
         if (!on) g_sounds->streams().hold_group(sound::kSurroundings, false);
     }
     if (!on) begin_surrounding_sound_again();        // that of the level before, if there was one
+}
+
+void quiet_menu_surroundings(bool on) {
+    note(on ? 0x1CFFCC : 0x4D97A4, on ? "5 0.3 0" : "");
+    quiet_surroundings(on, 0.3f);
+}
+
+void choose_menu_music(bool on, bool at_title, bool with_tune) {
+    note(0x4C1570, std::to_string(on) + " " + std::to_string(at_title) + " " + std::to_string(with_tune));
+    quiet_surroundings(on, at_title ? 0 : 0.3f);
     if (with_tune) play_music(on ? "m_title99" : "m_select99", sound::kScript, kTuneWay);
 }
 
 void play_menu_tune(const char* name) {
     note(0x1B5CB0, name);
     play_music(name, sound::kScript, kTuneWay);
+}
+
+void play_last_image_tune() {
+    note(0x1B5CB0, "m_gallery_last");
+    play_music("m_gallery_last", sound::kScript, kTuneWay, 1, 1, 2);
 }
 
 void end_menu_music(float seconds) {

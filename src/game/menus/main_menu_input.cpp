@@ -47,11 +47,24 @@ void CLowerScreenMenu::ask_for_help(bool right) {
     go_to_state(29, true, false);
 }
 
-// Only the gallery goes that way, which isn't ported.
+// Only the gallery goes that way, from its last page on to the first, too, but for the images of the areas.
 void CLowerScreenMenu::go_across(bool right) {
-    if (m158 && m_state == 30) return;
-    if (keeps(right ? kKeptRight : kKeptLeft)) return;
-    if (m_state >= 30 && m_state <= 33) report_menu_call(right ? 0x4D17F0 : 0x4CBF0C);
+    constexpr int32_t kImages = 30, kMusic = 33;
+    const bool by_areas = m_state == kImages;
+    if (m_gallery_is_busy && by_areas) return;
+    if (keeps(right ? kKeptRight : kKeptLeft) || m_state < kImages || m_state > kMusic) return;
+    const bool at_end = m_image == (right ? m_image_count - 1 : 0);
+    if (m_goes_to_image) {
+        if (m_kept_input != kKeptNone || m_gallery_part != 1 || (by_areas && (at_end || has_quarters_to_open()))) return;   // 1: it comes out of the black
+        m_kept_input = right ? kKeptRight : kKeptLeft;
+    } else if (at_end && by_areas) {
+        return make_gallery_busy(has_quarters_to_open(), false, right);
+    }
+    m_image_before = m_image;
+    m_image = at_end ? (right ? 0 : m_image_count - 1) : m_image + (right ? 1 : -1);
+    if (m_goes_to_image) return;
+    m_goes_to_image = true;
+    if (by_areas) make_gallery_busy(has_quarters_to_open(), false, right);
 }
 
 void CLowerScreenMenu::go_along(bool down) {

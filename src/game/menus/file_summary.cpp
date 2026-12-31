@@ -16,6 +16,8 @@ constexpr float kPerStep = 1.0f / 150;       // 0x3BDA740E: how much of the whol
 
 StringId joined(const char* name, const char* end) { return StringId((std::string(name) + end).c_str()); }
 
+StringId quarters_seen(int32_t image) { return StringId(name_of_quarters_seen(image).c_str()); }
+
 int32_t whole(Blackboard& from, const StringId& section, const StringId& name) {
     int32_t value = 0;
     from.get(section.hash(), name, &value);
@@ -30,17 +32,22 @@ void count_quarters(Blackboard& profile, Blackboard& save, FileSummary& to) {
     for (size_t i = 0; i < std::size(kAreas); ++i) {
         const int32_t steps = whole(save, kProgress, joined(kAreas[i], "_PROGRESS"));
         to.m_quarters_won[i] = quarters(int8_t(crt::to_s32(std::floor(float(steps) / kStepsOf[i] * 100.0f + 0.5f))));
-        to.m_quarters_seen[i] = int8_t(whole(profile, kSettings, joined(kAreas[i], "_CHOZO_SEEN")));
+        to.m_quarters_seen[i] = int8_t(whole(profile, kSettings, quarters_seen(int32_t(i))));
         all = int32_t(uint32_t(all) + uint32_t(steps));
     }
     to.m_quarters_won[9] = quarters(crt::to_s32(std::floor(float(all) * kPerStep * 100.0f)));
-    to.m_quarters_seen[9] = int8_t(whole(profile, kSettings, joined("FINAL_IMAGE", "_CHOZO_SEEN")));
+    to.m_quarters_seen[9] = int8_t(whole(profile, kSettings, quarters_seen(9)));
     to.m_quarters_won[10] = to.m_quarters_won[9] == 4 && to.m_quarters_seen[9] == 4 ? 4 : 0;
-    to.m_quarters_seen[10] = int8_t(whole(profile, kSettings, joined("HIDDEN_IMAGE", "_CHOZO_SEEN")));
+    to.m_quarters_seen[10] = int8_t(whole(profile, kSettings, quarters_seen(10)));
     if (to.m_quarters_seen[10] < 4 && to.m_quarters_seen[9] == 4) to.m_quarters_seen[9] = 0;
 }
 
 }  // namespace
+
+std::string name_of_quarters_seen(int32_t image) {
+    const char* const of = image < 9 ? kAreas[image] : image == 9 ? "FINAL_IMAGE" : "HIDDEN_IMAGE";
+    return std::string(of) + "_CHOZO_SEEN";
+}
 
 int32_t new_gallery_image(const FileSummary& file) {
     const int32_t count = file.m_quarters_won[10] == 4 && file.m_quarters_seen[10] == 4 ? 11 : 10;

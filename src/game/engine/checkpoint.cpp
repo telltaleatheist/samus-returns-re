@@ -133,6 +133,8 @@ bool GameObject::is_finished() {
 
 void GameObject::set_in_profile(const char* setting) { m_profile_board.set(kSettings.hash(), StringId(setting), true); }
 
+void GameObject::set_in_profile(const std::string& setting, int32_t value) { m_profile_board.set(kSettings.hash(), StringId(setting.c_str()), value); }
+
 void GameObject::save_profile() {
     saving().finish();
     saving().tell();

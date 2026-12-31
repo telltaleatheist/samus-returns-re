@@ -94,6 +94,7 @@ class GameObject {
     void save_as_finished();                                         // @ 0x0022FFB8, 0x0026C330 with 1
     bool is_finished();                                              // @ 0x0026E080
     void set_in_profile(const char* setting);                        // to true, in its SETTINGS
+    void set_in_profile(const std::string& setting, int32_t value);
     void save_profile();                                             // that alone; the last save stays as the file has it. @ 0x0026C330 with 0
     // Every board is emptied, and the profile's is the file's; `with_save`: the last save, too. @ 0x0026C11C
     bool read_profile_file(const String& name, bool with_save = false);

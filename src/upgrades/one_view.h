@@ -15,7 +15,7 @@ struct TouchPart {
 
 class OneView {
 public:
-    enum class Shown { kNothing, kHud, kTitle, kMenu, kRide, kLoading };
+    enum class Shown { kNothing, kHud, kTitle, kMenu, kImage, kRide, kLoading };
 
     explicit OneView(const ViewSettings& settings);
     ~OneView();

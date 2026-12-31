@@ -639,7 +639,7 @@ the messages, the handlers and the states).
   ten numbers in it and a pointer to the file's data start empty: "The three files' data".
 - **The gallery on the upper screen** is made in code: a background of one picture mirrored to four quarters, and four quarters of the gallery's picture
   (`gallery_quarter.cpp`, 0xF8 bytes each at +0x978), each with an image, a frame of eight pictures, and a padlock with two circles and two sets of lines. A quarter has three
-  states (0x4B2008): nothing is seen, locked, and its image. What the first 0x94 bytes of a quarter hold isn't read yet.
+  states (0x4B2008): nothing is seen, locked, and its image. The first 0x94 bytes of a quarter are how far its opening is ("The gallery").
 - **The large buttons' marks** start switched off. The original asks a byte of the record first that it never set (docs/fixes.md).
 - **The states** (+0xFCC) are a list of 50 records of 0x58 bytes, copied from constants at 0x6C6164: 11 member functions each, 241 different ones in all, 111,744 bytes. In
   18 states all 11 are the common ones, which other states have too for what they don't need. Ours holds their addresses in the original; which are ported: see "The main menu's step".
@@ -733,7 +733,7 @@ moves, and which file or button is chosen is the menu's own business (+0xF50, +0
 | A | 0x4AC7A0, touched 0x4C543C | 1 | the state's own function for it (+0x30 of the state) |
 | B | 0x4E4028, touched 0x4C54B8 | 2 | the state's own (+0x28) |
 | L, R | 0x4E41D4, 0x4E42A8 | 3, 4 | in state 28 one of the amiibo's two texts of help, state 29 |
-| right, left | 0x4D17F0, 0x4CBF0C, also touched | 5, 6 | in states 30 to 33 the gallery's next or last picture (not ported) |
+| right, left | 0x4D17F0, 0x4CBF0C, also touched | 5, 6 | in states 30 to 33 the gallery's next or last image ("The gallery") |
 | up, down | 0x4C7E44, 0x4CB688 | 7, 8 | in the 12 states with the large buttons the next one that is there; in state 13 the next file (0x4AA400); in state 37 the next file that isn't the one copied. All go around the end |
 | a large button | 0x4CB2F4, 0x4CB39C, 0x4CB448, 0x4CB4F4 | 9 to 12 | chosen by the first touch (0x4C41B8); the state's own function for that row by the second |
 | a file | 0x4CBA04 | 13 to 15 | in state 13 chosen by the first touch, accepted by the second, as by A (0x4CB9E0). In state 37 the first (0x4CE6EC) isn't ported |
@@ -807,7 +807,6 @@ The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `
 | the scenario asked for (0x143918, then 0x116450) | 2,144 and what it calls | the room and the models behind the title (`s010_cockpit` of `c50_gui`). It is asked for, but nothing loads it |
 | 0x1AE62C, 0x18F934 | 16, 48 | nothing seen at the title. The map writes into the game's blackboard where Samus has been ([minimap.md](minimap.md)), and that is then locked until the scenario has loaded. Ours doesn't lock it, as nothing would open it again |
 | 0x26E958 | 216 | the saved profile (its files are "game" and "pkprfl"); what is in it: not checked |
-| 0x4DC018, 0x4DF0FC, 0x4E070C | 1,092, 416, 172 | tables of numbers, it seems the gallery's; which: not checked |
 | 0x6B37C4, 0x15197C, 0x523790 | 72, 8, 156 | nothing at the title: an object that it seems reads amiibo, not checked |
 | 0x39AEC4, with 0x122E90 | 124, 56 | a number of a shader, set to 0; what is seen of it: not checked |
 | 0x13CEE4 | 16 | a byte of the renderer (+0x238) that says a menu is open; what is seen of it: not checked |
@@ -891,13 +890,32 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **Marks:** the amiibo's and the credits' buttons are marked the first time that they are seen, and that goes into the file at once (`AmiiboButtonSeen`, `CreditsButtonSeen`), without its game being saved. The gallery's is marked until its new images, or what an amiibo opened there, were looked at.
 - **The original waits until the profile is written** (+0x155). Ours writes it beside the game, and the menu goes on ([saves.md](saves.md)).
 - **The controls in ours are our own page** where keys and gamepads are set up, as in the pause menu, in place of the list of the 3DS's buttons (state 24): [fixes.md](fixes.md). It lies over the menu, which waits, and the options are there again as it closes.
-- **How loud the game is** has no place in the original's page. As in the pause menu's options Y opens ours, and a line under the buttons says so ([audio.md](audio.md), "How loud the player wants it"). With four buttons that line would lie on the last one; only an amiibo leads there, which ours doesn't read.
+- **How loud the game is** has no place in the original's page. As in the pause menu's options Y opens ours, and a line under the buttons says so ([audio.md](audio.md), "How loud the player wants it"). It has room below a fourth button, too, which only an amiibo leads to.
 - **The credits** (0x4AD42C) take half a second to darken the menu. They are another place then, with small scenes behind the names, and end with a picture of Samus without a time: the first time the first of those that the player has earned with this file (`SuitsUnlocked`), and each time after it the next, around, while
   the program runs. START twice passes over the names. Then the title comes.
 - **State 27** is what would be seen while the names go by over the menu itself: the bars, with a title and the button to go back. That is for a file whose game isn't finished, and such a file has no button for the credits. So it is seen for no more than a moment.
-- **Not ported:** the gallery (26) and the amiibo's menu (28). Their buttons do nothing, and the log says so. The message that something is new in the gallery comes before the options all the same.
+- **Not ported:** the amiibo's menu (28). Its button does nothing, and the log says so.
 - **Checked:** `menu_scripts_of_the_dump` compares both states with 24 kinds of files, from and to each state that they tell apart, at ten times of each change; every button; which picture comes for each of the three files; and all of it in a row. Our own page isn't in that. `file_options_in_play` goes by keys alone from a
   finished file to both of our pages, to the gallery, back, and twice through the credits to the title.
+
+### The gallery
+
+**Ported** (`main_menu_gallery.cpp`, `gallery_quarter.cpp`): state 26, its menu, and state 30, the images of the areas.
+
+- **Its menu** (0x4AE440) has one large button for those images ("#GUI_CHOZO_STORY"), and one each for three more kinds that only an amiibo opens (states 31 to 33, not ported). A button is marked while something behind it is new. B leads back to the options.
+- **Which images there are:** ten, and an eleventh once it was seen (`m_image_count`). How many quarters of each are won is in "What a file says". It begins with the first image that has a new quarter, else with the first one.
+- **Left and right** go through them, on the pad, the stick or the arrows (0x4CBF0C, 0x4D17F0); at both ends it stops. The screen goes black for an eighth of a second to each side (`m_gallery_part`, step 0x4C46D4). One more press meanwhile is kept, B also (`m_kept_input`).
+- **A quarter that isn't won shows a padlock and nothing else:** its part of the image isn't given to the sprite at all (0x4CEDC4). One that is won is shown in blue.
+- **New quarters open** as their image comes, one each half a second, 3.2 seconds each (0x4AFD5C): the padlock blinks and goes, lines close in and open, and the image flashes in. No button does anything meanwhile. Each counts as seen when it is open, and that goes into the
+  file at once (`..._CHOZO_SEEN`).
+- **With all four seen** the image becomes whole a second later, in its colors (0x4D5BEC).
+- **The tenth image leads to the last one** (0x4DC8A8): two seconds after it is whole it turns red, and out of the black comes the eleventh, for twenty seconds with its own music. It is then marked as seen, and the menu of the gallery comes. Someone who leaves the program before that finds the
+  tenth image locked again, and it opens anew: 0x3FA034 counts it as not seen until the last one was.
+- **What it sounds like:** its own tune in place of the menu's; the sounds behind the menu are hushed until it is left.
+- **In the one view** an image fills the view as on the 3DS, and of the lower screen only the way back and the number between its arrows are seen, small at the bottom ([one-view.md](one-view.md)).
+- **A slip of the original's that stays:** going from one image to the next it lets go of the sheet for both eyes of the new one, not of the old one. So those stay in memory until the menu goes; nothing of it is seen.
+- **Checked:** `menu_scripts_of_the_dump` compares both states: the menu with each set of what an amiibo opens, from and to each state, every button; the images with none, some and all quarters, both ends, presses at thirteen times of a change, new quarters in one to three images, one that becomes whole, the
+  tenth with the last one, and what goes into the file. `gallery_in_play` goes by keys alone from the title to an image whose quarter opens, one that becomes whole and one that is locked, and back.
 
 ### A new game over a file
 
@@ -1214,7 +1232,7 @@ each question with no and with yes, and the title, and compares the bytes of the
 - **State 22** (0x46B718, 0x454824, 0x4708A8, 0x489928, 0x485498, 0x473FC0) shows one message with a button for A: first that the harder mode is there, then that the gallery takes amiibo. Each comes and goes in a quarter of a second. Leaving the first leads to 22 again with the second (+0x2538). B does nothing.
 - **State 1 then goes to the title** (0x44F90C), as after state 6's yes, but without calling `logiccallbacks.OnQuit`.
 - **In our one view** the message lies in the middle over the dark view, as every page does.
-- **What they promise isn't all there in ours:** the harder mode is ("The ways to play"), the gallery and amiibo aren't.
+- **What they promise isn't all there in ours:** the harder mode is ("The ways to play"), and so is the gallery; amiibo aren't.
 
 State 22 has more messages, for the first use of amiibo and of the markers. Those aren't ported.
 

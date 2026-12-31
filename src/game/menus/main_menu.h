@@ -8,6 +8,7 @@
 #include "game/base/string_id.h"
 #include "game/menus/display_container.h"
 #include "game/menus/file_summary.h"
+#include "game/menus/main_menu_calls.h"
 #include "game/menus/menu_buttons.h"
 #include "game/menus/menu_parts.h"
 
@@ -53,13 +54,59 @@ struct FileSlot {
 };
 
 // A quarter of the gallery's picture on the upper screen: the image, its frame, and the padlock over it while it isn't won.
+// A value on its way along a curve: points of a time and what it is by then, one after the other. docs/menus.md, "The gallery".
+struct MenuCurve {
+    void begin(const float* points);                      // inline in 0x004AFD5C
+    float step(float value, float seconds, const float* points, int32_t count);   // @ 0x006ACF5C
+
+    bool m_runs = false;                                  // +0x00
+    int32_t m_point = 0;                                  // +0x04, the one that it left last
+    float m_slope = 0;                                    // +0x08
+    float m_left = 0;                                     // +0x0C, until the next one
+};
+
+// The same for two values.
+struct MenuSizeCurve {
+    void begin(const float* points);                      // @ 0x006ACF08
+    Vector2 step(Vector2 value, float seconds, const float* points, int32_t count);   // @ 0x006ACE14
+
+    bool m_runs = false;                                  // +0x00
+    int32_t m_point = 0;                                  // +0x04
+    Vector2 m_slope{0, 0};                                // +0x08
+    float m_left = 0;                                     // +0x10
+};
+
+// How a quarter that was won goes from its padlock to its image, once; its time runs from 0 to 1. Begun by step_opening().
+struct QuarterOpening {
+    static constexpr uint32_t k3dsSize = 0x94;
+    bool m_runs = false;                                  // +0x00
+    float m_time = 0;                                     // +0x04
+    MenuCurve m_outer_circle;                             // +0x08
+    bool m_circle_turns = false;                          // +0x18
+    float m_circle_picture = 0;                           // +0x1C
+    bool m_padlock_blinks = false;                        // +0x20
+    float m_blink_left = 0;                               // +0x24
+    bool m_has_flashed = false;                           // +0x28
+    bool m_lines_run = false;                             // +0x29
+    int8_t m_lines_part = 0;                              // +0x2A, they come, get shorter, and longer
+    MenuCurve m_lines_come;                               // +0x2C
+    MenuCurve m_lines_a_go;                               // +0x3C
+    MenuCurve m_lines_b_go;                               // +0x4C
+    MenuCurve m_image_comes;                              // +0x5C
+    MenuSizeCurve m_first_flare;                          // +0x6C
+    MenuSizeCurve m_second_flare;                         // +0x80
+};
+
 struct GalleryQuarter {
     // `place` is of the stage, from its corner. @ 0x004B0B34
     void make(const std::string& name, CDisplayObjectContainer* in, const Vector2& place, const Vector2& size);
     void set_state(int32_t state);                        // 0: nothing of it is seen, 1: locked, 2: its image. @ 0x004B2008
     void reset_lines();                                   // @ 0x004B04E8
 
-    // +0x00 not read yet, 0x94 bytes
+    // Begins it if it doesn't run; whether it is over. @ 0x004AFD5C
+    bool step_opening(float seconds);
+
+    QuarterOpening m_opening;                             // +0x00
     PartRef<CDisplayObjectContainer> m_lock;              // +0x94
     PartRef<CSprite> m_padlock;                           // +0x98
     PartRef<CSprite> m_inner_circle;                      // +0x9C
@@ -73,6 +120,32 @@ struct GalleryQuarter {
     PartRef<CSprite> m_image;                             // +0xEC
     PartRef<CDisplayObjectContainer> m_frame;             // +0xF0
     float mF4 = 0;                                        // +0xF4
+
+ private:
+    void begin_opening();
+    void step_first_flare(float seconds);                 // @ 0x004AF9E0
+    void step_circle(float seconds);                      // @ 0x004B03EC
+    void step_second_flare(float seconds);                // @ 0x004AFAD8
+    void blink_padlock(float seconds);
+    void step_lines(float seconds);                       // @ 0x004B057C
+    void step_change(float seconds);                      // @ 0x004AF84C
+};
+
+// How an image whose four quarters are there becomes whole, and how the tenth becomes the last one. The original has both as globals,
+// 0x00797B78 and 0x00797C38.
+struct ImageCompletion {
+    bool m_runs = false;                                  // +0x00
+    float m_time = 0;                                     // +0x04
+    bool m_has_flashed = false;                           // +0x0C
+    MenuSizeCurve m_flare_size;                           // +0x10
+    MenuCurve m_flare_goes;                               // +0x84
+    bool m_bars_open = false;                             // +0xB4
+};
+struct LastImage {
+    bool m_runs = false;                                  // +0x00
+    float m_time = 0;                                     // +0x04
+    MenuSizeCurve m_red_and_black;                        // +0x08, how much is seen of each
+    Vector2 m_picture_size{0, 0};                         // +0x74, in the texture
 };
 
 // A member function of the menu, by its address in the original. CLowerScreenMenu::call_function has those that are ported.
@@ -208,8 +281,8 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     uint8_t m154 = 0;             // +0x154, a file's number
     bool m155 = false;            // +0x155, the chosen file's profile is being read
     bool m157 = false;            // +0x157
-    bool m158 = false;            // +0x158
-    bool m159 = false;            // +0x159
+    bool m_gallery_is_busy = false;   // +0x158, with a quarter that was won: its buttons are off
+    bool m159 = false;            // +0x159, the black between two images is red; nothing read sets it
     PartRef<CDisplayObjectContainer> m_composition;            // +0x15C, the widget its script makes, with all the parts
     PartRef<CDisplayObjectContainer> m_top;                    // +0x160
     PartRef<CDisplayObjectContainer> m_top_info;               // +0x164
@@ -306,11 +379,11 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     BigMenuButton* m_chosen_big_button = nullptr;              // +0xF64
     int32_t m_page = 0;                                        // +0xF68, in state 35 the story's, 0 to 9
     int32_t m_page_part = 0;                                   // +0xF6C, in state 35 how far it is: main_menu_story.cpp's PagePart
-    int32_t mF70 = 0;                                          // +0xF70
-    int32_t mF74 = 0;                                          // +0xF74
-    int32_t mF78 = 0;                                          // +0xF78
-    int32_t mF7C = 0;                                          // +0xF7C
-    bool mF80 = false;                                         // +0xF80
+    int32_t m_gallery_part = 0;                                // +0xF70, main_menu_gallery.cpp's GalleryPart
+    int32_t m_image = 0;                                       // +0xF74, the gallery's that is shown, or will be
+    int32_t m_image_before = 0;                                // +0xF78, -1 for none
+    int32_t m_image_count = 0;                                 // +0xF7C
+    bool m_goes_to_image = false;                              // +0xF80, another was asked for and isn't there yet
     int32_t mF84 = 0;                                          // +0xF84
     int32_t mF88 = 0;                                          // +0xF88
     float m_letters_typed = 0;                                 // +0xF8C, of the story's page
@@ -432,6 +505,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void step_game_file(float seconds);
     void open_game_file(float seconds);
     void change_game_file(float seconds);
+    void move_top_and_bottom(float shown);
     void move_bars(float shown, float middle_from = -0.09375f);
     void leave_game_file_for_files();
     void accept_game_file();
@@ -478,9 +552,11 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void accept_pop_up();
     // State 23, a file's options, and state 27, the credits, in main_menu_options.cpp.
     void show_bars(const char* title, bool with_accept);
+    void show_top_and_bottom(const char* title, bool with_accept);
     void enter_file_options();
     void leave_file_options();
     void step_file_options(float seconds);
+    void reset_big_buttons();
     void open_from_file_options(float seconds);
     void change_file_options(float seconds);
     void accept_file_option();
@@ -489,6 +565,38 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void enter_credits();
     void leave_credits();
     void open_credits(float seconds);
+    // State 26, the gallery, and state 30, its images, in main_menu_gallery.cpp.
+    void enter_gallery();
+    void leave_gallery();
+    void open_gallery(float seconds);
+    void change_gallery(float seconds);
+    void accept_in_gallery();
+    void press_in_gallery(uint32_t number);
+    void enter_images();
+    void leave_images();
+    void step_images(float seconds);
+    void change_images(float seconds);
+    void go_back_from_images();
+    void make_gallery_busy(bool busy, bool at_once, bool by_right = false);   // @ 0x004D5024
+    void show_image();                                    // @ 0x004CEDC4
+    void show_whole_image(int32_t image);                 // @ 0x004DA594
+    void show_quarters(int32_t won, int32_t seen);
+    void show_image_number();                             // @ 0x004D4828
+    void press_gallery_arrow();
+    void go_on_in_gallery(int32_t part);
+    void after_image_came();
+    void fade_images(float black);
+    void open_quarters(float seconds);
+    void mark_as_seen(int32_t quarters);
+    bool step_completion(float seconds);                  // @ 0x004D5BEC
+    void begin_completion();
+    bool step_last_image(float seconds);                  // @ 0x004DC8A8
+    void begin_last_image();
+    void widen_last_image();
+    bool has_quarters_to_open() const;
+    ImageCompletion m_completion;                         // ours alone: the global at 0x00797B78
+    LastImage m_last_image;                               // ours alone: the global at 0x00797C38
+    LoopedMenuSound m_quarters_open;                      // +0xFB0, while they do
     // States 36 to 38, in main_menu_copy.cpp.
     FileSlot& target() { return m_slots[m154]; }
     void open_help_to_copy(float seconds);

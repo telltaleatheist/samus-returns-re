@@ -389,11 +389,11 @@ void show_kept(CLowerScreenMenu& m) {
         if (m.m_chosen_big_button == &m.m_big_buttons[size_t(i)]) big = i + 1;
     }
     for (const int32_t x : {m.m_came_from, m.m_state, m.m_state_before, m.m_next_state, f(m.m_change_seconds), m.m_change_wait, m.m_kept_input, slot,
-                            f(m.m_state_seconds), f(m.m_lines_alpha), f(m.m_lines_width), big, m.m_page, m.m_page_part, m.mF70, m.mF74, m.mF78, m.mF7C, m.mF84, m.mF88, f(m.m_letters_typed),
+                            f(m.m_state_seconds), f(m.m_lines_alpha), f(m.m_lines_width), big, m.m_page, m.m_page_part, m.m_gallery_part, m.m_image, m.m_image_before, m.m_image_count, m.mF84, m.mF88, f(m.m_letters_typed),
                             f(m.m_indicator_seconds), m.m_message, m.mFA4, m.mFA8, f(m.m_reader_seconds), m.mFC4, f(m.mFC8), f(m.m_animation_seconds)})
         std::printf(" %x", unsigned(x));
     std::printf(" ");
-    for (const bool x : {m.m_is_changing, m.m145, m.m_is_leaving, m.m155, m.m157, m.m158, m.m159, m.m_state_flag, m.mF80, m.m_begins_new_game, m.mF9D, m.mFAC, m.mFAD, m.mFAE,
+    for (const bool x : {m.m_is_changing, m.m145, m.m_is_leaving, m.m155, m.m157, m.m_gallery_is_busy, m.m159, m.m_state_flag, m.m_goes_to_image, m.m_begins_new_game, m.mF9D, m.mFAC, m.mFAD, m.mFAE,
                          m.m_reader_starts, m.m_reader_ends, m.m_reader_stops, m.m_is_program_start, m.mFC1, m.mFC2})
         std::printf("%d", x);
     for (const CDisplayObject* const part : {static_cast<CDisplayObject*>(m.m_middle.get()), static_cast<CDisplayObject*>(m.m_label.get()),
@@ -562,6 +562,46 @@ void show_story(CLowerScreenMenu& m) {
                 m.m_picture_right.get()->m_shown_to, m.m_picture_center.get()->m_shown_to);
 }
 
+// By the function that the original has for it.
+void give(CLowerScreenMenu& m, uint32_t function, WidgetEvent& event) {
+    switch (function) {
+        case 0x4C8994: m.end_change(); break;
+        case 0x4AC7A0: m.on_activated(event); break;
+        case 0x4E4028: m.on_cancel(event); break;
+        case 0x4E42A8: m.on_r_button(event); break;
+        case 0x4E41D4: m.on_l_button(event); break;
+        case 0x4CBF08: m.on_go_left(event); break;
+        case 0x4D17EC: m.on_go_right(event); break;
+        case 0x4C7E40: m.on_go_up(event); break;
+        case 0x4CB684: m.on_go_down(event); break;
+        default: MenuEventHandler(m, MenuFunction(function)).handle(event);
+    }
+}
+
+// See press() and gallery() in menu_scripts.py.
+void show_press(CLowerScreenMenu& m, uint32_t function) {
+    WidgetEvent event{ObjectRef(static_cast<CTypedObject*>(&m)), EventKind(0), nullptr, false, EventPhase::kAtWidget};
+    give(m, function, event);
+    std::printf("answered %d", event.m_stopped);
+    show_kept(m);
+    std::printf("\n");
+}
+
+void show_gallery(CLowerScreenMenu& m) {
+    for (const CDisplayObject* const part : std::initializer_list<const CDisplayObject*>{m.m_top_gallery.get(), m.m_gallery.get()}) show_tree(*part, 0);
+    show_placed(m.m_fade.get()), show_placed(m.m_top_fade.get());
+    for (const MenuButton* const b : {&m.m_back, &m.m_gallery_left, &m.m_gallery_right}) {
+        std::printf("button %x", b->m_is_on | b->m_is_pressed << 8);
+        show(b->m_seconds_left);
+        for (const Color& color : b->m_from) show(color);
+        std::printf("\n");
+    }
+    std::printf("eyes");
+    for (const CSprite* const part : {m.m_picture_left.get(), m.m_picture_right.get(), m.m_picture_center.get(), m.m_transition_left.get(), m.m_transition_right.get(), m.m_transition_center.get()})
+        std::printf(" %d", part->m_shown_to);
+    std::printf("\n");
+}
+
 // By the function that the original has for it: see answer() in menu_scripts.py, whose arguments follow it in `given`.
 void show_answer(CLowerScreenMenu& m, MainMenuMode& mode, const std::vector<int>& given) {
     const auto at = [&](size_t i, int otherwise) { return i < given.size() ? given[i] : otherwise; };
@@ -575,7 +615,7 @@ void show_answer(CLowerScreenMenu& m, MainMenuMode& mode, const std::vector<int>
     m.m_chosen_slot = slot >= 0 ? &m.m_slots[uint32_t(slot)] : nullptr;
     for (size_t i = 0; i < 4; ++i) m.m_big_buttons[i].m_base->m_own.m_enabled = at(7, 15) >> i & 1;
     m.m154 = uint8_t(at(8, 0));
-    m.m158 = at(9, 0) != 0;
+    m.m_gallery_is_busy = at(9, 0) != 0;
     m.m_copy.m_is_on = m.m_erase.m_is_on = at(10, 0) != 0;
     for (uint32_t i = 0; i < 3; ++i) {
         m.m_slots[i].m_file = &mode.m_files[i];
@@ -583,18 +623,7 @@ void show_answer(CLowerScreenMenu& m, MainMenuMode& mode, const std::vector<int>
     }
     const int touched = at(12, -1);
     WidgetEvent event{ObjectRef(touched >= 0 ? static_cast<CTypedObject*>(m.m_slots[uint32_t(touched)].m_background) : &m), EventKind(0), nullptr, false, EventPhase::kAtWidget};
-    switch (given[0]) {
-        case 0x4C8994: m.end_change(); break;
-        case 0x4AC7A0: m.on_activated(event); break;
-        case 0x4E4028: m.on_cancel(event); break;
-        case 0x4E42A8: m.on_r_button(event); break;
-        case 0x4E41D4: m.on_l_button(event); break;
-        case 0x4CBF08: m.on_go_left(event); break;
-        case 0x4D17EC: m.on_go_right(event); break;
-        case 0x4C7E40: m.on_go_up(event); break;
-        case 0x4CB684: m.on_go_down(event); break;
-        default: MenuEventHandler(m, MenuFunction(given[0])).handle(event);
-    }
+    give(m, uint32_t(given[0]), event);
     std::printf("answered %d", event.m_stopped);
     show_kept(m);
     std::printf("\n");
@@ -1199,12 +1228,14 @@ int main() {
         } else if (what == "popped") {
             show_pop_up(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
         } else if (what == "profile") {
-            static OneSave empty;
-            saving().keep_in(&empty);
+            static OneSave kept;
+            kept = three_saves();
+            saving().keep_in(&kept);
             g_game->m_profile_board.clear();
             g_game->m_profile = String(("profile" + part[1]).c_str());
         } else if (what == "profile_shown") {
             std::printf("written %d\n", saving().is_going_on());
+            saving().finish(), saving().tell();
             show_boards(1);
         } else if (what == "opened") {
             show_opened(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
@@ -1226,6 +1257,10 @@ int main() {
             }
         } else if (what == "letters") {
             static_cast<CLowerScreenMenu*>(mode->m_menu.get())->m_intro_text.get()->m_glyphs = std::stoi(part[1]);
+        } else if (what == "gallery") {
+            show_gallery(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
+        } else if (what == "press") {
+            show_press(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), uint32_t(std::stoi(part[1])));
         } else if (what == "story") {
             show_story(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
         } else if (what == "to_big") {

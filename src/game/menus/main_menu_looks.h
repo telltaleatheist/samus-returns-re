@@ -1,5 +1,6 @@
 // How the main menu's states show and hide its parts.
 #pragma once
+#include "game/base/named_values.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/menu_looks.h"
 
@@ -20,6 +21,15 @@ inline void place_big_button(const BigMenuButton& button, const Vector2& at) {
     place(button.m_label, {at.x + 0.040625f, at.y + 0.041666f});
     place(button.m_badge, {at.x + button.m_badge_at.x, at.y + button.m_badge_at.y});
 }
+
+// A part of a texture of 512 by 256, in its pixels: all of a picture for the upper screen, if nothing else is said.
+struct PixelBox {
+    int32_t x = 0, y = 0, width = 400, height = 240;
+};
+void set_picture_box(NamedValues& values, const PixelBox& box);
+// Shows it to the left eye (0), the right one (1) or both, and makes its sheet if it isn't there. @ 0x004D71C8, which also has the menu's own
+// sprite for each of them when it is given none.
+void show_picture_part(CSprite* sprite, const String& sheet, const String& name, int32_t shown_to, const PixelBox& box = {});
 
 // The mark for something new on a large button, which is seen only while the button is there.
 inline void put_badge(BigMenuButton& button, bool on) {

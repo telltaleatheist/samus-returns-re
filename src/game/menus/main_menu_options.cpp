@@ -39,6 +39,13 @@ Mode& mode(const char* name) { return static_cast<Mode&>(*g_game->find_mode(Stri
 
 // The upper bar with its title and the lower one with the button to go back, both still outside. In 0x004AED80 and 0x004AE0FC
 void CLowerScreenMenu::show_bars(const char* title, bool with_accept) {
+    show_top_and_bottom(title, with_accept);
+    enable(false, m_samus_icon);
+    enable(with_accept, m_highlight_top, m_highlight_bottom);
+    enable(true, m_circle);
+}
+
+void CLowerScreenMenu::show_top_and_bottom(const char* title, bool with_accept) {
     enable(true, m_top, m_top_info, m_top_title);
     place(m_top.get(), {0, -0.125f});
     if (CLabel* const label = m_top_title.get()) {
@@ -58,9 +65,7 @@ void CLowerScreenMenu::show_bars(const char* title, bool with_accept) {
     enable(with_accept, m_bottom_ornament_right);
     enable(false, m_description_ornaments[0], m_description_ornaments[1]);
     enable(with_accept, m_middle);
-    enable(false, m_fade, m_samus_icon);
-    enable(with_accept, m_highlight_top, m_highlight_bottom);
-    enable(true, m_circle);
+    enable(false, m_fade);
 }
 
 // The buttons for the amiibo and the credits are there only once there is something behind them. What is there for the first time has a
@@ -117,11 +122,18 @@ void CLowerScreenMenu::enter_file_options() {
     g_menus->set_focus(m_composition.get(), false);
 }
 
+// Where the four are in other states.
+void CLowerScreenMenu::reset_big_buttons() {
+    constexpr float kDown[] = {0.058333f, 0.216666f, 0.37499902f, 0.533332f};
+    for (size_t i = 0; i < m_big_buttons.size(); ++i) {
+        place_big_button(m_big_buttons[i], {kAcross, kDown[i]});
+        put_badge(m_big_buttons[i], false);
+    }
+}
+
 // To the credits, it is here that they are asked for. @ 0x004AD42C
 void CLowerScreenMenu::leave_file_options() {
-    constexpr float kDown[] = {0.058333f, 0.216666f, 0.37499902f, 0.533332f};
-    for (size_t i = 0; i < m_big_buttons.size(); ++i) place_big_button(m_big_buttons[i], {kAcross, kDown[i]});
-    for (size_t i = 1; i < m_big_buttons.size(); ++i) put_badge(m_big_buttons[i], false);
+    reset_big_buttons();
     g_menus->set_focus(m_composition.get(), false);
     if (m_next_state != kCredits) return;
     if (m_chosen_slot) {
@@ -240,10 +252,7 @@ void CLowerScreenMenu::open_credits(float seconds) {
     if (is_over) m_change_seconds = kChangeSeconds;
     if (m_is_leaving) step_file_options(seconds);
     const float shown = m_is_leaving ? 1.0f - m_change_seconds * 4.0f : m_change_seconds * 4.0f;
-    place(m_top.get(), {0, interpolate(-0.125f, 0, shown)});
-    set_alpha(m_top.get(), shown);
-    place(m_bottom.get(), {0, interpolate(1, 0.875f, shown)});
-    set_alpha(m_bottom.get(), shown);
+    move_top_and_bottom(shown);
     if (is_over) end_change();
 }
 

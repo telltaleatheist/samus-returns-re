@@ -63,7 +63,7 @@ def names_font():
 OUTSIDE = {**dict.fromkeys((0x175A28, 0x175B10, 0x150770, 0x15548C, 0x158FFC, 0x19B120), lambda: 0),   # layers and cameras
            0x122150: lambda: 0, 0x17AC0C: pass_size, 0x44C3A8: names_font, 0x44C79C: lambda: 0,
            # What the main menu and the entering of its mode call that isn't ported: docs/menus.md, "What the title still misses".
-           **dict.fromkeys((0x4AC2A0, 0x4DC018, 0x4DF0FC, 0x4E070C, 0x13CEE4, 0x39AEC4, 0x122E90, 0x51D388, 0x159934, 0x10D144, 0x11FB00, 0x11FCA4,
+           **dict.fromkeys((0x4AC2A0, 0x19B240, 0x13CEE4, 0x39AEC4, 0x122E90, 0x51D388, 0x159934, 0x10D144, 0x11FB00, 0x11FCA4,
                             0x26E958, 0x26C724), lambda: 0),
            0x26FAA8: lambda: files_are_read(1) or 0}   # what it comes to without a file: docs/menus.md, "The three files' data"
 for address, does in OUTSIDE.items():
@@ -119,7 +119,7 @@ def finds_entity():
 
 NOTED = {0x4C1570: lambda: f"{arg(1)} {arg(2)} {arg(3)}", 0x4C5C04: camera_told, 0x1B5CB0: lambda: text_at(word(arg(1))),
          0x1E1FF8: lambda: f"{found[0]} {text_at(word(word(arg(1))))}", 0x1B9B64: lambda: f"{found[0]} {arg(1)}",
-         0x1B237C: stops_sound}
+         0x1B237C: stops_sound, 0x4D97A4: lambda: "", 0x1CFFCC: lambda: f"{arg(1)} {as_g(arm.UC_ARM_REG_S0)} {arg(2)}"}
 
 
 def noted(address):
@@ -134,14 +134,24 @@ for address, does in {0x1C5E0C: finds_entity, **{address: noted(address) for add
     uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
 
 TOLD = {0x16C948: sound_told,
-        0x1510D8: lambda menu: f"{arg(1)} {word(arg(2))}", 0x172CA4: lambda menu: f"{as_g(arm.UC_ARM_REG_S0)} {word(arg(1))}",
+        0x1510D8: lambda menu: hushes_effects() or f"{arg(1)} {word(arg(2))}", 0x172CA4: lambda menu: f"{as_g(arm.UC_ARM_REG_S0)} {word(arg(1))}",
         **dict.fromkeys((0x4C20A0, 0x4C81B0, 0x4CC098,   # the help's text up and down, the text
                          0x4B2A9C, 0x4BF400), lambda menu: "")}   # of state 28
 
 
+HUSHED = "the gallery"
+
+
+def hushes_effects():
+    """The gallery's images do that with 0x001CFFCC, as which it is told already."""
+    return HUSHED if (arg(1), word(arg(2))) == (1, 1) else None
+
+
 def told(address):
     def tell():
-        out.append(f"{'call' if address in (0x16C948, 0x172CA4) else 'not ported'} {address:x} {TOLD[address](main_menu_at())}\n")
+        said = TOLD[address](main_menu_at())
+        if said != HUSHED:
+            out.append(f"{'call' if address in (0x16C948, 0x172CA4) else 'not ported'} {address:x} {said}\n")
         return 0
     return tell
 
@@ -180,6 +190,7 @@ def set_up():
     for at in CUTSCENES, SOUNDS:
         put(at, allocate(0xC48))
         uc.mem_write(word(at), bytes(0xC48))
+    put(0x7090A0, 0x3F800000, 0x3F800000)   # a scale of 1, which another file's initializer sets
     for text in 0x288, 0x29C, 0x2B0, 0x2C8, 0x2E0:   # of the scenario that is asked for
         string_of("", word(GAME) + text)
     call(0x1B2D94, word(GAME) + 0x2C4, text_in(SCRATCH, b""))
@@ -341,9 +352,9 @@ def writes_profile(*_):
     """The profile's file is to be written (0x0026C330 with 0). With 1 it is the end of a game, which is another test's."""
     if arg(1):
         return
-    assert not saves_profile[0]
     saves_profile[0] = True
-    uc.reg_write(sc.PC, uc.reg_read(sc.LR))
+    uc.reg_write(sc.R[0], word(GAME) + BEGUN_BOARDS[0])
+    uc.reg_write(sc.PC, 0x1A4704)   # once it is written its board has no changes
 
 
 uc.hook_add(sc.UC_HOOK_CODE, writes_profile, begin=0x26C330, end=0x26C330)
@@ -359,8 +370,9 @@ def profile(number):
 
 
 def profile_shown():
-    """What is in it now, and whether it was asked to be written since it was read."""
+    """What is in it now, and whether it was asked to be written since it was read or last shown."""
     out.append(f"written {int(saves_profile[0])}\n")
+    saves_profile[0] = False
     show_boards(1)
 
 
@@ -637,6 +649,27 @@ def shown():
         out.append(f"slot {word(at + 8):08x} '{text_at(word(word(at + 4) + 0x140))}'\n")
         for part in (word(at), word(at + 4), *(word(word(at + o) + 8) for o in range(0xF8, 0x154, 4))):
             show_part(part)
+
+
+def press(function):
+    """A button or a touch, by that function of the menu's, with all as it is."""
+    menu = main_menu_at()
+    event = make_event(menu, 0)
+    call(function, menu, event)
+    out.append(f"answered {uc.mem_read(event + 0xE, 1)[0]} {kept(menu)}\n")
+
+
+def gallery():
+    """The gallery's part of both screens."""
+    menu = main_menu_at()
+    at = lambda o: word(word(menu + o) + 8)
+    for o in 0x8CC, 0xD6C:
+        tree(at(o))
+    for o in 0x894, 0xD5C:
+        show_part(at(o))
+    for o in 0x2B4, 0xD78, 0xE10:
+        out.append(f"button {word(menu + o + 0xC) & 0xFFFF:x} " + " ".join(f"{word(menu + o + 0x10 + 4 * i):08x}" for i in range(25)) + "\n")
+    out.append("eyes " + " ".join(str(word(at(o) + 0x134)) for o in range(0x8B4, 0x8CC, 4)) + "\n")
 
 
 STORY_PARTS = 0x160, 0x2B0, 0x65C, 0x894, 0x89C, 0x8A0, 0x8A4, 0x8A8, 0x8AC, 0x8B0, 0x8B4, 0x8B8, 0x8BC, 0x8CC, 0x8D8, 0xD5C
@@ -1047,7 +1080,7 @@ def window_does(what, value):
 
 
 COMMANDS = {"window": window, "window_does": window_does, "new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "seen": seen, "opened": opened, "played": played, "looked": looked, "last_pictures": last_pictures, "to_credits": to_credits, "to_message": message, "popped": popped, "profile": profile, "profile_shown": profile_shown, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
+            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "seen": seen, "opened": opened, "played": played, "looked": looked, "last_pictures": last_pictures, "press": press, "gallery": gallery, "to_credits": to_credits, "to_message": message, "popped": popped, "profile": profile, "profile_shown": profile_shown, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
             "answer": answer, "ready": files_are_read, "record": record, "files": files, "screen": screen, "plain": plain, "letters": letters, "story": story, "to_big": to_big, "step_big": step_big, "big_shown": big_shown, "lines": lines, "corners": corners, "shown": shown, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
@@ -1329,6 +1362,10 @@ def of_the_dump():
     yield from the_ways_to_play()
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_file_options()
+    yield from (*begun, ("root_off",), ("enter", "", 0))
+    yield from the_gallery()
+    yield from (*begun, ("root_off",), ("enter", "", 0))
+    yield from the_images()
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_erasing()
     yield from (*begun, ("root_off",), ("enter", "", 0))
@@ -1948,6 +1985,144 @@ def the_file_options():
                 yield ("to_credits",)
             yield ("tree",)
     yield "profile", 2   # what our side still writes is dropped, before the mode is entered anew and tells of it
+
+
+GALLERY, IMAGES = 26, 30
+AT_REST = 1.0, 1.05, 0.5, 0, 0, -1.0
+BITS = lambda *numbers: [f"{struct.unpack('<I', struct.pack('<f', x))[0]:x}" for x in numbers]
+
+
+def file_with_images(gifts="000", gifts_seen="000", won="0" * 11, seen="0" * 11):
+    """The third one has that for its gallery."""
+    yield "record", 2, f"11{gifts}010101", *BITS(350.6, 700, 39.9, 3661, 12.25), 1
+    yield "seen", 2, "100000", won, seen, 0
+    yield "looked", 2, gifts_seen, 0
+    yield "profile", 2
+
+
+def the_gallery():
+    """The gallery's own menu: with every set of what the amiibo open, from and to each state, and every way on and back."""
+    OPTIONS, ACCEPT, BACK, UP, DOWN, ROWS = 23, 0x4AC7A0, 0x4E4028, 0x4C7E40, 0x4CB684, (0x4CB2F4, 0x4CB39C, 0x4CB448, 0x4CB4F4)
+
+    def show():
+        yield ("big_shown",)
+        yield ("shown",)
+        yield ("opened",)
+        yield ("look",)
+    yield "plain", 14, GALLERY
+    yield ("begin",)
+    yield "steps", TITLE_STEPS, 0.0625, 0
+    yield "go", 13, 1, 0
+    yield "steps", 20, 0.0625, 0
+    kinds = [(f"{set:03b}", seen) for set in range(8) for seen in ("000", "111", "010")]
+    for number, (gifts, seen) in enumerate(kinds):
+        for won, looked_at in ("0" * 11, "0" * 11), ("0" * 5 + "3" + "0" * 5, "0" * 5 + "2" + "0" * 5):
+            yield from file_with_images(gifts, seen, won, looked_at)
+            for before in (OPTIONS, *range(30, 34)) if number % 3 == 0 else (OPTIONS,):
+                yield "screen", before, 11, GALLERY, 1, 1, 0, 1, 0.0, 2, 0.25, 0, *AT_REST
+                yield "steps", 1, 0.0625, 0
+                yield from show()
+                yield ("tree",)
+                yield ("parts",)
+                yield "screen", GALLERY, before, OPTIONS, 0, 0, 0, 0, 0.0, 2, 0.1, 0, *AT_REST
+                yield "go", OPTIONS, 0, 1
+                yield from show()
+                yield ("parts",)
+    for other in OPTIONS, IMAGES:
+        for a145 in 0, 1:
+            for done in 0.0, 0.06, 0.2, 0.24, 0.3, float("nan"):
+                for leaves in 0, 1:
+                    yield "screen", GALLERY, 11 if leaves else other, other if leaves else GALLERY, 1, leaves, a145, 0, done, 2, -0.3, 0, *AT_REST
+                    yield "steps", 1, 0.03125, 0
+                    yield from show()
+    for there in 1, 3, 9, 15:
+        for function in ACCEPT, BACK, UP, DOWN, *ROWS:
+            for big in range(4):
+                yield "screen", GALLERY, OPTIONS, GALLERY, 0, 0, 0, 0, 0.0, 2, 0.1, 0, *AT_REST
+                yield "answer", function, GALLERY, 0, 0, 0, big, 2, there, 0, 0, 1, 7
+                yield from show()
+
+
+def the_images():
+    """The images of the areas: each number of quarters won and seen, how they open, how an image becomes whole, how the tenth leads to the last
+    one, and what is pressed at any time."""
+    LEFT, RIGHT, BACK, ACCEPT, ARROW_LEFT, ARROW_RIGHT = 0x4CBF08, 0x4D17EC, 0x4E4028, 0x4AC7A0, 0x4CBF0C, 0x4D17F0
+
+    def show():
+        yield ("gallery",)
+        yield ("look",)
+
+    def run(count, each=1):
+        for _ in range(0, count, each):
+            yield "steps", each, 0.0625, 0
+            yield from show()
+
+    def enter(won, seen, count=9):
+        yield from file_with_images("000", "000", won, seen)
+        yield "screen", GALLERY, 11, GALLERY, 0, 0, 0, 0, 0.0, 2, 0.1, 0, *AT_REST
+        yield "go", IMAGES, 1, 0
+        yield from run(count)
+
+    def leave():
+        """And back once more, as what was seen isn't new any more."""
+        yield "press", BACK
+        yield from run(20, 2)
+        yield ("profile_shown",)
+        yield ("tree",)
+        yield ("parts",)
+        yield "go", GALLERY, 0, 1
+    yield "plain", 14, GALLERY, IMAGES
+    yield ("begin",)
+    yield "steps", TITLE_STEPS, 0.0625, 0
+    yield "go", 13, 1, 0
+    yield "steps", 20, 0.0625, 0
+    nothing, all_seen = "0" * 11, "4" * 11
+    for won, seen in (nothing, nothing), ("31402" + "0" * 6, "31402" + "0" * 6), (all_seen, all_seen):   # nothing is new
+        yield from enter(won, seen, 25)
+        yield ("tree",)
+        yield ("parts",)
+        for function in LEFT, RIGHT, RIGHT, ACCEPT, RIGHT, LEFT, *[RIGHT] * 11, LEFT, ARROW_LEFT, ARROW_RIGHT:   # past both ends
+            yield "press", function
+            yield from run(18)
+        for wait in range(1, 14):                      # and again on the way, twice
+            yield "press", LEFT
+            yield from run(wait)
+            yield "press", LEFT if wait % 3 else RIGHT
+            yield "press", LEFT
+            yield from run(25)
+        for wait in range(1, 14, 2):
+            yield "press", RIGHT if wait % 4 == 1 else LEFT
+            yield from run(wait)
+            yield "press", BACK
+            yield from run(25)
+            yield "go", GALLERY, 0, 1
+            yield "go", IMAGES, 1, 1
+            yield from run(10)
+        yield from leave()
+    for won, seen in ("1" + nothing[1:], nothing), ("0320" + nothing[4:], "0110" + nothing[4:]), ("00400" + nothing[5:], "00100" + nothing[5:]), ("4" + nothing[1:], nothing):
+        yield from enter(won, seen)
+        yield from run(75)
+        for function in LEFT, RIGHT, BACK:             # while they open nothing is done
+            yield "press", function
+            yield from run(3)
+        yield from run(200)
+        yield ("profile_shown",)
+        yield "press", RIGHT                           # to one that may have new quarters, too
+        yield from run(9)
+        yield "press", RIGHT
+        yield from run(250, 2)
+        yield from leave()
+    # The tenth, whose completion leads to the last one; then there are eleven.
+    yield from enter("4" * 10 + "0", "4" * 9 + "20")
+    yield from run(300, 3)
+    yield from leave()
+    yield from enter(all_seen, "4" * 9 + "00")
+    yield from run(360, 3)
+    yield from run(700, 2)
+    yield ("profile_shown",)
+    yield ("tree",)
+    yield from enter(all_seen, all_seen, 20)
+    yield from leave()
 
 
 def the_erasing():

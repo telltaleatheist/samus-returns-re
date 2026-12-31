@@ -14,7 +14,7 @@ namespace msr::game {
 
 namespace {
 
-constexpr int32_t kLastPage = 9;
+constexpr int32_t kLastPage = 9, kSheetWidth = 512, kSheetHeight = 256;
 constexpr float kFadeSeconds = 0.5f, kLettersASecond = 33, kLeaveSeconds = 0.75f;
 
 // What m_page_part counts through.
@@ -37,18 +37,22 @@ void drop_picture(int32_t picture) {
     for (const PicturePart& part : kPictureParts) sprite_sheets().remove_sheet(sheet_name(picture, part), true);
 }
 
-// The original can also be given a sprite and the values, but nobody gives it any. @ 0x004D71C8
-void show_picture_part(CSprite* sprite, const String& sheet, const String& name, int32_t shown_to) {
-    constexpr int32_t kWidth = 512, kHeight = 256;
-    NamedValues values;
-    values.set(StringId("TextureWidth"), kWidth);
-    values.set(StringId("TextureHeight"), kHeight);
+}  // namespace
+
+void set_picture_box(NamedValues& values, const PixelBox& box) {
+    values.set(StringId("TextureWidth"), kSheetWidth);
+    values.set(StringId("TextureHeight"), kSheetHeight);
     values.set(StringId("AngleOffset"), 0);
-    values.set(StringId("UPixelOffset"), 0);
-    values.set(StringId("VPixelOffset"), 0);
-    values.set(StringId("UPixelScale"), 400);
-    values.set(StringId("VPixelScale"), 240);
-    sprite_sheets().add_sheet(sheet, kWidth, kHeight);
+    values.set(StringId("UPixelOffset"), box.x);
+    values.set(StringId("VPixelOffset"), box.y);
+    values.set(StringId("UPixelScale"), box.width);
+    values.set(StringId("VPixelScale"), box.height);
+}
+
+void show_picture_part(CSprite* sprite, const String& sheet, const String& name, int32_t shown_to, const PixelBox& box) {
+    NamedValues values;
+    set_picture_box(values, box);
+    sprite_sheets().add_sheet(sheet, kSheetWidth, kSheetHeight);
     sprite_sheets().add_item(sheet, name, values);
     if (!sprite) return;
     sprite->set_enabled(true);
@@ -57,8 +61,6 @@ void show_picture_part(CSprite* sprite, const String& sheet, const String& name,
     sprite->set_per_eye(true);
     sprite->set_shown_to(shown_to);
 }
-
-}  // namespace
 
 // In place of the one before. @ 0x004D70E4
 void CLowerScreenMenu::show_story_picture(int32_t picture) {

@@ -1,8 +1,10 @@
-// A quarter of the gallery's picture on the upper screen, with its padlock. docs/menus.md, "How the main menu is made".
+// A quarter of the gallery's picture on the upper screen, with its padlock, and how that opens. docs/menus.md, "How the main menu is made".
 #include <string>
 
+#include "crt/arm_float.h"
 #include "game/menus/display_container.h"
 #include "game/menus/main_menu.h"
+#include "game/menus/menu_looks.h"
 #include "game/menus/menu_parts.h"
 #include "game/menus/sprite.h"
 
@@ -167,6 +169,246 @@ void GalleryQuarter::reset_lines() {
         if (CSprite* const line = m_line_a[i].get()) line->set_scale({kA[i], 1});
     for (size_t i = 0; i < m_line_b.size(); ++i)
         if (CSprite* const line = m_line_b[i].get()) line->set_scale({kB[i], 1});
+}
+
+void MenuCurve::begin(const float* points) {
+    m_runs = true;
+    m_point = 0;
+    m_left = points[2] - points[0];
+    m_slope = (points[3] - points[1]) / m_left;
+}
+
+// A step more once it is over gives what follows its points.
+float MenuCurve::step(float value, float seconds, const float* points, int32_t count) {
+    while (m_left < seconds) {
+        const float* const at = points + 2 * ++m_point;
+        if (m_point >= count - 1) {
+            m_runs = false;
+            return at[1];
+        }
+        seconds -= m_left;
+        m_left = at[2] - at[0];
+        m_slope = (at[3] - at[1]) / m_left;
+        value = at[1];
+    }
+    m_left -= seconds;
+    return value + seconds * m_slope;
+}
+
+void MenuSizeCurve::begin(const float* points) {
+    m_runs = true;
+    m_point = 0;
+    m_left = points[3] - points[0];
+    const float share = 1.0f / m_left;
+    m_slope = {(points[4] - points[1]) * share, (points[5] - points[2]) * share};
+}
+
+Vector2 MenuSizeCurve::step(Vector2 value, float seconds, const float* points, int32_t count) {
+    while (m_left < seconds) {
+        const float* const at = points + 3 * ++m_point;
+        if (m_point >= count - 1) {
+            m_runs = false;
+            return {at[1], at[2]};
+        }
+        seconds -= m_left;
+        m_left = at[3] - at[0];
+        const float share = 1.0f / m_left;
+        m_slope = {(at[4] - at[1]) * share, (at[5] - at[2]) * share};
+        value = {at[1], at[2]};
+    }
+    m_left -= seconds;
+    return {value.x + m_slope.x * seconds, value.y + m_slope.y * seconds};
+}
+
+namespace {
+
+// How a padlock opens, by times from 0 to 1: points of a time and how much is seen, or of a time and a size. They stay in the original's
+// order, as three of them are asked once more than they have points. @ 0x004DC018, at 0x007979BC
+constexpr float kOpening[] = {
+    0, 1, 0.13414635f, 8, 0.2804878f, 8, 0.34146342f, 1,                                                                          // the outer circle
+    0.012195122f, 0.23170732f, 28.125f,                                                                                           // the inner one turns from, to, and how fast
+    0.03125f, 0.243902f, 0.75609756f,                                                                                             // the padlock blinks each, from, to
+    0.9634146f,                                                                                                                   // the flash
+    0.7195122f, 0.7926829f, 0, 0.9146341f, 8.2f,                                                                                  // the lines get shorter from, longer from, -, are gone at, how fast
+    0.7195122f, 0, 0.73170733f, 1, 0.74390244f, 1, 0.75609756f, 0, 0.76829267f, 1,                                                // the second set comes
+    0.91463417f, 1, 0.9268293f, 0.55f, 0.9390244f, 0.35f, 0.9512195f, 0.1f, 0.9634146f, 0, 0.9756098f, 0, 0.9878049f, 0.65f, 1, 0,   // the first set goes
+    0.91463417f, 1, 0.9268293f, 1, 0.9390244f, 0.65f, 0.9512195f, 0.35f, 0.9634146f, 0, 0.9756098f, 0, 0.9878049f, 0.8f, 1, 0,       // the second set
+    0.91463417f, 0, 0.9268293f, 0.15f, 0.9390244f, 0.25f, 0.9512195f, 0.35f, 0.9634146f, 0, 0.9756098f, 1, 0.9878049f, 0.25f, 1, 1,  // the image comes
+    0.036585364f, 1, 0.088495575f, 0.048780486f, 0.96842104f, 0.088495575f, 0.06097561f, 0.56842107f, 0.088495575f,
+    0.07317073f, 0.4631579f, 0.48672566f, 0.085365854f, 0.2263158f, 0.8318584f,                                                   // the first flare
+    0.74390244f, 0.19473684f, 0.53097343f, 0.75609756f, 0.094736844f, 0.7938053f, 0.76829267f, 0.06315789f, 0.95f,
+    0.7804878f, 0.23684211f, 1, 0.79268295f, 0.3631579f, 1, 0.80487806f, 0.47368422f, 1};                                         // the second
+constexpr const float *kOuterCircle = kOpening, *kLinesCome = kOpening + 0x14, *kLinesAGo = kOpening + 0x1E, *kLinesBGo = kOpening + 0x2E,
+                      *kImageComes = kOpening + 0x3E, *kFirstFlare = kOpening + 0x4E, *kSecondFlare = kOpening + 0x5D;
+constexpr float kCircleFrom = kOpening[8], kCircleUntil = kOpening[9], kCircleSpeed = kOpening[0xA], kBlinkSeconds = kOpening[0xB], kBlinkFrom = kOpening[0xC],
+                kBlinkUntil = kOpening[0xD], kFlashFrom = kOpening[0xE], kFlashUntil = 0.97561f, kLinesFrom = kOpening[0xF], kLinesTurn = kOpening[0x10],
+                kLinesEnd = kOpening[0x12], kLinesSpeed = kOpening[0x13];
+constexpr float kOpeningSpeed = 0.3125f;                                      // so it takes 3.2 seconds
+// @ 0x007965E4. The last one is what follows there, which no sheet has: it is asked for only when the number is 3 exactly.
+constexpr const char* kCirclePictures[] = {"MainmenuCircle_anim01", "MainmenuCircle_anim02", "MainmenuCircle_anim03", "gui/textures/chozogallery001textureleft.bctex"};
+
+float alpha_of(const CDisplayObject* part) { return part ? part->m_own.m_color.a : 0; }
+
+}  // namespace
+
+void GalleryQuarter::begin_opening() {
+    QuarterOpening& now = m_opening;
+    now.m_runs = true;
+    now.m_time = 0;
+    now.m_outer_circle.begin(kOuterCircle);
+    set_alpha(m_outer_circle.get(), kOuterCircle[1]);
+    now.m_circle_picture = 0;
+    now.m_circle_turns = true;
+    now.m_first_flare.begin(kFirstFlare);
+    enable(m_flare.get(), false);
+    set_alpha(m_flare.get(), 1);
+    if (CSprite* const flare = m_flare.get()) flare->set_scale({kFirstFlare[1], kFirstFlare[2]});
+    now.m_second_flare.begin(kSecondFlare);
+    now.m_padlock_blinks = true;
+    now.m_blink_left = kBlinkSeconds;
+    enable(m_padlock.get(), true);
+    now.m_lines_run = true;
+    now.m_lines_part = 0;
+    enable(m_lines_a.get(), false);
+    set_alpha(m_lines_a.get(), 1);
+    enable(m_lines_b.get(), false);
+    now.m_lines_come.begin(kLinesCome);
+    set_alpha(m_lines_b.get(), kLinesCome[1]);
+    reset_lines();
+    now.m_lines_a_go.begin(kLinesAGo);
+    now.m_lines_b_go.begin(kLinesBGo);
+    now.m_image_comes.begin(kImageComes);
+    enable(m_image.get(), true);
+    set_alpha(m_image.get(), 0);
+    now.m_has_flashed = false;
+    enable(m_flash.get(), false);
+}
+
+void GalleryQuarter::step_first_flare(float seconds) {
+    CSprite* const flare = m_flare.get();
+    if (!flare) return;
+    flare->set_enabled(true);
+    flare->set_scale(m_opening.m_first_flare.step(flare->m_own.m_scale, seconds, kFirstFlare, 5));
+    if (m_opening.m_first_flare.m_runs) return;
+    flare->set_enabled(false);
+    set_alpha(flare, 1);
+}
+
+void GalleryQuarter::step_second_flare(float seconds) {
+    CSprite* const flare = m_flare.get();
+    if (!flare) return;
+    flare->set_enabled(true);
+    flare->set_scale(m_opening.m_second_flare.step(flare->m_own.m_scale, seconds, kSecondFlare, 6));
+    if (!m_opening.m_second_flare.m_runs) flare->set_enabled(false);
+    if (m_opening.m_second_flare.m_point == 4) set_alpha(flare, 0.85f);
+    if (m_opening.m_second_flare.m_point == 5) set_alpha(flare, 0.5f);
+}
+
+void GalleryQuarter::step_circle(float seconds) {
+    CSprite* const circle = m_inner_circle.get();
+    if (m_opening.m_time > kCircleUntil) {
+        if (circle) circle->set_picture(String("MainmenuCircle_anim00"));
+        m_opening.m_circle_turns = false;
+        return;
+    }
+    float& picture = m_opening.m_circle_picture;
+    picture += seconds * kCircleSpeed;
+    while (picture > 3) picture -= 3;
+    if (circle) circle->set_picture(String(kCirclePictures[crt::to_s32(picture)]));
+}
+
+void GalleryQuarter::blink_padlock(float seconds) {
+    CSprite* const padlock = m_padlock.get();
+    while (padlock && seconds > 0) {
+        const float left = m_opening.m_blink_left;
+        if (seconds < left) {
+            m_opening.m_blink_left = left - seconds;
+            return;
+        }
+        padlock->set_enabled(!padlock->m_own.m_enabled);
+        if (!padlock->m_own.m_enabled && kBlinkUntil <= m_opening.m_time) {
+            m_opening.m_padlock_blinks = false;
+            return;
+        }
+        m_opening.m_blink_left = kBlinkSeconds;
+        seconds -= left;
+    }
+}
+
+void GalleryQuarter::step_lines(float seconds) {
+    enable(m_lines_a.get(), true);
+    enable(m_lines_b.get(), true);
+    const auto change = [this](float by, bool only_short) {
+        const auto one = [&](CSprite* line) {
+            if (!line || (only_short && !(line->m_own.m_scale.x < 1))) return;
+            line->set_scale({line->m_own.m_scale.x + by, line->m_own.m_scale.y});
+        };
+        for (const auto& line : m_line_a) one(line.get());
+        for (const auto& line : m_line_b) one(line.get());
+    };
+    switch (m_opening.m_lines_part) {
+        case 0:
+            set_alpha(m_lines_b.get(), m_opening.m_lines_come.step(alpha_of(m_lines_b.get()), seconds, kLinesCome, 5));
+            if (m_opening.m_lines_come.m_runs) break;
+            set_alpha(m_lines_b.get(), 1);
+            m_opening.m_lines_part = 1;
+            break;
+        case 1:
+            if (m_opening.m_time < kLinesTurn) change(-(kLinesSpeed * (seconds * 0.75f)), false);
+            else m_opening.m_lines_part = 2;
+            break;
+        case 2:
+            if (m_opening.m_time < kLinesEnd) {
+                change(kLinesSpeed * seconds, true);
+                break;
+            }
+            enable(m_lines_a.get(), false);
+            enable(m_lines_b.get(), false);
+            m_opening.m_lines_part = 0;
+            m_opening.m_lines_run = false;
+            break;
+    }
+}
+
+void GalleryQuarter::step_change(float seconds) {
+    set_alpha(m_lines_a.get(), m_opening.m_lines_a_go.step(alpha_of(m_lines_a.get()), seconds, kLinesAGo, 8));
+    set_alpha(m_lines_b.get(), m_opening.m_lines_b_go.step(alpha_of(m_lines_b.get()), seconds, kLinesBGo, 8));
+    set_alpha(m_image.get(), m_opening.m_image_comes.step(alpha_of(m_image.get()), seconds, kImageComes, 8));
+    if (!(kFlashFrom <= m_opening.m_time)) return;
+    if (!m_opening.m_has_flashed) {
+        enable(m_flash.get(), true);
+        m_opening.m_has_flashed = true;
+    } else if (m_opening.m_time > kFlashUntil) {
+        enable(m_flash.get(), false);
+    }
+}
+
+bool GalleryQuarter::step_opening(float seconds) {
+    if (!m_opening.m_runs) {
+        begin_opening();
+        return false;
+    }
+    const float before = m_opening.m_time;
+    seconds *= kOpeningSpeed;
+    const float now = m_opening.m_time = before + seconds;
+    // What begins on the way gets only what is over it.
+    const auto since = [&](float begins) { return begins <= before ? seconds : now - begins; };
+    if (m_opening.m_outer_circle.m_runs)
+        set_alpha(m_outer_circle.get(), m_opening.m_outer_circle.step(alpha_of(m_outer_circle.get()), seconds, kOuterCircle, 4));
+    if (m_opening.m_first_flare.m_runs && kFirstFlare[0] <= now) {
+        if (kFirstFlare[0] > before) play_menu_sound("gui/hud_unlockchozo.wav");      // of 0x00755A60
+        step_first_flare(since(kFirstFlare[0]));
+    }
+    if (m_opening.m_circle_turns && kCircleFrom <= now) step_circle(since(kCircleFrom));
+    if (m_opening.m_second_flare.m_runs && kSecondFlare[0] <= now) {
+        if (kSecondFlare[0] > before) play_menu_sound("gui/hud_unlockchozoend.wav");   // of 0x00755A68
+        step_second_flare(since(kSecondFlare[0]));
+    }
+    if (m_opening.m_padlock_blinks && kBlinkFrom <= now) blink_padlock(seconds);
+    if (m_opening.m_lines_run && kLinesFrom <= now) step_lines(since(kLinesFrom));
+    if (kLinesAGo[0] <= now) step_change(seconds);
+    if (now > 1) m_opening.m_runs = false;
+    return now > 1;
 }
 
 }  // namespace msr::game

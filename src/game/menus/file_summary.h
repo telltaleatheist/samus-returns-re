@@ -47,6 +47,8 @@ struct FileSummary {
 
 // The first of the gallery's images that has more than was seen of it; -1 for none. @ 0x004D810C
 int32_t new_gallery_image(const FileSummary& file);
+// The setting that says how many of its quarters were seen. In 0x0026FB2C
+std::string name_of_quarters_seen(int32_t image);
 
 class Blackboard;
 
