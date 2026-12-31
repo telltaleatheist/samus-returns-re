@@ -26,6 +26,8 @@ def compiler():
     """The command that compiles a source as the game is compiled, run from ROOT."""
     command, lines = os.environ.get("CXX", "c++"), (ROOT / "shared/game_flags.txt").read_text().splitlines()
     flags = [f for f in lines if f.startswith("-")] + [f.removeprefix("clang: ") for f in lines if f.startswith("clang: ") and b"clang" in _version(command)]
+    if b"Free Software Foundation" in _version(command):   # GCC. Else a static object in a template or an inline function is the same one in all libraries of a process, another test's too
+        flags.append("-fno-gnu-unique")
     standard = re.search(r"CMAKE_CXX_STANDARD (\d+)", (ROOT / "CMakeLists.txt").read_text()).group(1)
     return [command, f"-std=c++{standard}", "-O2", *flags, "-fPIC", "-I", "src"]
 
