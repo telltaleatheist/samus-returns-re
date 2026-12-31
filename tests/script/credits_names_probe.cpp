@@ -21,6 +21,7 @@
 #include "game/engine/game_object.h"
 #include "game/file/devices.h"
 #include "game/engine/game_steps.h"
+#include "game/engine/saving.h"
 #include "game/file/pack_manager.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
@@ -606,6 +607,23 @@ int main() {
             cartridge["s.lc"] = from_hex(part[2]);
             run("s.lua");
             std::printf("asks %d '%s' %d%d%d\n", g_game->m_mode_is_asked_for, g_game->m_mode_asked_for.c_str(), mode->mDD, mode->m_can_be_skipped, mode->m_shows_picture);
+            g_game->m_mode_is_asked_for = false;
+        } else if (what == "credits_finish") {
+            static struct : file::Storage {
+                file::Status read(const std::string&, std::vector<uint8_t>*) override { return file::Status::NotFound; }
+                file::Status size(const std::string&, uint64_t*) override { return file::Status::NotFound; }
+                file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
+            } nowhere;
+            saving().keep_in(&nowhere);
+            g_game->m_profile = String("profile0");
+            cartridge["s.lc"] = from_hex(part[1]);
+            run("s.lua");
+            const auto said = [](const char* name) {
+                bool value = false;
+                return g_game->m_profile_board.get(StringId("SETTINGS").hash(), StringId(name), &value) ? int(value) : -1;
+            };
+            std::printf("asks %d '%s' %d %d %d [%s]\n", g_game->m_mode_is_asked_for, g_game->m_mode_asked_for.c_str(), g_game->m_was_finished_before, said("GAME_COMPLETED"), said("CreditsNotSeenAfterUnlocked"),
+                        saving().is_going_on() ? "1" : "");
             g_game->m_mode_is_asked_for = false;
         } else if (what == "scene_set_up") {
             CTunableCredits& to = CTunableCredits::s_tunable;

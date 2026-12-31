@@ -1,6 +1,7 @@
 // The game itself, without a window, with the credits of its end: the script of the surface asks for them, all the names go by from below to above in their order, with the script's small scenes behind them one after the other, whose actors turn with the stick, START does nothing. In the last scene
 // Samus runs, her time comes letter by letter, she is seen as she earned it, and a button brings back the surface, without a player. For a file that was finished before, START once shows how to skip the names, and twice within two seconds goes to the picture; so each of the nine is seen.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
+#include "both_screens.h"
 #include "by_keys.h"
 
 #include <set>
@@ -39,46 +40,6 @@ void push(SDL_Scancode key, bool down) {
     keyboard->handle_event(event);
 }
 void press_start(bool down) { push(SDL_SCANCODE_RETURN, down); }
-
-struct DrawnMenus : gfx::Renderer {
-    struct Told {
-        bool clears = false;
-        gfx::ScreenClear clear;
-        gfx::DrawSettings settings;
-        gfx::Draw draw;
-    };
-    std::vector<Told> told;
-    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({false, {}, settings, draw}); }
-    void clear(const gfx::ScreenClear& what) override { told.push_back({true, what, {}, {}}); }
-};
-
-// The level with what lies over it, and the lower screen.
-void save_both(const std::string& name) {
-    if (!pictures) return;
-    DrawnMenus drawn;
-    gfx::Renderer* const before = std::exchange(g_renderer, &drawn);
-    reset_drawing(*g_frame_drawing->m_drawer);
-    g_frame_drawing->m_drawer->tell_frame();
-    for (const auto pass : {kPassWorld, kPassTop, kPassTouch}) g_frame_drawing->m_scene->m_passes[pass]->draw();
-    g_renderer = before;
-    static gfx::GraphicsCard::Failure failure;
-    static const auto card = gfx::GraphicsCard::open(&failure, true);
-    if (!card) return check(false, "the graphics card opens");
-    static const gfx::GraphicsCard::Picture picture = card->make_picture(kAcross, kLength), touch = card->make_picture(kAcross, gfx::SettingsRenderer::kBottomLength);
-    {
-        gfx::SettingsRenderer renderer(card.get());
-        renderer.draw_in(picture, touch);
-        for (const bool below : {false, true}) renderer.clear({below, true, true, {0, 0, 0, 1}, 1});
-        for (DrawnMenus::Told& one : drawn.told) {
-            one.settings.changed = ~0u;
-            one.clears ? renderer.clear(one.clear) : renderer.draw(one.settings, one.draw);
-        }
-    }
-    for (const auto& [from, which] : {std::pair{picture, ""}, std::pair{touch, "_touch"}}) {
-        gfx::Image out;
-        if (!card->read(from, &out) || !out.upright().save_png(std::string(pictures) + "/" + name + which + ".png")) check(false, "a picture is saved");
-    }
-}
 
 // What is seen of the names from step to step.
 struct Names {

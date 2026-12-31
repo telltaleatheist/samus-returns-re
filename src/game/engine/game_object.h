@@ -90,6 +90,9 @@ class GameObject {
     // As keep, and then into the player's file. `finished` is told in a later step; false: nothing is written. @ 0x0026F074
     bool save(const String& key, const String& start_point, bool same_too, std::function<void(bool)> finished);
     bool write_save(std::function<void(bool)> finished);             // the last save and the profile, all of both
+    // The file is one whose game was finished, from here on and in its files. The game now isn't saved: going on with the file goes on from its last save.
+    void save_as_finished();                                         // @ 0x0022FFB8, 0x0026C330 with 1
+    bool is_finished();                                              // @ 0x0026E080
     // Every board is emptied, and the profile's is the file's; `with_save`: the last save, too. @ 0x0026C11C
     bool read_profile_file(const String& name, bool with_save = false);
     void start_over(const String& name);                             // as begin_profile, but what the file has of the profile stays. In 0x004A94C0

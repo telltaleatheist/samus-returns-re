@@ -239,6 +239,44 @@ def commands():
 
 
     yield from start_skips()
+    yield from after_the_ending()
+
+
+POP_UP = ("PopUpBotComposition", *(f"PopUpBotComposition.{name}" for name in ("PopUpMessage", "ButtonSelectAcceptBase", "ButtonSelectAcceptIconA", "ButtonSelectAcceptIconB")))
+
+
+# The two messages of the first finished game, and then the title: accepted once they are there, as they come, and with other buttons tried.
+def after_the_ending():
+    seen = "TopComposition", "BotComposition", "MidComposition", "CircleBackground", "TopScreenFade", *POP_UP
+    everything = ("ingame_look", *WHOLE, *POP_UP), ("ingame_others", *OTHERS)
+    for early, at_once in (0, 0), (1, 0), (0, 1):
+        yield "ingame_look", *seen
+        yield "ingame_go", 28, 1, at_once, 1
+        yield "ingame_steps", 11
+        yield "ingame_press", "a"                            # in the first message's coming, or while the menu still leaves state 28
+        yield "ingame_steps", 5 if early else 26
+        yield from everything
+        yield "ingame_look", *seen
+        for button in () if early else BUTTONS:              # only A does anything
+            if button != "a":
+                yield "ingame_press", button
+        yield "ingame_steps", 3
+        yield "ingame_press", "a"
+        yield "ingame_steps", 4
+        yield "ingame_press", "a"                            # as it goes
+        yield "ingame_steps", 30
+        yield from everything
+        yield "ingame_look", *seen
+        yield "ingame_press", "a"
+        yield "ingame_steps", 40                             # it leaves the game with each step at rest
+        yield from everything
+        yield "ingame_go", 6, 1, 1, 0                        # and the title is asked for in the other way only after that question
+        yield "ingame_steps", 2
+        yield "ingame_go", 1, 0, 1, 0
+        yield "ingame_steps", 1
+        yield "ingame_from", 3
+        yield "ingame_go", 1, 0, 1, 0
+        yield "ingame_steps", 2
 
 
 # The text that START skips a cutscene: it comes, is there and goes; and goes at once when the menu leaves play.

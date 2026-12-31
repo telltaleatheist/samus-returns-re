@@ -47,6 +47,9 @@ const IngameMenuState* CIngameMenu::find_state(int32_t number) {
     static constexpr IngameMenuState ride{&M::enter_ride, &M::leave_ride, &M::step_ride, &M::change_ride, &M::change_ride, &M::decline_message, &M::accept_message};
     static constexpr IngameMenuState world_map{&M::enter_world_map, &M::leave_world_map, &M::step_world_map, &M::change_world_map_a, &M::change_world_map_b, &M::go_back_world_map, &M::accept_world_map};
     static constexpr IngameMenuState legend{&M::enter_legend, &M::leave_legend, &M::step_legend, &M::change_legend_a, &M::change_world_map_b, &M::go_back_world_map, &M::ignore};
+    static constexpr IngameMenuState ending_message{&M::enter_ending_message, &M::leave_ending_message, &M::step_ending_message, &M::change_ending_message, &M::change_ending_message, &M::ignore,
+                                                    &M::accept_ending_message};
+    static constexpr IngameMenuState after_ending{&M::does_nothing, &M::does_nothing, &M::step_after_ending, &M::change_at_once, &M::change_at_once, &M::ignore, &M::ignore};
     switch (number) {
         case kResting: return &play;
         case kPlay: return &hud;
@@ -61,8 +64,10 @@ const IngameMenuState* CIngameMenu::find_state(int32_t number) {
         case kLegendPage: return &legend;
         case kRestartAtCheckpoint: return &restart_at_checkpoint;
         case kRestartAtSave: return &restart_at_save;
+        case kEndingMessage: return &ending_message;
         case kAfterDeath: return &after_death;
         case kRide: return &ride;
+        case kAfterEnding: return &after_ending;
         default: return nullptr;
     }
 }

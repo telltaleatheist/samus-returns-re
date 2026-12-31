@@ -84,7 +84,7 @@ const std::vector<Native> kGuiNatives = {
     {"ElevatorEndUseActionInterArea", 0x24280C, show_ride_again},
     {"ElevatorEndUseActionInnerArea", 0x2427D0, come_back_from_ride},
     {"HideElevatorStateShowHUDState", 0x242894, end_ride},
-    {"MainMenuGoToState", 0x22ED88},
+    {"MainMenuGoToState", 0x22ED88, main_menu_go_to_state},
     {"MainMenuShowPopUp", 0x22EDF4},
 };
 

@@ -1,4 +1,4 @@
-// What scripts can do about the credits. The mode itself: game/engine/credits_mode.cpp. docs/game-object.md, "CREDITS".
+// What scripts can do about the credits, and about the end of the game around them. The mode itself: game/engine/credits_mode.cpp. docs/game-object.md, "CREDITS"; docs/saves.md, "When the game is finished".
 #include <cstring>
 #include <string>
 #include <utility>
@@ -8,6 +8,7 @@
 #include "game/engine/game_object.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
+#include "game/sound/game_music.h"
 
 namespace msr::script {
 
@@ -70,6 +71,33 @@ int add_credits_diorama(lua_State* L) {
                           {says.number(kRed, 0), says.number(kGreen, 0), says.number(kBlue, 0)}});
     }
     mode->m_scenes.add(StringId(camera), aside, up, seconds, StringId(look), std::move(actors));
+    return 0;
+}
+
+int save_game_complete(lua_State*) {
+    game::g_game->save_as_finished();
+    return 0;
+}
+
+int is_game_completed(lua_State* L) {
+    lua_pushboolean(L, game::g_game->is_finished());
+    return 1;
+}
+
+int set_game_completed_on_ridley_dead(lua_State* L) {
+    bool was = false;
+    if (read_arguments(L, "b", &was)) game::g_game->m_was_finished_before = was;
+    return 0;
+}
+
+int get_game_completed_on_ridley_dead(lua_State* L) {
+    lua_pushboolean(L, game::g_game->m_was_finished_before);
+    return 1;
+}
+
+int go_to_main_menu(lua_State*) {
+    game::stop_music(sound::kAllMusic, sound::kThenNext, 0);
+    game::g_game->ask_for_mode(String("MAINMENU"));
     return 0;
 }
 

@@ -182,6 +182,8 @@ The sign's item is `ITEM_FAKE_POWER_BOMB`, which no script or actor of the game 
 
 **Ridley comes** (`ridley1`), 621 steps, begun by the script of `s110_surfaceb` through `TG_Ridley1`. Samus and the Baby reach her ship, he drops out of the storm, and he has the Baby. As it ends he is there with it in his hand, and the fight's camera is on ([ridley.md](ridley.md)). By event 152 it hides two things of the scenery for a while, and shows the storm's two models.
 
+**After the credits** (`postcredits`), one take of some 930 steps. A creature of the surface finds what is left of Ridley, and something comes of it. It is the only scene with no player in the level: the script begins it as the camera enters the room ([area10.md](area10.md), "The ending"), in the middle of the camera's own step. So the controller that had just been given the camera has lost it to the scene's as it goes on; the original looks for that (0x24CF88), and ours does. The take can be skipped as any other.
+
 **What an action in a cutscene can set off that ours doesn't have**, by its number: 140, which gives a boss's model in the scene the colors for its life (0x35A700; [alpha.md](alpha.md), "Not ported") and is missing in the two in which the Queen spits the ball out; and 165.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
@@ -253,7 +255,7 @@ Besides the sounds of its actors (0, 45), what an action sets off (0x357854):
 | 245 | a file begins among the surroundings |
 | 233, 237 | the level's music and surroundings are held; the surroundings begin again |
 
-245 is only in the scene after the credits and in a later one with the ship; neither plays in ours yet.
+245 is only in the scene after the credits and in one more with the ship, which doesn't play in ours yet.
 
 **Each step** of a take the level's placed sounds are stepped after the ear is placed (0x1D8048), as nothing else steps them meanwhile.
 
@@ -279,6 +281,7 @@ Besides the sounds of its actors (0, 45), what an action sets off (0x357854):
 - `orb_scene_in_play`: that of the sphere in Area 7. She breaks the door's shield and walks through, and the scene is seen whole: how long it is, who is seen, its three long sounds, where she stands by the last key of her actor's animation, and that the sign is gone from the map. Then through the door again, and once more after a save and Continue: nothing comes. Then it is skipped in the middle.
 - `diggernaut_chase_in_play`: both scenes of the Diggernaut's chase, seen whole, with the chase between them.
 - `diggernaut_in_play`: the scene before the Diggernaut's fight, seen whole, and the fight that begins with its end ([diggernaut.md](diggernaut.md)).
+- `ending_in_play`: the one after the credits, twice: that it plays whole, on the surface, without a player and a HUD.
 - `scene_ends_in_play`: six cutscenes of the first level, all of them played: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
 - `arrival_in_play`: the arrival is seen whole: how long each take is, who is seen, the looks, the lights of space and the dark between; Samus stands on the ship after it and can walk. Then it is seen again and skipped with START.
 - `callbacks`: kind 55 on both, made up and all of the cartridge's. `level_music`: 67, 68, 82, 233, 237, 244 and 245 on both, with the music and the surroundings of a level. `cutscene_takes`: the switch for the music.

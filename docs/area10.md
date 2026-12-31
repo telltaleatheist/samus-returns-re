@@ -10,7 +10,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 ## In short
 
-**Nobody can finish the game yet.** Ridley comes, stomps and swipes and can be hurt, but his other attacks are missing and he can't be beaten. Most of the scenes and what comes after the credits are missing too. That is some 155 KB of the original's code.
+**Nobody can finish the game yet.** Ridley comes, stomps and swipes and can be hurt, but his other attacks are missing and he can't be beaten. Most of the scenes are missing too. That is some 152 KB of the original's code.
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
@@ -30,7 +30,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 | 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [baby.md](baby.md), "It eats walls of crystal" | it eats them (tried, walked) |
 | 9 | the elevator up to `s110_surfaceb`; more walls for the Baby, then the open surface with `SaveStation_004` | the same | all of it works (tried, walked) |
 | 10 | up to `TG_Ridley1`. The picture goes dark, she stands beside her ship, and **Ridley** comes | below, "Ridley and the surface" | his scene plays, and he flies after her with the Baby in his hand, stomps, comes down and swipes (tried; the way there is walked) |
-| 11 | the scene `ridley4`, the credits, the scene `postcredits`, and the title screen or, the first time, a screen of its own | below, "The ending" | `ridley4` is passed over, then nothing more happens (tried) |
+| 11 | the scene `ridley4`, the credits, the scene `postcredits`, and the title screen or, the first time, a screen of its own | below, "The ending" | `ridley4` is passed over; the rest is there (`ending_in_play`), but he can't be beaten, so only a test gets there |
 
 Row 4's rooms lie in a line: the doors `Door011` to `Door017` follow each other.
 
@@ -158,9 +158,9 @@ There are two, both a `CRidleyStormComponent` (0x6C bytes, `src/game/world/ridle
 
 ## The ending
 
-After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08). They are a mode of the game of their own ([game-object.md](game-object.md), "CREDITS"), with the level `s020_credits` behind the names, whose script puts up 13 small scenes (`AddCreditsDiorama`, 0x231264). The names run through, some four minutes, with the scenes behind them, and at their end Samus runs and is seen as she earned it, with her time. Nothing in play leads to them yet, as Ridley's fight isn't there. When they are over, `s110_surfaceb` comes back, saves the game as complete, plays `postcredits` and goes to the title screen; the first time to screen 28.
+After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08). They are a mode of the game of their own ([game-object.md](game-object.md), "CREDITS"), with the level `s020_credits` behind the names, whose script puts up 13 small scenes (`AddCreditsDiorama`, 0x231264). The names run through, some four minutes, with the scenes behind them, and at their end Samus runs and is seen as she earned it, with her time. Nothing in play leads to them yet, as Ridley can't be beaten. When they are over, `s110_surfaceb` comes back, saves the file as one whose game was finished ([saves.md](saves.md), "When the game is finished"), plays `postcredits` ([cutscenes.md](cutscenes.md)) and goes to the title screen; the first time by two messages ([menus.md](menus.md), "After the first finished game").
 
-**Not ported of it:** `SaveGameComplete`, `IsGameCompleted`, `SetGameCompletedOnRidleyDead`, `GoToMainMenu` and `MainMenuGoToState`.
+**What the way out needs of the fight:** Samus must be in the room `collision_camera_021` as the credits begin. After them there is no player and no start point, so no room is entered until the camera steps, and the camera still has the place that it followed last. The room that this place lies in is entered, and the script begins `postcredits` from there. With the credits begun anywhere else the surface would stand there and nothing would come. In the game itself they only begin where Ridley dies.
 
 ## The creatures
 
@@ -168,7 +168,7 @@ After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08)
 
 ## Small things
 
-- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `ridley2` to `ridley4`, `ridleydrained`, `postcredits`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
+- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `ridley2` to `ridley4`, `ridleydrained`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
 - **Two things in the background** of Area 10, `LE_Event_1001` and `LE_Event_1002`, pass once each. Not looked at.
 - **A function for scripts** that isn't ported and that only matters here: `SetSafeFarPlaneFactor`, under 140 bytes.
 
@@ -203,7 +203,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 20 | the credits, first part: the mode, the names, how START ends them ([game-object.md](game-object.md), "CREDITS") | they run through and end, and what comes next is asked for | **done**, 13.1 | 5 | |
 | 20b | the credits, second part: the 13 small scenes behind the names, with the suits' packs (0x231264, 0x25D63C, 0x260F18, 0x25DDCC, 0x25F2E8, 0x25FB4C, 0x25FD58, 0x261AE0, 0x262964) | they come and go behind the names | **done**, 13.8 | 5 | 20 |
 | 20c | the credits, third part: Samus at the end, with the time she took and the suits that are now to be had (0x25EA80, 0x260AC4, 0x261B14, 0x262C88, 0x5A4018) | the picture that belongs to the time | **done**, 5.8 | 3 | 20b |
-| 21 | the end: saved as complete, `postcredits`, the way to the title screen | a finished game is one in the menu | 1.4 | 3 | 19, 20c |
+| 21 | the end: saved as complete, `postcredits`, the way to the title screen | a finished game is one in the menu | **done**, 3.1 | 3 | 19, 20c |
 | 22 | on foot, Area 10 up to the Queen | with a gamepad's buttons alone | **done** | 5 | 1, 2 |
 | 23 | on foot, from the Queen to Ridley | the same | **done** with row 12, but not from her death on | 5 | 9, 12 |
 

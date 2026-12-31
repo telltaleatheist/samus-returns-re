@@ -46,6 +46,10 @@ struct MenuButton {
 inline constexpr Color kHintBase[3] = {{1, 1, 1, 0}, {1, 1.1f, 1.15f, 1.2f}, {1, 1.25f, 1.5f, 3}};   // @ 0x00795C94
 inline constexpr Color kHintIcon[3] = {{0.2f, 0.2f, 0.2f, 1}, {0.66f, 0.66f, 0.66f, 1}, {1, 1, 1, 1}};   // @ 0x00795CC4
 inline constexpr ButtonColors kHintButton{kHintBase, kHintIcon, kHintIcon};
+// Of the one below a message in the middle of the lower screen.
+inline constexpr Color kPopUpBase[3] = {{1, 1, 1, 0}, {1, 1, 1, 2}, {2, 2, 2, 2}};   // @ 0x00795D24, the pause menu's 0x00794B84
+inline constexpr Color kPopUpIcon[3] = {{0, 0, 0, 0}, {0.85f, 0.925f, 1, 1}, {1, 1, 1, 1}};   // @ 0x00795D54, and 0x00794BB4
+inline constexpr ButtonColors kPopUpButton{kPopUpBase, kPopUpIcon, kPopUpIcon};
 
 // A button of a few widgets of the script's: the one that is chosen or touched, and one or two pictures on it.
 template <class T>

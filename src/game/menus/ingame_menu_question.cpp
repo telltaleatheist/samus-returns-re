@@ -127,7 +127,8 @@ void CIngameMenu::step_skip_text(float seconds) {
 void CIngameMenu::step_play(float seconds) {
     step_skip_text(seconds);
     if (m_state_before == kAfterDeath) go_on();
-    if (m_state_before == kSureToLeave) return leave_game();
+    if (m_state_before == kSureToLeave) return leave_game(true);
+    if (m_state_before == kEndingMessage && m_ending_message == 1) return leave_game(false);
     if (m_state_before == kRestartAtCheckpoint || m_state_before == kRestartAtSave) return restart(m_state_before == kRestartAtSave);
     go_on_to_play();
 }
@@ -139,9 +140,9 @@ void CIngameMenu::go_on() {
     if (IngameMode* const mode = playing()) mode->go_on();
 }
 
-void CIngameMenu::leave_game() {
+void CIngameMenu::leave_game(bool by_player) {
     end_music_of_play();
-    script::call("logiccallbacks.OnQuit", {""});
+    if (by_player) script::call("logiccallbacks.OnQuit", {""});
     g_game->ask_for_mode(String("MAINMENU"));
 }
 

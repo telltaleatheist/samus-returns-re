@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The names of the credits, ours (src/game/engine/credits_mode.cpp) against the original's: the mode entered from play and from the main menu (0x263218, 0x263B24) with names made up here, step by step (0x262E98, 0x25E2E4,
-0x2608C4, 0x25FD58, 0x262408, 0x262D5C) with START pressed at any moment (0x25E790), to the end (0x262B38, 0x25E624) and left (0x26392C); and the three functions of scripts about them (0x234A08, 0x232A88, 0x228470).
+0x2608C4, 0x25FD58, 0x262408, 0x262D5C) with START pressed at any moment (0x25E790), to the end (0x262B38, 0x25E624) and left (0x26392C); the three functions of scripts about them (0x234A08, 0x232A88, 0x228470); and those about
+a finished game (0x22FFB8, 0x22D8E4, 0x24345C, 0x242F10, 0x229858, and 0x22ED88 without a menu).
 After each step the widgets of the lines that are seen, of all forty at the end of a command, the cover, the lower screen's and what the mode keeps are compared, with what was asked of the music and the fades, and which mode and level.
 
 The menus' manager, the labels with their layout, Lua and the game object are the original's own. Stood in for: the measures of the fonts, the scene's items, the drawing of a picture, the file with the names, the music, the
@@ -238,17 +239,52 @@ def script(finished_before, text):
     uc.mem_write(asked, b"\0")
 
 
+def finished_said(name):
+    """What the file's settings say; -1: nothing."""
+    said, section = allocate(4), allocate(4)
+    put(said, 2)
+    put(section, word(word(name_id("SETTINGS")) + 0x10))
+    call(0x1EDC10, word(GAME) + 0x428, section, name_id(name), said, 0)
+    return -1 if byte(said) == 2 else byte(said)
+
+
+def writes_file():
+    if arg(0) != word(GAME) or word(arg(2)) or word(arg(2) + 4) or arg(3):
+        raise SystemExit("the original writes the file in another way")
+    written.append(arg(1))
+    return 0
+
+
+written = []
+
+
+def finishes(text):
+    """What scripts can say of a finished game; that the file is written is only told."""
+    written.clear()
+    sc.file("s.lc", text)
+    sc.run("s.lua")
+    asked = word(GAME) + 0x2F8
+    out.append(f"asks {byte(asked)} '{text_at(word(asked + 4))}' {byte(word(GAME) + 0x1803)} {finished_said('GAME_COMPLETED')} {finished_said('CreditsNotSeenAfterUnlocked')} {written}\n")
+    uc.mem_write(asked, b"\0")
+
+
 def loading(on):
     uc.mem_write(word(GAME) + 0x1340, bytes([on]))
 
 
-ms.COMMANDS.update({"credits": makes, "credits_enter": enters, "credits_leave": leaves, "credits_step": steps, "credits_start": starts, "credits_stop": stop_at, "credits_cover": covers, "credits_script": script, "credits_loading": loading})
+ms.COMMANDS.update({"credits": makes, "credits_enter": enters, "credits_leave": leaves, "credits_step": steps, "credits_start": starts, "credits_stop": stop_at, "credits_cover": covers, "credits_script": script, "credits_loading": loading, "credits_finish": finishes})
 
 # What the game has by then: the pictures' names, and what the level says of the credits.
 OF_THE_GAME = (b"for _, name in ipairs({'WhiteSquare', 'Background', 'Circle_Logo'}) do GUI.AddSpriteSheetItem(name, 'faces', {TextureWidth = 64, TextureHeight = 32, UPixelScale = 16, VPixelScale = 8}) end "
                b"CurrentScenario = {OnCreditsEnter = function() print('they begin') end, OnCreditsExit = function() print('they are left') end}")
 LETTERS = "abcdefghij klmnopqrstuvwxyz ABCDEF.-éñ"
 COMPANIES = "Nintendo and Mercury Steam Entertainment", "Nintendo et Mercury Steam Entertainment"
+
+
+# The way out of the game, by scripts, for a file that was never finished, and then for one that was.
+FINISHES = [b"print(Game.IsGameCompleted(), Game.GetGameCompletedOnRidleyDead())", b"Game.SetGameCompletedOnRidleyDead(Game.IsGameCompleted())", b"Game.SetGameCompletedOnRidleyDead(true) print(Game.GetGameCompletedOnRidleyDead())",
+            b"Game.SetGameCompletedOnRidleyDead(false)", b"Game.SaveGameComplete()", b"print(Game.IsGameCompleted(), Game.GetGameCompletedOnRidleyDead())", b"Game.SetGameCompletedOnRidleyDead(Game.IsGameCompleted())",
+            b"Game.GoToMainMenu()", b"Game.SaveGameComplete()", b"GUI.MainMenuGoToState(28) Game.SetGameCompletedOnRidleyDead(false)"]
 
 
 def drawn_names(rng, count, with_end):
@@ -268,6 +304,8 @@ def commands():
     yield ("start",)
     yield "file", "t.lc", OF_THE_GAME
     yield "run", "t.lua"
+    for text in FINISHES:
+        yield "credits_finish", text
     # Each a run of its own: how many names, how many of these after the end, at the game's end, can be skipped, and how it goes on.
     for i in range(26):
         count, with_end = rng.choice(((0, 0), (1, 1), (3, 1), (12, 2), (30, 1), (30, 1), (60, 3), (20, 0)) if i % 4 != 3 else ((1, 1), (3, 1))) if i else (60, 2)
@@ -299,5 +337,5 @@ def commands():
 
 
 if __name__ == "__main__":
-    stand_in(SCENES)
+    stand_in({**SCENES, 0x26C330: writes_file})
     ms.compare(commands(), False)

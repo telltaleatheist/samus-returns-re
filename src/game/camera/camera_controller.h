@@ -52,7 +52,7 @@ class CCameraCtrl : public CTypedObject {
     virtual void ease(float share);                                  // by that share of the way, 1: all of it. vtable +0x5C. @ 0x0024CB64
 
     // It stands as its camera does. Inline at 0x001C6B84, 0x0024CF88
-    void stand_as_camera();
+    void stand_as(CameraObject& camera);
     // The camera stands as it does, at once; its field and roll only when asked. Inline at the same two
     void place_camera(bool with_field) const;
 

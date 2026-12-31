@@ -30,7 +30,7 @@ const StringId kPlayer("PLAYER"), kGame("GAME"), kKey("CheckPointKey"), kStartPo
 constexpr const char* kStays = "[MANTAIN]";
 constexpr int32_t kOurVersion = 773604;              // @ 0x006C5238
 
-const StringId kSettings("SETTINGS");
+const StringId kSettings("SETTINGS"), kFinished("GAME_COMPLETED");
 const StringId kShared[] = {StringId("ITEM_RESERVE_TANK_LIFE_ACTIVE"), StringId("ITEM_RESERVE_TANK_LIFE_FULL"), StringId("ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE"),
                             StringId("ITEM_RESERVE_TANK_SPECIAL_ENERGY_FULL"), StringId("ITEM_RESERVE_TANK_MISSILE_ACTIVE"), StringId("ITEM_RESERVE_TANK_MISSILE_FULL"),
                             StringId("AMIIBO_MENU_UNLOCKED")};
@@ -115,6 +115,20 @@ bool GameObject::save(const String& key, const String& start_point, bool same_to
     const bool asked = write_save(std::move(finished));       // from here on 0x00270D14
     script::call("slots.SetDirtyByProfileID", {m_profile.c_str()});
     return asked;
+}
+
+// Nothing in the game reads the second value.
+void GameObject::save_as_finished() {
+    m_profile_board.set(kSettings.hash(), kFinished, true);
+    m_profile_board.set(kSettings.hash(), StringId("CreditsNotSeenAfterUnlocked"), true);
+    saving().finish();
+    saving().tell();
+    write_save({});
+}
+
+bool GameObject::is_finished() {
+    bool value = false;
+    return m_profile_board.get(kSettings.hash(), kFinished, &value) && value;
 }
 
 // For a script (0x00228208) it reads the last save too, which isn't ported. A file that can't be read leaves no profile. @ 0x0026C11C, 0x0026FFB4

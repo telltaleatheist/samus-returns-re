@@ -161,7 +161,7 @@ void CCameraComponent::play(CCameraCtrl& wanted, bool at_once) {
     ease_all();
     if (first() == &wanted) {
         if (!at_once) {
-            if (wanted.m_camera) wanted.stand_as_camera();
+            if (wanted.m_camera) wanted.stand_as(*wanted.m_camera);
         } else {
             wanted.jump();
             wanted.place_camera(false);

@@ -348,4 +348,12 @@ int set_music_and_sounds_in_menu(lua_State* L) {
     return 0;
 }
 
+// The menu of play is meant, whatever the name says.
+int main_menu_go_to_state(lua_State* L) {
+    int32_t state = -1;
+    if (!read_arguments(L, "i", &state)) return 0;
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->go_to_state(state, true, false, true);
+    return 0;
+}
+
 }  // namespace msr::script

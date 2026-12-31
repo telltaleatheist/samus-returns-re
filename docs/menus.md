@@ -935,7 +935,7 @@ away as the mode is left (0x24EFA0).
 
 ### Its states
 
-There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 18, 19, 20, 25 and 26. One that is asked for and isn't there isn't gone to, and the log
+There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 18, 19, 20, 22, 25, 26 and 28. One that is asked for and isn't there isn't gone to, and the log
 names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that has passed.
 
 - **State 1, at rest** (0x44D00C, 0x49EE4C, 0x47265C), is where the menu begins and where every way out of a question leads. After most states the HUD and the map come back (0x473710, 0x47B374), after a question only the round
@@ -1161,6 +1161,20 @@ each question with no and with yes, and the title, and compares the bytes of the
 - **The answers are done in state 1**, by its step (0x44F90C), which looks at the state before. After state 25 the game goes on at the checkpoint (0x471570, then 0x24F23C). After state 6 the scripts' `logiccallbacks.OnQuit` is called with an empty text,
   and then the mode MAINMENU is asked for (0x4512BC). On that way the end after her death is already over (0x49FCD8).
 - State 6 is that of the pause menu's own way out, too. Then the upper screen's black goes from 0.8 to whole as play comes.
+
+### After the first finished game
+
+**States 28 and 22** ([ingame_menu_ending.cpp](../src/game/menus/ingame_menu_ending.cpp)) tell what a file has won. The surface's script asks for 28 two and a half seconds after the scene that follows the credits (`GUI.MainMenuGoToState`, 0x22ED88, which means this menu, whatever its name says). A file that was finished before goes to the title at once (`Game.GoToMainMenu`, 0x229858).
+
+- **State 28** (0x4762AC) shows nothing and goes on to 22.
+- **State 22** (0x46B718, 0x454824, 0x4708A8, 0x489928, 0x485498, 0x473FC0) shows one message with a button for A: first that the harder mode is there, then that the gallery takes amiibo. Each comes and goes in a quarter of a second. Leaving the first leads to 22 again with the second (+0x2538). B does nothing.
+- **State 1 then goes to the title** (0x44F90C), as after state 6's yes, but without calling `logiccallbacks.OnQuit`.
+- **In our one view** the message lies in the middle over the dark view, as every page does.
+- **What they promise isn't all there in ours:** a new game over a finished file doesn't lead to the ways to play yet ("A new game over a file"), and the gallery and amiibo aren't ported.
+
+State 22 has more messages, for the first use of amiibo and of the markers. Those aren't ported.
+
+`ingame_menu_of_the_dump` compares both states with the original step by step. `ending_in_play` goes from the credits' end to the title and the files by the keyboard, for a first finish and for a second.
 
 ### Its buttons
 

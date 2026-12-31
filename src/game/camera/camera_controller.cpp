@@ -42,10 +42,9 @@ void CCameraCtrl::set_up(CCameraComponent& of, const StringId& its_name, const V
     m_seen_field = of.m_field;
 }
 
-void CCameraCtrl::stand_as_camera() {
-    SceneCamera& camera = m_camera->m_object;
-    const CameraView& view = *camera.m_view;
-    m_now = {camera.place(), view.m_ahead, view.m_field, view.m_roll, view.m44};
+void CCameraCtrl::stand_as(CameraObject& camera) {
+    const CameraView& view = *camera.m_object.m_view;
+    m_now = {camera.m_object.place(), view.m_ahead, view.m_field, view.m_roll, view.m44};
 }
 
 void CCameraCtrl::place_camera(bool with_field) const {
@@ -65,14 +64,14 @@ void CCameraCtrl::begin(CameraObject& camera) {
     m_has_camera = true;
     m_camera = &camera;
     m_time = 0;
-    stand_as_camera();
+    stand_as(camera);
     if (m_eases) {
         m_part->wait_for(*this, 1.0f, -1.0f, 0.1f);
         aim(0, false);
-        stand_as_camera();
+        stand_as(camera);
     } else {
         jump();
-        place_camera(true);
+        if (m_camera) place_camera(true);            // a script that hears of the new sub-area may have begun a cutscene, whose camera has it now
     }
 }
 

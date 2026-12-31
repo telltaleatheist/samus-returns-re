@@ -237,7 +237,7 @@ void CAnimatedCameraCtrl::begin(CameraObject& camera) {
         forget_ground();
     }
     m_camera = &camera;
-    stand_as_camera();
+    stand_as(camera);
     m_from = m_now;                                      // CCameraCtrl::begin already looks where to go
     if (const CEntity* const player = game_entities().m_player.get()) m_followed = m_wants_to_follow = seen_place(*player);
     CCameraCtrl::begin(camera);

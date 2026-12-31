@@ -76,6 +76,16 @@ In the original each file is read by the thread, and what follows is called when
 
 The station holds her at first, with its platform down, for as long as the music of her arrival would play: [smart-objects.md](smart-objects.md), "A save station".
 
+## When the game is finished
+
+After the credits the surface's script calls `SaveGameComplete` (0x22FFB8). It sets `GAME_COMPLETED` in the profile's `SETTINGS` and writes the profile's file with the last save's level and boards as they are (0x26C330 with 1): **the end itself isn't saved.** Going on with the file goes on from the last save before it, now as a file whose game was finished.
+
+- `IsGameCompleted` (0x26E080) asks for that value. The title's files show it by two marks, and the ship behind them has the Baby. `CreditsNotSeenAfterUnlocked` is set beside it, and nothing reads it.
+- **The credits ask for what was so before.** As Ridley dies the script keeps the answer (`SetGameCompletedOnRidleyDead`, 0x24345C, the game's +0x1803; 0x242F10 gives it back). So the first time they can't be skipped and the two messages come ([menus.md](menus.md), "After the first finished game"), although the file is finished by then.
+- **If writing fails** the save before it is still there, as with any save; the log says so, and the file isn't one of a finished game.
+
+`credits_names` compares these functions with the original; `ending_in_play` has a save fail, finishes the game twice and reads the file on the disk.
+
 ## Not ported
 
 

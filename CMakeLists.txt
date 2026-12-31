@@ -239,6 +239,7 @@ add_library(msr_game STATIC
   src/game/menus/binding.cpp
   src/game/menus/hud.cpp
   src/game/menus/ingame_menu.cpp
+  src/game/menus/ingame_menu_ending.cpp
   src/game/menus/ingame_menu_parts.cpp
   src/game/menus/ingame_menu_input.cpp
   src/game/menus/ingame_menu_aeion.cpp
@@ -1185,6 +1186,9 @@ target_include_directories(queen_beaten_in_play_probe PRIVATE tests/graphics)
 add_executable(credits_in_play_probe EXCLUDE_FROM_ALL tests/world/credits_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(credits_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(credits_in_play_probe PRIVATE tests/graphics)
+add_executable(ending_in_play_probe EXCLUDE_FROM_ALL tests/world/ending_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(ending_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(ending_in_play_probe PRIVATE tests/graphics)
 add_executable(storm_in_play_probe EXCLUDE_FROM_ALL tests/world/storm_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(storm_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(storm_in_play_probe PRIVATE tests/graphics)

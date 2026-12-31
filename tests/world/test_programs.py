@@ -649,3 +649,4 @@ program("samus_walks_in_first_level", **WALKS, arguments=["real"], needs=["MSR_C
 program("audio_component", target="audio_component_probe", script="tests/world/audio_component.py", files=["tests/audio/cwav.py", "tests/audio/sound_player.py", "tests/harness/original.py"],
         needs=["MSR_CODE_BIN"])
 program("credits_in_play", target="credits_in_play_probe", needs=["MSR_DUMP"])
+program("ending_in_play", target="ending_in_play_probe", needs=["MSR_DUMP"])

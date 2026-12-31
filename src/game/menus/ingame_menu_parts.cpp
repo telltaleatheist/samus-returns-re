@@ -34,6 +34,7 @@ void CIngameMenu::on_start() {
     find_counters();
     find_weapons();
     find_others();
+    find_pop_up();
     find_status();
     find_abilities();
     find_world_map();

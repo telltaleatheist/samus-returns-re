@@ -25,12 +25,9 @@ constexpr Color kWhite{1, 1, 1, 1};
 constexpr float kTall = 1 / 240.0f;   // a pixel of the upper screen
 
 constexpr Color kArrowIcon[3] = {{0.2f, 0.2f, 0.2f, 1}, {0.66f, 0.66f, 0.66f, 1}, {1, 1, 1, 1}};   // @ 0x00795CF4
-constexpr Color kPopUpBase[3] = {{1, 1, 1, 0}, {1, 1, 1, 2}, {2, 2, 2, 2}};   // @ 0x00795D24
-constexpr Color kPopUpIcon[3] = {{0, 0, 0, 0}, {0.85f, 0.925f, 1, 1}, {1, 1, 1, 1}};   // @ 0x00795D54
 constexpr Color kGalleryHighlight[3] = {{0.75f, 0.75f, 0.75f, 0}, {0.75f, 0.75f, 0.75f, 0}, {0.75f, 0.75f, 0.75f, 1}};   // @ 0x00795D84
 constexpr Color kGalleryBase[3] = {{0.6f, 0.9f, 1, 1}, {0.6f, 0.9f, 1, 1}, {0.6f, 0.9f, 1, 1}};   // @ 0x00795DB4
-constexpr ButtonColors kUpDown{kHintBase, kHintBase, kArrowIcon}, kPopUp{kPopUpBase, kPopUpIcon, kPopUpIcon},
-    kGalleryArrow{kGalleryBase, kHintIcon, kGalleryHighlight};
+constexpr ButtonColors kUpDown{kHintBase, kHintBase, kArrowIcon}, kGalleryArrow{kGalleryBase, kHintIcon, kGalleryHighlight};
 
 constexpr Color kSlotText{0.7f, 0.85f, 1, 1}, kTank{0.84999907f, 0.84999907f, 0.84999907f, 1}, kHugeButton{0.5f, 1.1f, 2.2f, 1};
 
@@ -146,7 +143,7 @@ void CLowerScreenMenu::find_pop_up() {
     CDisplayObjectContainer* const pop_up = keep_part(m_pop_up, screen, "PopUpBotComposition");
     if (pop_up) pop_up->set_size({1, 1});
     center(keep_part(m_pop_up_message, pop_up, "PopUpMessage"));
-    find_button<CSprite>(m_pop_up_accept, pop_up, "ButtonSelectAccept", kPopUp);
+    find_button<CSprite>(m_pop_up_accept, pop_up, "ButtonSelectAccept", kPopUpButton);
     keep_part(m_amiibo_reader, screen, "AmiiboReader");
 }
 

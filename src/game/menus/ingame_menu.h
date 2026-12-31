@@ -58,7 +58,8 @@ class CIngameMenu : public CDisplayObjectContainer {
 
     enum StateNumber : int32_t { kResting = 1, kPlay = 2, kOptions = 3, kControlsPage = 5, kSureToLeave = 6, kPause = 7, kAbilitiesPage = 8, kStatusPage = 9, kWorldMapPage = 10,
                                  kNewAbilityPage = 11, kNewItemPage = 12,
-                                 kAmiiboPage = 16, kMarkersPage = 17, kLegendPage = 18, kRestartAtCheckpoint = 19, kRestartAtSave = 20, kAfterDeath = 25, kRide = 26 };
+                                 kAmiiboPage = 16, kMarkersPage = 17, kLegendPage = 18, kRestartAtCheckpoint = 19, kRestartAtSave = 20, kEndingMessage = 22, kAfterDeath = 25, kRide = 26,
+                                 kAfterEnding = 28 };
     enum PauseButton : int32_t { kPauseWorldMap, kPauseAmiibo, kPauseOptions, kPauseMarkers, kPauseLegend };   // in the order of their records
 
     ~CIngameMenu() override;
@@ -218,6 +219,10 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CDisplayObjectContainer> m_percent;           // +0x21AC, what was found in the area
     PartRef<CText> m_percent_text;                        // +0x21B0
     PartRef<CText> m_pins_text;                           // +0x21B4, how many marks she has put on the map
+    PartRef<CDisplayObjectContainer> m_pop_up;            // +0x21B8, a message in the middle of the lower screen, with a button below it
+    PartRef<CLabel> m_pop_up_message;                     // +0x21BC
+    MenuButton m_pop_up_accept;                           // +0x21C0
+    int32_t m_ending_message = 0;                         // +0x2538, which of the messages of state 22; the original has more there, about amiibo
     PartRef<CLabel> m_skip_text;                          // +0x225C, that START skips the cutscene
     PartRef<CDisplayObjectContainer> m_windows;           // +0x2260, over the whole upper screen: the two below
     MessageWindow m_message;                              // +0x2264
@@ -305,6 +310,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void find_background();
     void find_hud();
     void find_others();
+    void find_pop_up();
     void find_world_map();
     void find_list();
     void set_title(const char* text);                     // and makes room for it
@@ -352,8 +358,17 @@ class CIngameMenu : public CDisplayObjectContainer {
     void leave_play();                                    // @ 0x0049EE4C
     void step_play(float);                                // @ 0x0044F90C
     void go_on();                                         // @ 0x00471570
-    void leave_game();                                    // @ 0x004512BC
+    void leave_game(bool by_player);                      // to the title. @ 0x004512BC
     void ignore() {}                                      // @ 0x00453EC8, 0x00453ECC, 0x00472260
+    // States 28 and 22, in ingame_menu_ending.cpp.
+    void does_nothing() {}                                // @ 0x00471794, 0x0046FE1C
+    void change_at_once(float) { end_change(); }          // @ 0x0048EDF0, 0x0048BF9C
+    void step_after_ending(float);                        // @ 0x004762AC
+    void enter_ending_message();                          // @ 0x0046B718
+    void leave_ending_message();                          // @ 0x00454824
+    void step_ending_message(float seconds);              // @ 0x004708A8
+    void change_ending_message(float seconds);            // @ 0x00489928, 0x00485498
+    void accept_ending_message();                         // @ 0x00473FC0
     void change_play_a(float) { end_change(); }           // @ 0x00478D20
     void change_play_b(float seconds);                    // @ 0x0047265C
     void enter_after_death();                             // @ 0x0046AB58

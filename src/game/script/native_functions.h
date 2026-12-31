@@ -36,6 +36,11 @@ int show_end_game_credits(lua_State* L);             // @ 0x00234A08
 int is_credits_disabled(lua_State* L);               // @ 0x00232A88
 int show_credits(lua_State* L);                      // @ 0x00228470
 int add_credits_diorama(lua_State* L);               // @ 0x00231264
+int save_game_complete(lua_State*);                  // @ 0x0022FFB8
+int is_game_completed(lua_State* L);                 // @ 0x0022D8E4
+int set_game_completed_on_ridley_dead(lua_State* L); // @ 0x0024345C
+int get_game_completed_on_ridley_dead(lua_State* L); // @ 0x00242F10
+int go_to_main_menu(lua_State*);                     // @ 0x00229858
 
 // In music_functions.cpp.
 int play_music(lua_State* L);                        // @ 0x00224E10
@@ -250,6 +255,7 @@ int launch_message_power_up(lua_State* L);   // @ 0x00240798
 int launch_message_ability(lua_State* L);    // @ 0x00240690
 int launch_message_sequence(lua_State* L);   // @ 0x00236C40
 int set_music_and_sounds_in_menu(lua_State* L);   // @ 0x0023DDFC
+int main_menu_go_to_state(lua_State* L);     // @ 0x0022ED88
 int let_hud_follow(lua_State* L);            // @ 0x002439B0
 int force_metroid_radar(lua_State* L);       // @ 0x00243CF8
 int let_metroid_radar_go(lua_State* L);      // @ 0x00240D48
