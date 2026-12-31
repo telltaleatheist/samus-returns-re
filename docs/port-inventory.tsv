@@ -4578,12 +4578,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FBB34	3504	60			collision	high	read: tests a pair of shapes by their kinds	src/game/collision/shape_tests.cpp	shapes_in_space	
 001FC8E4	304	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
 001FCA14	356	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp turned_box_box	turned_boxes gamma_lightning_in_play	
-001FCB78	388	8			collision	likely	called only by 001FBB34 and what it calls			
+001FCB78	388	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp turned_box_turned_box	turned_boxes	
 001FCCFC	356	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp turned_box_circle	turned_boxes gamma_lightning_in_play	
 001FCE60	304	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space	
 001FCF90	304	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
 001FD0C0	280	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
-001FD1D8	356	8			collision	likely	called only by 001FBB34 and what it calls			
+001FD1D8	356	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp turned_box_capsule	turned_boxes	
 001FD33C	356	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp turned_box_segment	turned_boxes gamma_lightning_in_play	
 001FD4A0	280	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
 001FD5B8	280	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space	
@@ -4680,11 +4680,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00204F44	776	8			unknown	none	no evidence	src/game/math/matrix.cpp inverse	particle_files particle_files_real	
 0020524C	1400	12			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
 002057C4	1792	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp turned_box_meets_box	turned_boxes gamma_lightning_in_play	
-00205EC4	2068	4			collision	likely	called only by 001FBB34 and what it calls			
+00205EC4	2068	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	turned_boxes	
 002066D8	2116	4			collision	likely	related code 0.94, strength 3.4: neighbors, callers	src/game/collision/shape_tests.cpp	shapes_in_space	
 00206F1C	2048	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp turned_box_meets_circle	turned_boxes gamma_lightning_in_play	
 0020771C	1576	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space	
-00207D44	2048	4			collision	likely	called only by 001FBB34 and what it calls			
+00207D44	2048	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	turned_boxes	
 00208544	964	20			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
 00208908	1160	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space	
 00208D90	100				collision	likely	related code 0.89, strength 3.1: callers, neighbors	src/game/collision/shape.cpp	shape_boxes	

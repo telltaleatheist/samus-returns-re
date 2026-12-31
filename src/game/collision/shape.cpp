@@ -154,6 +154,9 @@ void CapsuleShape::scale(float by) {
 }
 
 float TurnedBoxShape::angle_at(const Matrix& place) const { return plus(within_a_turn(plus(0.0f, angles_of(place).z)), m_angle); }
+float TurnedBoxShape::angle_at(const Matrix& place, const Matrix& then) const {
+    return plus(within_a_turn(plus(within_a_turn(plus(0.0f, angles_of(place).z)), angles_of(then).z)), m_angle);
+}
 Bounds3 TurnedBoxShape::box(const Matrix& place) {
     const Vector2 middle = moved(m_middle, place);
     const float angle = angle_at(place);

@@ -39,5 +39,7 @@ void box_meets_capsule(const Bounds2& box, const Capsule& capsule, bool inside, 
 void turned_box_meets_segment(const TurnedBox& box, const Vector2& from, const Vector2& to, bool inside, Contacts& contacts);             // @ 0x0021022C
 void turned_box_meets_circle(const TurnedBox& box, const Circle& circle, bool inside, Contacts& contacts);                                // @ 0x00206F1C
 void turned_box_meets_box(const TurnedBox& box, const Bounds2& upright, bool inside, Contacts& contacts);                                 // @ 0x002057C4
+void turned_box_meets_capsule(const TurnedBox& box, const Capsule& capsule, bool inside, Contacts& contacts);                             // @ 0x00207D44
+void turned_box_meets_turned_box(const TurnedBox& a, const TurnedBox& b, bool inside, Contacts& contacts);                                // @ 0x00205EC4
 
 }  // namespace msr::game

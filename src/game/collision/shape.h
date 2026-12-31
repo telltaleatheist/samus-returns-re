@@ -96,6 +96,7 @@ class TurnedBoxShape : public Shape {                // @ 0x001D19E8
     Bounds3 box(const Matrix& place) override;       // @ 0x005DBA48
     void scale(float by) override;                   // @ 0x0054210C
     float angle_at(const Matrix& place) const;       // @ 0x00208D90, with the place's turn about z
+    float angle_at(const Matrix& place, const Matrix& then) const;   // the same with the turns of two places
     std::unique_ptr<Shape> copy() const override { return std::make_unique<TurnedBoxShape>(*this); }   // @ 0x005DBB10
 
     Vector2 m_middle{0, 0};                          // +0x44

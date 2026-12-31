@@ -70,7 +70,7 @@ A collider keeps the box around it (0x1ECE90) and whether it is old (+0x8E). Add
 
 ## How things are tested: the map
 
-The line is ported, and circles, boxes, capsules, lines and polygons against each other, and turned boxes against circles, boxes and lines; against capsules and each other they aren't. Sizes are in bytes, from `docs/port-inventory.tsv`.
+The line is ported, and circles, boxes, capsules, lines and polygons against each other, and turned boxes against all of them but polygons, for which there is no function. Sizes are in bytes, from `docs/port-inventory.tsv`.
 
 **A shape against the space: 0x1BD84C (1088)**, called by 43 functions (creatures, bosses, what Samus does). It takes the space, layers, a shape, its place, someone to tell (or none) and flags.
 It puts a box around the shape, goes along the tree, and for each collider that is on (+0x8A), shares a layer and isn't the shape itself, tests the pair. Then it does the same with the plain
@@ -91,6 +91,8 @@ were swapped. 16 functions call it, among them some of creatures and bosses, whi
 | **capsule** | | | | **none** | 0x1FD1D8 | 0x1FDC08 |
 | **turned box** | | | | | 0x1FCB78 | **none** |
 | **polygons** | | | | | | 0x1FDF10 |
+
+**Two turned boxes** are a slip of the original's (0x1FCB78): it turns the first by the places of both, one after the other, and the second not at all. It is right only as long as the second's place isn't turned. Ours does the same.
 
 A pair without a function never touches; nor does a shape made of others. Each function (190 to 420) works out where the two are and calls the one that does the sums:
 
@@ -206,7 +208,7 @@ Sizes are of what no earlier story has.
 | 2 | a shape against the space, the choice by pair, and lines, circles and boxes among themselves: 0x1BD84C, 0x1ECC44, 0x1FBB34 | 14.3, of which 3.5 is the swapping | written |
 | 3 | polygons with lines, circles, boxes and polygons, and a point inside: what a wall needs, with lines against lines | 10.5 | written |
 | 4 | capsules with everything, polygons included | 7.5 | written |
-| 5 | turned boxes with everything | 10.9 | written: lines, circles and boxes. Left: capsules and each other, 4.8 KB |
+| 5 | turned boxes with everything | 10.9 | written |
 | 6 | who is told: the nearest contact (0x6B93CC, 0x6B91C0, 0x6B9DB4), the ground under a thing (0x1F2B28), two things' colliders (0x1F3480), a wall between two points (0x158E4C) | 2.8 | written |
 
 2 needs nothing else. 3 needs 2; 5 needs 2; 6 needs 1 and 2. For a Samus who stands on the floor: all but 5. The
@@ -238,7 +240,6 @@ While its creature is frozen, a tag "Freeze In Frame" goes before the first of t
 
 ## What isn't ported
 
-- A turned box against a capsule (0x1FD1D8, 0x207D44) and against another (0x1FCB78, 0x205EC4). Each is named in the log once and counts as not touching.
 - Shapes made of others: always empty here, since no file can give one, so their box (0x5DBF4C) and scaling (0x542B4C) have nothing to do.
 - Not compared with the original: choosing walls with a blackboard to keep their name in (the third argument of 0x178FCC).
 
@@ -246,7 +247,7 @@ While its creature is frozen, a tag "Freeze In Frame" goes before the first of t
 kind of shape at three places each, and the shapes scaled and copied. `collision_spaces`: a random row of adding, moving, changing layers, taking out and choosing walls and camera shapes; both
 spaces' lists, groups and trees are the original's after each step. `colliders_by_action`: 700 creatures with drawn colliders, whose action changes among four drawn tags and none while they step, are renewed and are turned on and off; stood in for are the action's tags (0x1ED304, 0x1ED38C) and the way into the space (0x35ECA0). `lines_in_space`: 7,200 lines in drawn spaces with every
 kind of shape, many of them exactly at corners, ends and sides, of no length or not a number; every contact told, in its order, is the original's. `lines_in_levels`: 1,500 through the walls of
-five of the cartridge's levels. `turned_boxes`: 6,000 more with turned boxes among circles, boxes and lines. `shapes_in_space`: 6,000 circles, boxes and lines among others of their kind, with corners, sides and middles put exactly or nearly onto each other, some of
+five of the cartridge's levels. `turned_boxes`: 6,000 more with turned boxes among circles, boxes, lines, capsules and each other, some turned by their places; near half of them two at a time. `shapes_in_space`: 6,000 circles, boxes and lines among others of their kind, with corners, sides and middles put exactly or nearly onto each other, some of
 no size or not a number, with each flag. `shapes_and_polygons`: 6,000 more with polygons among them, of one corner to nine, open and closed, solid and not, with a tree and without; half of them two
 at a time without a space (0x1FBB34). `shapes_in_levels`: 1,000 of the cartridge's circles and boxes in the walls of five of its levels, made solid. `capsules_in_space`: 6,000 capsules, circles,
 boxes and lines among each other and 6,000 capsules and polygons, as the two before. `samus_in_levels`: 1,000 of the cartridge's three capsules in the walls of five of its levels. `contacts_found`: what the three listeners keep, the ground under things, pairs

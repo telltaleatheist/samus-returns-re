@@ -1,7 +1,6 @@
 #include "game/collision/shape_tests.h"
 
 #include <cmath>
-#include <cstdio>
 #include <utility>
 
 #include "crt/float_math.h"
@@ -78,9 +77,21 @@ void turned_box_box(const TurnedBox& box, const Shape& second, bool inside, Cont
     const auto& still = static_cast<const BoxShape&>(second);
     turned_box_meets_box(box, {still.m_least, still.m_most}, inside, contacts);
 }
+void turned_box_capsule(const TurnedBox& box, const Shape& second, bool inside, Contacts& contacts) {                // @ 0x001FD1D8
+    const auto& capsule = static_cast<const CapsuleShape&>(second);
+    turned_box_meets_capsule(box, {capsule.m_middle, capsule.m_half_length, capsule.m_radius}, inside, contacts);
+}
+void turned_box_turned_box(const TurnedBox& box, const Shape& second, bool inside, Contacts& contacts) {             // @ 0x001FCB78
+    const auto& still = static_cast<const TurnedBoxShape&>(second);
+    turned_box_meets_turned_box(box, {still.m_middle, still.m_across, still.m_up, still.m_size}, inside, contacts);
+}
 // The first of those, moved `by`, and turned as its place is.
 TurnedBox turned_at(const TurnedBoxShape& box, const Matrix& place, const Vector2& by) {
     return turned_box(plus(box.m_middle, by), box.angle_at(place), box.m_size);
+}
+// With another turned box the original turns the first by both places, and the other, which is as its file has it, by none.
+TurnedBox turned_at(const TurnedBoxShape& box, const Matrix& place, const Matrix& others, const Vector2& by) {
+    return turned_box(plus(box.m_middle, by), box.angle_at(place, others), box.m_size);
 }
 
 constexpr uint32_t both(ShapeKind a, ShapeKind b) { return static_cast<uint32_t>(a) + static_cast<uint32_t>(b); }
@@ -92,7 +103,6 @@ struct Pair {
     Sums sums;
     decltype(&polygons_meet_circle) with_polygons = nullptr;   // instead of sums, for polygons and another
     decltype(&turned_box_box) with_turned_box = nullptr;       // instead of sums, for a turned box and another that is still
-    const char* name = nullptr;                      // of one that isn't ported and has none of the three
 };
 constexpr Pair kPairs[] = {
     {both(ShapeKind::kSegment, ShapeKind::kCircle), ShapeKind::kSegment, Pair::kFirst, segment_circle},
@@ -111,15 +121,9 @@ constexpr Pair kPairs[] = {
     {both(ShapeKind::kTurnedBox, ShapeKind::kSegment), ShapeKind::kTurnedBox, Pair::kSecond, nullptr, nullptr, turned_box_segment},
     {both(ShapeKind::kTurnedBox, ShapeKind::kCircle), ShapeKind::kTurnedBox, Pair::kSecond, nullptr, nullptr, turned_box_circle},
     {both(ShapeKind::kTurnedBox, ShapeKind::kBox), ShapeKind::kTurnedBox, Pair::kSecond, nullptr, nullptr, turned_box_box},
-    {both(ShapeKind::kTurnedBox, ShapeKind::kCapsule), ShapeKind::kTurnedBox, {}, nullptr, nullptr, nullptr, "a turned box and a capsule"},    // 0x001FD1D8
-    {both(ShapeKind::kTurnedBox, ShapeKind::kTurnedBox), ShapeKind::kTurnedBox, {}, nullptr, nullptr, nullptr, "two turned boxes"},            // 0x001FCB78
+    {both(ShapeKind::kTurnedBox, ShapeKind::kCapsule), ShapeKind::kTurnedBox, Pair::kSecond, nullptr, nullptr, turned_box_capsule},
+    {both(ShapeKind::kTurnedBox, ShapeKind::kTurnedBox), ShapeKind::kTurnedBox, Pair::kSecond, nullptr, nullptr, turned_box_turned_box},
 };
-
-// Tells the log of each pair once.
-void say_not_ported(const Pair& pair) {
-    static bool said[std::size(kPairs)];
-    if (!std::exchange(said[&pair - kPairs], true)) std::fprintf(stderr, "Taken for not touching, as the test isn't ported: %s\n", pair.name);
-}
 
 struct Side { Vector2 from, to; };
 Side left_side(const Capsule& c) {                   // 0x00212EFC
@@ -386,13 +390,36 @@ void turned_box_meets_box(const TurnedBox& box, const Bounds2& upright, bool ins
     else if (turned_box_holds(box, upright.least)) contacts.add_inside(middle_of(upright.least, upright.most));
 }
 
+void turned_box_meets_capsule(const TurnedBox& box, const Capsule& capsule, bool inside, Contacts& contacts) {
+    const std::array<Vector2, 4> corners = corners_of(box);
+    for (uint32_t i = 0; i < 4; ++i) {
+        Contacts side;
+        segment_meets_capsule(corners[i], corners[(i + 1) % 4], capsule, false, side);
+        for (uint32_t j = 0; j < side.m_count; ++j) contacts.m_all[contacts.m_count++] = side.m_all[j];
+    }
+    if (contacts.m_count != 0 || !inside) return;
+    if (capsule_holds(capsule, box.middle)) contacts.add_inside(box.middle);
+    else if (turned_box_holds(box, capsule.middle)) contacts.add_inside(capsule.middle);
+}
+
+void turned_box_meets_turned_box(const TurnedBox& a, const TurnedBox& b, bool inside, Contacts& contacts) {
+    const std::array<Vector2, 4> corners = corners_of(b);
+    for (uint32_t i = 0; i < 4; ++i) {
+        Contacts side;
+        turned_box_meets_segment(a, corners[i], corners[(i + 1) % 4], false, side);
+        for (uint32_t j = 0; j < side.m_count; ++j) contacts.m_all[contacts.m_count++] = side.m_all[j];
+    }
+    if (contacts.m_count != 0 || !inside) return;
+    if (turned_box_holds(a, b.middle)) contacts.add_inside(b.middle);
+    else if (turned_box_holds(b, a.middle)) contacts.add_inside(a.middle);
+}
+
 uint32_t test_shapes(const Shape* a, const Matrix& a_place, const Shape* b, const Matrix& b_place, ShapeListener* listener, uint32_t flags) {
     if (!a || !b) return 0;
     const Pair* pair = nullptr;
     for (const Pair& each : kPairs)
         if (each.kinds == both(a->kind(), b->kind())) pair = &each;
     if (!pair) return 0;
-    if (pair->name) return say_not_ported(*pair), 0;
     const Matrix *first = &a_place, *second = &b_place;
     if (a->kind() != pair->leads) std::swap(a, b), std::swap(first, second), flags |= kOtherSide;
     if (pair->with_polygons) return pair->with_polygons(static_cast<const PolygonsShape&>(*a), *first, *b, *second, listener, flags);
@@ -401,7 +428,10 @@ uint32_t test_shapes(const Shape* a, const Matrix& a_place, const Shape* b, cons
     Contacts contacts;
     const Vector2 by{canonical(moved->rows[0][3] - still->rows[0][3]), canonical(moved->rows[1][3] - still->rows[1][3])};   // 0x0020A780
     const bool inside = !(flags & kOutlinesOnly);
-    if (pair->with_turned_box) pair->with_turned_box(turned_at(static_cast<const TurnedBoxShape&>(*a), *first, by), *b, inside, contacts);
+    if (pair->with_turned_box) {
+        const auto& box = static_cast<const TurnedBoxShape&>(*a);
+        pair->with_turned_box(b->kind() == ShapeKind::kTurnedBox ? turned_at(box, *first, *second, by) : turned_at(box, *first, by), *b, inside, contacts);
+    }
     else pair->sums(*a, *b, by, inside, contacts);
 
     if (!listener) return contacts.m_count != 0 ? kTouched | kEnough : 0;   // 0x00208EFC

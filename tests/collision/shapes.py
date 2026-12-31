@@ -4,7 +4,7 @@ is told, in its order, and the answer are compared.
 
 "plain": circles, boxes and lines, put so that their corners, sides and middles meet exactly or nearly, one inside the other, some of no size or not a
 number. "polygons": the same with polygons, open and closed, with a tree of edges and without, and half of the shapes tested two at a time by
-test_shapes (0x1FBB34). "capsules": capsules, circles, boxes and lines, then capsules and polygons. "turned": a turned box with circles, boxes and lines.
+test_shapes (0x1FBB34). "capsules": capsules, circles, boxes and lines, then capsules and polygons. "turned": turned boxes with circles, boxes, lines, capsules and each other, some of them turned by their places, half of them two at a time.
 "samus": the cartridge's capsules in the walls of five of its levels.
 "real": the cartridge's circles and boxes in the walls of five of its levels. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
@@ -110,8 +110,9 @@ def shape(rng, kind):
     return struct.pack("<3f", x, y, rng.choice((0, 3))) + data, [(a + x, b + y) for a, b in points]
 
 
-def at_place(x, y, z):
-    return struct.pack("<16f", 1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z, 0, 0, 0, 1)
+def at_place(x, y, z, turn=0):
+    c, s = math.cos(turn), math.sin(turn)
+    return struct.pack("<16f", c, 0 - s, 0, x, s, c, 0, y, 0, 0, 1, z, 0, 0, 0, 1)
 
 
 def answers(rng):
@@ -120,6 +121,7 @@ def answers(rng):
 
 def drawn(rng, polygons, plain=PLAIN, first=None):
     asked = contacts = 0
+    turned = lambda: rng.choice((0, 0, 0, math.pi / 6, rng.uniform(-4, 4))) if first else 0
     for turn in range(12):
         kinds = [POLYGONS if polygons and i % 2 else plain[i % len(plain)] for i in range(12)]
         if first:
@@ -132,7 +134,7 @@ def drawn(rng, polygons, plain=PLAIN, first=None):
         spots = []
         for i, (_, points) in enumerate(shapes):
             x, y = rng.randrange(-12, 13), rng.randrange(-12, 13)
-            both.do("p", i, more=at_place(x, y, rng.choice((0, 25))))
+            both.do("p", i, more=at_place(x, y, rng.choice((0, 25)), turned()))
             both.do("t", i, rng.random() < 0.6)
             both.do("a", i, 0)
             if polygons:
@@ -153,12 +155,12 @@ def drawn(rng, polygons, plain=PLAIN, first=None):
             at = [v + rng.choice((0, 0, 0, 0, 0, 0, 0, 1, -1, 1e-6, -1e-6, rng.uniform(-3, 3))) for v in (x - a, y - b)]
             if rng.random() < 0.02:
                 at[rng.randrange(2)] = rng.choice(lines.ODD)
-            place, how = at_place(*at, rng.choice((0, -7))), (rng.random() < 0.9) * 4 | rng.choice((0, 0, 0, 1, 2, 3))
+            place, how = at_place(*at, rng.choice((0, -7)), turned()), (rng.random() < 0.9) * 4 | rng.choice((0, 0, 0, 1, 2, 3))
             if polygons and rng.random() < 0.2:
                 both.do("n", other)
-            if polygons and rng.random() < 0.5:
+            if (polygons or first) and rng.random() < 0.5:
                 (x, y), (a, b) = spots[other][0], shapes[other][1][0]
-                both.do("y", which, other, how, place + at_place(x - a, y - b, rng.choice((0, 25))) + answers(rng))
+                both.do("y", which, other, how, place + at_place(x - a, y - b, rng.choice((0, 25)), turned()) + answers(rng))
             else:
                 both.do("z", which, 1 if turn < 6 else rng.choice(lines.ASKED), how, place + answers(rng))
             asked += 1
@@ -197,6 +199,6 @@ def real(rng, those=(0x6E74E0, 0x6E74B8), names=(b"CIRCLE", b"AABOX2D")):
 if __name__ == "__main__":
     space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     run = random.Random("shapes" if sys.argv[1] == "plain" else sys.argv[1])
-    modes = {"turned": lambda: drawn(run, False, first=b"OBOX2D"), "plain": lambda: drawn(run, False), "polygons": lambda: drawn(run, True), "real": lambda: real(run),
+    modes = {"turned": lambda: drawn(run, False, (b"SEGMENT2D", b"OBOX2D", b"CIRCLE", b"CAPSULE2D", b"AABOX2D", b"OBOX2D", b"CAPSULE2D"), first=b"OBOX2D"), "plain": lambda: drawn(run, False), "polygons": lambda: drawn(run, True), "real": lambda: real(run),
              "capsules": lambda: drawn(run, False, CAPSULES) + "; " + drawn(run, True, CAPSULES[:1]), "samus": lambda: real(run, (0x6E7508,), (CAPSULES[0],))}
     print(modes[sys.argv[1]]())
