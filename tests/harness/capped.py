@@ -12,11 +12,15 @@ that starts a session of its own too), and whatever was once seen in it and is s
 import argparse
 import ctypes
 import os
+from pathlib import Path
 import signal
 import subprocess
 import sys
 import threading
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from harness import crash_ends  # noqa: E402
 
 
 class _Usage(ctypes.Structure):   # rusage_info_v0, <sys/resource.h>
@@ -40,14 +44,14 @@ footprint_kb = _footprint_reader()
 
 
 class Capped:
-    def __init__(self, command, mem_gb, secs, **popen):
+    def __init__(self, command, mem_gb, secs, env=None, **popen):
         """`secs` is how long it may go without a call to still_going()."""
         self.mem_gb, self.secs = mem_gb, secs
         self.why = None       # why it was killed
         self.peak_gb = 0
         self._seen = {}       # pid: start time
         self._last = time.monotonic()
-        self.process = subprocess.Popen(command, start_new_session=True, **popen)
+        self.process = subprocess.Popen(command, start_new_session=True, env=crash_ends.environment(env), **popen)
         self._watcher = threading.Thread(target=self._watch, daemon=True)
         self._watcher.start()
 

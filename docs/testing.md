@@ -42,6 +42,11 @@ build/venv/bin/python tools/test_ledger.py run --all --reason "..." # everything
   `MSR_PICTURES=<folder> python3 tests/harness/capped.py --mem-gb 2 --secs 200 -- build/samus_in_play_probe`.
 - A crash is named by its signal and ends the program at once, so that macOS doesn't hold it for a crash report. The worker does it for
   differential tests; every test program has it built in (`tests/harness/quiet_crash.cpp`, put there by `CMakeLists.txt`; not on Windows).
+- On macOS everything that the ledger or `capped.py` starts gets the same from outside, whatever it is and what it starts itself: `tests/harness/crash_ends.py`
+  builds a small library and names it in `DYLD_INSERT_LIBRARIES`. It also catches SIGTRAP, which macOS raises when memory is given back
+  twice. No program changes by it, so no pass is lost. The system's own programs ignore it, and AddressSanitizer reports as before. If
+  its reports take for ever, `ASAN_OPTIONS=symbolize=0` leaves out the system's `atos`, which then hangs. A program started without the
+  two has only what is built into it: `msr_native` has nothing.
 
 - **Unicorn told to count instructions stops at each of them.** The tests of how Samus, the ball and creatures move, and of the Grapple Beam in her
   hand, run without that (`tests/harness/uncounted.py`): 2 to 45 seconds each, mostly three times as fast. An original that never returns then ends at

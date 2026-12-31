@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -327,7 +328,7 @@ class Scratch(unittest.TestCase):
         cls.addClassCleanup(cls.scratch.cleanup)
         cls.root = Path(cls.scratch.name).resolve()
         for file in ["tools/test_ledger.py", "shared/game_flags.txt", "CMakeLists.txt", "src/crt/arm_float.h", "src/game/base/string_id.h", "src/game/base/string_id.cpp",
-                     *(f"tests/harness/{f.name}" for f in (ROOT / "tests/harness").glob("*.py") if f.name != "test_harness.py")]:
+                     *(f"tests/harness/{f.name}" for f in (ROOT / "tests/harness").iterdir() if f.suffix in (".py", ".cpp") and f.name != "test_harness.py")]:
             (cls.root / file).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / file, cls.root / file)
         subprocess.run(["git", "init", "-q", cls.root], check=True)
@@ -954,6 +955,73 @@ class TheCap(unittest.TestCase):
                 self.assertLess(capped.footprint_kb(holder.pid), 600_000)
             finally:
                 holder.kill()
+
+
+# Goes wrong in the way it is asked to, but only while somebody handles the signal: else it says so and ends, so that it never stays behind.
+CRASHES = """#include <csignal>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <initializer_list>
+#include <sys/wait.h>
+#include <unistd.h>
+int main(int, char** asked) {
+    for (const int signal : {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP, SIGABRT}) {
+        struct sigaction now;
+        if (sigaction(signal, nullptr, &now) != 0 || now.sa_handler == SIG_DFL) return std::printf("nobody handles signal %d\\n", signal), 99;
+    }
+    const char* how = asked[1];
+    if (std::strncmp(how, "child ", 6) == 0) {
+        if (const pid_t child = fork()) {
+            int status = 0;
+            waitpid(child, &status, 0);
+            return WIFEXITED(status) ? WEXITSTATUS(status) : 98;
+        }
+        how += 6;
+    }
+    void* volatile taken = std::malloc(100);
+    if (std::strcmp(how, "frees twice") == 0) std::free(taken), std::free(taken);
+    if (std::strcmp(how, "traps") == 0) __builtin_debugtrap();
+    if (std::strcmp(how, "reads through null") == 0) return *static_cast<int* volatile>(nullptr);
+    if (std::strcmp(how, "aborts") == 0) std::abort();
+    return 97;
+}
+"""
+
+
+@unittest.skipUnless(sys.platform == "darwin", "only macOS holds a crashed program")
+class ACrash(Scratch):
+    """It ends a program that has no handler of its own at once, by hand and under the ledger."""
+
+    TESTS = "from harness.program import program\n\nfor how in {!r}:\n    program(how.replace(' ', '_'), script='tests/toy/crashes.py', arguments=[how])\n"
+    HOW = {"frees twice": ("SIGTRAP", "SIGABRT"), "traps": ("SIGTRAP",), "reads through null": ("SIGSEGV",), "aborts": ("SIGABRT",)}
+    HOW.update({f"child {how}": names for how, names in HOW.items()})
+    TESTS = TESTS.format(list(HOW))
+
+    def setUp(self):
+        super().setUp()
+        self.program = self.root / "crashes"
+        self.write("crashes.cpp", CRASHES)
+        subprocess.run(["c++", "-std=c++20", "-w", self.root / "crashes.cpp", "-o", self.program], check=True)
+        self.write("tests/toy/crashes.py", f"import subprocess, sys\nsys.exit(subprocess.run([{str(self.program)!r}, *sys.argv[1:]]).returncode)\n")
+
+    def test_by_hand(self):
+        subprocess.run([sys.executable, self.root / "tests/harness/capped.py", "--", "true"], capture_output=True)   # builds the library
+        for how, names in self.HOW.items():
+            started = time.time()
+            done = subprocess.run([sys.executable, self.root / "tests/harness/capped.py", "--secs", "20", "--", self.program, how],
+                                  capture_output=True, text=True, timeout=60, env={k: v for k, v in os.environ.items() if k != "DYLD_INSERT_LIBRARIES"})
+            with self.subTest(how):
+                self.assertIn(done.returncode, [getattr(signal, name) for name in names], done.stdout + done.stderr)
+                self.assertTrue(any(f"it crashed ({name})" in done.stderr for name in names), done.stderr)
+                self.assertLess(time.time() - started, 1.5)   # a second for the program, the rest for Python
+
+    def test_under_the_ledger(self):
+        code, said = self.run_all()
+        self.assertEqual(code, 1, said)
+        self.assertIn(f"0 ok, {len(self.HOW)} failed", said)
+        self.assertEqual(said.count("it crashed (SIG"), len(self.HOW), said)
+        self.assertNotIn("nobody handles", said)
 
 
 if __name__ == "__main__":
