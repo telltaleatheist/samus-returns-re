@@ -263,13 +263,13 @@ left 30
 right ground 40
 none 5
 right+y* x>-1540 60
-none message 900                # the scene of the first larva, whole, comes before it
-mark larva_message
+none scene 300
+none free 900                   # the scene of the first larva, whole. Without gift bags no message comes after it (docs/gift-bags.md)
+mark after_larva
 expect light
 
 # By the ball's tunnels to where energy is filled up
 none 20
-a* free 700
 none 5
 right 60
 left 1
