@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <optional>
 #include <random>
 #include <string>
 #include <vector>
@@ -69,19 +70,33 @@ void check(bool good, const std::string& what) {
 struct Told {
     gfx::DrawSettings settings;
     gfx::Draw draw;
+    std::optional<gfx::ScreenClear> clear;           // or one of these, only for a picture
+    std::optional<gfx::PictureCopy> copy;
 };
 struct Keeper : gfx::Renderer {
     std::vector<Told> told;
-    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({settings, draw}); }
+    bool for_picture = false;                        // the clears and the copies too, not the draws alone
+    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({settings, draw, {}, {}}); }
+    void clear(const gfx::ScreenClear& what) override {
+        if (for_picture) told.push_back({{}, {}, what, {}});
+    }
+    bool copy_picture(const gfx::PictureCopy& what) override {
+        if (for_picture) told.push_back({{}, {}, {}, what});
+        return for_picture;
+    }
 } keeper;
 
-// The level alone.
+// The level alone, over the color that the game clears it to, and with what glows.
 void save(const std::string& name) {
     if (!pictures) return;
     keeper.told.clear();
     reset_drawing(*g_frame_drawing->m_drawer);
     g_frame_drawing->m_drawer->tell_frame();
+    keeper.for_picture = true;
+    gfx::Renderer* const before = std::exchange(g_renderer, &keeper);
     g_frame_drawing->m_scene->m_passes[kPassWorld]->draw();
+    g_renderer = before;
+    keeper.for_picture = false;
     static gfx::GraphicsCard::Failure failure;
     static const auto card = gfx::GraphicsCard::open(&failure, true);
     if (!card) return check(false, "the graphics card opens");
@@ -89,8 +104,16 @@ void save(const std::string& name) {
     {
         gfx::SettingsRenderer renderer(card.get());
         renderer.draw_in(picture);
-        renderer.clear({false, true, true, {0.2f, 0.25f, 0.35f, 1}, 1});
+        renderer.clear({false, true, true, {0, 0, 0, 1}, 1});
         for (Told one : keeper.told) {
+            if (one.clear) {
+                renderer.clear(*one.clear);
+                continue;
+            }
+            if (one.copy) {
+                if (!renderer.copy_picture(*one.copy)) check(false, "a picture is copied");
+                continue;
+            }
             one.settings.changed = ~0u;
             renderer.draw(one.settings, one.draw);
         }

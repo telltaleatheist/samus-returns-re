@@ -209,7 +209,7 @@ In the emulator, 2026-12-30, by the same numbers read from both, the attacks cho
 - **The first swipe carries him farther in ours,** 662 units and not 525. Its action has him move times as much on single frames ("Tweak Displacement"), and the original's steps alternate between 0.0324 and 0.0334 seconds, ours are all 1/30.
   With such steps ours came to 548. So it is the step's length and no fault ([timing.md](timing.md), "Where a constant step differs").
 - **A new stage and its scene,** for the second and the third: slow time from 0.53 seconds on, the camera to the drops and back, how long the scenes take, where Samus stands and which way the fight's camera then sees, and the energy that she gets after `ridley3`. The first third of both scenes looks the same in pictures.
-- **Behind the sky, in `grabsamusridley`, ours is wrong:** where the camera sees past the end of the storm's sky, the original shows one flat dark green (29, 59, 9), ours a gray-blue (51, 64, 89). It can be seen in `ridley3` and `ridley4` too. Not mended.
+- **Behind the sky, in `grabsamusridley`:** where the camera sees past the end of the storm's sky, one flat dark green shows, as in the original. It is the color of the fog, which the screen is cleared to ([graphics.md](graphics.md), "The world's pass"): the look `RidleyCinematics` has 19, 34, 7, and the glow makes it 29, 59, 9 in the original and 29, 60, 11 in ours. It can be seen in `ridley3` and `ridley4` too.
 - **Not compared:** his tail, his death and `ridley4` ([emulator.md](emulator.md) says why), and what chance chooses.
 
 ## Tests
