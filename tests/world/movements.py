@@ -548,6 +548,10 @@ class Original(moves.Original):
             guest.put(game + 0x1848, wanted & 3)
             uc.mem_write(game + 0x1855, b"\1")
         self.begun = ""
+        if bits_of & 1:                                         # the glow of a change to the Spider Ball is still there
+            for each in self.effects[3:5]:
+                each.switch(1)
+        guest.put(ball + 0x194, areas)                          # its part for effects, of which nothing is read
         uc.mem_write(self.vector, bytes(32))
         guest.put(guest.STACK_TOP - 64, bits_of >> 4 & 1)
         guest.call(0x1EB4AC, game, self.vector, self.vector + 12, self.vector + 16)
@@ -571,7 +575,7 @@ class Original(moves.Original):
         found["changes"] += ball_plays != (bits_of & 1)
         found["places with room for her"] += has_room[0]
         after = int(ball_plays), byte(samus + 0x1C4), byte(ball + 0x1C4), word(game + 0x1848), word(self.moving + 0xBBC)
-        for at in (samus + 0x44, samus + 0x48, ball + 0x44, ball + 0x48, game + 0xF0, game + 0xF4, game + 0xFC, 0x76F240):      # none of it for the other steps
+        for at in (samus + 0x44, samus + 0x48, ball + 0x44, ball + 0x48, ball + 0x194, game + 0xF0, game + 0xF4, game + 0xFC, 0x76F240):      # none of it for the other steps
             guest.put(at, 0)
         self.ball_plays = ball_plays
         return [*self.lines(), "change" + bits(*said, *has_room, *apart, *after) + f" begins {self.begun}"]
@@ -1004,7 +1008,7 @@ def fades():
     its = named_effect()
     if its:
         seconds, start, end = (uc.reg_read(guest.arm.UC_ARM_REG_S0 + i) for i in range(3))
-        its.fade = seconds, start, end
+        its.fade = (seconds, start, end) if seconds else ()
         if guest.arg(2):
             its.switch(1)
     return 0
@@ -1071,7 +1075,7 @@ def changes(rng):
     guest.CALLED[0x1E1FF8], guest.CALLED[0x1EB828] = begins, lambda: 1      # and both are of a player's class
     uc.hook_del(guest.HOOKS.pop(0x1F2074))                      # the other modes answer for it
     uc.hook_add(guest.UC_HOOK_CODE, lets_play, begin=0x1E1470, end=0x1E1470)
-    answers_nothing(0x1F32FC, 0x1F2A60, 0x15CF18, *BALLS_LOOK)  # its effects end; whether edges hold her; creatures hear where the player was put
+    answers_nothing(0x1F2A60, 0x15CF18, *BALLS_LOOK)            # whether edges hold her; creatures hear where the player was put
     put_floats(0x791644, 42)                                    # the tunable "BFix position default tolerance"
     level = a_box(b"floor", b"GENERIC", 9000, 200)
     cave = a_floor((-600, -300), (-600, 700), (-500, 700), (-500, 100), (0, 100), (0, 130), (100, 130), (200, 100), (330, 180), (400, 180), (400, 420), (300, 420),

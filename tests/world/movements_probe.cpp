@@ -1087,6 +1087,7 @@ int main() {
                 lists.m_player_is_stepping = step.b & 128;
                 static SubAreas areas;
                 g_sub_areas = &areas, areas.m_crossing = step.b & 2 ? SubAreas::Crossing::kFaded : SubAreas::Crossing::kNone;
+                if (balls_look && step.b & 1) balls_look->held[3]->set_on(true), balls_look->held[4]->set_on(true);
                 const bool to_place = step.b & 4, forced = step.b & 8;
                 const auto how = static_cast<StandsUp>(step.b >> 8);
                 const StringId action = step.b & 32 ? StringId("mb2climb") : StringId();

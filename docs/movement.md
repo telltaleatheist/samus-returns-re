@@ -422,7 +422,7 @@ Both ways, the triggers that one stood in have the other in them, without anyone
 
 When she became the ball while she rose off a wall, the ball does so, too (+0x4D0), and nobody steers until the fall has lasted 0.06 seconds. Back to Samus it is handed on.
 
-**Left out:** the end of the ball's effects (0x1F32FC) as she stands up, and +0x208 of a movement, which is only set back.
+As she stands up the glow of the ball's change to the Spider Ball ends (0x1F32FC), or the rest of it would be there with the next ball. **Left out:** +0x208 of a movement, which is only set back.
 
 **Who asks for Samus:**
 

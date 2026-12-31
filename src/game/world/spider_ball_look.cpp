@@ -38,6 +38,14 @@ void CMorphBallMovement::show_part_of_spider(bool shown) const {
     if (auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater))) model->show_part(kPart, shown);
 }
 
+void CMorphBallMovement::end_change_of_look() const {
+    CFXComponent* const effects = effects_of(*entity);
+    if (!effects) return;
+    if (HeldEffect* const material = effects->effect(change_material)) material->m_object.fade_to(0, 0, 1, false, true);
+    effects->enable(change_material, false, false);
+    effects->enable(change_effect, false, false);
+}
+
 // Not while a Metroid drains her. Nor just after it was shaken off.
 void CMorphBallMovement::look_like_spider(bool on, bool flashes) {
     const auto* const life = dynamic_cast<const CLifeComponent*>(entity->way(Way::kLife));

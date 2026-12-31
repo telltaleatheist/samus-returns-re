@@ -4475,7 +4475,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F2A60	200	4			unknown	none	no evidence	src/game/world/trigger_component.cpp	triggers	
 001F2B28	924	20			samus	weak	related code 0.67, strength 2.5: callers, neighbors	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
 001F2EC4	1080	40		725	samus	high	file 725: reads its variable 0074D578	src/game/world/ball_movement.cpp quiet_rolling	samus_heard_in_play	
-001F32FC	116	8			unknown	none	no evidence			
+001F32FC	116	8			unknown	none	no evidence	src/game/world/spider_ball_look.cpp CMorphBallMovement::end_change_of_look	player_changes	
 001F3370	12	4	returns constant	903	world	high	file 903: reads its variable 0079A818			
 001F337C	260	12			world	likely	related code 0.86, strength 2.4: callers, neighbors	src/game/world/spawn_group.cpp CSpawnGroupComponent::ended	spawns	
 001F3480	328	8			world	likely	related code 0.85, strength 2.4: callers, neighbors	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	

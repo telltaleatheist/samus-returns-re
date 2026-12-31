@@ -181,6 +181,8 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     void shaken_off();                               // the Spider Ball lets go, and can't hold on for a second. In 0x00257D00
     static float turn_to(const Vector3& away);                       // about z, from straight up; what its effects are turned by
 
+    void end_change_of_look() const;                                 // or the rest of its glow would be there with the next ball. @ 0x001F32FC
+
  private:
     enum class Looks : uint8_t { kStays, kChanges, kFlashes };       // whether it looks like the Spider Ball, or no longer, as it changes its way
     // To another way of going about.

@@ -154,7 +154,6 @@ const StringId& stands_up_with(StandsUp how, bool on_ground, const StringId& act
     return how == StandsUp::kCrouched ? kCrouched : how == StandsUp::kUpright ? kUpright : kNone;
 }
 
-// Left out: the ball's effects (0x001F32FC).
 void become_samus(EntityLists& lists, const RoomForSamus* room, StandsUp how, const StringId& action) {
     constexpr float kLeastSpeed = 0.1f, kPushed = 150;
     CEntity* const samus = lists.m_first_player.get();
@@ -192,6 +191,7 @@ void become_samus(EntityLists& lists, const RoomForSamus* room, StandsUp how, co
         hers.ground_changed();
     }
     if (Touch ground; on_ground && ground_under(hers, hers.collider(), place, nullptr, &ground)) hers.keep_touch(ground);
+    if (const auto* const rolled = dynamic_cast<const CMorphBallMovement*>(&its)) rolled->end_change_of_look();
     hand_over_triggers(ball, *samus);
 }
 
