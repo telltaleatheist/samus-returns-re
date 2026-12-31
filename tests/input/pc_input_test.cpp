@@ -474,6 +474,15 @@ void the_settings_file(const std::string& folder) {
     CHECK(load_settings(path, &problems).language == 8 && problems.empty());
     std::ofstream(path) << "[game]\nlanguage = 'latin'\n";
     CHECK(load_settings(path, &problems).language == 1 && problems.size() == 1 && problems[0].key == "settings.bad_language");
+    // [gifts] bags: none where nothing says otherwise, and a new file doesn't name it.
+    CHECK(read.gifts == GiftSetting::kNone);
+    for (const auto& [name, way] : {std::pair{"none", GiftSetting::kNone}, {"play", GiftSetting::kPlay}, {"all", GiftSetting::kAll}}) {
+        problems.clear();
+        std::ofstream(path) << "[gifts]\nbags = '" << name << "'\n";
+        CHECK(load_settings(path, &problems).gifts == way && problems.empty());
+    }
+    std::ofstream(path) << "[gifts]\nbags = 'some'\n";
+    CHECK(load_settings(path, &problems).gifts == GiftSetting::kNone && problems.size() == 1 && problems[0].key == "settings.bad_gifts");
     // [video] vsync: true where nothing says otherwise.
     CHECK(read.vsync);
     problems.clear();

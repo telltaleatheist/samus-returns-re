@@ -249,6 +249,7 @@ class GameObject {
 };
 
 extern GameObject* g_game;   // @ 0x0076F314
+extern std::function<void(Blackboard& saved)> g_before_finished_save;   // ours: may add to the last save as its game was finished, before it is written once more
 
 // What others ask of it, there or not.
 float game_speed();                // its +0x374

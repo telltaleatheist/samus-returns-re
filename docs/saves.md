@@ -22,7 +22,7 @@ the profile (0x26E958, 0x59FD80, 0x59FDD4). No file has a sum or a length, so a 
 
 ## What ours does
 
-The game's own files are the same, byte for byte, so a save can go either way. The rest is different, so that nothing that happens during a save costs the one before:
+The game's own files are the same, byte for byte, so a save can go either way. Only with gift bags (`[gifts] bags`, off by itself) the last save has one section more, `GIFT_BAGS` ([gift-bags.md](gift-bags.md)). The rest is different, so that nothing that happens during a save costs the one before:
 
 | In the folder `save` | What it is |
 |---|---|

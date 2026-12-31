@@ -383,6 +383,8 @@ add_library(msr_game STATIC
   src/game/minimap/minimap_signs.cpp
   src/game/script/minimap_functions.cpp
   src/upgrades/behind_map.cpp
+  src/upgrades/gift_bags.cpp
+  src/upgrades/gift_order.cpp
   src/upgrades/loudness_page.cpp
   src/upgrades/lower_screen_buttons.cpp
   src/upgrades/map_cursor.cpp
@@ -754,6 +756,8 @@ add_executable(saved_boards_test EXCLUDE_FROM_ALL tests/engine/saved_boards_test
 target_link_libraries(saved_boards_test PRIVATE msr_game)
 add_executable(saves_test EXCLUDE_FROM_ALL tests/engine/saves_test.cpp)
 target_link_libraries(saves_test PRIVATE msr_data msr_platform)
+add_executable(gift_order_test EXCLUDE_FROM_ALL tests/engine/gift_order_test.cpp)
+target_link_libraries(gift_order_test PRIVATE msr_data msr_platform)
 add_executable(step_pacer_test EXCLUDE_FROM_ALL tests/engine/step_pacer_test.cpp)
 target_link_libraries(step_pacer_test PRIVATE msr_clock)
 add_executable(loop_order_probe EXCLUDE_FROM_ALL tests/engine/loop_order_probe.cpp)
@@ -1215,6 +1219,9 @@ target_include_directories(ending_in_play_probe PRIVATE tests/graphics)
 add_executable(ways_to_play_in_play_probe EXCLUDE_FROM_ALL tests/world/ways_to_play_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ways_to_play_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ways_to_play_in_play_probe PRIVATE tests/graphics)
+add_executable(gift_bags_in_play_probe EXCLUDE_FROM_ALL tests/world/gift_bags_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(gift_bags_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(gift_bags_in_play_probe PRIVATE tests/graphics)
 add_executable(file_options_in_play_probe EXCLUDE_FROM_ALL tests/world/file_options_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(file_options_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(file_options_in_play_probe PRIVATE tests/graphics)

@@ -28,6 +28,8 @@ constexpr const char* kVsync = "vsync";
 constexpr const char* kBloom = "bloom";
 constexpr const char* kMessages = "messages";
 constexpr const char* kSound = "sound";
+constexpr const char* kGifts = "gifts";
+constexpr const char* kBags = "bags";
 constexpr const char* kGameSection =
     "# Settings for the Metroid: Samus Returns rebuild. Delete a line, or this whole file, to go back to the default.\n"
     "\n"
@@ -93,6 +95,7 @@ struct Language {
     const char* name;
     int console;   // the 3DS's number for it
 };
+constexpr std::pair<const char*, GiftSetting> kGiftWays[] = {{"none", GiftSetting::kNone}, {"play", GiftSetting::kPlay}, {"all", GiftSetting::kAll}};   // not in a new file yet: it would keep the default of today
 constexpr Language kLanguages[] = {{"japanese", 0}, {"english", 1}, {"french", 2}, {"german", 3}, {"italian", 4}, {"spanish", 5}, {"dutch", 8}};
 
 struct NumberSetting {
@@ -446,6 +449,12 @@ void read_language(const Line& read, const std::string& at, const std::string& k
     problems->push_back({"settings.bad_language", {{"line", at}, {"key", key}}});
 }
 
+void read_gift_way(const Line& read, const std::string& at, const std::string& key, GiftSetting* out, std::vector<Message>* problems) {
+    for (const auto& [name, way] : kGiftWays)
+        if (read.text && *read.text == name) return void(*out = way);
+    problems->push_back({"settings.bad_gifts", {{"line", at}, {"key", key}}});
+}
+
 void read_switch(const std::string& line, const Line& read, const std::string& at, const std::string& key, bool* out, std::vector<Message>* problems) {
     const std::string value = trim(line.substr(read.value, line.find('#', read.value) - read.value));
     if (value == "true" || value == "false")
@@ -523,13 +532,14 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             const std::string key = table.empty() ? read.name : table + "." + read.name;
             const bool dump = table == kTable && read.name == kDump, vsync = table == kVideo && read.name == kVsync, bloom = table == kVideo && read.name == kBloom;
             const bool language = table == kTable && read.name == kLanguage;
+            const bool gifts = table == kGifts && read.name == kBags;
             const PlaceSetting* const place = place_named(table, read.name);
             const MapSetting* const map = map_named(table, read.name);
             const bool small = table == kMapTable && read.name == kSmall;
             const SoundSetting* const sound = sound_named(table, read.name);
             const ViewSetting* const view = view_named(table, read.name);
             bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "wide" ? &settings.view.wide : read.name == "hud" ? &settings.view.hud : nullptr;
-            if (!dump && !vsync && !bloom && !language && !place && !map && !small && !sound && !view && !view_switch && !is_control_setting(table, read.name))
+            if (!dump && !vsync && !bloom && !language && !gifts && !place && !map && !small && !sound && !view && !view_switch && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
             else if (!seen.insert(key).second)
                 problems->push_back({"settings.repeated_key", {{"line", at}, {"key", key}}});
@@ -551,6 +561,8 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
                 read_switch(line, read, at, key, &settings.bloom, problems);
             else if (language)
                 read_language(read, at, key, &settings.language, problems);
+            else if (gifts)
+                read_gift_way(read, at, key, &settings.gifts, problems);
             else if (!dump)
                 read_control(line, read, table, at, &settings.controls, problems);
             else if (read.text)

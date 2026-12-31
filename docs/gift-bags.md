@@ -1,6 +1,6 @@
 # Gift bags
 
-The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is the groundwork: what the original has, where ours stands, and a cut into stories. **None of it is written yet.** Read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31; nothing was run for it.
+The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is what the original has, where ours stands, and a cut into stories. **Written so far:** the counting and keeping ("What is written"); nothing of it is seen in the game yet, and the setting is "none" by itself. The original was read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31, without running it.
 
 ## Decided, suggested, open
 
@@ -75,9 +75,40 @@ The original has no refill among its gifts. But all that ours need is there: `CU
 
 The pulse should be only in the menu, as decided. After the first larva the original says that the amiibo option is unlocked: that text must be ours, or not come at all while there are no bags.
 
+## What is written
+
+`src/upgrades/gift_order.h` has the numbers and the section in the save, `src/upgrades/gift_bags.h` the step in the game that runs. **All numbers are in one table** at the top of `gift_order.cpp`: the half hour, how many bags of each kind, and among which bags a permanent one lies.
+
+| | bags | where |
+|---|---|---|
+| energy, missiles | 7 each | anywhere |
+| super missiles, Aeion, the Metroid finder | 2 each | anywhere |
+| power bombs | 1 | anywhere |
+| the three Reserve Tanks | 1 each | among the first 10 |
+| Fusion Mode, the Gallery's three parts | 1 each | bags 11 to 20 |
+
+- **`[gifts] bags`** ([config.md](config.md)) is `'none'`, `'play'` or `'all'`. With `'none'` nothing is read or written. `'all'` does nothing yet.
+- **Each step in play** compares what is due by the time played with what was given (`GiftBags::step`). While the board takes no values, the bag waits for a later step.
+- **In place of what she can't use yet,** and of a permanent gift that is there already, come energy and missiles in turn. After the order's end its common bags come again in the same order.
+- **As the game is finished** the last save gets a mark (`g_before_finished_save`), and going on from it brings all permanent gifts that are missing. So they are had by going on with the file, not on the title.
+- **The shuffling has its own numbers** (`GiftRandom`), seeded by the clock. The game's (`crt::random`) aren't touched.
+
+| in the section `GIFT_BAGS` | |
+|---|---|
+| `Version` | 1. A section with a higher one is left as it is, byte for byte, and no bags come in that game |
+| `Order` | a letter for each bag |
+| `Given` | how many were given |
+| `Energy`, `Missiles`, ..., `Music` | how many of that kind wait |
+| `LookedAt` | the letters of the kinds that were looked at |
+| `Finished` | the ending's gifts are still to come |
+
+**A damaged section never costs a save.** Each value is taken only if it has the right kind and can be true. What can't is made anew: a number of a kind is 0, the number that was given is what is due, and the order is shuffled again. Then every permanent gift that should have come and isn't there comes again, so at worst some refills are lost. The log says so. The rest of the save isn't touched.
+
+**Tests:** `gift_order` has the order, the times, a time that goes back, the file, 216 damaged sections, a later version and the game's random numbers. `gift_bags_in_play` has the same in the game: `'none'`, an old save, the way back that a death takes, the last save, a copied file, a new game over the old one, and going on after the ending. The time is set there, not waited for.
+
 ## Keeping our own counts
 
-**Suggested: a section of our own in the game's blackboard,** beside `GAME`, with the order of the bags, how many were given, how many of each common kind are left, which permanent ones wait, and which kinds were looked at.
+**A section of our own in the game's blackboard,** beside `GAME`:
 
 - **It goes along by itself** with checkpoint, death, save and copy, as the time does: these take over whole sections (`take_from`, `copy_from`). A new game empties the board, so it begins its own count. It has to be marked as changed when it is written, as `Blackboard::set` does.
 - **What we have now can read it.** A file is a count of sections, each with its id; `Blackboard::read` adds each one, known or not, and writes it back. A section that no package names goes into the default package's file. By the code the original does the same (0x24C0F4, 0x1A4534), so the save should go back to a console; that wasn't tried.
@@ -94,7 +125,7 @@ Until the last one the setting stays at "none" by itself, so that nobody finds a
 
 | | story | points | what a player gets |
 |---|---|---|---|
-| 1 | Bags are counted and kept: the order, the half hours, the section, the setting. Tests with death, reload, copy, an old save, and "none" byte for byte | 3 | nothing to see yet |
+| 1 (written) | Bags are counted and kept: the order, the half hours, the section, the setting. Tests with death, reload, copy, an old save, and "none" byte for byte | 3 | nothing to see yet |
 | 2 | The page behind the second button, with the refills | 5 | the first bags: a refill for whenever it is needed |
 | 3 | The button's number and pulse, and our own text after the first larva | 2 | sees that something waits |
 | 4 | Reserve Tanks fill her up, and their bag asks before it goes in | 3 | a second chance at no energy, and no empty launcher |

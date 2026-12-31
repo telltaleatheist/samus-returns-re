@@ -106,6 +106,7 @@ class Blackboard {
     // Adds the sections of such a file. False for one that is cut off or damaged, and then none is added.
     bool read(data::FileReader& from);              // @ 0x0024C0F4
     void lock(bool locked) { locked_ = locked; }    // inline at 0x00143A1C, 0x0013081C
+    bool is_locked() const { return locked_; }
 
     // A package is made anew each time, also when there is one of that name.
     SectionPackage& add_package(const StringId& name, std::span<const uint32_t> ids);   // @ 0x0024B2C4

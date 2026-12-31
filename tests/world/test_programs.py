@@ -677,5 +677,6 @@ program("audio_component", target="audio_component_probe", script="tests/world/a
 program("credits_in_play", target="credits_in_play_probe", needs=["MSR_DUMP"])
 program("ending_in_play", target="ending_in_play_probe", needs=["MSR_DUMP"])
 program("ways_to_play_in_play", target="ways_to_play_in_play_probe", needs=["MSR_DUMP"])
+program("gift_bags_in_play", target="gift_bags_in_play_probe", needs=["MSR_DUMP"])
 program("file_options_in_play", target="file_options_in_play_probe", needs=["MSR_DUMP"])
 program("gallery_in_play", target="gallery_in_play_probe", needs=["MSR_DUMP"])

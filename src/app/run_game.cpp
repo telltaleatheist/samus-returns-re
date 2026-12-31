@@ -44,6 +44,7 @@
 #include "game/world/surrounding_sounds.h"
 #include "platform/clock/step_wait.h"
 #include "platform/system/close_request.h"
+#include "upgrades/gift_bags.h"
 #include "upgrades/loudness_page.h"
 #include "upgrades/lower_screen_buttons.h"
 #include "upgrades/map_view.h"
@@ -70,7 +71,7 @@ void take_events(PcInput& input, OverGame* over) {
 }  // namespace
 
 RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, gfx::GameWindow* window, MadeUpInput* made_up, const MapSettings& map, const ViewSettings& view_settings,
-                   OverGame* over, audio::SoundDevice* sound_device, const SoundSettings& sound_settings) {
+                   OverGame* over, audio::SoundDevice* sound_device, const SoundSettings& sound_settings, GiftSetting gift_setting) {
     crt::set_game_float_mode();
     file::Registry& files = packed_files.devices;
 
@@ -144,6 +145,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     auto map_view = std::make_unique<MapView>(map);
     auto one_view = std::make_unique<OneView>(view_settings);
     auto loudness = std::make_unique<LoudnessPage>(sound_settings);
+    auto gift_bags = std::make_unique<GiftBags>(gift_setting);
     if (window)
         window->draw_over = [&map_view, &one_view, &loudness, window, over](gfx::Renderer& renderer, const gfx::Rect& view, int height) {
             const ViewRect at{view.x, view.y, view.width, view.height};
@@ -169,6 +171,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     bool lay_over = false;           // at the step before: the game itself may open it since
     game::run_main_loop(game::run_frame, [&] {
         sound.step();
+        gift_bags->step();
         do {   // the whole map holds the game still, also as a Teleport Station is chosen on it, and so does what is over all: its next frame comes once they are closed
             one_view->step(*map_view);   // by what was just drawn, before it is shown
             wait_for_step(pacer, host);
@@ -209,6 +212,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::g_open_controls_page = nullptr;
     if (window)
         window->draw_over = nullptr;
+    gift_bags.reset();
     loudness.reset();
     map_view.reset();
     one_view.reset();

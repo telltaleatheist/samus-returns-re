@@ -293,7 +293,7 @@ int main(int argc, char** argv) {
             if (!sound_device)
                 say(stderr, {"app.no_sound", {{"detail", detail}}});
         }
-        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get(), settings.map, settings.view, controls_page.get(), sound_device.get(), settings.sound);
+        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get(), settings.map, settings.view, controls_page.get(), sound_device.get(), settings.sound, settings.gifts);
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
         say(stdout, {"app.frames_done", {{"frames", std::to_string(ran.frames)}, {"seconds", seconds}}});

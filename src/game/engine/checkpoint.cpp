@@ -37,6 +37,8 @@ const StringId kShared[] = {StringId("ITEM_RESERVE_TANK_LIFE_ACTIVE"), StringId(
 
 }  // namespace
 
+std::function<void(Blackboard&)> g_before_finished_save;
+
 Blackboard& GameObject::kept(Kept which) {
     Blackboard* const boards[] = {&m_board, &m_checkpoint_board, &m_saved_board, &m628};
     return *boards[uint32_t(which)];
@@ -121,6 +123,7 @@ bool GameObject::save(const String& key, const String& start_point, bool same_to
 void GameObject::save_as_finished() {
     m_profile_board.set(kSettings.hash(), kFinished, true);
     m_profile_board.set(kSettings.hash(), StringId("CreditsNotSeenAfterUnlocked"), true);
+    if (g_before_finished_save) g_before_finished_save(m_saved_board);
     saving().finish();
     saving().tell();
     write_save({});

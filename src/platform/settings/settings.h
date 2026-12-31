@@ -54,6 +54,9 @@ struct SoundSettings {
     int all = 100, music = 100, effects = 100;   // how loud, in percent of the game's own
 };
 
+// How the gifts that the original has for amiibo are had (docs/gift-bags.md).
+enum class GiftSetting { kNone, kPlay, kAll };   // as the original without a figure; won by playing; all open
+
 struct Settings {
     std::string dump;   // [game] dump: the player's dump, "" when none is chosen
     int language = 1;   // [game] language, by the number the 3DS has for it: 1 is English
@@ -64,6 +67,7 @@ struct Settings {
     MapSettings map;            // [map]
     ViewSettings view;          // [view]
     SoundSettings sound;        // [sound]
+    GiftSetting gifts = GiftSetting::kNone;   // [gifts] bags
 };
 
 // Reads the file, writing the commented default one first when there is none. What is wrong in it goes to `problems`,
