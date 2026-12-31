@@ -31,7 +31,7 @@ Three, by the share of his life that is left: `m_fStage2LifePct` and `m_fStage3L
 
 **A new stage** (0x349C74): his color changes, an action begins, on foot or in the air, and Samus can't be hurt or do anything. As the action's tag "Ridley Stage Cutscene Raw" comes, or if it is there already, 0x348544 puts him on the ground (from the second stage on) and calls the script's `OnRidleyPresetChange` with the number of the stage. That launches `ridley2` or `ridley3`.
 
-**What brings the tag's part about without the tag** is his camera, `RIDLEYPRESETCHANGE`: event 2 at frame 16 of the action begins it, and it sets +0xB25 after 1.85 seconds (0x421C44) or at its end (0x421DCC), which his next step takes for 0x348544. The camera isn't ported, so ours counts these seconds itself. In play Samus can do nothing for 71 steps (seen), and he comes down where he is. A change from the second to the third stage leaves his time on foot as it was.
+**What brings the tag's part about without the tag** is his camera, `RIDLEYPRESETCHANGE`: event 2 at frame 16 of the action begins it, and it sets +0xB25 after 1.85 seconds (0x421C44) or at its end (0x421DCC), which his next step takes for 0x348544. For the first 0.85 of them time goes at a fifth (0x4212AC, 0x421D50), and the camera goes over to him. The camera isn't ported, so ours slows the time and counts these seconds itself, and the picture stays with Samus. In play Samus can do nothing for 71 steps (seen), and he comes down where he is. A change from the second to the third stage leaves his time on foot as it was.
 
 **He gets redder** with the life that he loses in a stage (0x349DE4), on two materials, in steps of a set size. Green and blue go up from what he has unhurt toward 1, by 0.8 of the share that he has lost, half of that on the second material; in the picture his purple turns to red (seen). Not while his action has "Ignore Color Change". Each stage begins with his own colors again: they come back within 0.75 seconds, by event 44 of its action.
 
@@ -121,6 +121,17 @@ The rows are those of [area10.md](area10.md), "What is missing".
 - **17, the fire:** what 16 makes, his mouth's place, and the Zeta's ball of fire for the two movements.
 - **18, the grab and the draining:** rule 2; events 6, 94 and 174; `CRidleyAttackComponent`'s first half, which holds Samus instead of hurting her; the Baby.
 - **19, from stage to stage:** the scenes, his camera with what event 2 does, event 23, his death.
+
+## Beside the original
+
+In the emulator, 2026-12-30, by the same numbers read from both, the attacks chosen by hand.
+
+- **The same:** the scene `ridley1` (the camera's place, direction and field, Samus and the Baby, the cuts), his flight, his distance to Samus and his speed, the stomp, take-off, landing and walk to a unit or two, the flash,
+  the colors by the life he has lost, the Baby in his hand, how far each thing throws Samus, and the 1.85 seconds at a new stage.
+- **The first swipe carries him farther in ours,** 662 units and not 525. Its action has him move times as much on single frames ("Tweak Displacement"), and the original's steps alternate between 0.0324 and 0.0334 seconds, ours are all 1/30.
+  With such steps ours came to 548. So it is the step's length and no fault ([timing.md](timing.md), "Where a constant step differs").
+- **Missing in ours:** the camera at a new stage and the scenes `ridley2` and `ridley3`. After `ridley3` the original has the Baby free beside Samus; in ours it stays far off. Samus's life was full again 0.4 seconds after that scene: not explained.
+- **Not compared:** what is missing yet, and what chance chooses.
 
 ## Tests
 

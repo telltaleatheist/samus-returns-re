@@ -130,6 +130,7 @@ back out, so slow motion does not affect them. 0x2D4EE0 and 0x2D54F8 (free camer
 | slow frames, up to 100 ms | one long step: longer collision sweeps, input read less often | several normal steps, or none owed | **Yes**: smoother and quicker to respond in heavy scenes |
 | frames over 100 ms | game time is lost | lost beyond our own stall limit | Only as a short hitch |
 | pushing out of walls (0x543E5C) | limit fixed at 1/30, step varies | limit and step agree | No |
+| an action that moves its creature times as much on single frames (Ridley's first swipe) | 525 units, seen in the emulator | 662 | **Hardly**: he comes a little farther. With steps of 0.0324 and 0.0334 s ours came to 548 |
 | random rolls | one set per step, so the count varies with load | steady count | No. The original's sequence already varies from run to run on this point |
 
 The 0.5 s row shows a trap: at exactly 1/30, waits that are whole numbers of steps land on the edge, and float rounding decides whether

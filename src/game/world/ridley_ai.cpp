@@ -12,6 +12,7 @@
 #include "game/collision/collider.h"
 #include "game/collision/plane.h"
 #include "game/combat/damage_source.h"
+#include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/held_model.h"
@@ -252,12 +253,14 @@ void CRidleyAIComponent::put_away() {
 }
 
 void CRidleyAIComponent::step(float delta) {
-    constexpr float kShown = 0.85f + 1.0f;           // seconds, in 0x00421C44
+    constexpr float kSlowFor = 0.85f, kShown = kSlowFor + 1.0f;   // seconds, in 0x00421240 and 0x00421C44
     CBossAIComponent::step(delta);
     step_target(delta);
     step_ways(delta);
     if (m_shown_for >= 0) {
-        m_shown_for = canonical(m_shown_for + canonical(delta / g_time_speed));
+        const float before = m_shown_for;
+        m_shown_for = canonical(before + canonical(canonical(delta / g_time_speed) / game_speed()));
+        if (before <= kSlowFor && m_shown_for > kSlowFor) g_game->ease_speed(1.0f, 0);
         if (m_shown_for >= kShown) m_shown_for = -1.0f, m_stage_was_seen = true;
     }
     if (std::exchange(m_stage_was_seen, false)) begin_stage();
@@ -416,7 +419,7 @@ void CRidleyAIComponent::happened(int16_t kind, NamedValues* arguments) {
         DrawnModel* const drawn = model_of(*entity);
         for (int i = 0; drawn && i < 2; ++i) drawn->change_mix_color(kShowsLoss[i], 0, m_colors[i], kFades);
     }
-    if (kind == 2) m_shown_for = 0;
+    if (kind == 2) m_shown_for = 0, g_game->ease_speed(0.2f, 0);   // 0x004212AC
     if (kind == 11 && arguments) follow_up(*arguments);
     if (kind == 181) go_over_to(State::kFlying);
     if (kind != 157) return;                         // his turn is over: he looks straight to his side

@@ -8,7 +8,7 @@ namespace msr::gfx {
 
 // What a draw may ask for that ours can't do. A draw that asks is left out, counted and named: never drawn wrongly.
 enum class Missing : uint8_t {
-    kProgram, kVertices, kTextureKind, kTextureFormat, kTextureOff, kSmallerSizes, kLightColors, kMixing,
+    kProgram, kVertices, kTextureKind, kTextureFormat, kNoTexture, kSmallerSizes, kLightColors, kMixing,
     kTooManyLights, kSpotLights, kLightShadows, kBumps, kGeometryFactors, kLightTables,
     kStencil, kBlending, kDepthWrites, kCount
 };
@@ -37,7 +37,7 @@ int unreadable_size(const DrawSettings& settings, int unit);
 // Whether a stage mixes one of the lights' two colors.
 bool takes_light(const DrawSettings& settings);
 
-// Which of the three textures the mixing reads: a bit each.
+// Which of the three textures the mixing reads: a bit each. One that is off isn't read: it gives 0.
 uint32_t textures_read(const DrawSettings& settings);
 
 // The draw in a picture `height` high. Only for one that find_missing has nothing to say of.

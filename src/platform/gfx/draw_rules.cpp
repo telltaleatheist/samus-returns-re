@@ -225,6 +225,7 @@ PixelNumbers make_pixel_numbers(const DrawSettings& s) {
     p.alpha_test[2] = s.alpha_test.reference;
     for (int i = 0; i < 3; ++i) {
         const TextureUnit& t = s.textures[i];
+        if (!on(s, i)) continue;   // it gives 0, 0, 0, 0, as GraphicsCard's unread texture does
         to_floats(t.border, p.borders[i]);
         p.looks[i][0] = float(t.width);
         p.looks[i][1] = float(t.height);
@@ -277,7 +278,7 @@ void set_lights(const Lighting& l, LightTables& tables, LightNumbers& n) {
 
 const char* message_key(Missing missing) {
     static constexpr const char* kKeys[] = {
-        "not_drawn.program", "not_drawn.vertices", "not_drawn.texture_kind", "not_drawn.texture_format", "not_drawn.texture_off",
+        "not_drawn.program", "not_drawn.vertices", "not_drawn.texture_kind", "not_drawn.texture_format", "not_drawn.no_texture",
         "not_drawn.smaller_sizes", "not_drawn.light_colors", "not_drawn.mixing",
         "not_drawn.too_many_lights", "not_drawn.spot_lights", "not_drawn.light_shadows", "not_drawn.bumps", "not_drawn.geometry_factors", "not_drawn.light_tables",
         "not_drawn.stencil", "not_drawn.blending", "not_drawn.depth_writes"};
@@ -297,7 +298,7 @@ uint32_t textures_read(const DrawSettings& settings) {
     for (const Stage& stage : settings.stages)
         each_input(stage, [&](uint8_t source, bool) {
             if (source >= kTextureSource && source < kTextureSource + 3)
-                read |= 1u << (source - kTextureSource);
+                read |= uint32_t(on(settings, source - kTextureSource)) << (source - kTextureSource);
         });
     return read;
 }
@@ -332,9 +333,7 @@ uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) 
         if (!(textures_read(s) >> i & 1))
             continue;
         const TextureUnit& t = s.textures[i];
-        miss(Missing::kTextureOff, !on(s, i) || !t.texels);
-        if (!on(s, i))
-            continue;
+        miss(Missing::kNoTexture, !t.texels);
         miss(Missing::kTextureKind, i == 0 && t.kind != 0);
         const int unreadable = unreadable_size(s, i);
         miss(Missing::kTextureFormat, unreadable == 0);

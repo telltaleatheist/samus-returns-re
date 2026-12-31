@@ -157,6 +157,7 @@ void colors_mixed() {
             textures[unit] = to_parts(c.data());
             kept.push_back(one_color(c));
             s.textures[unit] = flat_texture(kept.back(), kRgba8, unit ? 1 : 0);
+            if (any(6) == 0) textures[unit] = {}, s.textures[unit] = {}, s.textures[unit].kind = unit ? 0 : 5;   // off
         }
         for (int k = 0; k < 6; ++k) {
             Stage& stage = s.stages[k];

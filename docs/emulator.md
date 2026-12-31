@@ -82,6 +82,9 @@ emu_probe.py stop
 - **Save states**, saved and loaded. After loading one, attach the debugger again and detach it; then the game goes on and screenshots answer.
 - **Moving Samus:** stop the game with the debugger and write her place. Writes through the memory requests while it runs didn't take.
 - **An ability's button** acts as it is let go, so tap it.
+- **A fast emulator and a slow one:** with one frame drawn in 60 the game runs fast enough to record numbers and to save a state shortly before a moment. With every frame drawn it goes at some 3 steps a second; load the state there and take the picture.
+- **Calling a function of the original:** stop at 0x13C608, once a step, set `r0` and on, `lr` to that address and `pc` to the function, go on until it stops there again, and put all registers back. So an attack can be chosen, or a creature hurt. Not while a scene plays: one such call crashed the game.
+- **What if:** stop where a finished command list is queued (0x1AE170), change a word in it and look at the picture. That told what a texture that is off gives ([renderer.md](renderer.md)).
 - **A look at the camera:** its field, place and direction can be read from memory and set beside ours. That says whether two pictures may be compared at all.
 
 ## What doesn't, or wasn't tried
@@ -89,6 +92,10 @@ emu_probe.py stop
 - **The cartridge save file** can't simply be copied in: the emulator keeps saves as loose files, not as a cartridge image. Saves that ours wrote can be (above).
 - **Every screenshot with one frame drawn in 60**: some came out blank or in one flat color. Take another, or draw every frame.
 - **Real timing**: the emulator doesn't time a 3DS's processor and graphics, so it can't show where the original slows down. That needs a console.
+
+- **The credits, called by the debugger: don't.** `ShowEndGameCredits` (0x234A08), called from another level (Ridley's save station), crashes the emulator itself in its software renderer as they begin. Twice, the same way; the cause wasn't found.
+- **After a crash, read its report before starting again** (`~/Library/Logs/DiagnosticReports/azahar-*.ips`): it names the part that failed. Each crash also puts a window in front of whoever sits at the Mac.
+- **Reading while the game loads** answers with errors or old addresses. After a state is loaded the game stands still until a debugger has been attached and has let it go on.
 
 ## Checked (2026-12-24)
 
@@ -108,3 +115,6 @@ Seen in pairs: the surface, Area 1's elevator, four places of Area 6 (dark, wate
 - **Not explained:** ours is a little brighter, in three places by about 2 of 255 without the glow and by some 5 with it. It may be how the emulator rounds. Only a console can say.
 - **The emulator's own:** the glow in blocks of 8 by 8, speckled textures, and a picture one row lower.
 - **Another step, not a difference:** creatures, sparks and the flicker of light in the Gamma's scene.
+
+**Ridley and the Queen's inside (2026-12-30):** [ridley.md](ridley.md), "Beside the original", and [queen.md](queen.md). Colors, places and effects look alike in 32 pairs. The Queen's glowing skin was missing in ours and is there now.
+Samus's cannon was yellow in some of ours and green in the original, which had gone on from a save. Our test had given her the beams by script there; that this is why: not checked.

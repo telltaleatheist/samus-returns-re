@@ -53,8 +53,7 @@ void left_out() {
         {Missing::kTextureKind, [](DrawSettings& s, Draw&) { s.textures[0].kind = 1; }},
         {Missing::kTextureFormat, [](DrawSettings& s, Draw&) { s.textures[0].format = 2; }},
         {Missing::kTextureFormat, [](DrawSettings& s, Draw&) { s.textures[0].width = 9; }},
-        {Missing::kTextureOff, [](DrawSettings& s, Draw&) { s.textures[0].kind = 5; }},
-        {Missing::kTextureOff, [](DrawSettings& s, Draw&) { s.stages[5].color_sources[0] = 4; }},
+        {Missing::kNoTexture, [](DrawSettings& s, Draw&) { s.textures[0].texels = nullptr; }},
         {Missing::kSmallerSizes, [](DrawSettings& s, Draw&) { s.textures[0].minify = 4, s.textures[0].last_size = 1; }},
         {Missing::kSmallerSizes, [](DrawSettings& s, Draw&) { s.textures[0].width = s.textures[0].height = 32, s.textures[0].minify = 4, s.textures[0].last_size = 2, s.textures[0].first_size = 3; }},
         {Missing::kLightColors, [](DrawSettings& s, Draw&) { s.stages[0].alpha_sources[0] = 1; }},
@@ -94,6 +93,12 @@ void left_out() {
     s.textures[0].width = s.textures[0].height = 32, s.textures[0].last_size = 2;
     same("smaller sizes", missing_of(s), 0);
     same("the textures read", textures_read(s), 1);
+    s.stages[5].color_sources[0] = 4;
+    same("one that is off", missing_of(s), 0);
+    same("the textures read beside one that is off", textures_read(s), 1);
+    s.textures[0].kind = 5;
+    same("the first one off", missing_of(s), 0);
+    same("the textures read with all off", textures_read(s), 0);
 }
 
 // What the lights may ask for that ours can't do, and only when a stage takes their colors.

@@ -139,7 +139,7 @@ private:
     std::vector<SDL_GPUTexture*> textures_;   // null: let go
     std::vector<PipelineKept> pipelines_;
     std::vector<LookKept> looks_;
-    Texture unread_ = -1;   // bound where the shader reads nothing
+    Texture unread_ = -1;   // 0, 0, 0, 0: bound where a draw reads nothing, or a texture that is off
     std::string problem_;
 };
 

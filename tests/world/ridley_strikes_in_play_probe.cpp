@@ -1,6 +1,7 @@
 // The game itself, without a window, with Ridley on the surface as he attacks: his stomp in the first stage, his change to the second, in which he comes down, then the swipes, the take-off and the landing there, and the mega swipe in
 // the third. Each of them hits Samus as she stands and misses her as she runs away, by the buttons. When he comes down and goes up, and what forces him to. The argument is what the random numbers begin with.
 #include "ridley_in_play.h"
+#include "game/engine/game_object.h"
 
 #include "game/world/enemy_movement.h"
 #include "game/world/input_component.h"
@@ -74,20 +75,20 @@ constexpr Strike kMega{"mega", "MEGASWIPE", "attackmegaswipe", 600, false, true}
 // The next stage begins as his life is down to its border. She can do nothing until he has shown it, and nothing hurts her.
 bool changes(uint32_t since, int stage, const char* action) {
     static float at = 0;
-    static uint32_t could_not = 0;
+    static uint32_t could_not = 0, slow = 0;
     const Ridley it = ridley_now();
     if (since == 0) {
         keeps_her_well(), press(kNone);
         hold_attacks(it, "none of them");
         it.life->set_life(it.ai->settings().preset_from(stage) * it.life->most() + 1, false);
         hits(it, kPlasmaBeam, 1000, "head");
-        could_not = 0;
+        could_not = slow = 0;
         return check(it.ai->m_preset == stage && plays(*it.own) == action && life_of(her())->m_only_reacts, std::string(action) + ": he cries out, and nothing hurts her"), false;
     }
     if (since == 5) at = here().x;
     press(std::vector{kRight});
     const bool is_deaf = dynamic_cast<CInputComponent*>(her().way(Way::kInput))->is_input_ignored();
-    could_not += is_deaf;
+    could_not += is_deaf, slow += game_speed() == 0.2f;
     if (since % 6 == 0) save(std::string(action) + "_" + std::to_string(1000 + since));
     if (is_deaf && since > 5 && std::fabs(here().x - at) > 60) check(false, "she runs meanwhile"), at = here().x;
     if (since < 200) return false;
@@ -96,6 +97,7 @@ bool changes(uint32_t since, int stage, const char* action) {
     std::printf("  she could do nothing for %u steps\n", could_not);
     check(could_not > 60 && could_not < 90 && !is_deaf && !life_of(her())->m_only_reacts, std::string(action) + ": she could do nothing for a while, and now she can");
     check(is_on_foot(it) && std::fabs(it.at().y - it.ai->m_room.least.y) < 350 && it.ai->m_wants == State::kWalking, std::string(action) + ": he is on foot");
+    check(slow == 26 && game_speed() == 1, std::string(action) + ": time goes at a fifth for 26 steps, which were " + std::to_string(slow));
     if (stage == 1) check(it.ai->m_is_to_for >= 20 && it.ai->m_is_to_for <= 25, "for 20 to 25 seconds");
     return true;
 }
@@ -194,5 +196,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(9000, 24);
+    return play(9000, 26);
 }
