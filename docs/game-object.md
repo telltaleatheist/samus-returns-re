@@ -307,7 +307,7 @@ LOADING it unloads the scenario only (0x132594); to anything else it unloads all
 **MAINMENU.** Step: timers, cutscene, entities. Enter: music, asks for the scenario behind the menu, reads the profile the first time (0x26E958) and the slots' summary
 (0x26FAA8), builds the screen (0x2AE68C, 1,968). It holds a record for each of the three files. The enter is ported (`main_menu_mode.cpp`), without the music, the camera, the profile and the
 summaries (docs/menus.md, "What the title still misses"). Leave takes the menu away with its scripts, tells the script's messages that the title is over (`msemessage.SetTextVersionEnabled`), puts the stage "Scene" off, a name that none of the five stages has, and unloads all. It is ported too; of the
-unloading (0x10D144) ours has the players' part, and the level goes as the next one is loaded; as the program ends, before the players, whom its scripts look for. To CREDITS nothing of it happens unless CREDITS' byte is on: the menu stays, for the way back. From the credits it makes no new menu unless a byte of CREDITS (+0xDD) is on; what sets that byte: not checked.
+unloading (0x10D144) ours has the players' part, and the level goes as the next one is loaded; as the program ends, before the players, whom its scripts look for. To CREDITS nothing of it happens unless CREDITS' byte is on: the menu stays, for the way back. From the credits it makes no new menu unless a byte of CREDITS (+0xDD) is on, as after the credits at the game's end.
 
 **INGAME_MENU, MAP_MENU.** Step: the blur behind the menu ("BLUR_LEVEL"); INGAME_MENU also runs the timers. Enter from INGAME: the sound fades within 0.14 s
 (0x270AB0), the music goes to the volume that `CTunableMusicVolume` has for menus, and the world's objects stop stepping, but are still drawn. INGAME_MENU also takes the look of
@@ -353,7 +353,13 @@ and asks for INGAME: the way to start a scenario again from a clean heap. **It i
 compares 1.0 with a number of at most 0.6 picked by the scenario's name, so it always says yes (0x12BDC8, 0x12C6B4). The scenarios it knows aren't
 this game's (docs/discoveries.md). No file on the cartridge has the mode's name either.
 
-**CREDITS.** The scrolling names and the reward pictures. By far the largest.
+**CREDITS.** The scrolling names, the small scenes behind them and the picture of Samus at the end. By far the largest. The names are ported (`src/game/engine/credits_mode.cpp`), and compared with the original step by step (`tests/script/credits_names.py`) and seen from beginning to end (`tests/world/credits_in_play_probe.cpp`); the scenes and the picture aren't.
+
+- **Who asks for it:** a script, by `ShowEndGameCredits` (0x234A08) at the game's end and `ShowCredits` (0x228470) from the main menu. The first sets the byte +0xDD, the second takes it back. With it the level before is remembered and `s020_credits` loaded behind the names; without it they go by over the main menu, which stays.
+- **The names** are the player's own file, `system/localization/mse_english.txt`, read as they begin. Each is a title, a subtitle, a name or the one that comes after the end. Forty lines, each with its shadow, are used again and again: one that has left the picture at the top gets the next name and goes below the last. They move up by one pixel in each step of the game, however long that took: some four minutes in all.
+- **The end:** when the last line has left the picture, 2 seconds to black, or half a second over the main menu. Then the level before is asked for with INGAME, or MAINMENU when there was none; over the main menu it is told to go back.
+- **START** does nothing in the first 3 seconds. After that the first press shows for 2 seconds that another one ends them, and a second in that time does. That holds only at the game's end, and only if the file had been finished once before Ridley was beaten this time (+0x1803 of the game object, which a script sets).
+- **The music** begins a quarter of a second after the names.
 
 ### The camera's presets
 
@@ -442,7 +448,7 @@ Calls of script functions go to the script host (`src/game/script`).
 | J. INGAME's step, enter and leave, with the HUD's making | 15.9 | D, H; the HUD's part waits for the menus' toolkit |
 | K. INTROLOGOS: seems never reached, for preservation | 5.3 | the menus' toolkit; its cutscene waits for I |
 | L. MAINMENU, with its screen's making | 4.1 | the menus' toolkit, F, G |
-| M. CREDITS | 29.7 | the menus' toolkit |
+| M. CREDITS | 29.7 | the names are done; the scenes behind them and the picture of Samus at the end are left ([area10.md](area10.md)) |
 | N. What the player does, told to others (+0x15B4) | 4.6 | D |
 
 **Side by side, once this is merged:** C, and F's blackboards. They touch different files and none needs another.

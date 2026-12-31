@@ -1,6 +1,6 @@
 // What the modes do in a step, on entering and on leaving, and three functions more of theirs; those of the two menus are in
-// menu_modes.cpp, and the enter and leave of MAINMENU in main_menu_mode.cpp. Of all that only the calls that scripts have put off are
-// ported, which five of these make, the entities' step in two, what INGAME's enter and leave do to the camera and the menu, and that each mode but RECOVERY says its music as it is entered; the rest does nothing. Their addresses are in
+// menu_modes.cpp, the enter and leave of MAINMENU in main_menu_mode.cpp, and all of CREDITS in credits_mode.cpp. Of all that only the calls that scripts have put off are
+// ported, which four of these make, the entities' step in two, what INGAME's enter and leave do to the camera and the menu, and that each mode but RECOVERY says its music as it is entered; the rest does nothing. Their addresses are in
 // game_modes.h.
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
@@ -51,15 +51,6 @@ void CutsceneMode::step(float delta) {
 }
 void CutsceneMode::enter(const String& previous) { GameMode::enter(previous); }
 void CutsceneMode::leave(const String&) {}
-
-void CreditsMode::step(float delta) {
-    if (!scenario_is_loading())
-        script::make_delayed_calls(delta, is_paused());
-}
-void CreditsMode::enter(const String& previous) { GameMode::enter(previous); }
-void CreditsMode::leave(const String&) {}
-void CreditsMode::on_start() {}
-void CreditsMode::v44() {}
 
 void IntroLogosMode::step(float) {}
 void IntroLogosMode::enter(const String& previous) { GameMode::enter(previous); }

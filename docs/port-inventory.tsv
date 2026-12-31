@@ -3884,7 +3884,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D0220	40				unknown	none	no evidence			
 001D0248	304	4			unknown	none	no evidence	src/game/base/string_id.cpp	packs	
 001D0378	76				gui	likely	related code 0.93, strength 2.9: callers, neighbors			
-001D03C4	1116	84		926	gui	high	file 926: reads its variable 0075FA04			001D0820
+001D03C4	1116	84		926	gui	high	file 926: reads its variable 0075FA04	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	001D0820
 001D0820	44				gui	likely	related code 0.88, strength 2.7: callers, neighbors			
 001D084C	84	4			gui	likely	related code 0.90, strength 2.3: callers, neighbors			
 001D08A0	36	4			gui	likely	related code 0.87, strength 2.2: callers, neighbors			
@@ -5269,7 +5269,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00228370	92	8			lua	high	in the script function table 006C6BE8			
 002283CC	80	8			lua	high	in the script function table 006C6BE8			
 0022841C	84	12			lua	high	in the script function table 006C6BE8			
-00228470	136	12			lua	high	in the script function table 006C6BE8			
+00228470	136	12			lua	high	in the script function table 006C6BE8	src/game/script/credits_functions.cpp	credits_names	
 002284F8	240	24			lua	high	in the script function table 006C6BE8			
 002285E8	48	4			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp toggle_pause	varia_suit_in_play	
 00228618	616	120			lua	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/script/object_type.cpp	script_calls menu_scripts menu_scripts_of_the_dump	
@@ -5486,7 +5486,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00232814	68	4			lua	high	in the script function table 006C6BE8			
 00232858	136	12			lua	high	in the script function table 006C6BE8			
 002328E0	424	36			lua	high	in the script function table 006C6BE8			
-00232A88	112	16			lua	high	in the script function table 006C6BE8			
+00232A88	112	16			lua	high	in the script function table 006C6BE8	src/game/script/credits_functions.cpp	credits_names	
 00232AF8	80	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp is_cutscene_playing	level_start	
 00232B48	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00232B50	48	8			lua	high	in the script function table 006C6BE8			
@@ -5541,7 +5541,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002348D0	116	8			lua	high	in the script function table 006C6BE8			
 00234944	116	16			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_reveal_tiles_mode	script_calls	
 002349B8	80	8			lua	high	in the script function table 006C6BE8			
-00234A08	336	48			lua	high	in the script function table 006C6BE8			
+00234A08	336	48			lua	high	in the script function table 006C6BE8	src/game/script/credits_functions.cpp	credits_in_play, credits_names	
 00234B58	36	4			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp reset	script_calls	
 00234B7C	868	68			lua	high	in the script function table 006C6B0C	src/game/script/object_type.cpp	script_calls	
 00234EE0	204	36			lua	high	in the script function table 006C6B0C	src/game/script/object_type.cpp	script_calls	
@@ -6337,15 +6337,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025D618	4			121	graphics-engine	high	class 0077A2C0: vtable			0025D61C
 0025D61C	32	4		117	graphics-engine	high	class 0077A0A8: vtable			
 0025D63C	1504	32			unknown	none	no evidence			
-0025DC1C	412	4			gui	weak	related code 0.78, strength 1.8: callers, neighbors			
+0025DC1C	412	4			gui	weak	related code 0.78, strength 1.8: callers, neighbors	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 0025DDB8	12				gui	weak	related code 0.85, strength 1.8: vtable, neighbors	src/game/engine/game_modes.cpp	mode_set_up_CreditsMode_0025DDB8	
 0025DDC4	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 0025DDCC	1304	20			gui	weak	related code 0.67, strength 2.8: callers, neighbors, shared data			
-0025E2E4	832	24		926	gui	high	file 926: reads its variable 0075FA04			
-0025E624	360	36		926	gui	high	file 926: between 0025E2E4 and 0025E95C			
+0025E2E4	832	24		926	gui	high	file 926: reads its variable 0075FA04	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
+0025E624	360	36		926	gui	high	file 926: between 0025E2E4 and 0025E95C	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 0025E78C	4			926	gui	high	file 926: between 0025E2E4 and 0025E95C			
-0025E790	460	28		926	gui	high	file 926: between 0025E2E4 and 0025E95C			
-0025E95C	292	12		926	gui	high	file 926: reads its variable 0079BB18			
+0025E790	460	28		926	gui	high	file 926: between 0025E2E4 and 0025E95C	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
+0025E95C	292	12		926	gui	high	file 926: reads its variable 0079BB18	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 0025EA80	2152	140		926	gui	high	file 926: reads its variable 0079BB18			
 0025F2E8	2148	172		926	gui	high	file 926: between 0025EA80 and 0025FD58			
 0025FB4C	524			926	gui	high	file 926: between 0025EA80 and 0025FD58			
@@ -6353,21 +6353,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002601D4	8		create	926	gui	high	class 0079BBAC: create			
 002601DC	1752	724	fields	926	gui	high	class 0079BBAC: fields	src/game/tunables/world_tunables.cpp CTunableCredits::declare	registrations	
 002608B4	16			926	gui	high	class 0079BBAC: vtable			
-002608C4	512	28		926	gui	high	file 926: between 002608B4 and 00260AC4			
+002608C4	512	28		926	gui	high	file 926: between 002608B4 and 00260AC4	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 00260AC4	1108	180		926	gui	high	file 926: reads its variable 0075F9C0			
 00260F18	3016	108			gui	high	read: ammunition text			
 00261AE0	52	4			gui	likely	related code 1.00, strength 2.0: neighbors			
 00261B14	2292	144			gui	high	read: the credits and rewards scenes			
-00262408	1372	180		818	gui	high	file 818: reads its variable 00795E04			
+00262408	1372	180		818	gui	high	file 818: reads its variable 00795E04	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 00262964	468	8			gui	likely	related code 0.94, strength 2.8: callers, neighbors			
-00262B38	336	28			gui	likely	related code 1.00, strength 2.9: callers, neighbors			
+00262B38	336	28			gui	likely	related code 1.00, strength 2.9: callers, neighbors	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 00262C88	212	36			gui	likely	related code 1.00, strength 2.3: callers, neighbors			
-00262D5C	316	8			gui	likely	related code 1.00, strength 2.8: callers, neighbors			
-00262E98	896	56		926	gui	high	file 926: reads its variable 0079BB18			
-00263218	1812	148		926	gui	high	file 926: reads its variable 0079BC4C			
-0026392C	496	64		926	gui	high	file 926: between 00263218 and 00263B24			
+00262D5C	316	8			gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
+00262E98	896	56		926	gui	high	file 926: reads its variable 0079BB18	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
+00263218	1812	148		926	gui	high	file 926: reads its variable 0079BC4C	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
+0026392C	496	64		926	gui	high	file 926: between 00263218 and 00263B24	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 00263B1C	8			926	gui	high	file 926: between 00263218 and 00263B24	src/game/engine/game_modes.cpp		
-00263B24	2932	236		926	gui	high	file 926: reads its variable 0079BB88			
+00263B24	2932	236		926	gui	high	file 926: reads its variable 0079BB88	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 00264698	4				gui	weak	related code 0.75, strength 1.0: neighbors			
 0026469C	16				gui	weak	related code 0.80, strength 2.0: vtable, neighbors			
 002646AC	472	8			unknown	none	no evidence			
@@ -7880,7 +7880,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002ADE48	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002ADE50	36	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	game_step_0010C688	
 002ADE74	64	12			unknown	none	no evidence			
-002ADEB4	76				gui	likely	related code 0.93, strength 2.6: callers, callees			
+002ADEB4	76				gui	likely	related code 0.93, strength 2.6: callers, callees	src/game/engine/main_menu_mode.cpp	credits_names	
 002ADF00	16	4			gui	weak	related code 1.00, strength 1.0: neighbors			
 002ADF10	1036	44			gui	weak	related code 0.78, strength 1.6: callees, neighbors			
 002AE31C	880	72			lua	weak	related code 0.82, strength 1.5: callers			
@@ -9933,7 +9933,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0032FF7C	40	4		378	enemies	high	class 00783D3C: vtable	src/game/world/drivel_ai.h CDrivelAIComponent	drivel_in_play	
 0032FFA4	296	8			enemies	weak	related code 0.71, strength 1.3: neighbors	src/game/world/entity_store.cpp	elevator_in_play	
 003300CC	20				unknown	none	no evidence	src/game/world/entity_store.h at_rest		
-003300E0	76				gui	weak	related code 0.61, strength 2.1: callers			
+003300E0	76				gui	weak	related code 0.61, strength 2.1: callers	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 0033012C	96	8	create	428	enemies	high	class 00785B90: create	src/game/world/gawron_ai.h CGawronAIComponent	gawron gawron_in_play	
 0033018C	4		fields	428	enemies	high	class 00785B90: fields	src/game/world/gawron_ai.h CGawronAIComponent::declare	registrations	
 00330190	52			428	enemies	high	class 00785B90: vtable	src/game/world/gawron_ai.cpp CGawronAIComponent::happened	gawron gawron_in_play	
@@ -15594,7 +15594,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004BFD98	340	40		818	gui	high	file 818: reads its variable 00796990			
 004BFEEC	196	12		818	gui	high	file 818: reads its variable 007972A0			
 004BFFB0	8			818	gui	high	file 818: between 004BFEEC and 004BFFB8			
-004BFFB8	132	20		818	gui	high	file 818: reads its variable 00755A38			
+004BFFB8	132	20		818	gui	high	file 818: reads its variable 00755A38	src/game/engine/main_menu_mode.cpp	credits_names	
 004C003C	2860	36		818	gui	high	file 818: reads its variable 00795EF0	src/game/menus/main_menu_copy.cpp	menu_scripts_of_the_dump	
 004C0B68	496	20		818	gui	high	file 818: reads its variable 00755A34			
 004C0D58	132	20		818	gui	high	file 818: reads its variable 00755A38			

@@ -211,7 +211,7 @@ class GameObject {
     bool m1800 = false;                        // +0x1800, the level that is there was asked for as a reload
     bool m1801 = false;                        // +0x1801
     bool m1802 = false;                        // +0x1802
-    bool m1803 = false;                        // +0x1803
+    bool m_was_finished_before = false;        // +0x1803, this file, before Ridley was beaten: only then can the credits be skipped
     bool m_free_camera_stops_time = false;     // +0x1804
     float m1808 = 0.0f;                        // +0x1808
     uint32_t m180C = 0;                        // +0x180C

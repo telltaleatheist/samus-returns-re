@@ -5,6 +5,7 @@
 #include "game/engine/game_steps.h"
 #include "game/engine/main_loop.h"
 #include "game/menus/main_menu.h"
+#include "game/menus/main_menu_calls.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/stage.h"
 #include "game/script/script_host.h"
@@ -56,6 +57,14 @@ void MainMenuMode::leave(const String& next) {
     hold_surroundings(false);
     g_game->m_unload = 0xB;
     unload_all(g_game->m_unload);
+}
+
+void MainMenuMode::credits_are_over() {
+    auto* const menu = static_cast<CLowerScreenMenu*>(m_menu.get());
+    if (!menu || menu->m_is_changing) return;
+    menu->m_back.press(false);
+    play_menu_sound("gui/hud_back.wav");
+    menu->go_to_state(23, false, false);
 }
 
 }  // namespace msr::game

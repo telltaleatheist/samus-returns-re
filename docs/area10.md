@@ -10,7 +10,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 ## In short
 
-**Nobody can finish the game yet.** Ridley comes, flies and can be hurt, but he never attacks and can't be beaten. Most of the scenes and the credits are missing too. That is some 200 KB of the original's code.
+**Nobody can finish the game yet.** Ridley comes, flies and can be hurt, but he never attacks and can't be beaten. Most of the scenes and what is behind the credits' names are missing too. That is some 190 KB of the original's code.
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
@@ -158,9 +158,9 @@ There are two, both a `CRidleyStormComponent` (0x6C bytes, `src/game/world/ridle
 
 ## The ending
 
-After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08). They are a mode of the game of their own ([game-object.md](game-object.md), "CREDITS"), with the level `s020_credits` behind the names, whose script puts up 13 small scenes (`AddCreditsDiorama`, 0x231264). When they are over, `s110_surfaceb` comes back, saves the game as complete, plays `postcredits` and goes to the title screen; the first time to screen 28.
+After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08). They are a mode of the game of their own ([game-object.md](game-object.md), "CREDITS"), with the level `s020_credits` behind the names, whose script puts up 13 small scenes (`AddCreditsDiorama`, 0x231264). The names run through, some four minutes, on black: the scenes aren't there yet, nor the picture of Samus with her time at their end. Nothing in play leads to them yet, as Ridley's fight isn't there. When they are over, `s110_surfaceb` comes back, saves the game as complete, plays `postcredits` and goes to the title screen; the first time to screen 28.
 
-**Not ported of it:** the mode itself, and `SaveGameComplete`, `IsGameCompleted`, `IsCreditsDisabled`, `SetGameCompletedOnRidleyDead`, `GoToMainMenu` and `MainMenuGoToState`.
+**Not ported of it:** the scenes, the picture of Samus, and `SaveGameComplete`, `IsGameCompleted`, `SetGameCompletedOnRidleyDead`, `GoToMainMenu` and `MainMenuGoToState`.
 
 ## The creatures
 
@@ -200,13 +200,15 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 17 | Ridley: the balls and the sweep of fire | each one hits her | 6.6 | 5 | 16 |
 | 18 | Ridley: the grab, and the Baby that drains him; `ridleydrained` | all four takes | 2.4 and part of the AI | 5 | 11, 16 |
 | 19 | Ridley: the change from part to part, with the cameras, `ridley2`, `ridley3` and `ridley4`; the whole fight played | he is beaten | 3.3 and part of the AI | 3 | 16 to 18 |
-| 20 | the credits: the mode, the names, the small scenes | they run through and can end | 28.6 | 8 | |
-| 21 | the end: saved as complete, `postcredits`, the way to the title screen | a finished game is one in the menu | 1.4 | 3 | 19, 20 |
+| 20 | the credits, first part: the mode, the names, how START ends them ([game-object.md](game-object.md), "CREDITS") | they run through and end, and what comes next is asked for | **done**, 13.1 | 5 | |
+| 20b | the credits, second part: the 13 small scenes behind the names, with the suits' packs (0x231264, 0x25D63C, 0x260F18, 0x25DDCC, 0x25F2E8, 0x25FB4C, 0x25FD58, 0x261AE0, 0x262964) | they come and go behind the names | 13.8 | 5 | 20 |
+| 20c | the credits, third part: Samus at the end, with the time she took and the suits that are now to be had (0x25EA80, 0x260AC4, 0x261B14, 0x262C88, 0x5A4018) | the picture that belongs to the time | 5.8 | 3 | 20b |
+| 21 | the end: saved as complete, `postcredits`, the way to the title screen | a finished game is one in the menu | 1.4 | 3 | 19, 20c |
 | 22 | on foot, Area 10 up to the Queen | with a gamepad's buttons alone | **done** | 5 | 1, 2 |
 | 23 | on foot, from the Queen to Ridley | the same | **done** with row 12, but not from her death on | 5 | 9, 12 |
 
 **Rows 3 to 7, 9 and 15 to 19 were measured anew** (2026-12-30) without each class's registration, which was more than half of rows 3 and 4. Of row 3's 48.8 KB there are some 6 left to do for 3b, and 7.4 belong to rows 6, 8 and 9. Row 8 still has its first size.
 
-Some 117 points in all, row 1 with it: 13 for the Metroids, 34 for the Queen, 14 for the Baby, 29 for Ridley, 11 for the ending, 16 for the rest.
+Some 122 points in all, row 1 with it: 13 for the Metroids, 34 for the Queen, 14 for the Baby, 29 for Ridley, 16 for the ending, 16 for the rest.
 
 **What can go side by side:** the Metroids, the Queen, the Baby, the storm with Ridley, the Spider Boost and the credits don't wait for each other. The levels' own starting points lead to each of them.

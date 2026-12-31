@@ -169,6 +169,7 @@ add_library(msr_game STATIC
   src/game/engine/game_object.cpp
   src/game/engine/game_steps.cpp
   src/game/engine/main_loop.cpp
+  src/game/engine/credits_mode.cpp
   src/game/engine/main_menu_mode.cpp
   src/game/engine/menu_modes.cpp
   src/game/engine/mode_steps.cpp
@@ -295,6 +296,7 @@ add_library(msr_game STATIC
   src/game/script/fade_calls.cpp
   src/game/script/game_functions.cpp
   src/game/script/camera_functions.cpp
+  src/game/script/credits_functions.cpp
   src/game/script/level_functions.cpp
   src/game/script/music_functions.cpp
   src/game/script/item_functions.cpp
@@ -1173,6 +1175,9 @@ target_include_directories(queen_inside_in_play_probe PRIVATE tests/graphics)
 add_executable(queen_beaten_in_play_probe EXCLUDE_FROM_ALL tests/world/queen_beaten_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(queen_beaten_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(queen_beaten_in_play_probe PRIVATE tests/graphics)
+add_executable(credits_in_play_probe EXCLUDE_FROM_ALL tests/world/credits_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(credits_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(credits_in_play_probe PRIVATE tests/graphics)
 add_executable(storm_in_play_probe EXCLUDE_FROM_ALL tests/world/storm_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(storm_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(storm_in_play_probe PRIVATE tests/graphics)
@@ -1554,6 +1559,8 @@ add_executable(script_calls_probe EXCLUDE_FROM_ALL tests/script/script_calls_pro
 target_link_libraries(script_calls_probe PRIVATE msr_game)
 add_executable(music_functions_probe EXCLUDE_FROM_ALL tests/script/script_calls_probe.cpp tests/script/music_functions_look.cpp)
 target_link_libraries(music_functions_probe PRIVATE msr_game)
+add_executable(credits_names_probe EXCLUDE_FROM_ALL tests/script/credits_names_probe.cpp)
+target_link_libraries(credits_names_probe PRIVATE msr_data)
 add_executable(menu_scripts_probe EXCLUDE_FROM_ALL tests/script/menu_scripts_probe.cpp)
 target_link_libraries(menu_scripts_probe PRIVATE msr_data)
 add_executable(lua_probe EXCLUDE_FROM_ALL tests/lua/lua_probe.cpp)

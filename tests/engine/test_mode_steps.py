@@ -43,7 +43,7 @@ def end(calls):
     return calls.RUN
 
 
-QUIET = (0x13CEE4, 0x26CD94, 0x1802CC, 0x5E1160, 0x19B2E4, 0x262964, 0x262D5C)       # what comes before it
+QUIET = (0x13CEE4, 0x26CD94, 0x1802CC, 0x5E1160, 0x19B2E4)       # what comes before it
 CALLS = {**{a: (None, "") for a in QUIET}, UPDATE: update, MUSIC_CHANGES: music_changes, 0x44A2FC: lambda calls: calls.given("menus_pause_game")}
 GLUE = """
 #include "game/engine/game_object.h"
@@ -87,6 +87,11 @@ void IngameMenuMode::leave(const String&) {}
 void MapMenuMode::step(float) {}
 void MapMenuMode::enter(const String&) {}
 void MapMenuMode::leave(const String&) {}
+void CreditsMode::step(float) {}                                 // tests/script/credits_names.py
+void CreditsMode::enter(const String&) {}
+void CreditsMode::leave(const String&) {}
+void CreditsMode::on_start() {}
+void CreditsMode::v44() {}
 }
 extern "C" void ours(game::GameMode* mode, float delta, const game::GameObject* object) {
     tested = object;
@@ -109,7 +114,6 @@ def steps(address, kind, **members):
 steps(0x002513FC, "IngameMode", m_paused=(0, 1), m_menu=(dict(link_=None),))
 steps(0x002AEFBC, "MainMenuMode")
 steps(0x002A68DC, "CutsceneMode", m_paused=(0, 1))
-steps(0x00262E98, "CreditsMode")
 steps(0x002729B4, "LoadingMode", m_paused=(0, 1))
 
 ENTERS = GLUE[:GLUE.index('extern "C"')] + """
@@ -127,7 +131,6 @@ def enters(address, kind, own):
 
 
 enters(0x00251748, "IngameMode", "INGAME")
-enters(0x00263218, "CreditsMode", "CREDITS")
 enters(0x002DA83C, "IntroLogosMode", "INTRO_LOGOS")
 enters(0x00272A70, "LoadingMode", "LOADING")
 enters(0x002A6C70, "CutsceneMode", "CUTSCENE")

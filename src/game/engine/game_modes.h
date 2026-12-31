@@ -1,7 +1,8 @@
 // The game's nine modes: each says what a step does. docs/game-object.md, "The nine modes".
-// What a mode's step, enter and leave do is ported for the two menus (menu_modes.cpp); of the others only the calls that
+// What a mode's step, enter and leave do is ported for the two menus (menu_modes.cpp) and the credits (credits_mode.cpp); of the others only the calls that
 // scripts put off are (mode_steps.cpp).
 #pragma once
+#include <array>
 #include <cstdint>
 
 #include "game/base/string.h"
@@ -11,6 +12,9 @@
 #include "game/reflection/class.h"
 
 namespace msr::game {
+
+class CLabel;
+class CSprite;
 
 struct ScenarioRequest {
     static constexpr uint32_t k3dsSize = 0x74;
@@ -101,6 +105,7 @@ class MainMenuMode : public GameMode {
     bool toggle_pause() override;                       // @ 0x002ADE48, no
     void on_start() override;                           // @ 0x002ADE50
     void v44() override;                                // @ 0x002ADF00
+    void credits_are_over();                            // back to the menu that stayed under them. @ 0x002ADEB4
 
     String m20{"gui/scripts/msemenu_start.lua"};        // +0x20
     String m34{""};                                     // +0x34
@@ -181,10 +186,24 @@ class CutsceneMode : public GameMode {
     float m6C = -1.0f;                                  // +0x6C
 };
 
+// The names that scroll by at the game's end, or from the main menu. In credits_mode.cpp. docs/game-object.md, "CREDITS".
 // vtable 0x006CC374
 class CreditsMode : public GameMode {
  public:
     static constexpr uint32_t k3dsSize = 0x16C;
+    static constexpr size_t kLines = 40;                // used again and again
+
+    // One of the names, white on black: the letters, and the same in black a little lower.
+    struct Line {
+        CLabel* m_text = nullptr;                       // +0x00
+        CLabel* m_shadow = nullptr;                     // +0x04
+        // +0x08 not kept, 4 bytes: its number
+        bool m_title = false;                           // +0x0C
+        float m_stop = -1;                              // +0x10, it goes no higher than this; -1: out of the picture
+        bool m_after_end = false;                       // +0x14
+        bool m_subtitle = false;                        // +0x15
+        // +0x18 not kept, 20 bytes: the text, which the label has too
+    };
 
     CreditsMode();                                      // @ 0x00115D14
     void step(float delta) override;                    // @ 0x00262E98
@@ -193,11 +212,60 @@ class CreditsMode : public GameMode {
     void set_up() override;                             // @ 0x0025DDB8
     bool is_paused() const override;                    // @ 0x00263B1C, no
     bool toggle_pause() override;                       // @ 0x0025DDC4, no
-    void on_start() override;                           // @ 0x0025E790
+    void on_start() override;                           // @ 0x0025E790: once shows how, twice ends them
     void v44() override;                                // @ 0x00261AE0
-    // +0x20 not kept, 189 bytes: the names that scroll by and the pictures, 0x115D14
+
+    // +0x1C is m_hears_back, +0x1A m_hears_stick
+    float m_seconds_left = -1;                          // +0x20, until they are over; below 0: not yet
+    // +0x24 not kept, 8 bytes: two numbers, 0
+    float m_skip_seconds = -1;                          // +0x2C, in which a second START ends them
+    // +0x30 not kept, 28 bytes: the time played, and the scenes behind the names
+    // +0x4C not kept, 4 bytes, the allocator: of the scenes
+    // +0x50 not kept, 108 bytes: a scene's own things
+    // +0xBC not kept, 4 bytes, the allocator: of a scene's
+    // +0xC0 not kept, 24 bytes: the actors of the scenes
+    // +0xD8 not kept, 4 bytes, the allocator: of those
+    bool m_is_over = false;                             // +0xDC, what comes next was asked for
     bool mDD = false;                                   // +0xDD, coming from the credits the main menu is only made anew if it is on
-    // +0xDE not kept, 142 bytes: more of the same
+    bool m_can_be_skipped = false;                      // +0xDE
+    bool m_has_music = false;                           // +0xDF
+    float m_seconds = 0;                                // +0xE0, since they began
+    // +0xE4 not kept, 1 byte: the picture's
+    bool m_names_are_over = false;                      // +0xE5
+    // +0xE6 not kept, 10 bytes: that it has stepped, and which picture of Samus comes at the end
+    StringId m_level_before;                            // +0xF0
+    StringId m_scenario_before;                         // +0xF4
+    bool m_shows_picture = false;                       // +0xF8, the end is a picture of Samus
+    // +0xFC not kept, 4 bytes: the picture's
+    CSprite* m_cover = nullptr;                         // +0x100, black, between the scenes and the names
+    CSprite* m_background = nullptr;                    // +0x104, this and the next on the lower screen
+    CSprite* m_logo = nullptr;                          // +0x108
+    // +0x10C not kept, 8 bytes: the step's length, and a number that nothing was seen to read
+    int32_t m_scene = -1;                               // +0x114
+    bool m_cover_comes = false;                         // +0x11C
+    bool m_cover_goes = false;                          // +0x11D
+    float m_cover_seconds = 0;                          // +0x120
+    // +0x124 not kept, 28 bytes: the picture's
+    // +0x140 not kept, 16 bytes: a list of the lines: m_lines
+    // +0x150 not kept, 4 bytes, the allocator: of the lines
+    // +0x154 not kept, 4 bytes: the list's
+    std::array<Line, kLines> m_lines;                   // ours alone: those
+    uint32_t m_next = 0;                                // +0x158, of the names
+    Line* m_last = nullptr;                             // +0x15C, the lowest
+    bool m_end_was_told = false;                        // +0x160
+    bool m_shows_skip = false;                          // +0x161
+    ObjectRef m_skip_text;                              // +0x164, null unless it is there
+
+ private:
+    void make_widgets();                                // @ 0x00263B24
+    void make_lower_screen();                           // @ 0x00262408
+    void drop_widgets();                                // @ 0x0025DC1C
+    void put_next_line();                               // @ 0x002608C4
+    void step_lines();                                  // @ 0x0025E2E4
+    void step_skip_text(float delta);                   // @ 0x00262D5C
+    void begin_scenes();                                // in 0x0025FD58
+    void end();                                         // @ 0x00262B38
+    void go_on();                                       // @ 0x0025E624
 };
 
 // vtable 0x006CE8D0

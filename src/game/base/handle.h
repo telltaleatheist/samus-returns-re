@@ -47,7 +47,8 @@ class Handle {
     }
 
  private:
-    std::shared_ptr<T*> m_shared;   // +0x00
+    // +0x00 not kept, 4 bytes: what the thing shares with its handles: m_shared
+    std::shared_ptr<T*> m_shared;   // ours alone: that
 };
 
 }  // namespace msr

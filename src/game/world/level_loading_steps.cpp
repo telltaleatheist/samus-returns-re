@@ -277,6 +277,10 @@ void unload_players() {
     packs.sweep();
 }
 
+void drop_all_players() {
+    if (classes) drop_players(game_entities(), *classes);
+}
+
 void make_player() { make_players(*g_game, game_entities(), *classes, *files->manager); }
 
 bool level_is_there() { return level != nullptr; }

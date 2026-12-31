@@ -28,7 +28,7 @@ constexpr ViewRect kWeaponHere = {54, 18, 24, 24};    // of kHud: left of the mi
 constexpr ViewRect kDna = {52, 211, 142, 29};         // at the bottom of the 3DS's screen: her Metroid DNA, and how much of it the seal in use has got
 constexpr ViewRect kMetroids = {183, 211, 67, 29};    // and at its right the Metroids that are left, up to a weapon button. Both are below the panel here, right of the cross
 constexpr ViewRect kPressStart = {0, 100, 320, 40};
-constexpr ViewRect kSkip = {20, 90, 280, 60};         // the text that START skips a cutscene
+constexpr ViewRect kSkip = {20, 90, 280, 60};         // the text that START skips a cutscene, or the credits
 constexpr float kUpperAspect = 400.0f / 240.0f;
 constexpr ViewRect kFound = {4, 34, 80, 26};          // what was found in the area, which lies on the map
 constexpr double kBarHeight = 13.5;                   // in percent of the lower screen: the bar above and the one below, and a little more
@@ -46,6 +46,14 @@ const CLowerScreenMenu* main_menu() {
     return mode ? static_cast<const CLowerScreenMenu*>(mode->m_menu.get()) : nullptr;
 }
 CIngameMenu* menu_of_play() { return g_game ? static_cast<CIngameMenu*>(g_game->m_menu_of_play.get()) : nullptr; }
+
+const CreditsMode* running_credits() { return g_game && g_game->m_mode && g_game->m_mode->m_name == "CREDITS" ? static_cast<const CreditsMode*>(g_game->m_mode) : nullptr; }
+
+// The line that says that START skips a cutscene, or the credits. In both it is at the same place.
+const CDisplayObject* skip_text() {
+    if (const CreditsMode* const credits = running_credits()) return static_cast<const CDisplayObject*>(credits->m_skip_text.get());
+    return menu_of_play() ? menu_of_play()->m_skip_text.get() : nullptr;
+}
 
 // One that can't be skipped: the HUD stays on the lower screen meanwhile, and would lie over the scene here.
 bool cutscene_that_stays() { return g_cutscenes.plays() && !g_cutscenes.take().m_can_be_skipped && g_cutscenes.take().is_played(); }
@@ -67,6 +75,7 @@ Shown what_is_shown() {
         const auto* const menu = main_menu();
         return !menu ? Shown::kLoading : menu->m_state <= kLastOfTitle ? Shown::kTitle : Shown::kMenu;
     }
+    if (running_credits()) return g_game->m_scenario_is_loading ? Shown::kLoading : Shown::kNothing;
     const auto* const menu = menu_of_play();
     if ((g_game->m_mode->m_name != "INGAME" && g_game->m_mode->m_name != "MAP_MENU") || g_game->m_scenario_is_loading || !menu) return Shown::kLoading;
     if (menu->m_state == CIngameMenu::kRide) return Shown::kRide;
@@ -93,6 +102,9 @@ void OneView::step(const MapView& map) {
             if (auto* const part = part_of<CDisplayObject>(menu->m_composition.get(), name)) part->set_visible(false);
         if (auto* const circle = menu->m_circle.get()) circle->set_visible(shown_ != Shown::kTitle);   // only a strip of the title's screen is seen
     }
+    if (const CreditsMode* const credits = running_credits())
+        for (CSprite* const part : {credits->m_background, credits->m_logo})
+            if (part) part->set_visible(false);
     see_question();
     const float wanted = float(shown_ == Shown::kMenu ? settings_.menu_ground : shown_ == Shown::kRide ? settings_.ride_ground : 0) / 100;
     if (shown_ != before && (shown_ == Shown::kRide || before == Shown::kRide)) ground_ = 0;   // it has another place
@@ -146,7 +158,7 @@ std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
         to.y = std::max(view.y, std::min(to.y, view.y + view.height - to.height - below));
     };
     std::vector<TouchPart> all;
-    const CDisplayObject* const skip = shown_ <= Shown::kHud && menu_of_play() ? menu_of_play()->m_skip_text.get() : nullptr;
+    const CDisplayObject* const skip = shown_ <= Shown::kHud ? skip_text() : nullptr;
     if (skip && skip->m_own.m_enabled) {
         ViewRect to = sized(kSkip, settings_.menu_size);
         to.x += (view.width - to.width) / 2, to.y += part_of(view.height, settings_.skip_down) - to.height / 2;

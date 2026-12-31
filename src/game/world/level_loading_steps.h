@@ -15,6 +15,7 @@ namespace msr::game {
 // What the loading needs of the program: the devices with the packs. Between the two a level can be loaded.
 void mount_player_pack();                      // the one that lasts, at the start of the program. @ 0x0012F7F4, with 1 and 0
 void unload_players();                         // they go, and their packs, as the program goes on to another mode. The end of 0x0010D144
+void drop_all_players();                       // without their packs, as the credits begin. 0x00130668
 void begin_level_loading(file::Files& files);
 void end_level_loading();                      // before the game object's entities go
 

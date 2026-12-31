@@ -9,10 +9,13 @@ CREATED = {"IngameMode": 0x115270, "MainMenuMode": 0x11EE84, "IngameMenuMode": 0
            "CutsceneMode": 0x11ECB4,
            "CreditsMode": 0x115D14, "IntroLogosMode": 0x11F100, "RecoveryMode": 0x11EF5C, "LoadingMode": 0x117E34}
 
+# What the original leaves as it was until the mode is entered, and ours sets at once.
+LEFT = {"CreditsMode": dict(m_names_are_over=False, m_background=None, m_logo=None, m_scene=-1, m_cover_comes=False, m_cover_goes=False, m_cover_seconds=0.0, m_next=0, m_last=None, m_shows_skip=False)}
+
 
 def made(kind, address):
     def cases(rng):
-        yield Case(Object(kind), *NONE)
+        yield Case(Object(kind, **LEFT.get(kind, {})), *NONE)
     cases.__name__ = f"mode_new_{kind}_{address:08X}"
     tested(address, {}, f"return new (g) {kind};", takes=("pointer",),
            returns="pointer", before=None)(cases)

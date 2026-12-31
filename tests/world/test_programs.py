@@ -643,3 +643,4 @@ program("aim_laser", **(WALKS | dict(script="tests/world/aim_laser.py", files=[*
 program("samus_walks_in_first_level", **WALKS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("audio_component", target="audio_component_probe", script="tests/world/audio_component.py", files=["tests/audio/cwav.py", "tests/audio/sound_player.py", "tests/harness/original.py"],
         needs=["MSR_CODE_BIN"])
+program("credits_in_play", target="credits_in_play_probe", needs=["MSR_DUMP"])
