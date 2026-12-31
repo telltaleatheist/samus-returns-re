@@ -91,7 +91,7 @@ def section_of(word, values, changed):
     entries, data = [{"id": hashed("ID"), "place": 0, "kind": ord("u")}], struct.pack("<I", hashed(word))
     for name, kind, value in values:
         entries.append({"id": hashed(name), "place": len(data), "kind": ord(kind)})
-        data += value.encode() + b"\0" if kind == "s" else struct.pack("<" + kind, value)
+        data += value.encode() + b"\0" if kind == "s" else struct.pack("<" + kind.replace("u", "I"), value)
     names = [name for name, _, _ in values]
     room, kept = padded(len(entries)), padded(len(names))
     return Object("game::Section", package=None, changed=changed, values={

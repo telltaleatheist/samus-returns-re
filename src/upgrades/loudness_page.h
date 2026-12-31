@@ -1,4 +1,4 @@
-// Ours: how loud all, the music and the effects are, set on a small page that Y opens in the pause menu's options. docs/audio.md, "How loud the player wants it".
+// Ours: how loud all, the music and the effects are, set on a small page that Y opens in the pause menu's options, and in a file's at the title. docs/audio.md, "How loud the player wants it".
 #pragma once
 #include <cstdint>
 #include <functional>

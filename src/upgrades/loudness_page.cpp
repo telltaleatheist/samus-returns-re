@@ -4,8 +4,10 @@
 #include <cmath>
 #include <utility>
 
+#include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/menus/ingame_menu.h"
+#include "game/menus/main_menu.h"
 #include "game/menus/main_menu_calls.h"
 #include "game/sound/game_sounds.h"
 #include "game/text/fonts.h"
@@ -37,7 +39,12 @@ constexpr Color kPale{0.7f, 0.85f, 0.95f, 1}, kWhite{1, 1, 1, 1};
 
 int way_of(uint32_t held, uint32_t up, uint32_t down, int stick) { return held & up || stick >= kPushed ? 1 : held & down || stick <= -kPushed ? -1 : 0; }
 
+// The pause menu's options, or those of a file at the title.
 bool shows_options() {
+    if (g_game && g_game->m_mode && g_game->m_mode->m_name == "MAINMENU") {
+        const auto* const title = static_cast<const CLowerScreenMenu*>(static_cast<const MainMenuMode&>(*g_game->m_mode).m_menu.get());
+        return title && title->m_state == 23 && !title->m_is_changing;
+    }
     const auto* const menu = g_game ? static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get()) : nullptr;
     return menu && g_game->m_mode && g_game->m_mode->m_name == "MAP_MENU" && menu->m_state == CIngameMenu::kOptions && !menu->m_is_changing;
 }

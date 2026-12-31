@@ -347,6 +347,8 @@ def writes_profile(*_):
 
 
 uc.hook_add(sc.UC_HOOK_CODE, writes_profile, begin=0x26C330, end=0x26C330)
+# The options of a file have the menu wait until it is (+0x155). Here it is at once, as in ours.
+uc.hook_add(sc.UC_HOOK_CODE, lambda *_: uc.mem_write(main_menu_at() + 0x155, bytes(1)), begin=0x4AF344, end=0x4AF344)
 
 
 def profile(number):
@@ -376,6 +378,30 @@ def popped():
         show_part(word(word(menu + o) + 8))
     out.append(f"says {swapped(wide(word(word(menu + 0xEAC) + 8) + 0x108))}\n")
     out.append(f"button {word(menu + 0xEB0 + 0xC) & 0xFFFF:x} " + " ".join(f"{word(menu + 0xEB0 + 0x10 + 4 * i):08x}" for i in range(25)) + "\n")
+
+
+def looked(number, flags, pictures):
+    """Whether the amiibo's three parts of the gallery were seen, and which of the pictures at the credits' end, a bit each."""
+    uc.mem_write(MODE + 0x60 + 0xA4 * number + 0x70, bytes(int(flag) for flag in flags))
+    put(MODE + 0x60 + 0xA4 * number + 0xA0, pictures)
+
+
+def last_pictures(*numbers):
+    """Which of those each file's credits ended with; and nothing is asked of the credits."""
+    put(MODE + 0x24C, *(number & 0xFFFFFFFF for number in numbers))
+    credits = word(word(word(GAME) + 0x270))
+    for o in 0xDD, 0xDE, 0xEE, 0xEF, 0xF8:
+        uc.mem_write(credits + o, bytes(1))
+    uc.mem_write(word(GAME) + 0x2F8, bytes(1))
+    string_of("", word(GAME) + 0x2FC)
+
+
+def to_credits():
+    game = word(GAME)
+    credits = word(word(game + 0x270))
+    flags = " ".join(str(uc.mem_read(credits + o, 1)[0]) for o in (0xDD, 0xDE, 0xF8))
+    out.append(f"mode {uc.mem_read(game + 0x2F8, 1)[0]} '{text_at(word(game + 0x2FC))}' credits {flags} {word(credits + 0xEC) >> 16:x}"
+               f" last {' '.join(str(signed(word(MODE + o))) for o in (0x24C, 0x250, 0x254))}\n")
 
 
 def played(number, tutorial):
@@ -1021,7 +1047,7 @@ def window_does(what, value):
 
 
 COMMANDS = {"window": window, "window_does": window_does, "new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "seen": seen, "opened": opened, "played": played, "to_message": message, "popped": popped, "profile": profile, "profile_shown": profile_shown, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
+            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "seen": seen, "opened": opened, "played": played, "looked": looked, "last_pictures": last_pictures, "to_credits": to_credits, "to_message": message, "popped": popped, "profile": profile, "profile_shown": profile_shown, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
             "answer": answer, "ready": files_are_read, "record": record, "files": files, "screen": screen, "plain": plain, "letters": letters, "story": story, "to_big": to_big, "step_big": step_big, "big_shown": big_shown, "lines": lines, "corners": corners, "shown": shown, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
@@ -1301,6 +1327,8 @@ def of_the_dump():
     yield from the_new_game_questions()
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_ways_to_play()
+    yield from (*begun, ("root_off",), ("enter", "", 0))
+    yield from the_file_options()
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_erasing()
     yield from (*begun, ("root_off",), ("enter", "", 0))
@@ -1806,6 +1834,120 @@ def the_ways_to_play():
             yield from show()
         yield ("files",)
         yield ("tree",)
+
+
+def the_file_options():
+    """A file's options and the way to the credits: from and to each state that they tell apart, with every kind of file, and every way on and back."""
+    OPTIONS, CREDITS, GAME_FILE, CONTROLS, GALLERY, AMIIBO, MESSAGE = 23, 27, 18, 24, 26, 28, 29
+    ACCEPT, BACK, UP, DOWN, ROWS = 0x4AC7A0, 0x4E4028, 0x4C7E40, 0x4CB684, (0x4CB2F4, 0x4CB39C, 0x4CB448, 0x4CB4F4)
+    at_rest = 1.0, 1.05, 0.5, 0, 0, -1.0
+    bits = lambda *numbers: [f"{struct.unpack('<I', struct.pack('<f', x))[0]:x}" for x in numbers]
+    nothing = "0" * 11
+    ways = 0.0, 0.06, 0.12, 0.2, 0.24, 0.3, 0.45, 0.48, 0.6, float("nan")
+
+    def show():
+        yield ("big_shown",)
+        yield ("shown",)
+        yield ("opened",)
+        yield ("popped",)
+        yield ("look",)
+
+    def file(completed, amiibo, credits_seen, amiibo_seen, gifts="000", gifts_seen="000", won=nothing, seen=nothing, pictures=0):
+        """The third one is of that kind."""
+        yield "record", 2, f"1{completed}{gifts}010101", *bits(350.6, 700, 39.9, 3661, 12.25), 1
+        yield "seen", 2, f"{credits_seen}000{amiibo}{amiibo_seen}", won, seen, 0
+        yield "looked", 2, gifts_seen, pictures
+        yield "profile", 2
+    yield "plain", 14, OPTIONS, CREDITS
+    yield ("begin",)
+    yield "steps", TITLE_STEPS, 0.0625, 0
+    for number in range(2):
+        yield "record", number, "1" + "0" * 10, *bits(99, 99, 40, 60, 0), 0
+    yield "go", 13, 1, 0
+    yield "steps", 20, 0.0625, 0
+    kinds = [(completed, amiibo, *seen) for completed in (0, 1) for amiibo in (0, 1) for seen in ((0, 0), (1, 1), (0, 1), (1, 0))]
+    kinds += [(0, 0, 0, 0, gifts, gifts_seen) for gifts, gifts_seen in (("100", "000"), ("010", "000"), ("001", "000"), ("111", "111"), ("111", "101"), ("000", "111"))]
+    kinds += [(1, 0, 1, 0, "000", "000", "0" * 3 + "2" + "0" * 7, "0" * 3 + "1" + "0" * 7), (1, 0, 1, 0, "000", "000", "4" * 11, "4" * 11)]
+    others = GAME_FILE, CONTROLS, GALLERY, CREDITS, AMIIBO, MESSAGE
+    for kind in kinds:
+        yield from file(*kind)
+        for before in others:
+            for a145 in (0, 1) if before == MESSAGE else (0,):
+                yield "screen", before, 11, OPTIONS, 1, 1, a145, 1, 0.0, 2, 0.25, 0, *at_rest
+                yield "steps", 1, 0.0625, 0
+                yield from show()
+                yield ("profile_shown",)
+                yield ("tree",)
+                yield ("parts",)
+                yield "screen", OPTIONS, before, GAME_FILE, 0, 0, 0, 0, 0.0, 2, 0.1, 0, *at_rest   # left at once
+                yield "go", GAME_FILE, 0, 1
+                yield from show()
+                yield ("parts",)
+    # Each change.
+    for completed in 0, 1:
+        yield from file(completed, 1, 1, 1)
+        for other in others:
+            for a145 in 0, 1:
+                for done in ways:
+                    for leaves in 0, 1:
+                        yield "screen", OPTIONS, 11 if leaves else other, other if leaves else OPTIONS, 1, leaves, a145, 0, done, 2, -0.3, 0, *at_rest
+                        yield "steps", 1, 0.03125, 0
+                        yield from show()
+    # Each button, with two to four of them there.
+    for completed in 0, 1:
+        for amiibo in 0, 1:
+            for tutorial in 0, 1:
+                yield from file(completed, amiibo, 1, 1)
+                yield "played", 2, tutorial
+                there = 3 | (completed + amiibo > 0) << 2 | (completed + amiibo > 1) << 3
+                for function in ACCEPT, BACK, UP, DOWN, *ROWS:
+                    for big in range(4):
+                        yield "to_message", 0, 1, 0
+                        yield "screen", OPTIONS, GAME_FILE, OPTIONS, 0, 0, 0, 0, 0.0, 2, 0.1, 0, *at_rest
+                        yield "answer", function, OPTIONS, 0, 0, 0, big, 2, there, 0, 0, 1, 7
+                        yield from show()
+    # On to the credits: which picture of Samus comes at their end, for each file.
+    for number, last in (0, (-1, 5, 5)), (1, (7, 3, 7)), (2, (1, 1, 8)), (2, (0, 0, 9)):
+        for completed in 0, 1:
+            for pictures in 0, 1, 0b100, 0b101001000, 0b111111111, 0b1000001000:
+                yield "record", number, f"1{completed}000010101", *bits(350.6, 700, 39.9, 3661, 12.25), 1
+                yield "looked", number, "000", pictures
+                yield ("last_pictures", *last)
+                yield "screen", OPTIONS, GAME_FILE, OPTIONS, 0, 0, 0, 0, 0.0, number, 0.1, 0, *at_rest
+                for _ in range(3):
+                    yield "go", CREDITS, 1, 1
+                    yield ("to_credits",)
+                    yield "screen", OPTIONS, GAME_FILE, OPTIONS, 0, 0, 0, 0, 0.0, number, 0.1, 0, *at_rest
+    # While they are there.
+    for before in OPTIONS, GALLERY:
+        yield "screen", before, 11, CREDITS, 1, 1, 1, 1, 0.0, 2, 0.25, 0, *at_rest
+        yield "steps", 1, 0.0625, 0
+        yield from show()
+        yield ("tree",)
+        yield ("parts",)
+    for a145 in 0, 1:
+        for done in ways:
+            for leaves in 0, 1:
+                yield "screen", CREDITS, OPTIONS, OPTIONS if leaves else CREDITS, 1, leaves, a145, 0, done, 2, -0.3, 0, *at_rest
+                yield "steps", 1, 0.03125, 0
+                yield from show()
+    for function in ACCEPT, BACK, UP, DOWN:
+        yield "screen", CREDITS, OPTIONS, CREDITS, 0, 0, 0, 0, 0.0, 2, 0.1, 0, *at_rest
+        yield "answer", function, CREDITS, 0, 0, 0, 2, 2, 7, 0, 0, 1, 7
+        yield from show()
+    # All of it as it is played.
+    for completed in 0, 1:
+        yield from file(completed, 1, 0, 0, pictures=0b11)
+        yield ("last_pictures", -1, -1, -1)
+        yield "screen", GAME_FILE, 13, GAME_FILE, 0, 0, 0, 0, 0.0, 2, 0.1, 0, *at_rest
+        for state, a145 in (OPTIONS, 1), (CREDITS, 1), (OPTIONS, 0), (GAME_FILE, 0):
+            yield "go", state, a145, 0
+            for count in 1, 3, 5, 5, 10:
+                yield "steps", count, 0.0625, 0
+                yield from show()
+                yield ("to_credits",)
+            yield ("tree",)
+    yield "profile", 2   # what our side still writes is dropped, before the mode is entered anew and tells of it
 
 
 def the_erasing():

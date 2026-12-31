@@ -117,7 +117,7 @@ map.pin.3,,Yellow pin
 map.pin.4,,Light blue pin
 map.pin.5,,Blue pin
 map.remove,"In the same list: takes the pin away that is under the cursor.",Remove this pin
-sound.open,"A line under the four buttons of the pause menu's options. {open} is what is pressed, a small picture of the button or a few letters. It opens the page of the next rows, where the player sets how loud the game is.",{open}: sound
+sound.open,"A line under the buttons of the pause menu's options, and of a file's options at the title. {open} is what is pressed, a small picture of the button or a few letters. It opens the page of the next rows, where the player sets how loud the game is.",{open}: sound
 sound.title,"Above that page.",Sound
 sound.all,"On that page: how loud all of the game is, before a bar and a number from 0 to 100. There is room for about 16 letters; so in the next two.",Everything
 sound.music,,Music

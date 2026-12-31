@@ -181,12 +181,12 @@ void CLowerScreenMenu::open_game_file(float seconds) {
 }
 
 // The screen's bars and its middle come in from the edges, or go there.
-void CLowerScreenMenu::move_bars(float shown) {
+void CLowerScreenMenu::move_bars(float shown, float middle_from) {
     place(m_top.get(), {0, interpolate(-0.125f, 0, shown)});
     set_alpha(m_top.get(), shown);
     place(m_bottom.get(), {0, interpolate(1, 0.875f, shown)});
     set_alpha(m_bottom.get(), shown);
-    place(m_middle.get(), {interpolate(-0.09375f, 0, shown), 0.125f});
+    place(m_middle.get(), {interpolate(middle_from, 0, shown), 0.125f});
     set_alpha(m_middle.get(), shown);
 }
 

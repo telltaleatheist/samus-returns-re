@@ -113,7 +113,7 @@ class MainMenuMode : public GameMode {
     String m48;                                         // +0x48
     ObjectRef m_menu;                                   // +0x5C, a CLowerScreenMenu
     FileSummary m_files[3];                             // +0x60
-    int32_t m24C[3] = {-1, -1, -1};                     // +0x24C
+    int32_t m_last_pictures[3] = {-1, -1, -1};          // +0x24C, for each file the one of Samus that its credits ended with
     bool m_files_are_read = false;                      // +0x258
 };
 

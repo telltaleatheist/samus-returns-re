@@ -273,7 +273,7 @@ void show_entered(const MainMenuMode& mode) {
     std::printf("fade %d", fade.m_fade_in_waits);
     for (const float x : {fade.m_color[0], fade.m_color[1], fade.m_color[2], fade.m_alpha, fade.m_seconds, fade.m_delay, fade.m_waited})
         std::printf(" %08x", std::bit_cast<uint32_t>(x));
-    std::printf("\nmode %x %x %x %d husks [%d, %d]\n", unsigned(mode.m24C[0]), unsigned(mode.m24C[1]), unsigned(mode.m24C[2]), mode.m_files_are_read, g_husks[0].m3C,
+    std::printf("\nmode %x %x %x %d husks [%d, %d]\n", unsigned(mode.m_last_pictures[0]), unsigned(mode.m_last_pictures[1]), unsigned(mode.m_last_pictures[2]), mode.m_files_are_read, g_husks[0].m3C,
                 g_husks[1].m3C);
 }
 
@@ -1180,6 +1180,19 @@ int main() {
             put_seen(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), mode->m_files[std::stoul(part[1])], part);
         } else if (what == "played") {
             mode->m_files[std::stoul(part[1])].m_amiibo_tutorial_played = part[2] == "1";
+        } else if (what == "looked") {
+            FileSummary& f = mode->m_files[std::stoul(part[1])];
+            f.m_metroid_2_seen = part[2][0] == '1', f.m_concept_art_seen = part[2][1] == '1', f.m_music_seen = part[2][2] == '1';
+            f.m_suits_unlocked = uint32_t(std::stoul(part[3]));
+        } else if (what == "last_pictures") {
+            for (size_t i = 0; i < 3; ++i) mode->m_last_pictures[i] = std::stoi(part[1 + i]);
+            auto& credits = *static_cast<CreditsMode*>(GameObject::s_modes[0]);
+            credits.mDD = credits.m_can_be_skipped = credits.m_shows_picture = false, credits.m_picture = 0;
+            g_game->m_mode_is_asked_for = false, g_game->m_mode_asked_for = String("");
+        } else if (what == "to_credits") {
+            const auto& credits = *static_cast<CreditsMode*>(GameObject::s_modes[0]);
+            std::printf("mode %d '%s' credits %d %d %d %x last %d %d %d\n", g_game->m_mode_is_asked_for, g_game->m_mode_asked_for.c_str(), credits.mDD, credits.m_can_be_skipped, credits.m_shows_picture, credits.m_picture,
+                        mode->m_last_pictures[0], mode->m_last_pictures[1], mode->m_last_pictures[2]);
         } else if (what == "to_message") {
             auto& menu = *static_cast<CLowerScreenMenu*>(mode->m_menu.get());
             menu.m_message = std::stoi(part[1]), menu.mFAD = part[2] == "1", menu.mFA8 = std::stoi(part[3]);

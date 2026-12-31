@@ -1,4 +1,4 @@
-"""What the title shows of a save, out of two of its files (0x003F8B98): the numbers, the tanks, the percent, the gallery's quarters, and what of the menu was seen."""
+"""What the title shows of a save, out of two of its files (0x003F8B98): the numbers, the tanks, the percent, the gallery's quarters, what of the menu was seen, and which pictures at the credits' end."""
 from engine.boards import drawn_board
 from engine.calls import Calls
 from harness.differential import Block, Case, Global, Object, differential
@@ -10,7 +10,7 @@ SOURCES = ["src/game/menus/file_summary.cpp", "src/game/engine/blackboard.cpp", 
            "src/game/reflection/class.cpp"]
 AREAS = ("s000_surface", "s010_area1", "s020_area2", "s030_area3", "s040_area4", "s060_area6", "s070_area7", "s090_area9", "s100_area10")
 TANKS = [f"ITEM_RESERVE_TANK_{which}_{what}" for which in ("LIFE", "SPECIAL_ENERGY", "MISSILE") for what in ("ACTIVE", "FULL")]
-SHOWN = [*TANKS, "GAME_COMPLETED", "GalleryMetroidIIUnlocked", "GalleryConceptArtUnlocked", "GalleryMusicUnlocked", "FusionMode", "CreditsButtonSeen", "HardModeButtonSeen", "FusionModeButtonSeen", "AMIIBO_MENU_UNLOCKED", "AmiiboButtonSeen", "MenuAmiiboTutorialPlayed"]
+SHOWN = [*TANKS, "GAME_COMPLETED", "GalleryMetroidIIUnlocked", "GalleryConceptArtUnlocked", "GalleryMusicUnlocked", "GalleryMetroidIISeen", "GalleryConceptArtSeen", "GalleryMusicSeen", "FusionMode", "CreditsButtonSeen", "HardModeButtonSeen", "FusionModeButtonSeen", "AMIIBO_MENU_UNLOCKED", "AmiiboButtonSeen", "MenuAmiiboTutorialPlayed"]
 NUMBERS = ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE", "ITEM_METROID_TOTAL_COUNT", "ITEM_METROID_COUNT")
 # The original's own names, which the program's static constructors make.
 IDS = {0x708AAC: "PLAYER", 0x708AB0: "PLAYER_INVENTORY", 0x70839C: "GAME", 0x7083A0: "GAME_PROGRESS", 0x708CF4: "SETTINGS", 0x7087CC: "LevelID", 0x708C70: "ScenarioID", 0x708DD8: "StartPoint",
@@ -52,14 +52,14 @@ def summarize_003F8B98(rng):
         where = [("LevelID", "s", "c10_samus"), ("ScenarioID", "s", "s010_area1"), ("StartPoint", "s", "ST_A")]
         if i % 8 == 0:
             where.pop(rng.randrange(3))
-        settings = some([(name, "b", rng.random() < 0.6) for name in SHOWN] + [("Difficulty", "i", rng.randrange(3))])
+        settings = some([(name, "b", rng.random() < 0.6) for name in SHOWN] + [("Difficulty", "i", rng.randrange(3)), ("SuitsUnlocked", "u", rng.randrange(1 << 9))])
         items = some([(name, "f", rng.choice((0.0, rng.uniform(0, 1100), 99.0))) for name in NUMBERS])
         steps = some([(area + "_PROGRESS", "i", rng.randrange(25)) for area in AREAS])
         full = rng.random() < 0.3
         won = some([(area + "_PROGRESS", "i", most if full else rng.randrange(-2, most + 3)) for area, most in zip(AREAS, (14, 14, 18, 21, 21, 23, 12, 13, 14))], 1 if full else 0.8)
         settings += some([(name + "_CHOZO_SEEN", "i", 4 if full else rng.randrange(5)) for name in (*AREAS, "FINAL_IMAGE", "HIDDEN_IMAGE")], 0.9)
         if i % 5 == 0:
-            settings, items = [(n, "f" if k == "b" else "b", v) for n, k, v in settings], [(n, "i", int(v)) for n, k, v in items]    # values of another kind
+            settings, items = [(n, "f" if k == "b" else "i" if k == "u" else "b", v) for n, k, v in settings], [(n, "i", int(v)) for n, k, v in items]    # values of another kind
         yield Case(Block(bytes(16)), Object("game::Blackboard", **drawn_board(rng, SETTINGS=settings if i % 7 else None)),
                    Object("game::Blackboard", **drawn_board(rng, PLAYER=where, PLAYER_INVENTORY=items if i % 9 else None, GAME=[("TotalPlayTime", "f", rng.uniform(0, 1e5)), *steps], GAME_PROGRESS=won if i % 6 else None)),
                    Object("game::FileSummary"), uses=[Global("Section::s_id_name", value="ID")])

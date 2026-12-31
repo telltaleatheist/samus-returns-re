@@ -432,7 +432,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void step_game_file(float seconds);
     void open_game_file(float seconds);
     void change_game_file(float seconds);
-    void move_bars(float shown);
+    void move_bars(float shown, float middle_from = -0.09375f);
     void leave_game_file_for_files();
     void accept_game_file();
     void press_continue();
@@ -476,6 +476,19 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void leave_pop_up();
     void change_pop_up(float seconds);
     void accept_pop_up();
+    // State 23, a file's options, and state 27, the credits, in main_menu_options.cpp.
+    void show_bars(const char* title, bool with_accept);
+    void enter_file_options();
+    void leave_file_options();
+    void step_file_options(float seconds);
+    void open_from_file_options(float seconds);
+    void change_file_options(float seconds);
+    void accept_file_option();
+    void press_file_option(uint32_t number);
+    void go_back_from_options(int32_t next_state);
+    void enter_credits();
+    void leave_credits();
+    void open_credits(float seconds);
     // States 36 to 38, in main_menu_copy.cpp.
     FileSlot& target() { return m_slots[m154]; }
     void open_help_to_copy(float seconds);

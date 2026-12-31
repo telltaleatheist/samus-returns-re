@@ -879,9 +879,25 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **Copy and erase have no button in the original:** they are only touched (0x4CB5A0, 0x4D1708), and the menu's functions for X and Y do nothing. **In ours X copies and Y erases,** by the player's own buttons for those two, and only on this screen. What to press
   stands beside each picture (`make_key_signs`); a touch does the same as before. X and Y are the 3DS's names: by their places an Xbox controller's Y copies and its X erases, and so its signs say.
 - **A damaged file** in ours: its text says so on the large button, there are no three buttons, and only erase and B do anything ([fixes.md](fixes.md)).
-- **Not ported:** the options, state 23. The message before them leads only there, so `can_show_message` keeps that away too, and the button does nothing.
 - **Checked:** `menu_scripts_of_the_dump` compares all of it: each file and back, each way on, entering from ten states with eleven kinds of marks, and both changes to and from eleven states at twelve times of their way. Stood in for: the reading of the
   profile, which `new_game_in_play` has.
+
+### The options of a file
+
+**Ported** (`main_menu_options.cpp`): state 23, eleven functions, and state 27, the way to the credits, six.
+
+- **Two to four large buttons** (0x4AED80): the controls ("#GUI_CONTROLS") and the gallery ("#GUI_GALLERY") always; the menu for amiibo ("#GUI_AMIIBO") once an amiibo was used; the credits ("#GUI_CREDITS") once the game was finished. They stand in the middle by how many there are. The first is
+  chosen, or the one that the player comes back from. B leads back to the file (18).
+- **Marks:** the amiibo's and the credits' buttons are marked the first time that they are seen, and that goes into the file at once (`AmiiboButtonSeen`, `CreditsButtonSeen`), without its game being saved. The gallery's is marked until its new images, or what an amiibo opened there, were looked at.
+- **The original waits until the profile is written** (+0x155). Ours writes it beside the game, and the menu goes on ([saves.md](saves.md)).
+- **The controls in ours are our own page** where keys and gamepads are set up, as in the pause menu, in place of the list of the 3DS's buttons (state 24): [fixes.md](fixes.md). It lies over the menu, which waits, and the options are there again as it closes.
+- **How loud the game is** has no place in the original's page. As in the pause menu's options Y opens ours, and a line under the buttons says so ([audio.md](audio.md), "How loud the player wants it"). With four buttons that line would lie on the last one; only an amiibo leads there, which ours doesn't read.
+- **The credits** (0x4AD42C) take half a second to darken the menu. They are another place then, with small scenes behind the names, and end with a picture of Samus without a time: the first time the first of those that the player has earned with this file (`SuitsUnlocked`), and each time after it the next, around, while
+  the program runs. START twice passes over the names. Then the title comes.
+- **State 27** is what would be seen while the names go by over the menu itself: the bars, with a title and the button to go back. That is for a file whose game isn't finished, and such a file has no button for the credits. So it is seen for no more than a moment.
+- **Not ported:** the gallery (26) and the amiibo's menu (28). Their buttons do nothing, and the log says so. The message that something is new in the gallery comes before the options all the same.
+- **Checked:** `menu_scripts_of_the_dump` compares both states with 24 kinds of files, from and to each state that they tell apart, at ten times of each change; every button; which picture comes for each of the three files; and all of it in a row. Our own page isn't in that. `file_options_in_play` goes by keys alone from a
+  finished file to both of our pages, to the gallery, back, and twice through the credits to the title.
 
 ### A new game over a file
 

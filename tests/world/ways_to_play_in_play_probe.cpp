@@ -1,14 +1,9 @@
 // The game itself, without a window, with a file whose game was finished: a new game over it asks how to play. Without an amiibo's gift the way to Fusion Mode leads nowhere; Normal asks at once, Hard says first what it is. Each of the three is begun by the keys
 // alone and looked at in the first level: what harms Samus, which of her models are there, and what the file on the disk says. That one is marked as finished before all that, as Ridley's end would do it, and later given Fusion Mode, as an amiibo would.
-#include "both_screens.h"
+#include "title_by_keys.h"
 
 #include "game/combat/hit.h"
-#include "game/engine/game_modes.h"
 #include "game/graphics/held_model.h"
-#include "game/menus/label.h"
-#include "game/menus/main_menu.h"
-#include "game/menus/sprite.h"
-#include "game/text/texts.h"
 #include "game/resource/resource_manager.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/model_component.h"
@@ -16,36 +11,9 @@
 namespace {
 
 const char* const kFile = "profile0";
-constexpr SDL_Scancode kAccepts = SDL_SCANCODE_L, kGoesBack = SDL_SCANCODE_K, kPadUp = SDL_SCANCODE_UP, kPadDown = SDL_SCANCODE_DOWN;
 const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr-ways-to-play-" + std::to_string(std::random_device()()));
 
-bool is_mode(const char* name) { return g_game->m_mode && g_game->m_mode->m_name == name; }
 bool is_level(const char* name) { return is_mode("INGAME") && g_game->m_scenario == StringId(name) && !g_game->m_scenario_is_loading && !g_game->m_request.m_asked && game_entities().m_player.get(); }
-CLowerScreenMenu& menu() { return static_cast<CLowerScreenMenu&>(*static_cast<MainMenuMode&>(*g_game->find_mode(String("MAINMENU"))).m_menu.get()); }
-bool is_title() { return is_mode("MAINMENU") && static_cast<MainMenuMode&>(*g_game->find_mode(String("MAINMENU"))).m_menu.get(); }
-bool rests_in(int32_t state) { return is_title() && menu().m_state == state && !menu().m_is_changing; }
-int chosen() { return int(menu().m_chosen_big_button - menu().m_big_buttons.data()); }
-bool says(const CLabel* label, const char* key) { return label && label->m_text == text::g_texts->find(StringId(key)); }
-
-void push(SDL_Scancode key, bool down) {
-    SDL_Event event{};
-    event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
-    event.key.scancode = key, event.key.down = down;
-    keyboard->handle_event(event);
-}
-void let_all_go() {
-    for (const SDL_Scancode each : {kAccepts, kGoesBack, kPadUp, kPadDown}) push(each, false);
-}
-
-// The key for two of every 24 steps.
-void taps(SDL_Scancode key, uint32_t since) { push(key, since % 24 == 12 || since % 24 == 13); }
-
-// To that button of the screen by the pad, and then on. Asked in every step.
-void takes_button(int number, uint32_t since) {
-    if (chosen() == number) return taps(kAccepts, since);
-    push(kAccepts, false);
-    taps(chosen() < number ? kPadDown : kPadUp, since);
-}
 
 // What the file on the disk says.
 struct Kept {

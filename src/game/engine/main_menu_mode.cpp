@@ -18,7 +18,7 @@ void MainMenuMode::enter(const String& previous) {
     const bool from_credits = previous == "CREDITS";
     const auto* const credits = static_cast<const CreditsMode*>(g_game->find_mode(String("CREDITS")));
     if (!from_credits)
-        for (int32_t& each : m24C) each = -1;   // 0x00140934
+        for (int32_t& each : m_last_pictures) each = -1;   // 0x00140934
     const bool makes_menu = !from_credits || (credits && credits->mDD);
     if (makes_menu) {
         hold_surroundings(true);

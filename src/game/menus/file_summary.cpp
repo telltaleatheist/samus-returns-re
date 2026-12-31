@@ -76,6 +76,9 @@ bool summarize(Blackboard& profile, Blackboard& save, FileSummary& to) {
     to.m_metroid_2_unlocked = is("GalleryMetroidIIUnlocked");
     to.m_concept_art_unlocked = is("GalleryConceptArtUnlocked");
     to.m_music_unlocked = is("GalleryMusicUnlocked");
+    to.m_metroid_2_seen = is("GalleryMetroidIISeen");
+    to.m_concept_art_seen = is("GalleryConceptArtSeen");
+    to.m_music_seen = is("GalleryMusicSeen");
     to.m_has_energy_tank = is("ITEM_RESERVE_TANK_LIFE_ACTIVE");
     to.m_energy_tank_is_full = to.m_has_energy_tank && is("ITEM_RESERVE_TANK_LIFE_FULL");
     to.m_has_special_tank = is("ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE");
@@ -89,6 +92,8 @@ bool summarize(Blackboard& profile, Blackboard& save, FileSummary& to) {
     to.m_amiibo_unlocked = is("AMIIBO_MENU_UNLOCKED");
     to.m_amiibo_seen = is("AmiiboButtonSeen");
     to.m_amiibo_tutorial_played = is("MenuAmiiboTutorialPlayed");
+    to.m_suits_unlocked = 0;
+    profile.get_bits(kSettings.hash(), StringId("SuitsUnlocked"), &to.m_suits_unlocked);
     return true;
 }
 

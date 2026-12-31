@@ -22,7 +22,9 @@ struct FileSummary {
     bool m_metroid_2_unlocked = false;     // +0x6D, GalleryMetroidIIUnlocked
     bool m_concept_art_unlocked = false;   // +0x6E, GalleryConceptArtUnlocked
     bool m_music_unlocked = false;         // +0x6F, GalleryMusicUnlocked
-    // +0x70 not kept, 3 bytes: whether each of those three was seen
+    bool m_metroid_2_seen = false;         // +0x70, GalleryMetroidIISeen
+    bool m_concept_art_seen = false;       // +0x71, GalleryConceptArtSeen
+    bool m_music_seen = false;             // +0x72, GalleryMusicSeen
     // Each reserve tank: whether the player has it, and whether it is full.
     bool m_has_energy_tank = false;        // +0x73, ITEM_RESERVE_TANK_LIFE_ACTIVE
     bool m_energy_tank_is_full = false;    // +0x74, ITEM_RESERVE_TANK_LIFE_FULL
@@ -38,7 +40,8 @@ struct FileSummary {
     bool m_amiibo_unlocked = false;        // +0x9C, AMIIBO_MENU_UNLOCKED
     bool m_amiibo_seen = false;            // +0x9D, AmiiboButtonSeen
     bool m_amiibo_tutorial_played = false;   // +0x9E, MenuAmiiboTutorialPlayed
-    // +0x9F not kept, 5 bytes: one that starts as 1, and SuitsUnlocked
+    // +0x9F not kept, 1 byte: it starts as 1
+    uint32_t m_suits_unlocked = 0;         // +0xA0, SuitsUnlocked: which of the nine pictures at the credits' end were seen, a bit for each
     bool m_is_damaged = false;             // ours alone: a save is there, but none that is whole. FIX (A)
 };
 
