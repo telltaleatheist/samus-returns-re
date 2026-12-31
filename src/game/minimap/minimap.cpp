@@ -49,12 +49,14 @@ void Minimap::show(const String& group, const StringId& level, const OpenFile& o
     its->make_pictures();
     flash_seal();
     flash_husk();
+    show_mark();
 }
 
 void Minimap::put_away() {
     if (m_shown) m_shown->end_lights(), m_wave_is_on = false, keep(g_game->m_board);
     m_shown = nullptr;
     m_flashes_for = -1, m_flashing = nullptr, m_flash_ends = false;
+    m_mark_flashes_for = -1, m_marked = nullptr, m_marked_in = nullptr, m_mark_ends = false;
     m_mark_column = m_mark_row = kNowhere;
 }
 
@@ -146,13 +148,21 @@ void Minimap::go_back_to_her(float seconds) {
     m_goes_to = m_middle;
 }
 
-// In time, whether it is locked or not. @ 0x0018F484
+// @ 0x0018F484, 0x0018F6FC
+void Minimap::step_flashes(float seconds) {
+    const auto flash = [seconds](float& flashes_for, bool& ends) {
+        if (flashes_for < 0) return;
+        const float before = flash_share(flashes_for);
+        flashes_for = crt::canonical(flashes_for + seconds);
+        if (ends && flash_share(flashes_for) < before) flashes_for = -1, ends = false;
+    };
+    flash(m_flashes_for, m_flash_ends);
+    flash(m_mark_flashes_for, m_mark_ends);
+}
+
+// What flashes goes on in time, whether it is locked or not.
 void Minimap::step(float seconds, uint32_t level) {
-    if (m_flashes_for >= 0) {
-        const float before = flash_share(m_flashes_for);
-        m_flashes_for = crt::canonical(m_flashes_for + seconds);
-        if (m_flash_ends && flash_share(m_flashes_for) < before) m_flashes_for = -1, m_flash_ends = false;
-    }
+    step_flashes(seconds);
     if ((m_is_locked && !m_instead.get()) || !g_game || g_game->m_request.m_asked) return;
     if (const CEntity* const player = game_entities().m_player.get()) look_around(*player, seconds, level);
     m_instead = EntityHandle();

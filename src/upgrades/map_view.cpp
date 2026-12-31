@@ -54,6 +54,7 @@ Known known_of(const Minimap& map, const StationChoice::Station* station) {
         for (int32_t column = 0; column < its.m_data.m_columns; ++column)
             if (const MinimapCell& cell = *its.cell(column, row); cell.m_square && cell.m_state & 3) add(column, row);
     if (map.her_column() >= 0 && is_hers(map)) add(map.her_column(), map.her_row());
+    if (map.m_mark_flashes_for >= 0) add(map.m_marked_in->m_column, map.m_marked_in->m_row);   // the Metroid finder's, mostly where she hasn't been
     if (station) add(station->column, station->row);
     return known;
 }
@@ -144,6 +145,7 @@ ViewPart MapView::small_place() const {
 void MapView::step(bool pressed, bool cancelled, const PadSample& pad) {
     choice_.step(pad);
     seconds_ = std::fmod(seconds_ + kStep, 4.0f);                    // three times there and back
+    if (is_open() && g_minimap) g_minimap->step_flashes(kStep);
     const CEntity* const her = game_entities().m_player.get();
     const bool there = plays() && her, black = there && view_is_black();
     goes_through_door_ = there && (goes_into_dark_door() || (goes_through_door_ && black));

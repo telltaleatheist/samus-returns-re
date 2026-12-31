@@ -137,7 +137,6 @@ void CMetroidAIComponent::push_aside() const {
     start_action(*entity, to_right ? (is_short ? "rightpushshort" : "rightpush") : (is_short ? "leftpushshort" : "leftpush"), kAgain);
 }
 
-// Left out: that the mark goes which an amiibo has put on the map (0x00204CD4), as ours has none.
 void CMetroidAIComponent::died(const Hit& hit) {
     static const StringId kDefeated("DEFEATED_ENEMIES"), kMetroids("ITEM_METROID_COUNT");
     CBehaviorTreeAIComponent::died(hit);
@@ -159,6 +158,7 @@ void CMetroidAIComponent::died(const Hit& hit) {
         }
         script::call("CurrentScenario.OnMetroidDead");
         is_found(*entity);
+        if (g_minimap) g_minimap->metroid_is_gone(StringId(group_of(*entity)));
     }
     boss_checkpoints().open_doors_if_all_died();
 }

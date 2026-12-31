@@ -12,6 +12,7 @@
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
 #include "game/menus/ingame_menu.h"
+#include "game/minimap/minimap.h"
 #include "game/sound/game_sounds.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
@@ -67,6 +68,11 @@ bool door_is(int number, Door state) {
     const CEntity* const door = thing(name);
     const auto* const life = door ? dynamic_cast<const CDoorLifeComponent*>(door->way(Way::kLife)) : nullptr;
     return life && life->state() == state;
+}
+
+bool is_marked(const char* wanted) {
+    String its;
+    return g_game->m_board.get(StringId("GAME").hash(), StringId("CurrentMetroidID"), &its) && its == wanted;
 }
 
 std::string plays(const CEntity& one) {
@@ -225,6 +231,7 @@ const Part kParts[] = {
         tells("there", 1);
         check(it.ai->m_is_after_her && it.ai->m_is_counted && g_game->m_metroids_after_her == 1, "it flies to her, and counts as one that is after her");
         check(door_is(10, Door::kLocked) && door_is(11, Door::kLocked), "the room's doors are shut");
+        check(g_minimap->mark_metroid() && is_marked("SG_Larva_001"), "the Metroid finder marks it on the map");
         return true;
     }},
     {"nothing harms it", 60, [](uint32_t since) {
@@ -256,6 +263,7 @@ const Part kParts[] = {
         std::printf("  dead after %u steps, frozen %d times\n", since, times);
         check(times > 1 && door_is(10, Door::kLocked) == door_is(11, Door::kLocked), "she freezes it, a missile harms and thaws it, and so on until it is dead");
         check(killed() == 1 && still_to_kill() == 49 && g_game->m_metroids_after_her == 0, "that is one less");
+        check(is_marked(""), "and its mark goes from the map");
         return true;
     }},
     {"it dies", 400, [](uint32_t since) {
@@ -341,7 +349,7 @@ const Part kParts[] = {
 };
 const std::span<const Part> parts = kParts;
 const uint32_t kSteps = 14000;
-const int kChecks = 33;
+const int kChecks = 35;
 
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;

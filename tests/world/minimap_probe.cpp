@@ -17,6 +17,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/devices.h"
+#include "game/menus/menu_manager.h"
 #include "game/minimap/minimap.h"
 #include "game/minimap/minimap_drawing.h"
 #include "game/script/native_functions.h"
@@ -245,7 +246,7 @@ int main() {
                     const auto known = sizes.find(of.m_placed_as.c_str());
                     return known == sizes.end() ? kMapSquare : known->second;
                 };
-                const Color color = flash_color(map.m_flashes_for, map.m_flash_is_seal);
+                const Color color = flash_color(map.m_flashes_for, map.m_flash_is_seal ? Flash::kSeal : Flash::kHusk);
                 const Vector2 size = flash_size(map.m_flashes_for), at = flash_place(sign_place(its, *map.m_flashing, sign, size_of(sign)), size);
                 say({map.m_flashes_for, color.r, color.g, color.b, color.a, size.x, size.y, at.x, at.y});
                 if (!map.m_flash_is_seal) {
@@ -261,6 +262,39 @@ int main() {
             const std::string name = words.text();
             g_husks.resize(1), g_husks[0].name.set(name == "-" ? "" : name.c_str());
             g_husk_in_use = words.next() ? &g_husks[0] : nullptr;
+        } else if (what == "finder") {                       // of the map that is shown
+            const std::string which = words.text();
+            if (which == "size") {                           // of a Metroid's picture, in pixels
+                static MenuManager menus;
+                g_menus = &menus;
+                NamedValues values;
+                SpriteSheet& sheet = menus.m_sheets.add_sheet(String("sheet"), 512, 256);
+                if (!menus.m_sheets.item(String("Metroid_A"))) menus.m_sheets.add_item(sheet.m_name, String("Metroid_A"), values);
+                SpriteFrame& frame = *menus.m_sheets.item(String("Metroid_A"))->m_frames.begin();
+                frame.width = static_cast<float>(words.next()) / 512, frame.height = static_cast<float>(words.next()) / 256;
+            }
+            if (which == "begin" || which == "size") map.m_mark_flashes_for = -1, map.m_marked = nullptr, map.m_mark_ends = false;
+            if (which == "find") {
+                map.m_last_column = static_cast<int32_t>(words.next()), map.m_last_row = static_cast<int32_t>(words.next());
+                map.mark_metroid();
+            }
+            if (which == "show") map.show_mark();
+            if (which == "gone") map.metroid_is_gone(StringId(words.text().c_str()));
+            if (which == "step") map.lock(true), map.step(words.real(), 0), map.lock(false);
+            std::printf("%x %d", std::bit_cast<uint32_t>(map.m_mark_flashes_for), map.m_mark_ends);
+            if (map.m_mark_flashes_for >= 0) {
+                const Vector2 at = sign_place(map.m_shown->m_data, *map.m_marked_in, *map.m_marked, size_of_sign(map.m_marked->m_placed_as)), size = flash_size(map.m_mark_flashes_for), corner = flash_place(at, size);
+                const Color color = flash_color(map.m_mark_flashes_for, Flash::kMetroid);
+                for (const float each : {color.r, color.g, color.b, color.a, size.x, size.y, corner.x, corner.y, at.x, at.y}) std::printf(" %x", std::bit_cast<uint32_t>(each));
+            }
+            for (const char* const each : {"CurrentMetroidID", "CurrentMetroidScenario"}) {
+                String kept{""};
+                g_game->m_board.get(StringId("GAME").hash(), StringId(each), &kept);
+                std::printf(" %s", kept.c_str() && *kept.c_str() ? kept.c_str() : "-");
+            }
+            int32_t known = 0;
+            if (g_game->m_board.get(StringId("Legend").hash(), StringId("Metroid_A"), &known)) std::printf(" %d\n", known);
+            else std::printf(" -\n");
         } else if (what == "keep" || what == "back") {
             MinimapScenario& its = map.m_maps.at(words.next());
             Blackboard board;

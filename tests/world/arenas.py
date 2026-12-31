@@ -46,10 +46,16 @@ def value_there():                                     # whether the section has
     return int(any(word(at) == wanted for at in guest.rows(guest.SECTION + 4, 12)))
 
 
+def mark_goes():                                       # the Metroid finder's, with the Metroid of this group
+    if guest.said(word(guest.arg(1) + 8) + 0x3C) == now.marked:
+        now.marked = ""
+    return 0
+
+
 for each in (0x2A417C,):
     uc.hook_del(guest.HOOKS.pop(each))
 for at, its in {0x1E2240: lambda: uc.mem_write(guest.arg(0) + 0x78, b"\1") or 0, 0x1E2340: lambda: uc.mem_write(guest.arg(0) + 0x78, b"\0") or 0, 0x17F5A0: set_flag(0x18), 0x1B9B64: set_flag(0x1C4),
-                0x1C5E0C: by_name, 0x1035B8: text_made, 0x1C53C4: value_there, 0x1F58B0: lambda: 0, 0x1F4978: lambda: 0, 0x1A4D30: lambda: 0, 0x1E2FD0: lambda: 0, 0x1AE614: lambda: now.map}.items():
+                0x1C5E0C: by_name, 0x1035B8: text_made, 0x1C53C4: value_there, 0x1F58B0: mark_goes, 0x1F4978: lambda: 0, 0x1A4D30: lambda: 0, 0x1E2FD0: lambda: 0, 0x1AE614: lambda: now.map}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
@@ -74,7 +80,7 @@ class Original:
         guest.call(0x1D13D4, guest.SECTION + 0x34)
         guest.put(CHANCE, chance)
         guest.call(SEED | 1, seed)
-        self.groups, self.map, self.list = [], room(0x200), guest.SCENARIO + 0x54
+        self.groups, self.map, self.list, self.marked = [], room(0x200), guest.SCENARIO + 0x54, ""
         guest.put(guest.SCENARIO + 0x290, 0)
         guest.put(self.list, guest.SCENARIO, 0, 0, 0, 10, 0x0F01, guest.ALLOCATOR)
 
@@ -113,6 +119,8 @@ class Original:
                 guest.call(0x2A3D44, self.list, self.groups[given[0]]["part"])
         elif what in ("remove", "dies"):
             guest.call({"remove": 0x2A40C4, "dies": 0x2A417C}[what], self.list, self.groups[given[0]]["part"])
+        elif what == "mark":
+            self.marked = given[0]
         elif what == "begin":
             guest.call(0x15D704, self.list)
         elif what == "default":
@@ -128,7 +136,8 @@ class Original:
         elif what == "text":
             uc.mem_write(its := room(len(given[1]) + 1), given[1].encode() + b"\0")
             guest.call(0x1F7B8C, guest.SECTION + 4, text(given[0]), its)
-        said = sorted(self.kept())
+        said = [f"marked {self.marked}"] if self.marked else []
+        said += sorted(self.kept())
         for at in guest.rows(self.list + 4, 0x38):
             said.append(f"arena {guest.said(at)} first '{guest.said(at + 0x1C)}' now {self.named(word(at + 0x20))} over {byte(at + 0x24)} of" + "".join(" " + self.named(word(each)) for each in guest.rows(at + 4, 4)))
         for each in self.groups:
@@ -176,6 +185,7 @@ def requests(rng):
     for _ in range(12):
         what, arena = a(("begin", "another", "another", "another", "another", "select", "dies", "default", "flag", "remove")), a((*arenas, "None"))
         names = there.get(arena, [])
+        yield "mark", a(groups)[0]
         if what == "begin":
             if any(len(there[each]) < 2 and each in chosen for each in arenas) or any(not there[each] for each in arenas):
                 continue
@@ -218,11 +228,12 @@ def main():
             count += 1
             found[line[0], wanted != before] += 1
             found["comes out"] += line[0] == "another" and any("UseIntro 1" in each for each in wanted)
+            found["mark goes"] += line[0] != "new" and any("marked" in each for each in before) and not any("marked" in each for each in wanted)
             found["forgotten"] += any("_discovered 0" in each for each in wanted)
             before = wanted
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for case in (("begin", True), ("another", True), ("another", False), ("select", True), ("select", False), ("dies", True), ("default", True), ("remove", True), "comes out", "forgotten"):
+    for case in (("begin", True), ("another", True), ("another", False), ("select", True), ("select", False), ("dies", True), ("default", True), ("remove", True), "comes out", "forgotten", "mark goes"):
         if found[case] < 100:
             raise SystemExit(f"hardly any case of {case}: {found[case]}")
     print(f"{count} requests alike, {found['another', True]} times another cave")

@@ -46,9 +46,9 @@ changes its cave (0x1E359C) and when one dies (0x4A3A7C).
 When the [Scan Pulse](abilities.md) goes off (0x4A48E0) and a Metroid of the level is within 36 meters of her square's middle, to each side as well as up and down, one is heard to scream after 0.5, 0.75 or 1 second, one of three recordings by chance. It counts by the points where Metroids come from, not by the
 Metroids. How far it is and on which side can't be heard: it sounds at Samus's own place. It isn't heard when the blocks that the pulse shows are gone before, and the same secrets are kept, but here by the names of the two groups, and not for a Metroid that goes from cave to cave. Each group that is near draws a random number, and the last one's counts.
 
-## Missing in ours
+## The Metroid finder's mark
 
-- **An amiibo's mark:** in the pause menu an amiibo has the map show the next Metroid (0x4E7034, 0x16C32C). The mark for that, and that the sign takes it away again as the Metroid is beaten or flees (0x1F58B0, 0x204CD4), aren't ported.
+As a Metroid is beaten or flees, the sign takes its mark off the map (0x1F58B0); [minimap.md](minimap.md), "The Metroid finder".
 
 ## Tests
 

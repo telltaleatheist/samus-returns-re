@@ -6,6 +6,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/menus/tank_signs.h"
+#include "game/minimap/minimap.h"
 #include "game/script/script_host.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
@@ -97,10 +98,16 @@ void open_in_gallery(const char* part) {
     g_game->save_profile();
 }
 
+// It flashes at once: the pause menu shows the map around the page.
+void mark_metroid() {
+    if (g_minimap->mark_metroid()) g_minimap->show_mark();
+}
+
 // All of that kind, as a station does (CUsableComponent), but nothing else and no Reserve Tank.
 void fill(Gift gift) {
     if (const auto tank = tank_of(gift)) return put_in(*tank);
     if (const char* const part = gallery_part_of(gift)) return open_in_gallery(part);
+    if (gift == Gift::kMetroidFinder) return mark_metroid();
     if (gift == Gift::kEnergy) return life_of_player()->set_life(life_of_player()->most(), true);
     if (gift == Gift::kAeion) return void(aeion_of_player()->fill());
     const Ammunition& its = *ammunition_of(gift);
@@ -150,6 +157,7 @@ GiftBags::Use GiftBags::can_use(Gift gift) const {
         const CSpecialEnergyComponent* const aeion = aeion_of_player();
         return aeion && is_of_use(gift) ? can_fill(aeion->amount(), aeion->most()) : Use::kNotNow;
     }
+    if (gift == Gift::kMetroidFinder) return !g_minimap ? Use::kNotNow : Minimap::has_mark() ? Use::kIsMarked : g_minimap->metroid_to_mark() ? Use::kYes : Use::kNoneLeft;
     if (tank_of(gift)) return has(gift) ? Use::kFull : Use::kYes;
     if (gallery_part_of(gift)) return Use::kYes;   // also one that came back with a death: it stays open, and the bag goes
     const Ammunition* const its = ammunition_of(gift);

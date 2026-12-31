@@ -55,7 +55,7 @@ They are forgotten as she dies (0x3A3984) and as she is put at a start point (0x
 
 - **How many are after her** is a number of the game (+0x148), and as long as it isn't 0 the sign for a Metroid nearby is red ([radar.md](radar.md)). A Metroid counts from when it follows her until it no longer does and is out of the picture; a frozen one goes on counting (0x36A338).
 - **That number is set back** whenever a level is loaded (0x1438B8), so none is counted after she died.
-- **Its death** (0x369788) takes one from the Metroids still to kill, adds one to those killed, and calls the script's `OnMetroidDead`. With the tenth the script shows the valve before the Queen broken, and switches off its collider. The same is done as the level is loaded with all ten dead.
+- **Its death** (0x369788) takes one from the Metroids still to kill, adds one to those killed, and calls the script's `OnMetroidDead`, and the Metroid finder's mark goes from the map if it was on this one (0x204CD4; [minimap.md](minimap.md)). With the tenth the script shows the valve before the Queen broken, and switches off its collider. The same is done as the level is loaded with all ten dead.
 
 ## After the tenth
 
@@ -63,7 +63,3 @@ It is all the level's script's, and tried:
 
 - **A roar**, `queen_eventroar`, 3.5 seconds later, with the picture shaking. While her input is ignored it waits.
 - **Creatures on the way back:** six groups begin, from the first Metroid's room on, and the sub-areas of the rooms take their other setup, `PostMetroids_001`. Both last after a save.
-
-## Not ported
-
-- That the mark goes that an amiibo has put on the map (0x204CD4), as ours has none.

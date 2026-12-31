@@ -26,7 +26,7 @@ Scripts can name the cave too (`SetArenaSelectedSpawnGroup` 0x2401E0) or ask for
 
 0x1C60E0:
 
-1. The old cave's group ends, and the map forgets where the Metroid was (0x1E359C), so it has to be found again.
+1. The old cave's group ends, and the map forgets where the Metroid was (0x1E359C), so it has to be found again. If the [Metroid finder](minimap.md) has marked it, the mark goes (0x1F58B0).
 2. All triggers of the arena go off, and so do the new group's points.
 3. **The first cave of all:** its point in the open goes on, and the group begins at once.
 4. **Every later one:** its point in the wall goes on and its trigger, and only that trigger begins the group. So nothing comes until Samus is there.
@@ -47,10 +47,6 @@ As the level starts (0x15D704) each arena that isn't over goes back to the cave 
 ## When it doesn't come
 
 **Read from the code, and seen in ours; not tried on a 3DS.** The start point before `Gamma_005`'s fight lies inside the area of the third cave's group, though the sub-area there hasn't loaded the Gamma's files. If the fight is in that cave when Samus comes back there, the group begins, takes her as being inside (+0xC4) and can make nothing. When she then walks into the cave, nothing changes for the group, and no Gamma comes. She has to leave that sub-area once and come back: that turns the group off and on (0x3881D8, 0x3881E0). Ours does the same. By its place, the start point before `Gamma_004` can do it too.
-
-## Left out
-
-- That the mark which an amiibo puts on the map for the Metroid goes as a cave changes (0x1F58B0): ours has no such marks. The sign for a Metroid nearby looks again then ([radar.md](radar.md)).
 
 ## Tests
 

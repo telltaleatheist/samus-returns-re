@@ -19,7 +19,7 @@ public:
     void set(GiftSetting setting) { setting_ = setting; }
     bool are_won() const { return setting_ == GiftSetting::kPlay; }
 
-    enum class Use { kYes, kFull, kNotNow, kLater };      // kFull: it would do nothing, or she has that tank; kNotNow: she has nothing that it fills; kLater: this version can't open it
+    enum class Use { kYes, kFull, kNotNow, kNoneLeft, kIsMarked, kLater };   // kFull: it would do nothing, or she has that tank; kNotNow: she has nothing that it fills; kNoneLeft: no Metroid is left on this map; kIsMarked: one is marked already; kLater: this version can't open it
     Use can_use(Gift gift) const;
     static bool is_asked_first(Gift gift);                // a Reserve Tank, which can't be taken out again
     static bool is_for_gallery(Gift gift);                // what it opens is seen at the title

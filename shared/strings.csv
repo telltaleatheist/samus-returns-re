@@ -130,9 +130,12 @@ gifts.back,"Below that. {back} is what is pressed, a small picture of the button
 gifts.use,"Below the list, for a bag that can be used now. {accept} and {back} are what is pressed, each a small picture of the button or a few letters.",{accept}: use    {back}: done
 gifts.put_in,"Under the list, in place of what a Reserve Tank does, once the player chose to use it: a question. It should stay on one line of about 60 letters.",It stays in until a new game. Put it in?
 gifts.opened,"Under the list, in place of what the bag does, right after one was used that opens a part of the gallery. It should stay on one line of about 60 letters.","It's open: at the title, this file's Options, Gallery."
+gifts.marked,"In the same place, right after the Metroid finder was used. It should stay on one line of about 60 letters.",The nearest Metroid is marked on the map.
 gifts.sure,"Below that question. {accept} and {back} are what is pressed, each a small picture of the button or a few letters.",{accept}: yes    {back}: no
 gifts.full,"In the same place, for a bag that would do nothing.","Nothing to fill, it's all there.    {back}: done"
 gifts.not_now,"In the same place, for a bag that fills something Samus doesn't have.",Samus has no use for it now.    {back}: done
+gifts.none_left,"In the same place, for the bag that marks a Metroid.",No Metroid is left on this map.    {back}: done
+gifts.is_marked,"In the same place, for the same bag: it marks one Metroid at a time.",One is marked already.    {back}: done
 gifts.later,"In the same place, for a bag that this version of the program can't open.",This one can't be opened yet.    {back}: done
 gifts.Energy,"A kind of bag, in the list, before its number. There is room for about 25 letters; so in the rows of the other kinds.",Energy
 gifts.Energy_does,"What it does, under the list, while that bag is chosen. It should stay on one line of about 60 letters; so should the rows of the other kinds.",Fills all of Samus's energy.
@@ -145,7 +148,7 @@ gifts.PowerBombs_does,,Fills up her Power Bombs.
 gifts.Aeion,,Aeion
 gifts.Aeion_does,,Fills up her Aeion.
 gifts.MetroidFinder,,Metroid finder
-gifts.MetroidFinder_does,,Marks the next Metroid on the map.
+gifts.MetroidFinder_does,,Marks the nearest Metroid on the map.
 gifts.EnergyTank,,Energy Reserve Tank
 gifts.EnergyTank_does,,Fills her energy once when it runs out.
 gifts.AeionTank,,Aeion Reserve Tank

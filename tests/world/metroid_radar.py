@@ -36,6 +36,7 @@ found = collections.Counter()
 def map_hears(entity):
     if word(now.minimap + 0x1D8) and now.has_map:
         now.on_map.add(guest.said(entity + 0x3C))
+        now.marked = "" if now.marked == guest.said(entity + 0x3C) else now.marked      # the Metroid finder's
     return 0
 
 
@@ -73,7 +74,7 @@ class Original:
         guest.put(0x7049FC, 1)
         guest.put(0x76F32C, menus := room(0x1000))
         guest.put(0x76F340, room(0x100))
-        self.menus, self.kinds, self.parts, self.points, self.on_map, self.groups = menus, {}, {}, {}, set(), []
+        self.menus, self.kinds, self.parts, self.points, self.on_map, self.groups, self.marked = menus, {}, {}, {}, set(), [], ""
         self.samus = self.player = room(0x1C8)
         self.eye, self.camera, self.minimap, self.has_map, self.cells = room(0x100), 0, room(0x200), False, room(8 * 16)
         self.cameras = [0] + [room(0x200) for _ in range(5)]
@@ -210,6 +211,8 @@ class Original:
             finds, near, heard, fight = given or (0xFFFFFFFF, bits(-1), 0, 0)
             guest.put(self.radar + 0x16C, finds, near)
             uc.mem_write(self.radar + 0x174, bytes([heard])), uc.mem_write(self.radar + 0x150, bytes([fight]))
+        elif what == "mark":
+            self.marked = given[0]
         elif what == "silent":
             uc.mem_write(self.radar + 0x160, bytes(given))
         elif what == "scream":
@@ -225,6 +228,7 @@ class Original:
         said += sorted(each for each in self.kept() if "_deaths" not in each)
         said += [f"map {name}" for name, *_ in self.groups if name in self.on_map]
         self.on_map.clear()
+        said += [f"marked {self.marked}"] if self.marked else []
         return said + sounds_noted.said()
 
 
@@ -267,6 +271,7 @@ def requests(rng):
         has_map = False
     made = [(i, j) for i, (*_, count) in enumerate(groups) for j in range(count)]
     yield "her", place(), place()
+    yield "mark", a(groups)[0]
     for _ in range(45):
         i = rng.randrange(len(groups))
         what = a(("look",) * 8 + ("step",) * 14 + ("her",) * 3 + ("inside", "inside", "fights", "fights", "camera", "camera", "boss", "deaths", "flag", "flag", "dies", "dies", "later", "later", "scream", "scream", "square", "force", "go", "silent",
@@ -289,6 +294,7 @@ def requests(rng):
             yield what, groups[i][0], a((0, 0, 0, 1, 2))
         elif what == "flag":
             yield what, a(("MetroidDiscovered", "QueenDiscovered", "OmegaDiscovered", f"entity_{groups[i][0]}_discovered")), a((0, 1, 1))
+            yield "mark", groups[i][0]
         elif what in ("later", "scream", "go", "reset"):
             yield (what,)
         elif what == "square" and has_map:
@@ -319,7 +325,7 @@ def main():
             said.append(its.rstrip("\n"))
         return said
 
-    theirs, count, before = Original(), 0, None
+    theirs, count, before, was_marked = Original(), 0, None, False
     for _ in range(700):
         asked = []
         for line in requests(rng):
@@ -339,10 +345,13 @@ def main():
             found["map hears"] += any(each.startswith("map ") for each in wanted)
             found["fight at hand"] += line[0] == "look" and before == "1" and state[4] == "0"
             before = state[4]
+            is_marked = any(each.startswith("marked ") for each in wanted)
+            found["mark goes"] += was_marked and not is_marked and line[0] != "new"
+            was_marked = is_marked
             if wanted != got:
                 raise SystemExit(f"request {count}: {asked}\n  original {wanted}\n  ours     {got}")
     for case, least in {"finds 0": 300, "finds 1": 300, "finds 2": 200, "keeps one": 100, "partly near": 300, "shows 0": 1000, "shows 1": 1000, "shows 2": 500, "screams": 50, "beeps": 200, "beeps at the end": 50, "map hears": 50,
-                        "fight at hand": 5}.items():
+                        "fight at hand": 5, "mark goes": 30}.items():
         if found[case] < least:
             raise SystemExit(f"hardly any case of {case}: {found[case]}")
     print(f"{count} requests alike, {found['keeps one']} times one that she has met")

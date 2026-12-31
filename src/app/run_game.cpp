@@ -192,6 +192,8 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
                 map_view->step(input.map_pressed(), cancelled, pad);
                 loudness->step(pad, cancelled);
                 gift_page->step(pad, cancelled);
+                if (gift_page->menu_changed())
+                    game::draw_frame(1.0f / float(kStepsPerSecond));   // without time a text that is new isn't drawn yet
             }
             if (!was_held && held())
                 input.game_waits();

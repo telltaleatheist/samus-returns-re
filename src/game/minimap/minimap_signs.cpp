@@ -3,18 +3,23 @@
 #include <bit>
 #include <cstdint>
 #include <cstdio>
+#include <limits>
 #include <string>
 #include <string_view>
 
+#include "crt/arm_float.h"
 #include "game/engine/blackboard.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/minimap/minimap.h"
+#include "game/minimap/minimap_drawing.h"
 #include "game/world/entity_lists.h"
 #include "game/world/husks.h"
 #include "game/world/inventory_component.h"
 
 namespace msr::game {
+
+using crt::canonical;
 
 namespace {
 
@@ -248,13 +253,21 @@ bool MinimapScenario::update_shield(const MinimapCell& cell, MinimapSign& sign) 
     return update_door(square, sign);
 }
 
-// A Metroid is on the map once she has come near it. Its arena's name is between the first and the last "_" of its own. @ 0x001CB8CC
+namespace {
+
+// An arena's name is between the first and the last "_" of its Metroid's.
+std::string arena_of(std::string_view entity) {
+    const size_t first = entity.find('_'), last = entity.rfind('_');
+    return "Arena_" + std::string(first == entity.npos ? entity : first == last ? entity.substr(first + 1) : entity.substr(first + 1, last - first - 1));
+}
+
+}  // namespace
+
+// A Metroid is on the map once she has come near it. @ 0x001CB8CC
 bool MinimapScenario::update_metroid(MinimapSign& sign) {
     const std::string_view entity = text_of(sign.m_entity);
-    const size_t first = entity.find('_'), last = entity.rfind('_');
-    const std::string arena = std::string(first == entity.npos ? entity : first == last ? entity.substr(first + 1) : entity.substr(first + 1, last - first - 1));
     bool all_dead = false, is_there = true;
-    const bool knows_arena = board().get(sign.m_level.hash(), StringId(("Arena_" + arena + "_AllDead").c_str()), &all_dead);
+    const bool knows_arena = board().get(sign.m_level.hash(), StringId((arena_of(entity) + "_AllDead").c_str()), &all_dead);
     if (!knows_arena) board().get(sign.m_level.hash(), StringId(of_entity(entity, "_enabled").c_str()), &is_there);
     const StringId& picture = all_dead || !is_there ? kDeadMetroid : kMetroid;
     show(sign, picture);
@@ -408,6 +421,45 @@ MinimapCell* MinimapScenario::cell_with_husk(const StringId& entity) {
         if (MinimapCell* const its = cell(square.m_column, square.m_row); its && has_sign_of(*its, entity)) return its;
     }
     return nullptr;
+}
+
+namespace {
+
+enum class Marking { kNever, kByDistance, kFirst };
+
+// Where it is in its arena just now, or, without one, alive. The Omega Metroid of Area 7 and the Queen only once she met them, and the first larva before all others.
+Marking can_be_marked(const MinimapSign& sign) {
+    static const StringId kArea7("s070_area7"), kArea10("s100_area10");
+    const std::string arena = arena_of(text_of(sign.m_entity));
+    if (String now; board().get(sign.m_level.hash(), StringId((arena + "_SG").c_str()), &now))
+        return !kept(sign.m_level, arena + "_AllDead") && now == sign.m_entity.c_str() ? Marking::kByDistance : Marking::kNever;
+    bool is_there = true;
+    board().get(sign.m_level.hash(), StringId(of_entity(text_of(sign.m_entity), "_enabled").c_str()), &is_there);
+    if (!is_there) return Marking::kNever;
+    const auto is_known = [](const char* what) { return kept(GameObject::blackboard_section_of(g_game->m_scenario), std::string(what)); };
+    if ((sign.m_level == kArea7 && sign.m_entity == "SG_Omega_001" && !is_known("OmegaDiscovered")) || (sign.m_level == kArea10 && sign.m_entity == "SG_Queen" && !is_known("QueenDiscovered"))) return Marking::kNever;
+    return sign.m_level == kArea10 && sign.m_entity == "SG_Larva_001" ? Marking::kFirst : Marking::kByDistance;
+}
+
+}  // namespace
+
+// By the places on the map.
+const MinimapSign* MinimapScenario::nearest_metroid(const Vector2& from, const Vector2& size) const {
+    const MinimapSign* found = nullptr;
+    float least = std::numeric_limits<float>::max();
+    for (const MinimapSquare& each : m_data.m_squares) {
+        if (!each.has_a(MinimapSign::kMetroid)) continue;
+        const MinimapSquare& square = *m_cells[size_t(each.m_row) * size_t(m_data.m_columns) + each.m_column].m_square;   // the last that is there
+        for (const MinimapSign& sign : square.m_signs) {
+            const Marking its = sign.m_is & MinimapSign::kMetroid ? can_be_marked(sign) : Marking::kNever;
+            if (its == Marking::kNever) continue;
+            if (its == Marking::kFirst) found = &sign, least = -1;
+            const Vector2 at = sign_place(m_data, square, sign, size);
+            const float across = canonical(from.x - at.x), down = canonical(from.y - at.y), far = canonical(canonical(across * across) + canonical(down * down));
+            if (far < least) found = &sign, least = far;
+        }
+    }
+    return found;
 }
 
 // @ 0x005CB974. The tanks that the map's files have, and those of them that were taken.
@@ -592,6 +644,43 @@ const MinimapSign* Minimap::flashing_sign() const {
     if (m_flash_is_seal) return &m_flashing->m_signs.front();
     const auto its = std::ranges::find_if(m_flashing->m_signs, [](const MinimapSign& sign) { return sign.m_picture == kHusk; });
     return its == m_flashing->m_signs.end() ? nullptr : &*its;
+}
+
+bool Minimap::has_mark() { return !text_in("GAME", "CurrentMetroidID").empty(); }
+
+const MinimapSign* Minimap::metroid_to_mark() const {
+    constexpr Vector2 kMiddle{0.046875f, 0.0625f};           // of her mark's picture
+    if (!m_shown) return nullptr;
+    const Vector2 mark = her_mark_place(m_shown->m_data, her_column(), her_row());
+    return m_shown->nearest_metroid({canonical(mark.x + kMiddle.x), canonical(mark.y + kMiddle.y)}, size_of_sign(kMetroid));
+}
+
+bool Minimap::mark_metroid() {
+    know(kMetroid, true);
+    if (has_mark()) return false;
+    const MinimapSign* const its = metroid_to_mark();
+    if (!its) return false;
+    static const StringId kGame("GAME");
+    board().set(kGame.hash(), StringId("CurrentMetroidID"), its->m_entity);
+    board().set(kGame.hash(), StringId("CurrentMetroidScenario"), String(m_shown->m_data.m_name.c_str()));
+    return true;
+}
+
+// Left out: without a sign of that name the original shows it in the map's corner.
+void Minimap::show_mark() {
+    if (!m_shown || m_mark_flashes_for >= 0 || !has_mark() || !(m_shown->m_data.m_name == StringId(text_in("GAME", "CurrentMetroidScenario").c_str()))) return;
+    const MinimapCell* const its = m_shown->cell_with(MinimapSign::kMetroid, StringId(text_in("GAME", "CurrentMetroidID").c_str()));
+    if (!its) return;
+    m_mark_flashes_for = 0;
+    m_marked_in = its->m_square;
+    m_marked = &*std::ranges::find_if(m_marked_in->m_signs, [](const MinimapSign& sign) { return sign.m_entity == text_in("GAME", "CurrentMetroidID").c_str(); });
+    m_mark_ends = false;
+}
+
+void Minimap::metroid_is_gone(const StringId& entity) {
+    if (!m_shown || text_in("GAME", "CurrentMetroidID") != entity.c_str() || !(m_shown->m_data.m_name == StringId(text_in("GAME", "CurrentMetroidScenario").c_str()))) return;
+    board().set(StringId("GAME").hash(), StringId("CurrentMetroidID"), String(""));
+    m_mark_ends = true;
 }
 
 void Minimap::station_has_changed(const StringId& name) {

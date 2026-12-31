@@ -40,11 +40,13 @@ Color sign_color(const MinimapSquare& square, const MinimapSign& sign, const Col
 // Her own mark's, which comes and goes. In 0x00511B24
 Color her_mark_color(float seconds);
 Vector2 her_mark_place(const MinimapData& map, int32_t column, int32_t row);   // in 0x00506F30
-// What flashes about a seal or a husk: larger and fainter, and then from the start, by its seconds. In 0x0018F484
+Vector2 size_of_sign(const StringId& picture);    // a square's without that picture
+// What flashes about a seal, a husk or a marked Metroid: larger and fainter, and then from the start, by its seconds. In 0x0018F484, 0x0018F6FC
+enum class Flash { kHusk, kSeal, kMetroid };
 float flash_share(float seconds);                 // how far it is, from 0 to 1
-Color flash_color(float seconds, bool of_seal);   // green about a husk
+Color flash_color(float seconds, Flash of);      // green about a husk, red about a Metroid
 Vector2 flash_size(float seconds);
-inline constexpr Vector2 kHuskSize{0.025f, 0.033333f};   // of its picture, which is there while that flashes. @ 0x00755E98
+inline constexpr Vector2 kHuskSize{0.025f, 0.033333f};   // of its picture, which is there while that flashes; so is a Metroid's. @ 0x00755E98
 Vector2 flash_place(const Vector2& of_sign, const Vector2& size);
 // One of the player's pins, by its kind: half a square above its own, for its tip to be in the middle. @ 0x0018D000
 Color pin_color(uint8_t kind);
@@ -52,7 +54,7 @@ Vector2 pin_place(const MinimapData& map, int32_t column, int32_t row);
 inline constexpr Vector2 kPinSize{0.03125f, 0x1.5553fp-5f};
 inline constexpr const char* kPinPicture = "Marker_A";       // 0x00707BE8
 
-// All of the map that is shown, without what flashes about the Metroid of an amiibo. `seconds` moves her mark. Empty
+// All of the map that is shown. `seconds` moves her mark. Empty
 // without a map. @ 0x0016A454, 0x0016A700, 0x0016A954
 std::vector<MapPicture> map_pictures(const Minimap& map, float seconds);
 

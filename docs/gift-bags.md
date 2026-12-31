@@ -1,6 +1,6 @@
 # Gift bags
 
-The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is what the original has, where ours stands, and a cut into stories. **Written so far:** the counting and keeping ("What is written"), the page with the refills ("The page"), its button with our own words ("The button"), and the Reserve Tanks ("The Reserve Tanks"). The setting is "none" by itself. The original was read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31, without running it.
+The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is what the original has, where ours stands, and a cut into stories. **Written so far:** the counting and keeping ("What is written"), the page with the refills ("The page"), its button with our own words ("The button"), the Reserve Tanks ("The Reserve Tanks"), and the Metroid finder ([minimap.md](minimap.md), "The Metroid finder"). The setting is "none" by itself. The original was read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31, without running it.
 
 ## Decided, suggested, open
 
@@ -45,7 +45,7 @@ What is open stands at the end.
 | gift | what it does | where it is kept | ported | missing |
 |---|---|---|---|---|
 | **Reserve Tanks** | fills up once as she runs out: energy at none, Aeion at none, missiles or super missiles after the last one. Then it is empty until she recharges what it is for at a station or the ship | `ITEM_RESERVE_TANK_LIFE_`, `_SPECIAL_ENERGY_`, `_MISSILE_`, each `ACTIVE` and `FULL`: in the save's `GAME`, and in the profile's `SETTINGS` | all of it | nothing |
-| **Metroid finder** | marks the next Metroid of the level | where it keeps the mark wasn't checked; no setting says that a player has it | nothing | finding it 0x4E7034 (2.7 KB); the mark 0x16C32C, 0x18F6FC, 0x508C7C and the rest of 0x18E534 (some 1.9 KB and that rest); that it goes with the Metroid 0x1F58B0, 0x204CD4 (1.2 KB); state 23 (4.8 KB), which moves the 3DS's map and isn't needed with ours |
+| **Metroid finder** | marks the nearest Metroid of the level | `CurrentMetroidID` and `CurrentMetroidScenario` in the save's `GAME`; no setting says that a player has it | all of it ([minimap.md](minimap.md), "The Metroid finder") | nothing. State 23 (4.8 KB), which moves the 3DS's map, isn't needed with ours |
 | **Fusion Mode** | a third way to play | `FusionMode` in the profile's `SETTINGS`: it belongs to the file, not to one game | all of the mode, and its button at a new game | only that something sets it |
 | **Gallery: Metroid II, concept art, music** | three more buttons in the Gallery | `GalleryMetroidIIUnlocked`, `GalleryConceptArtUnlocked`, `GalleryMusicUnlocked`, and a `...Seen` each, in the profile's `SETTINGS` | all of it ([menus.md](menus.md), "The gallery") | nothing |
 
@@ -66,7 +66,7 @@ The original has no refill among its gifts. But all that ours need is there: `CU
 | place | what is there today | what a bag needs there |
 |---|---|---|
 | the pause menu's second button (`kPauseAmiibo`) | with `'play'` a bag, its number and its pulse ("The button"), dark and passed over until the first bag or `AMIIBO_MENU_UNLOCKED`. With `'none'` the original's sign, dark | nothing |
-| behind it, state 16's place | with `'play'` our page (below) | Use for the Metroid finder and Fusion Mode |
+| behind it, state 16's place | with `'play'` our page (below) | Use for Fusion Mode |
 | the page of what she has (R) | the Reserve Tanks, full or empty | nothing |
 | the HUD | the three tanks of the original | nothing |
 | a file's options at the title | no button for amiibo, as state 28 is missing | with "all open" a list of what the file has, or nothing |
@@ -119,23 +119,25 @@ The pulse is only in the menu, as decided.
 | energy | all energy | it is full |
 | missiles, super missiles, power bombs | all of that kind | it is full, or she has none of that kind yet |
 | Aeion | all Aeion | it is full, or she has no ability that needs it |
+| the Metroid finder | nothing; it marks the nearest Metroid on the map | one is marked already, on whichever map, or none is left on this one |
 | a Reserve Tank | puts it in, full; it asks first | she has it |
 | a part of the Gallery | nothing; it opens that part | never |
 | anything else | nothing yet: the stories below | always, so far |
 
 - **A Reserve Tank asks before it goes in,** as in the original: it stays until a new game. A says yes. B leads back to the list, and nothing else does anything meanwhile.
 - **A part of the Gallery opens at once,** before the first ending too, and goes into the file in the same step. Until the next press the page then says where it is: at the title, in this file's options. One that came back with a death can be used again and changes nothing.
+- **The Metroid finder** marks one Metroid, and the page then says so. While one is marked another bag would do nothing, so it can't be used.
 - **One kind only, and no Reserve Tank.** The stations and the ship fill all kinds of missiles and bombs at once, and the tanks too.
 - **It counts at once,** in a boss fight too. What was used goes into the game's blackboard with what it filled, so a death brings both back to the last checkpoint, and a save keeps both.
 - **The texts** are the rows `gifts.` in `shared/strings.csv`.
-- **Test:** `gift_page_in_play`. In Ridley's fight the page is opened by a gamepad and gone through by its buttons, its stick and by keys; each refill, the three parts of the Gallery, each reason why not, that he waits and then goes on, a death, a save. The page was looked at in one view with none, some and all kinds.
+- **Test:** `gift_page_in_play`. In Ridley's fight the page is opened by a gamepad and gone through by its buttons, its stick and by keys; each refill, the three parts of the Gallery, each reason why not, that he waits and then goes on, a death, a save. `metroid_finder_in_play` has the Metroid finder's. The page was looked at in one view with none, some and all kinds.
 
 ## The button
 
 `src/upgrades/gift_button.h` dresses the pause menu's second button once a step, after the menu (`g_dress_pause_menu`). It does so only with `'play'`.
 
 - **A bag stands in place of amiibo's sign.** Its shape is made by a few lines of our own code when it is first needed. It takes the color that the menu gives the original's sign, so it is dark, lit or chosen as the other buttons are.
-- **A number stands beside it** when two or more bags wait, of all kinds together.
+- **A number stands beside it** when two or more bags wait, of all kinds together. It is right as soon as a bag was used: the menu behind the page is drawn once more then (`GiftPage::menu_changed`), though it stands still.
 - **It turns yellow and back in two seconds** while a kind waits that wasn't looked at. Opening the page ends that. It begins anew each time the menu is opened and counts the menu's steps, so the tests see it at a step that they know. In play nothing pulses.
 
 ### In place of amiibo
@@ -198,7 +200,7 @@ Until the last one the setting stays at "none" by itself, so that nobody finds a
 | 3 (written) | The button's number and pulse, and our own text after the first larva | 2 | sees that something waits |
 | 4 (written) | Reserve Tanks fill her up, and their bag asks before it goes in | 3 | a second chance at no energy, and no empty launcher |
 | 5 (written) | The tanks in the HUD, their flash and how they fill her up there | 3 | sees what is left in reserve |
-| 6 | The Metroid finder, marked on our map | 5 | no more searching for the last one |
+| 6 (written) | The Metroid finder, marked on our map | 5 | no more searching for the last one |
 | 7 (written) | The Gallery's art: states 31 and 32, their place in the one view, their two bags | 3 | two collections of pictures |
 | 8 (written) | The Gallery's music: state 33, its place, its bag | 3 | a music player |
 | 9 | Fusion Mode's bag, and what the third button says without it | 2 | the hardest way to play |

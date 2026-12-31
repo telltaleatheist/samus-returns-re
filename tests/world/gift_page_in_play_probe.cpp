@@ -262,20 +262,20 @@ const Part kParts[] = {
     {"the gallery's", 300, [](uint32_t since) {
         if (since == 0) puts_bags({{Gift::kMetroid2Art, 1}, {Gift::kConceptArt, 1}, {Gift::kMusic, 1}});
         if (!presses(since, {"b", "a", "down", "a"})) return false;
-        check(is_listed({Gift::kMetroid2Art, Gift::kMusic}, 1, "use") && page().says_opened(), "the concept art is opened, though the game was never finished, and the page says where it is");
+        check(is_listed({Gift::kMetroid2Art, Gift::kMusic}, 1, "use") && page().did() == "opened", "the concept art is opened, though the game was never finished, and the page says where it is");
         check(is_in_file("GalleryConceptArtUnlocked") && !is_in_file("GalleryMetroidIIUnlocked") && !is_in_file("GalleryMusicUnlocked"), "it is in the file at once, and nothing else");
         save_both("gallery_opened");
         return true;
     }},
     {"on to the next", 300, [](uint32_t since) {
         if (!presses(since, {"up"})) return false;
-        check(!page().says_opened() && page().chosen() == 0, "another press, and it says again what the chosen one does");
+        check(page().did().empty() && page().chosen() == 0, "another press, and it says again what the chosen one does");
         save_both("gallery_next");
         return true;
     }},
     {"both of them", 300, [](uint32_t since) {
         if (!presses(since, {"a", "a"})) return false;
-        check(are_held({}) && is_listed({}, 0, "back") && page().says_opened() && is_in_file("GalleryMetroidIIUnlocked") && is_in_file("GalleryMusicUnlocked"), "the pictures of Metroid II and the music, too");
+        check(are_held({}) && is_listed({}, 0, "back") && page().did() == "opened" && is_in_file("GalleryMetroidIIUnlocked") && is_in_file("GalleryMusicUnlocked"), "the pictures of Metroid II and the music, too");
         save_both("gallery_last");
         return true;
     }},

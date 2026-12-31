@@ -140,7 +140,7 @@ int main() {
             radar->reset();
         } else if (what == "map") {                  // behind the groups: each has its sign on a square of its own
             MinimapData data;
-            data.m_columns = 8, data.m_rows = 2;
+            data.m_columns = 8, data.m_rows = 2, data.m_name = StringId("map");
             data.m_square_size = {real(), real()};
             const uint32_t on = next();
             data.m_offsets[on] = {real(), real()};
@@ -159,6 +159,9 @@ int main() {
             map->m_shown = &map->m_maps.back();
             map->m_shown->m_level = on;
             g_minimap = map.get();
+        } else if (what == "mark") {                 // as the Metroid finder does
+            g_game->m_board.set(StringId("GAME").hash(), StringId("CurrentMetroidID"), String(text().c_str()));
+            g_game->m_board.set(StringId("GAME").hash(), StringId("CurrentMetroidScenario"), String("map"));
         } else if (what == "square") {
             map->m_last_column = static_cast<int32_t>(next()), map->m_last_row = static_cast<int32_t>(next());
         } else if (what == "shown") {
@@ -270,6 +273,7 @@ int main() {
             if (cell.m_state) std::printf("map %s\n", groups[i].own->entity.name.c_str());
             cell.m_state = 0;
         }
+        if (String its; g_game->m_board.get(StringId("GAME").hash(), StringId("CurrentMetroidID"), &its) && *its.c_str()) std::printf("marked %s\n", its.c_str());
         say_sounds();
         std::puts(".");
         std::fflush(stdout);

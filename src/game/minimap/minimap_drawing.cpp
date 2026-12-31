@@ -70,6 +70,11 @@ const SpriteItem* item_of(const StringId& name) { return *name.c_str() ? sprite_
 
 }  // namespace
 
+Vector2 size_of_sign(const StringId& picture) {
+    const SpriteItem* const its = item_of(picture);
+    return its ? size_of(*its) : kMapSquare;
+}
+
 Color square_color(const MinimapCell& cell, float progress, bool is_steady) {
     constexpr float kLit = 0.3f, kRate = 0x1.aaaaa8p+1f, kDim = 0.6f;
     const uint8_t state = cell.m_state;
@@ -157,10 +162,10 @@ float flash_share(float seconds) {
     return canonical(at - std::floor(at));
 }
 
-// From 0x00797E70 to 0x00797E80, or from 0x00797E90 to 0x00797EA0
-Color flash_color(float seconds, bool of_seal) {
-    const float other = of_seal ? 1.0f : 0.5f;
-    return {other, 1, other, canonical(1 - flash_share(seconds))};
+// From 0x00797E70 to 0x00797E80, from 0x00797E90 to 0x00797EA0, or from 0x00797EB0 to 0x00797EC0
+Color flash_color(float seconds, Flash of) {
+    const float other = of == Flash::kSeal ? 1.0f : 0.5f, fades = canonical(1 - flash_share(seconds));
+    return of == Flash::kMetroid ? Color{1, other, other, fades} : Color{other, 1, other, fades};
 }
 
 Vector2 flash_size(float seconds) {
@@ -230,19 +235,25 @@ std::vector<MapPicture> map_pictures(const Minimap& map, float seconds) {
             if (its.m_pin_kinds[i] >= 0x80) layers[3].push_back({pin_place(its.m_data, its.m_pin_columns[i], its.m_pin_rows[i]), kPinSize, *pin->m_frames.begin(), pin_color(its.m_pin_kinds[i])});
     static const StringId kHusk("husk");
     const MinimapSign* const flashing = map.flashing_sign();
-    const SpriteItem* const first = flashing ? item_of(flashing->m_placed_as) : nullptr;
-    const Vector2 about = flashing ? sign_place(its.m_data, *map.m_flashing, *flashing, first ? size_of(*first) : kMapSquare) : Vector2{0, 0};
+    const Vector2 about = flashing ? sign_place(its.m_data, *map.m_flashing, *flashing, size_of_sign(flashing->m_placed_as)) : Vector2{0, 0};
     if (const SpriteItem* const husk = flashing && !map.m_flash_is_seal ? item_of(kHusk) : nullptr) layers[3].push_back({about, kHuskSize, *husk->m_frames.begin()});
+    static const StringId kMetroid("Metroid_A");
+    const MinimapSign* const marked = map.m_mark_flashes_for >= 0 ? map.m_marked : nullptr;
+    const Vector2 at_mark = marked ? sign_place(its.m_data, *map.m_marked_in, *marked, size_of_sign(marked->m_placed_as)) : Vector2{0, 0};
+    if (const SpriteItem* const metroid = marked ? item_of(kMetroid) : nullptr) layers[3].push_back({at_mark, kHuskSize, *metroid->m_frames.begin()});
     if (map.her_column() >= 0 && map.her_row() >= 0)
         if (const SpriteItem* const mark = item_of(kHerMark)) {
             Color color = her_mark_color(seconds);
             color.a = std::clamp(color.a, 0.0f, 1.0f);
             layers[3].push_back({her_mark_place(its.m_data, map.her_column(), map.her_row()), kHerMarkSize, *mark->m_frames.begin(), color, true});
         }
-    if (const SpriteItem* const flash = flashing ? item_of(kFlash) : nullptr) {
-        const Vector2 size = flash_size(map.m_flashes_for);
-        layers[3].push_back({flash_place(about, size), size, *flash->m_frames.begin(), flash_color(map.m_flashes_for, map.m_flash_is_seal), false, true});
-    }
+    const auto flash = [&](const Vector2& at, float seconds_of_it, Flash of) {
+        const SpriteItem* const picture = item_of(kFlash);
+        const Vector2 size = flash_size(seconds_of_it);
+        if (picture) layers[3].push_back({flash_place(at, size), size, *picture->m_frames.begin(), flash_color(seconds_of_it, of), false, true});
+    };
+    if (flashing) flash(about, map.m_flashes_for, map.m_flash_is_seal ? Flash::kSeal : Flash::kHusk);
+    if (marked) flash(at_mark, map.m_mark_flashes_for, Flash::kMetroid);
     std::vector<MapPicture> all;
     for (const auto& layer : layers) all.insert(all.end(), layer.begin(), layer.end());
     return all;

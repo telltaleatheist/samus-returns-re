@@ -28,6 +28,6 @@ Metroid was met. Behind them:
 In the section `GAME` ([checkpoints.md](checkpoints.md)): a yes under the name of each husk whose Metroid was met, and `CurrentHusk`, the name of the one that shines or nothing. 0x1A89C8 writes them with every
 checkpoint. 0x14A93C reads them as a level is loaded, before the level's entities are there; so 0x130790 lights the husk once more as they are (0x163D3C, 0x179E9C).
 
-The mark that an amiibo puts on the map for the next Metroid (0x4E7034, 0x16C32C, 0x1F58B0, 0x204CD4) is something else, though it looks much the same; ours has no amiibo.
+The Metroid finder's mark is something else, though it looks much the same; [minimap.md](minimap.md), "The Metroid finder".
 
 **Tests:** `take_husks_back_0014A93C`, `keep_husks_001A89C8`, `meet_metroid_003355D8`, `choose_husk_00335BF4`, `light_chosen_husk_00335B40`; `boss_fight` has that a fight tells it, `seal` when a seal chooses and shows one, `hud_of_the_dump` what the HUD does, and `minimap_drawing` the map. `husk_in_play` has all of it at the seal of Area 1: she gives two DNA of four, the husk is shown and shines as she stands by it, the ring stays on the map, also after a save, and both are gone as she meets that Metroid.

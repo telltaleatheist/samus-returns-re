@@ -35,11 +35,13 @@ void turn_trigger(const CSpawnGroupComponent& of, bool on) {
 
 }  // namespace
 
-// Left out: that the mark goes which an amiibo has put on the map (0x001F58B0), as ours has none.
+// The Metroid finder's mark goes with it, but not from the arena where it is just now.
 void forget_place(const CSpawnGroupComponent& group) {
     auto* const level = static_cast<Scenario*>(game_entities().m_scenario);
-    if (const Arena* const its = level ? level->m_arenas.find(StringId(group.arena())) : nullptr; its && !its->m_all_dead && its->m_selected.get() != &group)
-        g_game->m_board.set(section_of_level(), StringId((std::string("entity_") + group.entity->name.c_str() + "_discovered").c_str()), false);
+    if (const Arena* const its = level ? level->m_arenas.find(StringId(group.arena())) : nullptr; its && (its->m_all_dead || its->m_selected.get() != &group)) {
+        if (!its->m_all_dead) g_game->m_board.set(section_of_level(), StringId((std::string("entity_") + group.entity->name.c_str() + "_discovered").c_str()), false);
+        if (g_minimap) g_minimap->metroid_is_gone(group.entity->name);
+    }
     if (g_minimap && g_minimap->m_shown) g_minimap->m_shown->find_metroid(group.entity->name);
 }
 

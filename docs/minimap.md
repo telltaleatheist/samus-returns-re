@@ -81,6 +81,24 @@ The same is asked, without the sound (0x18C940), whenever a map is shown (0x1509
 
 In ours the small map does all that ([map-view.md](map-view.md)), and the flash is on the whole one as well.
 
+## The Metroid finder
+
+An amiibo has the pause menu mark the nearest Metroid; in ours a gift bag does it ([gift-bags.md](gift-bags.md)). The code is in `src/game/minimap/minimap_signs.cpp`.
+
+**Which one** (0x4E7034): the nearest of the map that is shown, by the places of the signs, measured from the middle of her mark. Walls and ways don't count. Passed over are
+
+- one whose arena is over, or that is in another cave of its arena just now;
+- without an arena, one whose group is turned off, as after its death;
+- the Omega Metroid of Area 7 and the Queen, until Samus has met them.
+
+In Area 10 the first larva comes before all others, however far it is. If one is marked already, on whichever map, nothing new is marked.
+
+**The mark** (0x16C32C) is the Metroid's picture where its sign is, and a ring about it like a seal's, but red. It goes on for as long as the map is there. She needn't know the square. The original moves the lower screen's map there (state 23 of the pause menu); ours doesn't need that, as its whole map and the pause menu's always reach as far as the mark. While the whole map holds the game still, the rings go on.
+
+**It is kept** in the section `GAME`: `CurrentMetroidID`, the name of its group, and `CurrentMetroidScenario`, its map. So it stays with a checkpoint and a save, and is there again whenever that map is shown (0x150BD4).
+
+**It goes** as that Metroid is beaten or leaves the cave (0x1F58B0 for one in an arena, 0x204CD4 for a larva), once the ring is at its faintest (0x18F6FC).
+
 ## What she sees
 
 - The square that she is in.
@@ -213,15 +231,14 @@ Left out: that squares are done sooner while a pool goes down.
 
 ## What is left
 
-About 111 KB in all, by the functions' sizes; about half of them are what is described above.
+About 107 KB in all, by the functions' sizes; about half of them are what is described above.
 
 | What | KB | Where |
 |---|---|---|
 | **How it moves** on the lower screen, but for the way to a square and back: its edges, and the touch | 11 | the rest of 0x506F30, 0x16B774, 0x18EFFC |
-| **What flashes** about the Metroid that an amiibo marks | 2 | 0x18F6FC, 0x508C7C, the rest of 0x18E534 |
 | **The map in the pause menu** | 21 | 0x49D7E4, 0x5089BC |
-| **A faint ring** that goes out from her mark with the Scan Pulse | not measured | 0x508A5C, 0x18F3F0 |
-| **An amiibo's mark** for the next Metroid, by the pause menu | 4 | 0x4E7034, 0x16C32C, 0x1F58B0, 0x204CD4 |
+| **A faint ring** that goes out from her mark with the Scan Pulse | not measured | 0x508A5C, 0x508C7C, 0x18F3F0 |
+| **Four pictures,** `itemsphereiconA` to `D`, that are made with the map. What shows them wasn't checked | 2 | the rest of 0x18E534 |
 | **A pool that goes down:** the squares lose its color one after another, and their items its look | 28 | 0x509054, 0x4E7D78 |
 
 Also left out: the scripts' calls
@@ -238,6 +255,8 @@ The sign of the ball that Arachnus leaves is chosen when the camera of his death
   every sign, every way and the blackboard are compared. **`minimap_signs_real`:** the same with the nine maps of the player's dump.
 - **`minimap_drawing`**, **`minimap_drawing_real`:** the color and the picture of every square, the color of every way and sign, and where all of them are, on made-up maps and on the nine of the player's dump, in all states; and her mark's color and place
   as time goes. Then the map goes to a seal or after the camera and back, step by step, while she goes on: where it looks, her mark, and the flash with its size, its color and its place, and whether there is one, until it ends; and the same for a husk, with its picture. The pictures' sizes are made up; with them the original works out the places itself.
+- **`metroid_finder`:** some 800 made-up maps with their Metroids, arenas and blackboard: which one is found from where she is, what is written, where the mark is and how it flashes step by step, and that it goes with that Metroid and with no other. **`metroid_finder_real`:** the same with the nine maps of the player's dump.
+- **`metroid_finder_in_play`:** in Area 3 a Gamma Metroid is marked, on the small map, the whole one and the pause menu's; the mark stays through a save, goes as the Metroid flees, and a second one goes as it dies. `larvae_in_play` has the same for the first larva.
 - **`doors`** has what a door for a charged shot keeps for the map.
 - **`first_level`** counts the squares at the end of its way. That way, step by step, was once given to the original's 0x506F30, too: 11,229 steps, and the same squares after each. So were the 162 things of that way that change signs, with the blackboard of
   that moment: all signs were the same after each.

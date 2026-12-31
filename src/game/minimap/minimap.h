@@ -57,6 +57,8 @@ class MinimapScenario {
     void open_way_between(int32_t column, int32_t row);        // from there to the right. @ 0x004E67F0
     void find_metroid(const StringId& entity);                 // @ 0x001F6750
     void see_or_update(MinimapCell& cell);
+    // The one that the Metroid finder takes, of those that are left; null: none is. `size`: of a Metroid's sign. In 0x004E7034
+    const MinimapSign* nearest_metroid(const Vector2& from, const Vector2& size) const;
     MinimapCell* cell_with(uint32_t kind, const StringId& entity);
     MinimapCell* cell_with_husk(const StringId& entity);       // @ 0x0018D360
     // The player's pins. docs/minimap.md, "Pins"
@@ -130,6 +132,7 @@ class Minimap {
     void put_away();                                           // a level ends. @ 0x00150F94
     // Where she is by now, and what she sees by that. `level`: the hash of the level's section. Of 0x00511B24 and 0x00506F30
     void step(float seconds, uint32_t level);
+    void step_flashes(float seconds);                          // alone, while our whole map holds the game still
 
     void keep(Blackboard& board);                              // all of them. @ 0x0018F934
     void take_back(Blackboard& board);                         // @ 0x005106AC
@@ -164,6 +167,13 @@ class Minimap {
     void end_flash(bool of_seal);                              // once it is at its faintest, if it is of that kind. @ 0x0050FF9C
     const MinimapSign* flashing_sign() const;                  // whose place it is about, or null
 
+    // The Metroid finder marks one Metroid at a time. The mark is kept in the game's blackboard, and flashes when its map is shown until that Metroid is beaten or flees. docs/minimap.md, "The Metroid finder"
+    static bool has_mark();                                    // on whichever map
+    const MinimapSign* metroid_to_mark() const;                // the nearest to her; null: none is left here
+    bool mark_metroid();                                       // whether one is marked now that wasn't before. @ 0x004E7034
+    void show_mark();                                          // @ 0x0016C32C
+    void metroid_is_gone(const StringId& entity);              // so is its mark, once it is at its faintest. @ 0x001F58B0, 0x00204CD4
+
     // The legend: which signs she knows.
     static void know(const StringId& sign, bool known, bool if_it_was_seen = false, bool if_it_was_used = false);   // @ 0x001E472C
     static void use(const StringId& sign);                     // @ 0x00508B60
@@ -188,6 +198,10 @@ class Minimap {
     const MinimapSquare* m_flashing = nullptr;                 // ours alone: in which square. The original keeps the place of the sign there, +0x20C
     bool m_flash_ends = false;                                 // +0x214
     bool m_flash_is_seal = false;                              // +0x215, or a husk's. That of the last one, too
+    float m_mark_flashes_for = -1;                             // +0x21C, the same for the mark of the Metroid finder
+    const MinimapSign* m_marked = nullptr;                     // ours alone: whose it is. The original keeps its place, +0x220
+    const MinimapSquare* m_marked_in = nullptr;                // ours alone: the square of that sign
+    bool m_mark_ends = false;                                  // +0x228
     const MinimapSquare* m_last = nullptr;                     // +0x184, where she was
     int32_t m_last_column = kNowhere;                          // +0x188
     int32_t m_last_row = kNowhere;                             // +0x18C

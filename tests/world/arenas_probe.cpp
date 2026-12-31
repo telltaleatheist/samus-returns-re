@@ -15,6 +15,7 @@
 #include "crt/random.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/minimap/minimap.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/arenas.h"
 #include "game/world/entity_lists.h"
@@ -62,6 +63,10 @@ int main() {
     new (&g_game->m_board) Blackboard;
     EntityLists& lists = game_entities();
     std::unique_ptr<Scenario> level;
+    Minimap map;                                     // without a square: it is asked only for the Metroid finder's mark
+    map.m_maps.emplace_back(MinimapData{}).m_data.m_name = StringId("map");
+    map.m_shown = &map.m_maps.back();
+    g_minimap = &map;
     Seen* arenas = nullptr;                          // the level's own
     std::vector<Group> groups;
     std::set<std::string> flags, texts;
@@ -113,6 +118,9 @@ int main() {
             what == "select" ? arenas->select(arena, group) : arenas->set_default(arena, group);
         } else if (what == "another") {
             arenas->select_another(id());
+        } else if (what == "mark") {
+            g_game->m_board.set(StringId("GAME").hash(), StringId("CurrentMetroidID"), String(text().c_str()));
+            g_game->m_board.set(StringId("GAME").hash(), StringId("CurrentMetroidScenario"), String("map"));
         } else if (what == "flag") {
             const StringId name = id();
             g_game->m_board.set(section_of_level(), name, next() != 0);
@@ -125,6 +133,7 @@ int main() {
             if (bool its = false; g_game->m_board.get(section_of_level(), StringId(each.c_str()), &its)) kept.push_back(each + (its ? " 1" : " 0"));
         for (const std::string& each : texts)
             if (String its; g_game->m_board.get(section_of_level(), StringId(each.c_str()), &its)) kept.push_back(each + " " + its.c_str());
+        if (String its; g_game->m_board.get(StringId("GAME").hash(), StringId("CurrentMetroidID"), &its) && *its.c_str()) std::printf("marked %s\n", its.c_str());
         std::ranges::sort(kept);
         for (const std::string& each : kept) std::printf("kept %s\n", each.c_str());
         for (const Arena& each : arenas->m_all) {
