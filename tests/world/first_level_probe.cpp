@@ -253,8 +253,13 @@ void draw_map(float across, float up, float wide) {
     std::printf("       %.0f to %.0f\n%s", double(her.x - float(columns) * wide), double(her.x + float(columns) * wide), names.c_str());
 }
 
+}  // namespace
+#include "ridley_player.h"                           // with the helpers above
+namespace {
+
 struct Command {
     std::string text;
+    std::string (*player)() = nullptr;               // says in each step what is held (ridley_player.h)
     float x = 0, y = 0;                              // the stick
     bool at_nearest = false;                         // it follows the nearest creature
     float along = 0;                                 // the Spider Ball, along what it holds on to: 1 is to the right on a floor
@@ -277,6 +282,8 @@ bool read_controls(const std::string& text, Command& to) {
         if (one == "left" || one == "right") to.x = one == "left" ? -1 : 1;
         else if (one == "up" || one == "down") to.y = one == "down" ? -1 : 1;
         else if (one == "@near") to.at_nearest = true;
+        else if (one == "goes_to_ridley") to.player = goes_to_ridley;
+        else if (one == "fights_ridley") to.player = plays_ridley;
         else if (one == "along" || one == "back") to.along = one == "along" ? 1 : -1;
         else if (one[0] == '@') {
             const float angle = std::strtof(one.c_str() + 1, nullptr) * 0.017453292f;
@@ -284,8 +291,8 @@ bool read_controls(const std::string& text, Command& to) {
         } else if (one == "map") {
             to.buttons.push_back({gamepad_source(kControls[kMap].button), again});
         } else {
-            const auto its = std::find_if(kControls.begin(), kControls.begin() + kCircleUp, [&](const ControlDefault& each) { return one == each.name || one == "d" + std::string(each.name); });
-            if (its == kControls.begin() + kCircleUp) return false;
+            const auto its = std::find_if(kControls.begin(), kControls.end(), [&](const ControlDefault& each) { return one == each.name || one == "d" + std::string(each.name); });
+            if (its == kControls.end() || !*its->button) return false;
             to.buttons.push_back({gamepad_source(its->button), again});
         }
     }
@@ -310,6 +317,9 @@ bool holds(const Command& command) {
     if (command.until == "read") return play_menu() && new_page_is_read(*play_menu());
     if (command.until == "alone") return is_clear(command.bound, command.bound);
     if (command.until == "clear") return is_clear(command.bound > 0 ? command.bound : 1000, 350);
+    if (command.until == "scene") return cutscene_is_playing();
+    if (command.until.rfind("mode:", 0) == 0) return g_game->m_mode && g_game->m_mode->m_name == command.until.c_str() + 5;
+    if (command.until == "won") return eyes.life && eyes.life->is_dead();
     if (command.until == "area") return who() && !(g_game->m_scenario == StringId("s000_surface"));
     return false;
 }
@@ -329,6 +339,7 @@ bool read_command(const std::string& line, Command& to) {
 }
 
 std::ifstream lines;
+std::string waits = "1";                             // what the file writes as $: a number of steps from the command line
 std::string goes_on_in, goes_on_after;               // another file, and the mark that it is read from
 
 void expect(std::istringstream& words) {
@@ -454,6 +465,7 @@ bool next_command() {
         if (!std::getline(asks ? std::cin : lines, line)) return false;
         if (const size_t end = line.find('#'); end != std::string::npos) line.resize(end);
         while (!line.empty() && line.back() == ' ') line.pop_back();
+        if (const size_t open = line.find('$'); open != std::string::npos) line.replace(open, 1, waits);
         if (line.empty() || obeys(line)) continue;
         if (float angle = 0; asks && line.rfind("aim ", 0) == 0) line = "@" + std::to_string(who() && find_nearest(&angle) ? int(std::lround(angle)) : 0) + "+" + line.substr(4);   // kept with the angle that it is now
         Command command;
@@ -480,6 +492,10 @@ void at_step(uint32_t frame) {
         if (wrong && !asks) return tell_state(), draw_map(2000, 900, 50), request_close();
     }
     if (!now && !next_command()) return request_close();
+    if (now->player) {
+        now->x = now->y = 0, now->buttons.clear();
+        if (const std::string held = now->player(); !read_controls(held, *now)) fail("the player's controls aren't known: " + held);
+    }
     if (now->along != 0) {
         const auto* const ball = who() ? dynamic_cast<const CMorphBallMovement*>(who()->way(Way::kMovement)) : nullptr;
         now->x = now->along, now->y = 0;
@@ -496,6 +512,8 @@ void at_step(uint32_t frame) {
     for (const auto& [button, again] : now->buttons)
         if (!again || since % 8 < 4) down.push_back(button);
     for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; ++i) SDL_SetJoystickVirtualButton(pad, i, std::ranges::count(down, i) > 0);
+    for (const auto& [axis_of, name] : {std::pair{SDL_GAMEPAD_AXIS_LEFT_TRIGGER, "lefttrigger"}, {SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, "righttrigger"}})
+        SDL_SetJoystickVirtualAxis(pad, axis_of, std::ranges::count(down, gamepad_source(name)) ? SDL_JOYSTICK_AXIS_MAX : SDL_JOYSTICK_AXIS_MIN);
     SDL_UpdateJoysticks();
     ++since;
 }
@@ -512,6 +530,7 @@ int main(int argc, char** argv) {
     asks = std::string(argv[1]) == "-";
     if (!asks) lines.open(argv[1]);
     if (!asks && !lines) return std::fprintf(stderr, "%s can't be read\n", argv[1]), 1;
+    if (argc == 3) waits = argv[2];
     if (argc > 3) goes_on_in = argv[2], goes_on_after = argv[3];
     if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");

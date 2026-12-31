@@ -218,6 +218,8 @@ Her flash (0x319DEC), and the colors by her life in the two scenes that spit the
 
 ## Tests
 
+**Which beam she fires:** a test that gives her items has to say so to the game (`Game.OnPrimaryGunsPropertiesChanged`). Of the Queen's tests in the game itself only the `queen_beaten_` ones do; in the others she fires the Power Beam.
+
 - `queen_combos`: her script and 60 made up on the spot run in the original and in ours, and make the same trees; then drawn requests choose, end, give up, hit Samus and pass time, and both have to be at the same attack with the same time left and have drawn as many random numbers.
 - `queen_attacks`: the list of attacks, when each may come and what it does as it begins, by drawn places, movements and touches; the camera, the stages, what hurts her.
 - `queen_ai`: some 14,000 drawn hits, stages, events, touches and ends of the roar, each with her place, her action's tags and her life drawn too. What her parents do is stood in for.

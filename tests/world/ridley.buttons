@@ -1,0 +1,55 @@
+# The end of the game by a gamepad's buttons alone: she saves, goes to the title and on with the file, climbs to her ship, beats Ridley, and the credits and their messages lead to the title. docs/ridley.md, "Played with the buttons alone".
+# The words are in first_level.buttons. More: goes_to_ridley, fights_ridley: what tests/world/ridley_player.h wants in each step; scene, mode:NAME, won: until when; dleft, dup: the pad with four arrows; $: a number from the command line.
+
+# The save station before the ship, with what one has there
+none 60
+begin s110_surfaceb ST_SaveStation_004 ITEM_BABY_HATCHLING ITEM_MORPH_BALL ITEM_SPIDER_BALL ITEM_SPRING_BALL ITEM_HIGH_JUMP_BOOTS ITEM_SPACE_JUMP ITEM_SCREW_ATTACK ITEM_VARIA_SUIT ITEM_GRAVITY_SUIT ITEM_WEAPON_BOMB ITEM_WEAPON_CHARGE_BEAM ITEM_WEAPON_WAVE_BEAM ITEM_WEAPON_SPAZER_BEAM ITEM_WEAPON_PLASMA_BEAM ITEM_WEAPON_ICE_BEAM ITEM_WEAPON_GRAPPLE_BEAM ITEM_SPECIAL_ENERGY_SCANNING_PULSE ITEM_SPECIAL_ENERGY_ENERGY_SHIELD ITEM_SPECIAL_ENERGY_ENERGY_WAVE ITEM_SPECIAL_ENERGY_PHASE_DISPLACEMENT ITEM_MAX_SPECIAL_ENERGY=1300 ITEM_CURRENT_SPECIAL_ENERGY=1300 ITEM_WEAPON_MISSILE_MAX=87 ITEM_WEAPON_MISSILE_CURRENT=83 ITEM_WEAPON_SUPER_MISSILE_MAX=5 ITEM_WEAPON_SUPER_MISSILE_CURRENT=5 ITEM_WEAPON_POWER_BOMB_MAX=5 ITEM_WEAPON_POWER_BOMB_CURRENT=5 ITEM_METROID_COUNT=37 ITEM_MAX_LIFE=399 ITEM_CURRENT_LIFE=399
+none 60
+none free 1500
+none 30
+right 20
+none 20
+left 20
+none 10
+left x<-22060 30
+none message 300
+a 4
+none 60
+a 4
+none 60
+a 4
+none 60
+none free 200
+expect energy 399
+
+# START, to the title, and on with the file
+start 3
+none 40
+dleft 3
+none 30
+a 3
+none 40
+dup 3
+none 30
+a 3
+none 40
+dup 3
+none 30
+a 3
+none mode:MAINMENU 300
+none 100
+a* free 1500
+none free 900
+none $                          # more or fewer steps, and chance has it otherwise
+goes_to_ridley scene 1500
+none 30
+none free 3000
+mark fight
+fights_ridley won 14000
+mark won
+none mode:CREDITS 4000
+none 300
+mark credits
+a* mode:MAINMENU 20000          # they can't be skipped the first time; A closes the messages after them
+none 200
+mark title

@@ -1,0 +1,10 @@
+# In place of the fight in ridley.buttons, from its mark on: Ridley beats her in his first stage, she goes on from the checkpoint before the fight and wins. docs/ridley.md, "Played with the buttons alone".
+none energy<1 9000
+none 300
+a* free 600
+expect energy 399
+goes_to_ridley scene 1500
+none 30
+none free 3000
+fights_ridley won 14000
+none mode:CREDITS 4000

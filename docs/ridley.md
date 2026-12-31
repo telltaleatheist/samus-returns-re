@@ -185,6 +185,22 @@ By another event 2 near the end of `deathground` his camera begins once more and
 
 A blow that would kill him from above the shares for the draining has the Baby drain him first.
 
+## Played with the buttons alone
+
+Tried on 2026-12-31 with a made-up gamepad, from the last save station to the title. `tests/world/ridley.buttons` says what is pressed on the way, and `tests/world/ridley_player.h` plays the flight up to the ship and the fight: it looks at where he and his fire are and at what he does, and presses buttons, nothing else. Set by the test is only what she has as she stands at the station: what area 10's walk ends with, 399 energy ([area10.md](area10.md)). She saves, goes to the title and on with the file, so the gun in her hand and the counts are the game's.
+
+**She won from each of five different moments of the beginning,** and in a sixth run after a death in his first stage: "Continue" has her before his room with full energy, the scene plays again, he begins unhurt.
+
+- **It takes some five and a half minutes** with the scenes, from the moment she can act to the last shot. His first stage was over in about 20 seconds.
+- **What hurt him** was the Plasma Beam alone, at his head from where she stood, one shot after another. Missiles, Super Missiles, Aeion and the Ice Beam weren't needed.
+- **It cost her 250 to 600 energy,** and at the least she had 49, 99, 199, 199 and 299 left. Nothing in the first stage. The 200 that the Baby gives each time and the 200 after `ridley3` are what makes it enough for a Samus with 399. Of what he drops she took none on purpose.
+- **He never stands still for long:** outside his scenes about a second at most, in the air as on foot. In three runs looked at step by step he made all his attacks but the circular tail, which is for one who stays high up. That he did nothing for 1,000 steps in `ridley_fire_in_play` comes of the test, which allowed him only the swipe.
+- **Both rushes after the draining** were struck back and led to her holding him. His head cost her 50 each time, as above.
+
+**How she got away:** the pricks by a jump at step 36; the stomp and the landing by running, under him where the room ends; the five balls by standing between two of them; the big ball by a jump; the swipes by running, or in a Space Jump over him, begun as he begins; the big swipe always so; the sweep of the tail the same way; the sweep of fire under him and over the wave; the grab as a ball.
+
+**The credits can't be skipped** the first time: A did nothing until the two messages after them, and closed those.
+
 ## What the level's script asks
 
 - As he is made: `AI.bPlaceholder` off and `AI:AddBossCamera("CAM_Ridley")`. As the fight's room begins: `AI:SetBossCamera(true)`, the group of his spawn point on, the Baby linked to his hand.
@@ -227,3 +243,4 @@ In the emulator, 2026-12-30, by the same numbers read from both, the attacks cho
 - `ridley_tail_in_play`, `_2`, `_3`: his tail in the game itself. The pricks, the advanced ones with their wave, the circle and the sweep each hit Samus as she stays, and miss her as she jumps, falls down in time, or gets over him in a Space Jump. For the circle the test holds her high up.
 - `ridley_beaten_in_play`, `_2`, `_3`: from his coming to the title. Each stage with its camera, its scene and what she has after it, his death, `ridley4`, the credits, `postcredits`. In the second Samus dies in the second stage, in the third in the third; "Continue" has her before his room, and the scenes that were seen are skipped with START. The test sets his life before each hit, keeps his attacks and the draining off, and lets the credits be skipped.
 - `ridley_grab_in_play`, `_2`, `_3`: the grab in the game itself, to either side, over a ball on the ground and of one in the air; and all four takes of the draining, each with its Baby and the 200 energy. In one of them Samus stands and is hit, in two she strikes him back by the buttons and hurts him as she holds him, and in the last she gets away.
+- `ridley_by_buttons`: from the last save station to the title by a gamepad's buttons alone, and `ridley_after_death`: the same with a death in his first stage and "Continue" ("Played with the buttons alone"). `build/first_level_probe tests/world/ridley.buttons 8` waits eight steps in place of one before she sets out, and chance has it otherwise from there on.

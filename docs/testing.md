@@ -318,6 +318,8 @@ half minutes take about a second. Everything drawn by chance is the same each ti
 
 `area9_drained_bed` is the same for Area 9, with `tests/world/drained_bed_of_area9.buttons`: from its seal down over the drained bed, a missile fired as she hangs at an edge, the big block pulled over by the Grapple Beam, and up where it was. It held at each of thirteen moments of the beginning.
 
+`ridley_by_buttons` is the end of the game, with `tests/world/ridley.buttons`: the last save station, the title, the way up, Ridley and the credits. As no list of buttons lasts through his fight, two words, `goes_to_ridley` and `fights_ridley`, hand the gamepad to `tests/world/ridley_player.h`, which says in each step what is held by what is to be seen. A number after the file's name takes the place of its `$`, to try another beginning. `ridley_after_death` goes the same way up to the mark `fight`, and on by `ridley_after_death.buttons`.
+
 A line of the file is what is pressed and for how many steps, or until when; its head says how. To mend or lengthen it, give the lines one by one: `build/first_level_probe -` (under `capped.py`, as every program) reads them as they are typed, says after each where she is and which
 creature is near, and doesn't stop when a condition isn't reached. More words work there:
 

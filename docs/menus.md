@@ -953,6 +953,7 @@ entered (0x250CAC) and has the focus from then on. **Ported so far: play with Sa
 away as the mode is left (0x24EFA0).
 
 - **Its screen is made by a script**, `hud`, whose `Create` calls `GUI.CreateHUDRoot` (0x228A10), which makes the composition `IngameMenuComposition`. The widget on top of that is a `CHUD` ("The HUD").
+- **Going on with a file after a game in the same run,** Samus is there before the new menu, and the scripts still have the widget of the one before. So some fifteen calls of `guicallbacks` for the HUD fail as the level loads. It does no harm in ours: the energy, the weapons and the signs of the abilities are right once the menu is there (looked at). Whether the original's calls fail too wasn't compared.
 - **`on_start` is 82 KB** (0x45648C). Ours finds the parts that the questions show, and by the original's list those that they hide, and turns off what isn't to be seen at the start. **Left out:** all that it makes in code
   but the black of the upper screen (`TopScreenFade`), so the map, the page of the controls, the amiibo reader's two windows and the text that says how to skip a scene; and all that
   it sets on parts of the states that aren't ported.

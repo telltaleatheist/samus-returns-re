@@ -6,11 +6,11 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 - **Tried** (2026-12-30): ours ran without a window, with Samus put at one of a level's own starting points, and the scripts' own functions called where no player could get to yet.
 - **Read:** taken from the levels' files, their scripts, the original's code, and a map of which places are joined, and by which doors and blocks. What doesn't say "tried" is only read.
-- **Walked** (2026-12-30): from the elevator up to the Queen's door with a gamepad's buttons and nothing else, below. Nobody has walked what comes after it, so that order is the scripts' and the map's, not a player's.
+- **Walked** (2026-12-30): from the elevator up to the Queen's door with a gamepad's buttons and nothing else, below. From behind the Queen to the title too, below and in [ridley.md](ridley.md), "Played with the buttons alone". Nobody has walked from her death to the Baby.
 
 ## In short
 
-**The game can be finished,** as far as tests show: Ridley can be beaten, and from there it goes through the credits to the title (`ridley_beaten_in_play`). Nobody has played his fight with the buttons alone yet.
+**The game can be finished,** as far as tests show: Ridley can be beaten, and from there it goes through the credits to the title (`ridley_beaten_in_play`). It is done with a gamepad's buttons alone from the last save station on (`ridley_by_buttons`).
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
@@ -29,7 +29,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 | 7 | on to the left: the scene `metroidhatchlingintro`, and from then on **the Baby** follows her | below, "The Baby" | the scene plays, and it follows her from then on (tried, walked) |
 | 8 | the way back up, past `SaveStation_005`. **Only the Baby opens it**: it eats one wall of crystal after another between here and the elevator | [baby.md](baby.md), "It eats walls of crystal" | it eats them (tried, walked) |
 | 9 | the elevator up to `s110_surfaceb`; more walls for the Baby, then the open surface with `SaveStation_004` | the same | all of it works (tried, walked) |
-| 10 | up to `TG_Ridley1`. The picture goes dark, she stands beside her ship, and **Ridley** comes | below, "Ridley and the surface" | his scene plays, and he flies after her with the Baby in his hand, stomps, comes down and swipes (tried; the way there is walked) |
+| 10 | up to `TG_Ridley1`. The picture goes dark, she stands beside her ship, and **Ridley** comes | below, "Ridley and the surface" | his scene plays, and he flies after her with the Baby in his hand, stomps, comes down and swipes (tried; the way there is walked, and the fight won by the buttons alone) |
 | 11 | the scene `ridley4`, the credits, the scene `postcredits`, and the title screen or, the first time, a screen of its own | below, "The ending" | all of it (`ending_in_play`, `ridley_beaten_in_play`) |
 
 Row 4's rooms lie in a line: the doors `Door011` to `Door017` follow each other.
@@ -79,7 +79,7 @@ The buttons were found by a program, stage by stage, with many tries from save s
 
 Walked on 2026-12-30, rows 7 to 10 of the way, in some seven minutes of the game's time. The Queen can't be beaten yet, so she began at the level's own starting point behind the fight, `ST_Queen_001_Checkpoint`, with 37 Metroids counted and what the walk above ends with. Played back in one go the buttons end at the same step, in the same place, with the same energy and missiles. A program found them, as those of the walk above.
 
-**She stands beside her ship** with 389 of 399 energy and 81 of 87 missiles, and Ridley hangs in the air and does nothing. The walk ends there.
+**She stands beside her ship** with 389 of 399 energy and 81 of 87 missiles, and Ridley hung in the air and did nothing then. The walk ends there. The fight from there on: [ridley.md](ridley.md), "Played with the buttons alone".
 
 1. To the left out of the Queen's room. The scene `metroidhatchlingintro` plays, and the Baby comes along.
 2. Through the first wall of crystal, up to `SaveStation_005`, where she saves, and on up through two more walls.
@@ -201,7 +201,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 16b | Ridley: the tail, in its four ways ([ridley.md](ridley.md), "His tail") | each one hits her | **done**, 3.5 | 3 | 16 |
 | 17 | Ridley: the balls and the sweep of fire ([ridley.md](ridley.md), "His fire") | each one hits her | **done**, 6.6 | 5 | 16 |
 | 18 | Ridley: the grab, and the Baby that drains him; `ridleydrained` ([ridley.md](ridley.md), "His grab", "The Baby drains him") | all four takes | **done**, 5.6 | 5 | 11, 16 |
-| 19 | Ridley: the change from part to part, with the cameras, `ridley2`, `ridley3` and `ridley4`; the whole fight played | he is beaten | **done** but for the fight by the buttons alone, 3.3 and part of the AI | 3 | 16 to 18 |
+| 19 | Ridley: the change from part to part, with the cameras, `ridley2`, `ridley3` and `ridley4`; the whole fight played | he is beaten | **done**, with the fight by the buttons alone, 3.3 and part of the AI | 3 | 16 to 18 |
 | 20 | the credits, first part: the mode, the names, how START ends them ([game-object.md](game-object.md), "CREDITS") | they run through and end, and what comes next is asked for | **done**, 13.1 | 5 | |
 | 20b | the credits, second part: the 13 small scenes behind the names, with the suits' packs (0x231264, 0x25D63C, 0x260F18, 0x25DDCC, 0x25F2E8, 0x25FB4C, 0x25FD58, 0x261AE0, 0x262964) | they come and go behind the names | **done**, 13.8 | 5 | 20 |
 | 20c | the credits, third part: Samus at the end, with the time she took and the suits that are now to be had (0x25EA80, 0x260AC4, 0x261B14, 0x262C88, 0x5A4018) | the picture that belongs to the time | **done**, 5.8 | 3 | 20b |
