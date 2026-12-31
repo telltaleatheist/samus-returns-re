@@ -136,7 +136,7 @@ program("entities", **ENTITIES, needs=["MSR_CODE_BIN"], files=ENTITY_FILES)
 program("entity_lists", target="entities_probe", script="tests/world/entity_lists.py", needs=["MSR_CODE_BIN"], files=[*ENTITY_FILES, "tests/world/entities.py"])
 program("camera", target="camera_probe", script="tests/world/camera.py", needs=["MSR_CODE_BIN"], files=[*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py"])
 CAMERA_FILES = dict(target="camera_probe", script="tests/world/camera_files.py")
-CAMERA_PARTS = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py", "tests/world/camera.py"]
+CAMERA_PARTS = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py", "tests/world/camera.py", "tests/world/made_cameras.py"]
 program("camera_files", **CAMERA_FILES, needs=["MSR_CODE_BIN"], files=CAMERA_PARTS)
 program("camera_files_real", **CAMERA_FILES, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=CAMERA_PARTS)
 CAMERA_AROUND_FILES = [*CAMERA_PARTS, "tests/world/camera_files.py", "tests/world/actions.py", "tests/file/device_requests.py", *(f"tests/resource/{each}_requests.py" for each in ("resource", "graphics", "model")),

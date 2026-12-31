@@ -326,6 +326,18 @@ CCameraCtrl* CCameraComponent::drop_finished() {
     return playing;
 }
 
+void CCameraComponent::take_away(const CClass& kind) {
+    for (uint32_t i = 0; i < m_at_play.size();) {
+        if (m_at_play[i]->get_class() != &kind) {
+            ++i;
+            continue;
+        }
+        if (i == 0) m_at_play[0]->end();
+        m_at_play.remove_at(i);
+        if (CCameraCtrl* const next = i == 0 ? first() : nullptr; next && !next->is_over()) next->begin(*m_camera);
+    }
+}
+
 void CCameraComponent::step(float delta) {
     static const StringId kRidley("RIDLEYPRESETCHANGE"), kFree("FREECAMERA");
     if (!enabled()) return;

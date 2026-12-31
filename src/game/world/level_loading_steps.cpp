@@ -277,6 +277,15 @@ void unload_players() {
     packs.sweep();
 }
 
+void mount_suits_for_credits() {
+    if (!files) return;
+    GameObject& game = *g_game;
+    file::PackManager& packs = *files->manager;
+    unmount_suits(packs, game.m_fusion || game.m_fusion_is_forced);
+    mount_player_packs(game, packs, false, true);
+    mount_suits(packs, false);
+}
+
 void drop_all_players() {
     if (classes) drop_players(game_entities(), *classes);
 }

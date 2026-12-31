@@ -4,7 +4,7 @@
 After each step the widgets of the lines that are seen, of all forty at the end of a command, the cover, the lower screen's and what the mode keeps are compared, with what was asked of the music and the fades, and which mode and level.
 
 The menus' manager, the labels with their layout, Lua and the game object are the original's own. Stood in for: the measures of the fonts, the scene's items, the drawing of a picture, the file with the names, the music, the
-fades, the players' going, and what isn't ported of the mode: the small scenes and the picture of Samus. Run by the test ledger (docs/testing.md)."""
+fades, the players' going, the small scenes (credits_scenes.py has them), and what isn't ported of the mode: the picture of Samus. Run by the test ledger (docs/testing.md)."""
 import random
 import struct
 
@@ -94,15 +94,22 @@ def presses_back():
 
 
 NOTHING = (0x44C3A8, 0x13EFC8, 0x5916C8, 0x59172C, 0x19B240, 0x130668, 0x504FFC, 0x57ED20, 0x57ED8C, 0x556004, 0x5850E8, 0x57EDD4, 0x555E54, 0x449AD0, 0x5855F4,
-           0x25F2E8, 0x260F18, 0x25FB4C, 0x25DDCC, 0x25EA80, 0x262964, 0x116338, 0x16D428, 0x2A7BF8)
+           0x25EA80, 0x116338, 0x16D428, 0x2A7BF8)
+SCENES = dict.fromkeys((0x25F2E8, 0x260F18, 0x25FB4C, 0x25DDCC, 0x262964), lambda: 0)   # which credits_scenes.py has
 STANDS = {**dict.fromkeys(NOTHING, lambda: 0), 0x449774: makes_line, 0x5E08B4: measures, 0x5E08AC: lambda: arg(1), 0x5E0358: lambda: 3 + arg(1) % 9, 0x5E0394: lambda: 11 + arg(1) % 3,
           0x44C79C: lambda: FONT, 0x449C40: lambda: NAMED[text_at(word(arg(1)))], 0x1345DC: reads_names, 0x172CA4: stops_music, 0x1B5CB0: plays_music, 0x14369C: fades_out,
           0x15C8F8: fades_in, 0x2ADEB4: presses_back}
-for address, does in STANDS.items():
-    known = address in sc.CALLED
-    sc.CALLED[address] = does
-    if not known:
-        uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
+
+
+def stand_in(stands):
+    for address, does in stands.items():
+        known = address in sc.CALLED
+        sc.CALLED[address] = does
+        if not known:
+            uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
+
+
+stand_in(STANDS)
 
 
 # --- the commands ---
@@ -237,6 +244,9 @@ def loading(on):
 
 ms.COMMANDS.update({"credits": makes, "credits_enter": enters, "credits_leave": leaves, "credits_step": steps, "credits_start": starts, "credits_stop": stop_at, "credits_cover": covers, "credits_script": script, "credits_loading": loading})
 
+# What the game has by then: the pictures' names, and what the level says of the credits.
+OF_THE_GAME = (b"for _, name in ipairs({'WhiteSquare', 'Background', 'Circle_Logo'}) do GUI.AddSpriteSheetItem(name, 'faces', {TextureWidth = 64, TextureHeight = 32, UPixelScale = 16, VPixelScale = 8}) end "
+               b"CurrentScenario = {OnCreditsEnter = function() print('they begin') end, OnCreditsExit = function() print('they are left') end}")
 LETTERS = "abcdefghij klmnopqrstuvwxyz ABCDEF.-éñ"
 COMPANIES = "Nintendo and Mercury Steam Entertainment", "Nintendo et Mercury Steam Entertainment"
 
@@ -256,8 +266,7 @@ def commands():
     yield ("new",)
     yield "file", "gui/scripts/guimanager.lc", ms.MANAGER
     yield ("start",)
-    yield "file", "t.lc", (b"for _, name in ipairs({'WhiteSquare', 'Background', 'Circle_Logo'}) do GUI.AddSpriteSheetItem(name, 'faces', {TextureWidth = 64, TextureHeight = 32, UPixelScale = 16, VPixelScale = 8}) end "
-                           b"CurrentScenario = {OnCreditsEnter = function() print('they begin') end, OnCreditsExit = function() print('they are left') end}")
+    yield "file", "t.lc", OF_THE_GAME
     yield "run", "t.lua"
     # Each a run of its own: how many names, how many of these after the end, at the game's end, can be skipped, and how it goes on.
     for i in range(26):
@@ -290,4 +299,5 @@ def commands():
 
 
 if __name__ == "__main__":
+    stand_in(SCENES)
     ms.compare(commands(), False)

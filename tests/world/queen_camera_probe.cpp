@@ -64,6 +64,7 @@ const StringId* msr::game::second_joint(const CEntity&) { return nullptr; }
 std::unique_ptr<KeptCameraAnimation> KeptCameraAnimation::load(resource::ResourceManager&, const StringId&) { return nullptr; }
 KeptCameraAnimation::~KeptCameraAnimation() = default;
 void KeptCameraAnimation::at(float, uint32_t, Vector3& place, Vector3& target, float& field, float& roll) const { place = file_place, target = file_target, field = file_field, roll = file_roll; }
+void KeptCameraAnimation::up_at(float, uint32_t, Vector3&) const {}   // only the credits ask for it
 
 int main() {
     crt::set_game_float_mode();

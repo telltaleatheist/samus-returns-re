@@ -30,6 +30,8 @@ struct KeptCameraAnimation {                           // @ 0x001958E8
     // Where the camera is and looks, how high it sees and how it is rolled, both in radians. Past the last camera of the file nothing is set.
     // @ 0x005E0F4C, 0x001720A8
     void at(float seconds, uint32_t which, Vector3& place, Vector3& target, float& field, float& roll) const;
+    // What is up for the camera there, one long. @ 0x005E0EC4, a part
+    void up_at(float seconds, uint32_t which, Vector3& up) const;
 
     resource::Resource* m_resource = nullptr;          // +0x00, with the use that loading it is
     // +0x04 not kept, 12 bytes: what kind of a thing it is, a mark, and itself again

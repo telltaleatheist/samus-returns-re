@@ -10,7 +10,7 @@ CREATED = {"IngameMode": 0x115270, "MainMenuMode": 0x11EE84, "IngameMenuMode": 0
            "CreditsMode": 0x115D14, "IntroLogosMode": 0x11F100, "RecoveryMode": 0x11EF5C, "LoadingMode": 0x117E34}
 
 # What the original leaves as it was until the mode is entered, and ours sets at once.
-LEFT = {"CreditsMode": dict(m_names_are_over=False, m_background=None, m_logo=None, m_scene=-1, m_cover_comes=False, m_cover_goes=False, m_cover_seconds=0.0, m_next=0, m_last=None, m_shows_skip=False)}
+LEFT = {"CreditsMode": dict(m_first_wait=0.0, m_has_stepped=False, m_names_are_over=False, m_background=None, m_logo=None, m_scene=-1, m_cover_comes=False, m_cover_goes=False, m_cover_seconds=0.0, m_scene_seconds=0.0, m_next=0, m_last=None, m_shows_skip=False)}
 
 
 def made(kind, address):

@@ -7,6 +7,7 @@
 
 #include "game/base/string.h"
 #include "game/base/string_id.h"
+#include "game/engine/credits_scenes.h"
 #include "game/graphics/picture_effects.h"
 #include "game/menus/file_summary.h"
 #include "game/reflection/class.h"
@@ -219,7 +220,10 @@ class CreditsMode : public GameMode {
     float m_seconds_left = -1;                          // +0x20, until they are over; below 0: not yet
     // +0x24 not kept, 8 bytes: two numbers, 0
     float m_skip_seconds = -1;                          // +0x2C, in which a second START ends them
-    // +0x30 not kept, 28 bytes: the time played, and the scenes behind the names
+    // +0x30 not kept, 4 bytes: the time played
+    float m_first_wait = 0;                             // +0x34, seconds since the first scene was put up
+    CreditsScenes m_scenes;                             // ours alone: the scenes behind the names, with all that follows up to +0xD8
+    // +0x38 not kept, 20 bytes: those: m_scenes
     // +0x4C not kept, 4 bytes, the allocator: of the scenes
     // +0x50 not kept, 108 bytes: a scene's own things
     // +0xBC not kept, 4 bytes, the allocator: of a scene's
@@ -232,7 +236,8 @@ class CreditsMode : public GameMode {
     float m_seconds = 0;                                // +0xE0, since they began
     // +0xE4 not kept, 1 byte: the picture's
     bool m_names_are_over = false;                      // +0xE5
-    // +0xE6 not kept, 10 bytes: that it has stepped, and which picture of Samus comes at the end
+    bool m_has_stepped = false;                         // +0xE6, in the scenes' level
+    // +0xE7 not kept, 9 bytes: which picture of Samus comes at the end
     StringId m_level_before;                            // +0xF0
     StringId m_scenario_before;                         // +0xF4
     bool m_shows_picture = false;                       // +0xF8, the end is a picture of Samus
@@ -242,6 +247,7 @@ class CreditsMode : public GameMode {
     CSprite* m_logo = nullptr;                          // +0x108
     // +0x10C not kept, 8 bytes: the step's length, and a number that nothing was seen to read
     int32_t m_scene = -1;                               // +0x114
+    float m_scene_seconds = 0;                          // +0x118, that it is there without the cover
     bool m_cover_comes = false;                         // +0x11C
     bool m_cover_goes = false;                          // +0x11D
     float m_cover_seconds = 0;                          // +0x120
@@ -263,7 +269,7 @@ class CreditsMode : public GameMode {
     void put_next_line();                               // @ 0x002608C4
     void step_lines();                                  // @ 0x0025E2E4
     void step_skip_text(float delta);                   // @ 0x00262D5C
-    void begin_scenes();                                // in 0x0025FD58
+    void step_scenes(float delta);                      // @ 0x0025FD58
     void end();                                         // @ 0x00262B38
     void go_on();                                       // @ 0x0025E624
 };

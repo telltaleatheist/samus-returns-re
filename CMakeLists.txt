@@ -170,6 +170,7 @@ add_library(msr_game STATIC
   src/game/engine/game_steps.cpp
   src/game/engine/main_loop.cpp
   src/game/engine/credits_mode.cpp
+  src/game/engine/credits_scenes.cpp
   src/game/engine/main_menu_mode.cpp
   src/game/engine/menu_modes.cpp
   src/game/engine/mode_steps.cpp
@@ -221,6 +222,7 @@ add_library(msr_game STATIC
   src/game/lua/lua_state.cpp
   src/game/lua/script_garbage.cpp
   src/game/math/directions.cpp
+  src/game/math/quaternion.cpp
   src/game/math/interpolate.cpp
   src/game/math/angles.cpp
   src/game/math/matrix.cpp

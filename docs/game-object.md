@@ -353,12 +353,16 @@ and asks for INGAME: the way to start a scenario again from a clean heap. **It i
 compares 1.0 with a number of at most 0.6 picked by the scenario's name, so it always says yes (0x12BDC8, 0x12C6B4). The scenarios it knows aren't
 this game's (docs/discoveries.md). No file on the cartridge has the mode's name either.
 
-**CREDITS.** The scrolling names, the small scenes behind them and the picture of Samus at the end. By far the largest. The names are ported (`src/game/engine/credits_mode.cpp`), and compared with the original step by step (`tests/script/credits_names.py`) and seen from beginning to end (`tests/world/credits_in_play_probe.cpp`); the scenes and the picture aren't.
+**CREDITS.** The scrolling names, the small scenes behind them and the picture of Samus at the end. By far the largest. The names (`src/game/engine/credits_mode.cpp`) and the scenes (`credits_scenes.cpp`) are ported, and compared with the original step by step (`tests/script/credits_names.py`, `credits_scenes.py`) and seen from beginning to end (`tests/world/credits_in_play_probe.cpp`); the picture isn't.
 
 - **Who asks for it:** a script, by `ShowEndGameCredits` (0x234A08) at the game's end and `ShowCredits` (0x228470) from the main menu. The first sets the byte +0xDD, the second takes it back. With it the level before is remembered and `s020_credits` loaded behind the names; without it they go by over the main menu, which stays.
 - **The names** are the player's own file, `system/localization/mse_english.txt`, read as they begin. Each is a title, a subtitle, a name or the one that comes after the end. Forty lines, each with its shadow, are used again and again: one that has left the picture at the top gets the next name and goes below the last. They move up by one pixel in each step of the game, however long that took: some four minutes in all.
 - **The end:** when the last line has left the picture, 2 seconds to black, or half a second over the main menu. Then the level before is asked for with INGAME, or MAINMENU when there was none; over the main menu it is told to go back.
 - **START** does nothing in the first 3 seconds. After that the first press shows for 2 seconds that another one ends them, and a second in that time does. That holds only at the game's end, and only if the file had been finished once before Ridley was beaten this time (+0x1803 of the game object, which a script sets).
+- **The small scenes** are put up by the level's script as it begins, 13 of them, each by one call of `AddCreditsDiorama` (0x231264): a file that moves a camera, of which only the first moment of the first camera is used (0x25D63C); how far the stick turns the scene to the side and up; its seconds; its lights, by the name of one of the level's looks; and a table for each actor, with its file, its action and, if the script wants, its model, what is loaded in its cannon, the parts of the model that are hidden and the color of the cannon. An actor that stands in several scenes is made once (0x25F2E8).
+- **How the scenes change** (0x25FD58): the first waits 10 seconds under black. Each comes out of black in 2.5 seconds, stays for its own seconds and goes back into black in 2.5; under it the next one takes its place (0x260F18). The first stays a second longer, as its clock begins at -1. The names go on over all of it. With the picture of Samus at the end, the 13th scene is that picture's own place and comes only once the names are over; as long as the picture isn't ported, ours shows it behind the last names like the others.
+- **The stick** turns the actors of the scene (0x25DDCC), not the camera: about the camera's own upright and level lines, up to the script's angles, by the shorter way round. In each step of a 30th of a second they go a 60th of the way that is left, so slowly there and back.
+- **The camera** (0x262964): in the mode's first step the controller that follows Samus is taken out of the camera, so that nothing moves it but the scenes.
 - **The music** begins a quarter of a second after the names.
 
 ### The camera's presets
@@ -448,7 +452,7 @@ Calls of script functions go to the script host (`src/game/script`).
 | J. INGAME's step, enter and leave, with the HUD's making | 15.9 | D, H; the HUD's part waits for the menus' toolkit |
 | K. INTROLOGOS: seems never reached, for preservation | 5.3 | the menus' toolkit; its cutscene waits for I |
 | L. MAINMENU, with its screen's making | 4.1 | the menus' toolkit, F, G |
-| M. CREDITS | 29.7 | the names are done; the scenes behind them and the picture of Samus at the end are left ([area10.md](area10.md)) |
+| M. CREDITS | 29.7 | the names and the scenes behind them are done; the picture of Samus at the end is left ([area10.md](area10.md)) |
 | N. What the player does, told to others (+0x15B4) | 4.6 | D |
 
 **Side by side, once this is merged:** C, and F's blackboards. They touch different files and none needs another.

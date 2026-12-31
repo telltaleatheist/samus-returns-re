@@ -35,6 +35,7 @@ int play_music_stream_on_save_station(lua_State* L);   // @ 0x002431F4
 int show_end_game_credits(lua_State* L);             // @ 0x00234A08
 int is_credits_disabled(lua_State* L);               // @ 0x00232A88
 int show_credits(lua_State* L);                      // @ 0x00228470
+int add_credits_diorama(lua_State* L);               // @ 0x00231264
 
 // In music_functions.cpp.
 int play_music(lua_State* L);                        // @ 0x00224E10

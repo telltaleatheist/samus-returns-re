@@ -1,4 +1,4 @@
-// The game itself, without a window, with the credits of its end: the script of the surface asks for them, all the names go by from below to above in their order, START does nothing, and at the end the surface is there again,
+// The game itself, without a window, with the credits of its end: the script of the surface asks for them, all the names go by from below to above in their order, with the script's small scenes behind them one after the other, whose actors turn with the stick, START does nothing, and at the end the surface is there again,
 // without a player. For a file that was finished before, START once shows how to skip them, and twice within two seconds ends them.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "by_keys.h"
@@ -6,13 +6,18 @@
 #include <set>
 #include <utility>
 
+#include "game/engine/credits_scenes.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/surroundings.h"
 #include "game/menus/label.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/sprite.h"
 #include "game/menus/stage.h"
 #include "game/text/texts.h"
+#include "game/world/animation_component.h"
+#include "game/world/samus_model.h"
 #include "upgrades/one_view.h"
 
 namespace {
@@ -22,12 +27,13 @@ const char *const kSurface = "s110_surfaceb", *const kCredits = "s020_credits";
 CreditsMode& credits() { return static_cast<CreditsMode&>(*g_game->find_mode(String("CREDITS"))); }
 bool is_mode(const char* name) { return g_game->m_mode && g_game->m_mode->m_name == name; }
 bool is_level(const char* name) { return g_game->m_scenario == StringId(name) && !g_game->m_scenario_is_loading && !g_game->m_request.m_asked; }
-void press_start(bool down) {
+void push(SDL_Scancode key, bool down) {
     SDL_Event event{};
     event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
-    event.key.scancode = SDL_SCANCODE_RETURN, event.key.down = down;
+    event.key.scancode = key, event.key.down = down;
     keyboard->handle_event(event);
 }
+void press_start(bool down) { push(SDL_SCANCODE_RETURN, down); }
 
 struct DrawnMenus : gfx::Renderer {
     struct Told {
@@ -73,7 +79,7 @@ void save_both(const std::string& name) {
 struct Names {
     std::vector<std::u16string> seen;                // each as it comes in from below
     std::map<const CLabel*, float> were_at;
-    bool in_step = true, apart = true, black_behind = true, shadowed = true;
+    bool in_step = true, apart = true, shadowed = true;
     int most = 0;
 } names;
 
@@ -98,7 +104,6 @@ void look_at_names() {
     std::sort(taken.begin(), taken.end());
     for (size_t i = 1; i < taken.size(); ++i) names.apart &= taken[i].first > taken[i - 1].second;
     names.most = std::max(names.most, int(taken.size()));
-    names.black_behind &= !credits().m_cover || credits().m_cover->m_own.m_color.a >= 1;
     names.were_at = std::move(now_at);
 }
 
@@ -108,6 +113,72 @@ std::vector<std::u16string> all_names() {
     for (const auto& each : text::g_texts->credits())
         if (!each.after_end && each.text.find(u"Nintendo et Mercury Steam") == std::u16string::npos) all.push_back(each.text);
     return all;
+}
+
+// What is seen of the scenes from step to step.
+struct Scenes {
+    int32_t now = -1;
+    int come = 0, turned = 0;
+    size_t actors = 0;
+    bool in_order = true, under_black = true, seen_well = true, only_theirs = true, as_said = true, framed = true, turn_back = true;
+    bool clear = false, stick = false;
+} scenes;
+
+float off(const Matrix& a, const Matrix& b) {
+    float most = 0;
+    for (int row = 0; row < 3; ++row)
+        for (int column = 0; column < 3; ++column) most = std::max(most, std::fabs(a.rows[row][column] - b.rows[row][column]));
+    return most;
+}
+
+const CModelUpdaterComponent* looks_of(const CEntity& entity) { return dynamic_cast<const CModelUpdaterComponent*>(entity.way(Way::kModelUpdater)); }
+
+// Each actor has the model that the script says and does what it says; its cannon shows what is loaded.
+bool is_as_said(const CreditsScenes::Actor& said, const CEntity& entity) {
+    const auto* const many = dynamic_cast<const CMultiModelUpdaterComponent*>(looks_of(entity));
+    if (!said.m_model.empty() && (!many || std::string(said.m_model.c_str()) != many->alias())) return false;
+    const auto* const plays = dynamic_cast<const CAnimationComponent*>(entity.way(Way::kAnimation));
+    const Action* const action = plays ? plays->action_in("FullBody") : nullptr;
+    return said.m_action.empty() ? !action : action && action->name == said.m_action;
+}
+
+void look_at_scenes() {
+    const CreditsScenes& all = credits().m_scenes;
+    const int32_t number = credits().m_scene;
+    const float cover = credits().m_cover->m_own.m_color.a;
+    if (number < 0 || number >= all.count()) return;
+    const CreditsScenes::Scene& scene = all.m_scenes[size_t(number)];
+    if (number != scenes.now) {
+        scenes.in_order &= number == scenes.now + 1;
+        scenes.under_black &= cover >= 1;
+        scenes.seen_well &= scenes.now < 0 || scenes.clear;
+        scenes.now = number, scenes.clear = false, ++scenes.come;
+        scenes.actors = all.m_made.size();
+        bool right = all.m_shown.size() == scene.m_actors.size() && g_surroundings->m_name == scene.m_look;
+        for (size_t i = 0; right && i < all.m_shown.size(); ++i) right = is_as_said(scene.m_actors[i], *all.m_shown[i]);
+        if (!right) std::printf("  scene %d isn't as the script says\n", number);
+        scenes.as_said &= right;
+    }
+    scenes.clear |= cover < 0.001f;
+    for (const auto& [name, entity] : all.m_made) {
+        const bool here = std::find(all.m_shown.begin(), all.m_shown.end(), entity) != all.m_shown.end();
+        const CModelUpdaterComponent* const looks = looks_of(*entity);
+        scenes.only_theirs &= !looks || !looks->m_held || (looks->is_enabled && looks->m_held->m_object.m_shown) == here;
+        if (here) scenes.turn_back &= off(entity->place.m_matrix, all.m_turned) < 1e-6f;
+    }
+    const Vector3 eye = game_camera(game_entities())->m_camera->m_object.place();
+    scenes.framed &= std::fabs(eye.x - scene.m_eye.x) + std::fabs(eye.y - scene.m_eye.y) + std::fabs(eye.z - scene.m_eye.z) < 0.01f;
+    // In every other one the stick is pushed to the right for a while, and let go.
+    const float seconds = credits().m_scene_seconds;
+    const bool wants = number % 2 && seconds > 1 && seconds < 3;
+    if (wants != scenes.stick) push(kRight, scenes.stick = wants);
+    const float turned = off(all.m_turned, scale_matrix(1, 1, 1));
+    if (number % 2 == 0 && turned > 0) scenes.turn_back = false;
+    if (number % 2 && scene.m_most_aside > 0) {
+        static int32_t last = -1;
+        if (wants && seconds > 2.8f && turned > scene.m_most_aside / 2 && last != number) last = number, ++scenes.turned;
+        if (seconds > 6 && turned > scene.m_most_aside / 5) scenes.turn_back = false;
+    }
 }
 
 const CDisplayObject* skip_line() { return static_cast<const CDisplayObject*>(credits().m_skip_text.get()); }
@@ -136,19 +207,33 @@ const Part kParts[] = {
              check(names.in_step, "each goes up by a pixel in every step");
              check(names.apart, "none lies over another");
              check(names.shadowed, "each has its shadow under it");
-             check(names.black_behind, "on black");
+             std::printf("  %d scenes with %zu actors, in %d of them they were turned\n", scenes.come, scenes.actors, scenes.turned);
+             check(scenes.come == 13 && scenes.in_order, "the script's 13 scenes came one after the other");
+             check(scenes.under_black && scenes.seen_well, "each comes under black, which goes and comes again");
+             check(scenes.as_said, "each with the lights and the actors that the script says, their models and what they do");
+             check(scenes.only_theirs, "and no other actor is seen");
+             check(scenes.framed, "the camera stands where the scene's file has it");
+             check(scenes.turned == 6 && scenes.turn_back, "the actors turn with the stick, and back as it is let go");
              return true;
          }
          if (since % 200 == 150) press_start(true);
          if (since % 200 == 152) press_start(false);
          if (skip_line() && credits().m_shows_skip) check(false, "START shows nothing"), credits().m_shows_skip = false;
          if (credits().m_seconds_left < 0) look_at_names();
-         if (since < 2400 ? since % 400 == 100 : since % 6000 == 0) save_both("names_" + std::to_string(100000 + since));
+         look_at_scenes();
+         if (const int32_t its = credits().m_scene; its >= 0 && its < credits().m_scenes.count()) {
+             const float part = credits().m_scene_seconds / credits().m_scenes.seconds_of(its);
+             static int saved = -1;
+             if (saved / 2 != its) saved = its * 2 - 1 > saved ? its * 2 - 1 : saved;
+             if (part > (saved % 2 ? 0.2f : 0.7f) && saved < its * 2 + 1) ++saved, save_both("scene_" + std::to_string(10 + its) + (saved % 2 ? "b" : "a"));   // of each scene two
+         }
+         if (since == 150 || since == 7000) save_both("names_" + std::to_string(100000 + since));
          return false;
      }},
     {"the surface again", 900,
      [](uint32_t since) {
          if (since < 60 || !is_level(kSurface)) return false;
+         check(credits().m_scenes.m_made.empty() && credits().m_scenes.m_shown.empty() && !game_entities().find(StringId("samuscredits"), EntityLists::kAsScripts), "the scenes' actors are gone");
          check(!game_entities().m_player.get() && !credits().m_cover && !credits().m_lines[0].m_text && !skip_line(), "the surface is there again, without a player, and nothing is left of the credits");
          save_both("after");
          return true;
@@ -210,5 +295,5 @@ void at_step(uint32_t frame) {
 
 int main() {
     void(&alpha), void(&fight_is_on), void(&press);  // of the first Metroid's
-    return play(16000, 15);
+    return play(16000, 21);
 }

@@ -70,6 +70,7 @@ class CCameraComponent : public CComponent {
     // Those that are over leave from the front, up to one that isn't, which then has the camera. The last that was looked at, or null. @ 0x001627AC, and
     // inline in 0x002EB3B0
     CCameraCtrl* drop_finished();
+    void take_away(const CClass& kind);                              // those of that class are at play no more. In 0x00262964
     CCameraCtrl* first() const { return m_at_play.empty() ? nullptr : *m_at_play.begin(); }
 
     // By name, from scripts.

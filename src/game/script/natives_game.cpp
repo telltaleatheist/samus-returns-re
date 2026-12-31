@@ -49,7 +49,7 @@ const std::vector<Native> kGameNatives = {
     {"ShowEndGameCredits", 0x234A08, show_end_game_credits},
     {"IsCreditsDisabled", 0x232A88, is_credits_disabled},
     {"ShowCredits", 0x228470, show_credits},
-    {"AddCreditsDiorama", 0x231264},
+    {"AddCreditsDiorama", 0x231264, add_credits_diorama},
     {"GetDataForDiorama", 0x232438},
     {"QuitGame", 0x2239C8},
     {"LoadGame", 0x223804},

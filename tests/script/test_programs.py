@@ -44,3 +44,5 @@ program("hud_of_the_dump", target="menu_scripts_probe", script="tests/script/hud
         files=["tests/harness/original.py", "tests/script/ingame_menu.py", "tests/script/menu_scripts.py", "tools/packs.py"], needs=["MSR_CODE_BIN", "MSR_DUMP"], x86_64=True)
 program("credits_names", target="credits_names_probe", script="tests/script/credits_names.py",
         files=["tests/harness/original.py", "tests/script/menu_scripts.py", "tests/script/script_calls.py"], needs=["MSR_CODE_BIN"])
+program("credits_scenes", target="credits_names_probe", script="tests/script/credits_scenes.py",
+        files=["tests/harness/original.py", "tests/script/credits_names.py", "tests/script/menu_scripts.py", "tests/script/script_calls.py", "tests/world/made_cameras.py"], needs=["MSR_CODE_BIN"])

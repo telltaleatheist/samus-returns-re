@@ -1821,7 +1821,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013E054	128	4			unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
 0013E0D4	64	4			unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
 0013E114	72				unknown	none	no evidence			
-0013E15C	160	8			samus	weak	related code 0.61, strength 1.7: callers			
+0013E15C	160	8			samus	weak	related code 0.61, strength 1.7: callers	src/game/engine/credits_scenes.cpp	credits_scenes	
 0013E1FC	48				unknown	none	no evidence	src/game/graphics/billboards.cpp BillboardItem::give	shot_pictures shot_picture_corners	
 0013E22C	88				graphics-engine	weak	related code 0.77, strength 1.5: neighbors, callees			
 0013E284	932	24		1030	graphics-engine	high	file 1030: reads its variable 00765104	src/game/graphics/shader_list.cpp	shader_files shader_uses	
@@ -3082,7 +3082,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019B240	60				gui	weak	related code 0.66, strength 1.6: callers			
 0019B27C	104				unknown	none	no evidence			
 0019B2E4	60				unknown	none	no evidence	src/game/graphics/frame_drawing.cpp	let_world_move_0019B2E4	
-0019B320	16				unknown	none	no evidence			
+0019B320	16				unknown	none	no evidence	src/game/engine/credits_scenes.cpp	credits_scenes	
 0019B330	16				unknown	none	no evidence			
 0019B340	16	4			unknown	none	no evidence			
 0019B350	92				unknown	none	no evidence	src/game/world/interpolation_component.cpp seen_place	interpolation	
@@ -5463,7 +5463,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002311C8	8				lua	high	in the script function table 006C7E18	src/game/script/natives_gui.cpp	script_calls	
 002311D0	36	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp start_melee_tutorial	creature_scenes_in_play	
 002311F4	112	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp add_camera_fx_preset	script_calls	
-00231264	3016	104			lua	high	in the script function table 006C6BE8			
+00231264	3016	104			lua	high	in the script function table 006C6BE8	src/game/script/credits_functions.cpp	credits_in_play, credits_scenes	
 00231E2C	64	4			lua	high	in the script function table 006C6BE8			
 00231E6C	108	8			lua	high	in the script function table 006C6BE8	src/game/script/camera_functions.cpp create_logic_camera	script_items samus_in_play	
 00231ED8	36	4			lua	high	in the script function table 006C6BE8			
@@ -6336,30 +6336,30 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025D5F4	36	4		117	graphics-engine	high	class 0077A0A8: vtable			
 0025D618	4			121	graphics-engine	high	class 0077A2C0: vtable			0025D61C
 0025D61C	32	4		117	graphics-engine	high	class 0077A0A8: vtable			
-0025D63C	1504	32			unknown	none	no evidence			
+0025D63C	1504	32			unknown	none	no evidence	src/game/engine/credits_scenes.cpp	credits_in_play, credits_scenes	
 0025DC1C	412	4			gui	weak	related code 0.78, strength 1.8: callers, neighbors	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 0025DDB8	12				gui	weak	related code 0.85, strength 1.8: vtable, neighbors	src/game/engine/game_modes.cpp	mode_set_up_CreditsMode_0025DDB8	
 0025DDC4	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
-0025DDCC	1304	20			gui	weak	related code 0.67, strength 2.8: callers, neighbors, shared data			
+0025DDCC	1304	20			gui	weak	related code 0.67, strength 2.8: callers, neighbors, shared data	src/game/engine/credits_scenes.cpp	credits_in_play, credits_scenes	
 0025E2E4	832	24		926	gui	high	file 926: reads its variable 0075FA04	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 0025E624	360	36		926	gui	high	file 926: between 0025E2E4 and 0025E95C	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 0025E78C	4			926	gui	high	file 926: between 0025E2E4 and 0025E95C			
 0025E790	460	28		926	gui	high	file 926: between 0025E2E4 and 0025E95C	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 0025E95C	292	12		926	gui	high	file 926: reads its variable 0079BB18	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 0025EA80	2152	140		926	gui	high	file 926: reads its variable 0079BB18			
-0025F2E8	2148	172		926	gui	high	file 926: between 0025EA80 and 0025FD58			
-0025FB4C	524			926	gui	high	file 926: between 0025EA80 and 0025FD58			
-0025FD58	1148	68		926	gui	high	file 926: reads its variable 0079BB18			
+0025F2E8	2148	172		926	gui	high	file 926: between 0025EA80 and 0025FD58	src/game/engine/credits_scenes.cpp	credits_in_play, credits_scenes	
+0025FB4C	524			926	gui	high	file 926: between 0025EA80 and 0025FD58	src/game/engine/credits_scenes.cpp	credits_in_play, credits_scenes	
+0025FD58	1148	68		926	gui	high	file 926: reads its variable 0079BB18	src/game/engine/credits_mode.cpp	credits_in_play, credits_scenes	
 002601D4	8		create	926	gui	high	class 0079BBAC: create			
 002601DC	1752	724	fields	926	gui	high	class 0079BBAC: fields	src/game/tunables/world_tunables.cpp CTunableCredits::declare	registrations	
 002608B4	16			926	gui	high	class 0079BBAC: vtable			
 002608C4	512	28		926	gui	high	file 926: between 002608B4 and 00260AC4	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 00260AC4	1108	180		926	gui	high	file 926: reads its variable 0075F9C0			
-00260F18	3016	108			gui	high	read: ammunition text			
-00261AE0	52	4			gui	likely	related code 1.00, strength 2.0: neighbors			
+00260F18	3016	108			gui	high	read: ammunition text	src/game/engine/credits_scenes.cpp	credits_in_play, credits_scenes	
+00261AE0	52	4			gui	likely	related code 1.00, strength 2.0: neighbors	src/game/world/level_loading_steps.cpp	credits_in_play	
 00261B14	2292	144			gui	high	read: the credits and rewards scenes			
 00262408	1372	180		818	gui	high	file 818: reads its variable 00795E04	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
-00262964	468	8			gui	likely	related code 0.94, strength 2.8: callers, neighbors			
+00262964	468	8			gui	likely	related code 0.94, strength 2.8: callers, neighbors	src/game/camera/camera_component.cpp	credits_in_play, credits_scenes	
 00262B38	336	28			gui	likely	related code 1.00, strength 2.9: callers, neighbors	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 00262C88	212	36			gui	likely	related code 1.00, strength 2.3: callers, neighbors			
 00262D5C	316	8			gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
@@ -13275,7 +13275,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00403E9C	324	16		134	samus	high	file 134: reads its variable 0077B3E0	src/game/world/phase_drift.cpp show_drift	phase_drift	
 00403FE0	136	20		134	samus	high	class 0077B344: vtable			
 00404068	1956	664		724	samus	high	class 007913CC: vtable	src/game/world/samus_model.cpp start	samus_model	
-0040480C	52	4		724	samus	high	file 724: between 00404068 and 00404840			
+0040480C	52	4		724	samus	high	file 724: between 00404068 and 00404840	src/game/engine/credits_scenes.cpp	credits_scenes	
 00404840	84	4	create	724	samus	high	class 007913CC: create	src/game/world/samus_model.h CSamusModelUpdaterComponent	samus_model	
 00404894	140	12		724	samus	high	file 724: reads its variable 007913CC	src/game/world/samus_model.cpp model_changed	samus_model	
 00404920	908	36		724	samus	high	file 724: between 00404894 and 00404DE0	src/game/world/samus_model.cpp CSamusModelUpdaterComponent::mix_suit_colors	samus_in_play lightning_armor_in_play	
@@ -16727,10 +16727,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00522228	112				graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 00522298	136	8			unknown	none	no evidence			
 00522320	104				unknown	none	no evidence			
-00522388	436	12			unknown	none	no evidence			
-0052253C	272	8			unknown	none	no evidence			
-0052264C	80				unknown	none	no evidence			
-0052269C	384	12			unknown	none	no evidence			
+00522388	436	12			unknown	none	no evidence	src/game/math/quaternion.cpp	credits_scenes, turned_between_0052264C	
+0052253C	272	8			unknown	none	no evidence	src/game/math/quaternion.cpp	credits_scenes, turned_between_0052264C	
+0052264C	80				unknown	none	no evidence	src/game/math/quaternion.cpp	credits_scenes, turned_between_0052264C	
+0052269C	384	12			unknown	none	no evidence	src/game/math/quaternion.cpp	credits_scenes, turned_between_0052264C	
 0052281C	92	4			bosses	weak	related code 0.86, strength 1.5: callers			
 00522878	8				graphics-engine	weak	related code 0.82, strength 1.5: callers	src/game/camera/animated_camera.cpp on_curve	camera_files camera_files_real	
 00522880	40				unknown	none	no evidence	src/game/math/vector3.cpp nearest_on_line	camera_shakes	
@@ -16742,14 +16742,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00522A50	320	12			unknown	none	no evidence	src/game/math/vector3.cpp nearest_on_line	ai camera_shakes	
 00522B90	596	8			unknown	none	no evidence	src/game/world/ground_path.cpp square_to_line	ground_walk blob_thrower	
 00522DE4	96				collision	likely	called only by 0053C2AC and what it calls			
-00522E44	140	4			collision	weak	related code 0.82, strength 2.0: neighbors			
+00522E44	140	4			collision	weak	related code 0.82, strength 2.0: neighbors	src/game/engine/credits_scenes.cpp	credits_scenes	
 00522ED0	100	4			collision	likely	related code 0.88, strength 3.6: callers, neighbors	src/game/menus/touch_shape.cpp	shape_holds_006BE234 ways ways_real	
 00522F34	68	8			collision	likely	related code 0.91, strength 2.3: callers, neighbors	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
 00522F78	20				unknown	none	no evidence	src/game/world/drop_directions.cpp	drop_directions	
 00522F8C	80	8			graphics-engine	likely	related code 0.93, strength 5.7: callers	src/game/world/ball_movement.cpp over_length	ball_rolls spider_ball	
 00522FDC	88	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
 00523034	52				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/picture_effects.cpp	draw_bloom_0058FEF8	
-00523068	88	8			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
+00523068	88	8			graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/math/quaternion.cpp	credits_scenes, turned_between_0052264C	
 005230C0	28				graphics-engine	likely	related code 0.96, strength 5.7: callers			
 005230DC	20				unknown	none	no evidence			
 005230F0	32				unknown	none	no evidence	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
@@ -20203,7 +20203,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E0D98	152	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::mix_color	frozen	
 005E0E30	96	4			unknown	none	no evidence	src/game/world/enemy_life.cpp CEnemyLifeComponent::show_flash	samus_in_play	
 005E0E90	52				graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors			
-005E0EC4	136	8			unknown	none	no evidence			
+005E0EC4	136	8			unknown	none	no evidence	src/game/graphics/camera_animation.cpp	credits_scenes	
 005E0F4C	180	8			unknown	none	no evidence	src/game/graphics/camera_animation.cpp KeptCameraAnimation::at	camera_files camera_files_real	
 005E1000	112				graphics-engine	likely	related code 1.00, strength 3.1: callers, neighbors	src/game/graphics/picture_effects.cpp	draw_bloom_0058FEF8	
 005E1070	72	12		83	graphics-engine	high	file 83: reads its variable 00777164			
