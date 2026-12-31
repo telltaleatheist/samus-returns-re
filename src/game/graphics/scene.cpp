@@ -2,6 +2,7 @@
 
 #include <bit>
 #include <iterator>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "game/graphics/item_pools.h"

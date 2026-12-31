@@ -12,6 +12,7 @@
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "crt/no_pc_math.h"
+#include <string>   // before strtoul is another name: some libraries' own header calls it
 
 // Numbers are floats, printed with 7 digits (0x1E0244, 0x1DDDB8).
 #undef LUA_NUMBER_DOUBLE
