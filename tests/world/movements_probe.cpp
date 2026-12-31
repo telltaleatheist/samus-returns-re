@@ -449,7 +449,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         said += std::string("player ") + name_of(p->m_hittable), say(p->m_stick_is_forced, p->m_stick.x, p->m_stick.y, p->m220, times_landed), said += "\n";
     if (const auto* s = dynamic_cast<const CSamusMovement*>(&m)) {
         said += "samus", say(s->rise, s->other_rise, s->other_rise_seconds, s->to_other_rise, s->to_usual_rise, s->through_creatures_seconds, s->through_creatures, s->m_stick_x, s->m_stick_y, s->m_turns_back), said += "\n";
-        said += "jump", say(s->holds_jump, s->since_spin, s->spin_seconds, s->space_jump_seconds, s->grapple_seconds, s->falling_seconds, s->not_rising_seconds, s->kept_side);
+        said += "jump", say(s->holds_jump, s->since_spin, s->spin_seconds, s->space_jump_seconds, s->grapple_seconds, s->falling_seconds, s->not_rising_seconds, s->spin_held_seconds, s->kept_side);
         say(s->kept_side_seconds, s->relaxed_seconds, uint32_t(s->space_jumps), s->lets_go_seconds, s->jumped_at_y, s->highest, s->jumped_at_x, s->farthest_aside), said += "\n";
         said += "wall", say(s->jumps_off_wall, s->turned_by_wall, s->at_wall, s->at_wall_seconds, s->at_wall_angles.x, s->at_wall_angles.y, s->at_wall_angles.z), said += "\n";
         said += "crouch", say(s->pushed_to_crouch, s->down_is_used, s->stands_up, s->up_is_used, s->standing_up_seconds, s->pushes_down, s->stick_let_go, s->pushes_within, s->push_seconds, s->asks_for_ball, s->since_ball_seconds, wants(PlayerChange::kToBall)), said += "\n";

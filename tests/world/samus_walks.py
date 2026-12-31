@@ -72,6 +72,7 @@ from movements import Both, SAMUS, a_box, a_file, a_floor, floats, found, guest,
 
 files, trees = actions.files, actions.trees
 without_count(files.uc)
+actions.NAMES.update({0x708104: "crouchshotend", 0x708B90: "relaxshotend"})
 files.HEAP = harness.MEMORY + 0x500000                          # below it the movement's
 files.STACK_TOP = actions.steps.scene.animations.STACK_TOP = harness.STACK_TOP - 0x10000                   # and above it, while the movement waits
 SPOT = files.SCRATCH + 0x7F0
@@ -639,7 +640,8 @@ def walked(both, place, steps, change, look=1, odd_order=False):
     start(both, None, place, look)
     both.do("P", 0, 6, b"relax\0")
     for step in range(steps):
-        if locking and math.isnan(real(both.original.entity + 0x64)):   # a drawn animation left her matrix without numbers, and an angle that is none has no sine there
+        if both.original.real_aim and math.isnan(real(both.original.entity + 0x64)):   # a drawn animation left her matrix without numbers: the original's aim then turns such an angle forever
+            found["walks that ended without numbers"] += 1
             break
         change(both, step)
         both.original.stepped = 1
@@ -876,7 +878,7 @@ def a_hanging_action(rng, text):
         struct.pack("<Ii2f", int(repeats) | 4 | turning(rng), 2 if hangs or text.startswith("spin") else 0, rng.choice((0.0, 0.12)), -1.0) + b"".join(rows)
 
 
-FREELY = ["fallanalog", "hanganalog", "crouchanalogwide", "relaxanalogwide", "relaxanalogwideturn", "fallanaloginvert", "hangaimend", "crouchshot", "relaxshot"]
+FREELY = ["fallanalog", "hanganalog", "crouchanalogwide", "relaxanalogwide", "relaxanalogwideturn", "fallanaloginvert", "hangaimend", "crouchshot", "relaxshot", "crouchshotend", "relaxshotend"]
 
 
 def that_fires(rng):
@@ -1694,10 +1696,9 @@ def with_her_gun():
 def with_a_lock():
     global locking
     locking = True
-    FREELY.extend(("crouchshotend", "relaxshotend"))
     with_her_gun()
     guest.uc.hook_del(guest.HOOKS.pop(0x2A1370))
-    actions.NAMES.update({0x707F9C: "Can Be Grabbed", 0x708304: "Flying", 0x708104: "crouchshotend", 0x708B90: "relaxshotend"})
+    actions.NAMES.update({0x707F9C: "Can Be Grabbed", 0x708304: "Flying"})
 
 
 def locks_asked(*more):
