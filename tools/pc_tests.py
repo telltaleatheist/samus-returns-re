@@ -102,11 +102,13 @@ def judged(test, key, said, output):
     if said["answers"] == key["answers"]:
         return "ok", "the same answers"
     test.key()                                       # our own answers once more, to say which one is another
+    if len(x86_64.answers_of(test)) != len(said["cases"]):
+        return "failed", f"{len(said['cases'])} cases there, {len(x86_64.answers_of(test))} here"
     for i, (mine, other) in enumerate(zip(x86_64.answers_of(test), said["cases"])):
         other = pickle.loads(bytes.fromhex(other))
         if mine != other:
             return "failed", f"case {i} of {len(said['cases'])}{x86_64.told(test, i, mine, other)}. Ours as ARM64 gives what the original does"
-    return "failed", "the answers are the same, but not what an addition's key() says of our side"
+    return "ok", "the same answers"                  # an addition's key() holds Python code as text, which another Python writes in another way
 
 
 def main():

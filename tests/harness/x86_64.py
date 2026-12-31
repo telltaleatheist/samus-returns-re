@@ -110,7 +110,7 @@ class Half:
             if _digest(answer) != digest:
                 other = pickle.loads(bytes.fromhex(self._ask(test=test.name, case=i)["answer"]))
                 return f"case {i} of {len(cases)}{told(test, i, answer, other)}. Ours as ARM64 gives what the original does", ""
-        return "the answers are the same, but not what an addition's key() says of our side", ""
+        return None, "the same answers"              # an addition's key() holds Python code as text, which another Python writes in another way
 
 
 def answers_of(test):

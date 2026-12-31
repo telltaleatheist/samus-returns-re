@@ -818,6 +818,17 @@ class OnAPC(Scratch):
         self.assertIn("on a PC: 1 ok, 1 failed", said)
         self.assertIn("NOT RUN        between: it failed", self.on_pc("status")[1])
 
+    def test_what_an_addition_says_of_itself_is_no_answer(self):
+        self.edit("tests/toy/test_toy.py", "import platform\n", """import os
+from harness.additions import Addition
+class Told(Addition):
+    def key(self, case):
+        return os.environ.get("CXX", "c++")
+""")
+        self.edit("tests/toy/test_toy.py", 'returns="f32", glue=', 'returns="f32", additions=[Told()], glue=')
+        self.run_all()
+        self.assertIn("ok             between on a PC: the same answers", self.on_pc()[1])
+
     def test_a_crash_there_fails_its_test_alone(self):
         self.edit("tests/toy/test_toy.py", "    if (t < 0.0f)", "#ifdef ON_THE_PC\n    *reinterpret_cast<volatile int*>(8) = 1;\n#endif\n    if (t < 0.0f)")
         self.run_all()
