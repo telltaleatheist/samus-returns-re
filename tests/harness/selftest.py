@@ -739,9 +739,43 @@ class BothProcessors(Scratch):
         self.assertLess(json.loads((self.root / "ledger.jsonl").read_text().splitlines()[-1])["secs"], 4)
 
 
+class WaitingForTheBuilder(Scratch):
+    def test_it_takes_none_of_the_tests_time(self):
+        self.write("tests/toy/test_toy.py", "from harness.program import program\n\nprogram('echo', target='echo')\n")
+        self.write("tools/ninja", '#!/bin/sh\nprintf "#!/bin/sh\\necho done\\n" > "$2/echo"\nchmod +x "$2/echo"\n')
+        (self.root / "tools/ninja").chmod(0o755)
+        self.write("build/build.ninja", "")
+        with open(self.root / "build/ninja.lock", "w") as lock, mock.patch.dict(os.environ, PATH=f"{self.root / 'tools'}:{os.environ['PATH']}", MSR_BUILD=str(self.root / "build")):
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            done = threading.Timer(8, fcntl.flock, (lock, fcntl.LOCK_UN))
+            done.start()
+            code, said = self.run_all("--secs", "4")
+            self.assertTrue(done.finished.is_set(), "it waited: " + said)
+            done.join()
+        self.assertEqual(code, 0, said)
+        self.assertIn("1 ok, 0 failed", said)
+        self.assertLess(json.loads((self.root / "ledger.jsonl").read_text().splitlines()[-1])["secs"], 4)
+
+
 class OneBuilderAtATime(unittest.TestCase):
     """The tests of several runs that share a program, with a made-up cmake and ninja that fail when another one is at work."""
     BUSY = 'mkdir "$MSR_BUILD/busy" || exit 1\nsleep 0.2\nrmdir "$MSR_BUILD/busy"\n'
+
+    def test_the_build_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tools, build = Path(folder) / "tools", Path(folder) / "build"
+            for made in (tools, build):
+                made.mkdir()
+            (build / "build.ninja").write_text("")
+            (tools / "ninja").write_text("#!/bin/sh\n" + self.BUSY + 'echo built >> "$MSR_BUILD/built"\n')
+            (tools / "ninja").chmod(0o755)
+            asks = "import sys; sys.path.insert(0, 'tests'); from harness.program import Program; Program('toy', 'toy', None, [], [], [], None).build()"
+            env = dict(os.environ, MSR_BUILD=str(build), PATH=f"{tools}:{os.environ['PATH']}")
+            started = [subprocess.Popen([sys.executable, "-c", asks], cwd=ROOT, env=env, stderr=subprocess.PIPE, text=True) for _ in range(5)]
+            for each in started:
+                said = each.communicate(timeout=60)[1]
+                self.assertEqual(each.returncode, 0, said)
+            self.assertEqual((build / "built").read_text(), "built\n" * 5)
 
     def test_the_x86_64_folder(self):
         with tempfile.TemporaryDirectory() as folder:

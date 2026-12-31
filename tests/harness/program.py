@@ -1,15 +1,38 @@
 """Tests that are programs of their own: built by CMake or a script run on what CMake builds. Exit code 0 is a pass."""
 import ast
+import contextlib
+import fcntl
 import hashlib
 import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 from harness import registry
 from harness.native import ROOT, compiler, from_first_error
 
 BUILD = Path(os.environ.get("MSR_BUILD", ROOT / "build"))
+WAITS = 0.5   # seconds between two looks whether the other builder is done
+
+
+def rest():
+    """While another builds in BUILD; the worker puts its own here."""
+    time.sleep(WAITS)
+
+
+@contextlib.contextmanager
+def one_builder(build, waits):
+    """The others wait, then find it done; waits(), which sleeps, is called again and again meanwhile. The builder's programs hold the lock too, so that it lasts as long as they do if this process is stopped."""
+    build.parent.mkdir(parents=True, exist_ok=True)
+    with open(f"{build}.lock", "w") as lock:
+        while True:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                waits()
+        yield {"capture_output": True, "text": True, "pass_fds": [lock.fileno()]}
 
 
 def _python_files(script):
@@ -48,7 +71,8 @@ class Program:
         """The program, made by the build folder."""
         if not (BUILD / "build.ninja").exists():
             raise RuntimeError(f"{BUILD} isn't a build folder: run cmake first (docs/build.md), or name one with MSR_BUILD")
-        done = subprocess.run(["ninja", "-C", BUILD, "-j2", self.target], capture_output=True, text=True)
+        with one_builder(BUILD / "ninja", rest) as how:
+            done = subprocess.run(["ninja", "-C", BUILD, "-j2", self.target], **how)
         if done.returncode:
             raise RuntimeError(f"{self.target} doesn't build:\n{from_first_error(done.stdout)}")
 

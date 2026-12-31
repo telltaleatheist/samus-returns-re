@@ -45,9 +45,10 @@ build/venv/bin/python tools/test_ledger.py run --all --reason "..." # everything
 
 - **Unicorn told to count instructions stops at each of them.** The tests of how Samus, the ball and creatures move, and of the Grapple Beam in her
   hand, run without that (`tests/harness/uncounted.py`): 2 to 45 seconds each, mostly three times as fast. An original that never returns then ends at
-  the time limit.
+  the time limit. `tests/harness/original.py` still counts, for all the others: the count is taken out test by test, as one falls due. `scenario_list` and `camera`
+  didn't end within 300 seconds without it.
 - **Every test compiles hundreds of files though nothing changed,** a minute or two each time: the build folder's `.ninja_deps` is damaged, as two
-  `ninja` that write there at once can leave it. `ninja` then says "premature end of file; recovering" at each start. `ninja -C build -t recompact` mends it.
+  `ninja` that write there at once, or one that is stopped, can leave it. Tests build there one at a time and the others wait (`build/ninja.lock`), also those of several runs; a `ninja` started by hand asks nobody. `ninja` then says "premature end of file; recovering" at each start. `ninja -C build -t recompact` mends it.
 
 ## Do the others still build?
 
@@ -297,7 +298,7 @@ the game waits for its steps by a clock is what `step_pacer` tests.
 
 A program that does the game's arithmetic also runs as x86-64 when the test says so ("Both processors"); the build folder
 for that, `build/x86_64`, is made at the first run. One test at a time builds there and the others wait
-(`build/x86_64.lock`), so tests that share a program can start together, also from several runs. While a test waits for
+(`build/x86_64.lock`; for the build folder itself, `build/ninja.lock`), so tests that share a program can start together, also from several runs. While a test waits for
 its turn its time limit stands still; the building itself counts.
 
 - `x86_64=True`: when the script gives our program all its input at once, before anything else, and stops if the program

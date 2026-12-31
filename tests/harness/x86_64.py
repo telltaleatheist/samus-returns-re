@@ -5,8 +5,6 @@ The original isn't run for it. A test's ARM64 half has passed, so its answers ar
 when it gives the same ones to the same inputs. What is wrong here fails that half, so this file counts for no test by itself.
 
 Run as a program, this is the x86-64 Python's end: a line of JSON in for each question, one out."""
-import contextlib
-import fcntl
 import hashlib
 import json
 import os
@@ -51,9 +49,6 @@ def find():
     return None, "no Python 3.9 or later here runs as x86-64 (it needs Rosetta; MSR_X86_64_PYTHON names one)"
 
 
-WAITS = 0.5   # seconds between two looks whether the other builder is done
-
-
 class LeftOut(Exception):
     """This test can't run in the x86-64 Python: neither a pass nor a failure."""
 
@@ -66,8 +61,8 @@ class Half:
         self._command, self._process, self._waits, self.waited = command, None, waits, 0
 
     def _wait(self):
-        time.sleep(WAITS)
-        self.waited += WAITS
+        time.sleep(program.WAITS)
+        self.waited += program.WAITS
         self._waits()
 
     def _ask(self, **question):
@@ -144,24 +139,10 @@ exit 1
 """
 
 
-@contextlib.contextmanager
-def _one_builder(build, waits=lambda: time.sleep(WAITS)):
-    """The others wait, then find it done; waits(), which sleeps, is called again and again meanwhile. The builder's programs hold the lock too, so that it lasts as long as they do if this process is stopped."""
-    build.parent.mkdir(parents=True, exist_ok=True)
-    with open(f"{build}.lock", "w") as lock:
-        while True:
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                waits()
-        yield {"capture_output": True, "text": True, "pass_fds": [lock.fileno()]}
-
-
-def _programs(test, waits=lambda: time.sleep(WAITS)):
+def _programs(test, waits=program.rest):
     """The test's program as both processors run it: (ARM64, x86-64)."""
     build = program.BUILD / "x86_64"
-    with _one_builder(build, waits) as how:
+    with program.one_builder(build, waits) as how:
         if not (build / "build.ninja").exists():
             done = subprocess.run(["cmake", "-S", native.ROOT, "-B", build, "-G", "Ninja", "-DCMAKE_OSX_ARCHITECTURES=x86_64"], **how)
             if done.returncode:

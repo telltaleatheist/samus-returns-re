@@ -14,7 +14,7 @@ import traceback
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.dont_write_bytecode = True
-from harness import reach, registry, x86_64  # noqa: E402
+from harness import program, reach, registry, x86_64  # noqa: E402
 
 
 def end_quietly_on_a_crash():
@@ -54,6 +54,14 @@ def main():
         reach.build(tests, asked["changed"], asked["secs"], say)
         return
     # While another test builds, this one's time stands still.
+    waited = 0
+
+    def rest():
+        nonlocal waited
+        time.sleep(program.WAITS)
+        waited += program.WAITS
+        say(state="waits")
+    program.rest = rest
     other = x86_64.Half(asked["x86_64"], lambda: say(state="waits")) if asked.get("x86_64") else None
 
     def x86_64_half(name, key, state):
@@ -86,7 +94,7 @@ def main():
 
     for name in asked["tests"]:
         say(test=name, state="started")
-        started = time.time()
+        started, waited = time.time(), 0
         row = {"test": name}
         try:
             row["key"] = tests[name].key()
@@ -103,7 +111,7 @@ def main():
         except Exception as error:
             wrong = str(error) if isinstance(error, RuntimeError) else traceback.format_exc()
             note = ""
-        finish(row, state="failed" if wrong else "ok", note=wrong or note, secs=round(time.time() - started, 2))
+        finish(row, state="failed" if wrong else "ok", note=wrong or note, secs=round(time.time() - started - waited, 2))
 
 
 if __name__ == "__main__":
