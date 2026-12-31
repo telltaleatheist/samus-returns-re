@@ -1741,6 +1741,51 @@ def is_in(what):
     return counts
 
 
+def a_level(name, *outlines):
+    """One collider of several outlines, as a level's own walls are. Each as for a_floor. Not named "collision": the original has one of that name twice here."""
+    def around(corners):
+        xs, ys = zip(*corners)
+        return floats(min(xs), min(ys), max(xs), max(ys))
+    data = b"".join(struct.pack("<If?", len(each), 7, True) + b"".join(struct.pack("<2fI", *corner, 1) for corner in each) + around(each) for each in outlines)
+    return name + b"\0\0\0GENERIC\0\1POLYCOLLECTION2D\0" + floats(0, 0, 0) + struct.pack("<I", len(outlines)) + data + around([corner for each in outlines for corner in each]) + b"\0"
+
+
+def in_pocket():
+    """The Spider Ball up a shaft a little wider than itself, that a block closes, as Area 3's is under LE_GrappleDest_005. The stick is held one way, or it turns with the edge
+    of the walls that the ball was on last: under the block, which is no such edge, that turns it round at each side, and the ball goes to and fro."""
+    move, look, pressed, held, released = 1, 2, 1, 2, 3
+    rock = (15100, 8000), (14400, 8000), (14400, 8200), (14800, 8200), (14800, 8900), (14700, 8900), (14700, 9000), (15100, 9000)
+    ledge = (14400, 8400), (14400, 8500), (14600, 8500), (14600, 8623.92), (14700, 8623.92), (14700, 8400)
+    walls = a_file(a_level(b"walls", rock, ledge), a_box(b"block", b"GENERIC", 100, 100, 100, 0))
+    c, s = math.cos(-1.5708), math.sin(-1.5708)
+    for x, y in ((14650, 8242.5), (14757.9, 8430), (14742.1, 8430)):
+        for stick_first in (0, 1, 3):
+            for stick in ((1, 0), (-1, 0), (0, 1), (0, -1), (0.7, 0.7), (-0.7, 0.7), None):
+                both = Both(walls, False)
+                both.make(a_file(a_circle(b"Character", 42, 0), a_circle(b"CharacterImpulse", 42, 0)), player=BALL, greatest=60, follows=1)
+                both.do("%", 1, more=floats(c, -s, 0, 14750, s, c, 0, 8650, 0, 0, 1, 0, 0, 0, 0, 1))    # the block lies on its side
+                start(both, None, (x, y, 0))
+                both.do("I", 8 | 32)
+                both.do("3", 0, more=floats(0, -1, 0, 0, 0))
+                moving, before, turns, now = both.original.moving, 0, 0, {move: 0, look: 0}
+                for step in range(90):
+                    normal = (real(moving + 0x390), real(moving + 0x394)) if word(moving + 0x284) != 1 else (0, 1)
+                    said = [(0x40, held if step > stick_first else pressed, 1)] * (step >= stick_first)
+                    for action, much in zip((move, look), stick or (normal[1], -normal[0])):
+                        if much or now[action]:
+                            said.append((action, released if not much else held if now[action] else pressed, much))
+                        now[action] = much
+                    both.do("1", len(said), more=b"".join(struct.pack("<2If", *each) for each in said))
+                    both.step(1 / 30)
+                    way = real(moving + 0x2B0)
+                    turns += way * before < 0
+                    before = way or before
+                found["times in the pocket"] += 1
+                found["times it went to and fro there"] += turns > 3
+                if stick and turns > 1:
+                    raise SystemExit(f"the ball turns round {turns} times though the stick doesn't")
+
+
 def spiders(rng):
     """As the Spider Ball, with its button (0x40): over floors, walls, ceilings and round corners, of polygons, boxes and circles, on oil, on what turns and what goes away; and shot off by the Spider Boost, to walls, into creatures and blocks."""
     samus_wanted()
@@ -1825,6 +1870,9 @@ def spiders(rng):
                 found["steps that slide back"] += byte(moving + 0x460)
                 found["steps with dust"] += byte(moving + 0x498)
                 found["steps with drops of oil"] += byte(moving + 0x4A4)
+    in_pocket()
+    if found["times it went to and fro there"] < 5:
+        raise SystemExit(f"not what was meant of the pocket: {summary()}")
     if min(found[each] for each in ("steps, way 2", "steps, way 4", "steps, way 5", "steps on a wall", "steps on a ceiling", "steps round a corner", "steps that slide back", "steps with dust", "steps with drops of oil", "changes of its look", "times of fall", "times of oilimpact", "times of oilcontact")) < 20:
         raise SystemExit(f"not what was meant: {summary()}")
     if min(found[each] for each in ("steps, way 3", *(f"boosts from a {each}" for each in ("floor", "wall", "ceiling")), *ends.values(), "throws in a boost", "throws off a wall or a ceiling by the Diggernaut", "creatures hurt", "creatures not hurt")) < 5:
