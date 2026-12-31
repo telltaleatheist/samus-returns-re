@@ -281,6 +281,7 @@ const ActionCall::Span* action_tag(const CEntity&, const char*) { return nullptr
 bool action_has(const CEntity&, const char*) { return false; }
 bool plays_action(const CEntity&, const char*) { return g_busy; }
 bool action_goes_on(const CEntity&, const StringId&) { return g_busy; }
+bool action_is_not_over(const CEntity&, const StringId&) { return g_busy; }
 bool start_action(const CEntity& entity, const char* name, uint32_t flags, int32_t) { return std::printf("play %s '%s' %u\n", &entity == g_samus ? "samus" : "seal", name, flags), true; }
 bool has_action(const CEntity&, const char*) { return true; }
 bool action_may_have(const CEntity&, const char*, const char*) { return false; }

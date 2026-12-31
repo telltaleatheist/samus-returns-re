@@ -55,6 +55,7 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    new (&g_game->m_board) Blackboard;               // asked for her Reserve Tank as her Aeion is used up
     CEntity &entity = *new CEntity, &sender = *new CEntity;
     auto& given = *new CCharClassComponent;
     CShockWaveComponent* const waves[] = {new CShockWaveComponent, new CFloorShockWaveComponent};
