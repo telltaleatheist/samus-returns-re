@@ -199,7 +199,7 @@ def show():
     mover = word(tree + 0x144)
     out.append(f"tree {half_of(mover) if mover else '-'} {byte(tree + 0x148)}{byte(tree + 0x149)}{byte(tree + 0x14A)}")
     for text in ACTIONS[:3]:
-        out.append(f"goes on {call(0x19E888, tree, name(text), 1) & 0xFF}")
+        out.append(f"goes on {call(0x19E888, tree, name(text), 0) & 0xFF}{call(0x19E888, tree, name(text), 1) & 0xFF}")
     for node in nodes():
         p = node + 0x5C
         played = [trees.name_at(action + 0x20) if (action := word(p + at)) else "-" for at in (0x28, 0x2C)]

@@ -333,6 +333,7 @@ add_library(msr_game STATIC
   src/game/collision/shape_tests.cpp
   src/game/graphics/object_place.cpp
   src/game/world/action_goes_on.cpp
+  src/game/world/action_is_not_over.cpp
   src/game/world/action_by_name.cpp
   src/game/world/action_tags.cpp
   src/game/world/animation_component.cpp

@@ -42,6 +42,8 @@ found that changes it. So 33 ms is the shortest frame, not a promise. A model of
 
 The emulator agrees with the first row. The game's own clock, sampled while it ran freely, gave a mean of 32.9 to 33.0 ms at the title
 screen and in the first area with Samus running and shooting (243 to 652 ticks a sample). Frames alternate between about 32.4 and 33.4 ms.
+That doesn't come from the drawing (2026-12-30, standing still in play): with one frame drawn in 60 the mean was 33.001 ms over 600 steps, 43 % of them short; with every frame drawn 33.001 ms over 214 steps, 43 % short too; none skipped.
+A console also waits for its screen (the table); its own alternation wasn't measured.
 In every sample `dt` was `min(elapsed, 0.1)`; with the game slowed by breakpoints the 0.1 s cap showed too. The FixedStepTime flag was
 off, the minimum frame time 0 and the game speed 1. An emulator doesn't time a 3DS's processor and graphics, so this confirms the code path,
 not the rate of heavy scenes. How often real scenes fall in the other rows is **not checked**: it needs a console.

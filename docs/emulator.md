@@ -94,7 +94,7 @@ emu_probe.py stop
 - **Real timing**: the emulator doesn't time a 3DS's processor and graphics, so it can't show where the original slows down. That needs a console.
 
 - **The credits, called by the debugger: don't.** `ShowEndGameCredits` (0x234A08), called from another level (Ridley's save station), crashes the emulator itself in its software renderer as they begin. Twice, the same way; the cause wasn't found.
-- **After a crash, read its report before starting again** (`~/Library/Logs/DiagnosticReports/azahar-*.ips`): it names the part that failed. Each crash also puts a window in front of whoever sits at the Mac.
+- **After a crash, read its report before starting again** (`~/Library/Logs/DiagnosticReports/azahar-*.ips`): it names the part that failed. Each crash also puts a window in front of whoever sits at the Mac, unless a small library loaded into the emulator ends it quietly at the signal. Then there is no report either.
 - **Reading while the game loads** answers with errors or old addresses. After a state is loaded the game stands still until a debugger has been attached and has let it go on.
 
 ## Checked (2026-12-24)

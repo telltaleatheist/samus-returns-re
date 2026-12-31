@@ -160,7 +160,7 @@ bool CUsableComponent::actions_are_over() const {
     if (!player) return false;
     const CGrabComponent* const holds = grab_of(*player);
     if (holds && holds->m_state == CGrabComponent::State::kIsAsked && holds->m_asked) return false;   // they begin with the hold
-    return !action_goes_on(*player, use_action(state())) && !action_goes_on(*entity, usable_action(state()));
+    return !action_is_not_over(*player, use_action(state())) && !action_is_not_over(*entity, usable_action(state()));
 }
 
 namespace {

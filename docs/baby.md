@@ -61,6 +61,17 @@ Those are blocks that only the Baby breaks ([blocks.md](blocks.md)).
 - **Where:** its goal is beside her hand then, and in a moving elevator at a joint of the elevator itself (0x18B0F0). It flies straight there, faster in the elevator.
 - **What it plays:** an action for this, once. At a Teleport Station it is another as she goes and another as she comes.
 - **It goes on while she is held.** As something holds Samus, all other creatures' AIs are off ([smart-objects.md](smart-objects.md)). The Baby's stays on (0x2BF120), so it rides along in the elevator.
+- **"She uses something"** is one of ten actions of hers that plays, also at its last moment (0x168B84). So it doesn't look away between two of them (tried).
+
+## Beside the original
+
+In the emulator (2026-12-30), from a save that ours wrote after its scene:
+
+- **As she runs** it lags 462 behind her place in the original and 461 in ours.
+- **At the first wall of crystal** it sets out at the same place, begins to eat at the same place and depth, and is done with four blocks within 0.2 seconds of the original's time. Which of two blocks equally near it takes next goes by where it came from, in both.
+- **In the elevator** its place, its goal and its depth were the same to 0.001 in most steps until the next level begins.
+
+What it plays while she stands is chance and wasn't compared.
 
 ## In Ridley's fight
 

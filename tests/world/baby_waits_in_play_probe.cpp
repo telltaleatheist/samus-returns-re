@@ -35,14 +35,16 @@ bool asks() { return menu().m_message.m_is_open && !menu().m_message.m_is_moving
 // She goes onto it, lets it do what it does, says yes when asked, and is free again; the Baby is beside her hand meanwhile.
 struct Use {
     bool uses = false, rides = false;                // she did, and an elevator took her along
+    uint32_t gaps = 0;                               // that she seemed to have let go of it, between two of her actions there
     uint32_t steps = 0, beside = 0;                  // that she used it, and of them those with the Baby at its place, playing what it plays then
     float farthest = 0, rose = 0;                    // from her on the way up
 } use;
 bool uses(uint32_t since, float x, float y, const char* what) {
     static const StringId kRides("useelevator");
     static float from = 0;
+    static bool did = false;
     if (since == 0) {
-        use = {}, from = y;
+        use = {}, from = y, did = false;
         stands_at(her(), x + 160 - shift(), y);
         baby()->put_at({here().x - 100, here().y + 60, 220});
         return false;
@@ -50,14 +52,16 @@ bool uses(uint32_t since, float x, float y, const char* what) {
     press(!use.uses && std::fabs(here().x - x) > 40 ? std::vector{here().x < x ? kRight : kLeft} : kNone);
     press_a(asks() && since % 16 < 4);
     if (since % 10 == 0) save(std::string(what) + "_" + std::to_string(1000 + since));
+    use.gaps += use.uses && ai().m_she_uses && !did && is_in(kLevel), did = ai().m_she_uses;
     if (ai().m_she_uses) use.uses = true, ++use.steps, use.beside += plays(*baby()) == "relaxinteract" && from_goal() < 30 && from_her() < 200;
     if (action_goes_on(her(), kRides) && is_in(kLevel)) use.rides = true, use.farthest = std::max(use.farthest, from_her()), use.rose = std::max(use.rose, at().y - from);
     return use.uses && !ai().m_she_uses && !is_ignored() && is_at_her_side();
 }
 bool was_beside(const char* what) {
-    std::printf("  used for %u steps, with the Baby beside her hand in %u\n", use.steps, use.beside);
+    std::printf("  used for %u steps, with the Baby beside her hand in %u, %u gaps\n", use.steps, use.beside, use.gaps);
     tells(what);
     check(use.steps > 100 && use.beside * 10 > use.steps * 7, std::string(what) + ": the Baby waits beside her hand");
+    check(use.gaps == 0, std::string(what) + ": and never looks away between two of her actions, as in the original");
     return true;
 }
 
@@ -140,7 +144,7 @@ const Part kParts[] = {
     }},
 };
 const std::span<const Part> parts = kParts;
-const int kChecks = 12;
+const int kChecks = 15;
 void begins_with(Blackboard& board) { board.set(String("PLAYER_INVENTORY").hash(), StringId("ITEM_BABY_HATCHLING"), 1.0f); }
 
 }  // namespace

@@ -180,6 +180,17 @@ While she is held Samus is kept some 50 before the mouth: whoever stands nearer 
 
 **After the scene** the script makes a checkpoint. A save after that keeps her beaten: on Continue she isn't there, and her room is open (tried). The way on to the Baby's scene is a few steps from there ([baby.md](baby.md)).
 
+## Beside the original
+
+In the emulator (2026-12-30), each attack asked for alone. By the numbers:
+
+- **The arcs**, from the ceiling to the wall, down the wall and from the floor to the wall: they come, go on, go out and are gone within 0.07 seconds of the original's, and lie along the same lines, within a flame's place or two of 50 while they grow. One takes 200 from Samus in both. When it hits her wasn't compared, as she stood elsewhere.
+- **The balls** come at the same moment, 1.6 seconds into her action, at the same place, and play the same. Her inside glows green from then on, also in the attack after it.
+- **Her roar**: the same times.
+- **Her death**, by a bomb at her last point of life: the camera of its scene was the same to 0.001 in 95 of 100 steps over 18 seconds, and Samus stands at the same place after the ball was let go.
+
+The pictures agree too, but for the shape of flames, sparks and smoke, which is chance. Not compared: her crushing, her lunge, and the arc up the wall.
+
 ## Played with the buttons alone
 
 A test plays the whole fight from her door on, with what the walk through Area 10 ends with ([area10.md](area10.md)): 362 energy, 67 missiles, five Super Missiles and Power Bombs, 1,300 Aeion. It sees where she, her arcs and her balls are, and its rules (`tests/world/queen_player.h`) choose the buttons. What it does:

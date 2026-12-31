@@ -84,7 +84,7 @@ def number():
 
 
 STANDS = {0x1BBCD4: finds, 0x1E1FF8: plays, 0x5B3938: moves_so, 0x1E2360: order, 0x29CBA0: keeps, 0x5A6294: number, 0x1D83EC: lambda: now["actions"][now["plays"]][0], 0x5B37F8: lambda: int(now["over"]),
-          0x19E888: lambda: int(guest.said(guest.arg(1)) == now["plays"] and not now["over"]), 0x3519B4: lambda: now["hear"].append(guest.arg(1)) or 0,
+          0x19E888: lambda: int(guest.said(guest.arg(1)) == now["plays"] and not (guest.arg(2) and now["over"])), 0x3519B4: lambda: now["hear"].append(guest.arg(1)) or 0,
           0x353148: lambda: now.update(hear=[each for each in now["hear"] if each != guest.arg(1)]) or 0, 0x2B90FC: lambda: 0, 0x2BA5B8: lambda: 0, 0x27B414: lambda: out.append("its tree goes on") or 0,
           0x1EB9FC: lambda: now["own"].collider, 0x2C8394: lambda: found.update(["she lets go"]) or 0, 0x258084: lambda: 0, 0x2E6F04: lambda: 0}
 for each in (0x6A69D0, 0x6A68DC):                    # the original's own again

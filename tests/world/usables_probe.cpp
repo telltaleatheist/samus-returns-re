@@ -374,7 +374,8 @@ namespace msr::game {
 const ActionCall::Span* action_tag(const CEntity&, const char*) { return nullptr; }
 bool action_has(const CEntity&, const char*) { return false; }
 bool plays_action(const CEntity&, const char* name) { return g_whole.contains(name); }
-bool action_goes_on(const CEntity& entity, const StringId& name) { return (&entity == g_samus ? g_plays : g_its_plays).contains(name.c_str()); }
+bool action_goes_on(const CEntity&, const StringId&) { return false; }
+bool action_is_not_over(const CEntity& entity, const StringId& name) { return (&entity == g_samus ? g_plays : g_its_plays).contains(name.c_str()); }
 bool start_action(const CEntity& entity, const char* name, uint32_t flags, int32_t) {
     std::printf("play %s '%s' %u\n", &entity == g_samus ? "player" : "thing", name, flags);
     return g_may;

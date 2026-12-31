@@ -154,7 +154,9 @@ There are two, both a `CRidleyStormComponent` (0x6C bytes, `src/game/world/ridle
 - **`SetSoundEnabled`** makes it quiet: `LaunchRidleyIntro` asks for that, and the fifth take of the scene `ridley1` for the thunder again. `ResetConstants` is never called.
 - **The script turns off `ray01` and `ray02`** at each change of the sub-area (`SetScenarioItemEnabledByName`), and hides or shows the storm's two models (`HideScenarioItemByName`; [scenery.md](scenery.md)). With those two lights on, the ground at the ship is burnt out to plain yellow (tried).
 
-**Tests:** `ridley_storm` compares all of it with the original over some 10,000 drawn requests, the drawing of the thunder's file included. Stood in for: the colors, the lights, the look, the finding of an entity and the sounds. `storm_in_play`, `_2`, `_3`: the game itself. She stands at the last save station, walks into the place where Ridley's scene begins and stands by her ship; there the storm is told to be quiet, and is turned off as it flashes. Ridley's scene is still passed over, and he does nothing. Nobody has set the pictures beside a 3DS or the emulator.
+**Tests:** `ridley_storm` compares all of it with the original over some 10,000 drawn requests, the drawing of the thunder's file included. Stood in for: the colors, the lights, the look, the finding of an entity and the sounds. `storm_in_play`, `_2`, `_3`: the game itself. She stands at the last save station, walks into the place where Ridley's scene begins and stands by her ship; there the storm is told to be quiet, and is turned off as it flashes. Ridley's scene is still passed over, and he does nothing.
+
+**Beside the original in the emulator** (2026-12-30), by the ship over a full round of 20 seconds: the lightning's strength, the light of the level and the sky's colors were the same to 0.01 in 95 of 100 steps, and by 0.1 off at most in one step on the steep edge of a flash. The same in pictures, between two flashes and in the middle of one. Where a bolt is drawn wasn't compared, nor the sound.
 
 ## The ending
 
