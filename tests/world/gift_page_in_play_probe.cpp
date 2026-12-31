@@ -191,20 +191,20 @@ const Part kParts[] = {
     }},
     {"aeion", 300, [](uint32_t since) {
         if (!presses(since, {"up", "a"})) return false;
-        check(aeion() == aeion_of_player()->most() && aeion() > 100 && is_listed({Gift::kEnergy, Gift::kSuperMissiles, Gift::kFusionMode}, 2, "later"), "her Aeion");
+        check(aeion() == aeion_of_player()->most() && aeion() > 100 && is_listed({Gift::kEnergy, Gift::kSuperMissiles, Gift::kFusionMode}, 2, "use"), "her Aeion");
         return true;
     }},
-    {"what can't be opened yet", 300, [](uint32_t since) {
+    {"Fusion Mode", 300, [](uint32_t since) {
         if (!presses(since, {"a"})) return false;
-        check(are_held({{Gift::kEnergy, 1}, {Gift::kSuperMissiles, 1}, {Gift::kFusionMode, 1}}), "a permanent one stays");
+        check(are_held({{Gift::kEnergy, 1}, {Gift::kSuperMissiles, 1}}) && page().did() == "in_file" && is_in_file("FusionMode"), "Fusion Mode is in the file at once, and the page says when it can be played");
         check(fight_waits(), "the fight has waited all the while");
-        save_both("later");
+        save_both("fusion");
         return true;
     }},
     {"on with it", 300, [](uint32_t since) {
         if (!presses(since, {"b"})) return false;
         check(!page().is_open() && is_in(CIngameMenu::kPause) && second_is_chosen(), "B: the menu, with the same button");
-        check(has_our_sign("3") && !g_gift_button->is_pulsing() && has_color_of_button(), "three are left, and as all were looked at nothing pulses any more");
+        check(has_our_sign("2") && !g_gift_button->is_pulsing() && has_color_of_button(), "two are left, and as all were looked at nothing pulses any more");
         save_both("button_seen");
         return true;
     }},

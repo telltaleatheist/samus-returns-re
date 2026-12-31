@@ -125,7 +125,7 @@ void CIngameMenu::enter_pause() {
     g_game->m_board.get(kGame.hash(), kUnlocked, &m_amiibo_is_unlocked);
     if (g_gifts_now) {   // FIX (B): only the bags have a page
         const GiftsNow gifts = g_gifts_now();
-        m_amiibo_is_unlocked = gifts.are_won && (m_amiibo_is_unlocked || gifts.has_any);
+        m_amiibo_is_unlocked = gifts.are_there && (m_amiibo_is_unlocked || gifts.has_any);
     }
     choose_pause_button(m_chosen_in_pause, true, false, false);
     m_back.turn_off(true);

@@ -38,7 +38,6 @@ const char* name_of(GiftBags::Use use) {
         case GiftBags::Use::kNotNow: return "not_now";
         case GiftBags::Use::kNoneLeft: return "none_left";
         case GiftBags::Use::kIsMarked: return "is_marked";
-        case GiftBags::Use::kLater: return "later";
         default: return "use";
     }
 }
@@ -47,8 +46,8 @@ const char* name_of(GiftBags::Use use) {
 
 GiftPage::GiftPage(GiftBags& bags) : bags_(bags) {
     g_gift_page = this;
-    g_open_gift_page = [this] { return is_asked_for_ = bags_.are_won(); };
-    g_gifts_now = [this] { return GiftsNow{bags_.are_won(), bags_.are_won() && bags_.book().given > 0}; };
+    g_open_gift_page = [this] { return is_asked_for_ = bags_.are_there(); };
+    g_gifts_now = [this] { return GiftsNow{bags_.are_there(), bags_.are_won(), bags_.are_won() ? bags_.book().given > 0 : bags_.are_there()}; };
 }
 
 GiftPage::~GiftPage() {
@@ -103,6 +102,7 @@ void GiftPage::step(const PadSample& pad, bool cancelled) {
             play_menu_sound(kOpenSound), list();
             if (GiftBags::is_for_gallery(gift)) did_ = "opened";
             if (gift == Gift::kMetroidFinder) did_ = "marked";
+            if (gift == Gift::kFusionMode) did_ = "in_file";
             if (g_dress_pause_menu) {                // its button has another number, and the menu stands still
                 g_dress_pause_menu(static_cast<CIngameMenu&>(*g_game->m_menu_of_play.get()));
                 g_menus->redraw(0);
@@ -144,7 +144,7 @@ void GiftPage::draw(gfx::Renderer& renderer, const ViewRect& view, int height) c
         const std::u16string name = words(gift_kind(gift).name);
         const std::string number = std::to_string(book.held[size_t(gift)]);
         texts.add_text(*font, name, room * 1.8f + Panel::width_of(*font, name, size) / 2, middle, size, color);
-        texts.add_text(*font, std::u16string(number.begin(), number.end()), wide * 0.92f, middle, size, color);
+        if (bags_.are_won()) texts.add_text(*font, std::u16string(number.begin(), number.end()), wide * 0.92f, middle, size, color);
     }
     if (!did_.empty()) texts.add_text(*font, words(did_), wide / 2, high * 0.82f, line, kWhite);
     else if (!kinds_.empty()) texts.add_text(*font, words(asks_ ? "put_in" : std::string(gift_kind(kinds_[chosen_]).name) + "_does"), wide / 2, high * 0.82f, line, kWhite);

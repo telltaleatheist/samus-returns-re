@@ -46,10 +46,13 @@ const char* gallery_part_of(Gift gift) {
     }
 }
 
+// Kept there, so for the file and not for one game.
+const char* in_profile(Gift gift) { return gift == Gift::kFusionMode ? "FusionMode" : gallery_part_of(gift); }
+
 bool has(Gift gift) {
     if (const auto tank = tank_of(gift)) return has_tank(*tank);
-    const char* const in_profile = gift == Gift::kFusionMode ? "FusionMode" : gallery_part_of(gift);
-    return in_profile && is_on(g_game->m_profile_board, kSettings, in_profile);
+    const char* const name = in_profile(gift);
+    return name && is_on(g_game->m_profile_board, kSettings, name);
 }
 
 bool is_of_use(Gift gift) {
@@ -92,9 +95,9 @@ void put_in(ReserveTank tank) {
     fill_tank(tank);
 }
 
-// Into the file at once and before the game was finished, too. The original's figures wait for that (0x0049B64C).
-void open_in_gallery(const char* part) {
-    g_game->set_in_profile(part);
+// Into the file at once and before the game was finished, too. For the gallery the original's figures wait for that (0x0049B64C); for Fusion Mode they don't (0x004DDE10).
+void open_in_file(const char* name) {
+    g_game->set_in_profile(name);
     g_game->save_profile();
 }
 
@@ -106,7 +109,7 @@ void mark_metroid() {
 // All of that kind, as a station does (CUsableComponent), but nothing else and no Reserve Tank.
 void fill(Gift gift) {
     if (const auto tank = tank_of(gift)) return put_in(*tank);
-    if (const char* const part = gallery_part_of(gift)) return open_in_gallery(part);
+    if (const char* const name = in_profile(gift)) return open_in_file(name);
     if (gift == Gift::kMetroidFinder) return mark_metroid();
     if (gift == Gift::kEnergy) return life_of_player()->set_life(life_of_player()->most(), true);
     if (gift == Gift::kAeion) return void(aeion_of_player()->fill());
@@ -145,7 +148,18 @@ void GiftBags::step() {
     give_gifts(g_game->m_board, seconds, {has, is_of_use}, random_);
 }
 
-GiftBook GiftBags::book() const { return g_game ? read_gifts(g_game->m_board, gift_bags_due(g_game->m_time_played)) : GiftBook{}; }
+GiftBook GiftBags::won() const { return g_game ? read_gifts(g_game->m_board, gift_bags_due(g_game->m_time_played)) : GiftBook{}; }
+
+GiftBook GiftBags::book() const {
+    if (setting_ != GiftSetting::kAll) return won();
+    GiftBook all;
+    for (size_t i = 0; g_game && i < kGifts; ++i) {
+        const auto gift = Gift(i);
+        all.held[i] = gift == Gift::kMetroidFinder || (gift_kind(gift).is_permanent() && !has(gift));
+        all.looked_at[i] = true;
+    }
+    return all;
+}
 
 GiftBags::Use GiftBags::can_use(Gift gift) const {
     if (!g_game || g_game->m_board.is_locked()) return Use::kNotNow;
@@ -159,9 +173,8 @@ GiftBags::Use GiftBags::can_use(Gift gift) const {
     }
     if (gift == Gift::kMetroidFinder) return !g_minimap ? Use::kNotNow : Minimap::has_mark() ? Use::kIsMarked : g_minimap->metroid_to_mark() ? Use::kYes : Use::kNoneLeft;
     if (tank_of(gift)) return has(gift) ? Use::kFull : Use::kYes;
-    if (gallery_part_of(gift)) return Use::kYes;   // also one that came back with a death: it stays open, and the bag goes
+    if (in_profile(gift)) return Use::kYes;        // also one that came back with a death: it stays open, and the bag goes
     const Ammunition* const its = ammunition_of(gift);
-    if (!its) return Use::kLater;
     const CInventoryComponent* const items = items_of_player();
     return items ? can_fill(items->amount(StringId(its->now)), items->amount(StringId(its->most))) : Use::kNotNow;
 }
@@ -170,23 +183,24 @@ bool GiftBags::is_asked_first(Gift gift) { return tank_of(gift).has_value(); }
 bool GiftBags::is_for_gallery(Gift gift) { return gallery_part_of(gift) != nullptr; }
 
 bool GiftBags::use(Gift gift) {
-    GiftBook now = book();
-    if (!are_won() || !now.of(gift) || can_use(gift) != Use::kYes) return false;
+    if (!are_there() || !book().of(gift) || can_use(gift) != Use::kYes) return false;
     fill(gift);
-    --now.of(gift);
+    GiftBook now = won();
+    if (setting_ == GiftSetting::kAll && (!now.of(gift) || gift == Gift::kMetroidFinder)) return true;   // there is no bag of it
+    --now.of(gift);                                      // also with all open: else the bag would wait for ever, as she has it now
     write_gifts(g_game->m_board, now);
     return true;
 }
 
 void GiftBags::look_at(const std::vector<Gift>& gifts) {
-    GiftBook now = book();
+    GiftBook now = won();
     const auto before = now.looked_at;
     for (const Gift gift : gifts) now.looked_at[size_t(gift)] = true;
     if (are_won() && now.looked_at != before && !g_game->m_board.is_locked()) write_gifts(g_game->m_board, now);
 }
 
 void GiftBags::finish(Blackboard& saved) {
-    if (setting_ != GiftSetting::kPlay) return;
+    if (!are_there()) return;                            // with all open, too, for who wins them later
     float seconds = 0;
     if (saved.has_section(kGame)) saved.get(kGame, StringId("TotalPlayTime"), &seconds);
     finish_gifts(saved, seconds, random_);

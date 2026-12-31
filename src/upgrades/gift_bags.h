@@ -15,11 +15,13 @@ public:
     GiftBags& operator=(const GiftBags&) = delete;
 
     void step();                                          // once a step
-    GiftBook book() const;                                // of the game now
-    void set(GiftSetting setting) { setting_ = setting; }
-    bool are_won() const { return setting_ == GiftSetting::kPlay; }
+    GiftBook book() const;                                // of the game now; with all open one of each lasting gift that isn't there yet, and the Metroid finder
+    GiftSetting setting() const { return setting_; }
+    void set(GiftSetting setting) { setting_ = setting; }   // counts at once, and what the game has of bags stays
+    bool are_there() const { return setting_ != GiftSetting::kNone; }
+    bool are_won() const { return setting_ == GiftSetting::kPlay; }   // by playing: they have numbers
 
-    enum class Use { kYes, kFull, kNotNow, kNoneLeft, kIsMarked, kLater };   // kFull: it would do nothing, or she has that tank; kNotNow: she has nothing that it fills; kNoneLeft: no Metroid is left on this map; kIsMarked: one is marked already; kLater: this version can't open it
+    enum class Use { kYes, kFull, kNotNow, kNoneLeft, kIsMarked };   // kFull: it would do nothing, or she has that tank; kNotNow: she has nothing that it fills; kNoneLeft: no Metroid is left on this map; kIsMarked: one is marked already
     Use can_use(Gift gift) const;
     static bool is_asked_first(Gift gift);                // a Reserve Tank, which can't be taken out again
     static bool is_for_gallery(Gift gift);                // what it opens is seen at the title
@@ -28,6 +30,7 @@ public:
 
 private:
     void finish(game::Blackboard& saved);
+    GiftBook won() const;                                 // what the game's section says
 
     GiftSetting setting_;
     GiftRandom random_;

@@ -365,7 +365,7 @@ const std::vector<Part>& all_parts() {
          }},
         {"the music", {"down", "left", "left"}, for_steps(4), [] { check(page().chosen() == 1 && is_loud(100, 90, 100), "down and left: the music alone, in steps of 5"); }},
         {"the effects", {"stick down", "left", "right", "left"}, for_steps(4), [] { check(page().chosen() == 2 && is_loud(100, 90, 95), "and below it all the rest, without the music"); }},
-        {"around", {"key S", "key A"}, for_steps(4), [] { check(page().chosen() == 0 && is_loud(95, 90, 95) && kept_loudness.empty(), "by keys as well, and around from the last to the first"); }},
+        {"around", {"key S", "key S", "key A"}, for_steps(4), [] { check(page().chosen() == 0 && is_loud(95, 90, 95) && kept_loudness.empty(), "by keys as well, and around from the last to the first"); }},
         {"done", {"b"}, for_steps(20), [] {
              check(!page().is_open() && is_in(CIngameMenu::kOptions) && is_loud(95, 90, 95), "B closes it, and the options are there again");
              check(kept_loudness.size() == 1 && kept_loudness[0].all == 95 && kept_loudness[0].music == 90 && kept_loudness[0].effects == 95, "and what was set is to be kept, once");

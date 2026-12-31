@@ -282,11 +282,16 @@ int main(int argc, char** argv) {
             if (!msr::remember_loudness(settings_file, loudness)) say(stderr, {"settings.not_written", {{"file", settings_file}}});
         };
         msr::g_keep_loudness = [&loudness, keep_loudness](const msr::SoundSettings& now) { loudness = now, keep_loudness(); };
+        msr::GiftSetting gifts = settings.gifts;
+        const auto keep_gifts = [&gifts, &settings_file, &say] {
+            if (!msr::remember_gifts(settings_file, gifts)) say(stderr, {"settings.not_written", {{"file", settings_file}}});
+        };
+        msr::g_keep_gifts = [&gifts, keep_gifts](msr::GiftSetting now) { gifts = now, keep_gifts(); };
         msr::game::g_damaged_save_text = widened(strings.text({"menu.damaged_save", {}}));
         std::unique_ptr<msr::ControlsPage> controls_page;
         if (arguments.window) {
             controls_page = std::make_unique<msr::ControlsPage>(window->window(), folder, settings_name, strings, input);
-            controls_page->after_writing = keep_loudness;
+            controls_page->after_writing = [keep_loudness, keep_gifts] { keep_loudness(), keep_gifts(); };
             say(stdout, {"app.controls_keys", {{"keys", msr::ControlsPage::keys()}}});
         }
         std::unique_ptr<msr::audio::SoundDevice> sound_device;

@@ -105,7 +105,7 @@ void GiftButton::dress(CIngameMenu& menu) {
     CDisplayObjectContainer* const in = menu.m_bottom.get();
     if (!button.m_base || !button.m_badge || !in) return;
     const Placement& theirs = button.m_badge->m_own;
-    const bool is_there = button.m_base->m_own.m_enabled && bags_.are_won();
+    const bool is_there = button.m_base->m_own.m_enabled && bags_.are_there();
     if (!is_there) {
         enable(false, sign_, number_);
         if (button.m_base->m_own.m_enabled) button.m_badge->set_enabled(true);
@@ -120,7 +120,7 @@ void GiftButton::dress(CIngameMenu& menu) {
     is_new_ = false;
     for (size_t i = 0; i < kGifts; ++i) waiting += book.held[i], is_new_ |= book.held[i] > 0 && !book.looked_at[i];
     ++steps_;
-    const bool has_number = waiting > 1;
+    const bool has_number = waiting > 1 && bags_.are_won();
     const Vector2 corner = theirs.origin_in({1, 1}), middle{corner.x + theirs.m_size.x / 2, corner.y + theirs.m_size.y / 2};
     const float across = middle.x - (has_number ? kAside : 0);
     sign_.get()->set_position({across - kSignWide / 2, middle.y - kSignHigh / 2}, Edge::kOrigin, Edge::kOrigin);

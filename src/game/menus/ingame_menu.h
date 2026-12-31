@@ -533,7 +533,8 @@ extern std::function<void()> g_open_pins_page;
 extern std::function<bool()> g_open_gift_page;
 // Ours: what is there in place of what the original has for amiibo. Not set: all is as in the original. FIX (B), docs/gift-bags.md, "In place of amiibo".
 struct GiftsNow {
-    bool are_won = false;                             // else nothing says that there is anything
+    bool are_there = false;                           // else nothing says that there is anything
+    bool are_won = false;                             // by playing: then the game's messages say so
     bool has_any = false;                             // then the button is lit, whether or not the level's script has unlocked amiibo's page
 };
 extern std::function<GiftsNow()> g_gifts_now;

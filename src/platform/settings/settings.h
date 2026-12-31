@@ -67,7 +67,7 @@ struct Settings {
     MapSettings map;            // [map]
     ViewSettings view;          // [view]
     SoundSettings sound;        // [sound]
-    GiftSetting gifts = GiftSetting::kNone;   // [gifts] bags
+    GiftSetting gifts = GiftSetting::kPlay;   // [gifts] bags
 };
 
 // Reads the file, writing the commented default one first when there is none. What is wrong in it goes to `problems`,
@@ -80,6 +80,9 @@ bool remember_asked(const std::string& path, const ControlSettings::Names& keys,
 
 // Changes [sound] all, music and effects where the file says otherwise, and leaves every other line and comment as it is. False when the file can't be read or written.
 bool remember_loudness(const std::string& path, const SoundSettings& sound);
+
+// The same for [gifts] bags.
+bool remember_gifts(const std::string& path, GiftSetting gifts);
 
 // Changes [game] dump in the file and leaves every other line and comment as it is. False when the file can't be read
 // or written; it is then as it was.

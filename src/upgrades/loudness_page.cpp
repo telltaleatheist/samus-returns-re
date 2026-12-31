@@ -11,6 +11,7 @@
 #include "game/menus/main_menu_calls.h"
 #include "game/sound/game_sounds.h"
 #include "game/text/fonts.h"
+#include "upgrades/gift_bags.h"
 #include "upgrades/one_view.h"
 
 namespace msr {
@@ -19,6 +20,7 @@ using namespace game;
 
 std::function<std::u16string(const std::string&)> g_loudness_words;
 std::function<void(const SoundSettings&)> g_keep_loudness;
+std::function<void(GiftSetting)> g_keep_gifts;
 const LoudnessPage* g_loudness_page = nullptr;
 
 namespace {
@@ -28,6 +30,8 @@ struct Row {
     int SoundSettings::* value;
 };
 constexpr Row kRows[] = {{"all", &SoundSettings::all}, {"music", &SoundSettings::music}, {"effects", &SoundSettings::effects}};
+constexpr size_t kGiftsRow = std::size(kRows), kAllRows = kGiftsRow + 1;
+constexpr const char* kWays[] = {"gifts_none", "gifts_play", "gifts_all"};   // in the order of GiftSetting
 constexpr int kStep = 5;                             // percent
 constexpr const char* kUpSound = "gui/hud_up.wav";       // of 0x00755588
 constexpr const char* kDownSound = "gui/hud_down.wav";   // of 0x00755584
@@ -53,7 +57,7 @@ std::u16string words(const char* which) { return g_loudness_words ? g_loudness_w
 
 }  // namespace
 
-LoudnessPage::LoudnessPage(const SoundSettings& settings) : settings_(settings) {
+LoudnessPage::LoudnessPage(const SoundSettings& settings, GiftBags& bags) : settings_(settings), bags_(bags) {
     g_loudness_page = this;
     use(settings_);
 }
@@ -66,6 +70,7 @@ LoudnessPage::~LoudnessPage() {
 void LoudnessPage::close() {
     is_open_ = false;
     if (g_keep_loudness) g_keep_loudness(settings_);
+    if (g_keep_gifts) g_keep_gifts(bags_.setting());
 }
 
 void LoudnessPage::step(const PadSample& pad, bool cancelled) {
@@ -85,11 +90,17 @@ void LoudnessPage::step(const PadSample& pad, bool cancelled) {
     const auto [across, up] = way_.step(pad);
     if (!across && !up) return;
     if (across) return change(across);
-    chosen_ = (chosen_ + std::size(kRows) - size_t(up)) % std::size(kRows);
+    chosen_ = (chosen_ + kAllRows - size_t(up)) % kAllRows;
     play_menu_sound(up > 0 ? kUpSound : kDownSound);
 }
 
 void LoudnessPage::change(int way) {
+    if (chosen_ == kGiftsRow) {
+        const int now = int(bags_.setting()), then = std::clamp(now + way, 0, int(std::size(kWays)) - 1);
+        if (then == now) return;
+        bags_.set(GiftSetting(then));
+        return play_menu_sound(way > 0 ? kUpSound : kDownSound);
+    }
     int& value = settings_.*kRows[chosen_].value;
     const int before = value;
     // From a number of the file's that is between two steps to the next of them.
@@ -110,10 +121,10 @@ void LoudnessPage::draw(gfx::Renderer& renderer, const ViewRect& view, int heigh
         line.add_text(*font, words("open"), float(menu.x - view.x) + float(menu.width) / 2, float(menu.y - view.y) + float(menu.height) * 0.828f, float(menu.height) * 0.05f, kPale);
         return line.draw_text(renderer, *font, height);
     }
-    ViewRect at{0, 0, std::min(part(110), view.width), part(56)};
+    ViewRect at{0, 0, std::min(part(110), view.width), part(66)};
     at.x = view.x + (view.width - at.width) / 2, at.y = view.y + (view.height - at.height) / 2;
     draw_ground(renderer, at, 1, height);
-    const float wide = float(at.width), high = float(at.height), row = high * 0.18f, first = high * 0.22f, size = row * 0.5f, room = wide * 0.05f;
+    const float wide = float(at.width), high = float(at.height), row = high * 0.155f, first = high * 0.19f, size = row * 0.5f, room = wide * 0.05f;
     const float bar_left = wide * 0.40f, bar_wide = wide * 0.42f, bar_high = row * 0.3f, line = std::max(1.0f, std::round(high / 250));
     Panel shapes(at), texts(at);
     texts.add_text(*font, words("title"), wide / 2, high * 0.06f, size * 1.1f, kWhite);
@@ -131,6 +142,12 @@ void LoudnessPage::draw(gfx::Renderer& renderer, const ViewRect& view, int heigh
         texts.add_text(*font, name, room + Panel::width_of(*font, name, size) / 2, top + (row - size) / 2, size, color);
         texts.add_text(*font, std::u16string(number.begin(), number.end()), wide * 0.90f, top + (row - size) / 2, size, color);
     }
+    const float top = first + row * float(kGiftsRow);
+    const bool is_chosen = chosen_ == kGiftsRow;
+    if (is_chosen) shapes.add(room / 2, top, wide - room, row, {}, {0.2f, 0.45f, 0.6f, 0.55f});
+    const std::u16string name = words("gifts");
+    texts.add_text(*font, name, room + Panel::width_of(*font, name, size) / 2, top + (row - size) / 2, size, is_chosen ? kWhite : kPale);
+    texts.add_text(*font, words(kWays[size_t(bags_.setting())]), bar_left + bar_wide / 2, top + (row - size) / 2, size, is_chosen ? Color{1, 0.85f, 0.2f, 1} : kPale);
     texts.add_text(*font, words("help"), wide / 2, high * 0.85f, size * 0.8f, kPale);
     shapes.draw(renderer, nullptr, height);
     texts.draw_text(renderer, *font, height);

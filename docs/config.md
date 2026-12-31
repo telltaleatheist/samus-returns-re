@@ -51,7 +51,7 @@ fails instead of writing among a player's files.
 | `[view] ride_size` | 45 | how high the map of the world is as an elevator rides, in percent of the view's height, 10 to 100 |
 | `[view] ride_across`, `ride_down` | 2, 3 | how far that map is from the view's right and upper edges, in percent, 0 to 95 |
 | `[view] ride_ground` | 55 | how much its background hides of the view, in percent, 0 to 100 |
-| `[gifts] bags` | `'none'` | how the gifts that the original has for amiibo are had ([gift-bags.md](gift-bags.md)): `'none'`, as the original without a figure; `'play'`, a bag for every half hour of play; `'all'`, all open. **Not finished:** with `'play'` the refills can be used, but the permanent gifts can't be opened yet, and `'all'` does nothing. A new file doesn't name it so far |
+| `[gifts] bags` | `'play'` | how the gifts that the original has for amiibo are had ([gift-bags.md](gift-bags.md)): `'play'`, a bag for every half hour of play; `'all'`, all lasting ones open at once; `'none'`, as the original without a figure. The page that Y opens in the pause menu's options, and in those of a file at the title, changes it too |
 | `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on, `map`, `ball`, `super_missile`, `switch_beam`, `grapple_beam` | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none |
 | `[gamepad] circle_pad` | `'left'` | the stick that is the Circle Pad, `'left'` or `'right'`. The other is the second stick |
 | `[gamepad] dead_zone` | 10 | percent of a stick's travel that counts as the middle, 0 to 90 |
@@ -103,7 +103,7 @@ game stands still under it.
 - **What is skipped keeps what it had,** even a key that was just given to something else.
 - **Closed without setting anything up,** it doesn't come by itself again: the keys in use go into `[keyboard]`, and an unknown gamepad gets a table with its name.
 - **It writes** a list of one key or button for each into `settings.toml`, and leaves every other line as it is. What it wrote counts at once, in the game's messages too.
-  The kit writes the file as it was when the program started; how loud the game is, which may have been changed since, is written again after it.
+  The kit writes the file as it was when the program started; how loud the game is and how the gift bags are had, which may have been changed since, are written again after it.
 
 | in the file | what it is |
 |---|---|

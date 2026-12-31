@@ -1,6 +1,6 @@
 # Gift bags
 
-The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is what the original has, where ours stands, and a cut into stories. **Written so far:** the counting and keeping ("What is written"), the page with the refills ("The page"), its button with our own words ("The button"), the Reserve Tanks ("The Reserve Tanks"), and the Metroid finder ([minimap.md](minimap.md), "The Metroid finder"). The setting is "none" by itself. The original was read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31, without running it.
+The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is what the original has, where ours stands, and how ours does it: the counting and keeping ("What is written"), the setting ("The setting"), the page ("The page"), its button with our own words ("The button"), the Reserve Tanks ("The Reserve Tanks"), and the Metroid finder ([minimap.md](minimap.md), "The Metroid finder"). **All of it is written.** The setting is "won by playing" by itself. The original was read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31, without running it.
 
 ## Decided, suggested, open
 
@@ -46,7 +46,7 @@ What is open stands at the end.
 |---|---|---|---|---|
 | **Reserve Tanks** | fills up once as she runs out: energy at none, Aeion at none, missiles or super missiles after the last one. Then it is empty until she recharges what it is for at a station or the ship | `ITEM_RESERVE_TANK_LIFE_`, `_SPECIAL_ENERGY_`, `_MISSILE_`, each `ACTIVE` and `FULL`: in the save's `GAME`, and in the profile's `SETTINGS` | all of it | nothing |
 | **Metroid finder** | marks the nearest Metroid of the level | `CurrentMetroidID` and `CurrentMetroidScenario` in the save's `GAME`; no setting says that a player has it | all of it ([minimap.md](minimap.md), "The Metroid finder") | nothing. State 23 (4.8 KB), which moves the 3DS's map, isn't needed with ours |
-| **Fusion Mode** | a third way to play | `FusionMode` in the profile's `SETTINGS`: it belongs to the file, not to one game | all of the mode, and its button at a new game | only that something sets it |
+| **Fusion Mode** | a third way to play | `FusionMode` in the profile's `SETTINGS`: it belongs to the file, not to one game | all of it: its bag sets it | nothing |
 | **Gallery: Metroid II, concept art, music** | three more buttons in the Gallery | `GalleryMetroidIIUnlocked`, `GalleryConceptArtUnlocked`, `GalleryMusicUnlocked`, and a `...Seen` each, in the profile's `SETTINGS` | all of it ([menus.md](menus.md), "The gallery") | nothing |
 
 **Not needed in ours,** as they are about the reader and its figures: state 16 (6.2 KB), 24 (4.9 KB) and 27 (4.8 KB) of the pause menu, and 28, 47, 48 and 49 of the title (14.8 KB). Whether they are ported for preservation is a question of its own. The texts of the original speak of figures, so ours need their own, in `strings.csv`.
@@ -65,13 +65,13 @@ The original has no refill among its gifts. But all that ours need is there: `CU
 
 | place | what is there today | what a bag needs there |
 |---|---|---|
-| the pause menu's second button (`kPauseAmiibo`) | with `'play'` a bag, its number and its pulse ("The button"), dark and passed over until the first bag or `AMIIBO_MENU_UNLOCKED`. With `'none'` the original's sign, dark | nothing |
-| behind it, state 16's place | with `'play'` our page (below) | Use for Fusion Mode |
+| the pause menu's second button (`kPauseAmiibo`) | with `'play'` a bag, its number and its pulse ("The button"), dark and passed over until the first bag or `AMIIBO_MENU_UNLOCKED`. With `'all'` a bag that is lit from the start. With `'none'` the original's sign, dark | nothing |
+| behind it, state 16's place | with `'play'` and `'all'` our page (below) | nothing |
 | the page of what she has (R) | the Reserve Tanks, full or empty | nothing |
 | the HUD | the three tanks of the original | nothing |
-| a file's options at the title | no button for amiibo, as state 28 is missing | with "all open" a list of what the file has, or nothing |
+| a file's options at the title | no button for amiibo, as state 28 is missing | nothing: all is had in the pause menu, with "all open" too |
 | the Gallery | three buttons, and what is behind them | nothing |
-| a new game over a finished one | without Fusion Mode two buttons, not the original's small third one with the amiibo's sign | say how it is won, or leave it so |
+| a new game over a finished one | without Fusion Mode two buttons, not the original's small third one with the amiibo's sign | nothing: left so |
 
 The pulse is only in the menu, as decided.
 
@@ -87,7 +87,7 @@ The pulse is only in the menu, as decided.
 | the three Reserve Tanks | 1 each | among the first 10 |
 | Fusion Mode, the Gallery's three parts | 1 each | bags 11 to 20 |
 
-- **`[gifts] bags`** ([config.md](config.md)) is `'none'`, `'play'` or `'all'`. With `'none'` nothing is read or written. `'all'` does nothing yet.
+- **`[gifts] bags`** ([config.md](config.md)) is `'none'`, `'play'` or `'all'` ("The setting"). With `'none'` nothing is read or written.
 - **Each step in play** compares what is due by the time played with what was given (`GiftBags::step`). While the board takes no values, the bag waits for a later step.
 - **In place of what she can't use yet,** and of a permanent gift that is there already, come energy and missiles in turn. After the order's end its common bags come again in the same order.
 - **As the game is finished** the last save gets a mark (`g_before_finished_save`), and going on from it brings all permanent gifts that are missing. So they are had by going on with the file, not on the title.
@@ -106,11 +106,28 @@ The pulse is only in the menu, as decided.
 
 **Tests:** `gift_order` has the order, the times, a time that goes back, the file, 216 damaged sections, a later version and the game's random numbers. `gift_bags_in_play` has the same in the game: `'none'`, an old save, the way back that a death takes, the last save, a copied file, a new game over the old one, and going on after the ending. The time is set there, not waited for.
 
+## The setting
+
+`[gifts] bags` in `settings.toml`, or the last line of our small page for the sound: Y in the pause menu's options, and in a file's options at the title ([audio.md](audio.md), "How loud the player wants it"). A change counts at once, in the middle of a game too, and goes into the file as the page closes.
+
+| | what a player has |
+|---|---|
+| `'play'`, won by playing: what a new file says, and what counts where the file says nothing | a bag for every half hour |
+| `'all'`, all open | what lasts, from the start and without a wait: each Reserve Tank, Fusion Mode and each part of the Gallery that isn't there yet, and the Metroid finder as often as one likes. No refills, no numbers, no pulse |
+| `'none'`, off | the original without a figure |
+
+- **Nothing is lost by a change.** The bags that were won wait unseen with `'none'` and `'all'`. Back at `'play'` they are there again, with all that came due meanwhile.
+- **With `'all'` nothing is given by itself:** each goes into the save or the file only as it is used. Is there a bag of it, too, that goes with it. The one thing that is written besides is the ending's mark, so that who turns to `'play'` later still gets what is missing.
+- **A save from before the bags** gets all that its time is worth at the first step in play, unless the setting is `'none'`: with ten hours twenty bags at once, and among them most of what lasts. The button then shows the number and pulses. Nothing else tells of it, and nothing opens by itself.
+- **The tests in play and their walks have `'none'`,** by one line: `run_game` takes that if nobody says otherwise (`run_game.h`). Only the program passes on the setting.
+
+**Test:** `gifts_of_a_game_in_play` changes the setting on the page in the middle of a game, to all open, to off and back; then it has the 28 bags of fourteen hours come one by one, compares how many of each kind and when, and uses each of the thirteen kinds once by a gamepad. Then twelve half hours more, which bring only common ones, and a tank and Fusion Mode with all open. `controls_page` has the file: the setting stays as the page for the controls writes it anew.
+
 ## The page
 
 `src/upgrades/gift_page.h` is what is seen, `GiftBags::can_use` and `use` in `gift_bags.h` what a bag does.
 
-- **The second button opens it** in place of state 16, which isn't ported (`g_open_gift_page` in `ingame_menu.h`). With `'play'` the button is lit from the first bag on, also when all are used up (`g_has_gifts`). If the first larva unlocked it before any bag came, the page says that there is none.
+- **The second button opens it** in place of state 16, which isn't ported (`g_open_gift_page` in `ingame_menu.h`). With `'play'` the button is lit from the first bag on, also when all are used up (`g_gifts_now`), and with `'all'` always. If the first larva unlocked it before any bag came, the page says that there is none.
 - **It lists the kinds that wait** with their numbers, in the order of the table above. A yellow mark means that a kind wasn't looked at before this time; opening the page counts as looking at all of them. What can't be used now is darker. Below stands what the chosen one does, and then what A and B do, or why it can't be used.
 - **Up and down choose,** by the D-pad, the Circle Pad and the keys for them, and around at the ends. A uses one bag, and the page stays open. B leads back to the menu. While it is open the game stands still, and its sound goes on, as on the page for how loud it is.
 
@@ -122,10 +139,11 @@ The pulse is only in the menu, as decided.
 | the Metroid finder | nothing; it marks the nearest Metroid on the map | one is marked already, on whichever map, or none is left on this one |
 | a Reserve Tank | puts it in, full; it asks first | she has it |
 | a part of the Gallery | nothing; it opens that part | never |
-| anything else | nothing yet: the stories below | always, so far |
+| Fusion Mode | nothing; the file has it as a third way to play | never |
 
 - **A Reserve Tank asks before it goes in,** as in the original: it stays until a new game. A says yes. B leads back to the list, and nothing else does anything meanwhile.
 - **A part of the Gallery opens at once,** before the first ending too, and goes into the file in the same step. Until the next press the page then says where it is: at the title, in this file's options. One that came back with a death can be used again and changes nothing.
+- **Fusion Mode goes into the file at once,** too. It can be played only in a new game after the ending, as the original offers the ways to play only there; the page says so before and after.
 - **The Metroid finder** marks one Metroid, and the page then says so. While one is marked another bag would do nothing, so it can't be used.
 - **One kind only, and no Reserve Tank.** The stations and the ship fill all kinds of missiles and bombs at once, and the tanks too.
 - **It counts at once,** in a boss fight too. What was used goes into the game's blackboard with what it filled, so a death brings both back to the last checkpoint, and a save keeps both.
@@ -134,7 +152,7 @@ The pulse is only in the menu, as decided.
 
 ## The button
 
-`src/upgrades/gift_button.h` dresses the pause menu's second button once a step, after the menu (`g_dress_pause_menu`). It does so only with `'play'`.
+`src/upgrades/gift_button.h` dresses the pause menu's second button once a step, after the menu (`g_dress_pause_menu`). It does so with `'play'` and `'all'`; the number and the pulse are only `'play'`'s.
 
 - **A bag stands in place of amiibo's sign.** Its shape is made by a few lines of our own code when it is first needed. It takes the color that the menu gives the original's sign, so it is dark, lit or chosen as the other buttons are.
 - **A number stands beside it** when two or more bags wait, of all kinds together. It is right as soon as a bag was used: the menu behind the page is drawn once more then (`GiftPage::menu_changed`), though it stands still.
@@ -144,15 +162,15 @@ The pulse is only in the menu, as decided.
 
 Nothing of amiibo is behind the original's buttons and texts in ours, so none of them promise it. `g_gifts_now` says what is there instead; where nobody sets it, as in the comparisons, all is the original's.
 
-| place | with `'play'` | with `'none'` |
-|---|---|---|
-| the message after the first larva | our words: bags wait in the pause menu, one for every half hour | it doesn't come; all is as after its answer |
-| the pause menu's second button | as above | the original's sign, dark and passed over |
-| the second message after the first finished game, that the gallery takes amiibo | our words: all lasting gifts are there, and wait in the pause menu | it doesn't come |
-| a file's options at the title | no button | no button |
-| the ways to play without Fusion Mode | two buttons, in the middle | the same |
+| place | with `'play'` | with `'all'` | with `'none'` |
+|---|---|---|---|
+| the message after the first larva | our words: bags wait in the pause menu, one for every half hour | it doesn't come, as there is nothing to wait for | it doesn't come; all is as after its answer |
+| the pause menu's second button | as above | the same, without a number | the original's sign, dark and passed over |
+| the second message after the first finished game, that the gallery takes amiibo | our words: all lasting gifts are there, and who goes on with this file finds the missing ones in the pause menu | it doesn't come | it doesn't come |
+| a file's options at the title | no button | no button | no button |
+| the ways to play without Fusion Mode | two buttons, in the middle | the same | the same |
 
-The two texts are the rows `game.GUI_AMIIBO_AVAILABLE` and `game.GUI_ENDING_AMIIBO_GALLERY_AVAILABLE` ([texts.md](texts.md), "Texts of ours"). `'all'` is as `'none'` so far.
+The two texts are the rows `game.GUI_AMIIBO_AVAILABLE` and `game.GUI_ENDING_AMIIBO_GALLERY_AVAILABLE` ([texts.md](texts.md), "Texts of ours").
 
 **Tests:** `gift_page_in_play` has the sign, the number, the pulse and the message, with bags and without. `ending_in_play`, `ways_to_play_in_play` and `file_options_in_play` have the other places with `'none'`. Our words after the ending weren't seen in play.
 
@@ -191,8 +209,6 @@ of their bags, has her live on once and die the second time, uses up her Aeion a
 
 ## The stories
 
-Until the last one the setting stays at "none" by itself, so that nobody finds a bag that can't be opened.
-
 | | story | points | what a player gets |
 |---|---|---|---|
 | 1 (written) | Bags are counted and kept: the order, the half hours, the section, the setting. Tests with death, reload, copy, an old save, and "none" byte for byte | 3 | nothing to see yet |
@@ -203,14 +219,14 @@ Until the last one the setting stays at "none" by itself, so that nobody finds a
 | 6 (written) | The Metroid finder, marked on our map | 5 | no more searching for the last one |
 | 7 (written) | The Gallery's art: states 31 and 32, their place in the one view, their two bags | 3 | two collections of pictures |
 | 8 (written) | The Gallery's music: state 33, its place, its bag | 3 | a music player |
-| 9 | Fusion Mode's bag, and what the third button says without it | 2 | the hardest way to play |
-| 10 | "All open", the title's side of it, and the default to "won by playing" | 2 | everything at once for who wants that |
+| 9 (written) | Fusion Mode's bag | 2 | the hardest way to play |
+| 10 (written) | "All open", a line for the setting on a page of ours, and the default to "won by playing" | 2 | everything at once for who wants that |
 
 31 points. 1 to 3 already make a game of it. 4 comes before 5, as the HUD only shows what 4 does. 6 to 9 don't rest on each other.
 
 ## Open
 
-Each with what I would do without an answer.
+Each with what ours does until there is an answer. When Fusion Mode's bag comes is one line of the table in `gift_order.cpp`.
 
 1. **Is what opens only after the ending worth winning before it?** In the original the Gallery's parts can't be had before the ending, and Fusion Mode can't be used before. *Default:* the Gallery opens at once; Fusion Mode is kept, and its bag says that it waits for the next new game after the ending.
 2. **Are 14 hours too long?** Someone who is done sooner misses permanent gifts. How long a whole game takes wasn't checked. *Default:* the permanent ones all lie within the first 20 bags, 10 hours, and what is still missing is given with the ending.

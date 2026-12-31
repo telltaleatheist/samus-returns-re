@@ -243,6 +243,13 @@ void loudness_stays(const std::string& folder, const Strings& strings) {
     CHECK(remember_loudness(file, {70, 80, 5, 100}) && text() == "[sound]  # mine\r\nall = 80\r\nmusic = 5   # not so loud\r\n[video]\r\nvsync = true\r\n" && is(read(0), 80, 5, 100));
     put("[game]\nlanguage = 'dutch'\n");
     CHECK(remember_loudness(file, {70, 100, 100, 50}) && text() == "[game]\nlanguage = 'dutch'\n\n[sound]\neffects = 50\n");
+    // How the gift bags are had goes the same way.
+    const auto gifts = [&] { std::vector<Message> problems; return load_settings(file, &problems).gifts; };
+    CHECK(remember_gifts(file, GiftSetting::kPlay) && text() == "[game]\nlanguage = 'dutch'\n\n[sound]\neffects = 50\n" && gifts() == GiftSetting::kPlay);
+    put("[gifts]\nbags = 'all'  # mine\n");
+    CHECK(remember_gifts(file, GiftSetting::kNone) && text() == "[gifts]\nbags = 'none'  # mine\n" && gifts() == GiftSetting::kNone);
+    put(fresh);
+    CHECK(gifts() == GiftSetting::kPlay && remember_gifts(file, GiftSetting::kAll) && gifts() == GiftSetting::kAll && text().size() == fresh.size() - 1);
     put("[sound]\nall = 101\nmusic = -1\neffects = loud\n");
     CHECK(is(read(3), 100, 100, 100));
 

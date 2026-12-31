@@ -72,6 +72,12 @@ constexpr const char* kViewSection =
     "wide = true\n"
     "# true: energy, missiles, Aeion, and the counters of DNA and Metroids are seen while you play. false: they aren't.\n"
     "hud = true\n";
+constexpr const char* kGiftsSection =
+    "\n"
+    "# The gifts that the original gives for amiibo figures. They can be won by playing: every half hour of play brings a gift bag, which waits in the pause menu.\n"
+    "[gifts]\n"
+    "# 'play': won by playing. 'all': all lasting gifts are open at once. 'none': none, as in the original without a figure.\n"
+    "bags = 'play'\n";
 constexpr const char* kKeyboardSection =
     "\n"
     "# The controls, named as on the console. Each takes a list, and any one in it works: a = ['L', 'Space']\n"
@@ -95,7 +101,7 @@ struct Language {
     const char* name;
     int console;   // the 3DS's number for it
 };
-constexpr std::pair<const char*, GiftSetting> kGiftWays[] = {{"none", GiftSetting::kNone}, {"play", GiftSetting::kPlay}, {"all", GiftSetting::kAll}};   // not in a new file yet: it would keep the default of today
+constexpr std::pair<const char*, GiftSetting> kGiftWays[] = {{"none", GiftSetting::kNone}, {"play", GiftSetting::kPlay}, {"all", GiftSetting::kAll}};
 constexpr Language kLanguages[] = {{"japanese", 0}, {"english", 1}, {"french", 2}, {"german", 3}, {"italian", 4}, {"spanish", 5}, {"dutch", 8}};
 
 struct NumberSetting {
@@ -260,6 +266,7 @@ std::string default_file() {
     text += kViewSection;
     for (const ViewSetting& v : kViewNumbers)
         text += std::string("# ") + v.comment + "\n" + v.name + " = " + std::to_string(ViewSettings{}.*v.value) + "\n";
+    text += kGiftsSection;
     text += kKeyboardSection;
     for (const ControlDefault& c : kControls)
         text += "# " + control_line(c.name, standard.keys[static_cast<size_t>(&c - kControls.data())]) + "\n";   // the setup page takes a keyboard without its table for one that isn't set up
@@ -628,6 +635,20 @@ bool remember_loudness(const std::string& path, const SoundSettings& sound) {
         changes = true;
     }
     return !changes || write_file(path, joined(lines));
+}
+
+bool remember_gifts(const std::string& path, GiftSetting gifts) {
+    std::string text;
+    if (!read_file(path, &text))
+        return false;
+    std::vector<Message> told_at_the_start;
+    if (load_settings(path, &told_at_the_start).gifts == gifts)
+        return true;
+    std::vector<std::string> lines = split(text);
+    for (const auto& [name, way] : kGiftWays)
+        if (way == gifts)
+            change_value(&lines, kGifts, kBags, quoted(name));
+    return write_file(path, joined(lines));
 }
 
 bool remember_dump(const std::string& path, const std::string& dump) {

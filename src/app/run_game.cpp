@@ -146,8 +146,8 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
 
     auto map_view = std::make_unique<MapView>(map);
     auto one_view = std::make_unique<OneView>(view_settings);
-    auto loudness = std::make_unique<LoudnessPage>(sound_settings);
     auto gift_bags = std::make_unique<GiftBags>(gift_setting);
+    auto loudness = std::make_unique<LoudnessPage>(sound_settings, *gift_bags);
     auto gift_page = std::make_unique<GiftPage>(*gift_bags);
     auto gift_button = std::make_unique<GiftButton>(*gift_bags);
     if (window)
@@ -222,8 +222,8 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
         window->draw_over = nullptr;
     gift_button.reset();
     gift_page.reset();
-    gift_bags.reset();
     loudness.reset();
+    gift_bags.reset();
     map_view.reset();
     one_view.reset();
     game::wait_for_save();
