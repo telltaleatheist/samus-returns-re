@@ -82,6 +82,7 @@ void at_step(uint32_t frame) {
         for (const auto& [item, how_many] : std::initializer_list<std::pair<const char*, float>>{{"ITEM_WEAPON_MISSILE_MAX", 200.0f}, {"ITEM_WEAPON_MISSILE_CURRENT", 200.0f}, {"ITEM_WEAPON_CHARGE_BEAM", 1.0f}, {"ITEM_WEAPON_ICE_BEAM", 1.0f},
                  {"ITEM_WEAPON_PLASMA_BEAM", 1.0f}, {"ITEM_SPECIAL_ENERGY_SCANNING_PULSE", 1.0f}, {"ITEM_VARIA_SUIT", 1.0f}, {"ITEM_GRAVITY_SUIT", 1.0f}, {"ITEM_MORPH_BALL", 1.0f}, {"ITEM_WEAPON_BOMB", 1.0f}, {"ITEM_WEAPON_POWER_BOMB_MAX", 5.0f}, {"ITEM_WEAPON_POWER_BOMB_CURRENT", 5.0f}})
             script::call("Game.SetItemAmount", {"Samus", item, how_many});
+        script::call("Game.OnPrimaryGunsPropertiesChanged");   // as an item's script does: the Plasma Beam is in her hand, as in a save
         dynamic_cast<CSamusModelUpdaterComponent*>(her().way(Way::kModelUpdater))->choose_model();   // an item alone doesn't change what she wears
     }
     static size_t now = 0;

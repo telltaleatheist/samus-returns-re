@@ -118,4 +118,4 @@ Seen in pairs: the surface, Area 1's elevator, four places of Area 6 (dark, wate
 - **Another step, not a difference:** creatures, sparks and the flicker of light in the Gamma's scene.
 
 **Ridley and the Queen's inside (2026-12-30):** [ridley.md](ridley.md), "Beside the original", and [queen.md](queen.md). Colors, places and effects look alike in 32 pairs. The Queen's glowing skin was missing in ours and is there now.
-Samus's cannon was yellow in some of ours and green in the original, which had gone on from a save. Our test had given her the beams by script there; that this is why: not checked.
+Samus's cannon was yellow in some of ours and green in the original. That was the test: with the same beams (ice and plasma), a save that is gone on from puts the Plasma Beam in her hand, whose color is green, but beams given by `Game.SetItemAmount` alone leave the Power Beam there, whose color is yellow. An item's own script also calls `Game.OnPrimaryGunsPropertiesChanged`, and so do the tests with Ridley now. Of the scenes only the Baby's intro names a gun of its own for the cannon, the ice beam; in Ridley's it is that of the gun in her hand.

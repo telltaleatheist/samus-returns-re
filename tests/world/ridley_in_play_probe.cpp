@@ -2,6 +2,9 @@
 // Only what hurts him in the original does, at his head and chest; his touch throws her back, she shoots him by the buttons, he gets redder with his life, and Samus dies there and tries again. The argument is what the random numbers begin with, and moves where Samus stands.
 #include "ridley_in_play.h"
 
+#include "game/combat/guns.h"
+#include "game/world/gun_component.h"
+
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_objects.h"
 #include "game/graphics/frame_drawing.h"
@@ -107,6 +110,10 @@ bool hurt_by(const Ridley& it, uint32_t kinds, const char* part, HitResult wante
 const Part kParts[] = {
     {"goes in", 400, [](uint32_t since) {
         if (since == 0) check(!ridley_now() && !ridleys_room() && baby(), "he isn't there before the scene, and the Baby is with her");
+        if (since == 1) {
+            const CGun* const gun = dynamic_cast<CGunComponent*>(her().way(Way::kGun))->m_gun;
+            check(gun && gun->m_colors_cannon && gun->m_color[1] > gun->m_color[0] && gun->m_color[1] > gun->m_color[2], "the Plasma Beam is in her hand, and her cannon green");
+        }
         press(std::vector{kRight});
         return g_cutscenes.plays();
     }},
@@ -225,5 +232,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(11000, 32);
+    return play(11000, 33);
 }
