@@ -66,6 +66,7 @@ bool is_heard(const char* begins) {
 constexpr const char *kChosen = "actors/samus/ener_select_0", *kRefused = "actors/samus/no_energy.wav", *kPulse = "actors/samus/ener_sonar.wav";
 // Of an ability's icon in the HUD, of which our one view has the panel.
 const CDisplayObject* icon(size_t which) { return hud_in_play() ? part_of<CDisplayObject>(hud_in_play()->m_ability_signs[which].m_parts.get(), "Icon") : nullptr; }
+float icon_red() { return icon(0) ? icon(0)->m_own.m_color.r : -1; }
 float aeion() { return aeion_of(who())->amount(); }
 
 const std::vector<Part> kParts = {
@@ -122,17 +123,28 @@ const std::vector<Part> kParts = {
         if (since == 90) {
             for (const std::string& each : asked) std::printf("  heard: %s\n", each.c_str());
             check(is_heard(kPulse), "the Scan Pulse is heard as it goes off");
-            aeion_of(who())->set_amount(10);
         }
         tap("a", since, 100);
-        if (since == 107) {
+        if (since == 107) check(its_abilities().m_chosen->is_on() && is_heard(kRefused), "while it goes on another press is refused, which is heard"), check(icon_red() > 0.3f, "and its icon is red");
+        if (since == 130) check(icon_red() < 0.1f, "for half a second");
+        return since == 130;
+    }},
+    {"too little Aeion", 1500, [](uint32_t since) {
+        static uint32_t over = 0;
+        static int state = 0;
+        if (!over && !its_abilities().m_chosen->is_on()) over = since, aeion_of(who())->set_amount(10), std::printf("  the pulse is over after %u steps more\n", since);
+        if (!over) return false;
+        const uint32_t then = since - over;
+        if (then == 5) asked.clear(), state = its_abilities().m_chosen->state();
+        tap("a", then, 5);
+        if (then == 12) {
             save("refused");
-            check(is_heard(kRefused), "with too little Aeion that is refused, which is heard");
-            check(icon(0) && icon(0)->m_own.m_color.r > 0.3f, "and its icon is red");
+            check(state == CAbility::kTooLittleAeion && !its_abilities().m_chosen->is_on() && is_heard(kRefused), "with too little Aeion it is refused, which is heard");
+            check(icon_red() > 0.3f, "and its icon is red");
         }
-        if (since == 130) check(icon(0) && icon(0)->m_own.m_color.r < 0.1f, "for half a second"), aeion_of(who())->fill();
-        tap("left", since, 135);
-        return since == 150;
+        if (then == 35) check(icon_red() < 0.1f, "for half a second"), aeion_of(who())->fill();
+        tap("left", then, 40);
+        return then == 55;
     }},
     {"on and off", 200, [](uint32_t since) {
         static float before = 0;
@@ -231,5 +243,5 @@ const std::vector<Part>& parts() { return kParts; }
 
 int main() {
     on_sound_asked = [](const sound::Effect& what, const Vector3*, float, float) { asked.emplace_back(what.file.c_str()); };
-    return play("lightning-armor-in-play", 2600, 27);
+    return play("lightning-armor-in-play", 4000, 30);
 }
