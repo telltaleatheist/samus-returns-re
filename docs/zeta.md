@@ -115,7 +115,7 @@ A hit counts by the kind of the collider that it touches (0x5C03C4, 0x2FF808): i
 
 ## Its glow
 
-Eleven of its actions, those before the arc of seven balls among them, have the tag "Material Property Transition" ([entities.md](entities.md), "The model"): for seven of them its hide goes from a dark to a full red in half a second, and back as the arc begins. The other four ask for a material `mp_fxmodelmtl02_00`, in small letters. Its model has it as `MP_FXModelMtl02_00`, so those do nothing, in the original as in ours. The evolved Zeta's file says the same.
+Eleven of its actions, those before the arc of seven balls among them, have the tag "Material Property Transition" ([entities.md](entities.md), "The model"): for seven of them the color of its body's material goes from a dark to a full red in half a second, and back as the arc begins. Its alpha stays 0, and hardly anything is seen of it: in ours at most 55 pixels of the 3DS's picture change, by 42 of 255 at most. What is seen is the red ball at its mouth. As it breathes fire from close its throat and forearms do glow, by another event of those actions, with the fire and not before it. The other four ask for a material `mp_fxmodelmtl02_00`, in small letters. Its model has it as `MP_FXModelMtl02_00`, so those do nothing, in the original as in ours. The evolved Zeta's file says the same.
 
 ## What is missing
 
