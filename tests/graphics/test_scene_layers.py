@@ -166,7 +166,7 @@ def of_drawing(address, call, takes=(), parameters="", **more):
     return tested(address, call, ["pointer", *takes], parameters, type="FrameDrawing", **more)
 
 
-@of_drawing(0x00175A28, "empty_pass(pass)", ["u32"], ", int32_t pass")
+@of_drawing(0x00175A28, "for (ScenePass* each : p->m_scene->m_passes) if (each->m_layer) each->m_layer->m_groups = nullptr; empty_pass(pass)", ["u32"], ", int32_t pass")
 def empty_pass_00175A28(rng):
     for number in (0, 1, 2):
         kept = thing(1)
