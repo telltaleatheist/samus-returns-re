@@ -54,16 +54,20 @@ class Global:
 
 
 # --- reading the classes ---
+def clang():
+    """The clang that reads them: MSR_CLANG names it where the game is compiled by another compiler."""
+    return os.environ.get("MSR_CLANG", "clang++")
+
+
 class _Tree:
     """Clang's syntax tree of a test's glue and all it includes, of what lies in namespace msr."""
 
     def __init__(self, glue_file):
-        clang = os.environ.get("MSR_CLANG", "clang++")
-        command = [clang, *(f for f in native.compiler()[1:] if not f.startswith("-f")), "-fsyntax-only", "-Xclang", "-ast-dump=json", "-Xclang", "-ast-dump-filter=msr", str(glue_file)]
+        command = [clang(), *(f for f in native.compiler()[1:] if not f.startswith("-f")), "-fsyntax-only", "-Xclang", "-ast-dump=json", "-Xclang", "-ast-dump-filter=msr", str(glue_file)]
         try:
             done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
         except FileNotFoundError:
-            raise registry.CannotRun(f"{clang} isn't here: tests on the game's objects read its classes with clang (docs/testing.md)") from None
+            raise registry.CannotRun(f"{clang()} isn't here: tests on the game's objects read its classes with clang (docs/testing.md)") from None
         if done.returncode:
             raise RuntimeError(f"the test's glue doesn't compile:\n{native.from_first_error(done.stderr)}")
         self._file = self._line = None
@@ -215,7 +219,7 @@ def _read(glue_file, folder):
     record = folder / "classes.json"
     try:
         was = json.loads(record.read_text())
-        if was["stamp"] == native.stamp(["clang"], [__file__, *was["files"]]):
+        if was["stamp"] == native.stamp([clang()], [__file__, *was["files"]]):
             return was["classes"], was["globals"]
     except (OSError, ValueError, KeyError):
         pass
@@ -223,7 +227,7 @@ def _read(glue_file, folder):
     done = subprocess.run([*native.compiler(), "-MM", str(glue_file)], cwd=ROOT, capture_output=True, text=True)
     files = done.stdout.replace("\\\n", " ").split(": ", 1)[1].split()
     classes = [{k: row[k] for k in ("name", "line", "vtable", "size", "bases", "members", "unkept", "further")} for row in tree.classes.values() if row["placed"]]
-    record.write_text(json.dumps({"stamp": native.stamp(["clang"], [__file__, *files]), "files": files, "classes": classes, "globals": list(tree.globals.values())}))
+    record.write_text(json.dumps({"stamp": native.stamp([clang()], [__file__, *files]), "files": files, "classes": classes, "globals": list(tree.globals.values())}))
     return classes, list(tree.globals.values())
 
 
