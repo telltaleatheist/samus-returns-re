@@ -7,7 +7,7 @@ from harness.differential import Array, Case, Global, Object, differential
 from harness.floats import SPECIAL, bits
 from harness.names import Names
 
-SOURCES = ["src/game/graphics/" + name for name in ("surroundings.cpp", "frame_settings.cpp", "drawer.cpp", "fog.cpp", "color_mixing.cpp", "lights.cpp", "player_light.cpp", "light_in_pass.cpp", "scene_objects.cpp", "bounds.cpp", "object_place.cpp", "flat_objects.cpp")] + ["src/game/math/interpolate.cpp", "src/game/math/matrix.cpp", "src/crt/float_math.cpp", "src/crt/random.cpp", "src/game/math/vector3.cpp", "src/game/math/angles.cpp", "src/game/math/directions.cpp"]
+SOURCES = ["src/game/graphics/" + name for name in ("surroundings.cpp", "frame_settings.cpp", "drawer.cpp", "fog.cpp", "color_mixing.cpp", "lights.cpp", "player_light.cpp", "light_in_pass.cpp", "scene_objects.cpp", "bounds.cpp", "object_place.cpp", "flat_objects.cpp", "camera.cpp")] + ["src/game/math/interpolate.cpp", "src/game/math/matrix.cpp", "src/crt/float_math.cpp", "src/crt/random.cpp", "src/game/base/list.cpp", "src/game/math/vector3.cpp", "src/game/math/angles.cpp", "src/game/math/directions.cpp"]
 COUNT = 11
 SURROUNDINGS, BLOOM_NAME_IS_MADE = 0x0076F28C, 0x00759030
 
