@@ -24,6 +24,7 @@ from harness import instructions  # noqa: E402
 
 HALF = "x86-64"
 OLDEST = (3, 9)
+PART = 1 << 20             # of an output, read at once
 
 
 def find():
@@ -152,12 +153,21 @@ def _programs(test, waits=program.rest):
 def _judge_program(test, arm64, x86_64):
     env = dict(os.environ, MSR_NO_USER_FOLDERS="1", SDL_VIDEO_DRIVER="dummy", SDL_AUDIO_DRIVER="dummy")
     arguments, given = recorded(test)
-    said = [subprocess.run([file, *arguments], stdin=open(given, "rb"), stdout=subprocess.PIPE, cwd=native.ROOT, env=env)
-            for file in (arm64, x86_64)]
-    given.unlink()
-    if any(s.returncode for s in said):
-        return f"exit code {said[0].returncode} as ARM64, {said[1].returncode} as x86-64", ""
-    return compared(test, *(s.stdout for s in said))
+    files = [given.with_name(name) for name in ("output-arm64", "output-x86_64")]
+    try:
+        codes = [run_into(out, [file, *arguments], given, env) for file, out in zip((arm64, x86_64), files)]
+        if any(codes):
+            return f"exit code {codes[0]} as ARM64, {codes[1]} as x86-64", ""
+        return compared(test, *files)
+    finally:
+        for file in (given, *files):
+            file.unlink(missing_ok=True)
+
+
+def run_into(out, command, given, env):
+    """Runs a program with the file `given` as its input and `out` for what it says. Its exit code."""
+    with open(given, "rb") as read, open(out, "wb") as write:
+        return subprocess.run(command, stdin=read, stdout=write, cwd=native.ROOT, env=env).returncode
 
 
 def script_of(test):
@@ -185,24 +195,27 @@ def recorded(test):
 
 
 def compared(test, a, b):
-    """What is wrong with the x86-64 program's output b, None when nothing is, and a note. a: the ARM64 program's."""
+    """What is wrong with the x86-64 program's output, the file b, None when nothing is, and a note. a: the ARM64 program's. Some
+    have hundreds of megabytes, so they are never held whole."""
     if test.x86_64 is not True:
         return _compared_by_script(test, a, b)
-    if a == b:
-        return None, f"the same {len(a)} bytes"
-    at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-    start = at & ~3
-    return f"the output differs from byte {at} of {len(a)}: ARM64, and the original, {_shown(a[start:start + 16])}; x86-64 {_shown(b[start:start + 16])}", ""
+    with open(a, "rb") as one, open(b, "rb") as other:
+        at = 0
+        while (x := one.read(PART)) == (y := other.read(PART)):
+            if not x:
+                return None, f"the same {at} bytes"
+            at += len(x)
+        at += next((i for i, (p, q) in enumerate(zip(x, y)) if p != q), min(len(x), len(y)))
+        shown = []
+        for file in (one, other):
+            file.seek(at & ~3)
+            shown.append(_shown(file.read(16)))
+    return f"the output differs from byte {at} of {a.stat().st_size}: ARM64, and the original, {shown[0]}; x86-64 {shown[1]}", ""
 
 
-def _compared_by_script(test, *outputs):
-    files = [native.BUILD / test.name / name for name in ("output-arm64", "output-x86_64")]
-    for file, output in zip(files, outputs):
-        file.write_bytes(output)
+def _compared_by_script(test, *files):
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", MSR_PROGRAM="", MSR_OUTPUTS=os.pathsep.join(map(str, files)))
     done = subprocess.run([sys.executable, native.ROOT / test.x86_64, *test.arguments], cwd=native.ROOT, env=env, capture_output=True, text=True)
-    for file in files:
-        file.unlink()
     said = (done.stdout + done.stderr).strip()
     return (None, said.splitlines()[-1] if said else "") if done.returncode == 0 else (f"exit code {done.returncode}\n{said[-3000:]}", "")
 
@@ -234,7 +247,7 @@ def _serve():
                 said = {"answer": pickle.dumps(answers_of(test)[question["case"]], protocol=4).hex()}
             else:
                 if at:
-                    at._runs = at._cases = at._answers = None
+                    registry.let_go(at)
                 at, said = test, _instruction_answers(test) if isinstance(test, Instructions) else test.answers()
         except (ModuleNotFoundError, registry.CannotRun) as missing:
             said = {"left out": str(missing)}

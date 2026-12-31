@@ -20,9 +20,11 @@ import os
 from pathlib import Path
 import pickle
 import shlex
+import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import zlib
 
 import test_ledger
@@ -39,10 +41,10 @@ def key_of(test, key):
 
 
 class Sent:
-    """What the PC gets: our sources, and what each test gives our side."""
+    """What the PC gets: our sources, and what each test gives our side. In a file, as that can be hundreds of megabytes."""
 
-    def __init__(self):
-        self._file = io.BytesIO()
+    def __init__(self, file):
+        self._file = file
         self._tar = tarfile.open(fileobj=self._file, mode="w:gz", compresslevel=3)
         for name in filter(None, git("ls-files", "-z", "--recurse-submodules").split("\0")):
             if (ROOT / name).is_file():
@@ -53,9 +55,16 @@ class Sent:
         info.size = len(data)
         self._tar.addfile(info, io.BytesIO(data))
 
-    def whole(self):
+    def add_file(self, name, path):
+        info = tarfile.TarInfo(name)
+        info.size = path.stat().st_size
+        with open(path, "rb") as file:
+            self._tar.addfile(info, file)
+
+    def give(self, to):
         self._tar.close()
-        return self._file.getvalue()
+        self._file.seek(0)
+        shutil.copyfileobj(self._file, to)
 
 
 def start(there, folder, args):
@@ -73,21 +82,33 @@ def start(there, folder, args):
     return pc
 
 
-def ours(test):
-    """The ARM64 program's output for what the test gives it, and that."""
+def ours(test, sent, out):
+    """Puts what the test gives our program into the batch, and what the ARM64 one says to it into the file `out`. The program's arguments."""
     arguments, given = x86_64.recorded(test)
     env = dict(os.environ, MSR_NO_USER_FOLDERS="1", SDL_VIDEO_DRIVER="dummy", SDL_AUDIO_DRIVER="dummy")
-    with open(given, "rb") as file:
-        said = subprocess.run([program.BUILD / test.target, *arguments], stdin=file, stdout=subprocess.PIPE, cwd=ROOT, env=env)
-    data = given.read_bytes()
+    code = x86_64.run_into(out, [program.BUILD / test.target, *arguments], given, env)
+    sent.add_file(f"batch/{test.name}.input", given)
     given.unlink()
-    if said.returncode:
-        raise RuntimeError(f"{test.target} ends with exit code {said.returncode} here")
-    return arguments, data, said.stdout
+    if code:
+        raise RuntimeError(f"{test.target} ends with exit code {code} here")
+    return arguments
+
+
+def unpacked(text, file):
+    """The PC's output for a program, out of its line into a file."""
+    parts = zlib.decompressobj()
+    with open(file, "wb") as out:
+        for at in range(0, len(text), x86_64.PART):         # a multiple of 4, as base64 needs
+            packed = base64.b64decode(text[at:at + x86_64.PART])
+            while packed:
+                out.write(parts.decompress(packed, x86_64.PART))
+                packed = parts.unconsumed_tail
+        out.write(parts.flush())
+    return file
 
 
 def judged(test, key, said, output):
-    """(result, note) for what the PC said of a test."""
+    """(result, note) for what the PC said of a test. output: the file with what the ARM64 program said."""
     if "left_out" in said:
         return "left out", said["left_out"]
     if "wrong" in said:
@@ -95,7 +116,7 @@ def judged(test, key, said, output):
     if isinstance(test, program.Program):
         if said["code"]:
             return "failed", f"exit code {said['code']} there, 0 here"
-        wrong, note = x86_64.compared(test, output, zlib.decompress(base64.b64decode(said["output"])))
+        wrong, note = x86_64.compared(test, output, unpacked(said.pop("output"), output.with_suffix(".pc")))
         return ("failed", wrong) if wrong else ("ok", note)
     if said["inputs"] != key["inputs"]:
         return "failed", "the PC's Python made other inputs from the same test: the two halves can't be compared"
@@ -152,8 +173,14 @@ def main():
         if not os.environ.get(name):
             die(f"{name} isn't set (docs/testing.md, \"Both processors\")")
 
+    with tempfile.TemporaryDirectory() as folder:
+        return batch(args, ledger, tests, due, Path(folder), passed, out)
+
+
+def batch(args, ledger, tests, due, folder, passed, out):
     pc = start(shlex.split(os.environ["MSR_PC"]), os.environ["MSR_PC_FOLDER"], args)
-    sent, asked, outputs, counts = Sent(), [], {}, {"ok": 0, "failed": 0, "left out": out}
+    file = tempfile.TemporaryFile(dir=folder)
+    sent, asked, counts = Sent(file), [], {"ok": 0, "failed": 0, "left out": out}
     commit, dirty = git("rev-parse", "HEAD"), bool(git("status", "--porcelain"))
     machine = None
 
@@ -165,14 +192,14 @@ def main():
                         "when": datetime.datetime.now().isoformat(timespec="seconds"), "reason": args.reason, "forced": args.force})
     for name, (key, _) in due.items():
         if isinstance(tests[name], program.Program):
-            arguments, given, outputs[name] = ours(tests[name])
-            sent.add(f"batch/{name}.input", given)
+            arguments = ours(tests[name], sent, folder / name)
             asked.append({"test": name, "target": tests[name].target, "arguments": arguments})
         else:
             asked.append({"test": name, "inputs": key["inputs"], "answers": key["answers"]})
     sent.add("batch/asked.json", json.dumps({"tests": asked, "jobs": args.jobs, "secs": args.secs}).encode())
     left = set(due)
-    pc.stdin.write(sent.whole())
+    with file:                                       # and then it is gone
+        sent.give(pc.stdin)
     pc.stdin.close()
     for line in pc.stdout:
         said = json.loads(line)
@@ -182,7 +209,10 @@ def main():
             continue
         name = said["test"]
         left.discard(name)
-        note(name, *judged(tests[name], due[name][0], said, outputs.pop(name, None)))
+        note(name, *judged(tests[name], due[name][0], said, folder / name))
+        registry.let_go(tests[name])
+        for made in (folder / name, folder / f"{name}.pc"):
+            made.unlink(missing_ok=True)
     code = pc.wait()
     if left:
         print(f"no answer      {', '.join(sorted(left))}: the PC's side ended, exit code {code}")
@@ -191,4 +221,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if os.environ.pop("MSR_PC_TESTS_CAPPED", None):
+        sys.exit(main())
+    capped = [sys.executable, str(ROOT / "tests/harness/capped.py"), "--mem-gb", "2", "--secs", "7200", "--", sys.executable, *sys.argv]
+    os.execve(sys.executable, capped, dict(os.environ, MSR_PC_TESTS_CAPPED="1"))

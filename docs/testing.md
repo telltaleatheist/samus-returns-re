@@ -145,7 +145,7 @@ tools/pc_tests.py run samus_gaps 'label_*'                # one batch
 - **What the PC needs:** Python 3.9 or later without other modules, CMake, Ninja, SDL3 (`MSR_PC="ssh pc env CMAKE_PREFIX_PATH=..."` when it stands
   apart), a C++20 compiler (`CXX` names one). Tests on the game's objects read our classes with `clang++` (`MSR_CLANG`), so without it they are `left out`.
 - **Its limits:** 4 files compiled at once (`--jobs`), 6 GB for everything together (`--mem-gb`), 300 seconds a program
-  (`--secs`), an hour for a batch (`--limit`). It opens no window and makes no sound.
+  (`--secs`), an hour for a batch (`--limit`). It opens no window and makes no sound. On the Mac's side a batch has 2 GB for all of it, as every run.
 - **One batch at a time** runs in a folder there: a second one is refused at once, and nothing is recorded. The lock ends with the last program of
   the batch, however that ends.
 - **`left out`** is also a test whose ARM64 half hasn't passed on this code, and one that wants a module that Python lacks. That is never counted or recorded as passed.

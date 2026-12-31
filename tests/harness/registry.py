@@ -1,5 +1,6 @@
 """The tests there are, and what the ledger counts of a file."""
 import ast
+import gc
 import hashlib
 import importlib.util
 from pathlib import Path
@@ -39,6 +40,13 @@ def tests(may_lack=()):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()[:20]
+
+
+def let_go(test):
+    """Forgets a test's cases and answers when it is done: hundreds of tests' don't fit under the cap together."""
+    for held in ("_cases", "_runs", "_answers", "_layouts"):
+        vars(test).pop(held, None)
+    gc.collect()
 
 
 def python_text(file):
