@@ -74,15 +74,29 @@ class Capped:
         self._seen.update({pid: rows[pid][3] for pid in family})
         return {pid: max(rows[pid][2], footprint_kb(pid)) for pid in family}
 
+    def _at_work(self, family):
+        """What the family is doing, for the reason why it is killed: whether it was building or a program stood still shows in whose processor time went by."""
+        out = subprocess.run(["ps", "-axww", "-o", "pid=,state=,time=,command="], capture_output=True, text=True, errors="replace", env=dict(os.environ, LC_ALL="C")).stdout
+        found = []
+        for pid, state, spent, command in (line.split(None, 3) for line in out.splitlines() if len(line.split(None, 3)) == 4):
+            if int(pid) in family:
+                words = command.split()
+                script = next((w for w in words[1:] if w.endswith(".py")), None)
+                found.append((family[int(pid)], f"{os.path.basename(script or words[0])} ({state} {spent}, {family[int(pid)] / 1048576:.2f} GB)"))
+        found.sort(reverse=True)
+        return "; at work were " + ", ".join(text for _, text in found[:6]) if found else ""
+
     def _watch(self):
         while self.process.poll() is None:
-            gb = sum(self._family().values()) / 1048576
+            family = self._family()
+            gb = sum(family.values()) / 1048576
             self.peak_gb = max(self.peak_gb, gb)
             if gb > self.mem_gb:
                 self.why = f"killed: {gb:.2f} GB of memory, over the {self.mem_gb:g} GB cap"
             elif time.monotonic() - self._last > self.secs:
                 self.why = f"killed: over the {self.secs:g} s limit"
             if self.why:
+                self.why += self._at_work(family)
                 self.kill()
                 return
             time.sleep(0.25)

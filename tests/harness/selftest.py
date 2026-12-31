@@ -1024,6 +1024,8 @@ class TheCap(unittest.TestCase):
     def test_over_the_time(self):
         code, said = self.capped("--secs", "1", "--", sys.executable, "-c", self.HOLDS, "1", "30")
         self.assertEqual(code, 124, said)
+        code, said = self.capped("--secs", "2", "--", "sh", "-c", "sleep 30; exit 3")
+        self.assertRegex(said, r"over the 2 s limit; at work were .*\bsleep \(S\S* \S+, 0\.\d\d GB\)")
 
     def test_the_program_s_own_end(self):
         self.assertEqual(self.capped("--", "sh", "-c", "exit 3")[0], 3)

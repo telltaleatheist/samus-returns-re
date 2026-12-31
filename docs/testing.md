@@ -36,7 +36,8 @@ build/venv/bin/python tools/test_ledger.py run --all --reason "..." # everything
 - A test's result is recorded as it ends. A run that is stopped keeps what it finished.
 - Every run has a memory cap (`--mem-gb`, default 2) over everything it starts, compilers and programs included, and a
   time limit for each test (`--secs`, default 300). Past either, the whole family of processes is killed and the test at
-  hand fails. A test that crashes fails alone; the others go on. On macOS the cap counts a process's footprint, so memory
+  hand fails. The reason names what was at work then, with its state, processor time and memory: a compiler, or a program
+  that stood still or turned in circles. A test that crashes fails alone; the others go on. On macOS the cap counts a process's footprint, so memory
   on the graphics card and what was swapped out, too, which `ps` doesn't show.
 - A program run by hand, a probe that saves pictures above all, goes under the same cap:
   `MSR_PICTURES=<folder> python3 tests/harness/capped.py --mem-gb 2 --secs 200 -- build/samus_in_play_probe`.
