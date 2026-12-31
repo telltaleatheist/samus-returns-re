@@ -253,8 +253,9 @@ program("input_part", target="input_part_probe", script="tests/world/input_part.
 
 MOVEMENTS = dict(target="movements_probe", script="tests/world/movements.py")
 MOVEMENT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "shapes", "lines", "finds", "ways", "moves", "colliders"))]
-program("movements", **MOVEMENTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
-program("stands", **MOVEMENTS, arguments=["stands"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
+UNCOUNTED_FILES = [*MOVEMENT_FILES, "tests/harness/uncounted.py"]
+program("movements", **MOVEMENTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
+program("stands", **MOVEMENTS, arguments=["stands"], needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
 program("damage", target="damage_probe", script="tests/world/damage.py", needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("spin_attack", target="spin_attack_probe", script="tests/world/spin_attack.py", needs=["MSR_CODE_BIN"], files=["tests/world/damage.py", *MOVEMENT_FILES])
 program("enemy_contacts", target="enemy_movement_probe", script="tests/world/enemy_contacts.py", needs=["MSR_CODE_BIN"], files=["tests/world/enemy_movement.py", *MOVEMENT_FILES])
@@ -262,17 +263,17 @@ program("ground_steps", target="enemy_movement_probe", script="tests/world/groun
         files=["tests/world/enemy_movement.py", *MOVEMENT_FILES, "tests/world/enemy_contacts.py"])
 program("side_steps", target="enemy_movement_probe", script="tests/world/side_steps.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/enemy_movement.py", *MOVEMENT_FILES, "tests/world/enemy_contacts.py", "tests/world/ground_steps.py"])
-program("movements_real", **MOVEMENTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])
-program("samus_falls", **MOVEMENTS, arguments=["samus"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
-program("moves_in_water", **MOVEMENTS, arguments=["water"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
-program("player_changes", **MOVEMENTS, arguments=["changes"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
-program("ball_rolls", **MOVEMENTS, arguments=["ball"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
-program("ball_in_level", **MOVEMENTS, arguments=["ball_level"], needs=["MSR_CODE_BIN"], files=[*MOVEMENT_FILES, "tests/world/blocks.py"])
-program("spider_ball", **MOVEMENTS, arguments=["spider"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
-program("samus_on_blocks", **MOVEMENTS, arguments=["blocks"], needs=["MSR_CODE_BIN"], files=[*MOVEMENT_FILES, "tests/world/blocks.py"])
-program("samus_breaks_blocks", **MOVEMENTS, arguments=["breaks"], needs=["MSR_CODE_BIN"], files=[*MOVEMENT_FILES, "tests/world/blocks.py"])
-program("samus_starts", **MOVEMENTS, arguments=["starts"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
-program("samus_falls_in_levels", **MOVEMENTS, arguments=["samus_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])
+program("movements_real", **MOVEMENTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*UNCOUNTED_FILES, "tools/packs.py"])
+program("samus_falls", **MOVEMENTS, arguments=["samus"], needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
+program("moves_in_water", **MOVEMENTS, arguments=["water"], needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
+program("player_changes", **MOVEMENTS, arguments=["changes"], needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
+program("ball_rolls", **MOVEMENTS, arguments=["ball"], needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
+program("ball_in_level", **MOVEMENTS, arguments=["ball_level"], needs=["MSR_CODE_BIN"], files=[*UNCOUNTED_FILES, "tests/world/blocks.py"])
+program("spider_ball", **MOVEMENTS, arguments=["spider"], needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
+program("samus_on_blocks", **MOVEMENTS, arguments=["blocks"], needs=["MSR_CODE_BIN"], files=[*UNCOUNTED_FILES, "tests/world/blocks.py"])
+program("samus_breaks_blocks", **MOVEMENTS, arguments=["breaks"], needs=["MSR_CODE_BIN"], files=[*UNCOUNTED_FILES, "tests/world/blocks.py"])
+program("samus_starts", **MOVEMENTS, arguments=["starts"], needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
+program("samus_falls_in_levels", **MOVEMENTS, arguments=["samus_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*UNCOUNTED_FILES, "tools/packs.py"])
 
 SHOTS = dict(target="shots_probe", script="tests/world/shots.py")
 SHOT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "shapes", "lines", "colliders"))]
@@ -300,13 +301,13 @@ program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_C
 program("phase_drift", target="phase_drift_probe", script="tests/world/phase_drift.py", needs=["MSR_CODE_BIN"],
         files=[*TANKS_NOTED, "tests/harness/original.py", *(f"tests/world/{each}" for each in ("sub_areas.py", "life.py", "abilities.py", "panels_noted.py", "sounds_noted.py", "sounds_noted.h"))])
 program("beam_burst", target="beam_burst_probe", script="tests/world/beam_burst.py", needs=["MSR_CODE_BIN"], files=[*TANKS_NOTED, "tests/harness/original.py", *(f"tests/world/{each}.py" for each in ("sub_areas", "guns", "sounds_noted"))])
-program("grapple_beam", target="grapple_beam_probe", script="tests/world/grapple_beam.py", needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
-program("samus_pulls", target="samus_pulls_probe", script="tests/world/samus_pulls.py", needs=["MSR_CODE_BIN"], files=["tests/world/grapple_beam.py", *MOVEMENT_FILES])
-program("samus_hangs_at_points", target="samus_pulls_probe", script="tests/world/samus_hangs_at_points.py", needs=["MSR_CODE_BIN"], files=["tests/world/grapple_beam.py", "tests/world/samus_pulls.py", *MOVEMENT_FILES])
+program("grapple_beam", target="grapple_beam_probe", script="tests/world/grapple_beam.py", needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
+program("samus_pulls", target="samus_pulls_probe", script="tests/world/samus_pulls.py", needs=["MSR_CODE_BIN"], files=["tests/world/grapple_beam.py", *UNCOUNTED_FILES])
+program("samus_hangs_at_points", target="samus_pulls_probe", script="tests/world/samus_hangs_at_points.py", needs=["MSR_CODE_BIN"], files=["tests/world/grapple_beam.py", "tests/world/samus_pulls.py", *UNCOUNTED_FILES])
 program("grapple_moves", target="grapple_moves_probe", script="tests/world/grapple_moves.py", needs=["MSR_CODE_BIN"],
-        files=["tests/world/grapple_beam.py", "tests/world/samus_pulls.py", *MOVEMENT_FILES])
+        files=["tests/world/grapple_beam.py", "tests/world/samus_pulls.py", *UNCOUNTED_FILES])
 program("samus_swings", target="samus_pulls_probe", script="tests/world/samus_swings.py", needs=["MSR_CODE_BIN"],
-        files=["tests/world/grapple_beam.py", "tests/world/samus_pulls.py", "tests/world/samus_hangs_at_points.py", *MOVEMENT_FILES])
+        files=["tests/world/grapple_beam.py", "tests/world/samus_pulls.py", "tests/world/samus_hangs_at_points.py", *UNCOUNTED_FILES])
 program("pieces", target="pieces_probe", script="tests/world/pieces.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("drops", target="drops_probe", script="tests/world/drops.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("drop_directions", target="drop_directions_probe", script="tests/world/drop_directions.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
@@ -657,7 +658,7 @@ ACTIONS_FILES = ["tests/world/actor_files.py", "tests/harness/original.py", "too
 program("actions", **ACTIONS, needs=["MSR_CODE_BIN"], files=ACTIONS_FILES)
 program("actions_real", **ACTIONS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ACTIONS_FILES)
 
-WALKS = dict(target="movements_probe", script="tests/world/samus_walks.py", files=[*MOVEMENT_FILES, *ACTIONS_FILES, "tests/world/movements.py", "tests/world/actions.py"])
+WALKS = dict(target="movements_probe", script="tests/world/samus_walks.py", files=[*UNCOUNTED_FILES, *ACTIONS_FILES, "tests/world/movements.py", "tests/world/actions.py"])
 program("samus_walks", **WALKS, arguments=["drawn"], needs=["MSR_CODE_BIN"])
 program("samus_in_water", **WALKS, arguments=["water"], needs=["MSR_CODE_BIN"])
 program("samus_jumps", **WALKS, arguments=["jumps"], needs=["MSR_CODE_BIN"])

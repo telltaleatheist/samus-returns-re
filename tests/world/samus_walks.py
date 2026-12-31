@@ -50,6 +50,7 @@ sys.path[:0] = [str(ROOT / each) for each in ("tests", "tools", "tests/graphics"
 import ctypes  # noqa: E402
 import unicorn  # noqa: E402
 import harness.original as harness  # noqa: E402
+from harness.uncounted import without_count  # noqa: E402
 
 SHARED = {}
 
@@ -70,6 +71,7 @@ import sounds_noted  # noqa: E402
 from movements import Both, SAMUS, a_box, a_file, a_floor, floats, found, guest, made_up_samus, real, start, stick, word  # noqa: E402
 
 files, trees = actions.files, actions.trees
+without_count(files.uc)
 files.HEAP = harness.MEMORY + 0x500000                          # below it the movement's
 files.STACK_TOP = actions.steps.scene.animations.STACK_TOP = harness.STACK_TOP - 0x10000                   # and above it, while the movement waits
 SPOT = files.SCRATCH + 0x7F0

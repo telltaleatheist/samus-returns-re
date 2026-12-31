@@ -24,6 +24,9 @@ import lines  # noqa: E402
 import moves  # noqa: E402
 import space  # noqa: E402
 from space import guest, uc, word  # noqa: E402
+from harness.uncounted import without_count  # noqa: E402
+
+without_count(uc)
 
 S0 = guest.arm.UC_ARM_REG_S0
 MUZZLE, SHOWN_MUZZLE = 0x70815C, 0x708148

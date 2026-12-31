@@ -43,6 +43,12 @@ build/venv/bin/python tools/test_ledger.py run --all --reason "..." # everything
 - A crash is named by its signal and ends the program at once, so that macOS doesn't hold it for a crash report. The worker does it for
   differential tests; every test program has it built in (`tests/harness/quiet_crash.cpp`, put there by `CMakeLists.txt`; not on Windows).
 
+- **Unicorn told to count instructions stops at each of them.** The tests of how Samus, the ball and creatures move, and of the Grapple Beam in her
+  hand, run without that (`tests/harness/uncounted.py`): 2 to 45 seconds each, mostly three times as fast. An original that never returns then ends at
+  the time limit.
+- **Every test compiles hundreds of files though nothing changed,** a minute or two each time: the build folder's `.ninja_deps` is damaged, as two
+  `ninja` that write there at once can leave it. `ninja` then says "premature end of file; recovering" at each start. `ninja -C build -t recompact` mends it.
+
 ## Do the others still build?
 
 A test runs only when its own code changed, so a change can stop another test from building and nobody sees it. After a change

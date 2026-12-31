@@ -24,7 +24,9 @@ import colliders  # noqa: E402
 import space  # noqa: E402
 import sounds_noted  # noqa: E402
 from space import bits, byte, guest, uc, word, words  # noqa: E402
+from harness.uncounted import without_count  # noqa: E402
 
+without_count(uc)
 STAND_IN, LANDED, HIT = guest.RETURN + 0x900, guest.RETURN + 0x904, guest.RETURN + 0x908
 PURE, STEP_COUNT = 0x107CBB, 0x7049FC
 TAGS = (0x1ED38C, 0x1ED304, 0x5B33F8, 0x353AF8, 0x35153C)      # of the action: no, none; and actions started
