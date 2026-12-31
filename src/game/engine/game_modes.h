@@ -193,6 +193,7 @@ class CreditsMode : public GameMode {
  public:
     static constexpr uint32_t k3dsSize = 0x16C;
     static constexpr size_t kLines = 40;                // used again and again
+    static constexpr uint16_t kNoPicture = 0xFFFF;
 
     // One of the names, white on black: the letters, and the same in black a little lower.
     struct Line {
@@ -220,7 +221,7 @@ class CreditsMode : public GameMode {
     float m_seconds_left = -1;                          // +0x20, until they are over; below 0: not yet
     // +0x24 not kept, 8 bytes: two numbers, 0
     float m_skip_seconds = -1;                          // +0x2C, in which a second START ends them
-    // +0x30 not kept, 4 bytes: the time played
+    float m_time = -1;                                  // +0x30, that she took, in seconds; below 0: the game's
     float m_first_wait = 0;                             // +0x34, seconds since the first scene was put up
     CreditsScenes m_scenes;                             // ours alone: the scenes behind the names, with all that follows up to +0xD8
     // +0x38 not kept, 20 bytes: those: m_scenes
@@ -234,14 +235,21 @@ class CreditsMode : public GameMode {
     bool m_can_be_skipped = false;                      // +0xDE
     bool m_has_music = false;                           // +0xDF
     float m_seconds = 0;                                // +0xE0, since they began
-    // +0xE4 not kept, 1 byte: the picture's
+    // +0xE4 not kept, 1 byte: whether the scenes made the camera, which nothing was seen to read
     bool m_names_are_over = false;                      // +0xE5
     bool m_has_stepped = false;                         // +0xE6, in the scenes' level
-    // +0xE7 not kept, 9 bytes: which picture of Samus comes at the end
+    bool m_shows_time = false;                          // +0xE7, over the picture
+    bool m_as_hard = false;                             // +0xE8, this and the next three: what Samus looks like in it
+    bool m_as_fusion = false;                           // +0xE9
+    bool m_as_zero = false;                             // +0xEA
+    bool m_without_helmet = false;                      // +0xEB
+    bool m_hard_asked = false;                          // +0xEC, as if it had been played so
+    bool m_fusion_asked = false;                        // +0xED
+    uint16_t m_picture = 0;                             // +0xEE, which of the nine; kNoPicture: by time and mode. The original doesn't set it here
     StringId m_level_before;                            // +0xF0
     StringId m_scenario_before;                         // +0xF4
     bool m_shows_picture = false;                       // +0xF8, the end is a picture of Samus
-    // +0xFC not kept, 4 bytes: the picture's
+    // +0xFC not kept, 4 bytes: nothing was seen to read it
     CSprite* m_cover = nullptr;                         // +0x100, black, between the scenes and the names
     CSprite* m_background = nullptr;                    // +0x104, this and the next on the lower screen
     CSprite* m_logo = nullptr;                          // +0x108
@@ -251,7 +259,13 @@ class CreditsMode : public GameMode {
     bool m_cover_comes = false;                         // +0x11C
     bool m_cover_goes = false;                          // +0x11D
     float m_cover_seconds = 0;                          // +0x120
-    // +0x124 not kept, 28 bytes: the picture's
+    bool m_goes_to_picture = false;                     // +0x124, past the names, once it is dark
+    // +0x128 not kept, 4 bytes: who is in the picture: m_scenes.m_alone
+    int32_t m_letters = 0;                              // +0x12C, of the line above the time
+    float m_picture_seconds = 0;                        // +0x130
+    CLabel* m_clear_time = nullptr;                     // +0x134
+    CLabel* m_time_text = nullptr;                      // +0x138
+    CLabel* m_see_you = nullptr;                        // +0x13C
     // +0x140 not kept, 16 bytes: a list of the lines: m_lines
     // +0x150 not kept, 4 bytes, the allocator: of the lines
     // +0x154 not kept, 4 bytes: the list's
@@ -261,6 +275,7 @@ class CreditsMode : public GameMode {
     bool m_end_was_told = false;                        // +0x160
     bool m_shows_skip = false;                          // +0x161
     ObjectRef m_skip_text;                              // +0x164, null unless it is there
+    uint8_t m_picture_step = 0;                         // +0x168, of step_picture
 
  private:
     void make_widgets();                                // @ 0x00263B24
@@ -272,6 +287,13 @@ class CreditsMode : public GameMode {
     void step_scenes(float delta);                      // @ 0x0025FD58
     void end();                                         // @ 0x00262B38
     void go_on();                                       // @ 0x0025E624
+    // In credits_ending.cpp:
+    void make_ending_widgets();
+    void choose_picture();
+    uint16_t picture_number() const;                    // @ 0x005A4018
+    void take_picture_apart();                          // @ 0x00262C88
+    void show_reward();                                 // @ 0x00260AC4
+    void step_picture(float delta);                     // @ 0x0025EA80
 };
 
 // vtable 0x006CE8D0

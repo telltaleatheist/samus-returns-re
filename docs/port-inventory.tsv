@@ -5541,7 +5541,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002348D0	116	8			lua	high	in the script function table 006C6BE8			
 00234944	116	16			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_reveal_tiles_mode	script_calls	
 002349B8	80	8			lua	high	in the script function table 006C6BE8			
-00234A08	336	48			lua	high	in the script function table 006C6BE8	src/game/script/credits_functions.cpp	credits_in_play, credits_names	
+00234A08	336	48			lua	high	in the script function table 006C6BE8	src/game/script/credits_functions.cpp	credits_ending, credits_in_play, credits_names	
 00234B58	36	4			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp reset	script_calls	
 00234B7C	868	68			lua	high	in the script function table 006C6B0C	src/game/script/object_type.cpp	script_calls	
 00234EE0	204	36			lua	high	in the script function table 006C6B0C	src/game/script/object_type.cpp	script_calls	
@@ -6344,30 +6344,30 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025E2E4	832	24		926	gui	high	file 926: reads its variable 0075FA04	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 0025E624	360	36		926	gui	high	file 926: between 0025E2E4 and 0025E95C	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 0025E78C	4			926	gui	high	file 926: between 0025E2E4 and 0025E95C			
-0025E790	460	28		926	gui	high	file 926: between 0025E2E4 and 0025E95C	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
+0025E790	460	28		926	gui	high	file 926: between 0025E2E4 and 0025E95C	src/game/engine/credits_mode.cpp	credits_ending, credits_in_play, credits_names	
 0025E95C	292	12		926	gui	high	file 926: reads its variable 0079BB18	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
-0025EA80	2152	140		926	gui	high	file 926: reads its variable 0079BB18			
+0025EA80	2152	140		926	gui	high	file 926: reads its variable 0079BB18	src/game/engine/credits_ending.cpp	credits_ending, credits_in_play	
 0025F2E8	2148	172		926	gui	high	file 926: between 0025EA80 and 0025FD58	src/game/engine/credits_scenes.cpp	credits_in_play, credits_scenes	
 0025FB4C	524			926	gui	high	file 926: between 0025EA80 and 0025FD58	src/game/engine/credits_scenes.cpp	credits_in_play, credits_scenes	
-0025FD58	1148	68		926	gui	high	file 926: reads its variable 0079BB18	src/game/engine/credits_mode.cpp	credits_in_play, credits_scenes	
+0025FD58	1148	68		926	gui	high	file 926: reads its variable 0079BB18	src/game/engine/credits_mode.cpp	credits_ending, credits_in_play, credits_scenes	
 002601D4	8		create	926	gui	high	class 0079BBAC: create			
 002601DC	1752	724	fields	926	gui	high	class 0079BBAC: fields	src/game/tunables/world_tunables.cpp CTunableCredits::declare	registrations	
 002608B4	16			926	gui	high	class 0079BBAC: vtable			
 002608C4	512	28		926	gui	high	file 926: between 002608B4 and 00260AC4	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
-00260AC4	1108	180		926	gui	high	file 926: reads its variable 0075F9C0			
+00260AC4	1108	180		926	gui	high	file 926: reads its variable 0075F9C0	src/game/engine/credits_ending.cpp	credits_ending, credits_in_play	
 00260F18	3016	108			gui	high	read: ammunition text	src/game/engine/credits_scenes.cpp	credits_in_play, credits_scenes	
 00261AE0	52	4			gui	likely	related code 1.00, strength 2.0: neighbors	src/game/world/level_loading_steps.cpp	credits_in_play	
-00261B14	2292	144			gui	high	read: the credits and rewards scenes			
+00261B14	2292	144			gui	high	read: the credits and rewards scenes	src/game/engine/credits_ending.cpp	credits_ending, credits_in_play	
 00262408	1372	180		818	gui	high	file 818: reads its variable 00795E04	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 00262964	468	8			gui	likely	related code 0.94, strength 2.8: callers, neighbors	src/game/camera/camera_component.cpp	credits_in_play, credits_scenes	
 00262B38	336	28			gui	likely	related code 1.00, strength 2.9: callers, neighbors	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
-00262C88	212	36			gui	likely	related code 1.00, strength 2.3: callers, neighbors			
+00262C88	212	36			gui	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/engine/credits_ending.cpp	credits_ending, credits_in_play	
 00262D5C	316	8			gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
 00262E98	896	56		926	gui	high	file 926: reads its variable 0079BB18	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
-00263218	1812	148		926	gui	high	file 926: reads its variable 0079BC4C	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
-0026392C	496	64		926	gui	high	file 926: between 00263218 and 00263B24	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
+00263218	1812	148		926	gui	high	file 926: reads its variable 0079BC4C	src/game/engine/credits_mode.cpp	credits_ending, credits_in_play, credits_names	
+0026392C	496	64		926	gui	high	file 926: between 00263218 and 00263B24	src/game/engine/credits_mode.cpp	credits_ending, credits_in_play, credits_names	
 00263B1C	8			926	gui	high	file 926: between 00263218 and 00263B24	src/game/engine/game_modes.cpp		
-00263B24	2932	236		926	gui	high	file 926: reads its variable 0079BB88	src/game/engine/credits_mode.cpp	credits_in_play, credits_names	
+00263B24	2932	236		926	gui	high	file 926: reads its variable 0079BB88	src/game/engine/credits_mode.cpp	credits_ending, credits_in_play, credits_names	
 00264698	4				gui	weak	related code 0.75, strength 1.0: neighbors			
 0026469C	16				gui	weak	related code 0.80, strength 2.0: vtable, neighbors			
 002646AC	472	8			unknown	none	no evidence			
@@ -18311,7 +18311,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A3FF4	12	4	returns constant	901	enemies	high	class 0079A700: vtable			
 005A4000	12	4	returns constant	117	graphics-engine	high	class 0077A0A8: vtable			
 005A400C	12	4	returns constant	926	gui	high	class 0079BBAC: vtable			
-005A4018	248	4			gui	weak	related code 0.71, strength 2.5: callers, neighbors			
+005A4018	248	4			gui	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/engine/credits_ending.cpp	credits_ending, credits_in_play	
 005A4110	160			379	enemies	high	class 00783DC8: vtable			
 005A41B0	4			379	enemies	high	class 00783DC8: vtable			
 005A41B4	72	4		379	enemies	high	class 00783DC8: vtable			

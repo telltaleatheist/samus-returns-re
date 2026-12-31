@@ -46,3 +46,5 @@ program("credits_names", target="credits_names_probe", script="tests/script/cred
         files=["tests/harness/original.py", "tests/script/menu_scripts.py", "tests/script/script_calls.py"], needs=["MSR_CODE_BIN"])
 program("credits_scenes", target="credits_names_probe", script="tests/script/credits_scenes.py",
         files=["tests/harness/original.py", "tests/script/credits_names.py", "tests/script/menu_scripts.py", "tests/script/script_calls.py", "tests/world/made_cameras.py"], needs=["MSR_CODE_BIN"])
+program("credits_ending", target="credits_names_probe", script="tests/script/credits_ending.py",
+        files=["tests/harness/original.py", "tests/script/credits_names.py", "tests/script/credits_scenes.py", "tests/script/menu_scripts.py", "tests/script/script_calls.py", "tests/world/made_cameras.py"], needs=["MSR_CODE_BIN"])

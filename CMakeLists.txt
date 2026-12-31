@@ -170,6 +170,7 @@ add_library(msr_game STATIC
   src/game/engine/game_steps.cpp
   src/game/engine/main_loop.cpp
   src/game/engine/credits_mode.cpp
+  src/game/engine/credits_ending.cpp
   src/game/engine/credits_scenes.cpp
   src/game/engine/main_menu_mode.cpp
   src/game/engine/menu_modes.cpp

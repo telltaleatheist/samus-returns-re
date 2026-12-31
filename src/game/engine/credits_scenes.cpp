@@ -145,35 +145,46 @@ void CreditsScenes::begin() {
     EntityLists& lists = game_entities();
     if (!lists.camera()) make_camera_entity(lists, "MainCamera");
     if (!g_actor_classes) return;
+    const auto make = [this, &lists](const StringId& actor, const char* file, const char* name) {
+        if (made(actor)) return;
+        CCharClass* const its = g_actor_classes->use(actor, file);
+        if (!its) return;                            // FIX (A): the original reads through null
+        CEntity* const entity = make_entity(lists, name, its, kBeginsPlay | kFlag118);
+        g_actor_classes->let_go(*its);
+        if (!entity) return;
+        entity->show(false);
+        m_made.emplace_back(actor, entity);
+    };
     for (const Scene& scene : m_scenes)
-        for (const Actor& each : scene.m_actors) {
-            if (std::ranges::find(m_made, each.m_name, &std::pair<StringId, CEntity*>::first) != m_made.end()) continue;
-            CCharClass* const its = g_actor_classes->use(each.m_name, each.m_file.c_str());
-            if (!its) continue;                      // FIX (A): the original reads through null
-            CEntity* const entity = make_entity(lists, each.m_name.c_str(), its, kBeginsPlay | kFlag118);
-            g_actor_classes->let_go(*its);
-            if (!entity) continue;
-            entity->show(false);
-            m_made.emplace_back(each.m_name, entity);
-        }
+        for (const Actor& each : scene.m_actors)
+            make(each.m_name, each.m_file.c_str(), each.m_name.c_str());
+    make(StringId(kRewardSamus), "actors/characters/samusrewards/charclasses/samusrewards.bmsad", "REWARDS_SAMUS");
+    make(StringId(kZeroSamus), "actors/characters/samuszerorewards/charclasses/samuszerorewards.bmsad", "REWARDS_ZERO_SAMUS");
+}
+
+CEntity* CreditsScenes::made(const StringId& name) const {
+    const auto its = std::ranges::find(m_made, name, &std::pair<StringId, CEntity*>::first);
+    return its == m_made.end() ? nullptr : its->second;
 }
 
 void CreditsScenes::hide() {
+    if (m_alone) m_alone->show(false);
+    m_alone = nullptr;
     for (CEntity* const each : m_shown) each->show(false);
     m_shown.clear();
 }
 
 void CreditsScenes::put_up(int32_t number) {
     static const StringId kTree("system/animtrees/base.bmsat");   // @ 0x0075F9C0
-    if (number >= count()) return;
+    if (number < 0 || number >= count()) return;
     hide();
     const Scene& scene = m_scenes[static_cast<size_t>(number)];
     m_turned = scale_matrix(1, 1, 1);
     choose_look(scene.m_look, true, false);
     for (const Actor& each : scene.m_actors) {
-        const auto made = std::ranges::find(m_made, each.m_name, &std::pair<StringId, CEntity*>::first);
-        if (made == m_made.end()) continue;
-        CEntity& entity = *made->second;
+        CEntity* const its = made(each.m_name);
+        if (!its) continue;
+        CEntity& entity = *its;
         m_shown.push_back(&entity);
         entity.place.put_at({0, 0, 0});
         entity.was_placed = true;
@@ -188,10 +199,10 @@ void CreditsScenes::put_up(int32_t number) {
     look_at(scene);
 }
 
-void CreditsScenes::step(int32_t number, float delta) {
+void CreditsScenes::step(int32_t number, float delta, bool stick_counts) {
     if (number < 0 || number >= count()) return;
     const Scene& scene = m_scenes[static_cast<size_t>(number)];
-    const PadDevice* const pad = g_input_devices ? &g_input_devices->m_pad : nullptr;
+    const PadDevice* const pad = stick_counts && g_input_devices ? &g_input_devices->m_pad : nullptr;
     const float aside = pad ? pad->value(kInputStickX) : 0, up = pad ? pad->value(kInputStickY) : 0;
     const Matrix wanted = product(turn_about(scene.m_right, scene.m_most_up * up), turn_about(scene.m_up, -(aside * scene.m_most_aside)));
     if (!is_like(m_turned, wanted)) m_turned = turned_between(m_turned, wanted, delta * 30 * (1.0f / 60));

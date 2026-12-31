@@ -1,21 +1,26 @@
-// The game itself, without a window, with the credits of its end: the script of the surface asks for them, all the names go by from below to above in their order, with the script's small scenes behind them one after the other, whose actors turn with the stick, START does nothing, and at the end the surface is there again,
-// without a player. For a file that was finished before, START once shows how to skip them, and twice within two seconds ends them.
+// The game itself, without a window, with the credits of its end: the script of the surface asks for them, all the names go by from below to above in their order, with the script's small scenes behind them one after the other, whose actors turn with the stick, START does nothing. In the last scene
+// Samus runs, her time comes letter by letter, she is seen as she earned it, and a button brings back the surface, without a player. For a file that was finished before, START once shows how to skip the names, and twice within two seconds goes to the picture; so each of the nine is seen.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "by_keys.h"
 
 #include <set>
 #include <utility>
 
+#include "game/camera/animated_camera.h"
+#include "game/camera/camera_component.h"
 #include "game/engine/credits_scenes.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
 #include "game/graphics/held_model.h"
+#include "game/graphics/model_object.h"
 #include "game/graphics/surroundings.h"
 #include "game/menus/label.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/sprite.h"
 #include "game/menus/stage.h"
 #include "game/text/texts.h"
+#include "game/tunables/world_tunables.h"
+#include "game/world/actor_actions.h"
 #include "game/world/animation_component.h"
 #include "game/world/samus_model.h"
 #include "upgrades/one_view.h"
@@ -181,6 +186,105 @@ void look_at_scenes() {
     }
 }
 
+// What is seen of Samus at the end, for one picture after the other.
+struct Ending {
+    std::vector<std::string> did;                    // the actions, in their order
+    std::vector<std::string> filmed;
+    int32_t letters = 0;
+    bool one_by_one = true, camera_moves = false, alone = true;
+    std::map<int, uint32_t> since;                   // each of its steps
+    Vector3 eye;
+} ending;
+
+void look_at_ending(uint32_t since) {
+    const CreditsMode& mode = credits();
+    if (!mode.m_picture_step) return;
+    ending.since.emplace(mode.m_picture_step, since);
+    const CEntity* const samus = mode.m_scenes.m_alone;
+    if (!samus) return;
+    const auto* const plays = dynamic_cast<const CAnimationComponent*>(samus->way(Way::kAnimation));
+    const Action* const action = plays ? plays->action_in("FullBody") : nullptr;
+    if (action && (ending.did.empty() || ending.did.back() != action->name.c_str())) ending.did.push_back(action->name.c_str());
+    const CCameraComponent& camera = *game_camera(game_entities());
+    for (const auto* const each : camera.m_controllers)
+        if (const auto* const film = dynamic_cast<const CAnimatedCameraCtrl*>(each); film && !film->m_file.empty())
+            if (const std::string file = film->m_file.c_str(); ending.filmed.empty() || ending.filmed.back() != file) ending.filmed.push_back(file);
+    const Vector3 eye = camera.m_camera->m_object.place();
+    ending.camera_moves |= ending.since.size() > 1 && std::fabs(eye.x - ending.eye.x) + std::fabs(eye.y - ending.eye.y) + std::fabs(eye.z - ending.eye.z) > 0.01f;
+    ending.eye = eye;
+    ending.one_by_one &= mode.m_letters == ending.letters || mode.m_letters == ending.letters + 1;
+    ending.letters = mode.m_letters;
+    for (const auto& [name, entity] : mode.m_scenes.m_made)
+        if (const CModelUpdaterComponent* const looks = looks_of(*entity); looks && looks->m_held && looks->is_enabled) ending.alone &= looks->m_held->m_object.m_shown == (entity == samus);
+}
+
+bool part_is_shown(const CModelUpdaterComponent& looks, const char* name) {
+    const auto& model = *looks.m_held->m_object.m_item->model();
+    for (const ObjectMeshId& each : model.m_ids)
+        if (each.m_name == StringId(name)) return each.m_shown;
+    return false;
+}
+
+// Three modes with three times each: the model's name in the actor's file, and whether it has a helmet to take off.
+struct Picture {
+    const char* mode;
+    const char* action;
+    const char* model;
+    int time;                                        // 0 a slow one, 1 without the helmet, 2 in the Zero Suit
+};
+const Picture kPictures[] = {
+    {"", "rewardnormal01", "Gravity", 0}, {"", "rewardnormal02", "Gravity", 1}, {"", "rewardnormal03", "Zero", 2},
+    {"HARD", "rewardhard01", "Justin", 0}, {"HARD", "rewardhard02", "Justin", 1}, {"HARD", "rewardhard03", "JustinBailey", 2},
+    {"FUSION", "rewardfusion01", "Fusion", 0}, {"FUSION", "rewardfusion02", "Fusion", 1}, {"FUSION", "rewardfusion03", "Fusion", 2},
+};
+
+uint32_t unlocked() {
+    uint32_t all = 0;
+    g_game->m_profile_board.get_bits(StringId("SETTINGS").hash(), StringId("SuitsUnlocked"), &all);
+    return all;
+}
+
+// All of what is right for that picture once "see you next mission" is there.
+bool is_picture(size_t number, float time) {
+    const Picture& wanted = kPictures[number];
+    const CreditsMode& mode = credits();
+    const std::string action = wanted.action;
+    const auto* const looks = dynamic_cast<const CMultiModelUpdaterComponent*>(looks_of(*mode.m_scenes.m_alone));
+    bool right = true;
+    const auto is = [&right, number](bool it, const char* what) {
+        if (!it) std::printf("  picture %zu: not right: %s\n", number, what);
+        right &= it;
+    };
+    is(ending.did == std::vector<std::string>{"creditsruninit", "creditsrun", "creditsrunend", action + "init", action + "loop"}, "what she does");
+    const std::string runs = "actors/characters/samuscredits/cameras/creditsrun";
+    is(ending.filmed == std::vector<std::string>{runs + "init.bccam", runs + ".bccam", runs + "end.bccam", "actors/characters/samusrewards/cameras/" + action + ".bccam"}, "what films her");
+    is(ending.camera_moves, "the camera goes with her");
+    is(ending.alone, "she is alone");
+    is(ending.one_by_one && ending.letters == mode.m_clear_time->m_glyphs + 1 && ending.letters > 5, "the letters come one by one");
+    is(looks && std::string(looks->alias()) == wanted.model, "her model");
+    if (looks && wanted.time < 2) is(part_is_shown(*looks, "C01_BodyHelmet_Ch") == (wanted.time == 0) && part_is_shown(*looks, "C01_Head_Ch") == (wanted.time == 1), "her helmet");
+    char text[32];
+    const int whole = int(time);
+    std::snprintf(text, sizeof text, "%d:%02d:%02d", whole / 3600, whole / 60 % 60, whole % 60);
+    std::string shown;
+    for (const char16_t c : mode.m_time_text->m_text) shown += char(c);
+    is(mode.m_time_text->m_own.m_visible && shown == text, "her time");
+    is(unlocked() >> number & 1, "it is kept for the gallery");
+    is(mode.m_see_you->m_own.m_visible && mode.m_see_you->m_own.m_color.a >= 1, "the last line");
+    return right;
+}
+
+bool names_are_hidden() {
+    for (const CreditsMode::Line& line : credits().m_lines)
+        if (line.m_text && line.m_text->m_own.m_visible) return false;
+    return true;
+}
+
+float asked_time = 0;
+void save_ending(const char* which) {
+    if (credits().m_picture < 9) save_both("ending_" + std::to_string(credits().m_picture) + which);
+}
+
 const CDisplayObject* skip_line() { return static_cast<const CDisplayObject*>(credits().m_skip_text.get()); }
 size_t parts_over_view() { return g_one_view->parts({0, 0, 1920, 1080}).size(); }
 
@@ -199,8 +303,9 @@ const Part kParts[] = {
      }},
     {"the names", 60000,
      [](uint32_t since) {
-         if (!is_mode("CREDITS")) {
-             check(is_mode("INGAME"), "they end by themselves");
+         if (!is_mode("CREDITS")) return check(false, "Samus comes at their end"), true;
+         if (credits().m_picture_step) {
+             check(credits().m_names_are_over && credits().m_cover->m_own.m_color.a < 0.001f, "the last scene is seen once the names are over");
              const auto all = all_names();
              std::printf("  %zu names in %u steps, %zu came in, at most %d at a time\n", all.size(), since, names.seen.size(), names.most);
              check(all.size() > 100 && names.seen == all, "each name of the copy went by once, in the copy's order");
@@ -229,6 +334,21 @@ const Part kParts[] = {
          }
          if (since == 150 || since == 7000) save_both("names_" + std::to_string(100000 + since));
          return false;
+     }},
+    {"Samus runs, and is seen as she earned it", 3000,
+     [](uint32_t since) {
+         look_at_ending(since);
+         press_start(since % 100 == 50 && credits().m_picture_step < 5);
+         if (credits().m_picture_step < 5 || since < ending.since[5] + 60) return false;
+         check(is_picture(2, credits().m_time) && unlocked() == 1u << 2, "for a short game of the normal mode it is the one in the Zero Suit, with the time, and no other is kept");
+         return true;
+     }},
+    {"a button", 200,
+     [](uint32_t since) {
+         push(kJumps, since == 0);
+         if (is_mode("CREDITS")) return false;
+         check(is_mode("INGAME") && since > 55 && since < 70, "any button ends it, two seconds later");
+         return true;
      }},
     {"the surface again", 900,
      [](uint32_t since) {
@@ -264,9 +384,47 @@ const Part kParts[] = {
     {"START twice", 400,
      [](uint32_t since) {
          press_start(since == 0 || since == 20);
-         if (since == 30) check(credits().m_seconds_left > 0 && g_game->m_first_fade.m_is_out, "START twice ends them, and the view goes dark");
-         if (!is_mode("INGAME") || !is_level(kSurface)) return false;
-         check(since < 120, "two seconds later the surface is there");
+         if (since == 30) check(credits().m_goes_to_picture && credits().m_seconds_left < 0 && g_game->m_first_fade.m_is_out, "START twice passes over the names, and the view goes dark");
+         if (!credits().m_picture_step) return false;
+         check(credits().m_names_are_over && credits().m_scene == credits().m_scenes.count() - 1 && names_are_hidden(), "Samus runs there without the names");
+         return true;
+     }},
+    {"each of the nine pictures", 60000,
+     [](uint32_t) {
+         static size_t number = 0;
+         static uint32_t steps = 0;
+         static bool asked = true, right = true;     // the first is the one just come to
+         const CTunableCredits& settings = CTunableCredits::s_tunable;
+         ++steps;
+         if (!asked) {
+             if (!is_mode("INGAME") || !is_level(kSurface)) return false;
+             const Picture& wanted = kPictures[number - 1];
+             asked_time = wanted.time == 0 ? settings.no_shield_suit_time + 4000 : wanted.time == 1 ? settings.no_shield_suit_time - 1 : settings.zero_suit_time - 1;
+             script::call("Game.ShowEndGameCredits", {true, asked_time, wanted.mode});
+             ending = {}, asked = true, steps = 0;
+             return false;
+         }
+         if (!is_mode("CREDITS") || !is_level(kCredits)) return false;
+         const float at = credits().m_seconds;
+         press_start(at > 3.2f && at < 4 && !credits().m_goes_to_picture && !credits().m_picture_step && steps % 10 < 2);
+         look_at_ending(steps);
+         const int32_t now = credits().m_picture_step;
+         if (number && now) {
+             if (now == 1 && credits().m_letters == 10) save_ending("_a");
+             if (now == 2 && steps == ending.since[2] + 10) save_ending("_b");
+         }
+         if (now < 5 || steps < ending.since[5] + 60) return false;
+         if (number) {
+             right &= is_picture(number - 1, asked_time);
+             save_ending("_c");
+         }
+         static uint32_t pressed = 0;
+         push(kJumps, pressed++ % 2 == 0);
+         if (credits().m_shows_picture) return false;
+         push(kJumps, false);
+         asked = false;
+         if (++number <= std::size(kPictures)) return false;
+         check(right && unlocked() == 0x1FF, "each by its mode and its time, and all are kept for the gallery");
          return true;
      }},
 };
@@ -295,5 +453,5 @@ void at_step(uint32_t frame) {
 
 int main() {
     void(&alpha), void(&fight_is_on), void(&press);  // of the first Metroid's
-    return play(16000, 21);
+    return play(40000, 24);
 }

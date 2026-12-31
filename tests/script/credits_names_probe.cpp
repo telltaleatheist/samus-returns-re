@@ -1,4 +1,4 @@
-// Our side of tests/script/credits_names.py and credits_scenes.py. stdin: a command to a line, its parts separated by tabs, files in hex; stdout: what each says.
+// Our side of tests/script/credits_names.py, credits_scenes.py and credits_ending.py. stdin: a command to a line, its parts separated by tabs, files in hex; stdout: what each says.
 #include <algorithm>
 #include <bit>
 #include <cstdio>
@@ -12,6 +12,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/metroid_camera.h"
 #include "game/engine/fades.h"
@@ -21,8 +22,8 @@
 #include "game/file/devices.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
+#include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
-#include "game/graphics/drawer.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
@@ -48,6 +49,7 @@
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
 #include "game/tunables/world_tunables.h"
+#include "game/world/actor_actions.h"
 #include "game/world/actor_classes.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
@@ -144,7 +146,7 @@ FadeRectangle::FadeRectangle() = default;
 FadeRectangle::~FadeRectangle() = default;
 void FadeRectangle::start(float, const FadeColor&, const FadeColor&) { std::abort(); }
 void FadeRectangle::step(float) { std::abort(); }
-ScreenFade::ScreenFade(int32_t, bool) : m_rectangle(nullptr) {}
+ScreenFade::ScreenFade(int32_t, bool) : m_rectangle(new FadeRectangle) { m_rectangle->m_is_fading = m_is_out = false; }
 ScreenFade::~ScreenFade() = default;
 void tell(const ScreenFade& which, const float color[3]) {
     std::printf(" %x %08x %08x %08x", &which == &g_game->m_first_fade ? 0x75C : 0, bits(color[0]), bits(color[1]), bits(color[2]));
@@ -250,7 +252,7 @@ struct Copy : file::Device {
         auto its = std::make_unique<NamesFile>();
         const std::string asked = path.c_str();
         if (const auto camera = camera_files.find(asked); camera != camera_files.end()) return its->all.assign(camera->second.begin(), camera->second.end()), *out = std::move(its), file::Status::Ok;
-        if (asked == "gone") return file::Status::NotFound;
+        if (asked == "gone" || asked.ends_with(".bccam")) return file::Status::NotFound;
         if (asked.ends_with(".bmsad")) return its->all = empty_actor(), actors_read.push_back(asked), *out = std::move(its), file::Status::Ok;
         bool is_over = false;
         for (size_t i = 0; i < the_names.size(); ++i) {
@@ -266,7 +268,7 @@ struct Copy : file::Device {
 
 // --- the actors of the scenes, whose parts say what was done to them ---
 
-constexpr const char* kParts[] = {"C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_MuzzleOpened_Ch", "C01_SuperMissile_Ch", "body", "tail"};
+constexpr const char* kParts[] = {"C01_BodyHelmet_Ch", "C01_Head_Ch", "C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_MuzzleOpened_Ch", "C01_SuperMissile_Ch", "body", "tail"};
 resource::ModelMaterial cannon;
 
 struct Told {
@@ -282,8 +284,36 @@ struct Shown : Base {
     }
     void set_visible(bool visible) override { told[this->entity].seen = visible; }
 };
+// One part of a tree that takes every action, tells of it and knows how far it is.
+struct Body : CAnimatedNode {
+    void play(float seconds, const Action& action, uint32_t flags) override { std::printf("plays %s %08x %x\n", action.name.c_str(), bits(seconds), flags); }
+};
+std::vector<std::pair<std::string, float>> lengths;  // of the actions, in seconds
 struct Plays : CAnimationComponent {
-    void step(float delta) override { told[entity].moved.push_back(delta); }
+    Plays() {
+        static const AnimationTreeFile none(StringId("none"));
+        static AnimationTreeFile::Part whole;
+        whole.name = StringId("Whole");
+        m_tree = new AnimationTree(none);
+        auto* const body = new Body;
+        body->m_tree = m_tree, body->m_part = &whole, body->m_runs = true, body->m_playing.m30 = body;
+        auto named = std::make_unique<AnimationTree::Named>();
+        named->name = StringId("FullBody"), named->nodes.push_back(body);
+        m_tree->m_named.push_back(std::move(named)), m_tree->m_animated.push_back(body);
+        m_actions = new ActionGroup(StringId("Default"));
+        auto* const set = new ActionSet(whole.name, int32_t(lengths.size()), m_actions);
+        m_actions->sets.add(whole.name, set);
+        for (const auto& [name, seconds] : lengths) {
+            auto* const action = new Action(1);
+            action->name = StringId(name.c_str()), action->seconds = seconds, action->set = set;
+            set->actions.add(action->name, action);
+        }
+    }
+    void step(float delta) override {
+        told[entity].moved.push_back(delta);
+        m_tree->m_entity = entity;
+        for (CAnimatedNode* const each : m_tree->m_animated) each->m_playing.m10 += delta;
+    }
 };
 
 HeldModel* made_up_model() {
@@ -312,8 +342,14 @@ void give_parts(const std::string& name, CEntity& entity) {
     if (name[0] == 'm') model = new Shown<CMultiModelUpdaterComponent>;
     if (name[0] == 'p') model = new Shown<CModelUpdaterComponent>;
     if (model && name[0] != 'p') model->m_held = made_up_model();
+    if (name == "samusrewards")                      // neither head nor helmet, until one is shown
+        for (const char* const each : {"C01_BodyHelmet_Ch", "C01_Head_Ch"}) model->show_part(StringId(each), false);
     if (model) add(entity, Way::kModelUpdater, model);
-    if (name.back() != 'x') add(entity, Way::kAnimation, new Plays);
+    if (name.back() != 'x') {
+        auto* const plays = new Plays;
+        plays->m_tree->m_entity = &entity;
+        add(entity, Way::kAnimation, plays);
+    }
     entity.waits_for_group = false;
     told[&entity].seen = 0;                          // it was hidden before it had a part
 }
@@ -328,11 +364,23 @@ struct Moves : CMetroidCameraCtrl {
     bool is_metroid, ends;
 };
 
+struct SteppedCamera : CCameraComponent {
+    void step(float delta) override { std::printf("camera steps %08x\n", bits(delta)); }
+};
+struct Filmed : CAnimatedCameraCtrl {
+    void begin(CameraObject&) override {
+        static CameraObject other;                   // it moves none that is looked at
+        other.m_object.m_view->make_matrices();
+        m_camera = &other;
+    }
+};
+CAnimatedCameraCtrl* filmed = nullptr;
+
 CEntity* camera_entity = nullptr;
 void make_camera() {
     if (!camera_entity) {
         camera_entity = new CEntity;                 // it stays to the end
-        camera_entity->ways[size_t(Way::kCamera)] = new CCameraComponent;
+        camera_entity->ways[size_t(Way::kCamera)] = new SteppedCamera;
         game_entities().m_waiting.push_back(camera_entity);
     }
     CCameraComponent& its = *game_camera(game_entities());
@@ -340,6 +388,10 @@ void make_camera() {
     its.m_camera->m_object.m_view->make_matrices();
     its.m_camera->m_object.m_view->m_width_by_height = 5.0f / 3;
     its.m_at_play.clear();
+    its.m_controllers.clear();
+    filmed = new Filmed;
+    filmed->m_name = StringId("ANIMATED"), filmed->m_part = &its;
+    its.m_controllers.append(filmed);
 }
 
 void say(const Vector3& v) { show(v.x), show(v.y), show(v.z); }
@@ -364,8 +416,9 @@ void show_scenes(const CreditsScenes& all) {
 
 void show_play(const CreditsMode& mode) {
     const CreditsScenes& all = mode.m_scenes;
-    std::sort(actors_read.begin(), actors_read.end());
-    for (const std::string& each : actors_read) std::printf("reads %s %s\n", each.substr(7, each.size() - 13).c_str(), each.c_str());
+    const auto stem = [](const std::string& path) { return path.substr(path.rfind('/') + 1, path.size() - path.rfind('/') - 7); };
+    std::ranges::sort(actors_read, {}, [&stem](const std::string& path) { return stem(path) + " " + path; });
+    for (const std::string& each : actors_read) std::printf("reads %s %s\n", stem(each).c_str(), each.c_str());
     actors_read.clear();
     std::printf("clock %d", mode.m_scene);
     for (const float x : {mode.m_first_wait, mode.m_scene_seconds, mode.m_cover_seconds}) show(x);
@@ -399,6 +452,29 @@ void show_play(const CreditsMode& mode) {
         for (const float x : *by) show(x);
         std::puts(""), by->clear();
     }
+}
+
+// The end: which picture, how far it is, its three lines, who is in it and what films it.
+void show_ending(const CreditsMode& mode) {
+    uint32_t unlocked = 0;
+    const bool there = g_game->m_profile_board.get_bits(StringId("SETTINGS").hash(), StringId("SuitsUnlocked"), &unlocked);
+    std::printf("ending %d%d%d%d%d %d%d %d%d%d %d", mode.m_shows_time, mode.m_as_hard, mode.m_as_fusion, mode.m_as_zero, mode.m_without_helmet, mode.m_hard_asked, mode.m_fusion_asked, mode.m_shows_picture,
+                mode.m_names_are_over, mode.m_goes_to_picture, int16_t(mode.m_picture));
+    show(mode.m_time), show(mode.m_seconds_left);
+    if (mode.m_picture_step) std::printf(" %d", mode.m_letters), show(mode.m_picture_seconds);
+    std::printf(" step %d scene %d unlocked %d %x cover", mode.m_picture_step, mode.m_scene, there, unlocked), show(mode.m_cover ? mode.m_cover->m_own.m_color.a : -1), std::puts("");
+    for (const CLabel* const each : {mode.m_clear_time, mode.m_time_text, mode.m_see_you})
+        if (each) std::printf("line "), show_label(*each), std::printf(" %d %d\n", each->m_glyphs, each->m_glyphs_shown);
+    if (mode.m_picture_step) {
+        std::string alone = "nobody";
+        for (const auto& [name, entity] : mode.m_scenes.m_made)
+            if (entity == mode.m_scenes.m_alone) alone = name.c_str();
+        std::printf("alone %s\n", alone.c_str());
+    }
+    if (filmed->m_file.empty()) return;
+    std::printf("filmed %s %d%d%d%d%d", filmed->m_file.c_str(), filmed->m_by_hand, !filmed->m_goes_there, filmed->m_exit_keeps_place, filmed->m_loops, filmed->m_next_eases);
+    for (const float x : {filmed->m_exit_time, filmed->m_enter_time, filmed->m_duration}) show(x);
+    std::puts("");
 }
 
 }  // namespace
@@ -551,7 +627,7 @@ int main() {
         } else if (what == "scene_step") {
             PadStatus& status = devices.m_pad.m_status;
             status.m_x = int16_t(number(3)), status.m_y = int16_t(number(4));
-            if (mode->m_scene < 0) {
+            if (mode->m_scene < 0 && mode->m_scenes.m_made.empty()) {
                 mode->m_scenes.begin();              // what the mode does in its first step, so that they have their parts by then
                 for (const auto& [name, entity] : mode->m_scenes.m_made) give_parts(name.c_str(), *entity);
             }
@@ -560,6 +636,57 @@ int main() {
                 g_menus->bring_up_to_date(false);
                 show_play(*mode);
             }
+        } else if (what == "ending_set_up") {
+            CTunableCredits& to = CTunableCredits::s_tunable;
+            std::istringstream numbers(part[1]);
+            numbers >> to.time_between_letters >> to.fade_time >> to.time_to_fade >> to.wait_time_to_fall >> to.zero_suit_time >> to.no_shield_suit_time >> to.time_to_press_start_to_skip >> g_game->m_time_played;
+            g_game->m_hard = number(2), g_game->m_fusion = number(3);
+            text::g_texts->start(text::kEnglish);        // without the lines' texts: their keys come out as themselves
+            ScreenFade& fade = g_game->m_first_fade;
+            fade.m_is_out = fade.m_fade_in_waits = fade.m_rectangle->m_is_fading = false;
+            Blackboard& board = g_game->m_profile_board;
+            board.lock(false), board.clear();
+            if (number(4) >= 0) board.set_bits(StringId("SETTINGS").hash(), StringId("SuitsUnlocked"), uint32_t(number(4)));
+            board.lock(number(5));
+            lengths.clear();
+            std::istringstream actions(part[6]);
+            for (std::string name; actions >> name;) actions >> lengths.emplace_back(name, 0.0f).second;
+        } else if (what == "ending_enter") {
+            if (number(2) >= 0) mode->m_picture = uint16_t(number(2));
+            mode->mDD = number(1);
+            mode->enter(String(number(1) ? "INGAME" : "MAINMENU"));
+            show_ending(*mode);
+        } else if (what == "ending_step") {
+            PadStatus& status = devices.m_pad.m_status;
+            status.m_x = status.m_y = int16_t(number(3));
+            if (mode->m_scene < 0 && mode->mDD) {
+                mode->m_scenes.begin();
+                for (const auto& [name, entity] : mode->m_scenes.m_made) give_parts(name.c_str(), *entity);
+            }
+            for (int i = 0; i < number(1); ++i) {
+                status.m_pressed = i == number(1) - 1 && number(4) ? 1 : 0;
+                mode->step(std::stof(part[2]));
+                g_menus->bring_up_to_date(false);
+                if (mode->mDD) show_play(*mode);
+                show_ending(*mode);
+                for (const auto& [name, entity] : mode->m_scenes.m_made) {
+                    if (std::string(name.c_str()).find("rewards") == std::string::npos) continue;
+                    std::printf("%s %d ", name.c_str(), told[entity].seen);
+                    const auto* const model = static_cast<const CModelUpdaterComponent*>(entity->way(Way::kModelUpdater));
+                    for (const ObjectMeshId& each : model->m_held->m_object.m_item->model()->m_ids) std::printf("%d", each.m_shown);
+                    std::puts("");
+                }
+            }
+            status.m_pressed = 0;
+        } else if (what == "ending_fade") {
+            ScreenFade& fade = g_game->m_first_fade;
+            fade.m_is_out = number(1), fade.m_fade_in_waits = number(2), fade.m_rectangle->m_is_fading = number(3);
+        } else if (what == "ending_start") {
+            mode->on_start();
+            show_ending(*mode);
+        } else if (what == "ending_leave") {
+            mode->leave(String("INGAME"));
+            show_ending(*mode);
         } else if (what == "scene_leave") {
             const auto made = mode->m_scenes.m_made;
             mode->leave(String("INGAME"));

@@ -1,7 +1,5 @@
 // The mode CREDITS: the names of those who made the game, from below to above, white on black. docs/game-object.md, "CREDITS".
-// The small scenes behind them: credits_scenes.cpp. Left out, as nothing of it is there yet: the picture of Samus at the end with the time she took
-// (0x0025EA80, 0x00262C88, 0x005A4018).
-#include <cstdio>
+// The small scenes behind them: credits_scenes.cpp. Samus at their end: credits_ending.cpp.
 #include <string>
 
 #include "crt/arm_float.h"
@@ -185,6 +183,7 @@ void CreditsMode::make_widgets() {
         ++m_next;
         m_last = &line;
     }
+    make_ending_widgets();
     g_menus->bring_up_to_date(false);
 }
 
@@ -217,6 +216,7 @@ void CreditsMode::drop_widgets() {
     }
     m_last = nullptr;
     drop(m_cover), drop(m_background), drop(m_logo);
+    drop(m_clear_time), drop(m_time_text), drop(m_see_you);
     if (auto* const skip = static_cast<CDisplayObject*>(m_skip_text.get())) delete_widget(*skip);
     m_skip_text = ObjectRef();
 }
@@ -301,14 +301,22 @@ void CreditsMode::go_on() {
 
 void CreditsMode::on_start() {
     if (!mDD || !m_can_be_skipped || !(m_seconds > 3)) return;
+    const bool is_last = m_scene == m_scenes.count() - 1;
+    if (m_shows_picture && is_last) return;
     const bool goes_on = m_seconds_left < 0 && !m_is_over;
     if (m_skip_seconds > 0) {
-        end();
+        if (!m_shows_picture) {
+            end();
+        } else if (!m_goes_to_picture && !m_picture_step) {      // the names are passed over, not the picture
+            m_goes_to_picture = true;
+            go_dark();
+            stop_music(sound::kAllMusic, sound::kStopClears, 1.5f);
+        }
         m_skip_seconds = 0;
         if (m_seconds_left < 0 && !m_is_over) m_shows_skip = false;
     } else {
         m_skip_seconds = 2;
-        if (goes_on) m_shows_skip = true;
+        if (goes_on && !m_goes_to_picture) m_shows_skip = true;
     }
 }
 
@@ -347,27 +355,30 @@ void CreditsMode::step_scenes(float delta) {
     if (m_scene >= m_scenes.count()) return;
     const CTunableCredits& settings = CTunableCredits::s_tunable;
     if (m_scene == 0 && (m_first_wait += delta) < settings.first_diorama_delay) return;
-    if (!m_cover_comes && !m_cover_goes) {
+    const bool is_picture = m_shows_picture && m_scene == m_scenes.count() - 1;
+    if (is_picture) {                                // it waits for the names' end, and stays
+        if (!m_cover_goes || !m_names_are_over) return;
+    } else if (!m_cover_comes && !m_cover_goes) {
         m_scene_seconds += delta;
         if (m_scene_seconds < m_scenes.seconds_of(m_scene)) return;
         m_scene_seconds = m_cover_seconds = 0;
         m_cover_comes = true;
         return;
     }
-    const float whole = m_cover_comes ? settings.diorama_fade_out_time : settings.diorama_fade_in_time;
-    const float from = m_cover_comes ? 0 : kMost, to = m_cover_comes ? kMost : 0;
+    const bool comes = m_cover_comes && !is_picture;
+    const float whole = comes ? settings.diorama_fade_out_time : settings.diorama_fade_in_time;
+    const float from = comes ? 0 : is_picture ? 1 : kMost, to = comes ? kMost : 0;
     m_cover_seconds += delta;
     if (m_cover_seconds < whole) {
         const float part = m_cover_seconds / whole;
         return m_cover->set_color({0, 0, 0, part >= 1 ? to : part < 0 ? from : (1.0f - part) * from + to * part});
     }
-    m_cover->set_color(m_cover_comes ? kSurelyBlack : Color{0, 0, 0, 0});
+    m_cover->set_color(comes ? kSurelyBlack : Color{0, 0, 0, 0});
     m_cover->show();
     m_cover->step(delta);
     m_cover_seconds = 0;
-    m_cover_goes = m_cover_comes;
-    if (m_cover_comes) m_scenes.put_up(++m_scene);
-    m_cover_comes = false;
+    m_cover_goes = comes;
+    if (comes) m_scenes.put_up(++m_scene), m_cover_comes = false;
 }
 
 void CreditsMode::step(float delta) {
@@ -389,6 +400,7 @@ void CreditsMode::step(float delta) {
     if (mDD) {
         step_lines();
         step_scenes(delta);
+        step_picture(delta);
     } else if (!m_cover_comes) {
         step_lines();
     }
@@ -409,7 +421,9 @@ void CreditsMode::step(float delta) {
         m_has_music = true;
         play_music("credits", kMusicImportance, 0);
     }
-    if (mDD) m_scenes.step(m_scene, delta);
+    if (!mDD) return;
+    if (!m_picture_step) return m_scenes.step(m_scene, delta, !m_shows_picture || m_scene != m_scenes.count() - 1);
+    if (CCameraComponent* const camera = game_camera(game_entities())) camera->step(delta);
 }
 
 void CreditsMode::enter(const String& previous) {
@@ -423,10 +437,7 @@ void CreditsMode::enter(const String& previous) {
     m_scene_seconds = -1;                            // so the first scene is there for a second more
     m_cover_comes = m_has_stepped = false;
     make_widgets();
-    if (m_shows_picture) {
-        std::fputs("The credits end after the names: the picture of Samus isn't there yet.\n", stderr);
-        m_shows_picture = false;
-    }
+    choose_picture();
     if (!mDD) {                                      // the cover is black from the start, so nothing of it comes
         m_cover_comes = false, m_cover_goes = true;
         m_cover_seconds = 0;
@@ -441,6 +452,9 @@ void CreditsMode::enter(const String& previous) {
 }
 
 void CreditsMode::leave(const String&) {
+    m_time = -1;
+    m_hard_asked = m_fusion_asked = false;
+    m_picture = kNoPicture;
     drop_widgets();
     m_scenes.hide();
     if (!mDD) return;

@@ -23,8 +23,9 @@ SCENE, DRAWER, RESOURCES, CLASSES, SETTINGS = 0x76F360, 0x76F348, 0x76F2D8, 0x76
 YES, HEADER, AXIS, ALLOWED, GOT, LOST, OVER, CLASS = (ms.sc.RETURN + 0x300 + 4 * i for i in range(8))
 SAMUS_MODEL, MANY_MODELS, METROID_CAMERA = 0x7913CC, 0x791340, 0x7912B4
 NODES = {0x707F68: "C01_Missile_Ch", 0x707F6C: "C01_MuzzleClosed_Ch", 0x707F70: "C01_MuzzleOpened_Ch", 0x707F74: "C01_SuperMissile_Ch"}
-PARTS = [*NODES.values(), "body", "tail"]
-cameras, entities, read, stick, eye = {}, {}, [], [0, 0], {}
+PARTS = ["C01_BodyHelmet_Ch", "C01_Head_Ch", *NODES.values(), "body", "tail"]
+REWARDS = {"REWARDS_SAMUS": "samusrewards", "REWARDS_ZERO_SAMUS": "samuszerorewards"}   # the two of the last picture, by their entities
+cameras, entities, read, stick, eye, lengths = {}, {}, [], [0, 0], {}, {}   # lengths: of the actions, in seconds
 
 
 def zeros(size):
@@ -41,11 +42,12 @@ def fraction(position):
 
 def makes_entity():
     name = text_at(word(arg(1)))
+    name = REWARDS.get(name, name)
     if uc.mem_read(arg(3), 1)[0] != 0x14:
         raise SystemExit("the original makes the actors otherwise")
     at = zeros(0x1C8)
     call_matrix(at + 0x64)
-    its = {"name": name, "at": at, "seen": None, "parts": dict.fromkeys(PARTS, 1), "color": "3e800000 3e800000 3e800000 3e800000", "moved": [], "held": 0}
+    its = {"name": name, "at": at, "seen": None, "parts": {p: int(name != "samusrewards" or p not in PARTS[:2]) for p in PARTS}, "color": "3e800000 3e800000 3e800000 3e800000", "moved": [], "held": 0, "action": "", "time": 0.0}
     entities[at] = its
     if name[0] != "n":
         its["updater"] = part = zeros(0x320)
@@ -74,8 +76,7 @@ def call_matrix(at):
 
 def uses_class():
     name, path = text_at(word(word(arg(1)))), text_at(word(arg(2)))
-    if "rewards" not in name:
-        read.append(f"{name} {path}")
+    read.append(f"{name} {path}")
     return 1
 
 
@@ -111,8 +112,30 @@ def is_a():
 
 
 def moves_on():
-    entities[arg(0)]["moved"].append(f"{uc.reg_read(arm.UC_ARM_REG_S0):08x}")
+    its, by = entities[arg(0)], uc.reg_read(arm.UC_ARM_REG_S0)
+    its["moved"].append(f"{by:08x}")
+    its["time"] = rounded(its["time"] + real(by))
     return 0
+
+
+def rounded(x):
+    return struct.unpack("<f", struct.pack("<f", x))[0]
+
+
+def real(word_of_it):
+    return struct.unpack("<f", struct.pack("<I", word_of_it))[0]
+
+
+def plays():
+    """An action that its class has begins anew; it says so."""
+    its, name = entities[arg(0)], id_at(arg(1))
+    if name not in lengths or arg(3) or word(uc.reg_read(arm.UC_ARM_REG_SP)):
+        return 0
+    if arg(2) & 2 or its["action"] != name:
+        seconds = real(uc.reg_read(arm.UC_ARM_REG_S0))
+        out.append(f"plays {name} {bits(seconds if seconds >= 0 else 0.12):08x} {arg(2):x}\n")
+        its["action"], its["time"] = name, 0.0
+    return 1
 
 
 def goes():
@@ -137,7 +160,7 @@ MOVES = OVER + 0x20
 names.stand_in({YES: lambda: 1, HEADER: lambda: arg(0), AXIS: axis, MOVES: moves_on, GOT: controller("gets it"), LOST: controller("loses it"), OVER: lambda: eye["over"][arg(0)], CLASS: lambda: word(arg(0) + 0x20),
                 0x1B17B8: lambda: cameras.get(text_at(word(word(arg(1)))), 0), 0x19B1B4: lambda: 0, 0x19B120: lambda: 0, 0x164658: lambda: 0, 0x144CE8: lambda: 1, 0x1802CC: lambda: eye["part"],
                 0x18451C: uses_class, 0x17F530: lambda: 0, 0x1A8290: makes_entity, 0x184500: lambda: 0, 0x1D6480: shows, 0x18002C: goes, 0x1EB828: is_a, 0x402D68: lambda: 0, 0x1B6664: shows_model(1, 0),
-                0x17334C: shows_model(2, 1), 0x553F20: shows_part, 0x586048: colors, 0x1A9420: lambda: 1, 0x1E1FF8: lambda: 1, 0x19B850: moves_on, 0x1353E8: lambda: METROID_CAMERA})
+                0x17334C: shows_model(2, 1), 0x553F20: shows_part, 0x586048: colors, 0x1A9420: lambda: 1, 0x1E1FF8: plays, 0x19B850: moves_on, 0x1353E8: lambda: METROID_CAMERA})
 
 
 # --- the commands ---
@@ -261,7 +284,7 @@ def entities_there():
 
 def leaves():
     call(0x26392C, names.mode, ms.string_of("INGAME"))
-    out.append(f"left {sum(bool(its['name']) and not its['name'].startswith('REWARDS') for its in entities_there())} {word(names.mode + 0x3C)}\n")
+    out.append(f"left {sum(bool(its['name']) for its in entities_there())} {word(names.mode + 0x3C)}\n")
 
 
 ms.COMMANDS.update({"scene_set_up": sets_up, "scene_camera": camera, "scene_said": said, "scene_step": steps, "scene_leave": leaves})

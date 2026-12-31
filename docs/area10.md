@@ -10,7 +10,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 ## In short
 
-**Nobody can finish the game yet.** Ridley comes, stomps and swipes and can be hurt, but his other attacks are missing and he can't be beaten. Most of the scenes and what comes after the credits' names are missing too. That is some 160 KB of the original's code.
+**Nobody can finish the game yet.** Ridley comes, stomps and swipes and can be hurt, but his other attacks are missing and he can't be beaten. Most of the scenes and what comes after the credits are missing too. That is some 155 KB of the original's code.
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
@@ -158,9 +158,9 @@ There are two, both a `CRidleyStormComponent` (0x6C bytes, `src/game/world/ridle
 
 ## The ending
 
-After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08). They are a mode of the game of their own ([game-object.md](game-object.md), "CREDITS"), with the level `s020_credits` behind the names, whose script puts up 13 small scenes (`AddCreditsDiorama`, 0x231264). The names run through, some four minutes, with the scenes behind them; what isn't there yet is the picture of Samus with her time at their end. Nothing in play leads to them yet, as Ridley's fight isn't there. When they are over, `s110_surfaceb` comes back, saves the game as complete, plays `postcredits` and goes to the title screen; the first time to screen 28.
+After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08). They are a mode of the game of their own ([game-object.md](game-object.md), "CREDITS"), with the level `s020_credits` behind the names, whose script puts up 13 small scenes (`AddCreditsDiorama`, 0x231264). The names run through, some four minutes, with the scenes behind them, and at their end Samus runs and is seen as she earned it, with her time. Nothing in play leads to them yet, as Ridley's fight isn't there. When they are over, `s110_surfaceb` comes back, saves the game as complete, plays `postcredits` and goes to the title screen; the first time to screen 28.
 
-**Not ported of it:** the scenes, the picture of Samus, and `SaveGameComplete`, `IsGameCompleted`, `SetGameCompletedOnRidleyDead`, `GoToMainMenu` and `MainMenuGoToState`.
+**Not ported of it:** `SaveGameComplete`, `IsGameCompleted`, `SetGameCompletedOnRidleyDead`, `GoToMainMenu` and `MainMenuGoToState`.
 
 ## The creatures
 
@@ -202,7 +202,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 19 | Ridley: the change from part to part, with the cameras, `ridley2`, `ridley3` and `ridley4`; the whole fight played | he is beaten | 3.3 and part of the AI | 3 | 16 to 18 |
 | 20 | the credits, first part: the mode, the names, how START ends them ([game-object.md](game-object.md), "CREDITS") | they run through and end, and what comes next is asked for | **done**, 13.1 | 5 | |
 | 20b | the credits, second part: the 13 small scenes behind the names, with the suits' packs (0x231264, 0x25D63C, 0x260F18, 0x25DDCC, 0x25F2E8, 0x25FB4C, 0x25FD58, 0x261AE0, 0x262964) | they come and go behind the names | **done**, 13.8 | 5 | 20 |
-| 20c | the credits, third part: Samus at the end, with the time she took and the suits that are now to be had (0x25EA80, 0x260AC4, 0x261B14, 0x262C88, 0x5A4018) | the picture that belongs to the time | 5.8 | 3 | 20b |
+| 20c | the credits, third part: Samus at the end, with the time she took and the suits that are now to be had (0x25EA80, 0x260AC4, 0x261B14, 0x262C88, 0x5A4018) | the picture that belongs to the time | **done**, 5.8 | 3 | 20b |
 | 21 | the end: saved as complete, `postcredits`, the way to the title screen | a finished game is one in the menu | 1.4 | 3 | 19, 20c |
 | 22 | on foot, Area 10 up to the Queen | with a gamepad's buttons alone | **done** | 5 | 1, 2 |
 | 23 | on foot, from the Queen to Ridley | the same | **done** with row 12, but not from her death on | 5 | 9, 12 |

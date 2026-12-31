@@ -1,4 +1,5 @@
 // What scripts can do about the credits. The mode itself: game/engine/credits_mode.cpp. docs/game-object.md, "CREDITS".
+#include <cstring>
 #include <string>
 #include <utility>
 #include <vector>
@@ -16,14 +17,19 @@ game::CreditsMode* credits() { return static_cast<game::CreditsMode*>(game::g_ga
 
 }  // namespace
 
-// Whether a picture of Samus ends them. Left out: the time and the suits that a script can give for that picture; the original reads one value more, which it has no place for.
+// Whether a picture of Samus ends them, by which time in seconds instead of the game's, and as if in which mode. Left out: one value more that the original reads, and has no place for.
 int show_end_game_credits(lua_State* L) {
     game::CreditsMode* const mode = credits();
     if (!mode) return 0;
-    bool with_picture = false;
-    if (lua_gettop(L) > 0) read_arguments(L, "b", &with_picture);
+    bool with_picture = false, unused = false;
+    float time = -1;
+    const char* as = "";
+    if (lua_gettop(L) > 0) read_arguments(L, "b|fsb", &with_picture, &time, &as, &unused);
     mode->mDD = true;
     mode->m_shows_picture = with_picture;
+    mode->m_picture = game::CreditsMode::kNoPicture;
+    mode->m_time = time;
+    mode->m_fusion_asked = std::strcmp(as, "FUSION") == 0, mode->m_hard_asked = std::strcmp(as, "HARD") == 0;
     mode->m_can_be_skipped = game::g_game->m_was_finished_before;
     game::g_game->ask_for_mode(String("CREDITS"));
     return 0;

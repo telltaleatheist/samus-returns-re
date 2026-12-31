@@ -12,6 +12,9 @@ namespace msr::game {
 
 class CEntity;
 
+// The actors of the last picture.
+constexpr const char *kRewardSamus = "samusrewards", *kZeroSamus = "samuszerorewards";
+
 class CreditsScenes {
  public:
     // Someone in a scene, as a script says it. An actor of one name is made once for all the scenes.
@@ -45,18 +48,20 @@ class CreditsScenes {
 
     // One more, seen as the first camera of that file stands at its start; the angles in degrees. Nothing without the file. @ 0x0025D63C
     void add(const StringId& camera, float most_aside, float most_up, float seconds, const StringId& look, std::vector<Actor> actors);
-    void begin();                               // makes the actors, and hides them. @ 0x0025F2E8, but for the two of the last picture
+    void begin();                               // makes the actors and the two of the last picture, and hides them. @ 0x0025F2E8
     void put_up(int32_t number);                // in place of the one before; nothing past the last. @ 0x00260F18
     void hide();                                // @ 0x0025FB4C
-    // The actors turn as the stick is pushed, and move on. Past the last nobody does. @ 0x0025DDCC, but for the last picture
-    void step(int32_t number, float delta);
+    // The actors turn as the stick is pushed, if it counts, and move on. Past the last nobody does. @ 0x0025DDCC
+    void step(int32_t number, float delta, bool stick_counts = true);
     void drop_actors();                         // by the next settle(). In 0x0026392C
 
     int32_t count() const { return static_cast<int32_t>(m_scenes.size()); }
+    CEntity* made(const StringId& name) const;  // null without one. Inline at 0x00260AC4
     float seconds_of(int32_t number) const { return m_scenes[static_cast<size_t>(number)].m_seconds; }
 
     std::vector<Scene> m_scenes;
     std::vector<CEntity*> m_shown;              // the actors of the scene at play
+    CEntity* m_alone = nullptr;                 // who is in the last picture; it has no other from its first step on
     std::vector<std::pair<StringId, CEntity*>> m_made;
     Matrix m_turned = scale_matrix(1, 1, 1);    // how the actors are turned now
 };
