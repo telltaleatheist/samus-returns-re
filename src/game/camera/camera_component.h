@@ -80,6 +80,10 @@ class CCameraComponent : public CComponent {
     Vector3 position() const;                                        // of the first at play, or 0, 0, 0. @ 0x005E5720
     Vector3 direction() const;                                       // @ 0x005E5700
 
+    // Where the first at play has the ear, and what it looks at from there. False: near the player, where place_ear puts it. @ 0x002EA6D8
+    // Two scripts' functions can say otherwise; nothing calls them.
+    bool ear(Vector3* at, Vector3* looks_at) const;
+
     CameraObject* m_camera = nullptr;                // +0x30, in the scene's world; null until it is started
     float m_depth = -1.0f;                           // +0x34, "Depth"
     // +0x38 not kept, 4 bytes: a distance for the controllers, -1: as the player stands (0x002E9D80)
@@ -107,7 +111,7 @@ class CCameraComponent : public CComponent {
     // +0x100 not kept, 2928 bytes: a distance, and its input
     bool m_ignores_slow_motion = false;              // +0xC70, "IgnoreSlomo"; nothing ported sets it
     float m_on_for = -1.0f;                          // +0xC74, seconds until it is turned off, 0 or less: it stays; nothing ported sets it
-    // +0xC78 not kept, 4 bytes: whether the ears are at the camera (0x002EA6D8)
+    // +0xC78 not kept, 4 bytes: where a script has the ear
     Handle<Collider> m_region_before;                // +0xC7C, until all that the camera sees is in the next one
     Handle<Collider> m_region;                       // +0xC80, the shape of the level's that it keeps to
     float m_wait = 0;                                // +0xC84, seconds

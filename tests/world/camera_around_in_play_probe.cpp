@@ -7,6 +7,7 @@
 #include "game/graphics/camera_animation.h"
 #include "game/world/dna_seal.h"
 #include "game/world/inventory_component.h"
+#include "game/world/sound_there.h"
 
 namespace {
 
@@ -27,9 +28,9 @@ float beside(const CameraStand& camera, const Vector3& at) {
 }
 
 struct {
-    uint32_t steps = 0, held = 0, in_view = 0;
+    uint32_t steps = 0, held = 0, in_view = 0, heard_there = 0;
     float nearest = 1e9f, first_jump = 0;
-    Vector3 last{0, 0, 0};
+    Vector3 last{0, 0, 0}, ear{0, 0, 0};             // the ear before
 } seen;
 
 // From when that function of the script is called until the camera is hers again.
@@ -43,13 +44,13 @@ bool shows_seal(uint32_t since, const char* function, const std::string& when, b
         seen = {};
         check(!around(&seal) && script::call(function), when + ": the script's function is called");
         check(around(&seal), when + ": the camera is played around the seal");
-        seen.last = stand.position;
+        seen.last = stand.position, seen.ear = g_ear;
         return false;
     }
     const CAnimatedCameraCtrl* const its = around(&seal);
     if (its) {
         const Vector3 at = seal.place.place();
-        ++seen.steps;
+        ++seen.steps, seen.heard_there += away(g_ear, stand.position) == 0;
         seen.held += dynamic_cast<const CInputComponent*>(her.way(Way::kInput))->is_input_ignored();
         seen.first_jump = std::max(seen.first_jump, away(stand.position, seen.last));
         seen.last = stand.position;
@@ -64,6 +65,13 @@ bool shows_seal(uint32_t since, const char* function, const std::string& when, b
     if (since < 90) return false;
     std::printf("  %u steps, she is held in %u, the seal is in view in %u, as near as %.0f, %.0f in one step at most\n", seen.steps, seen.held, seen.in_view, double(seen.nearest), double(seen.first_jump));
     check(is_held ? seen.held * 10 > seen.steps * 9 : !seen.held, when + (is_held ? ": meanwhile she can't act" : ": the script itself doesn't hold her"));
+    std::printf("  heard from the camera in %u steps; the ear was at %.1f %.1f %.1f and is at %.1f %.1f %.1f\n", seen.heard_there, double(seen.ear.x), double(seen.ear.y), double(seen.ear.z), double(g_ear.x), double(g_ear.y),
+                double(g_ear.z));
+    check(seen.heard_there == seen.steps, when + ": meanwhile the level is heard from where the file has the camera");
+    const Vector3 from = stand.position, to = her.place.place();
+    const float part = g_game->m_ear_distance;
+    check(away(g_ear, {from.x + (to.x - from.x) * part, from.y + (to.y - from.y) * part, from.z + (to.z - from.z) * part}) < 1, when + ": then the ear is between the camera and her again");
+    if (is_held) check(away(g_ear, seen.ear) < 1, when + ": where it was before");   // the other time the camera itself is elsewhere
     check(seen.steps > 180 && seen.nearest < 1500 && seen.in_view * 2 > seen.steps, when + ": it is near the seal and looks at it");
     check(!dynamic_cast<const CInputComponent*>(her.way(Way::kInput))->is_input_ignored(), when + ": then she can act again");
     return true;
@@ -118,4 +126,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(2200, 14); }
+int main() { return play(2200, 19); }

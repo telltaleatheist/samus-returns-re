@@ -440,6 +440,12 @@ int main() {
         if (with_shakes && part) show_shakes(*part);
         const auto* const animated = with_files && part ? static_cast<const CAnimatedCameraCtrl*>(part->controller(StringId("ANIMATED"))) : nullptr;
         if (animated) show_file(*animated);
+        if (Vector3 its[2]; animated) {
+            const bool has_ear = part->ear(&its[0], &its[1]);
+            std::printf("ear %d %d", int(animated->m_ear), has_ear);
+            if (has_ear) say(its, 6);
+            std::puts("");
+        }
         if (animated && with_around) show_around(*animated);
     }
 }

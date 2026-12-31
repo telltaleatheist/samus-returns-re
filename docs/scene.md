@@ -216,7 +216,7 @@ A script plays one with `PlayCameraAnimation` (0x235E30) and a table: the file's
 
 `camera_around` compares it with the original, with a drawn creature. `camera_around_in_play` has the first level's script show the seal, and Samus give it her DNA. `alpha_grip` has the one of an action, which isn't compared with the original.
 
-**Not ported:** what the game's own code gives beside the table: functions to call (0x13FFB4, 0x1BA3F4). What "SoundListener" is for wasn't looked for.
+**Not ported:** what the game's own code gives beside the table: functions to call (0x13FFB4, 0x1BA3F4). "SoundListener" says where the level is heard from meanwhile ([placed-sounds.md](placed-sounds.md)).
 
 ## The pools
 

@@ -36,6 +36,7 @@ class CAnimatedCameraCtrl : public CCameraBoundaryCtrl {
     void look_at_followed(bool jumps) override;                      // @ 0x003509C0
     void step(float delta) override;                                 // @ 0x00350A9C
     bool is_over() const override { return m_state == kOver; }       // @ 0x0034FFF8
+    Ear ear() const override { return m_ear; }                       // @ 0x005B33E4
 
     enum State : uint16_t { kGoingThere = 0, kPlaying = 1, kOver = 2, kNotStarted = 0x7FFF };
     // How a share from 0 to 1 goes.
@@ -77,7 +78,7 @@ class CAnimatedCameraCtrl : public CCameraBoundaryCtrl {
     CameraStand m_next;                      // +0x36C, where the next controller wants to be
     bool m_stays = false;                    // +0x390, m_ground doesn't change any more, as another action began
     Vector3 m_ground{0, 0, 0};               // +0x394, where its joint "DC_Floor" is: the file's places are from there
-    // +0x3A0 not kept, 1 byte: "SoundListener"
+    Ear m_ear = Ear::kNearPlayer;             // +0x3A0, "SoundListener", which no file gives: so the level is heard from where the file has the camera
     bool m_next_moves = false;               // +0x3A1, "UpdateGoalParamsOnExitInterpolation": m_next is looked for again in every step
     bool m_loops = false;                    // +0x3A2, "LoopAnim"
     bool m_time_of_other = false;            // +0x3A3, "UseRelativeAnimTime": its time is that of m_around's action, and without one it stands

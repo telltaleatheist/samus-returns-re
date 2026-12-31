@@ -36,11 +36,11 @@ One is in `s028_area2c`, whose second is only a placeholder. The six others are 
 
 Turned off it ends what it has begun (0x3DFA54). Scripts may set its numbers (`InitSoundParams`, `SetLoop`, `SetLaunchEvery`, `SetCandidates`; 0x3E0558).
 
-**The ear** (`g_ear`, 0x1B2090) is placed in everyone's step, after the camera's and unless a cutscene plays: from the camera toward the player, 0.64 of the way (+0x183C of the game object, in 0x26DBD4). It looks where the camera looks (0x5ABFC8), which decides what is left and what is right.
+**The ear** (`g_ear`, 0x1B2090) is placed in everyone's step, after the camera's and unless a cutscene plays: from the camera toward the player, 0.64 of the way (+0x183C of the game object, in 0x26DBD4). It looks where the camera looks (0x5ABFC8), which decides what is left and what is right. While a camera of a file is played in the level (0x2EA6D8), the ear is where the file has the camera, and looks at what that looks at: the option "SoundListener", which nothing gives, would have it elsewhere (0 near the player as ever, 2 at what the camera looks at). As the file ends the ear is near the player again. Scripts could move it too (0x23ACBC), but nothing calls those.
 
 ## Not ported
 
-- **A file's camera that has the ear** where it stands or where it looks (0x2EA6D8). A cutscene's ear is placed ([cutscenes.md](cutscenes.md)), and it steps the placed sounds by the scenario's list of them (+0x2D0).
+- A cutscene's ear is placed ([cutscenes.md](cutscenes.md)), but it steps the placed sounds by the scenario's list of them (+0x2D0).
 - **A bone that a placed sound follows** (+0xAC, +0xC0, in 0x3E00F8): no level's file gives one.
 - **A script that makes one** (0x24093C, 0x592A38).
 

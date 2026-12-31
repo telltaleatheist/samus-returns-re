@@ -115,7 +115,7 @@ void CAnimatedCameraCtrl::take_file(const script::Properties& options, const Str
     static const StringId kEntity("Entity"), kByHand("ManuallyControlled"), kAtStart("StartCallback"), kAtEnd("EndCallback"), kRaw("RawChange"),
         kExitTime("ExitInterpTime"), kEnterCurve("InitInterpCurve"), kExitCurve("ExitInterpCurve"), kExitKeeps("ExitInterpStoringValues"), kFrame("IniFrame"),
         kFactor("InitInterpFactor"), kEnterTime("InitInterpTime"), kDuration("Duration"), kNextEases("ResetInterpOnPossess"), kX("AnimPosOffsetX"),
-        kY("AnimPosOffsetY"), kZ("AnimPosOffsetZ"), kBoundaries("UseBoundaries");
+        kY("AnimPosOffsetY"), kZ("AnimPosOffsetZ"), kBoundaries("UseBoundaries"), kEar("SoundListener");
     let_go();
     if (const std::string name = options.get(kEntity, std::string()); !around && !name.empty()) around = game_entities().find(StringId(name.c_str()), EntityLists::kAsScripts);
     m_keeps_to_region = options.get(kBoundaries, true) && around;
@@ -133,6 +133,7 @@ void CAnimatedCameraCtrl::take_file(const script::Properties& options, const Str
     m_enter_time = options.number(kEnterTime, m_goes_there ? 0.5f : -1.0f);
     m_duration = options.number(kDuration, -1.0f);
     m_next_eases = options.get(kNextEases, false);
+    m_ear = Ear(options.get(kEar, 1));
     m_offset = {options.number(kX, 0), options.number(kY, 0), options.number(kZ, 0)};
     m_file = file;
     m_animation = KeptCameraAnimation::load(g_shared_animations->resources(), file).release();

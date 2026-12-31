@@ -55,6 +55,9 @@ class CCameraCtrl : public CTypedObject {
     virtual void start_over() {}                                     // vtable +0x44. @ 0x0024C5BC
     virtual void want_position(const Vector3& to) { m_wanted.position = to; }     // vtable +0x4C. @ 0x0024C61C
     virtual void want_direction(const Vector3& to) { m_wanted.direction = to; }   // vtable +0x50. @ 0x0024C600
+    // Where the level is heard from meanwhile: between it and the player, where it stands, or at what it looks at. vtable +0x58. @ 0x0059FE44
+    enum class Ear : uint8_t { kNearPlayer = 0, kAtCamera = 1, kAtTarget = 2 };
+    virtual Ear ear() const { return Ear::kNearPlayer; }
     virtual void ease(float share);                                  // by that share of the way, 1: all of it. vtable +0x5C. @ 0x0024CB64
 
     // It stands as its camera does. Inline at 0x001C6B84, 0x0024CF88

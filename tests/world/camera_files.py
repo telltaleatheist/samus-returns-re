@@ -25,7 +25,7 @@ WORDS = {0x708254: "Entity", 0x70882C: "ManuallyControlled", 0x708DD0: "StartCal
          0x707E44: "AnimPosOffsetZ", 0x708D60: "SoundListener", 0x707E38: "AnimID", 0x708BA4: "ReplaceCurrentCameraAnimation",
          0x708F30: "UpdateGoalParamsOnExitInterpolation", 0x70880C: "LoopAnim", 0x707C98: "UseRelativeAnimTime", 0x708230: "-", 0x7049F8: "-"}
 CURVES = ("Smooth", "Linear", "EaseInOutQuadratic", "EaseOutCubic", "EaseOutQuadratic", "EaseInQuadratic", "Other")
-YES, HEADER = files.RETURN + 0x500, files.RETURN + 0x504
+YES, HEADER, EAR = files.RETURN + 0x500, files.RETURN + 0x504, files.SCRATCH + 0x760
 loaded, HOOKS = {}, {}
 
 
@@ -105,6 +105,9 @@ def show():
     OUT.append(f"file{hexed(c + 0x164, 2)}{hexed(c + 0x16C, 1)}{hexed(c + 0x17C, 1)} {word(c + 0x174)} {word(c + 0x178)} {byte(c + 0x2D8)}{hexed(c + 0x2DC, 2)}{hexed(c + 0x2E8, 3)}"
                f" {word(c + 0x314) & 0xFFFF}{hexed(c + 0x318, 9)} {has_exit}{hexed(c + 0x344, 9) if has_exit else ''} {has_next}{hexed(c + 0x36C, 9) if has_next else ''}"
                f" {byte(c + 0x3A1)}{byte(c + 0x3A2)}{byte(c + 0x3A3)}{hexed(played + 0x80, 1) if played else ' -'}")
+    put(EAR, *[0] * 9)
+    has_ear = call(0x2EA6D8, at["part"], EAR, EAR + 0xC, EAR + 0x18)
+    OUT.append(f"ear {byte(c + 0x3A0)} {has_ear}{hexed(EAR, 6) if has_ear else ''}")
 
 
 def of_animated(offset, size=1):
@@ -130,7 +133,8 @@ def options(rng):
              "InitInterpFactor": lambda: f(-1, 9), "InitInterpTime": lambda: rng.choice((f(0, 1), "f:bf800000", "i:0")), "Duration": lambda: f(0, 2),
              "ResetInterpOnPossess": lambda: "b:1", "AnimPosOffsetX": lambda: f(-90, 90), "AnimPosOffsetY": lambda: f(-90, 90), "AnimPosOffsetZ": lambda: f(-90, 90),
              "ReplaceCurrentCameraAnimation": lambda: rng.choice(("b:0", "b:1")), "UpdateGoalParamsOnExitInterpolation": lambda: "b:1", "LoopAnim": lambda: "b:1",
-             "UseRelativeAnimTime": lambda: "b:1", "AnimID": lambda: "s:Camera1"}
+             "UseRelativeAnimTime": lambda: "b:1", "AnimID": lambda: "s:Camera1",
+             "SoundListener": lambda: rng.choice(("i:0", "i:1", "i:2", "i:2", "b:0"))}
     often = {"ExitInterpTime": 0.6, "InitInterpTime": 0.5, "RawChange": 0.5, "ExitInterpCurve": 0.5, "InitInterpCurve": 0.5, "ExitInterpStoringValues": 0.4}
     rare = {"ManuallyControlled": 0.04, "UseRelativeAnimTime": 0.04, "LoopAnim": 0.08}
     for key, draw in every.items():

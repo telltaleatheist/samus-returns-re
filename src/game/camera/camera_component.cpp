@@ -298,6 +298,18 @@ void CCameraComponent::wait_on(CCameraCtrl& wanted, float interp, float change, 
     m_interp_change = change;
 }
 
+bool CCameraComponent::ear(Vector3* at, Vector3* looks_at) const {
+    const CCameraCtrl* const its = first();
+    const CCameraCtrl::Ear where = its ? its->ear() : CCameraCtrl::Ear::kNearPlayer;
+    if (where != CCameraCtrl::Ear::kAtCamera && where != CCameraCtrl::Ear::kAtTarget) return false;
+    const auto& [place, way, field, roll, depth] = its->m_now;
+    const Vector3 target{canonical(place.x + way.x * depth), canonical(place.y + way.y * depth), canonical(place.z + way.z * depth)};
+    const bool there = where == CCameraCtrl::Ear::kAtTarget;
+    *at = there ? target : place;
+    *looks_at = there ? Vector3{canonical(target.x + way.x), canonical(target.y + way.y), canonical(target.z + way.z)} : target;
+    return true;
+}
+
 Vector3 CCameraComponent::position() const { return first() ? first()->m_now.position : Vector3{0, 0, 0}; }
 Vector3 CCameraComponent::direction() const { return first() ? first()->m_now.direction : Vector3{0, 0, 0}; }
 
