@@ -12,6 +12,7 @@ namespace msr::game {
 struct LineItem;      // text_object.h
 struct PictureObject; // picture_object.h
 struct SpriteFrame;
+struct Texture;
 enum class Beside : uint8_t;
 
 namespace items {
@@ -26,6 +27,7 @@ void set_place(LineItem& item, const Vector2& at, float depth, const Vector2& sc
 void set_color(LineItem& item, const Color& color);                      // 0x00555E54
 
 void set_frame(PictureObject& item, const SpriteFrame& frame);           // but not its angle
+void set_texture(PictureObject& item, const Texture& texture);   // ours alone: in place of its file's
 void set_shown(PictureObject& item, bool shown);
 void set_order(PictureObject& item, int32_t order);
 void set_blending(PictureObject& item, int32_t blending);                // 0: over what is there, 1: added to it

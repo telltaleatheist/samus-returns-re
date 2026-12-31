@@ -75,6 +75,7 @@ void set_per_eye(PictureObject& drawn, bool per_eye) {{ drawn.m_drawn->m_picture
 void set_beside(PictureObject&, Beside) {{}}
 void set_second_color(PictureObject& drawn, bool used) {{ note("second color %d", !used); }}
 void set_shown(PictureObject&, bool on) {{ note("shown %d", on); }}
+void set_texture(PictureObject&, const Texture&) {{}}
 void set_frame(PictureObject& drawn, const SpriteFrame& f) {{
     drawn.m_drawn->m_part = {{f.u, f.v, f.width, f.height, drawn.m_drawn->m_part.angle}};
     drawn.m_refilled = true;
@@ -87,7 +88,7 @@ void set_color(PictureObject&, const Color& c) {{ note_floats("color", {{c.r, c.
 }}
 static void start(CSprite& s, uint32_t number, const void* thing, const void* picture, uint32_t which) {{
     found = static_cast<SpriteItem*>(const_cast<void*>(picture));
-    new (&s.m_button) std::unique_ptr<ButtonSign>;
+    new (&s.m_button) std::unique_ptr<ButtonSign>, s.m_own_texture = nullptr;
     switch (which) {{
         {"".join(f"case {i}: s.{name}({'number' if name.startswith('set_') else 'thing' if name == 'v3C' else ''}); return;" + chr(10) + "        "
                  for i, name in enumerate(FUNCTIONS) if name not in ("yes_or_no", "number", "text", "call"))}
@@ -264,7 +265,7 @@ DRAWING = {**CALLS, 0x1C9F5C: finds_drawn, 0x449964: makes, 0x18C730: lambda cal
            0x554638: tells("color", 4), 0x586E40: lambda calls: None}
 
 
-@tested(0x00504FE4, "made = static_cast<PictureObject*>(const_cast<void*>(a)); found = static_cast<SpriteItem*>(const_cast<void*>(b)); new (&static_cast<CSprite*>(w)->m_button) std::unique_ptr<ButtonSign>; w->redraw();",
+@tested(0x00504FE4, "made = static_cast<PictureObject*>(const_cast<void*>(a)); found = static_cast<SpriteItem*>(const_cast<void*>(b)); new (&static_cast<CSprite*>(w)->m_button) std::unique_ptr<ButtonSign>, static_cast<CSprite*>(w)->m_own_texture = nullptr; w->redraw();",
         takes=("pointer", "pointer", "pointer"), calls=DRAWING, before=starts_drawing, **OURS)
 def sprite_redraw_00504FE4(rng):
     def case(changes=0, by=True, made=None, found=None, shows=True, on={}, **members):

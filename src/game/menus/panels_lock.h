@@ -17,6 +17,9 @@ void lock_panels(const LitPanels& stay_lit = {});
 void unlock_panels();
 void unlock_panels_for_abilities();                       // as she may use her abilities again
 bool panels_are_locked();
+// Ours: as in the original, or by what stands in place of amiibo (g_gifts_now in ingame_menu.h).
+bool tells_of_amiibo();                               // or of the bags, in the game's own messages
+bool title_has_amiibo();                              // buttons at the title that lead to them
 void let_abilities_unlock(bool let);                  // or whatever locks them has to unlock them itself. @ 0x0049DFD0
 
 }  // namespace msr::game

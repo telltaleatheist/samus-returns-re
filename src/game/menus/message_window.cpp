@@ -215,6 +215,10 @@ void MessageWindow::tell_ability(const String& text, const String& then, bool by
 // Left out: that the camera's place with the Scan Pulse is another one from then on (0x002DF470).
 // The original pauses the game for any other number as well, with an empty window. FIX (A): then there is none.
 void MessageWindow::tell(Kind kind) {
+    if (kind == Kind::kAmiibo && !tells_of_amiibo()) {   // FIX (B): all is as after its answer
+        let_abilities_unlock(true);
+        return unlock_panels();
+    }
     if (kind == Kind::kAmiibo) {
         begin(kind, String(""), String(""));
         show_text("#GUI_AMIIBO_AVAILABLE", true, false);

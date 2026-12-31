@@ -4,6 +4,7 @@
 #include "game/menus/label.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
+#include "game/menus/panels_lock.h"
 
 namespace msr::game {
 
@@ -38,8 +39,9 @@ void CIngameMenu::enter_ending_message() {
 // The first goes to this state again, for the second.
 void CIngameMenu::leave_ending_message() {
     g_menus->set_focus(this, false);
-    if (m_ending_message == 0) {
-        m_ending_message = 1;
+    const bool is_first = m_ending_message == 0;
+    m_ending_message = 1;                            // by which state 1 knows that the title follows
+    if (is_first && tells_of_amiibo()) {             // FIX (B): else the second is left out
         go_to_state(kEndingMessage, true, false, true);
     } else if (m_state != kResting) {
         go_to_state(kResting, false, false, true);

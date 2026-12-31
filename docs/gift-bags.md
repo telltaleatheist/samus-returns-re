@@ -1,6 +1,6 @@
 # Gift bags
 
-The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is what the original has, where ours stands, and a cut into stories. **Written so far:** the counting and keeping ("What is written"), and the page with the refills ("The page"). The setting is "none" by itself. The original was read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31, without running it.
+The original gives eight gifts to who owns an amiibo figure and reads it in. Ours has no reader and wants none: the gifts are to be won by playing. This is what the original has, where ours stands, and a cut into stories. **Written so far:** the counting and keeping ("What is written"), the page with the refills ("The page"), and its button with our own words ("The button"). The setting is "none" by itself. The original was read in the USA v0 `code.bin` with Ghidra and by disassembly on 2026-12-31, without running it.
 
 ## Decided, suggested, open
 
@@ -65,15 +65,15 @@ The original has no refill among its gifts. But all that ours need is there: `CU
 
 | place | what is there today | what a bag needs there |
 |---|---|---|
-| the pause menu's second button (`kPauseAmiibo`) | dark and passed over until `AMIIBO_MENU_UNLOCKED`, or with `'play'` until the first bag. With `'none'` only the log says something when it is pressed | a number for several, the pulse while one wasn't looked at |
+| the pause menu's second button (`kPauseAmiibo`) | with `'play'` a bag, its number and its pulse ("The button"), dark and passed over until the first bag or `AMIIBO_MENU_UNLOCKED`. With `'none'` the original's sign, dark | nothing |
 | behind it, state 16's place | with `'play'` our page (below) | Use for what isn't a refill |
 | the page of what she has (R) | the Reserve Tanks, full or empty | nothing |
 | the HUD | no tanks | the three tanks of the original |
-| a file's options at the title | the button for amiibo isn't shown, and state 28 is missing | with "all open" a list of what the file has, or nothing |
+| a file's options at the title | no button for amiibo, as state 28 is missing | with "all open" a list of what the file has, or nothing |
 | the Gallery | three buttons that lead nowhere | states 31 to 33 |
-| a new game over a finished one | without Fusion Mode a small button with the amiibo's sign, which leads nowhere | say how it is won, or show no button |
+| a new game over a finished one | without Fusion Mode two buttons, not the original's small third one with the amiibo's sign | say how it is won, or leave it so |
 
-The pulse should be only in the menu, as decided. After the first larva the original says that the amiibo option is unlocked: that text must be ours, or not come at all while there are no bags.
+The pulse is only in the menu, as decided.
 
 ## What is written
 
@@ -126,6 +126,30 @@ The pulse should be only in the menu, as decided. After the first larva the orig
 - **The texts** are the rows `gifts.` in `shared/strings.csv`.
 - **Test:** `gift_page_in_play`. In Ridley's fight the page is opened by a gamepad and gone through by its buttons, its stick and by keys; each refill, each reason why not, that he waits and then goes on, a death, a save. The page was looked at in one view with none, some and all kinds.
 
+## The button
+
+`src/upgrades/gift_button.h` dresses the pause menu's second button once a step, after the menu (`g_dress_pause_menu`). It does so only with `'play'`.
+
+- **A bag stands in place of amiibo's sign.** Its shape is made by a few lines of our own code when it is first needed. It takes the color that the menu gives the original's sign, so it is dark, lit or chosen as the other buttons are.
+- **A number stands beside it** when two or more bags wait, of all kinds together.
+- **It turns yellow and back in two seconds** while a kind waits that wasn't looked at. Opening the page ends that. It begins anew each time the menu is opened and counts the menu's steps, so the tests see it at a step that they know. In play nothing pulses.
+
+### In place of amiibo
+
+Nothing of amiibo is behind the original's buttons and texts in ours, so none of them promise it. `g_gifts_now` says what is there instead; where nobody sets it, as in the comparisons, all is the original's.
+
+| place | with `'play'` | with `'none'` |
+|---|---|---|
+| the message after the first larva | our words: bags wait in the pause menu, one for every half hour | it doesn't come; all is as after its answer |
+| the pause menu's second button | as above | the original's sign, dark and passed over |
+| the second message after the first finished game, that the gallery takes amiibo | our words: all lasting gifts are there, and wait in the pause menu | it doesn't come |
+| a file's options at the title | no button | no button |
+| the ways to play without Fusion Mode | two buttons, in the middle | the same |
+
+The two texts are the rows `game.GUI_AMIIBO_AVAILABLE` and `game.GUI_ENDING_AMIIBO_GALLERY_AVAILABLE` ([texts.md](texts.md), "Texts of ours"). `'all'` is as `'none'` so far.
+
+**Tests:** `gift_page_in_play` has the sign, the number, the pulse and the message, with bags and without. `ending_in_play`, `ways_to_play_in_play` and `file_options_in_play` have the other places with `'none'`. Our words after the ending weren't seen in play.
+
 ## Keeping our own counts
 
 **A section of our own in the game's blackboard,** beside `GAME`:
@@ -147,7 +171,7 @@ Until the last one the setting stays at "none" by itself, so that nobody finds a
 |---|---|---|---|
 | 1 (written) | Bags are counted and kept: the order, the half hours, the section, the setting. Tests with death, reload, copy, an old save, and "none" byte for byte | 3 | nothing to see yet |
 | 2 (written) | The page behind the second button, with the refills | 5 | the first bags: a refill for whenever it is needed |
-| 3 | The button's number and pulse, and our own text after the first larva | 2 | sees that something waits |
+| 3 (written) | The button's number and pulse, and our own text after the first larva | 2 | sees that something waits |
 | 4 | Reserve Tanks fill her up, and their bag asks before it goes in | 3 | a second chance at no energy, and no empty launcher |
 | 5 | The tanks in the HUD, their flash and how they fill her up there | 3 | sees what is left in reserve |
 | 6 | The Metroid finder, marked on our map | 5 | no more searching for the last one |

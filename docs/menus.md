@@ -894,7 +894,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **The credits** (0x4AD42C) take half a second to darken the menu. They are another place then, with small scenes behind the names, and end with a picture of Samus without a time: the first time the first of those that the player has earned with this file (`SuitsUnlocked`), and each time after it the next, around, while
   the program runs. START twice passes over the names. Then the title comes.
 - **State 27** is what would be seen while the names go by over the menu itself: the bars, with a title and the button to go back. That is for a file whose game isn't finished, and such a file has no button for the credits. So it is seen for no more than a moment.
-- **Not ported:** the amiibo's menu (28). Its button does nothing, and the log says so.
+- **Not ported:** the amiibo's menu (28). So ours doesn't show its button ([gift-bags.md](gift-bags.md), "In place of amiibo").
 - **Checked:** `menu_scripts_of_the_dump` compares both states with 24 kinds of files, from and to each state that they tell apart, at ten times of each change; every button; which picture comes for each of the three files; and all of it in a row. Our own page isn't in that. `file_options_in_play` goes by keys alone from a
   finished file to both of our pages, to the gallery, back, and twice through the credits to the title.
 
@@ -937,7 +937,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **Hard is marked as new** until this screen was open once, and so is Fusion once it is there. That it was seen goes into the file at once (`HardModeButtonSeen`, `FusionModeButtonSeen` in the profile's `SETTINGS`), and only the profile is written (0x26C330 with 0): the
   finished game that the file still has stays as it is ([saves.md](saves.md)).
 - **Fusion is there only if the profile has `FusionMode`,** which an amiibo gives. Otherwise the third button is a smaller one with the sign of the amiibo and no name. It leads to a message about them, 1 in state 29, or 12 if their tutorial was played, and that to their menu (28). **In ours that
-  button does nothing yet,** as state 28 isn't ported; the log says so. It works by itself once it is.
+  button isn't there,** as state 28 isn't ported, and the two others stand in the middle ([gift-bags.md](gift-bags.md), "In place of amiibo").
 - **Normal asks at once** (41). **Hard and Fusion say first what they are** (43 "#GUI_MSG_HARD_MODE", 45 "#GUI_MSG_FUSION_MODE"), where only A does anything, and then ask (44, 46). No is chosen each time, and No and B lead back to 42. Yes takes the difficulty (0, 1, 2) and begins the story.
 - **State 29** shows one of the messages in the middle, with a button for A, a quarter of a second to come and to go. Which state comes after it is the message's own; one that would lead to 42 leads to the options if it was asked for there (+0xFAD).
 - **Checked:** `menu_scripts_of_the_dump` compares the six states from and to each state that they tell apart, at several times of each change, with Fusion there and not and with the marks seen and not; their buttons; and what is written into the profile. `ways_to_play_in_play` begins a game in each of the three by keys alone, and reads the file on the disk.
@@ -1118,7 +1118,7 @@ For a while the HUD's parts can't be used: as she rides an elevator, uses a stat
 | an ability (0x49A388) | the item; `LaunchMessagePowerUpAdquired` 0x240798 | its key | 6.4 seconds | `sphere_jingle_placeholder` |
 | the same | `LaunchMessageAbilityAdquired` 0x240690, which keeps a checkpoint too | its key | 6.4 seconds | `special_ability2_32` |
 | the Scan Pulse (0x487470, 4) | `LaunchMessageSequence` 0x236C40 | three of its own, one after another | 6.4, 3 and 3 seconds | `special_ability2_32` |
-| amiibo (0x487470, 1) | the same, by the first level | its own | is there at once | none |
+| amiibo (0x487470, 1) | the same, by the first level; in ours only with the gift bags, and with our words ([gift-bags.md](gift-bags.md)) | its own | is there at once | none |
 
 - The seconds count once the window is there (0x4887A8), in steps of a 30th. An input that is kept from before does nothing by then. It comes with a flash: twice as bright, and back.
 - All but amiibo's have the other sounds fade as in a menu. A tank's closes with a sound (`generic/obtencion.wav`) and gives them back by `guicallbacks.OnPickableItemHide`.
@@ -1153,7 +1153,7 @@ State 26 ([ingame_menu_ride.cpp](../src/game/menus/ingame_menu_ride.cpp); 0x46A3
   It asks for the mode MAP_MENU (0x24F168), in which the world stands still and the sounds fade ([game-object.md](game-object.md)); play with the HUD asks for INGAME again as it has come back (0x46FEAC). START or B closes it.
 - **The D-pad's left and right** go along the buttons and around (0x495E64, 0x492610): the map of the world, amiibo, the markers, the legend, the options. It reads the pad itself, so the stick doesn't do it: on the 3DS that moves the map. Amiibo's is dark and passed over until "AMIIBO_MENU_UNLOCKED" is set.
   The one that was chosen is kept while a page is open, and forgotten once the menu is closed.
-- **Ported of the pages: the options, the map of the world** (state 10)**, the legend** (18)**, what Samus has** (R, state 9) **and her Aeion abilities** (L, state 8, once she has the Scan Pulse). Amiibo (16) isn't: accepting it would change nothing, and the log names the state. With the gift bags won by playing its button opens our page for those instead ([gift-bags.md](gift-bags.md), "The page"), and is lit from the first one on. **The button of the markers, the map's pins, opens our map with its cursor** in place of state 17, where they are dragged over the lower screen ([map-view.md](map-view.md), "The cursor and the pins"; what the original's page does is in [minimap.md](minimap.md), "Pins").
+- **Ported of the pages: the options, the map of the world** (state 10)**, the legend** (18)**, what Samus has** (R, state 9) **and her Aeion abilities** (L, state 8, once she has the Scan Pulse). Amiibo (16) isn't, so its button stays dark. With the gift bags won by playing it opens our page for those instead ([gift-bags.md](gift-bags.md), "The page" and "The button"), and is lit from the first one on. **The button of the markers, the map's pins, opens our map with its cursor** in place of state 17, where they are dragged over the lower screen ([map-view.md](map-view.md), "The cursor and the pins"; what the original's page does is in [minimap.md](minimap.md), "Pins").
 - **The line at the top names the area** (0x46DB44): one of nine texts by the first level of the map that is shown, `#GUI_AREA_AREA_1_TITLE` and so on; without a map it is the level's own, `#SCENARIO_` and its name in capitals.
 - **Beside it stand what was found and the marks** (0x485FD0): the items that were found in the area ([items.md](items.md), "The count") as a share of all that are there, 14, 14, 18, 21, 21, 23, 12, 13 and 14 from the surface to area 8, and how many of the ten marks she has put on the map (0x4E6794 counts those that are left).
   On the map of the world both are said of the area that is chosen there.
@@ -1232,7 +1232,7 @@ each question with no and with yes, and the title, and compares the bytes of the
 - **State 22** (0x46B718, 0x454824, 0x4708A8, 0x489928, 0x485498, 0x473FC0) shows one message with a button for A: first that the harder mode is there, then that the gallery takes amiibo. Each comes and goes in a quarter of a second. Leaving the first leads to 22 again with the second (+0x2538). B does nothing.
 - **State 1 then goes to the title** (0x44F90C), as after state 6's yes, but without calling `logiccallbacks.OnQuit`.
 - **In our one view** the message lies in the middle over the dark view, as every page does.
-- **What they promise isn't all there in ours:** the harder mode is ("The ways to play"), and so is the gallery; amiibo aren't.
+- **What they promise isn't all there in ours:** the harder mode is ("The ways to play"), and so is the gallery; amiibo aren't, so the second message has our words about the gift bags, or doesn't come ([gift-bags.md](gift-bags.md), "In place of amiibo").
 
 State 22 has more messages, for the first use of amiibo and of the markers. Those aren't ported.
 

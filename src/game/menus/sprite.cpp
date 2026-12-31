@@ -90,9 +90,10 @@ void CSprite::make_drawn() {
     stop_drawing();
     if (!m_picture && *m_picture_name.c_str()) set_picture(sprite_sheets().item(m_picture_name));   // its sheet may have come since
     const int32_t stage = on_stage().m_stage;
-    if (stage == Placement::kParentsStage || !*m_texture.c_str()) return;
-    m_drawn = put_picture_on(stage, in_small_letters(m_texture.c_str()).c_str());
+    if (stage == Placement::kParentsStage || !(m_own_texture || *m_texture.c_str())) return;
+    m_drawn = put_picture_on(stage, m_own_texture ? "" : in_small_letters(m_texture.c_str()).c_str());
     if (!m_drawn) return;
+    if (m_own_texture) items::set_texture(*m_drawn, *m_own_texture);
     items::set_blending(*m_drawn, static_cast<int32_t>(m_blending));
     items::set_smooth(*m_drawn, m_smooth);
     items::set_turning(*m_drawn, m_turning);
@@ -218,6 +219,11 @@ void CSprite::set_picture(const String& name) {
 void CSprite::set_texture(const String& name) {
     if (m_texture == name.c_str()) return;
     m_texture = name;
+    picture_changed(kTextureChanged);
+}
+
+void CSprite::show_own(const Texture* texture) {
+    m_own_texture = texture;
     picture_changed(kTextureChanged);
 }
 

@@ -40,8 +40,10 @@ def before(calls, _case):
               additions=[Calls({}, at=0x003F8B98, before=before), ProgramNames(), Heap()], glue="""
 #include "game/engine/blackboard.h"
 #include "game/menus/file_summary.h"
+#include "game/menus/panels_lock.h"
 using namespace msr;
 using namespace msr::game;
+bool msr::game::title_has_amiibo() { return true; }   // as in the original
 template struct msr::TableNode<uint32_t, uint32_t>;
 template struct msr::TableNode<StringId, SectionPackage*>;
 extern "C" uint32_t ours(void*, Blackboard* profile, Blackboard* save, FileSummary* to) { return summarize(*profile, *save, *to); }""")

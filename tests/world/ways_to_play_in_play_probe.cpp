@@ -1,4 +1,4 @@
-// The game itself, without a window, with a file whose game was finished: a new game over it asks how to play. Without an amiibo's gift the way to Fusion Mode leads nowhere; Normal asks at once, Hard says first what it is. Each of the three is begun by the keys
+// The game itself, without a window, with a file whose game was finished: a new game over it asks how to play. Without an amiibo's gift there is no way to Fusion Mode; Normal asks at once, Hard says first what it is. Each of the three is begun by the keys
 // alone and looked at in the first level: what harms Samus, which of her models are there, and what the file on the disk says. That one is marked as finished before all that, as Ridley's end would do it, and later given Fusion Mode, as an amiibo would.
 #include "title_by_keys.h"
 
@@ -125,19 +125,18 @@ const Part kParts[] = {
          const auto& buttons = menu().m_big_buttons;
          check(chosen() == 0 && says(buttons[0].m_label, "GUI_NORMAL") && says(buttons[1].m_label, "GUI_HARD"), "Normal is chosen, and Hard is below it");
          check(buttons[1].m_badge->m_own.m_enabled, "Hard is marked as new");
-         check(!*buttons[2].m_label->m_text.c_str() && buttons[2].m_badge->m_own.m_enabled, "the third button has a sign and no name");
+         check(!buttons[2].m_base->m_own.m_enabled && !buttons[2].m_badge->m_own.m_enabled, "there is no third button, as nothing is behind the one for amiibo");
          const Kept its = on_disk();
          check(its.found == Saving::Found::kWhole && its.hard_seen && !its.fusion_seen && its.finished && its.level == "s110_surfaceb", "that it was seen is in the file, whose game is still whole");
          return true;
      }},
-    {"Fusion without the amiibo", 200,
+    {"no third one", 200,
      [](uint32_t since) {
          let_all_go();
          takes_button(2, since);
-         if (since == 60) save_both("ways_locked_third");
          if (since < 150) return false;
          let_all_go();
-         check(rests_in(42) && chosen() == 2, "pressing it leads nowhere");
+         check(rests_in(42) && chosen() < 2, "and the D-pad goes past its place");
          return true;
      }},
     {"Hard", 300,

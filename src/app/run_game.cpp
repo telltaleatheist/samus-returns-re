@@ -45,6 +45,7 @@
 #include "platform/clock/step_wait.h"
 #include "platform/system/close_request.h"
 #include "upgrades/gift_bags.h"
+#include "upgrades/gift_button.h"
 #include "upgrades/gift_page.h"
 #include "upgrades/loudness_page.h"
 #include "upgrades/lower_screen_buttons.h"
@@ -148,6 +149,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     auto loudness = std::make_unique<LoudnessPage>(sound_settings);
     auto gift_bags = std::make_unique<GiftBags>(gift_setting);
     auto gift_page = std::make_unique<GiftPage>(*gift_bags);
+    auto gift_button = std::make_unique<GiftButton>(*gift_bags);
     if (window)
         window->draw_over = [&map_view, &one_view, &loudness, &gift_page, window, over](gfx::Renderer& renderer, const gfx::Rect& view, int height) {
             const ViewRect at{view.x, view.y, view.width, view.height};
@@ -216,6 +218,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::g_open_controls_page = nullptr;
     if (window)
         window->draw_over = nullptr;
+    gift_button.reset();
     gift_page.reset();
     gift_bags.reset();
     loudness.reset();

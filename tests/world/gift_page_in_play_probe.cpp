@@ -1,12 +1,14 @@
 // The game itself, without a window, with Ridley on the surface: in the middle of his fight START, and behind the menu's second button the page with the gift bags. By a gamepad's buttons and by keys a refill of
-// each kind is used, and what would do nothing isn't. The fight waits meanwhile and goes on after it. A death brings back what was used since the checkpoint, and what is saved as used stays so.
+// each kind is used, and what would do nothing isn't. The button itself shows a bag, how many wait, and pulses while one is new. The fight waits meanwhile and goes on after it. A death brings back what was used since the checkpoint, and what is saved as used stays so.
 #include "ridley_in_play.h"
 #include "both_screens.h"
 
 #include "game/menus/ingame_menu.h"
+#include "game/menus/panels_lock.h"
 #include "game/world/special_energy_component.h"
 #include "platform/input/controls.h"
 #include "upgrades/gift_bags.h"
+#include "upgrades/gift_button.h"
 #include "upgrades/gift_page.h"
 #include "upgrades/one_view.h"
 
@@ -93,20 +95,57 @@ void puts_bags(const Bags& bags) {
 const Bags kAll{{Gift::kEnergy, 2}, {Gift::kMissiles, 1}, {Gift::kSuperMissiles, 1}, {Gift::kPowerBombs, 1}, {Gift::kAeion, 1}, {Gift::kFusionMode, 1}};
 const std::vector<Gift> kListed{Gift::kEnergy, Gift::kMissiles, Gift::kSuperMissiles, Gift::kPowerBombs, Gift::kAeion, Gift::kFusionMode};
 
+const CSprite& theirs() { return *menu().m_pause_buttons[CIngameMenu::kPauseAmiibo].m_badge; }
+bool has_their_sign() { return theirs().m_own.m_enabled && !(g_gift_button->sign() && g_gift_button->sign()->m_own.m_enabled) && !(g_gift_button->number() && g_gift_button->number()->m_own.m_enabled); }
+// Our bag, and that number beside it; "" for none.
+bool has_our_sign(const char* number) {
+    const CSprite* const sign = g_gift_button->sign();
+    const CLabel* const label = g_gift_button->number();
+    if (!sign || !label || !sign->m_own.m_enabled || !sign->m_drawn || theirs().m_own.m_enabled) return false;
+    return *number ? label->m_own.m_enabled && label->m_text == std::u16string(number, number + std::strlen(number)) : !label->m_own.m_enabled;
+}
+bool has_color_of_button() {
+    const game::Color &ours = g_gift_button->sign()->m_own.m_color, &its = theirs().m_own.m_color;
+    return ours.r == its.r && ours.g == its.g && ours.b == its.b && ours.a == its.a;
+}
+MessageWindow& window() { return static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())->m_message; }
+
 Vector3 he_was{0, 0, 0};
 float his_life = 0, time_then = 0;
 bool fight_waits() { return ridley_now().at().x == he_was.x && ridley_now().at().y == he_was.y && g_game->m_time_played == time_then; }
 
 const Part kParts[] = {
+    {"no message", 60, [](uint32_t since) {
+        const StringId unlocked("AMIIBO_MENU_UNLOCKED"), game("GAME");
+        if (since == 0) g_game->m_board.set(game.hash(), unlocked, true), lock_panels({.lower = true}), let_abilities_unlock(false), window().tell(MessageWindow::Kind::kAmiibo);
+        if (since < 10) return false;
+        check(!window().m_is_open && !g_game->is_paused() && !panels_are_locked() && !menu().m_abilities_dont_unlock, "with none the first larva's message about amiibo doesn't come, and all is as after its answer");
+        return true;
+    }},
     {"without any", 300, [](uint32_t since) {
         if (!presses(since, {"start", "right"})) return false;
-        check(!second_is_chosen() && !page().is_open(), "with none the menu's second button is passed over, as without a figure");
+        check(!second_is_chosen() && !page().is_open(), "the menu's second button is passed over, though the level's script unlocked it");
+        check(has_their_sign(), "and has the original's sign, dark");
+        save_both("button_nothing");
+        g_game->m_board.set(StringId("GAME").hash(), StringId("AMIIBO_MENU_UNLOCKED"), false);
         g_gift_bags->set(GiftSetting::kPlay);
         return true;
     }},
+    {"the message", 300, [](uint32_t since) {
+        if (since == 0) press("b", true);
+        if (since == 4) press("b", false);
+        if (since == 40) check(plays_on(), "back in play"), window().tell(MessageWindow::Kind::kAmiibo);
+        if (since == 80) check(window().m_is_open && window().m_kind == MessageWindow::Kind::kAmiibo && g_game->is_paused(), "while bags are won it comes"), save_both("message"), press("a", true);
+        if (since == 84) press("a", false);
+        if (since < 120) return false;
+        check(!window().m_is_open && !g_game->is_paused(), "and A closes it");
+        return true;
+    }},
     {"none yet", 300, [](uint32_t since) {
-        if (!presses(since, {"b", "start", "right"})) return false;
-        check(!second_is_chosen(), "and so it is before the first bag");
+        if (!presses(since, {"start", "right"})) return false;
+        check(!second_is_chosen(), "before the first bag the button is passed over, too");
+        check(has_our_sign("") && !g_gift_button->is_pulsing(), "but its sign is a bag");
+        save_both("button_none");
         return true;
     }},
     {"as amiibo's is unlocked", 300, [](uint32_t since) {
@@ -144,10 +183,25 @@ const Part kParts[] = {
     }},
     {"START in it", 300, [](uint32_t since) {
         if (!presses(since, {"start", "right"})) return false;
+        check(has_our_sign("7") && g_gift_button->is_pulsing(), "the bag has a 7 beside it, and pulses");
         check(second_is_chosen() && !page().is_open(), "in the middle of the fight: with bags the second button can be chosen, though nothing unlocked it");
         he_was = ridley_now().at(), time_then = g_game->m_time_played;
         return true;
     }},
+    {"the pulse", 300, [](uint32_t since) {
+        static float least = 1, most = 0;
+        const float now = g_gift_button->pulse();
+        if (since == 0) press("left", true);
+        if (since == 4) press("left", false);
+        if (since < 30) return false;
+        if (now == 1) save_both("button_several_new");
+        if (now == 0) check(has_color_of_button(), "at its lowest it has the button's own color");
+        least = std::min(least, now), most = std::max(most, now);
+        if (since < 100) return false;
+        check(!second_is_chosen() && least == 0 && most == 1, "it goes from one color to the other and back in two seconds, also while another button is chosen");
+        return true;
+    }},
+    {"there again", 300, [](uint32_t since) { return presses(since, {"right"}) && second_is_chosen(); }},
     {"the page", 300, [](uint32_t since) {
         if (!presses(since, {"a"})) return false;
         check(is_listed(kListed, 0, "use"), "A: the page lists what there is, and the first can be used");
@@ -211,6 +265,8 @@ const Part kParts[] = {
     {"on with it", 300, [](uint32_t since) {
         if (!presses(since, {"b"})) return false;
         check(!page().is_open() && is_in(CIngameMenu::kPause) && second_is_chosen(), "B: the menu, with the same button");
+        check(has_our_sign("3") && !g_gift_button->is_pulsing() && has_color_of_button(), "three are left, and as all were looked at nothing pulses any more");
+        save_both("button_seen");
         return true;
     }},
     {"the fight goes on", 300, [](uint32_t since) {
@@ -247,6 +303,26 @@ const Part kParts[] = {
         if (since == 60) puts_bags({}), check(!saving().is_going_on() && g_game->go_on_from_save(), "the save is read");
         if (since < 100 || !plays_on() || g_game->m_scenario_is_loading || g_game->m_request.m_asked) return false;
         check(g_gift_bags->book().of(Gift::kEnergy) == 1 && g_gift_bags->book().of(Gift::kMissiles) == 1, "and has one less of that kind");
+        auto& items = *static_cast<CInventoryComponent*>(her().way(Way::kInventory));
+        items.set(StringId("ITEM_WEAPON_SUPER_MISSILE_MAX"), 12), items.set(StringId("ITEM_WEAPON_SUPER_MISSILE_CURRENT"), 2), items.set(StringId("ITEM_WEAPON_MISSILE_CURRENT"), 3);
+        puts_bags({{Gift::kSuperMissiles, 1}});
+        return true;
+    }},
+    {"a single bag", 300, [](uint32_t since) {
+        if (!presses(since, {"start"}) || g_gift_button->pulse() < 1) return false;
+        check(has_our_sign("") && g_gift_button->is_pulsing(), "a single new bag has no number, and pulses");
+        save_both("button_one_new");
+        return true;
+    }},
+    {"super missiles", 300, [](uint32_t since) {
+        if (!presses(since, {"right", "a", "a"})) return false;
+        check(has("ITEM_WEAPON_SUPER_MISSILE_CURRENT") == 12 && missiles() == 3 && are_held({}), "she has Super Missiles now, and all of them come back, and nothing else");
+        check(is_listed({}, 0, "back"), "the page is empty then");
+        return true;
+    }},
+    {"all used", 300, [](uint32_t since) {
+        if (!presses(since, {"b"})) return false;
+        check(second_is_chosen() && has_our_sign("") && !g_gift_button->is_pulsing(), "the button stays lit without any, and rests");
         return true;
     }},
 };
@@ -254,4 +330,4 @@ const std::span<const Part> parts = kParts;
 
 }  // namespace
 
-int main() { return play(6000, 30); }
+int main() { return play(6000, 45); }

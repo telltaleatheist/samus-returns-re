@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "app/run_game.h"
+#include "upgrades/gift_bags.h"
 #include "check.h"
 #include "new_item_page.h"
 #include "game/engine/game_modes.h"
@@ -376,9 +377,11 @@ const Part kParts[] = {
         return true;
     }},
     {"a single one", 60, [](uint32_t since) {
-        if (!since) script::call("GUI.LaunchMessageSequence", {1});
+        if (!since) script::call("GUI.LaunchMessageSequence", {1}), check(!menu().m_message.m_is_open, "the one about amiibo doesn't come without the gift bags in their place");
+        if (!since) g_gift_bags->set(GiftSetting::kPlay), script::call("GUI.LaunchMessageSequence", {1});
         if (since < 20) return false;
-        check(last_told(MessageWindow::Kind::kAmiibo, 1), "the one that the level's script asks for comes by itself");
+        g_gift_bags->set(GiftSetting::kNone);
+        check(last_told(MessageWindow::Kind::kAmiibo, 1), "with them it does, as the level's script asks for it");
         return true;
     }},
     {"behind a block", 260, [](uint32_t since) {
@@ -521,5 +524,5 @@ int main() {
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != 54 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 54 && !wrong ? 0 : 1;
+    return right == 55 && !wrong ? 0 : 1;
 }

@@ -76,6 +76,7 @@ void set_frame(PictureObject& i, const SpriteFrame& f) {
     std::printf("frame %d %08x %08x %08x %08x\n", i.m_number, bits(f.u), bits(f.v), bits(f.width), bits(f.height));
 }
 void set_shown(PictureObject& i, bool shown) { std::printf("shown %d %d\n", i.m_number, shown); }
+void set_texture(PictureObject&, const Texture&) {}   // no picture here is ours
 void set_order(PictureObject& i, int32_t order) { std::printf("order %d %u\n", i.m_number, static_cast<unsigned>(order)); }
 void set_blending(PictureObject& i, int32_t blending) { std::printf("blending %d %d\n", i.m_number, blending); }
 void set_place(PictureObject& i, const Vector2& at, float depth) { std::printf("place %d %08x %08x %08x\n", i.m_number, bits(at.x), bits(at.y), bits(depth)); }

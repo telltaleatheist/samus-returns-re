@@ -64,7 +64,7 @@ const Part kParts[] = {
     {"to the title", 900,
      [](uint32_t since) {
          if (since == 0) {
-             g_game->set_in_profile("GAME_COMPLETED");
+             g_game->set_in_profile("GAME_COMPLETED"), g_game->set_in_profile("AMIIBO_MENU_UNLOCKED");
              g_game->m_profile_board.set_bits(StringId("SETTINGS").hash(), StringId("SuitsUnlocked"), kHerPictures);
              script::call("Game.SaveNewGame");
              g_open_controls_page = [] { ++asked_for_controls; };
@@ -92,7 +92,7 @@ const Part kParts[] = {
          save_both("options");
          const auto& buttons = menu().m_big_buttons;
          check(chosen() == 0 && says(buttons[0].m_label, "GUI_CONTROLS") && says(buttons[1].m_label, "GUI_GALLERY") && says(buttons[2].m_label, "GUI_CREDITS") && !buttons[3].m_base->m_own.m_enabled,
-               "the controls are chosen, and below are the gallery and the credits, but no amiibo");
+               "the controls are chosen, and below are the gallery and the credits, but no amiibo, though the game unlocked them");
          check(buttons[2].m_badge->m_own.m_enabled && !buttons[1].m_badge->m_own.m_enabled && file_says(true), "the credits are marked as new, and the file has it that they were seen");
          return true;
      }},

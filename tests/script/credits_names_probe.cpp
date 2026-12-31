@@ -106,6 +106,7 @@ void set_place(LineItem&, const Vector2&, float, const Vector2&) {}
 void set_color(LineItem&, const Color&) {}
 void set_frame(PictureObject&, const SpriteFrame&) {}
 void set_shown(PictureObject&, bool) {}
+void set_texture(PictureObject&, const Texture&) {}
 void set_order(PictureObject&, int32_t) {}
 void set_blending(PictureObject&, int32_t) {}
 void set_place(PictureObject&, const Vector2&, float) {}

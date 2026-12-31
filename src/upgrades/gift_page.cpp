@@ -45,13 +45,13 @@ const char* name_of(GiftBags::Use use) {
 GiftPage::GiftPage(GiftBags& bags) : bags_(bags) {
     g_gift_page = this;
     g_open_gift_page = [this] { return is_asked_for_ = bags_.are_won(); };
-    g_has_gifts = [this] { return bags_.are_won() && bags_.book().given > 0; };
+    g_gifts_now = [this] { return GiftsNow{bags_.are_won(), bags_.are_won() && bags_.book().given > 0}; };
 }
 
 GiftPage::~GiftPage() {
     g_gift_page = nullptr;
     g_open_gift_page = nullptr;
-    g_has_gifts = nullptr;
+    g_gifts_now = nullptr;
 }
 
 void GiftPage::list() {

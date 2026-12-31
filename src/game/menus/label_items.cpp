@@ -13,6 +13,11 @@ void take_off(PictureObject* item, int32_t stage) { delete_object(item, stage); 
 namespace items {
 
 void set_frame(PictureObject& item, const SpriteFrame& frame) { item.m_object.show_part({frame.u, frame.v}, {frame.width, frame.height}); }
+void set_texture(PictureObject& item, const Texture& texture) {
+    DrawnPicture& drawn = *item.m_object.m_item;
+    drawn.m_width = texture.m_width, drawn.m_height = texture.m_height;
+    drawn.picture()->m_texture = &texture;
+}
 void set_shown(PictureObject& item, bool shown) { item.m_object.set_on(shown); }
 void set_order(PictureObject& item, int32_t order) { item.m_object.set_order(order); }
 void set_blending(PictureObject& item, int32_t blending) { item.m_object.m_item->set_blending(blending); }

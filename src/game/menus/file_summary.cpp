@@ -6,6 +6,7 @@
 
 #include "crt/arm_float.h"
 #include "game/engine/blackboard.h"
+#include "game/menus/panels_lock.h"
 
 namespace msr::game {
 namespace {
@@ -96,7 +97,7 @@ bool summarize(Blackboard& profile, Blackboard& save, FileSummary& to) {
     int32_t steps = 0;
     for (const char* const area : kAreas) steps = int32_t(uint32_t(steps) + uint32_t(whole(save, kGame, joined(area, "_PROGRESS"))));
     to.m_percent = float(steps) * kPerStep * 100.0f;
-    to.m_amiibo_unlocked = is("AMIIBO_MENU_UNLOCKED");
+    to.m_amiibo_unlocked = is("AMIIBO_MENU_UNLOCKED") && title_has_amiibo();   // FIX (B)
     to.m_amiibo_seen = is("AmiiboButtonSeen");
     to.m_amiibo_tutorial_played = is("MenuAmiiboTutorialPlayed");
     to.m_suits_unlocked = 0;

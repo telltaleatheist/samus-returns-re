@@ -13,6 +13,7 @@ namespace msr::game {
 
 class CSprite;
 struct PictureObject;
+struct Texture;
 enum class Beside : uint8_t;
 
 // Goes through the frames of a sprite's picture.
@@ -74,6 +75,7 @@ class CSprite : public CDisplayObject {
     void set_picture(SpriteItem* picture);               // null: none. @ 0x001E4598
     void set_picture(const String& name);                // the one there is, none for a name no sheet has. @ 0x001E46BC
     void set_texture(const String& name);                // @ 0x001F68E8
+    void show_own(const Texture* texture);               // ours alone: one of no file, which has to stay as long as this
     void set_frame(const SpriteFrame& frame);            // inline at 0x001E45C4 and 0x00516E54
     void picture_changed(uint32_t changes);              // @ 0x0050643C
     Vector2 picture_size(int32_t stage) const;           // in parts of the stage. @ 0x005064A4
@@ -106,6 +108,7 @@ class CSprite : public CDisplayObject {
     bool m_per_eye = false;                  // +0x160
     bool m_second_color = true;              // +0x161, what is drawn uses its second constant color
     Beside m_beside{};                       // ours alone: flat_items.h
+    const Texture* m_own_texture = nullptr;  // ours alone: shown in place of a file's
     std::unique_ptr<ButtonSign> m_button;    // ours alone: for a picture of a button
 
  private:

@@ -6,6 +6,7 @@
 #include "game/menus/main_menu_calls.h"
 #include "game/menus/main_menu_looks.h"
 #include "game/menus/menu_manager.h"
+#include "game/menus/panels_lock.h"
 
 namespace msr::game {
 
@@ -27,11 +28,13 @@ void CLowerScreenMenu::enter_ways_to_play() {
     const auto say = [](BigMenuButton& button, const char* text) {
         if (button.m_label) button.m_label->set_text(String(text));
     };
+    const bool has_third = file.m_fusion_unlocked || title_has_amiibo();   // FIX (B): else it would lead nowhere
+    const float lower = has_third ? 0.0f : (kDown[1] - kDown[0]) / 2;
     enable(true, normal);
-    place_big_button(normal, {0.25625f, kDown[0]});
+    place_big_button(normal, {0.25625f, kDown[0] + lower});
     say(normal, "#GUI_NORMAL");   // of 0x00707B04
     enable(true, hard);
-    place_big_button(hard, {0.25625f, kDown[1]});
+    place_big_button(hard, {0.25625f, kDown[1] + lower});
     say(hard, "#GUI_HARD");       // of 0x00707A9C
     const bool hard_is_new = file.m_is_completed && !file.m_hard_seen, fusion_is_new = file.m_fusion_unlocked && !file.m_fusion_seen;
     put_badge(hard, hard_is_new);
@@ -53,6 +56,7 @@ void CLowerScreenMenu::enter_ways_to_play() {
         if (fusion.m_base) fusion.m_base->set_size({0.33125f, 0.175f});
         place_big_button(fusion, {0.38125f, kDown[2]});
     }
+    if (!has_third) enable(false, fusion);
     enable(false, m_big_buttons[3]);
     if (hard_is_new) file.m_hard_seen = true, g_game->set_in_profile("HardModeButtonSeen");
     if (fusion_is_new) file.m_fusion_seen = true, g_game->set_in_profile("FusionModeButtonSeen");

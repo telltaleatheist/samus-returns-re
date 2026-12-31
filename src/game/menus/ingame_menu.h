@@ -496,9 +496,15 @@ class CIngameMenu : public CDisplayObjectContainer {
 extern std::function<void()> g_open_controls_page;
 // Ours: opens the map with the cursor for the player's pins, over the pause menu. The program sets it with its map.
 extern std::function<void()> g_open_pins_page;
-// Ours: opens the page with the gift bags in place of amiibo's, and says whether it does. The program sets both.
+// Ours: opens the page with the gift bags in place of amiibo's, and says whether it does. The program sets it, and the three below.
 extern std::function<bool()> g_open_gift_page;
-extern std::function<bool()> g_has_gifts;             // then its button is lit, whether or not the level's script has unlocked amiibo's page
+// Ours: what is there in place of what the original has for amiibo. Not set: all is as in the original. FIX (B), docs/gift-bags.md, "In place of amiibo".
+struct GiftsNow {
+    bool are_won = false;                             // else nothing says that there is anything
+    bool has_any = false;                             // then the button is lit, whether or not the level's script has unlocked amiibo's page
+};
+extern std::function<GiftsNow()> g_gifts_now;
+extern std::function<void(CIngameMenu&)> g_dress_pause_menu;   // once a step, after the menu's own
 
 // What the legend says under that sign, as a key of the game's texts; "???" while she doesn't know it, and null for one that isn't in it.
 const char* legend_text_of(const StringId& sign);

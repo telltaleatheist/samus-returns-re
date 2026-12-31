@@ -53,7 +53,7 @@ The other three fonts of that family stop before these. Ours puts the name of th
 
 ## Texts of ours
 
-Five of the game's texts are about the touch screen in every language. Four of them say how to use what Samus has just got: the Super Missiles, the Morph Ball, the Ice Beam and the Grapple Beam. For these ours has lines of its own, with the buttons that the player uses for it (one-view.md has the list of what each touch did). The help for the pins isn't replaced, as ours doesn't show it.
+Five of the game's texts are about the touch screen in every language. Four of them say how to use what Samus has just got: the Super Missiles, the Morph Ball, the Ice Beam and the Grapple Beam. For these ours has lines of its own, with the buttons that the player uses for it (one-view.md has the list of what each touch did). The help for the pins isn't replaced, as ours doesn't show it. Two more speak of amiibo, and have words about the gift bags in ours ([gift-bags.md](gift-bags.md), "In place of amiibo").
 
 - **A row of `shared/strings.csv` whose key is `game.` and the game's own key** stands in the place of that text, in each language that the row has a cell for. The columns are `en`, `fr`, `de`, `it`, `es`, `nl` and `ja`. Without a row or a cell the game's own text stays: there it is never the English one. `Texts::find` asks for it (`text::g_own_text`, set by `src/app/own_texts.cpp`), so it works for any text that is asked for by its key. The comparisons don't set it.
 - `|` ends a line and `@|` a page, as in the game's own.

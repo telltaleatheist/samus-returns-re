@@ -123,7 +123,10 @@ void CIngameMenu::enter_pause() {
     }
     m_amiibo_is_unlocked = false;
     g_game->m_board.get(kGame.hash(), kUnlocked, &m_amiibo_is_unlocked);
-    m_amiibo_is_unlocked |= g_has_gifts && g_has_gifts();
+    if (g_gifts_now) {   // FIX (B): only the bags have a page
+        const GiftsNow gifts = g_gifts_now();
+        m_amiibo_is_unlocked = gifts.are_won && (m_amiibo_is_unlocked || gifts.has_any);
+    }
     choose_pause_button(m_chosen_in_pause, true, false, false);
     m_back.turn_off(true);
     m_accept.turn_off(true);
@@ -291,7 +294,11 @@ void CIngameMenu::restart(bool at_save) {
 
 std::function<void()> g_open_controls_page;
 std::function<void()> g_open_pins_page;
-std::function<bool()> g_open_gift_page, g_has_gifts;
+std::function<bool()> g_open_gift_page;
+std::function<GiftsNow()> g_gifts_now;
+std::function<void(CIngameMenu&)> g_dress_pause_menu;
+bool tells_of_amiibo() { return !g_gifts_now || g_gifts_now().are_won; }
+bool title_has_amiibo() { return !g_gifts_now; }
 
 // Not while the game is paused, a cutscene plays or the picture fades, nor while she is dead or does what START may not break into. Left out: the tutorials' queue
 // (of the object at *0x0076F220), and a switch of the game's (+0xC61 of *0x0076F320).

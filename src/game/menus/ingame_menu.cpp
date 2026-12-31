@@ -169,6 +169,7 @@ void CIngameMenu::step(float) {
         circle->changed(kAngleChanged);
     }
     step_state(kStep);
+    if (g_dress_pause_menu) g_dress_pause_menu(*this);
     hide_rest();
     CDisplayObject::step(kStep);
     m_minimap.step(kStep, section_of_level());

@@ -384,6 +384,7 @@ add_library(msr_game STATIC
   src/game/script/minimap_functions.cpp
   src/upgrades/behind_map.cpp
   src/upgrades/gift_bags.cpp
+  src/upgrades/gift_button.cpp
   src/upgrades/gift_order.cpp
   src/upgrades/gift_page.cpp
   src/upgrades/loudness_page.cpp

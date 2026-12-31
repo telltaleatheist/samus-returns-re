@@ -1,5 +1,5 @@
 // The game itself, without a window, from the credits of its end to the title. The surface's script asks for them as Ridley's end does; once they are over the surface is there again, the file is one whose game was finished, and the scene `postcredits` plays. The first time
-// two messages say what was won, and A leads from them to the title, whose file shows its marks. Going on with it leads to the last save; finished once more the credits can be skipped, and the scene leads straight to the title. Before all that a save fails, and costs nothing.
+// a message says what was won, and A leads from it to the title, whose file shows its marks. Going on with it leads to the last save; finished once more the credits can be skipped, and the scene leads straight to the title. Before all that a save fails, and costs nothing.
 #include "both_screens.h"
 
 #include "game/engine/credits_scenes.h"
@@ -168,28 +168,21 @@ const Part kParts[] = {
          check(g_game->is_finished() && its.found == Saving::Found::kWhole && its.finished && its.level == "s000_surface" && its.pictures == 1u << 2, "the file is one whose game was finished, with its picture, and goes on from its last save");
          return true;
      }},
-    {"the first message", 300,
+    {"the message", 300,
      [](uint32_t since) {
          if (!shows_message(0, "GUI_ENDING_HARD_MODE_UNLOCKED")) return false;
-         check(since > 60, "after a moment the first message is there, over the view");
-         save_both("message_1");
+         check(since > 60, "after a moment the message is there, over the view");
+         save_both("message");
          return true;
      }},
-    {"the second message", 300,
+    {"the title", 400,
      [](uint32_t since) {
-         static bool stays = true;
+         static bool stays = true, has_second = false;
          if (since < 120) return stays &= shows_message(0, "GUI_ENDING_HARD_MODE_UNLOCKED"), false;
          push(kAccepts, since < 122);
-         if (!shows_message(1, "GUI_ENDING_AMIIBO_GALLERY_AVAILABLE")) return false;
-         check(stays && since < 160, "it stays until A, and then the second is there");
-         save_both("message_2");
-         return true;
-     }},
-    {"the title", 300,
-     [](uint32_t since) {
-         push(kAccepts, since == 30);
+         has_second |= shows_message(1, "GUI_ENDING_AMIIBO_GALLERY_AVAILABLE");
          if (!is_mode("MAINMENU") || !titles_menu() || titles_menu()->m_state != 12) return false;
-         check(since > 30 && !g_cutscenes.plays(), "A leads from it to the title");
+         check(stays && !has_second && !g_cutscenes.plays(), "it stays until A, which leads to the title: without gift bags nothing is said about amiibo");
          return true;
      }},
     {"a look at it", 200,
@@ -243,7 +236,7 @@ const Part kParts[] = {
          static bool said = false;
          said |= menu() && menu()->m_state == CIngameMenu::kEndingMessage;
          if (!is_mode("MAINMENU") || !titles_menu() || titles_menu()->m_state != 12) return false;
-         check(!said, "and leads to the title without the messages");
+         check(!said, "and leads to the title without the message");
          return true;
      }},
 };
@@ -274,7 +267,7 @@ void at_step(uint32_t frame) {
 int main() {
     void(&alpha), void(&fight_is_on), void(&press);  // of the first Metroid's
     saves = new Saves;
-    const int failed = play(20000, 17);
+    const int failed = play(20000, 16);
     std::filesystem::remove_all(saves->folder);
     return failed;
 }
