@@ -47,6 +47,11 @@ Landing, taking off and one kind of climbing are attacks of its own, `LANDING`, 
 
 **It staggers** on the ground after 300 of damage, at most every 8 seconds, if its action allows that (0x314004).
 
+## Samus holds it
+
+**The camera** goes around it for as long, near and to the side, by the file `grabsamusgamma.bccam`. Event 214 of the hold's action asks for it (0x358F44). There the Gamma looks for a wall ahead as when it climbs: if there is one that it can't climb, less than 200 from where it would stop, the event's other file is played, `grabsamusgammacorner.bccam`.
+The question is the same as that of its walk (0x313124), so a wall that it can climb and stands right for would have it climb there and then. Tests: `callbacks`, and in the game itself `gamma_grip_in_play`.
+
 ## A Super Missile
 
 One that hits it in the air throws it (in 0x3141A8), as [an Alpha](alpha.md): with room along its path by "airstagger", and it is faster for a time; without by "airstaggercorner", and none throws it again for a time. On the ground, held, or with the tag "Gamma Ignore Super Missile Reaction", it only takes the damage. Tests: `metroid_reacts`, and in the game itself `gamma_reacts_in_play`.

@@ -173,7 +173,7 @@ their sound (0x2CBD10, 0x2CC1C4). For the spin it changes nothing: both of its s
 - **the ball has room** at the end of "climb1m2mb" and half the way across, as for a climb; if not, at those of "climb2m2mb", and there is an edge there that she could hang from (0x2C4338). The animations' own motion says how high that is: a gap whose floor is one block up, or two. The edge must be the level's: beside a block or a thing that stands there the higher one is refused;
 - **she herself has no room there**, with her collider as it is, at the end or half the way back. Otherwise she just jumps.
 
-Then her speed goes and the action begins as when she becomes the ball in any other way (0x2CA734). Both take 14 frames, and carry her 92 ahead and 16 or 116 up.
+Then her speed goes and the action begins as when she becomes the ball in any other way (0x2CA734). Both take 14 frames, and carry her 92 ahead and 16 or 116 up. If her gun charges, the charge ends early in it, by event 93 of these two and of "hangclimb2mb" (0x35A248): a full one is fired, one that isn't is lost. Compared by `guns`.
 
 **In the game's levels** there are hundreds of such places. In all 17 levels she was put before 412 low gaps that a program found in their collision files, with room for her outside, and pressed the button. She went in at 247, each time as the ball, and could move on. At 146 of the others a block or a thing stood in the gap or where she was put; of the 19 left, five were looked at, and at each something was in the way or she was before it in the wrong state. That covers both heights, gaps that end one block in, water (there it takes longer, as all she does), and having the Space Jump, the Screw Attack and the High Jump Boots.
 

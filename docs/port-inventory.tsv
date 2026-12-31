@@ -3587,7 +3587,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B988C	204	8			unknown	none	no evidence			
 001B9958	360	16			unknown	none	no evidence	src/game/graphics/large_items.cpp find_seen	scenery scenery_real	
 001B9AC0	164				unknown	none	no evidence	src/game/world/entity.cpp pre_begin_play	entities entities_real	
-001B9B64	192				unknown	none	no evidence	src/game/world/entity.cpp turn	entities entities_real entity_steps entity_steps_real	
+001B9B64	192				unknown	none	no evidence	src/game/world/entity.cpp turn	entities entities_real entity_steps entity_steps_real callbacks	
 001B9C24	68				unknown	none	no evidence	src/game/world/input_component.cpp CInputComponent::tell_input_ends		
 001B9C68	168	4			unknown	none	no evidence	src/game/world/entity.cpp start_parts	entities entities_real	
 001B9D10	280				world	weak	related code 0.62, strength 0.9: callers	src/game/world/entity.cpp enter	entity_steps entity_steps_real	
@@ -6455,7 +6455,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026EA30	1424	96			lua	weak	related code 0.71, strength 1.8: callers			
 0026EFC0	180				unknown	none	no evidence	src/game/camera/camera_presets.cpp shake_camera	camera_shakes melee_in_play	
 0026F074	852	40			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::save	save_0026F074	
-0026F3C8	144				unknown	none	no evidence	src/game/camera/camera_presets.cpp stop_shaking_camera	camera_shakes melee_in_play	
+0026F3C8	144				unknown	none	no evidence	src/game/camera/camera_presets.cpp stop_shaking_camera	camera_shakes melee_in_play callbacks	
 0026F458	8		create	23	game-sound	high	class 007708BC: create	src/game/tunables/world_tunables.h CTunableMusicVolume		
 0026F460	692	84	fields	23	game-sound	high	class 007708BC: fields	src/game/tunables/world_tunables.cpp CTunableMusicVolume::declare	registrations	
 0026F714	16			23	game-sound	high	class 007708BC: vtable			
@@ -8706,7 +8706,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E9F2C	60	4		35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4			
 002E9F68	124			35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4	src/game/camera/camera_component.cpp CCameraComponent::next	camera_files camera_files_real	
 002E9FE4	804	428	fields	35	graphics-engine	high	class 007716BC: fields	src/game/camera/camera_component.cpp CCameraComponent::declare	registrations	
-002EA308	468	24		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0	src/game/camera/camera_component.cpp CCameraComponent::play_file	camera_files camera_files_real camera_around	
+002EA308	468	24		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0	src/game/camera/camera_component.cpp CCameraComponent::play_file	camera_files camera_files_real camera_around callbacks gamma_grip_in_play diggernaut_vortex_in_play	
 002EA4DC	72	4		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0	src/game/combat/shot_hits.cpp	shot_hits	
 002EA524	204			35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0			
 002EA5F0	104	8		35	graphics-engine	high	class 007716BC: accessor	src/game/camera/camera_component.cpp CCameraComponent::show_by_name		
@@ -9520,7 +9520,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00310CCC	852	16		422	bosses	high	file 422: reads its variable 0072C694	src/game/world/gamma_valve.cpp CGammaAIComponent::choose_valve	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 00311020	72	4		422	bosses	high	file 422: between 00310CCC and 00311130			
 00311068	180	16		422	bosses	high	file 422: between 00310CCC and 00311130	src/game/world/gamma_ai.cpp CGammaAIComponent::block_was_uncovered	gamma_ai gamma_in_lava_lair gamma_in_its_lair	
-0031111C	20			422	bosses	high	file 422: between 00310CCC and 00311130	src/game/world/gamma_climb.cpp CGammaAIComponent::climb		
+0031111C	20			422	bosses	high	file 422: between 00310CCC and 00311130	src/game/world/gamma_climb.cpp CGammaAIComponent::climb	gamma_grip_in_play	
 00311130	1252	88		422	bosses	high	file 422: reads its variable 0072C6CC	src/game/world/gamma_valve.cpp CGammaAIComponent::climb_into_valve	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 00311614	736	44		422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::renew	gamma_in_play	
 003118F4	56	4		422	bosses	high	file 422: between 00311614 and 0031192C	src/game/world/gamma_valve.cpp CGammaAIComponent::most_life	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
@@ -9537,7 +9537,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00312BE8	596			422	bosses	high	file 422: between 00312470 and 00312E3C	src/game/world/gamma_ai.cpp CGammaAIComponent::order_attacks	gamma_attacks gamma_attacks_in_play	
 00312E3C	684	24		422	bosses	high	file 422: reads its variable 0072C690	src/game/world/gamma_valve.cpp CGammaAIComponent::step_wants_valve	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 003130E8	60	8		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::movement_changed		
-00313124	836	60		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_climb.cpp CGammaAIComponent::climb		
+00313124	836	60		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_climb.cpp CGammaAIComponent::climb	gamma_grip_in_play	
 00313468	328	12		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/alpha_ai.cpp HitSpeed::step	gamma_ai	
 003135B0	484	20		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_until_flight		
 00313794	360	12		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_until_takeoff		
@@ -10500,7 +10500,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00357784	160	4		828	world	high	file 828: between 003576D4 and 00357824			
 00357824	4		fields	828	world	high	class 00798340: fields			
 00357828	44	4		828	world	high	class 00798340: vtable			
-00357854	12652	1612		908	engine	high	file 908: reads its variable 0075D8F4	src/game/world/callbacks_component.h CCallbacksComponent::happened		
+00357854	12652	1612		908	engine	high	file 908: reads its variable 0075D8F4	src/game/world/callbacks_component.h CCallbacksComponent::happened	callbacks callbacks_real guns gamma_grip_in_play diggernaut_vortex_in_play	
 0035A9C0	64	4	create	908	engine	high	class 0079ABD4: create	src/game/world/callbacks_component.h	registrations	
 0035AA00	1152	24		908	engine	high	file 908: between 0035A9C0 and 0035AE80	src/game/world/callbacks_component.cpp play_one_of	callbacks callbacks_real	
 0035AE80	4		fields	908	engine	high	class 0079ABD4: fields	src/game/world/callbacks_component.h CCallbacksComponent		
@@ -12654,9 +12654,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003DC30C	336	28		485	bosses	high	file 485: reads its variable 00733690	src/game/world/diggernaut_ring.cpp CManicMinerBotAIComponent::contact_holds	diggernaut_ring	
 003DC45C	592	44		485	bosses	high	file 485: reads its variable 0073356C	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::burst_bombs_at_arms	diggernaut_ai diggernaut_in_play	
 003DC6AC	24			485	bosses	high	file 485: between 003DC45C and 003DC700	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::preset_changed	diggernaut_ai diggernaut_in_play	
-003DC6C4	60	4		485	bosses	high	file 485: between 003DC45C and 003DC700			
+003DC6C4	60	4		485	bosses	high	file 485: between 003DC45C and 003DC700	src/game/world/callbacks_component.cpp ignore_her_buttons	callbacks diggernaut_vortex_in_play	
 003DC700	656	44		485	bosses	high	file 485: reads its variable 00787D00	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::set_lightning	diggernaut_in_play	
-003DC990	60	4		485	bosses	high	file 485: between 003DC700 and 003DC9E0			
+003DC990	60	4		485	bosses	high	file 485: between 003DC700 and 003DC9E0	src/game/world/callbacks_component.cpp ignore_her_buttons	callbacks diggernaut_vortex_in_play	
 003DC9CC	20	4		485	bosses	high	file 485: between 003DC700 and 003DC9E0			
 003DC9E0	556	40		485	bosses	high	file 485: reads its variable 00733668	src/game/world/diggernaut_ring.cpp CManicMinerBotAIComponent::darken_contacts	diggernaut_ring diggernaut_ring_in_play	
 003DCC0C	860	44		485	bosses	high	file 485: reads its variable 007335EC	src/game/world/diggernaut_ai.cpp CManicMinerBotAIComponent::died	diggernaut_ring diggernaut_ring_in_play	

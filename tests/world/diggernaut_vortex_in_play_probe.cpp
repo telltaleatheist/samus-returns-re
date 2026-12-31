@@ -6,6 +6,7 @@
 #include <cmath>
 #include <set>
 
+#include "game/camera/animated_camera.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/entity_lists.h"
@@ -80,6 +81,24 @@ bool bombs_hurt_it(uint32_t since, const char* down, const char* picture) {
     return false;
 }
 
+// The first of its last stuns has a camera's file of its own around it, and she hears no buttons for as long as that goes on.
+bool file_goes_on(const Machine& it) {
+    const auto* const file = dynamic_cast<const CAnimatedCameraCtrl*>(game_camera(game_entities())->first());
+    return file && !file->is_over() && file->m_around.get() == it.own && file->m_file == StringId("actors/characters/manicminerbot/cameras/finalstun.bccam");
+}
+bool last_stun_is_seen(uint32_t since) {
+    static uint32_t lies = 0, around = 0, deaf_around = 0, deaf_else = 0;
+    if (since == 0) lies = around = deaf_around = deaf_else = 0;
+    const bool now = file_goes_on(machine());
+    around += now, (now ? deaf_around : deaf_else) += is_ignored();
+    lies += machine().ai->is_stunned();
+    if (lies == 10 || lies == 40 || lies == 70 || lies == 110) save("last_stun_" + std::to_string(lies));
+    if (!bombs_hurt_it(since, "finalstuninit", "vortex_bombs_last")) return false;
+    std::printf("  its file for %u steps, she hears no buttons in %u of them and in %u others\n", around, deaf_around, deaf_else);
+    check(around > 40 && deaf_around + 2 > around, "the camera shows its last stun, and her buttons do nothing meanwhile");
+    return true;
+}
+
 const Part kParts[] = {
     kToItsDoor,
     kItComes,
@@ -138,20 +157,25 @@ const Part kParts[] = {
     }},
     {"her bombs", 14000, [](uint32_t since) { return bombs_hurt_it(since, first_left() ? "stunstage2initfromvortexright" : "stunstage2initfromvortexleft", "vortex_bombs"); }},
     {"the other arm", 900, [](uint32_t since) { return loses_arm(since, !first_left()); }},
-    {"in the last stage", 12000, [](uint32_t since) { return bombs_hurt_it(since, "finalstuninit", "vortex_bombs_last"); }},
+    {"in the last stage", 12000, last_stun_is_seen},
     {"it goes on", 3000, [](uint32_t since) {
         static std::set<std::string> seen;
+        static uint32_t file_over = 0, hears = 0;
         const Machine it = machine();
+        if (!file_over && !file_goes_on(it)) file_over = since;
+        if (!hears && !is_ignored()) hears = since;
         if (since == 0) check(head_is(it, false, false), "since it lost the other one only the core of its head is seen");
         waits_at(it, since, 900, false);
         if (const CAttack* const its = attack_of(it); its && !it.ai->is_stunned()) seen.insert(its->name().c_str());
         if (seen.size() < 2) return false;
+        std::printf("  the file is over at %u, and she hears buttons at %u\n", file_over, hears);
+        check(file_over && file_over == hears && !is_ignored(), "she has her camera and her buttons back as the file is over");
         check(true, "stunned, it gets up again and goes on attacking");
         return true;
     }},
 };
 const std::span<const Part> parts = kParts;
 const uint32_t kSteps = 50000;
-const int kChecks = 28;
+const int kChecks = 30;
 
 }  // namespace

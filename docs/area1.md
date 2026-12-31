@@ -30,7 +30,7 @@ Walked on 2026-12-31, in 28 and a half minutes of the game's time with the first
 
 - **All six lessons of the first level come and go away again:** missiles, aiming, aiming with the button held, aiming as she hangs (after some five seconds at the edge; tried apart from the walk), and the two of the melee. The last one comes once more in the first Metroid's fight. With the keyboard they name its keys, and so do the questions of the stations. The lessons write a key as it is, so the melee's says "Press I", which in the game's font looks like an l; the questions write [K].
 - **The messages** of the Bomb, the Ice Beam, the Spider Ball, the tanks, the save stations and the Teleport Station come and can be left.
-- **No script failed.** The log names nothing that a player would miss: what loading a level leaves out, an action's event 93, the scene of the arrival, which the walk passes over, and some sounds that aren't on the cartridge either.
+- **No script failed.** The log names nothing that a player would miss: what loading a level leaves out, the scene of the arrival, which the walk passes over, and some sounds that aren't on the cartridge either.
 
 **The four Metroids** fell to missiles, the Charge Beam and the Melee Counter. Then a simple player, who stands where she is, shoots and strikes back, was let into each fight at ten different moments. When she was thrown off her place, a program looked for the way back up.
 
@@ -124,7 +124,7 @@ The cutscenes' music and sounds: [cutscenes.md](cutscenes.md#what-is-heard).
 
 ### The event and the cloud
 
-- **The event is a bug that flies by.** `TG_Event_01`, in the shaft, calls `LaunchSpecialEvent01`, which gives `LE_Event_01a`, `b` and `c` the actions `eventa`, `eventb` and `eventc`. All three are the same bug (`eventprop01`), whose file has only `eventc`. So one flies off, and the other two stay where they are. Seen in ours with Samus put there.
+- **The event is a bug that flies by.** `TG_Event_01`, in the shaft, calls `LaunchSpecialEvent01`, which gives `LE_Event_01a`, `b` and `c` the actions `eventa`, `eventb` and `eventc`. All three are the same bug (`eventprop01`), whose file has only `eventc`. So one flies off and is turned off after its flight (event 124), and the other two stay where they are. Seen in ours with Samus put there.
 - **The cloud** (`specialenergyorb`) fills up Aeion as those of the first level do, by the same script. Its script turns it off while Samus has no ability of Aeion (`IsAnyAbilityUnlocked`, 0x306860), and none is ported.
 
 ## What the level's scripts call

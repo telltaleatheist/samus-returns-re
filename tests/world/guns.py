@@ -73,6 +73,7 @@ def change():
     return 0
 
 
+said_shot = [0]                                          # an event's "Shot"
 for each in (0x1D1240, 0x1D1318):                       # texts out of a stream: here the original's own
     uc.hook_del(guest.HOOKS.pop(each))
 for at, its in {0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1BEDB4: lambda: guest.allocate(guest.arg(0)), 0x1337E8: lambda: 0,
@@ -82,7 +83,7 @@ for at, its in {0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1BEDB4: lambda
                 0x51A7C0: lambda: 0, 0x51B248: lambda: 0, 0x3300CC: lambda: at_rest[0], 0x553F20: lambda: shown.__setitem__(guest.said(guest.arg(1)), guest.arg(2)) or 0, 0x163ACC: lambda: guest.arg(0),
                 0x1A9FE0: lambda: change(), 0x1F452C: lambda: 0, 0x270C60: lambda: 0, 0x1E9878: lambda: shot[1] if guest.arg(0) == shot[0] else ball_part[0], 0x1C8540: lambda: shot[0], 0x2DC0A8: lambda: 0, 0x26A488: lambda: 0, 0x19E630: lambda: 0, 0x1A4D30: lambda: guest.GAME + 0x2000 - 0x2400,
                 0x2AC270: lambda: 0, 0x2A94F0: lambda: 0, 0x51A8AC: lambda: 0, 0x6AB71C: lambda: 0, 0x5CC460: lambda: 0, 0x1ED38C: lambda: 0, 0x1ED304: lambda: 0, NODES_CLASS: lambda: NODE, 0x5A9388: lambda: 0,
-                0x2AF76C: lambda: 0, 0x2AF958: lambda: 0}.items():
+                0x2AF76C: lambda: 0, 0x2AF958: lambda: 0, 0x6C0B78: lambda: uc.mem_write(guest.arg(2), bytes(said_shot)) or 1}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 tanks_noted.listen()
@@ -275,6 +276,10 @@ def main():
         for i in reversed(range(first + 1, len(steps))):
             if steps[i][0] in ("count", "fire") and holds.random() < 0.5:   # the last one, mostly, or another
                 steps[i:i] = [("tanks", *tanks_noted.drawn(holds, 0, 0, bits(holds.choice((1, 10, 24, 400))), bits(holds.choice((1, 5, 12, 400))))), ("has", HERS, holds.choice(("left", "left_too")), 1)]
+        lets_go = random.Random(f"lets go {turn}")
+        for _ in range(12):                                  # her action ends a charge, near a full one's 1.2 s or far from it
+            at = lets_go.randrange(first + 1, len(steps))
+            steps[at:at] = [("charge", bits(lets_go.choice((1.1985, 1.1995, 1.2, 1.2005, 1.2015, 0.6, 2, math.nan))), int(lets_go.random() < 0.2), int(lets_go.random() < 0.2))][: lets_go.random() < 0.9] + [("lets_go", int(lets_go.random() < 0.7))]
         for step in steps:
             what, *given = step
             if what in ("count", "fire") and not has:              # the original reads through null without an inventory
@@ -381,6 +386,15 @@ def main():
             elif what == "renew":
                 guest.call(0x2A945C, theirs.part)
                 mine = send("renew")
+            elif what == "lets_go":                      # by its event 93, with the word "Shot"
+                guest.put(callbacks := room(0x10) + 8, theirs.entity)
+                uc.mem_write(event := room(0x10) + 4, struct.pack("<h", 93))
+                said_shot[0] = given[0]
+                guest.put(theirs.fires + 0x30, 0)
+                guest.call(0x357854, callbacks - 8, event - 4, 0)
+                asks = [f"asks {int(word(theirs.fires + 0x30) == word(theirs.part + 0x9C) != 0)} {byte(theirs.fires + 0x34)} {word(theirs.fires + 0x38)} {byte(theirs.fires + 0x3C)} {byte(theirs.fires + 0x3D)}" if word(theirs.fires + 0x30) else "asks nothing"]
+                found["a full charge that her action lets go"] += asks != ["asks nothing"]
+                mine = send(what, *given)
             elif what == "stops":
                 guest.call(0x2AA8C8, theirs.part, 1)
                 mine = send("stops")
@@ -391,10 +405,14 @@ def main():
             said = theirs.lines()
             if what == "fire":                           # what the shot was comes before what the part is
                 said = flew + said
+            elif what == "lets_go":
+                said = asks + said
             if mine != said:
                 sys.exit(f"turn {turn}, {step}: differs\n  before " + "\n         ".join(before) + "\n  theirs " + "\n         ".join(said) + "\n  ours   " + "\n         ".join(mine))
             if what == "fire":
                 said = said[len(flew):]
+            elif what == "lets_go":
+                said = said[1:]
             found[what] += 1
             if what not in ("has", "there"):
                 found[what + " that changes something"] += said != before

@@ -8,9 +8,9 @@
 
 namespace msr::game {
 
-void play_camera_around(CEntity& around, NamedValues& given) {
+void play_camera_around(CEntity& around, NamedValues& given, bool corner, const CameraCalls& calls) {
     // All that the camera asks for by name. An action's file has only the names' hashes.
-    static const StringId kFile("AnimationPath"), kOptions[] = {
+    static const StringId kFile("AnimationPath"), kCorner("AnimationPathCorner"), kOptions[] = {
         StringId("AnimID"), StringId("AnimPosOffsetX"), StringId("AnimPosOffsetY"), StringId("AnimPosOffsetZ"), StringId("Duration"), StringId("EndCallback"), StringId("Entity"),
         StringId("ExitInterpCurve"), StringId("ExitInterpStoringValues"), StringId("ExitInterpTime"), StringId("IniFrame"), StringId("InitInterpCurve"), StringId("InitInterpFactor"), StringId("InitInterpTime"),
         StringId("InvertAng"), StringId("InvertSide"), StringId("LoopAnim"), StringId("ManuallyControlled"), StringId("RawChange"), StringId("ReplaceCurrentCameraAnimation"), StringId("ResetInterpOnPossess"),
@@ -29,8 +29,8 @@ void play_camera_around(CEntity& around, NamedValues& given) {
         else if (given.get(name.hash(), &text)) options.set(name, std::string(text.c_str()));
     }
     String file;
-    given.get(kFile.hash(), &file);
-    part->play_file(options, StringId(file.c_str()), &around);
+    given.get((corner ? kCorner : kFile).hash(), &file);
+    part->play_file(options, StringId(file.c_str()), &around, calls);
 }
 
 }  // namespace msr::game

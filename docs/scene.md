@@ -201,7 +201,7 @@ A script plays one with `PlayCameraAnimation` (0x235E30) and a table: the file's
   Both shares go by one of six curves (0x350924).
 - **It is over** at the end of the file, or after "Duration" seconds if that is less; not when it loops ("LoopAnim"). `cutscene.OnAnimatedCameraStarted` and `OnAnimatedCameraFinished` are called with the file's
   name, and the functions named by "StartCallback" and "EndCallback". The loading of a level stops it (0x1344BC).
-- **An action can play one too:** event 117 of its file names it. The melee's hold on a Metroid does, and so does Samus's use of a recharge station: there the camera comes close to her for as long.
+- **An action can play one too:** event 117 of its file names it. The melee's hold on a Metroid does, and so does Samus's use of a recharge station: there the camera comes close to her for as long. Two creatures have an event of their own for theirs: a Gamma that she holds (214; [gamma.md](gamma.md)) and the Diggernaut's last stun (100; [diggernaut.md](diggernaut.md)).
 - **Meanwhile the parts of the sub-area** that is entered stay as they are (0x1A6D74).
 
 **Around somebody:** `PlayRelativeCameraAnimation` (0x240E04) gives the name of an entity before the table, "Entity" in the table names one too, so does the seal (0x2FA4A0, `camera_around.cpp`), and event 117 of an action has it played around whose action it is (0x358E9C, `camera_by_action.cpp`), with the same names for the options.

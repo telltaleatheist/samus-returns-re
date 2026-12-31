@@ -22,13 +22,17 @@
 #include "game/world/aim_component.h"
 #include "game/world/boss_ai.h"
 #include "game/world/cutscene.h"
+#include "game/world/diggernaut_ai.h"
 #include "game/world/dna_taking.h"
 #include "game/world/drop_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/gamma_ai.h"
 #include "game/world/grab_component.h"
+#include "game/world/gun_component.h"
+#include "game/world/input_component.h"
 #include "game/world/interpolation_component.h"
 #include "game/world/level_music.h"
 #include "game/world/life_component.h"
@@ -106,6 +110,12 @@ float seconds_of(NamedValues& given) {
     float seconds = 0;
     given.get_number(kTime, &seconds);
     return seconds;
+}
+
+// @ 0x003DC6C4, 0x003DC990
+void ignore_her_buttons(bool on) {
+    const CEntity* const her = game_entities().m_player.get();
+    if (auto* const input = her ? dynamic_cast<CInputComponent*>(her->way(Way::kInput)) : nullptr) input->ignore_all(on, false);
 }
 
 }  // namespace
@@ -307,6 +317,13 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             shake_camera(StringId(preset.c_str()), way);
             return;
         }
+        case 167: {   // 0x003598BC
+            static const StringId kPreset("Preset");
+            String preset;
+            arguments->get(kPreset.hash(), &preset);
+            if (*preset.c_str()) stop_shaking_camera(StringId(preset.c_str()));
+            return;
+        }
         case 187: case 188: {   // 0x00359CA4, 0x00359CE8. FIX (A): what isn't said is 0, where the original takes what its stack holds
             static const StringId kValue("Value");
             CCameraComponent* const camera = game_camera(game_entities());
@@ -325,13 +342,34 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             if (CAbilityComponent* const its = abilities_of(*entity)) its->happened(kind, *arguments);
             return;
         case 117: play_camera_around(*entity, *arguments); return;
+        case 100: {   // 0x00359094, the first of the Diggernaut's last stuns. She hears no buttons until the camera's file is over
+            const auto* const ai = dynamic_cast<const CManicMinerBotAIComponent*>(entity->way(Way::kAI));
+            if (ai && ai->m_last_stuns == 1) play_camera_around(*entity, *arguments, false, {[] { ignore_her_buttons(true); }, [] { ignore_her_buttons(false); }});
+            return;
+        }
+        case 214: {   // 0x00358F44, a Gamma holds her: by a wall another file
+            constexpr float kNear = 200;
+            auto* const ai = dynamic_cast<CGammaAIComponent*>(entity->way(Way::kAI));
+            float off = 0;
+            const bool corner = ai && ai->climb({entity->place.angles().y < 0 ? -1.0f : 1.0f, 0, 0}, &off) == CGammaAIComponent::Climb::kNotYetAtWall && off < kNear;
+            play_camera_around(*entity, *arguments, corner);
+            return;
+        }
+        case 124: entity->turn(false); return;   // 0x003597EC, what flew by is gone
+        case 93: {   // 0x0035A248. FIX (A): what isn't said is no, where the original takes what its stack holds
+            static const StringId kShot("Shot");
+            bool fires = false;
+            arguments->get(kShot.hash(), &fires);
+            if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) gun->end_charge_by_action(fires);
+            return;
+        }
         case 142: case 148:   // 0x00357C94
             if (auto* const attack = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAttack))) attack->happened(kind);
             return;
         case 20: case 66: case 147:   // 0x00357DD0. Left out: the other kinds that come there
             if (CAnimationComponent* const its = animation_of(*entity)) its->happened(kind, *arguments);
             return;
-        case 182:   // 0x00357CA8, and 161 and 169 below. Left out: the other kinds that her movement hears
+        case 182:   // 0x00357CA8, and 161 and 169 below. Left out: 76, a look that stays as it is for a time, as she aims
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->lower_gun();
             return;
         case 89: {   // 0x00357CBC, of the thing that is used, or of the player

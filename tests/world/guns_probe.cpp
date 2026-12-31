@@ -335,6 +335,14 @@ int main() {
             two->gun.player_is_reset(kept);
         } else if (what == "renew") {
             two->gun.renew();
+        } else if (what == "lets_go") {
+            bool fires = false;
+            words >> fires;
+            CFireComponent& asked = *two->gun.m_fire;
+            asked.m_gun = nullptr;
+            two->gun.end_charge_by_action(fires);
+            if (asked.m_gun) std::printf("asks %d %d %d %d %d\n", asked.m_gun == two->gun.m_gun, asked.m_second, asked.m_how.m_kind, asked.m_how.m_charged, asked.m_how.m5);
+            else std::puts("asks nothing");
         } else if (what == "stops") {
             two->gun.stops_playing(&two->other);
         } else {

@@ -34,6 +34,7 @@ It falls (0x3D9CF8) by one of several actions: one for each stage, in the second
 - **The drills on the floor hurt her** where blades show, and are solid. For 0.3 seconds after that they aren't, so that she isn't caught between them (0x3DA0D4, 0x3DCF68).
 
 **In the last stage** it has no arm to lose. Here it is stunned for the time that its settings give for one and a half turns of its head, and gets up again. Meanwhile the ring around its head turns.
+**The first of these stuns is shown by a camera of its own:** event 100 of "finalstuninit" plays the file `finalstun.bccam` around the machine (0x359094), only while it was stunned once in that stage. As the file begins she hears no buttons, and she does again as it is over (0x3DC6C4, 0x3DC990), some five seconds later. Tests: `callbacks`, and in the game itself `diggernaut_vortex_in_play`.
 
 ## The ring
 

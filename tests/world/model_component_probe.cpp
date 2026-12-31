@@ -42,6 +42,9 @@
 #include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/callbacks_component.h"
+#include "game/world/diggernaut_ai.h"
+#include "game/world/gamma_ai.h"
+#include "game/world/input_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/model_component.h"
@@ -182,14 +185,52 @@ void show_colors(const DrawnModel& item) {
 
 // A preset that says that it shakes the camera, and which way.
 struct Shake : CCameraFX {
+    static inline bool says_end = false;             // else it begins anew
+    void forget_direction() override { if (says_end) std::printf("stops shaking %s\n", id.c_str()); }
     void start() override { std::printf("shakes %s %08x %08x %08x\n", id.c_str(), bits(direction.x), bits(direction.y), bits(direction.z)); }
 };
 void add_preset(const char* name) { g_camera_presets.push_back(new Shake), g_camera_presets.back()->id = StringId(name); }
 CAnimatedCameraCtrl file_of_camera;
+
+// The AI that a camera's file asks: what a Gamma finds before it is given.
+CGammaAIComponent::Climb found_by_gamma{};
+float off_wall = 0;
+CGammaAIComponent gamma_ai;
+CManicMinerBotAIComponent diggernaut_ai;
+
+// Whose buttons the Diggernaut's camera takes: the player's.
+struct Player {
+    CEntity entity;
+    CInputComponent input;
+    Player() {
+        input.entity = &entity;
+        entity.on = true, entity.waits_for_group = false;
+        entity.ways[size_t(Way::kInput)] = &input;
+    }
+};
+
+void show_file_of_camera(CEntity& around) {
+    if (file_of_camera.m_file.empty()) return;
+    std::printf("camera %s around %s\n", file_of_camera.m_file.c_str(), file_of_camera.m_around.get() == &around ? "it" : "another");
+    static Player* const her = new Player;           // stays to the end
+    const EntityHandle before = game_entities().m_player;
+    game_entities().m_player = EntityHandle(&her->entity);
+    for (auto* const each : {file_of_camera.m_first, file_of_camera.m_then}) {
+        if (!each) {
+            std::puts("nothing then");
+            continue;
+        }
+        her->input.m_ignores_all = each != file_of_camera.m_first;
+        each();
+        std::printf("ignores her buttons %d\n", her->input.m_ignores_all);
+    }
+    game_entities().m_player = before;
+    file_of_camera.m_file = StringId(), file_of_camera.m_first = file_of_camera.m_then = nullptr;
+}
 void add_shaking_camera() {
     CEntity& camera = *new CEntity;   // these stay to the end
     auto* const part = new CCameraComponent;
-    file_of_camera.m_name = StringId("ANIMATED"), part->m_controllers.append(&file_of_camera);
+    file_of_camera.m_name = StringId("ANIMATED"), file_of_camera.m_enabled = false, part->m_controllers.append(&file_of_camera);
     camera.ways[size_t(Way::kCamera)] = part;
     game_entities().m_waiting.push_back(&camera);
     for (const char* const name : {"one", "two"}) add_preset(name);
@@ -212,6 +253,14 @@ void add_told() {
     }
     lua_setglobal(L, "Told");
 }
+
+// In place of the game's, which needs a level's walls. tests/world/callbacks.py says what it finds.
+CGammaAIComponent::Climb CGammaAIComponent::climb(const Vector3& way, float* off) {
+    std::printf("climbs %08x %08x %08x\n", bits(way.x), bits(way.y), bits(way.z));
+    *off = off_wall;
+    return found_by_gamma;
+}
+float CGammaAIComponent::free_way(float) const { return 0; }
 
 int main() {
     crt::set_game_float_mode();
@@ -431,8 +480,21 @@ int main() {
             std::string left;
             if (kind == 60) there->entity.seconds_left = std::bit_cast<float>((words >> left) ? uint32_t(std::stoul(left, nullptr, 16)) : 0xBF800000);
             file_of_camera.m_state = CAnimatedCameraCtrl::kPlaying;
+            SharedAnimations shared(*resources);
+            g_shared_animations = &shared;
+            const bool waits = there->entity.waits_for_group;
+            if (kind == 124) there->entity.on = there->entity.waits_for_group = true;   // so that its parts don't hear of it
+            Shake::says_end = kind == 167;
+            CComponent*& way = there->entity.ways[size_t(Way::kModelUpdater)];
+            CComponent* const model = way;
+            if (kind == 100 || kind == 117 || kind == 214) way = nullptr;   // a file has it step at once, which tests/world/camera_around.py compares
             there->callbacks.happened(kind, &values, there->node);
-            if (file_of_camera.m_state != CAnimatedCameraCtrl::kPlaying) std::puts("ends the camera's file");
+            way = model;
+            g_shared_animations = nullptr;
+            there->entity.ways[size_t(Way::kAI)] = nullptr;
+            if (kind == 100 || kind == 117 || kind == 214) show_file_of_camera(there->entity);
+            else if (file_of_camera.m_state != CAnimatedCameraCtrl::kPlaying) std::puts("ends the camera's file");
+            if (kind == 124) std::puts(there->entity.on ? "stays" : "turned off"), there->entity.on = true, there->entity.waits_for_group = waits;
             if (kind == 232 || kind == 233) std::printf("music %s held %d sounds %d\n", sound::MusicStatesLook::asked(music).c_str(), g_level_music.is_held, g_surrounding_sounds.is_held);
             if (kind == 60) {
                 if (there->entity.is_going) std::puts("goes"), there->entity.is_going = false, game_entities().m_going.clear();
@@ -449,6 +511,16 @@ int main() {
             if (const Easing& slows = g_game->m_speed_easing; kind == 229) std::printf("slows to %08x in %08x by '%s'\n", raw_of(slows.m_to), raw_of(slows.m_length), slows.m_curve.c_str());
             std::printf("random %d\n", crt::random());
             if (part->m_held) std::printf("can %d\n", part->m_held->m_object.m_can_be_unseen);
+            continue;
+        } else if (what == "ai") {       // for the next event: "gamma" with what it finds and how far, "diggernaut" with its last stuns, or "none"
+            words >> name;
+            if (name == "gamma") found_by_gamma = CGammaAIComponent::Climb(int(number())), off_wall = raw();
+            else if (name == "diggernaut") diggernaut_ai.m_last_stuns = int(number());
+            CAIComponent* const its = name == "gamma" ? &gamma_ai : name == "diggernaut" ? static_cast<CAIComponent*>(&diggernaut_ai) : nullptr;
+            there->entity.ways[size_t(Way::kAI)] = its;
+            continue;
+        } else if (what == "looks") {
+            there->entity.place.m_angles.y = raw();
             continue;
         } else if (what == "tagged") {
             std::string hex;
