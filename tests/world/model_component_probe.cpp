@@ -103,6 +103,8 @@ struct There {
     CCallbacksComponent callbacks;
     CEntity entity;
     AnimationTreeFile file{StringId("")};
+    ActionGroup group{StringId("")};
+    ActionSet set{StringId(""), 1, &group};
     Action action{1};
     CSkeletalAnimationNode node;
     CAnimationComponent animation;
@@ -447,6 +449,19 @@ int main() {
             if (const Easing& slows = g_game->m_speed_easing; kind == 229) std::printf("slows to %08x in %08x by '%s'\n", raw_of(slows.m_to), raw_of(slows.m_length), slows.m_curve.c_str());
             std::printf("random %d\n", crt::random());
             if (part->m_held) std::printf("can %d\n", part->m_held->m_object.m_can_be_unseen);
+            continue;
+        } else if (what == "tagged") {
+            std::string hex;
+            words >> hex;
+            there->action.calls.clear(), there->action.set = &there->set, there->node.m_runs = true;
+            if (hex.empty()) continue;
+            std::vector<uint8_t> data;
+            for (size_t i = 0; i + 1 < hex.size(); i += 2) data.push_back(static_cast<uint8_t>(std::stoi(hex.substr(i, 2), nullptr, 16)));
+            data::FileReader from(data);
+            ActionCall& tag = there->action.calls.emplace_back();
+            tag.name = StringId("Material Property Transition"), tag.whole = true;
+            tag.spans.emplace_back().arguments = std::make_unique<NamedValues>();
+            tag.spans[0].arguments->read(from, false);
             continue;
         } else if (what == "colors") {
             if (part->m_held) show_colors(*part->m_held->m_object.m_item);

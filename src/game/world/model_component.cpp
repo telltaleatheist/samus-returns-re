@@ -104,10 +104,11 @@ void CModelUpdaterComponent::pre_begin_play() {
     m_angle_offset = its.angle_offset;
 }
 
-// Left out: what its entity's grapple part has to say, and what an action calls. docs/entities.md, "The model".
+// Left out: what its entity's grapple part has to say, and what no file or script of the cartridge asks for. docs/entities.md, "The model".
 void CModelUpdaterComponent::step(float delta) {
     CComponent::step(delta);
-    if (!m_held) return;
+    if (!m_held) return;                             // FIX (A), of the next: the original reads through null without a model
+    step_action_colors();
     const bool hangs = m_hangs_on.get();
     Vector3 at = hangs ? Vector3{0, 0, 0} : shown_place(*entity), angles = hangs ? Vector3{0, 0, 0} : shown_angles(*entity);
     if (!hangs && m_turned_around) angles.y = canonical(entity->place.angles().y - 0x1.921fb6p1f);
@@ -132,6 +133,40 @@ void CModelUpdaterComponent::step(float delta) {
     m_held->m_attachment.set_carries(true);
     m_in_view = !m_held->m_object.m_unseen;
     if (m_in_view) m_seen_at = g_clock->seconds_since_start();
+}
+
+// Its materials change to the action's colors as the tag comes, and back as it is gone. One that follows without a break isn't read. A number that isn't said is the one before it, as said, and a name
+// or the seconds what the last such action said.
+void CModelUpdaterComponent::step_action_colors() {
+    static const StringId kTag("Material Property Transition"), kIn("In"), kOut("Out"), kNames[] = {StringId("Name1"), StringId("Name2"), StringId("Name3")},
+        kColors[3][4] = {{StringId("ColorR1"), StringId("ColorG1"), StringId("ColorB1"), StringId("Alpha1")},
+                         {StringId("ColorR2"), StringId("ColorG2"), StringId("ColorB2"), StringId("Alpha2")},
+                         {StringId("ColorR3"), StringId("ColorG3"), StringId("ColorB3"), StringId("Alpha3")}};
+    const CAnimationComponent* const plays = animation_of(*entity);
+    NamedValues* const says = plays ? plays->tag(kTag) : nullptr;
+    if (!says && !m_action_colors) return;
+    if (!m_action_colors) m_action_colors = std::make_unique<ActionColors>();
+    ActionColors& its = *m_action_colors;
+    DrawnModel& model = *m_held->m_object.m_item;
+    if (says && !its.m_on) {
+        says->get(kIn.hash(), &its.m_in);
+        says->get(kOut.hash(), &its.m_out);
+        float said = 0;
+        for (size_t i = 0; i < 3; ++i) {
+            if (String name; says->get(kNames[i].hash(), &name)) its.m_materials[i] = StringId(name.c_str());
+            if (its.m_materials[i].empty()) continue;
+            for (size_t part = 0; part < 4; ++part) {
+                says->get(kColors[i][part].hash(), &said);
+                its.m_to[i][part] = said <= 0 ? 0.0f : std::bit_cast<int32_t>(said) >= std::bit_cast<int32_t>(1.0f) ? 1.0f : said;
+            }
+        }
+        for (size_t i = 0; i < 3; ++i) model.mix_color(its.m_materials[i], 0, its.m_before[i]);
+        for (size_t i = 0; i < 3; ++i) model.change_mix_color(its.m_materials[i], 0, its.m_to[i], its.m_in);
+        its.m_on = true;
+    } else if (!says && its.m_on) {
+        for (size_t i = 0; i < 3; ++i) model.change_mix_color(its.m_materials[i], 0, its.m_before[i], its.m_out);
+        its.m_on = false;
+    }
 }
 
 void CModelUpdaterComponent::turned_on() {

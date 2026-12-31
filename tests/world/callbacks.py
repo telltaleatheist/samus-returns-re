@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What an action sets off, ours (src/game/world/callbacks_component.h) against the original's (0x357854): the two kinds that play a sound, the five
 that the model part takes (0x3A8B74), what the music is asked for and whether the level's and the surroundings' sounds are held (232, 233), by name which sound ends (55), the one that the entity itself goes by, the one that shakes the camera, the one that ends its file (151), and the one that slows the game, and which kinds go to the entity's AI, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
-random number, whether the entity goes and in how long, which script's function is called with what, the model as tests/world/model_component.py does, its materials' colors and those that change, which steps move on.
+random number, whether the entity goes and in how long, which script's function is called with what, the model as tests/world/model_component.py does, its materials' colors and those that change, which steps move on; and what an action's "Material Property Transition" does with them in its step (0x3A9DF8).
 
 With "real": every different event and note of these kinds in the player's actor files, read by the original (0x18451C): the sounds without a model, the
 others on the first model that their own file names. Run by the test ledger, which sets MSR_PROGRAM.
@@ -160,20 +160,37 @@ def rows_of(data):
         where += size
 
 
-def happens(kind, given, left="bf800000"):
-    stream, data = at["values"] + 0x30, b""
+def fill(values, entries, given):
+    stream, data = values + 0x30, b""
     for i, (name, letter, value) in enumerate(rows_of(bytes.fromhex(given))):
-        put(at["entries"] + 0xC * i, name, len(data), letter[0])
+        put(entries + 0xC * i, name, len(data), letter[0])
         data += value
-        put(at["values"], at["entries"], i + 1)
+        put(values, entries, i + 1)
     if not data:
-        put(at["values"], at["entries"], 0)
+        put(values, entries, 0)
     call(0x1D1240, stream, 0, 0)
     if data:
         buffer = zeros(len(data))
         uc.mem_write(buffer, data)
         call(0x1D1378, stream, buffer, len(data), 1)
         files.give_back(buffer)
+
+
+def tagged(given=""):
+    """Its action has "Material Property Transition" from now on, or no more."""
+    at["tag"] = 0
+    if given:
+        at["tag"], entries = zeros(0x54), zeros(0x200)
+        call(0x1D13D4, at["tag"] + 0x30)
+        fill(at["tag"], entries, given)
+
+
+def tag():
+    return at.get("tag", 0) if text(files.arg(1)) == "Material Property Transition" else 0
+
+
+def happens(kind, given, left="bf800000"):
+    fill(at["values"], at["entries"], given)
     uc.mem_write(at["event"] + 4, struct.pack("<h", kind))
     put(at["event"] + 8, at["values"])
     if kind == GOES:
@@ -224,7 +241,7 @@ def of_ai(*kinds):
     out.append(" ".join(["the AI hears of", *(str(kind) for kind in kinds if int(kind) in OF_AI)]))
 
 
-ONLY = ("sounds", "happens", "colors", "times", "preset")   # after these the model isn't looked at
+ONLY = ("sounds", "happens", "colors", "times", "preset", "tagged")   # after these the model isn't looked at
 
 
 def shows(what):
@@ -239,7 +256,9 @@ def show():
         models.show()
 
 
-files.COMMANDS.update({name: shows(what) for name, what in (("sounds", sounds), ("happens", happens), ("colors", colors), ("times", times), ("preset", PRESETS.append), ("of_ai", of_ai))})
+files.COMMANDS.update({name: shows(what) for name, what in (("sounds", sounds), ("happens", happens), ("colors", colors), ("times", times), ("preset", PRESETS.append), ("of_ai", of_ai), ("tagged", tagged))})
+files.CALLED[0x5B33F8] = tag
+uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=0x5B33F8, end=0x5B33F8)
 files.show = show
 
 
@@ -301,6 +320,15 @@ def of_model(rng, kind, parts, materials):
     return rows + ([("Time", "f", rng.choice((0.0, 0.03, 0.1, 0.5, -1.0)))] if kind == 163 else [])
 
 
+def colors_of_action(rng, materials):
+    """Up to three materials, as the files of the last Metroids say it, now and then with something left out."""
+    rows = [(each, "f", rng.choice((0.0, 0.1, 0.5, 1.0))) for each in ("In", "Out") if rng.random() < 0.9]
+    for i in rng.sample((1, 2, 3), rng.randrange(1, 4)):
+        rows += [(f"Name{i}", "s", rng.choice((*materials, "none", "")))] if rng.random() < 0.9 else []
+        rows += [(f"{each}{i}", "f", rng.choice((0.0, 1.0, 1.7, -0.5, rng.random()))) for each in ("ColorR", "ColorG", "ColorB", "Alpha") if rng.random() < 0.9]
+    return rows
+
+
 def begin(model):
     yield ("new",)
     path = "system/shd/{}_ctr.bshdat".format
@@ -332,7 +360,15 @@ def drawn(rng):
     yield "sounds", hears
     if rng.random() < 0.95:
         yield "ask", "LoadModel", 1, models.texts(ONE)
+        yield "action", 0
+        yield "step", 1 / 30                         # else the last run's step goes on, and a model in the memory of that run's thinks that it moved in it already
+    else:
+        materials = []
     for _ in range(30):
+        if materials and rng.random() < 0.3:
+            yield ("tagged", values(colors_of_action(rng, materials))) if rng.random() < 0.6 else ("tagged",)
+            yield "step", 1 / 30
+            yield ("colors",)
         if rng.random() < 0.1:
             hears = rng.choice(("1", "0", "none"))
             yield "sounds", hears

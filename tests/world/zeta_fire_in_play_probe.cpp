@@ -2,6 +2,7 @@
 // seven balls, then the slow ones that bounce through its arena, after which it hangs there exhausted; and it can fire three balls from there as well. Which attack is next the test says,
 // and where she stands as it begins; the rest is the game.
 #include "zeta_in_play.h"
+#include "material_colors.h"
 
 #include <cstring>
 
@@ -140,7 +141,10 @@ const Part kParts[] = {
     {"the arc", 600, [](uint32_t since) {
         const Zeta it = zeta();
         static uint32_t came = 0;
-        if (since == 0) next("BOUNCINGFIRE");
+        static float red = 0, before = 0;
+        const float now = color_of(*it.own, "MP_OmegaMtl00_00").value_or(std::array<float, 4>{})[0];
+        if (since == 0) next("BOUNCINGFIRE"), before = now;
+        if (flights.empty()) red = std::max(red, now);
         if (since == 90) check(hangs(it) && did.size() == 1, "the balls that bounce don't come first"), it.ai->m_forced_attack = StringId("FIREARC");
         life_of(her())->set_life(599, false);
         look(since), follow(), only_this(it, "attackfirearcleftrightinit"), only_this(it, "attackfirearcrightleftinit");
@@ -148,6 +152,8 @@ const Part kParts[] = {
         if (!did_one_of({"attackfirearcleftright", "attackfirearcrightleft"}) || there_now() || did.back().starts_with("attack")) return false;
         check(came == 7 && did_one_of({"attackfirearcleftrightinit", "attackfirearcrightleftinit"}), "first comes the arc, of seven balls");
         check(it.ai->m_fired == 1, "which counts");
+        std::printf("  its red was %.2f, %.2f before the first ball, and is %.2f\n", double(before), double(red), double(now));
+        check(before < 0.7f && red == 1 && now < 0.7f, "it glowed red before it, and no longer does");
         return true;
     }},
     {"it goes and comes again", 1800, [](uint32_t since) {
@@ -210,5 +216,5 @@ const std::span<const Part> parts = kParts;
 
 int main() {
     void(&alpha), void(&fight_is_on), void(&its_door_is);   // of the other tests
-    return play(9000, 14);
+    return play(9000, 15);
 }

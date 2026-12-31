@@ -75,6 +75,8 @@ It minds no distance for them, and they can come at the end of its arena. The bl
 - **The Screw Attack** doesn't keep it off (0x39AFF8).
 - **Where it meets the level** a glow burns (`plasmablasthit`, in 0x317BF0). While the action says that the plasma is out, by its tag "FX Control", a line of 6,000 goes from the joint at its mouth, and the glow is put where that comes to the first wall or floor.
 
+**Its hide glows before the plasma.** Every action with plasma has the tag "Material Property Transition", from the leap back or the first frame on: in one second the hide of both Omegas goes over to orange, and in one second back. In play (ours) it had been glowing for 22 to 100 steps, 0.7 to 3 seconds, when the plasma came out, so it does warn of it. An anger or a leap with none of the plasma has no glow. If the next plasma begins while the hide is still going back, it remembers that color as its own, and some of the glow stays.
+
 ## The stalactites and the pool
 
 | | way to fight | how long | stalactites | the end |

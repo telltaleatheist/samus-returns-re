@@ -1,6 +1,7 @@
 // An entity's model: loaded from the file that its actor file names, put in the scene's world, and taken along with it. docs/entities.md, "The model".
 #pragma once
 #include <cstdint>
+#include <memory>
 
 #include "game/world/component.h"
 
@@ -67,7 +68,18 @@ class CModelUpdaterComponent : public CComponent {
     Vector3 m_place_offset{0, 0, 0};                 // +0x54
     Vector3 m_angle_offset{0, 0, 0};                 // +0x60
     bool m_turned_around = false;                    // +0x6C; nothing ported sets it
-    // +0x70 not kept, 620 bytes: what an action does to it: where it looks, joints that are pulled, its materials' colors
+    // +0x70 not kept, 32 bytes: where an action has it look, joints that are pulled
+    // What an action's "Material Property Transition" does with the colors of up to three materials while it is there, and what they were before.
+    struct ActionColors {
+        static constexpr uint32_t k3dsSize = 0x24C;
+        bool m_on = false;                           // +0x00
+        float m_to[3][4]{};                          // +0x04
+        float m_before[3][4]{};                      // +0x34
+        StringId m_materials[3]{StringId(""), StringId(""), StringId("")};   // +0x64, +0x104, +0x1A4, texts there
+        float m_in = 0;                              // +0x244, seconds
+        float m_out = 0;                             // +0x248
+    };
+    std::unique_ptr<ActionColors> m_action_colors;   // +0x90; ours is made as the first such action comes
     ObjectRef m_hangs_on;                            // +0x2DC, the same part of another entity
     bool m_steps_at_once = false;                    // +0x2E0, its joints are there as soon as it has stepped, not when the scene steps
 
@@ -75,6 +87,7 @@ class CModelUpdaterComponent : public CComponent {
     void stand();                                    // a new model, in its pass and by its entity. In 0x003AB2AC and 0x00402E1C
 
  private:
+    void step_action_colors();                       // @ 0x003A9DF8
     bool load(FunctionCall& given);
     void show_random_part(MemoryStream& given);      // inline at 0x003AB7E8
     void find_floor();                               // inline at 0x003AB2AC

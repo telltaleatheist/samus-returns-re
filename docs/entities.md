@@ -229,8 +229,12 @@ and the new model's item knows nothing of the tree. None of the three that load 
 of the 127 actors with both calls has one `LoadModel`, before its `LoadAnimTree`. Ours takes the address from the player as the model goes, and a player without a model moves nothing (docs/fixes.md). The new model stands still until the tree is
 given it (`AnimationTree::belong_to`), as in the original.
 
-**Left out of the step:** what the animation part says ("Look At Target", "Material Property Transition" and "Invert Model Rotation" of an action, 0x3A9714, 0x3A9DF8), joints that scripts pull (0x3A9B9C)
-(+0x168), and what is marked above. **Not ported:** tints and blinking (0x3A8B74).
+**An action's "Material Property Transition"** (0x3A9DF8) moves the first color of up to three materials ("Name1" to "Name3", "ColorR1" to "Alpha3") in "In" seconds as the tag comes, and back to what it was in "Out" seconds when an action without it
+plays. An action that follows with the tag as well isn't read. What "back" means is what the color was as the tag came, even if it was still on its way: then it stays there. Four files name it: both Omegas' ([omega.md](omega.md)) and both Zetas'
+([zeta.md](zeta.md)). They also name "Constant0Color" for each material, which nothing found reads.
+
+**Left out of the step,** as no file or script of the cartridge names it: "Look At Target" and "Invert Model Rotation" of an action (0x3A9714), and joints that the script function `ProceduralNodeMove` pulls (0x3A88B4, 0x3A9B9C). Also what is marked
+above. **Not ported:** tints and blinking (0x3A8B74).
 
 ### Samus's model
 

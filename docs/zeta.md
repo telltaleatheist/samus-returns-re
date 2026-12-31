@@ -113,6 +113,10 @@ A hit counts by the kind of the collider that it touches (0x5C03C4, 0x2FF808): i
 
 **It dies** with a camera from afar or one from near by, which is the Omega's by the file's name (0x3D5018). Then as for an Alpha: the DNA comes out, it is counted, the door opens.
 
+## Its glow
+
+Eleven of its actions, those before the arc of seven balls among them, have the tag "Material Property Transition" ([entities.md](entities.md), "The model"): for seven of them its hide goes from a dark to a full red in half a second, and back as the arc begins. The other four ask for a material `mp_fxmodelmtl02_00`, in small letters. Its model has it as `MP_FXModelMtl02_00`, so those do nothing, in the original as in ours. The evolved Zeta's file says the same.
+
 ## What is missing
 
 - The test of the hold in the game starts "exhausted" itself rather than wait for the balls that bounce.

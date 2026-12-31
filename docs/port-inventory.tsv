@@ -11777,7 +11777,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A96F4	32			921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48			
 003A9714	1160	52		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48			
 003A9B9C	604	4		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48			
-003A9DF8	2104	80		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48			
+003A9DF8	2104	80		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48	src/game/world/model_component.cpp CModelUpdaterComponent::step_action_colors	callbacks omega_plasma_in_play zeta_fire_in_play	
 003AA630	1560	12		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48	src/game/world/model_component.cpp CModelUpdaterComponent::link_to	hung_model ridley_in_play	
 003AAC48	312	24		921	graphics-engine	high	class 0079B45C: accessor	src/game/world/model_component.cpp CModelUpdaterComponent::link_to	hung_model ridley_in_play	
 003AAD80	104			921	graphics-engine	high	class 0079B45C: accessor	src/game/world/model_component.cpp CModelUpdaterComponent::unlink	hung_model	

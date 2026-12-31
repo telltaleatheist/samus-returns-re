@@ -2,6 +2,7 @@
 // arc comes from above or from below too. The Screw Attack keeps none of it off. Where the plasma meets the arena's wall there is a glow, until it ends. At the end of its arena, with her beyond it, it uses its
 // plasma after two seconds, when its other attacks stop. The argument is what the random numbers begin with, and moves when she comes and where she stands.
 #include "omega_attacks_in_play.h"
+#include "material_colors.h"
 
 #include "game/graphics/held_effect.h"
 #include "game/world/fx_component.h"
@@ -16,6 +17,7 @@ struct Glow {
     uint32_t steps = 0;
     float least = 1e9f, most = -1e9f;
     bool stays = false;                              // while it fires nothing
+    bool on = false;                                 // now, as the plasma comes out
 } glow;
 void look_at_glow() {
     const Omega it = omega();
@@ -23,7 +25,27 @@ void look_at_glow() {
     const HeldEffect* const its = const_cast<CFXComponent*>(effects)->effect(StringId("plasmablasthit"));
     const bool on = its && its->m_object.m_on && its->m_object.m_place.place().x != 0;
     if (on && is_plasma(attacks_with(it))) ++glow.steps, glow.least = std::min(glow.least, its->m_object.m_place.place().x), glow.most = std::max(glow.most, its->m_object.m_place.place().x);
+    glow.on = on;
     glow.stays = on && !is_plasma(attacks_with(it));
+}
+
+// Its hide, which begins to glow before the plasma comes and is as it was some time after.
+struct Hide {
+    float least = 2, most = -1;
+    uint32_t glows = 0, warned = 10000;              // for how many steps; the least that it did when the plasma came
+    bool fired = false;
+} hide;
+void look_at_hide() {
+    const Omega it = omega();
+    const auto color = color_of(*it.own, "MP_OmegaMtl00_00");
+    if (!color) return;
+    hide.least = std::min(hide.least, (*color)[3]), hide.most = std::max(hide.most, (*color)[3]);
+    hide.glows = (*color)[3] > hide.least ? hide.glows + 1 : 0;
+    if (glow.on && !hide.fired) {
+        std::printf("  the plasma after %u steps of glow, at %.2f %.2f %.2f %.2f\n", hide.glows, double((*color)[0]), double((*color)[1]), double((*color)[2]), double((*color)[3]));
+        hide.warned = std::min(hide.warned, hide.glows);
+    }
+    hide.fired = glow.on;
 }
 
 const Part kParts[] = {
@@ -33,7 +55,7 @@ const Part kParts[] = {
     {"stream and blast", 9000, [](uint32_t since) {
         const Omega it = omega();
         if (since == 0) begins(), without_stalactites(it);
-        look(since), look_at_glow();
+        look(since), look_at_glow(), look_at_hide();
         if (stands(it) && since % 40 == 0) puts_before(it, 420 + 5 * float(first_number));
         if (!stands(it) || came["PLASMASTREAM"].hit == 0 || came["PLASMAFRONT"].hit == 0) return false;
         tell();
@@ -41,6 +63,7 @@ const Part kParts[] = {
         check(did["attackplasmastreamjumpback3"] + did["attackplasmastreamjumpback2"] + did["attackplasmastreamjumpback1"] > 0, "it leaps back from her first");
         std::printf("  a glow for %u steps, from %.0f to %.0f\n", glow.steps, double(glow.least), double(glow.most));
         check(glow.steps > 20 && !glow.stays, "where its plasma meets the arena there is a glow, and it ends with it");
+        check(hide.least == 0 && hide.most == 1 && hide.warned > 15 && hide.warned < 10000, "its hide glows before the plasma comes");
         return true;
     }},
     {"the arc", 9000, [](uint32_t since) {
@@ -112,5 +135,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on);
-    return play(30000, 9);
+    return play(30000, 10);
 }
