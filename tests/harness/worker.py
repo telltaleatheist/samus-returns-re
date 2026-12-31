@@ -3,6 +3,7 @@
 It is told on standard input which tests to look at and which keys have passed. A test that takes this process down fails
 alone: the ledger starts another worker for the rest."""
 import ctypes
+import gc
 import json
 import os
 from pathlib import Path
@@ -92,7 +93,13 @@ def main():
         if other and other.of(tests[row["test"]]):
             x86_64_half(row["test"], row.get("key"), more["state"])
 
+    held = None
     for name in asked["tests"]:
+        if held:                           # what hundreds of tests hold does not fit under the cap
+            for of in ("_cases", "_runs", "_answers", "_layouts"):
+                vars(tests[held]).pop(of, None)
+            gc.collect()
+        held = name
         say(test=name, state="started")
         started, waited = time.time(), 0
         row = {"test": name}

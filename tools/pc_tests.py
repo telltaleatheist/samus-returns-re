@@ -137,7 +137,7 @@ def main():
         test = tests[name]
         if row["state"] != "passed before":
             out += 1
-            print(f"left out       {name}: its ARM64 half hasn't passed on this code")
+            print(f"left out       {name}: its ARM64 half hasn't passed on this code" + (f" ({row['note'][:200]})" if row["state"] == "failed" else ""))
         elif (key := key_of(test, row["key"])) in ledger.passed_keys(name, HALF) and not args.force:
             passed += 1
         else:
