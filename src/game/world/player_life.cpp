@@ -174,8 +174,28 @@ float CPlayerLifeComponent::factor(uint32_t kinds, bool* never) const {
     return 1.0f;
 }
 
-// Left out: the ball's Spider Boost, which hurts who hits it (+0xE4); that in the ball with both ways shut nothing at all counts as with her;
+// Left out: that in the ball with both ways shut nothing at all counts as with her;
 // that she becomes the ball by the tag "Convert To Mb On Damage" (0x001F2074) and what others hear (+0x1750 of the game's object).
+bool CPlayerLifeComponent::hits_back(Hit& hit) {
+    CLifeComponent* const its = hit.m_by ? life_of(*hit.m_by) : nullptr;   // FIX (A): without anyone the original reads near null
+    if (!its) return hit.m_kinds & kSpikes;
+    bool hurt = true;
+    if (hit.m_by_collider && (hit.m_by_collider->m_layers & (kHittableEnemy | kHittableEnemyNoAutoaim))) {
+        Hit back;
+        back.m_damage = CTunablePlayerLifeComponent::s_tunable.morph_impulse_default_damage;
+        back.m_by = entity;
+        back.m_touched = hit.m_by_collider, back.m_by_collider = hit.m_touched;
+        const Vector3& toward = hit.m_contact.m_toward;
+        back.m_contact.m_at = hit.m_contact.m_at, back.m_contact.m_toward = {-toward.x, -toward.y, -toward.z};
+        back.m_contact.m_says = Contact::kAt | Contact::kToward;
+        back.m_kinds = kSpiderImpulse, back.m_strength = 2;
+        hurt = its->hit(back) == HitResult::kHurt;
+        if (!hurt) hit.m_damage = 0;
+    }
+    if (hit.m_kinds & kFleechSwarm) return hit.m_damage = 0, true;
+    return !hurt || (hit.m_kinds & kSpikes);
+}
+
 HitResult CPlayerLifeComponent::hit(Hit& hit) {
     constexpr uint32_t kOfLevels = kSpikes | kBrambles | kHeat | kPoison | kLava | kFleechSwarm;
     const CTunablePlayerLifeComponent& numbers = CTunablePlayerLifeComponent::s_tunable;
@@ -187,6 +207,8 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     const float suits = factor(hit.m_kinds, &never);
     if (never) return HitResult::kCannotBeHurt;
     if (suits != 1.0f) hit.m_damage = canonical(hit.m_damage * suits);
+
+    if (m_hurts_in_flight && !hits_back(hit)) return HitResult::kCannotBeHurt;
 
     const CAbilityEnergyShield* const armor = lightning_armor_of_player();
     if (!m_only_reacts && ((!hit.m_whatever && (cannot_be_hurt() || action_has(*entity, "Ignore Impact") || (armor && armor->was_just_hit_by(hit)))) || is_dead())) return HitResult::kCannotBeHurt;
@@ -203,7 +225,7 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     static const StringId kAbility("ABILITY");
     auto* const melee = dynamic_cast<CAbilityComponent*>(entity->part(kAbility));
     HitResult result = HitResult::kNothing;
-    if (!m_only_reacts) result = melee ? melee->keeps_off(hit) : HitResult::kNothing;
+    if (!m_only_reacts && !(m_hurts_in_flight && hit.m_damage == 0)) result = melee ? melee->keeps_off(hit) : HitResult::kNothing;
     if (result == HitResult::kCannotBeHurt) return result;
     if (!m_only_reacts && result == HitResult::kNothing) result = lose_to(hit);
     if (result == HitResult::kHurt) {

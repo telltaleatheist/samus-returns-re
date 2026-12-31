@@ -322,7 +322,7 @@ wherever its `LinkType` would put it, and taken off as it is switched off or its
 
 **A model** can hang on another as well: [entities.md](entities.md), "The model". **Not ported:** lights that hang on a model.
 
-**Not ported:** what waits for an effect to end, the damage numbers that the same object has, the Spider Ball's boost (0x341EC8), a second part of a creature that blocks (the end of 0x3648F8), and blood of a creature's own (its effects part's +0x5C).
+**Not ported:** what waits for an effect to end, the damage numbers that the same object has, a second part of a creature that blocks (the end of 0x3648F8), and blood of a creature's own (its effects part's +0x5C).
 
 `shared_effects` makes, fires, ends colors and drops effects of made-up files, 2,304 things done, with the original's code for all of it from the holder up, and compares who is taken, who flies, the folders, and each effect as `effect_in_pass` does.
 Who fires is compared by the arguments of 0x1A058C and by what is changed on the effect after it (`tests/world/effects_noted.py`): in `fired_effects` for blocks, missiles and things that break, in `shot_hits` for shots, in `bombs`, `player_life` and `enemy_life` for the rest.

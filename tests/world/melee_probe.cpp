@@ -165,7 +165,7 @@ int main() {
             entity.on = is & 1, entity.waits_for_group = false, input.m_is_deaf = is & 2, g_game->m13CC = is & 4, hers.in_air = is & 8, node.m_runs = scene & kFromBall;
             entity.ways[size_t(Way::kAnimation)] = scene & kNoAnimation ? nullptr : &animation;
             entity.ways[size_t(Way::kMorphBallMovement)] = scene & kNoBall ? nullptr : &balls;
-            balls.moves_as = scene & kHolds ? BallWay::kHolds : scene & kSlides ? BallWay::kSlides : BallWay::kRolls;
+            balls.moves_as = scene & kHolds && scene & kSlides ? BallWay::kFlies : scene & kHolds ? BallWay::kHolds : scene & kSlides ? BallWay::kSlides : BallWay::kRolls;
             plays_samus(!(scene & kBall));
             g_game->m_game_time = real();
             entity.place.take_angles({0, real(), 0});

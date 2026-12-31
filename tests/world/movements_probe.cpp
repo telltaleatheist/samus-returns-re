@@ -60,6 +60,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/player_in_water.h"
 #include "game/world/player_info.h"
+#include "game/world/player_life.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/ball_movement.h"
@@ -189,7 +190,7 @@ struct BallsEffect : EffectObject {
 struct BallsLook {
     explicit BallsLook(CEntity& of, const CMorphBallMovement& ball) {
         effects.entity = &of;
-        for (const StringId* const name : {&ball.moving_effect, &ball.oil_effect, &ball.sliding_effect, &ball.change_material, &ball.change_effect}) {
+        for (const StringId* const name : {&ball.moving_effect, &ball.oil_effect, &ball.sliding_effect, &ball.change_material, &ball.change_effect, &ball.impulse_effect}) {
             held.push_back(std::make_unique<HeldEffect>(std::make_unique<BallsEffect>(), HeldEffect::kOfParticles | kNoPass));
             effects.m_kept.push_back({.m_effect = held.back().get(), .m_name = *name});
         }
@@ -200,6 +201,7 @@ struct BallsLook {
     std::vector<std::unique_ptr<HeldEffect>> held;
 };
 std::unique_ptr<BallsLook> balls_look;
+std::string hits;                                    // that the ball's boost gave to creatures
 
 // What is asked of her laser, a step of it. has: 1, it was found before, 2, it is on, 4, 8, 16, there is one, one for what she is locked on, and what shows that it goes to one, 32, 64, 128, those are models; 256, no part
 // for effects, 512, she is locked. then: 1, it goes, 2, 3, she begins or ends to be locked.
@@ -423,6 +425,7 @@ void say_look(const CMorphBallMovement& ball) {
         said += name + each.line.substr(dot + 6) + "\n";
     }
     noted.clear();
+    said += std::exchange(hits, {});
 }
 
 // What her movement or the ball's asked for since the last answer.
@@ -461,6 +464,8 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         said += "\nspider", say(uint32_t(b->moves_as), b->jumped_off, b->stops_once_it_holds, b->takes_button, b->pushed_x), say_all({b->m_goes, b->m_way_before});
         say(b->stick_followed.x, b->stick_followed.y, b->since_turned, b->m_has_met, b->no_hold_seconds, b->holds_what_is_new, b->m_holds_on, b->m_asks_to_hold, b->m_is_spider, b->spider_seconds);
         say(b->m_lost_it, b->m_at_corner, b->in_oil_seconds, b->slides_back, b->was_thrown_now, b->m_ground_angle), said += "\n";
+        const auto* const life = dynamic_cast<const CPlayerLifeComponent*>(entity.way(Way::kLife));
+        said += "boost", say(b->m_boost_sound != 0, b->keeps_look_seconds, life && life->m_hurts_in_flight), say_all({b->m_boost_up}), said += "\n";
         said += "edges", say(b->m_polygons != nullptr, b->m_polygon != nullptr, b->m_edge, b->m_next_edge, b->m_on.from.x, b->m_on.from.y, b->m_on.to.x, b->m_on.to.y);
         say(b->m_next.from.x, b->m_next.from.y, b->m_next.to.x, b->m_next.to.y), say_all({b->m_next_normal, b->m_normal}), say(b->m_made_of, b->m_next_made_of, b->m_goes_forward), said += "\n";
         say_touch("meets", b->m_meets);
@@ -548,7 +553,7 @@ int main() {
     static TestInput test_input;
     static Locked locked;
     static CInputComponent balls_input;
-    struct BallsLife : CLifeComponent { HitResult hit(Hit&) override { return HitResult::kNothing; } } balls_life;
+    struct BallsLife : CPlayerLifeComponent { HitResult hit(Hit&) override { return HitResult::kNothing; } } balls_life;
     CInventoryComponent bag;
     std::unique_ptr<CCharClassAimComponent> its_aim;
     CCharClassComponent its_gun;
@@ -626,7 +631,7 @@ int main() {
                 static SoundsNoted sounds;
                 entity->ways[static_cast<size_t>(Way::kAudio)] = &sounds;
                 if (made.player == 2) entity->ways[static_cast<size_t>(Way::kInput)] = &test_stick;
-                if (made.player == 3) entity->ways[static_cast<size_t>(Way::kInput)] = &balls_input, balls_input.m_is_deaf = false, balls_input.ignore_nothing(), balls_input.m_hearers.clear(), movement->prepare(), balls_look = std::make_unique<BallsLook>(*entity, dynamic_cast<CMorphBallMovement&>(*movement));
+                if (made.player == 3) entity->ways[static_cast<size_t>(Way::kInput)] = &balls_input, balls_life.m_hurts_in_flight = false, balls_input.m_is_deaf = false, balls_input.ignore_nothing(), balls_input.m_hearers.clear(), movement->prepare(), balls_look = std::make_unique<BallsLook>(*entity, dynamic_cast<CMorphBallMovement&>(*movement));
                 if (entity->way(Way::kMovement) != movement || entity->way(Way::kCollision) != colliders) return 1;
                 break;
             }
@@ -686,6 +691,30 @@ int main() {
                 if (step.a && movement->kept_touch.m_collider) movement->kept_touch.m_contact.m_toward = toward;
                 if (g_game) player_info().m_free_for = 1.0f;       // as the original's has it here
                 dynamic_cast<CMorphBallMovement&>(*movement).thrown_by_bomb({crt::canonical(at.x + off.x), crt::canonical(at.y + off.y), crt::canonical(at.z + off.z)});
+                break;
+            }
+            case '0': dynamic_cast<CMorphBallMovement&>(*movement).begin_boost(); break;
+            case '$': {                                           // a wall is of a creature, whom a hit hurts, b: or not
+                struct Life : CLifeComponent {
+                    HitResult hit(Hit& by) override {
+                        hits += "hit";
+                        for (const float value : {by.m_damage, by.m_contact.m_at.x, by.m_contact.m_at.y, by.m_contact.m_at.z, by.m_contact.m_toward.x, by.m_contact.m_toward.y, by.m_contact.m_toward.z}) add_number(hits, value);
+                        hits += " " + std::to_string(by.m_kinds) + " " + std::to_string(by.m_strength) + " " + std::to_string(by.m_contact.m_says) + " " + name_of(by.m_touched) + "\n";
+                        return hurts ? HitResult::kHurt : HitResult::kNothing;
+                    }
+                    bool hurts = false;
+                };
+                static std::map<uint32_t, std::unique_ptr<CEntity>> creatures;
+                auto its = std::make_unique<CEntity>();
+                auto life = std::make_unique<Life>();
+                auto part = std::make_unique<CCollisionComponent>();
+                life->hurts = step.b != 0;
+                Collider& wall = *level->m_walls[step.a].m_collider;
+                wall.m_part = part.get();
+                its->ways[static_cast<size_t>(Way::kLife)] = life.get();
+                its->add(std::move(part)), its->add(std::move(life));
+                creatures[step.a] = std::move(its);
+                CTunablePlayerLifeComponent::s_tunable.morph_impulse_default_damage = read_one<float>();
                 break;
             }
             case '6': dynamic_cast<CMorphBallMovement&>(*movement).dies(); break;

@@ -44,7 +44,7 @@ void CMorphBallMovement::hold_inside(CEntity* whose) {
     m_was_in = m_is_led_in = false;
     CAnimationComponent* const plays = animation_of(*entity);
     if (whose) {
-        if (moves_as == BallWay::kHolds) move_as(BallWay::kRolls, Looks::kChanges);
+        if (moves_as == BallWay::kHolds || flies()) move_as(BallWay::kRolls, Looks::kChanges);
         Vector3 at = kEntrance;
         const float here = entity->place.place().y;
         m_comes_down = canonical(kEntrance.y - here);

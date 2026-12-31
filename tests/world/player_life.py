@@ -4,7 +4,7 @@ her and who it is from; how life is set and kept in her inventory with her tanks
 0x383424, 0x383624, 0x3832E4, 0x385D90); that she is turned to who hit her and thrown back, with the action for it (0x3B68D8, 0x38493C, 0x383648, 0x2DEB50, 0x3B6950, 0x203F04); how
 she flashes (0x382CBC, 0x382CF0, 0x382BBC, 0x383114, 0x3831C4), by the two colors that her suit gets; and the harm that a trigger's condition does (0x202CF0), at once and growing, or killing. After each request all that the part keeps is
 compared, with the inventory, the hit, her speed, where she looks, the colors of both players' models and whether a random number was drawn.
-And her death (0x383D14) and coming alive (0x384094): the action for it, what her movement and the scripts are told, and that nothing hurts her from then on in the game itself.
+Of a ball in its Spider Boost whoever hits it is hit back: with what, and what becomes of the hit by the answer. And her death (0x383D14) and coming alive (0x384094): the action for it, what her movement and the scripts are told, and that nothing hurts her from then on in the game itself.
 
 Stood in for: the action's tags (0x1ED38C), the inventory's own work (0x1A9FE0, 0x1C895C, 0x368CD8), her movement's stop and its changes of ground, whether it
 keeps her angles, the turning itself (0x1D7200), what the gun gives up (0x2AB1A0), the start of an action (0x1E1FF8), the materials that get the colors (0x404920), a script's call (0x18406C), whether the mode INGAME is there (0x1A5608) and what her movement does when she dies or lives again. Her
@@ -32,7 +32,7 @@ NAMES = {0x708578: b"Ignore Impact", 0x7085A4: b"Ignore Reaction", 0x7085A8: b"I
          0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708708: b"ITEM_VARIA_SUIT", 0x708120: b"CurrentTanks", 0x70889C: b"Melee Damage", 0x708894: b"Melee", 0x708494: b"Hang", 0x707E58: b"Attack",
          0x707F98: b"Cant Be Blocked With Melee", 0x70824C: b"EnergyShield", 0x7049F8: b"", 0x708230: b"", 0x75E790: b"levels/spikes_pain_01.wav", 0x75E794: b"levels/spikes_pain_02.wav"}
 ITEMS = {guest.hash_of(name.encode()): name for name in ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE")}
-STOPS, GROUND, AIR, ALIVE, KEEPS, DEAD, HEARS = (guest.RETURN + 0x920 + 4 * i for i in range(7))
+STOPS, GROUND, AIR, ALIVE, KEEPS, DEAD, HEARS, STRUCK = (guest.RETURN + 0x920 + 4 * i for i in range(8))
 GAME = {"fusion": 0x1859, "hard": 0x185B}
 found = collections.Counter()
 
@@ -84,7 +84,7 @@ colors, scene = {}, {"keeps": 0, "ingame": 0, "melee": 0}
 NOTHING = (0x5A99A4, 0x5ACD34, 0x1C84BC, 0x2711DC, 0x19E888, 0x1BECA4, 0x26EFC0, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, 0x2A7CE4, 0x24F68C, 0x3A3984)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
     0x1A9FE0: keeps, 0x18406C: tells, 0x1A5608: lambda: scene["ingame"], ALIVE: lambda: base.say("lives again"), DEAD: lambda: base.say("is dead"), HEARS: lambda: base.say(f"hears {guest.arg(0)}", 1),
-    0x1A4D30: lambda: scene["menu"], 0x145164: ignores, 0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
+    STRUCK: lambda: struck(), 0x1A4D30: lambda: scene["menu"], 0x145164: ignores, 0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
     0x270C60: lambda: scene["melee"], 0x308D14: lambda: base.say("strikes back"),
     0x2AB1A0: lambda: 0, KEEPS: lambda: scene["keeps"], 0x103580: draws,
     STOPS: lambda: base.say(f"stops {guest.arg(1)}"), GROUND: lambda: base.say("ground"), AIR: lambda: base.say("air")}
@@ -94,6 +94,15 @@ for at, its in STANDS.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 base.player = 0
+
+
+def struck():
+    """0x8C of the other's life: what a ball in its Spider Boost gives back."""
+    by = guest.arg(1)
+    base.say(f"struck {word(by + 4):x} {word(by + 0x64):x} {word(by + 0x74)} {word(by + 0x50):x} " + " ".join(f"{each:x}" for each in guest.words(by + 0x28, 6)) + f" {int(word(by + 8) == scene['who'])} {int(word(by + 0x20) == scene['box'])} {word(by + 0x54)}")
+    return scene["answers"]
+
+
 effects_noted.listen()
 sounds_noted.listen()
 panels_noted.listen()
@@ -115,7 +124,7 @@ class Original:
             guest.put(listeners + 4 * i, room(12))
             guest.put(word(listeners + 4 * i), 0, i + 1, HEARS)
         guest.put(guest.GAME + 0x16B0, listeners, 2, 2)
-        guest.put(0x79B174 + 0x38, bits(0.75), bits(0.5), bits(2), bits(1.5))
+        guest.put(0x79B174 + 0x38, bits(0.75), bits(0.5), bits(2), bits(1.5), bits(100))
         guest.put(0x76F320, room(0xC70))
         self.entity, self.moves, self.items, self.animation, self.other, self.other_life = (room(size) for size in (0x1C8, 0xC00, 0x64, 0x40, 0x1C8, 0xC0))
         guest.put(guest.GAME + 0xF0, first := room(12))               # by which her Varia Suit is found, where a tank helps in the heat only with it
@@ -143,6 +152,9 @@ class Original:
         guest.put(self.other + 0x5C, room(0x40))
         uc.mem_write(0x799F68, bytes(uc.mem_read(guest.name(b"collidertrigger"), guest.NAME)))   # the text's own object
         base.amounts.clear()
+        guest.put(self.other_life, calls := room(0x100))
+        guest.put(calls + 0x8C, STRUCK)
+        scene.update(who=self.entity, box=self.box, answers=0)
         self.input, scene["menu"] = room(0xC40), room(0x2990)
 
     slot = base.Original.slot
@@ -192,6 +204,10 @@ class Original:
             guest.put(self.moves + 0x224, *impacts)
         elif what == "hers":
             tanks_noted.take(*given)
+        elif what == "boost":                                       # she is a ball that shoots off; the other's answer, and on what layers it is
+            uc.mem_write(part + 0xE4, bytes([given[0]]))
+            scene["answers"] = given[1]
+            uc.mem_write(self.box + 0x88, struct.pack("<H", given[2]))
         elif what == "flash":
             guest.put(part + 0xE8, *given)
         elif what == "poke":
@@ -200,6 +216,7 @@ class Original:
         elif what == "hit":
             how, damage, kinds, says, x, impact = given
             hit = room(0x80)
+            guest.put(hit + 0x34, bits(0.6), bits(-0.8), bits(0.25))
             guest.put(hit + 4, damage, self.other if how & 16 else 0)
             uc.mem_write(hit + 0xC, bytes(how >> bit & 1 for bit in range(4)))
             uc.mem_write(hit + 0x1C, bytes([how >> 5 & 1]))
@@ -285,7 +302,7 @@ NAN, LEAST = 0x7FC00000, 0x34000000
 KINDS = [1 << i for i in (0, 11, 16, 16, 16, 17, 18, 19, 21, 23, 25)]
 
 
-def requests(rng):
+def requests(rng, others):
     a, f = rng.choice, lambda *values: bits(rng.choice(values))
     yield ("around", a((3, 3, 0, 2)) | a((0, 0, 4, 8, 12)) | a((16, 16, 0)) | a((32, 32, 32, 0)) | rng.randrange(4) << 6 | a((0, 0, 256, 512, 768)) | a((0, 1024, 3072)),
            f(99, 45.5, 0, 250), f(99, 199, 299), f(1, 1, 0), f(1, 1, 0), (1 << rng.randrange(6) if rng.random() < 0.35 else 0) | a((0, 0, 192, 192, 64)))
@@ -293,6 +310,8 @@ def requests(rng):
            f(0, 0, 0, 1.2, -1), a((0, 0, 0, 0, 0, 1)), a((1, 1, 1, 1, 1, 2, 0)), f(1.5, 1), f(0, 0.25, 0.01))
     yield ("scene", a((0, 1)) | a((0, 0, 2)) | a((0, 4)) | a((8, 8, 8, 0)) | a((16, 16, 0)) | a((0, 32)) | a((0, 64)) | a((0, 128)) | a((256, 256, 0)) | a((512, 512, 1536, 0)), f(100, -100, 0, 0.001), f(50, -50, 0),
            a((SIDE, SIDE | 1 << 31, 0, NAN)), f(-300, 20), f(290, 310, 50), f(700, 500), f(1700, 1500), f(1200, 0), f(2000, 333.3), f(3400, 2222.2), f(2400, 0.1))
+    flies = others.choice((0, 0, 0, 1, 1))                        # then someone hits her: the original reads near null without
+    yield "boost", flies, others.choice((1, 1, 0, 2, 4)), others.choice((0x80, 0x80, 0x1000, 0x40, 0x1080))
     yield "hers", *tanks_noted.drawn(rng, f(99, 99, 299, 0.5, 0, NAN), 0, 0, 0)
     if rng.random() < 0.5:
         yield "flash", f(0, 1.5, 1.2, 0.7, 0.01), f(0, 0.3, 0.1), f(0, 0.1, 0.35, 0.5, 1.4), a((0, 1, 2))
@@ -300,14 +319,14 @@ def requests(rng):
         yield "hers", 0b11 | a((0, 0, 1)) << 9, bits(99), 0, 0, 0
         yield "life", f(8, 20, 99), 1
         for _ in range(2):
-            yield "hit", a((0, 16)) | a((0, 4, 32)), bits(500), a(KINDS), a((0, 8)), f(7, -7), a((0, 1, 2, 3))
+            yield "hit", 16 * flies | a((0, 16)) | a((0, 4, 32)), bits(500), a(KINDS), a((0, 8)), f(7, -7), a((0, 1, 2, 3))
             yield "step", bits(1.5)
     for _ in range(6):
         what = a(("hit", "hit", "hit", "hit", "trigger", "trigger", "trigger", "life", "most", "step", "step", "step", "step", "renew", "die", "reset", "level", "ends", "plays", "lets", "tanks", "flashes", "flashes"))
         damage = a((bits(15), bits(15), bits(14), bits(30), bits(500), bits(0.05), bits(0.1), 0, bits(-5), LEAST, LEAST + 1, NAN))
         kinds = sum({a(KINDS) for _ in range(a((1, 1, 1, 2)))})
         if what == "hit":
-            yield (what, a((0, 0, 0, 1)) | a((0, 0, 0, 2)) | a((0, 0, 0, 4)) | a((0, 0, 8)) | a((16, 16, 0)) | a((0, 32)) | a((0, 0, 0, 64)) | a((0, 0, 128, 384)) | a((0, 0, 0, 512, 1536)), damage, kinds, a((0, 8, 0x38)),
+            yield (what, 16 * flies | 256 * (flies and others.random() < 0.7) | a((0, 0, 0, 1)) | a((0, 0, 0, 2)) | a((0, 0, 0, 4)) | a((0, 0, 8)) | a((16, 16, 0)) | a((0, 32)) | a((0, 0, 0, 64)) | a((0, 0, 128, 384)) | a((0, 0, 0, 512, 1536)), damage, kinds, a((0, 8, 0x38)),
                    f(7, -7), a((0, 0, 1, 2, 3)))
         elif what == "trigger":
             yield (what, f(10, 11, 12.5, 15), a((0, 0, 0, 1)) | a((0, 2)) | a((0, 4)) | a((0, 8)) | a((0, 0, 16)) | a((0, 32, 32)), damage, f(1, 0, 20), a((bits(5), bits(5), bits(0), NAN)), kinds,
@@ -329,7 +348,7 @@ def requests(rng):
 
 
 def main():
-    rng = random.Random("player life")
+    rng, others = random.Random("player life"), random.Random("who is hit back")
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
@@ -339,11 +358,11 @@ def main():
             said.append(its.rstrip("\n"))
         return said
 
-    count, heat, before = 0, False, 0
-    for _ in range(1200):
+    count, heat, before, flies = 0, False, 0, 0
+    for _ in range(1500):
         theirs = Original()
         send("new")
-        for line in (each for _ in range(4) for each in requests(rng)):
+        for line in (each for _ in range(4) for each in requests(rng, others)):
             wanted, got = theirs.do(*line), send(*line)
             count += 1
             if line[0] == "hers":
@@ -352,16 +371,22 @@ def main():
                 found["helps in the heat" if tanks_noted.found["energy"] > before else "doesn't in the heat"] += 1
                 heat = False
             found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "spee", "look", "colo")] + [f"{line[0]} {each[:9]}" for each in wanted if each[:7] == "answers"] + ["plays dead" for each in wanted if each[:10] == "plays dead"])
+            if line[0] == "boost":
+                flies = line[1]
+            elif line[0] == "hit" and flies:
+                found["boost " + ("with" if any(each.startswith("struck") for each in wanted) else "without") + f" a blow {next(each[:9] for each in wanted if each.startswith('answers'))}"] += 1
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("hears", "died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 4", "strikes", "hit answers 7", "sound", "spikes_pain_01.wav", "spikes_pain_02.wav"):
+    for each in ("hears", "died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 4", "strikes", "hit answers 7", "sound", "spikes_pain_01.wav", "spikes_pain_02.wav", "struck", "boost with a blow answers 0", "boost with a blow answers 7", "boost without a blow answers 1"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
+    if min(found[f"boost with a blow answers {each}"] for each in (1, 4)) < 1:
+        raise SystemExit(f"hardly any case of spikes that are hit back: {found}")
     if min(found["helps in the heat"], found["doesn't in the heat"]) < 10 or tanks_noted.found["energy"] < 100 or found["lost"] < tanks_noted.found["energy"] + 200:
         raise SystemExit(f"hardly any case with a tank or without: {tanks_noted.found}, {found}")
     if panels_noted.found[0, 0, 0, 0] < 30:
         raise SystemExit(f"hardly any case of the panels being locked: {panels_noted.found}")
-    print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['died']} deaths, {found['plays']} actions of being hurt")
+    print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['struck']} that a ball in its boost gave back, {found['died']} deaths, {found['plays']} actions of being hurt")
 
 
 if __name__ == "__main__":

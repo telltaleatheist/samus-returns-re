@@ -342,7 +342,6 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). What it does to the samples is the DSP's.
 - That the music hears of the fights with the Diggernaut, whose code asks by itself (0x4187F4, 0x4188DC, 0x418A48).
 - The ball's jump out of oil (0x5A9C7C, in 0x2CB7B0).
-- Of Samus: the Spider Boost.
 - The rumble, and the voice with its text, that a cutscene ends with.
 
 ## Tests

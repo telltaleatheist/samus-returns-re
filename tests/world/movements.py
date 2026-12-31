@@ -25,7 +25,7 @@ import space  # noqa: E402
 import sounds_noted  # noqa: E402
 from space import bits, byte, guest, uc, word, words  # noqa: E402
 
-STAND_IN, LANDED = guest.RETURN + 0x900, guest.RETURN + 0x904
+STAND_IN, LANDED, HIT = guest.RETURN + 0x900, guest.RETURN + 0x904, guest.RETURN + 0x908
 PURE, STEP_COUNT = 0x107CBB, 0x7049FC
 TAGS = (0x1ED38C, 0x1ED304, 0x5B33F8, 0x353AF8, 0x35153C)      # of the action: no, none; and actions started
 CALLS = {b"fSpeed": 0x34643C, b"GravityEnabled": 0x346444, b"IsOnAir": 0x346448, b"CurrentPos": 0x346450, b"LastValidZDepth": 0x34681C, b"InitialAng": 0x346820,
@@ -41,7 +41,7 @@ ZERO = (0.0, 0.0, 0.0)
 LEVEL = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 found = collections.Counter()
 landed = 0
-TURNS = 180                                                     # of the Spider Ball
+TURNS = 238                                                     # of the Spider Ball
 wet = None                                                      # chance, for runs in which what is on the move is slowed now and then
 current = None                                                  # the original's level that is asked
 
@@ -182,6 +182,7 @@ class Original(moves.Original):
     ignored, hearers = (0, 0, 0, 0), ()                         # of the ball's input
     unhurt = 0                                                  # 0x5A9960
     effects, fired = (), []                                     # of the ball
+    creatures = set()                                           # the parts that have a creature's colliders
     wants_ball = 0                                              # 0x1F2074 was called since the last answer, and with what
 
     def __init__(self, walls, in_use):
@@ -246,7 +247,7 @@ class Original(moves.Original):
         guest.put(STEP_COUNT, 1)
         for at, size in ((0x74D4E0, 0x6C), (0x74ED00, 0x68), (0x74A790, 0x1C)):     # the files of her sounds, made as they are first asked for
             uc.mem_write(at, bytes(size))
-        for at, text in ((0x74D560, b"actors/morphball/mball_jump_01.wav"), (0x74D564, b"actors/morphball/mball_jump_02.wav"), (0x708230, b""), (0x708170, b"DEFAULT")):
+        for at, text in ((0x74D560, b"actors/morphball/mball_jump_01.wav"), (0x74D564, b"actors/morphball/mball_jump_02.wav"), (0x708230, b""), (0x708170, b"DEFAULT"), (0x707FD8, b"CharacterImpulse"), (0x74D57C, b"actors/morphball/spiderballfly_pbomb.wav")):
             guest.new_name(at, text)
         sizes = dict(entity=0x1C8, action=0x40, kind=0x100, part=0x38, its_part=0x54, colliding=0x94, moving=(0x244, 0x244, 0xBE4, 0x4EC)[player], frame=0x114, vector=0x40, stick=0xC40, aim=0x200)
         sizes["moving"] = max(sizes["moving"], 0x4EC)            # the ball's is written to when Samus comes in its place
@@ -278,7 +279,7 @@ class Original(moves.Original):
         if player == BALL:
             guest.put(self.entity + 0x13C, self.stick)
             guest.put(self.entity + 0x12C, self.aim, self.aim)   # its life part
-            self.ball, self.effects, self.fired = self.moving, [Effect() for _ in EFFECTS], []
+            self.ball, self.effects, self.fired, self.hits = self.moving, [Effect() for _ in EFFECTS], [], []
             put_floats(self.entity + 0x11C, 1)                    # as fast as usual
         if player == SAMUS:
             put_floats(self.moving + 0x28C, 600)     # its constructor doesn't set it; this is what the property is by default
@@ -393,6 +394,17 @@ class Original(moves.Original):
             now = [real(self.moving + 0x128 + 4 * i) for i in range(2)]
             found["bombs that throw it " + ("up" if now[1] > up_before + 700 else "down" if now[1] < up_before - 700 else "not upward")] += 1
             found["bombs that throw it aside"] += abs(now[0]) >= 600
+        elif what == "0":
+            guest.call(0x33FFEC, self.moving)
+        elif what == "$":                # a wall is of a creature, whom a hit hurts, b: or not
+            life, entity, part = (self.room("a creature's", size) for size in (8, 0x1C8, 0x40))
+            guest.put(life, table := self.room("its calls", 0x100), b)
+            guest.put(table + 0x8C, HIT)
+            guest.put(entity + 0x12C, life)
+            guest.put(part + 8, entity)
+            guest.put(self.colliders[a] + 8, part)
+            self.creatures.add(part)
+            put_floats(0x79B174 + 0x48, *numbers)
         elif what in "67":
             guest.call({"6": 0x342DF0, "7": 0x33D17C}[what], self.moving)
         elif what == "I":                # what she has, a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball, 16, the Gravity Suit, 32, the Spider Ball; b: nothing hurts it
@@ -656,10 +668,11 @@ class Original(moves.Original):
             self.wants_samus = 0
             lines.append("spider" + bits(word(at + 0x284), byte(at + 0x304), byte(at + 0x305), byte(at + 0x3AD), byte(at + 0x3BC), *words(at + 0x3B0, 3), *words(at + 0x3E8, 3), *words(at + 0x3D0, 3), byte(at + 0x42C), word(at + 0x434),
                                          *uc.mem_read(at + 0x440, 1), *uc.mem_read(at + 0x44C, 3), word(at + 0x450), byte(at + 0x454), byte(at + 0x455), word(at + 0x458), byte(at + 0x460), byte(at + 0x470), word(at + 0x20C)))
+            lines.append("boost" + bits(int(word(at + 0x2D0) != 0), word(at + 0x43C), byte(self.aim + 0xE4), *words(at + 0x464, 3)))
             lines.append("edges" + bits(*(int(each != 0) for each in words(at + 0x354, 2)), *words(at + 0x35C, 18), byte(at + 0x3A4)))
             lines.append(self.touched("meets", at + 0x3F4))
-            lines += ["look" + bits(byte(at + 0x498), byte(at + 0x4A4)), *map(str, self.effects), *self.fired]
-            self.fired = []
+            lines += ["look" + bits(byte(at + 0x498), byte(at + 0x4A4)), *map(str, self.effects), *self.fired, *self.hits]
+            self.fired, self.hits = [], []
         if self.player == SAMUS:
             lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C), *words(at + 0x1F4, 2), byte(at + 0x30C)))
             lines.append("jump" + bits(byte(at + 0x2C3), *words(at + 0x2C4, 4), *words(at + 0x2EC, 2), *words(at + 0x2F8, 3), word(at + 0x324), word(at + 0x2D8), *words(at + 0xB94, 4)))
@@ -888,9 +901,9 @@ def begins(*_):
     return 0
 
 
-# 0x1E1470, the game and who plays from now on: that is players.py's. Here its two parts are told alone (table +0x3C).
-TOLD_TO_PLAY, PARTS_TOLD = guest.RETURN + 0x980, guest.RETURN + 0x9C0
-guest.put(TOLD_TO_PLAY, 0xE92D4010, 0xE59F4028, 0xE594C000, 0xE5940004, 0xE5941008, 0xE12FFF3C, 0xE594C00C, 0xE5940010, 0xE5941014, 0xE12FFF3C, 0xE8BD8010, 0, 0, PARTS_TOLD)
+# 0x1E1470, the game and who plays from now on: that is players.py's. Here two parts are told alone, the one's before (table +0x40), then the next one's (+0x3C).
+TOLD_TO_PLAY, PARTS_TOLD = guest.RETURN + 0x980, guest.RETURN + 0xA00
+guest.put(TOLD_TO_PLAY, 0xE92D4010, 0xE59F4000 | 4 * 16, *(each for i in range(4) for each in (0xE594C000 + 12 * i, 0xE5940004 + 12 * i, 0xE5941008 + 12 * i, 0xE12FFF3C)), 0xE8BD8010, PARTS_TOLD)
 
 
 def lets_play(_uc, _address, _size, _data):
@@ -899,8 +912,9 @@ def lets_play(_uc, _address, _size, _data):
     guest.put(handle := guest.allocate(12), 0, 100, player)
     guest.put(game + 0xFC, handle)
     told = []
-    for part in words(word(player + 0x44), 2):
-        told += [word(word(part) + 0x3C), part, before]
+    for one, how, other in ((before, 0x40, player), (player, 0x3C, before)):
+        for part in words(word(one + 0x44), 2):
+            told += [word(word(part) + how), part, other]
     guest.put(PARTS_TOLD, *told)
     uc.reg_write(guest.arm.UC_ARM_REG_PC, TOLD_TO_PLAY)
 
@@ -922,7 +936,7 @@ class Effect:
         uc.mem_write(self.held, bytes(0x200)), uc.mem_write(item, bytes(0x200)), uc.mem_write(table, bytes(0x200))
         guest.put(self.held, table), guest.put(self.held + 0x114, item), guest.put(item + 0x44, self.held)
         guest.put(self.held + 8, 0x0609F001)
-        guest.put(table + 0x84, 0x57D560)
+        guest.put(table + 0x84, 0x57D560), guest.put(table + 8, 0x57D9B0, 0x57D998)
 
     def switch(self, on):
         if self.on != on:
@@ -951,7 +965,7 @@ def real_of(word_):
     return struct.unpack("<f", struct.pack("<I", word_))[0]
 
 
-EFFECTS = 0x474, 0x478, 0x47C, 0x480, 0x484                     # where the ball has their names
+EFFECTS = 0x474, 0x478, 0x47C, 0x480, 0x484, 0x488              # where the ball has their names
 SPLASH = 0x74D568
 
 
@@ -1695,12 +1709,47 @@ def breaks_blocks(rng):
     return summary()
 
 
+def is_hit():
+    """0x8C of a creature's life."""
+    by = guest.arg(1)
+    current.hits.append("hit" + bits(word(by + 4), *words(by + 0x28, 6)) + f" {word(by + 0x64)} {word(by + 0x74)} {word(by + 0x50)} {name_of(word(by + 0x20))}")
+    hurts = word(guest.arg(0) + 4)
+    found["creatures " + ("hurt" if hurts else "not hurt")] += 1
+    return hurts
+
+
+def is_of_class():
+    """0x1EB828: only a creature's part is asked for here."""
+    return int(guest.arg(0) in current.creatures and guest.arg(1) == word(0x1A9708))
+
+
+def takes_sound():
+    """0x1EE840: of what is heard only the boost's sound is kept."""
+    if guest.arg(0) == current.moving + 0x2D0:
+        guest.put(guest.arg(0), *words(guest.arg(1), 2))
+    return 0
+
+
+def is_in(what):
+    def counts(*_):
+        found[what] += 1
+    return counts
+
+
 def spiders(rng):
-    """As the Spider Ball, with its button (0x40): over floors, walls, ceilings and round corners, of polygons, boxes and circles, on oil, on what turns and what goes away."""
+    """As the Spider Ball, with its button (0x40): over floors, walls, ceilings and round corners, of polygons, boxes and circles, on oil, on what turns and what goes away; and shot off by the Spider Boost, to walls, into creatures and blocks."""
     samus_wanted()
     answers_nothing(*BALLS_LOOK)
     guest.CALLED.pop(0x1ED054)
     uc.hook_del(guest.HOOKS.pop(0x1ED054))
+    guest.CALLED[0x1EB828], guest.CALLED[0x1EE840] = is_of_class, takes_sound
+    for at, its in {HIT: is_hit, 0x26EFC0: lambda: 0, 0x213E78: lambda: 0, 0x19BC68: lambda: 0}.items():
+        guest.CALLED[at] = its
+        guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+    blocks = with_blocks()
+    ends = {0x33F458: "times a wall ends the boost", 0x34145C: "times it makes room", 0x337C5C: "blocks that give way to a boost"}
+    for at, what in ends.items():
+        uc.hook_add(guest.UC_HOOK_CODE, is_in(what), begin=at, end=at)
     ground = a_box(b"ground", b"GENERIC", 9000, 200)
     for turn in range(TURNS):
         bumpy = [rng.choice((0, 0, 0, 30, -40, 120)) for _ in range(8)]
@@ -1709,21 +1758,46 @@ def spiders(rng):
         oily = [rng.choice((1, 2, 2, 3)) for _ in range(14)] if turn % 12 >= 6 else [1] * 14
         boxes = [a_box(b"box_%d" % i, b"GENERIC", rng.uniform(60, 400), rng.uniform(60, 400), rng.uniform(-500, 500), rng.uniform(150, 700)) for i in range(4)]
         wheels = [a_wheel(b"wheel_%d" % i, rng.uniform(50, 200), 500 * i - 500, rng.uniform(250, 420), b"GENERIC|ROTATING" if i < 2 else b"GENERIC") for i in range(3)]
-        kind = turn % 6
+        kind = turn % 7
         walls = ((a_floor(*rock, name=b"rock", surface=oily), ground), (a_floor(*cave, name=b"cave", surface=oily), a_floor(*rock[::1], name=b"rock", surface=oily)), (*boxes, ground), (*wheels, ground),
-                 (a_floor(*cave, name=b"cave", surface=oily), *boxes[:2]), (a_floor(*rock, name=b"rock", surface=oily), a_box(b"wall", b"GENERIC", 100, 1000, 330, 500), ground))[kind]
+                 (a_floor(*cave, name=b"cave", surface=oily), *boxes[:2]), (a_floor(*rock, name=b"rock", surface=oily), a_box(b"wall", b"GENERIC", 100, 1000, 330, 500), ground),
+                 (ground, a_box(b"ceiling", b"GENERIC", 9000, 200, 0, 900), a_box(b"left", b"GENERIC", 200, 1200, -700, 500), a_box(b"right", b"GENERIC", 200, 1200, 700, 500)))[kind]
         both = Both(a_file(*walls), False)
-        both.make(a_file(a_circle(b"Character", 40, 0)), player=BALL, greatest=rng.choice((60, 38)), follows=1)
-        start(both, rng, (rng.uniform(-450, 450), rng.choice((141, 141, 150, 700, 750, rng.uniform(141, 750))), 0), rng.choice((-1, 1)))
+        both.make(a_file(a_circle(b"Character", 40, 0), a_circle(b"CharacterImpulse", rng.choice((40, 40, 30, 50)), 0)), player=BALL, greatest=rng.choice((60, 38)), follows=1)
+        if kind == 6:                                             # blocks, some of which give way
+            cells = [((100.0 * i - 300, y), rng.choice((b"weight", b"weight", b"bomb"))) for y, share in ((200.0, 0.3), (500.0, 0.8)) for i in range(-2, 9) if rng.random() < share]
+            file = blocks.written([(len(cells), 1, [(kind_, [((*at, 0.0), 0, 0.0, b"", b"")]) for at, kind_ in cells])], [(b"bg_all", [0])])
+            both.do("Q", len(file), more=file)
+        start(both, rng, (rng.uniform(-450, 450), rng.choice((141, 141, 150, 700, 750, rng.uniform(141, 750))), 0) if kind < 6 else rng.choice(((-559, 550, 0), (559, 560, 0), (rng.uniform(-450, 450), 759, 0))), rng.choice((-1, 1)))
         both.do("3", 0, more=floats(0, -1, 0, 0, 0))
+        if kind == 6:
+            both.do("v", more=floats(0, 900, 0))
         angle = 0
+        for i in range(2):
+            if rng.random() < 0.4:                                # some of it is a creature
+                which = rng.randrange(len(walls))
+                both.do("$", which, rng.random() < 0.6, floats(rng.choice((100, 40))))
+                both.do("L", which, rng.choice((0x200, 0x201)))
         for step in roll_about(both, rng, 90, 0, spider=True, often=(1, 0.15, 0.15)[turn // 6 % 3]):
+            before = word(both.original.moving + 0x284)
+            if rng.random() < (0.01 if before != 2 else 0.4 if kind == 6 else 0.12):
+                up = -real(both.original.moving + 0xB8)
+                both.do("0")
+                if before == 2:
+                    found["boosts from " + ("a floor" if up > 0.7 else "a ceiling" if up < -0.7 else "a wall")] += 1
+            elif before == 3 and rng.random() < 0.06:
+                both.do("5", more=floats(rng.uniform(-700, 700), rng.uniform(0, 900), 0))
+                found["throws in a boost"] += 1
             if kind == 3:
                 angle += rng.choice((0.02, 0.02, 0.05))
                 c, s = math.cos(angle), math.sin(angle)
                 for i in (0, 1):
                     x, y = struct.unpack("<2f", wheels[i][-16:-8])
                     both.do("%", i, more=floats(c, -s, 0, x - c * x + s * y, s, c, 0, y - s * x - c * y, 0, 0, 1, 0, 0, 0, 0, 1))
+            if kind == 6 and step % 17 == 16:
+                both.do("R")
+            if kind == 6 and rng.random() < 0.04:
+                both.do("X", more=floats(rng.choice((1, 1, 0.1))))
             if rng.random() < 0.01:
                 which = rng.randrange(len(walls))
                 both.do("L", which, rng.choice((0x40, 9)))
@@ -1743,6 +1817,8 @@ def spiders(rng):
                 found["steps with drops of oil"] += byte(moving + 0x4A4)
     if min(found[each] for each in ("steps, way 2", "steps, way 4", "steps, way 5", "steps on a wall", "steps on a ceiling", "steps round a corner", "steps that slide back", "steps with dust", "steps with drops of oil", "changes of its look", "times of fall", "times of oilimpact", "times of oilcontact")) < 20:
         raise SystemExit(f"not what was meant: {summary()}")
+    if min(found[each] for each in ("steps, way 3", *(f"boosts from a {each}" for each in ("floor", "wall", "ceiling")), *ends.values(), "throws in a boost", "creatures hurt", "creatures not hurt")) < 5:
+        raise SystemExit(f"not what was meant of the boost: {summary()}")
     return summary()
 
 

@@ -449,6 +449,7 @@ add_library(msr_game STATIC
   src/game/world/samus_hanging.cpp
   src/game/world/spider_ball.cpp
   src/game/world/spider_ball_look.cpp
+  src/game/world/spider_boost.cpp
   src/game/world/samus_movement.cpp
   src/game/world/ball_inside.cpp
   src/game/world/ball_movement.cpp
@@ -1113,6 +1114,9 @@ target_include_directories(glowfly_in_play_probe PRIVATE tests/graphics)
 add_executable(spider_ball_in_play_probe EXCLUDE_FROM_ALL tests/world/spider_ball_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(spider_ball_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(spider_ball_in_play_probe PRIVATE tests/graphics)
+add_executable(spider_boost_in_play_probe EXCLUDE_FROM_ALL tests/world/spider_boost_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(spider_boost_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(spider_boost_in_play_probe PRIVATE tests/graphics)
 add_executable(moheek_electric_in_play_probe EXCLUDE_FROM_ALL tests/world/moheek_electric_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(moheek_electric_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(moheek_electric_in_play_probe PRIVATE tests/graphics)
@@ -1191,6 +1195,9 @@ target_include_directories(queen_in_play_probe PRIVATE tests/graphics)
 add_executable(queen_strikes_in_play_probe EXCLUDE_FROM_ALL tests/world/queen_strikes_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(queen_strikes_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(queen_strikes_in_play_probe PRIVATE tests/graphics)
+add_executable(queen_boost_in_play_probe EXCLUDE_FROM_ALL tests/world/queen_boost_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(queen_boost_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(queen_boost_in_play_probe PRIVATE tests/graphics)
 add_executable(queen_arcs_in_play_probe EXCLUDE_FROM_ALL tests/world/queen_arcs_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(queen_arcs_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(queen_arcs_in_play_probe PRIVATE tests/graphics)

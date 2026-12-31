@@ -14,7 +14,7 @@ namespace msr::game {
 struct NavigationOrder;
 
 // Flies after its target on ways around walls, and the faster the longer that lasts.
-// Within 100 it takes hold of her and drains her until a bomb hits it; the others circle over her meanwhile. Left out: that it ends the Spider Boost, and then doesn't heed bombs for a while.
+// Within 100 it takes hold of her and drains her until a bomb hits it; the others circle over her meanwhile. If she flew off by the Spider Boost it doesn't heed bombs for a while.
 // Not kept: that its movement asks it whether it may do something; it says yes (0x002860FC). vtable 0x006E1C74
 class CFollowTargetAction : public CGotoAction {
  public:

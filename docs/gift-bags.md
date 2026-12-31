@@ -172,7 +172,7 @@ Nothing of amiibo is behind the original's buttons and texts in ours, so none of
 
 The two texts are the rows `game.GUI_AMIIBO_AVAILABLE` and `game.GUI_ENDING_AMIIBO_GALLERY_AVAILABLE` ([texts.md](texts.md), "Texts of ours").
 
-**Tests:** `gift_page_in_play` has the sign, the number, the pulse and the message, with bags and without. `ending_in_play`, `ways_to_play_in_play` and `file_options_in_play` have the other places with `'none'`. Our words after the ending weren't seen in play.
+**Tests:** `gift_page_in_play` has the sign, the number, the pulse and the message, with bags and without. `ending_in_play`, `ways_to_play_in_play` and `file_options_in_play` have the other places with `'none'`. Our words after the ending fit the screen in all seven languages (looked at).
 
 ## The Reserve Tanks
 

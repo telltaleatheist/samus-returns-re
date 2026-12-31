@@ -89,6 +89,6 @@ A boss isn't thrown back. Its attack's action has the tag "Attack Fail Action", 
 ## Not ported yet
 
 - That a creature that takes a hit instead of being pushed is brought to a height that fits her blow (0x258418, 0x345DB4). The rest of it is there (its AI's vtable +0xE8, 0x255E08): it is thrown away as by the armor.
-- **As the ball during the Spider Ball's boost** she can't strike (its +0x284 at 3): the boost isn't ported. While it holds on to a wall (2) she can't either, and that is asked; on oil and on something that turns she may.
+- **As the ball during the Spider Ball's boost** she can't strike (its +0x284 at 3), nor while it holds on to a wall (2); on oil and on something that turns she may.
 
 Checked by `countered`, against the original's answer whether it counters a boss, where that puts the boss and whether she can hold it then, by `alpha_grip`, in play against the first Metroid, by `melee`, against the original's whole step, by `melee_hits`, against the original's strike, plain and electric, and with whom it strikes that touches her armor (0x3090D8), by `shapes_and_bodies`, against how the original finds what a collider touches (0x5B4C1C), by `lightning_armor`, for what the electric one costs, and by `melee_in_play` and `electric_blow_in_play`, in the first level and in Areas 1 and 2. That a trail starts anew each time it is switched is only read, not compared, and so is where her cannon is as a blow is blocked.

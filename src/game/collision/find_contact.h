@@ -29,6 +29,13 @@ class NearestTouch : public FirstTouch {
     Vector3 m_from;                                  // +0x40
 };
 
+// The same with the one that is farthest from it. vtable 0x006E75D0
+class FarthestTouch : public NearestTouch {
+ public:
+    using NearestTouch::NearestTouch;
+    uint32_t touched(const Touch& touch) override;   // @ 0x006B955C
+};
+
 // Keeps the contact that comes first on the way: the one with the least share; of two with the same, the first. vtable 0x006E75DC
 class SoonestTouch : public FirstTouch {
  public:

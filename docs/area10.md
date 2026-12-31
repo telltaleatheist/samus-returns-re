@@ -117,7 +117,7 @@ Her AI is `CQueenAIComponent`, her tunable numbers 0x789D08. Her settings, her s
 - **The Grapple Beam pulls at her mouth**, seen by a camera of its own, and stuns her. Then the ball can roll in, where it is hurt again and again until she spits it out by the scene `metroidqueenspit`. Ported: [queen.md](queen.md), "Her mouth".
 - **Bombs and Power Bombs in there** hurt her; a Power Bomb ends in a scene of its own, `metroidqueenspitpowerbomb` (0x31D3F8). Ported: [queen.md](queen.md), "Inside her".
 - **Near the end she staggers** for a last time, when little life is left (0x31B444). **A Power Bomb inside her kills her at once from then on:** the hit is made as big as the life that she has (0x31E0C8). One beside her does nothing, as before (tried).
-- **The Spider Boost** has an answer of its own (`staggerspiderimpulse`). The boost isn't ported ([movement.md](movement.md)), and whether the fight can be won without it: not tried.
+- **The Spider Boost** has an answer of its own (`staggerspiderimpulse`). It is ported ([movement.md](movement.md#the-spider-boost)), and works while she breathes an arc ([queen.md](queen.md)). Whether the fight can be won without it: not tried.
 - **Her death** (0x31D924, with 0x31DF14 in it) adds one to the count of Metroids, so that one less is left, notes whether a bomb did it (`QueenDeadByBomb`, in the section "Boss" of the board that no save keeps), and tells the script. The scene `metroidqueendeath` reads that note in an action's event 64 (0x35A604) and takes the ball out of the picture if none did.
 
 **Samus and the Queen get simpler bodies for the fight**, as in Area 7 with the Diggernaut ([diggernaut.md](diggernaut.md)), and here too only the Gravity Suit's model and those of Fusion Mode have one: in another suit only her arm cannon is seen. That works by the script and is ported. The scripts turn it on in `LaunchQueenIntro`.
@@ -193,7 +193,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 8 | the Queen: the Grapple Beam at her mouth with its camera, the stun, the ball that rolls in and what happens to it, and the scene `metroidqueenspit` ([queen.md](queen.md), "Her mouth") | in by the mouth, and out as her time is over or by a death | **done**, 10.4 | 5 | 3b |
 | 8b | the Queen: what bombs, a Power Bomb and the Beam Burst do inside her (0x31B19C, 0x31D3F8), with their three ways to move there, and the scene `metroidqueenspitpowerbomb` ([queen.md](queen.md), "Inside her"). Nothing fires the Beam Burst's in there | she is hurt from inside, and lets the ball out for a Power Bomb | **done**, 5.4 | 5 | 8 |
 | 9 | the Queen: the end, with the Power Bomb that kills at once, the scene of her death and event 64; the whole fight played ([queen.md](queen.md), "Her death") | she is beaten, and it is so after a save | **done**, 1.6 | 3 | 4 to 8b |
-| 10 | the Spider Boost (0x33FFEC, by which a Power Bomb begins it, and which does nothing for a ball inside the Queen, so it is of this row alone; 0x33C69C, 0x341684, 0x34145C, 0x33F458) | the ball shoots off and stops at a wall | 2.4 | 3 | |
+| 10 | the Spider Boost (0x33FFEC, by which a Power Bomb begins it, and which does nothing for a ball inside the Queen, so it is of this row alone; 0x33C69C, 0x341684, 0x34145C, 0x33F458) | the ball shoots off and stops at a wall ([movement.md](movement.md#the-spider-boost)): **done** | 2.4 | 3 | |
 | 11 | the Baby, first part: its scene, how it is made, AI and following ([baby.md](baby.md)) | it follows her, through a door and after a Continue | **done**, some 15 | 8 | |
 | 12 | the Baby, second part: the walls of crystal | the way back is open up to the elevator, and on the surface | **done**, 4.0 | 3 | 11 |
 | 13 | the Baby, third part: what it does as she uses something, and behind the ship in Ridley's fight | it does so at a save station, a recharge, a Teleport Station and an elevator, and behind the ship | **done**, 3.2 | 3 | 11 |
@@ -215,4 +215,4 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 
 Some 122 points in all, row 1 with it: 13 for the Metroids, 34 for the Queen, 14 for the Baby, 29 for Ridley, 16 for the ending, 16 for the rest.
 
-**What can go side by side:** the Metroids, the Queen, the Baby, the storm with Ridley, the Spider Boost and the credits don't wait for each other. The levels' own starting points lead to each of them.
+**What can go side by side:** the Metroids, the Queen, the Baby, the storm with Ridley and the credits don't wait for each other. The levels' own starting points lead to each of them.

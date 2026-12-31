@@ -37,7 +37,7 @@ What the game keeps of it is `src/game/world/held_player.h`; there it is `CPlaye
 
 A new level sets it all back (0x1438B8), and with it the waters she is in and the count below.
 
-**Left out:** that it ends the Spider Boost, and doesn't heed bombs for a while then, as ours has no boost.
+**From the Spider Boost** it takes the ball too, which ends the flight, and then it doesn't heed bombs for a while.
 
 ## What harms it
 

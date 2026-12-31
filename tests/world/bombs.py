@@ -48,8 +48,8 @@ def gives_amount():
 def flashes(out):
     numbers = [uc.reg_read(guest.arm.UC_ARM_REG_S0 + i) for i in range(3)]
     seconds, alpha = (numbers[0], numbers[1]) if out else (numbers[1], numbers[2])
-    if not out and numbers[0]:
-        raise SystemExit("a flash that waits")
+    if guest.arg(0) != word(0x76F314) + 0x78C or not out and numbers[0]:                 # the second of the game's fades, which is what ours says
+        raise SystemExit("another fade, or one that waits")
     seconds = struct.unpack("<f", struct.pack("<I", seconds))[0]
     flash[:] = [out, round((seconds if out else seconds + 1 / 30) * 1000), word(guest.arg(1)), *((0, alpha) if out else (alpha, 0))]
     return 0

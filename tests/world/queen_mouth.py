@@ -219,7 +219,7 @@ class Original(queen_ai.Original):
             for i, name in enumerate(("scan", "slow", "armor")):
                 is_now["on " + name] = on >> i & 1
             uc.mem_write(ball + 0x284, bytes([way]))
-            is_now["way"] = 0 if way == 2 else 1
+            is_now["way"] = int(way == 1)
             is_now["ignores"] = 0
         elif what == "pull":
             call(0x31D210, ai, samus)
@@ -260,7 +260,7 @@ def requests(rng):
             yield ("stands", bits(x), bits(y), bits(0), bits(x + 1099.84 + near), bits(a((11242, 11300, 11200, rng.uniform(11100, 11500)))), bits(0), 3 if turn % 4 == 1 and rng.random() < 0.97 else a((0, 1, 3, 3, 3, 3)), a((0, 0, 0, 1)), bits(a((0, 50, 50))), a((0, 0, 0, 1)), a((0, 1, 1, 1)),
                    bits(a((0, 0, 0, 99, 299, 301))), a((0, 0, 1, 2)))
             if rng.random() < 0.5:
-                yield "abilities", a((0, 1, 1, 1)), rng.randrange(4), bits(a((0, 0, 30))), rng.randrange(8), a((1, 2))
+                yield "abilities", a((0, 1, 1, 1)), rng.randrange(4), bits(a((0, 0, 30))), rng.randrange(8), a((1, 2, 2, 3))
             what = a(("pull", "stage", "stage", "ends", "push", "takes", "lets", *["step"] * 12)) if turn % 4 != 1 or rng.random() < 0.1 else "step"
             if what == "stage":
                 yield what, *a(((1, 0), (1, 0), (2, 1), (0, 1), (0, 2), (0, 1)))

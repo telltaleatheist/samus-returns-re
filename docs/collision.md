@@ -150,7 +150,7 @@ What to know about two shapes (`src/game/collision/shape_tests.cpp`):
 
 What the callers want of all the contacts (`src/game/collision/find_contact.h`):
 
-- **The nearest** (table 0x6E75C4, 0x6B93CC): the one closest to a place, and of two as close the first. Two more listeners keep the last one and end the search (table 0x6E759C,
+- **The nearest** (table 0x6E75C4, 0x6B93CC): the one closest to a place, and of two as close the first. A twin of it (table 0x6E75D0, 0x6B955C) keeps the one farthest from it. Two more listeners keep the last one and end the search (table 0x6E759C,
   0x6B91C0), or keep up to 32 (table 0x6E7674, 0x6B9DB4).
 - **The ground under a thing** (0x1F2B28): nothing is moved step by step. A line goes down from the middle of the thing's box, or from less high if the caller says so, to some way under its lower
   side, and the nearest contact is the ground if it isn't too steep. "Down" is a direction the caller gives. It hands back the contact and where the thing's place would be for its lower side to be

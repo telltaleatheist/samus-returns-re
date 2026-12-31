@@ -38,9 +38,10 @@ void CMorphBallMovement::show_part_of_spider(bool shown) const {
     if (auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater))) model->show_part(kPart, shown);
 }
 
-// Not while a Metroid drains her. Left out: nor just after the boost (+0x43C).
+// Not while a Metroid drains her. Nor just after it was shaken off.
 void CMorphBallMovement::look_like_spider(bool on, bool flashes) {
     const auto* const life = dynamic_cast<const CLifeComponent*>(entity->way(Way::kLife));
+    if (keeps_look_seconds != 0) return;
     if (m_is_spider == on || (was_thrown_now && !on) || !has_spider_ball() || (life && life->cannot_be_hurt()) || armor_had_reaction() || (on && holds_player())) return;
     m_is_spider = on;
     spider_seconds = 0;
@@ -121,11 +122,11 @@ void CMorphBallMovement::splash_oil() const {
     shared_effects().fire(kSplash, at, angles_of_its_way(), entity->drift_factor, {1, 1, 1});
 }
 
-// As it takes hold: dust, or drops of oil.
-void CMorphBallMovement::show_impact(const Touch& on) const {
-    const Vector3& toward = on.m_contact.m_toward;
-    const float turned = canonical(crt::f32_atan2(1, 0) - crt::f32_atan2(-toward.y, toward.x));
-    shared_effects().fire(on.m_surface == 2 ? oil_fall_effect : fall_effect, on.m_contact.m_at, {0, 0, turned}, entity->drift_factor, {0.5f, 0.5f, 0.5f});
+float CMorphBallMovement::turn_to(const Vector3& away) { return canonical(crt::f32_atan2(1, 0) - crt::f32_atan2(away.y, -away.x)); }
+
+// Dust, or drops of oil: as it takes hold, and as its flight ends.
+void CMorphBallMovement::show_impact(const Touch& on, float turned, float scale) const {
+    shared_effects().fire(on.m_surface == 2 ? oil_fall_effect : fall_effect, on.m_contact.m_at, {0, 0, turned}, entity->drift_factor, {scale, scale, scale});
 }
 
 }  // namespace msr::game

@@ -121,8 +121,8 @@ void show(Lying& all) {
     say("hits", {bits(m.m_hit.m_damage), m.m_hit.m_kinds, bits(m.m_hit.m6C), bits(m.m_hit.m70), bool(m.m_shooter)});
     say("at", all.entity.place.place()), say("angles", all.entity.place.angles());
     say("going", {all.entity.is_going, all.model.seen});
-    const FadeRectangle& flash = *g_game->m_first_fade.m_rectangle;
-    say("flash", {g_game->m_first_fade.m_is_out, static_cast<uint32_t>(std::lround(flash.m_length * 1000)), bits(flash.m_from.r), bits(flash.m_from.a), bits(flash.m_to.a)});
+    const FadeRectangle& flash = *g_game->m_second_fade.m_rectangle;
+    say("flash", {g_game->m_second_fade.m_is_out, static_cast<uint32_t>(std::lround(flash.m_length * 1000)), bits(flash.m_from.r), bits(flash.m_from.a), bits(flash.m_to.a)});
     if (const CPowerBombMovement* const its = power(*all.moves))
         say("wave", {its->m_waits, its->m_grows, bits(its->m_reach), bits(its->m_alerts_ball_within), bits(its->m_farthest_reach), bits(its->m_reach_speed)});
     std::printf(".\n");
@@ -153,9 +153,9 @@ int main() {
     ActorClasses classes(files);
     EntityStore& store = *new EntityStore(game_entities(), classes);   // stays to the end, as does its class
     for (const char* const name : {"bomb", "powerbomb", "bombqueen", "powerbombqueen"}) store.make(*classes.load(StringId(name), (std::string("memory:") + name).c_str()), false);
-    g_game->m_first_fade.m_rectangle = new FadeRectangle;
+    g_game->m_second_fade.m_rectangle = new FadeRectangle;
     constexpr float kWhite[3] = {1, 1, 1};
-    g_game->m_first_fade.fade_in(0, 0, 0.15f, kWhite);
+    g_game->m_second_fade.fade_in(0, 0, 0.15f, kWhite);
     Ball& ball = *new Ball;
     ball.floor.m_shape = std::make_unique<CircleShape>();
     std::unique_ptr<Lying> all;

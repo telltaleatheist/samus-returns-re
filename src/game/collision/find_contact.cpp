@@ -37,6 +37,13 @@ uint32_t NearestTouch::touched(const Touch& touch) {
     return kTouched;
 }
 
+uint32_t FarthestTouch::touched(const Touch& touch) {
+    if (m_any && !is_nearer(m_from, m_touch, touch)) return 0;
+    m_any = true;
+    m_touch = touch;
+    return kTouched;
+}
+
 uint32_t SoonestTouch::touched(const Touch& touch) {
     if (m_any && !(m_touch.m_contact.m_share - touch.m_contact.m_share > 0.0f)) return 0;
     m_any = true;

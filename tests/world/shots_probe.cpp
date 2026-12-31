@@ -360,6 +360,7 @@ struct Laid {
     CCharClassWeaponMovement settings;
     CBombMovement plain;
     CPowerBombMovement power;
+    inline static CMorphBallMovement ball;                   // of the one who plays, and holds on to something
     CBombMovement& moves;
     explicit Laid(bool is_power) : moves(is_power ? power : plain) {
         moves.take_settings(&settings, false);
@@ -368,7 +369,7 @@ struct Laid {
         moves.m_waited = 0.8f;
     }
     void say_all() const {
-        said += "bomb", say(uint32_t(entity.is_going), uint32_t(moves.m_went_off), moves.m_radius, uint32_t(moves.m_met.size()), power.m_reach), said += "\n";
+        said += "bomb", say(uint32_t(entity.is_going), uint32_t(moves.m_went_off), moves.m_radius, uint32_t(moves.m_met.size()), power.m_reach, uint32_t(ball.moves_as == BallWay::kFlies)), said += "\n";
     }
 };
 std::unique_ptr<Laid> laid;
@@ -407,7 +408,7 @@ int main() {
     GameClock clock{};
     g_clock = &clock;
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
-    g_game->m_first_fade.m_rectangle = new FadeRectangle;            // for a power bomb's flash, which asks the scripts too
+    g_game->m_second_fade.m_rectangle = new FadeRectangle;            // for a power bomb's flash, which asks the scripts too
     lua::g_state = luaL_newstate(), make_scripts();
     std::map<uint32_t, std::unique_ptr<Creature>> creatures;
     std::vector<Billboard> pictures;
@@ -604,8 +605,8 @@ int main() {
                 laid->entity.place.put_at(at);
                 (step.b & 1 ? laid->power.m_farthest_reach : laid->plain.m_farthest) = read_one<float>(), laid->moves.m_hit.m_kinds = step.a, laid->moves.m_hit.m_by = shooter ? &shooter->entity : nullptr;
                 game_entities().m_player = c && c->m_part ? EntityHandle(c->m_part->entity) : EntityHandle{};
-                static CMorphBallMovement ball;
-                if (c && c->m_part) c->m_part->entity->ways[size_t(Way::kMovement)] = step.b & 2 ? &ball : nullptr;
+                laid->ball.moves_as = BallWay::kHolds;
+                if (c && c->m_part) laid->ball.entity = c->m_part->entity, c->m_part->entity->ways[size_t(Way::kMovement)] = step.b & 2 ? &laid->ball : nullptr;
                 laid->say_all();
                 break;
             }

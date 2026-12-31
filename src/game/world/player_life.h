@@ -53,7 +53,7 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
     float m_reset_left = 0;                          // +0xD8, seconds until she can be hurt again after a reset
     StringId m_hard_effect{"system/fx/hits/hardimpact.bcptl"};   // +0xDC
     // +0xE0 not kept, 4 bytes: a handle to her part "ABILITY" (0x00382FB0), for what her abilities do to a hit
-    // +0xE4 not kept, 1 byte: the ball shoots off by its Spider Boost, and hurts what it hits; nothing ported sets it
+    bool m_hurts_in_flight = false;                  // +0xE4, the ball flies off by its Spider Boost: it hurts who hits it
     float m_flash_left = 0;                          // +0xE8, seconds
     float m_red_left = 0;                            // +0xEC
     float m_flash_since = 0;                         // +0xF0
@@ -67,6 +67,7 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
 
  private:
     void throw_back(const Hit& hit);                                 // @ 0x00383648
+    bool hits_back(Hit& hit);                                        // of the ball in its Spider Boost; false: nothing happens to her. In 0x00384C94
     void go_on_flashing();                                           // in 0x00383114 and 0x003831C4
     float factor(uint32_t kinds, bool* never) const;                 // of her suits and the game's mode; `never`: they keep all of it off
 };

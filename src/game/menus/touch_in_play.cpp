@@ -30,7 +30,7 @@ void touch_map() {
     if (auto* const hers = dynamic_cast<CSamusMovement*>(movement)) {
         if (hers->enabled()) hers->asks_for_ball = true;
     } else if (auto* const balls = dynamic_cast<CMorphBallMovement*>(movement)) {
-        if (balls->enabled() && balls->moves_as != BallWay::kHolds) balls->asks_for_samus = StandsUp::kUpright;
+        if (balls->enabled() && balls->moves_as != BallWay::kHolds && balls->moves_as != BallWay::kFlies) balls->asks_for_samus = StandsUp::kUpright;
     }
 }
 

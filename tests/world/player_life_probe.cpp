@@ -56,6 +56,18 @@ struct Told : CPlayerLifeComponent {
     bool begin_end() override { return ingame; }
     bool ingame = false;
 };
+// Who hits her, and may be hit back.
+struct Other : Told {
+    HitResult hit(Hit& by) override {
+        const Contact& at = by.m_contact;
+        std::printf("struck %x %x %d %x %x %x %x %x %x %x %d %d %d\n", bits(by.m_damage), by.m_kinds, by.m_strength, at.m_says, bits(at.m_at.x), bits(at.m_at.y), bits(at.m_at.z), bits(at.m_toward.x), bits(at.m_toward.y),
+                    bits(at.m_toward.z), by.m_by == who, by.m_touched == box, by.m_by_collider ? 1 : 0);
+        return answers;
+    }
+    const CEntity* who = nullptr;
+    const Collider* box = nullptr;
+    HitResult answers{};
+};
 constexpr const char* kMaterials[] = {"MP_SamusMtl00_00", "MP_SamusMtl00_01", "MP_SamusMtl00_02", "MP_SamusMtl00_11", "MP_SamusMtl00_12", "MP_SamusMtl00_21", "MP_SamusMtl00_22", "MP_SamusMtl00_31"};
 struct Looks : CSamusModelUpdaterComponent {     // a model of her suit's materials
     resource::ModelMaterial of[8]{};
@@ -142,7 +154,7 @@ int main() {
         g_game->m_life_listeners.add(hears[i]);
     }
     CTunablePlayerLifeComponent& numbers = CTunablePlayerLifeComponent::s_tunable;
-    numbers.varia_suit_damage_factor = 0.75f, numbers.gravity_suit_damage_factor = 0.5f, numbers.fusion_damage_factor = 2, numbers.hard_mode_damage_factor = 1.5f;
+    numbers.varia_suit_damage_factor = 0.75f, numbers.gravity_suit_damage_factor = 0.5f, numbers.fusion_damage_factor = 2, numbers.hard_mode_damage_factor = 1.5f, numbers.morph_impulse_default_damage = 100;
     const StringId kItems[] = {StringId("ITEM_CURRENT_LIFE"), StringId("ITEM_MAX_LIFE"), StringId("ITEM_VARIA_SUIT"), StringId("ITEM_GRAVITY_SUIT")};
     CEntity entity, other;
     entity.name = StringId("Samus");
@@ -157,7 +169,7 @@ int main() {
     input.entity = &entity;
     input.ignore_all(true, false), input.m_ignores_all = false;   // it has told her parts already that she hears nothing: input_part.py compares that
     moves.entity = &entity;
-    Told other_life;
+    Other other_life;
     static Looks looks, others_looks;
     static CAnimationComponent animation;
     static CAimComponent aim;
@@ -165,6 +177,7 @@ int main() {
     static CGunComponent gun;
     Collider box;
     box.m_bounds_are_old = false;
+    other_life.who = &entity, other_life.box = &box;
     CCharClass trigger, no_trigger;
     trigger.name = StringId("collidertrigger"), no_trigger.name = StringId("other");
     std::unique_ptr<Told> part;
@@ -219,6 +232,10 @@ int main() {
             const uint32_t those = words.next();
             const float life = words.real(), energy = words.real(), missiles = words.real(), supers = words.real();
             take_tanks(those, life, energy, missiles, supers);
+        } else if (what == "boost") {
+            part->m_hurts_in_flight = words.next();
+            other_life.answers = HitResult(words.next());
+            box.set_layers(uint16_t(words.next()));
         } else if (what == "flash") {
             part->m_flash_left = words.real(), part->m_red_left = words.real(), part->m_flash_since = words.real();
             part->m_flash = CPlayerLifeComponent::Flash(words.next());
@@ -232,7 +249,7 @@ int main() {
             hit.m_damage = words.real(), hit.m_kinds = words.next();
             hit.m_by = how & 16 ? &other : nullptr;
             hit.m_always_reacts = how & 1, hit.m_whatever = how & 2, hit.m_without_reaction = how & 4, hit.m_without_turn = how & 8, hit.m_without_action = how & 32;
-            hit.m_contact.m_says = words.next(), hit.m_contact.m_at = {words.real(), 5, 6};
+            hit.m_contact.m_says = words.next(), hit.m_contact.m_at = {words.real(), 5, 6}, hit.m_contact.m_toward = {0.6f, -0.8f, 0.25f};
             hit.m_strength = int32_t(words.next());
             hit.m_action = StringId(how & 64 ? "own" : ""), hit.m_turns_to_collider = how & 128, hit.m_by_collider = how & 256 ? &box : nullptr;
             begin_draws();

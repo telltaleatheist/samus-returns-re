@@ -147,7 +147,10 @@ void CFollowTargetAction::take_hold() {
     m_state = State::kDrains;
     m_speed = m_first_speed;
     const CEntity* const player = game_entities().m_player.get();
-    if (auto* const ball = player ? dynamic_cast<CMorphBallMovement*>(player->way(Way::kMorphBallMovement)) : nullptr) ball->taken_hold_of();
+    if (auto* const ball = player ? dynamic_cast<CMorphBallMovement*>(player->way(Way::kMorphBallMovement)) : nullptr) {
+        if (ball->moves_as == BallWay::kFlies) m_speed = m_speed_draining, m_heeds_no_bomb = m_ignores_bombs;
+        ball->taken_hold_of();
+    }
     m_since_hurt = m_hurts_every;
     if (auto* const life = larva_life_of(*m_entity)) life->was_bombed();
     m_entity->drift_factor = 1.0f;

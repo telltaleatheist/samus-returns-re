@@ -241,7 +241,7 @@ void CPowerBombMovement::renew() {
     m_waits = m_grows = true;
 }
 
-void CPowerBombMovement::put_away() { g_game->m_first_fade.fade_in(0, 0, kFlashAlpha, kWhite); }
+void CPowerBombMovement::put_away() { g_game->m_second_fade.fade_in(0, 0, kFlashAlpha, kWhite); }
 
 // No step of a movement's own once it went off: the wave stays where it began.
 void CPowerBombMovement::take_step(float delta) {
@@ -255,24 +255,26 @@ void CPowerBombMovement::take_step(float delta) {
     m_reach = canonical(m_reach + canonical(m_reach_speed * delta));
     if (m_reach > m_farthest_reach) {
         m_grows = false;
-        g_game->m_first_fade.fade_in(0, 0.5f, kFlashAlpha, kWhite);
+        g_game->m_second_fade.fade_in(0, 0.5f, kFlashAlpha, kWhite);
     }
     blast(m_reach, kWaveLayers, &CBombMovement::blast_hits);
 }
 
 bool CPowerBombMovement::breaks(BlockKind kind) const { return kind <= BlockKind::kBomb || kind == BlockKind::kPowerBomb; }
 
-// It asks only for the one who plays, where it went off, and leaves a ball that rolls alone. Left out: one that clings by the Spider Ball (its +0x284 is 2) is
-// flung off (0x0033FFEC).
+// It asks only for the one who plays, where it went off, and leaves a ball that rolls alone. One that holds on by the Spider Ball
+// flies off.
 void CPowerBombMovement::blast_meets(CEntity& whom, const Touch& touch) {
     const CEntity* const player = game_entities().m_player.get();   // FIX (A): the original reads through null without one
-    if (!player || !dynamic_cast<const CMorphBallMovement*>(player->way(Way::kMovement)) || m_met.has(whom, touch.m_collider.get())) return;
+    auto* const ball = player ? dynamic_cast<CMorphBallMovement*>(player->way(Way::kMovement)) : nullptr;
+    if (!ball || m_met.has(whom, touch.m_collider.get())) return;
     m_met.add(whom, touch.m_collider.get());
+    ball->begin_boost();
 }
 
 // The wreck of the Diggernaut falls apart, wherever it goes off. Left out: its effects (0x001A058C, 0x0026A488).
 void CPowerBombMovement::go_off() {
-    g_game->m_first_fade.fade_out(1.0f, kFlashAlpha, kWhite, false);
+    g_game->m_second_fade.fade_out(1.0f, kFlashAlpha, kWhite, false);
     if (!m_effect.empty()) {
         if (HeldEffect* const effect = shared_effects().fire(m_effect, entity->place.place(), entity->place.angles(), entity->drift_factor, {1, 1, 1})) {
             const float scale = canonical(m_farthest_reach * 0.001f);

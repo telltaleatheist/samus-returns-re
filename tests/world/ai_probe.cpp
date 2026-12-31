@@ -62,6 +62,7 @@
 #include "game/world/moheek_ai.h"
 #include "game/world/model_joint.h"
 #include "game/world/nav_mesh.h"
+#include "game/world/ball_movement.h"
 #include "game/world/player_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_point.h"
@@ -442,6 +443,7 @@ int main() {
     CCollisionComponent its_colliders;
     CFrozenComponent ice;
     CLarvaMetroidLifeComponent its_life;
+    CMorphBallMovement* const ball = new CMorphBallMovement;
     CCharClass kind;
     Looks her_looks;
     rock.m_shape = std::make_unique<PolygonsShape>(), rock.m_layers = 9, rock.m8A = true, cave.m_space.add(rock);
@@ -653,6 +655,10 @@ int main() {
             kept.m_held_by = by == 1 ? entity.get() : by ? hers.get() : nullptr, kept.m_free_for = real(), kept.m_panics = next(), kept.m_drains_from = real(), kept.m_is_drained = next();
             g_game->m_game_time = real(), its_life.was_bombed();
             if (next()) its_life.lets_through(kBomb, nullptr);
+        } else if (what == "ball") {             // how she goes about as the ball; 0: she isn't
+            const uint32_t way = next();
+            ball->entity = hers.get(), ball->moves_as = BallWay(way);
+            hers->ways[size_t(Way::kMorphBallMovement)] = way ? ball : nullptr;
         } else if (what == "larva") {            // whether it is frozen, what its class says, what its movement stops at, whether its target may be somewhere else than its point says, and the Metroids after her
             ice.m_state = CFrozenComponent::State(next()), kind.mE8 = real(), walks->stopping_too = uint16_t(next());
             entity->made_by = StringId(next() ? "its point" : "");
@@ -852,6 +858,7 @@ int main() {
         std::printf("autoad %d %x %x %x %x goes by '%s'\n", ai->m_detected, bits(ai->m_unseen_for), bits(ai->m_last_reached.x), bits(ai->m_last_reached.y), bits(ai->m_last_reached.z), walks->side_walk.c_str());
 #endif
 #ifdef LARVAE
+        std::printf("ball %d\n", hers && hers->ways[size_t(Way::kMorphBallMovement)] ? int(ball->moves_as) : 0);
         std::printf("larva %d %d %d %d drifts %x moves %x %x\n", ai->m_doors_are_shut, ai->m_is_counted, ai->m_is_after_her, g_game->m_metroids_after_her, bits(entity->drift_factor), bits(walks->real_speed.x), bits(walks->real_speed_length));
         const CPlayerInfo& kept = player_info();
         std::printf("held %d %x %d %x %d\n", !holds_player() ? 0 : holds_player() == entity.get() ? 1 : 2, bits(kept.m_free_for), kept.m_panics, bits(kept.m_drains_from), kept.m_is_drained);

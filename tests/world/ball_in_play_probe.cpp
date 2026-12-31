@@ -395,8 +395,8 @@ const Part kParts[] = {
         if (!its) return since > 60;
         if (!went_off && !its->m_waits) {
             went_off = since, had = hers.m_life;
-            const FadeRectangle& flash = *g_game->m_first_fade.m_rectangle;
-            check(g_game->m_first_fade.m_is_out && flash.m_to.r == 1 && flash.m_to.a > 0.1f, "it goes off with a white flash");
+            const FadeRectangle& flash = *g_game->m_second_fade.m_rectangle;
+            check(g_game->m_second_fade.m_is_out && flash.m_to.r == 1 && flash.m_to.a > 0.1f, "it goes off with a white flash");
         }
         if (went_off && since == went_off + 2) check(hers.m_life == had, "which does the ball no harm");
         if (!gone && went_off) widest = std::max(widest, its->m_reach);

@@ -89,7 +89,7 @@ bool CMorphBallMovement::has_spider_ball() const {
     return items && whole(items->amount(kSpiderBall)) >= whole(1.0f);
 }
 
-float CMorphBallMovement::flattest() const { return is_on_surface() ? spider_flattest : -0.3f; }
+float CMorphBallMovement::flattest() const { return moves_as != BallWay::kRolls ? spider_flattest : -0.3f; }
 
 Vector3 CMorphBallMovement::surface_normal() const {
     const Vector3 at = entity->place.place();
@@ -106,8 +106,8 @@ Vector3 CMorphBallMovement::surface_normal() const {
 }
 
 Vector3 CMorphBallMovement::along_surface(bool as_on_ground) const {
-    if (!is_on_surface()) return along_floor(!as_on_ground && in_air, kept_touch);
-    const Vector3 up = surface_normal();
+    if (moves_as == BallWay::kRolls) return along_floor(!as_on_ground && in_air, kept_touch);
+    const Vector3 up = flies() ? m_boost_up : surface_normal();
     return {canonical(up.y - up.z * 0.0f), canonical(up.z * 0.0f - up.x), canonical(up.x * 0.0f - up.y * 0.0f)};
 }
 
@@ -124,15 +124,19 @@ bool CMorphBallMovement::may_begin_to_hold(const Touch& touch) {
     return !in_its_way(touch).m_collider;
 }
 
-Touch CMorphBallMovement::in_its_way(const Vector3& place, const Vector3& from) {
+void CMorphBallMovement::find_in_its_way(const Vector3& place, FirstTouch& found) {
     const Collider* const its = usual_collider();
-    if (!g_level_shapes || !its || !its->m_shape) return {};   // FIX (A): the original reads through null
+    if (!g_level_shapes || !its || !its->m_shape) return;   // FIX (A): the original reads through null
     const std::unique_ptr<Shape> smaller = its->m_shape->copy();
     smaller->scale(0.97f);
     Matrix there = entity->place.matrix();
     there.rows[0][3] = place.x, there.rows[1][3] = place.y, there.rows[2][3] = place.z;
-    NearestTouch found(from);
     g_level_shapes->m_space.test_shape(stopping, *smaller, there, &found);
+}
+
+Touch CMorphBallMovement::in_its_way(const Vector3& place, const Vector3& from) {
+    NearestTouch found(from);
+    find_in_its_way(place, found);
     return found.m_touch;
 }
 
@@ -419,7 +423,7 @@ void CMorphBallMovement::find_oil() {
         return move_as(BallWay::kSlides, Looks::kFlashes);
     }
     m_lost_it = true;
-    if (comes_to_it && m_made_of == kOil) splash_oil(), sound(kOut, kOtherOut, 0.65f, 1.3f);
+    if (m_made_of == kOil) splash_oil(), sound(kOut, kOtherOut, 0.65f, 1.3f);
 }
 
 void CMorphBallMovement::slide_on_oil() {

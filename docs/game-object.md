@@ -412,7 +412,7 @@ draws one of its own first, in every kind that has a curve. They are drawn when 
 a hit of strength 2 or 3 on Samus ("DAMAGE_STRENGTH_HARD", 0x383648); the power bomb ("POWER_BOMB", 0x347718); a projectile that hits, by the name in its
 actor file (0x36AD98); a Gamma's ram that a wall stops ("GAMMA_WALL_COLLISON", 0x257D00); and the scripts' `PlayCameraFXPreset` (0x2340B8) and `PlayDirectionalCameraFXPreset` (0x243D84). The camera of Samus's death stops all.
 The lesson about the counter plays "MELEE" too (0x22DB04).
-**Not ported,** as the code around them isn't: 0x278BB0, 0x2C3E14, 0x2CEEA0, 0x2D3884, 0x33F458,
+**Not ported,** as the code around them isn't: 0x278BB0, 0x2C3E14, 0x2CEEA0, 0x2D3884,
 0x357854 and 0x43498C; 0x2D2ED4 and 0x434840, which stop one; and 0x1BA3F4, which stops all as a cutscene starts.
 
 Checked by `camera_shakes` against the original, all kinds with drawn settings and several at once, and in the first level by `melee_in_play`.

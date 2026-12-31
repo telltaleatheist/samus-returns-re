@@ -11,11 +11,13 @@
 
 namespace msr::game {
 
-// How the ball goes about now, +0x284. Left out: 3, the Spider Ball's boost.
-enum class BallWay : uint8_t { kRolls = 1, kHolds = 2, kSlides = 4, kRidesAlong = 5 };   // on a surface; on oil; on something round that turns
+class FirstTouch;
 
-// vtable 0x006D2208. Left out: the Spider Ball's boost.
-// What only the Spider Ball does is in spider_ball.cpp, and how it is inside the Queen in ball_inside.cpp.
+// How the ball goes about now, +0x284.
+enum class BallWay : uint8_t { kRolls = 1, kHolds = 2, kFlies = 3, kSlides = 4, kRidesAlong = 5 };   // on a surface; by the Spider Boost; on oil; on something round that turns
+
+// vtable 0x006D2208.
+// What only the Spider Ball does is in spider_ball.cpp and spider_boost.cpp, and how it is inside the Queen in ball_inside.cpp.
 class CMorphBallMovement : public CPlayerMovement,   // +0x000
                            public ColliderListener { // +0x244, to what the Spider Ball is on
  public:
@@ -28,6 +30,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     ~CMorphBallMovement() override;                                  // @ 0x00343A1C
     void prepare() override;                                         // it hears its input part's actions. @ 0x0033D17C
     void begins_to_play(CEntity* before) override;                   // @ 0x0033D5AC
+    void stops_playing(CEntity* next) override;                      // @ 0x0033F3E0
     void turned_on() override;                                       // @ 0x00343218
     void turned_off() override;                                      // @ 0x00337970
     void take_step(float delta) override;                            // @ 0x0033CCE4
@@ -57,6 +60,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     bool is_ball() const { return true; }                            // @ 0x005E5694
     bool is_inside_queen() const { return m_inside.get(); }          // @ 0x005E58B0
     void hold_inside(CEntity* whose);                                // her, from now on; null: she lets go. @ 0x00306D4C
+    void begin_boost();                                              // the Spider Boost: off what it holds on to, straight away from it. @ 0x0033FFEC
     void taken_hold_of() { move_as(BallWay::kRolls, Looks::kFlashes); }   // the Spider Ball lets go
     void use_collider_of_held(bool held);                            // a taller one, or its own again. In 0x001437CC
 
@@ -82,7 +86,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     // What is heard as it rolls, by the way it goes, each a handle in the original.
     uint32_t m_rolls_sound = 0;                      // +0x2C0
     uint32_t m_spider_sound = 0;                     // +0x2C8
-    // +0x2D0 not kept, 8 bytes: the boost's
+    uint32_t m_boost_sound = 0;                      // +0x2D0
     uint32_t m_oil_sound = 0;                        // +0x2D8
     uint32_t m_oil_back_sound = 0;                   // +0x2E0
     // +0x2E8 not kept, 1 byte: whether it may run
@@ -131,7 +135,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     // +0x430 not kept, 4 bytes: seconds in which that doesn't change; nothing sets it but to 0
     float no_hold_seconds = 0;                       // +0x434, in which it doesn't hold on
     float spider_waits = 0.12f;                      // +0x438
-    // +0x43C not kept, 4 bytes: seconds after the boost
+    float keeps_look_seconds = 0;                    // +0x43C, that are left in which it neither begins nor ends to look like the Spider Ball: it was shaken off
     bool holds_what_is_new = false;                  // +0x440, in that time: what lies another way than what it was on
     StandsUp asks_for_samus = StandsUp::kNothing;    // +0x444
     float before_samus_seconds = 0;                  // +0x448, that must go by before it may
@@ -144,7 +148,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     float in_oil_seconds = 0;                        // +0x458, that are left
     float oil_seconds = 0.25f;                       // +0x45C, at least
     bool slides_back = false;                        // +0x460, on oil, though the stick says up
-    // +0x464 not kept, 12 bytes: the boost's
+    Vector3 m_boost_up{0, 0, 0};                     // +0x464, of the boost: across its way, as a surface's normal is to who goes along it
     bool was_thrown_now = false;                     // +0x470, by a bomb, in this step
     StringId moving_effect{"rolldust"};              // +0x474
     StringId oil_effect{"rolloil"};                  // +0x478
@@ -203,7 +207,8 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     void sound_rolling(float delta);                                 // @ 0x0033F990
     void quiet_rolling(float delta);                                 // it goes slowly, or flies. @ 0x001F2EC4 with 1
     void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x0033D7C4
-    bool find_ground_at(const MoveOptions& options, const MoveState& state, float below, Touch& found) const;
+    bool find_ground_at(const MoveOptions& options, const MoveState& state, const Vector3& down, float below, Touch& found) const;
+    Vector3 toward_ground_in_move() const;
     void look_below(const MoveOptions& options, const MoveState& state);
     void come_to_ground(const MoveRound& round);                     // a part of 0x00341EC8
     void let_go_in_move(MoveState& state);                           // a part of that
@@ -223,7 +228,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
 
     // --- the Spider Ball ---
     static constexpr uint32_t kNoEdge = 0xFFFFFFFF;
-    bool is_on_surface() const { return moves_as != BallWay::kRolls; }
+    bool is_on_surface() const { return moves_as != BallWay::kRolls && moves_as != BallWay::kFlies; }
     bool has_spider_ball() const;
     void set_holds_on(bool on) { m_holds_on = on && has_spider_ball(); }   // @ 0x0033C3C0
     void look_like_spider(bool on, bool flashes);                    // @ 0x0033E830
@@ -235,17 +240,32 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     void show_oil();                                                 // a part of 0x003432AC
     void end_oil();
     void splash_oil() const;                                         // @ 0x0034034C
-    void show_impact(const Touch& on) const;                         // a part of 0x00341EC8
+    static float turn_to(const Vector3& away);                       // about z, from straight up; what its effects are turned by
+    void show_impact(const Touch& on, float turned, float scale) const;   // a part of 0x00341EC8, and of 0x0033F458
     float flattest() const;                                          // @ 0x00341E98
     Vector3 surface_normal() const;                                  // @ 0x005B2038
     Vector3 along_surface(bool as_on_ground) const;                  // @ 0x005B2220
     Vector3 toward_ground() const;                                   // where the ground is looked for; a part of several
     bool may_hold(const Touch& touch) const;                         // @ 0x005B1788
     bool may_begin_to_hold(const Touch& touch);                      // a part of 0x00337A2C and 0x0033EF2C
+    void find_in_its_way(const Vector3& place, FirstTouch& found);   // what a slightly smaller ball there touches
     Touch in_its_way(const Vector3& place, const Vector3& from);     // a wall that a slightly smaller ball there touches. @ 0x005B1C44
     Touch in_its_way(const Touch& on);                               // the same where it would be on that. @ 0x005B1A38
     bool find_surface(float below, const Vector3& down, Touch& found);   // @ 0x0033FF40
     void hold(const Touch& touch);                                   // @ 0x00341238
+
+    // --- the Spider Boost ---
+    bool flies() const { return moves_as == BallWay::kFlies; }
+    void set_out();                                                  // a part of 0x0033B1D0
+    void end_flight();                                               // what is seen and heard of it. The same
+    void set_boost_effect(const Vector3& at, const Vector3& goes) const;   // @ 0x0033C69C
+    void show_flight(float delta);                                   // a part of 0x0033B980
+    bool hits_in_flight(const Touch& touch, MoveState& state);       // someone, whom it hurts, or a block that gives way. A part of 0x00337A2C
+    void end_at_wall(MoveState& state);                              // @ 0x0033F458
+    void stop_flight(const Touch& on, Vector3& place);               // it takes hold there, or only rolls. @ 0x00341684
+    void make_room(Vector3& place);                                  // @ 0x0034145C
+    void stop_flight_when_hit();                                     // a part of 0x0034093C
+
     void listen_to_what_it_meets();                                  // @ 0x0033FD98
     std::vector<Handle<Collider>> m_listens_to;                      // ours alone: it may still be one that it left long ago
     void begin_to_hold(const Touch& touch);                          // a part of 0x00337A2C

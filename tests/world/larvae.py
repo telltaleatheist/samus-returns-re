@@ -6,7 +6,7 @@ circles that it keeps off, orders, actions, places and times are drawn, and betw
 
 Stood in for: what `crawl` names; what its circle touches (0x1BD84C) and whether a line is free (0x20B438), for which ours is asked, so that both are told of the same; that its circle is found (0x19DEA4), which actions
 play (0x19E888, 0x1BECA4), her joint (0x5BC420), its point's shape (0x25B574), the minimap, the blackboard's section, the radar (0x1AE614, 0x1ED424, 0x1A4D30) and the doors (0x3A4164: `boss_checkpoints` has them).
-The number of the damage is asked of ours too (0x3D2264). What is kept of her while one holds her is drawn; the blackboard is locked, so she was never held before, and she has no part for her movement: `held_player` has what
+The number of the damage is asked of ours too (0x3D2264). How she goes about as the ball is drawn, and that it lets go or ends its flight (0x3431A4) is stood in for. What is kept of her while one holds her is drawn; the blackboard is locked, so she was never held before, and she has no part for her movement: `held_player` has what
 comes of that (0x253C50, 0x1437CC, 0x59FF8C). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
 import os
@@ -100,10 +100,21 @@ def hurt():
 
 
 plays = lambda: int("Plays_" + guest.said(guest.arg(1)) in ai.now["tags"])       # noqa: E731
+BALL = room(0x500)
+others = random.Random("how she goes about")
+
+
+def lets_go():
+    """The ball no longer flies or holds on."""
+    found[f"takes hold of a ball, way {byte(BALL + 0x284)}"] += 1
+    uc.mem_write(BALL + 0x284, b"\1")
+    return 0
+
+
 STANDS = {
     0x1BD84C: touches, 0x20B438: crosses, 0x19DEA4: lambda: ai.theirs.colliders[1] if guest.said(guest.arg(1)) == "SteeringRepulsion" else 0, 0x19E888: plays, 0x1BECA4: plays, 0x5BC420: lambda: int("Has_Joint" in ai.now["tags"]),
     0x25B574: lambda: int(word(ai.theirs.ai + 0x814) != 0 and ai.now["player"] != 0 and not ai.now["outside"]), 0x1AE614: lambda: 0, 0x1ED424: lambda: 0, 0x1A4D30: lambda: 0, 0x3A4164: lambda: 0, 0x3D2264: damage, 0x1E9878: lambda: word(guest.arg(0) + 0x12C), HURT: hurt,
-    0x1EB828: lambda: int(guest.arg(0) == ai.theirs.movement or guest.arg(0) == ai.theirs.ai and guest.arg(1) == LARVA or guest.arg(0) == ai.theirs.life), 0x2C1148: lambda: 0,
+    0x1EB828: lambda: int(guest.arg(0) == ai.theirs.movement or guest.arg(0) == ai.theirs.ai and guest.arg(1) == LARVA or guest.arg(0) == ai.theirs.life), 0x2C1148: lambda: 0, 0x3431A4: lets_go,
 }
 for at, its in STANDS.items():
     if at in guest.HOOKS:
@@ -172,7 +183,7 @@ class Original(crawl.Original):
     def do(self, what, *given):
         if what == "there":
             self.paths = Paths(self.paths)
-        if what not in ("cave", "larva", "held", "repels", "met", "step"):
+        if what not in ("cave", "ball", "larva", "held", "repels", "met", "step"):
             return super().do(what, *given)
         said.clear()
         if what == "cave":
@@ -191,6 +202,9 @@ class Original(crawl.Original):
             guest.put(guest.GAME + 0x148, 0)
             guest.put(guest.GAME + 0x1860, time)
             uc.mem_write(self.life + 0xF4, bytes([bombed]))
+        elif what == "ball":                                         # how she goes about as the ball; 0: she isn't
+            guest.put(self.hers + 0x154, BALL if given[0] else 0)
+            uc.mem_write(BALL + 0x284, bytes(given))
         elif what == "larva":
             ice, factor, layers, ai.now["outside"], count = given
             uc.mem_write(self.frozen + 0x44, bytes([ice]))
@@ -238,6 +252,7 @@ class Original(crawl.Original):
             lines[-1] += " " + " ".join(("steers", *f(mode, 0x1170, 0x1174, 0x1178, 0x117C), "back", *back))
         yield from lines
         a = self.ai
+        yield f"ball {byte(BALL + 0x284) if word(self.hers + 0x154) else 0}"
         yield " ".join(("larva", *(str(byte(a + at)) for at in (0x8F9, 0x8FA, 0x8FB)), str(ai.signed(guest.GAME + 0x148)), "drifts", *f(self.entity, 0x11C), "moves", *f(self.movement, 0x90, 0x9C)))
         who, free = guest.words(guest.GAME + 0x130, 2)
         yield f"held {0 if not who else 1 if who == self.entity else 2} {free:x} {byte(guest.GAME + 0x138)} {word(guest.GAME + 0x140):x} {byte(guest.GAME + 0x144)}"
@@ -301,6 +316,7 @@ def requests(rng):
         tags = [*("Plays_" + each for each in plays_now), *(each for each, often in (("Has_Joint", 0.5), ("Stunned", 0.1), ("Absorb", 0.3), ("Ignore_AI", 0.05), ("Ignore_Follow_Path", 0.05)) if rng.random() < often)]
         yield ("there", 1, 1, 0, 1, a((0, 1)), 0, a((0, 1, 1)), 1 if first or rng.random() < 0.97 else 2, 1, int(first or rng.random() < 0.97), a((0, 1, 2, 9)), *map(bits, (*at, 0, *there, 0)), *tags)
         yield ("at", *map(bits, (*at, 0, a((math.pi / 2, -math.pi / 2)), a((0, 60)), 0, 0, 0)))
+        yield "ball", others.choice((0, 1, 2, 3, 3))
         yield "larva", frozen, bits(a((0.5, -1.0))), a((0x09, 0x09, 0x20)), int(rng.random() < 0.05), a((0, 3))
         time += 1 / 30
         if first or rng.random() < 0.2:
@@ -352,6 +368,8 @@ def main():
             if wanted != got:
                 pairs = [(a, b) for a, b in zip(wanted, got) if a != b] or [(wanted, got)]
                 raise SystemExit(f"request {count}: {past[-6:]}" + "".join(f"\n  original {one}\n  ours     {other}" for one, other in pairs[:5]))
+    if min(found[f"takes hold of a ball, way {way}"] for way in (1, 2, 3)) < 5:
+        raise SystemExit(f"hardly any ball is taken hold of: {found}")
     cases = ("steers", "turns back", "keeps off the rock", "keeps off another", "with a normal", "a wall is between", "nothing is between", "on its way", "around a corner", "counted", "plays run", "plays runinit", "plays relax", "plays leftpush",
              "plays leftpushshort", "plays rightpush", "plays rightpushshort", "plays runend", "plays absorb", "plays absorbwithoutbone", "plays impact", "hurt 4000000", "held 1", "held 2", "drains", "circles", "waits to turn", "answers 0", "answers 2", *KINDS)
     if min(found[each] for each in cases) < 20:
