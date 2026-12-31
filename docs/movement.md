@@ -261,7 +261,7 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 |---|---|---|
 | of the lock: what a script sets | 0x22DB04 | done |
 | what else her movement hears of an action's events: looking one way while she goes the other (kind 76) | 0x2C86B4, without its other kinds | not measured |
-| turning round into the free aim | the rest of 0x2CA734, 0x2A1A94 | 676 |
+| turning round as she becomes the ball | 0x2CA734, 0x2A1A94 | done |
 
 **Ported, but not happening in play yet: the end of a spin jump by her gun** (0x2C8230). With the gun's +0xC8 set and its state (+0xB0) at 2 a spin becomes "fall" after 0.1 seconds, and she stops. What that state is isn't known. The power beam alone brings neither
 about, so a spin goes on until she lands or does something else.
@@ -364,7 +364,8 @@ Sizes are bytes of the original's code.
 - **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air by the same asking or the free aim's button (+0x2D4, left out). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on
   the action, nothing left of a short wait (+0xBBC), no faded crossing under way, and a ball that isn't already the player (0x5A46E4).
 - **How:** she plays "crouch2mb", or "fall2mb" in the air, and **an event of kind 4 in that action** asks for the change (0x2C86B4, whatever state she is in). In a spin, whose action says "Instant Morphball Conversion", "spinfall2mb" starts and the change is asked for at once.
-  Left out of 0x2CA734 (`begin_ball`), which starts the action: her gun is lowered (0x2AAA18), she turns round into the free aim (0x2A1A94), a sound ends (0x1C5C40).
+  Before the action starts (`begin_ball`, 0x2CA734) her gun gets ready (0x2AAA18): she aims straight ahead, and a full charge is fired, while one that isn't full is lost. Not while she hangs, nor on her way into a narrow gap, whose action has an event for the charge.
+  Then she turns round if she aims freely behind her (0x2A1A94), and the trail of a high jump ends (0x1C5C40).
 - **The change of players**, 4.6 KB. She becomes the ball: 0x2CA734 (220) starts the action, 0x1F2074 (232) asks for the change. The ball becomes Samus: 0x1A52D8 (228). Asked for in the player's own step it waits until that is over
   (+0x1858 of the game's object). Then 0x1E12AC (452) does it: to the ball 0x1E0E34 (644), to Samus 0x1E09B8 (1,148) if 0x1EB4AC (892) finds room for her standing. 0x1FAA80 (224) and 0x1FAB60
   (440): how the two colliders lie to each other. Ported.

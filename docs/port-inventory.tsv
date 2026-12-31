@@ -7848,7 +7848,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002AA838	144	4		691	samus	high	file 691: reads its variable 00749E20	src/game/world/gun_component.cpp CGunComponent::put_down	guns	
 002AA8C8	108	8		691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::stops_playing	guns grapple_swing_in_play	
 002AA934	228	8		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.cpp CGunComponent::set_charge	guns melee_in_play	
-002AAA18	324	12		691	samus	high	file 691: reads its variable 00749E20			
+002AAA18	324	12		691	samus	high	file 691: reads its variable 00749E20	src/game/world/gun_component.cpp CGunComponent::lower_for_ball	samus_shoots_as_ball	
 002AAB5C	144	8		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.cpp set_boost	beam_burst	
 002AABEC	1004	8		691	samus	high	file 691: between 002AAB5C and 002ABAAC	src/game/world/gun_component.cpp CGunComponent::next_gun	guns, beam_burst	
 002AAFD8	400			691	samus	high	file 691: between 002AAB5C and 002ABAAC			
@@ -7863,7 +7863,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002ABC28	4			691	samus	high	file 691: between 002ABAAC and 002ABC2C	src/game/world/gun_component.cpp CGunComponent::step_waiting_gun		
 002ABC2C	452	16		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.h CGunComponent::set_billboards		
 002ABDF0	188	24		691	samus	high	file 691: between 002ABC2C and 002AC270			
-002ABEAC	376	16		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::fire_charge	guns	
+002ABEAC	376	16		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::fire_charge	guns samus_shoots_as_ball	
 002AC024	508			691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::use_strongest	guns beams_in_play	
 002AC220	80	4		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::leave_empty	guns super_missiles_in_play	
 002AC270	1608	108		691	samus	high	file 691: reads its variable 0078FBA0	src/game/world/gun_component.cpp CGunComponent::shoot	samus_shoots samus_shoots_in_first_level	
@@ -8237,7 +8237,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CA39C	96	4		739	samus	high	file 739: reads its variable 0074ED88	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA3FC	652	48		739	samus	high	file 739: between 002CA39C and 002CA734	src/game/world/samus_movement.cpp CSamusMovement::fall_end	samus_walks samus_walks_in_first_level	
 002CA688	172	8		739	samus	high	file 739: between 002CA39C and 002CA734	src/game/world/movement.cpp	movements movements_real	
-002CA734	220	4		739	samus	high	file 739: reads its variable 0074ED8C	src/game/world/samus_movement.cpp CSamusMovement::begin_ball	samus_crouches samus_crouches_in_first_level	
+002CA734	220	4		739	samus	high	file 739: reads its variable 0074ED8C	src/game/world/samus_movement.cpp CSamusMovement::begin_ball	samus_crouches samus_crouches_in_first_level samus_shoots_as_ball	
 002CA810	276	12		739	samus	high	file 739: between 002CA734 and 002CA9B4	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA924	144			739	samus	high	file 739: between 002CA734 and 002CA9B4	src/game/world/samus_movement.cpp CSamusMovement::done	samus_on_blocks	
 002CA9B4	860	44		739	samus	high	file 739: reads its variable 0074ED9C	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_hangs_at_points grapple_hang_in_play	

@@ -14,7 +14,7 @@ for it are compared too. Not covered, as this file answers in place of the origi
 - 0x2184F0, where an action's animation is kept: an object for each entry;
 - what the gun and the lock are told (0x2AC8B8, 0x2AB1A0, 0x2AD274, 0x2A1370): nothing.
 Her movement (0x2C6478) asks the same aim and gun, with 0x2C8230, and hears event 182 (0x2C86B4). In the other modes both do nothing.
-The lock comes in "locks" alone, and off never.
+The lock comes in "locks" alone, and off never. In "shoots_as_ball" her gun is told before she becomes the ball: 0x2CA734 with 0x2AAA18 and 0x2A1A94.
 The events come without their "Time", and in "aims_real" there are none and the gun's fields stay.
 
 In "frees" and "frees_real" she also aims freely, with L held for long: 0x5A72A8, 0x2A045C, 0x29EC28, 0x2A1C5C, 0x5A7CE8, 0x5A7B7C, 0x34598C and 0x29F244.
@@ -794,7 +794,7 @@ def crouches(rng, both, ball, low=()):
 
     def change(both, _step):
         nonlocal left, now, was, jumps, then
-        crouching = movements.space.said(moving + 0x340) == "Crouch Collider" and not movements.byte(moving + 0x81)
+        crouching = trees.name_at(moving + 0x340) == "Crouch Collider" and not movements.byte(moving + 0x81)
         stands_up, x, y = movements.byte(moving + 0x306), real(both.original.entity + 0x70), real(both.original.entity + 0x80)
         # her body is 170 high, by her scale
         under = any(first < x < last and side - y < 170 * real(both.original.entity + 0xB0) for first, last, side in low)
@@ -1226,9 +1226,12 @@ def drawn(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=Fals
         under = sum(rng.choice(places)[:2]) / 2 if places else 0
         both = one_of_her(walls, model, tree, an_actor(rng, halves, walls_too, low, aimed, freely, fires), {each: renamed(actions.with_mover(rng, count), muzzle) for each in actions.PLAYED}, made_up_samus(
             *(a_box(b"on_" + bone, b"DAMAGE", 20, 20, 5, 9, bone=bone) for bone in (b"joint0", b"joint%d" % (count - 1), b"nowhere")), *([a_box(b"Spin Jump Collider", b"GENERIC", 60, 90, 0, 80)] if walls_too else []), *([a_box(b"Crouch Collider", b"HITTABLE_PLAYER", 60, 90, 0, 45)] if low else [])), rng.choice((1, 1, 1.25)))
-        change, presses = at_walls(rng, both, (0, 0, 1, 2, 3)[turn % 5]) if walls_too else crouches(rng, both, turn % 5 == 0, places) if low else sticks(rng), buttons(rng, both) if jumps else None
+        change, presses = at_walls(rng, both, (0, 0, 1, 2, 3)[turn % 5]) if walls_too else crouches(rng, both, turn % 5 == 0 or AS_BALL, places) if low else sticks(rng), buttons(rng, both) if jumps else None
         if aimed:
+            ways = change
             change = locks(rng, both, low) if locking else shoots(rng, both, low, freely) if fires else aims(rng, both, low, freely=freely)
+            if AS_BALL:
+                change = one_after_the_other(change, ways)
 
         def all_of_it(both, step):
             change(both, step)
@@ -1780,6 +1783,34 @@ def locks_in_first_level(rng):
     return locks_asked()
 
 
+AS_BALL = []                                                    # she shoots, and becomes the ball over and over
+
+
+def one_after_the_other(*all_of_them):
+    def change(both, step):
+        for each in all_of_them:
+            each(both, step)
+    return change
+
+
+def lowers_gun(*_):
+    """0x2AAA18."""
+    found["times her gun is lowered for the ball"] += 1
+    found["of them with a charge"] += movements.byte(movements.current.real_gun + 0xC8)
+
+
+def shoots_as_ball(rng):
+    with_her_gun()
+    for each in (0x2AAA18, 0x2A1A94):
+        guest.uc.hook_del(guest.HOOKS.pop(each))
+    guest.uc.hook_add(guest.UC_HOOK_CODE, lowers_gun, begin=0x2AAA18, end=0x2AAA18)
+    actions.PLAYED[:] = [f"{each}.bcskla" for each in "abcdefghijklmn"]
+    AS_BALL.append(True)
+    drawn(rng, low=True, aimed=True, fires=True)
+    drawn(rng, low=True, aimed=True, fires=True)
+    return drawn(rng, low=True, aimed=True, freely=True, fires=True)
+
+
 def shoots_drawn(rng):
     with_her_gun()
     actions.PLAYED[:] = [f"{each}.bcskla" for each in "abcdefghijklmn"]
@@ -1804,4 +1835,4 @@ if __name__ == "__main__":
            "frees": frees_drawn, "frees_real": frees_in_first_level,
            "hangs": hangs_drawn, "hangs_real": hangs_in_first_level, "hangs_on_blocks": hangs_on_blocks, "gaps": gaps_drawn, "gaps_real": gaps_in_area1, "low_edges": low_edges_drawn, "low_edges_real": low_edges_in_first_level,
            "locks": locks_drawn, "locks_real": locks_in_first_level,
-           "shoots": shoots_drawn, "shoots_real": shoots_in_first_level}[sys.argv[1]](random.Random(sys.argv[1])))
+           "shoots_as_ball": shoots_as_ball, "shoots": shoots_drawn, "shoots_real": shoots_in_first_level}[sys.argv[1]](random.Random(sys.argv[1])))

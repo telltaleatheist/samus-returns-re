@@ -682,6 +682,7 @@ program("samus_gaps_in_area1", **WALKS, arguments=["gaps_real"], needs=["MSR_COD
 program("samus_low_edges", **WALKS, arguments=["low_edges"], needs=["MSR_CODE_BIN"])
 program("samus_low_edges_in_first_level", **WALKS, arguments=["low_edges_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("samus_shoots", **WALKS, arguments=["shoots"], needs=["MSR_CODE_BIN"])
+program("samus_shoots_as_ball", **WALKS, arguments=["shoots_as_ball"], needs=["MSR_CODE_BIN"])
 program("samus_shoots_in_first_level", **WALKS, arguments=["shoots_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("samus_locks", **WALKS, arguments=["locks"], needs=["MSR_CODE_BIN"])
 program("samus_locks_in_first_level", **WALKS, arguments=["locks_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])

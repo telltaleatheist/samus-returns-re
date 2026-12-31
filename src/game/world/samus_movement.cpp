@@ -343,7 +343,7 @@ void CSamusMovement::ask_by_input() {
     ask_to_go(to, to_side ? &to : nullptr, much);
     if (pressed) {
         static const StringId kOneUp("climb1m2mb"), kTwoUp("climb2m2mb");
-        if (const Gap gap = find_gap(); gap != Gap::kNone) begin_ball(*animation_of(*entity), gap == Gap::kOneUp ? kOneUp : kTwoUp, 0);
+        if (const Gap gap = find_gap(); gap != Gap::kNone) begin_ball(*animation_of(*entity), gap == Gap::kOneUp ? kOneUp : kTwoUp, 0, -1, false);
         else if (!action_has(*entity, "Ignore Jump") && !gives_way(kept_touch)) jump();
     }
     count_pushes_down(now);
@@ -365,11 +365,17 @@ void CSamusMovement::count_pushes_down(const StickNow& now) {
     none();                                          // a push up between them
 }
 
-// The laser of her aim goes once the action runs. Left out, before it starts: her gun is lowered (0x002AAA18), she turns round into the free aim (0x002A1A94), and a
-// sound ends (0x001C5C40).
-void CSamusMovement::begin_ball(CAnimationComponent& its, const StringId& name, uint32_t flags, float seconds) const {
-    if (!its.play(name, seconds, flags)) return;
-    if (auto* const hers = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) hers->hide_laser();
+// The laser of her aim goes once the action runs.
+void CSamusMovement::begin_ball(CAnimationComponent& its, const StringId& name, uint32_t flags, float seconds, bool lowers_gun) const {
+    static const StringId kHighJump("highjump");
+    auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim));
+    if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun)); gun && lowers_gun) gun->lower_for_ball();
+    if (aim && aim->turn_over()) {
+        const Vector3 angles = entity->place.angles();
+        entity->face({angles.x, -angles.y, angles.z});
+    }
+    if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) effects->enable(kHighJump, false, false);
+    if (its.play(name, seconds, flags) && aim) aim->hide_laser();
 }
 
 // The action's own event then changes her, unless its tag has it done at once. Left out: in the air the free aim's button for it (+0x2D4).

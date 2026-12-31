@@ -423,7 +423,7 @@ bool CSamusMovement::climb(StepFrame& frame) {
     const Collider* const round = balls->m_by_action ? balls->m_by_action : balls->m_usual;
     if (!has_room_after(kClimbAsBall, round ? round->m_shape.get() : nullptr, m1C8, frame.from.place(), &there)) return false;
     m_hanging.m_stand = there;
-    begin_ball(*its, kClimbAsBall, 1, 0);
+    begin_ball(*its, kClimbAsBall, 1, 0, false);
     landed();
     return true;
 }

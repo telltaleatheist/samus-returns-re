@@ -67,6 +67,8 @@ class CGunComponent : public CComponent {
     void end_charge(bool fires);
     // Her action ends the charge, as she climbs into a narrow way. `fires`: a full one is fired. Inline at 0x0035A248
     void end_charge_by_action(bool fires) { fire_charge(fires && is_full()); }
+    // As she becomes the ball: she aims straight ahead, and a full charge is fired. Not while she hangs. @ 0x002AAA18
+    void lower_for_ball();
     virtual void cutscene_begins();                                  // that takes her input. vtable +0x60. @ 0x002AA260
     // Full at once, and it stays until it is fired or something ends it: her melee gives her that. False for a gun that can't charge, or when it is full.
     // @ 0x002ABAB4

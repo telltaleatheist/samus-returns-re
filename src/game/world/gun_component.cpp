@@ -315,8 +315,17 @@ void CGunComponent::fire_charge(bool fires) {
     if (fires && m_gun && m_gun->can_fire()) {       // FIX (A): the original reads through null without a gun
         recoil_as_action_says();
         if (m_fire) m_fire->ask(m_gun, false, how());
+        if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->gun_fired();
     }
     end_charge(false);
+}
+
+void CGunComponent::lower_for_ball() {
+    static const StringId kTop("Top");
+    if (action_has(*entity, "Hang")) return;
+    auto* const its = dynamic_cast<CAnimationComponent*>(entity->way(Way::kAnimation));
+    if (auto* const top = its && its->m_tree ? dynamic_cast<CSamusBaseAnimationNode*>(its->m_tree->node(kTop)) : nullptr) top->m_aims = kAimFront;
+    fire_charge(is_full() && !action_has(*entity, "Gun Unpossess Check Cant Fire"));
 }
 
 void CGunComponent::add_primary_gun(MemoryStream& given) {
