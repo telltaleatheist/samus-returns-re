@@ -122,7 +122,7 @@ Her AI is `CQueenAIComponent`, her tunable numbers 0x789D08. Her settings, her s
 
 **Samus and the Queen get simpler bodies for the fight**, as in Area 7 with the Diggernaut ([diggernaut.md](diggernaut.md)), and here too only the Gravity Suit's model and those of Fusion Mode have one: in another suit only her arm cannon is seen. That works by the script and is ported. The scripts turn it on in `LaunchQueenIntro`.
 
-**What ported code leaves out for her:** the aim that locks (0x1203A0, 0x2A8A58), her flash, and the colors by her life in two scenes ([queen.md](queen.md), "Not ported").
+**What ported code leaves out for her:** the aim that locks (0x1203A0, 0x2A8A58).
 
 ## The Baby
 

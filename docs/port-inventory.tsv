@@ -8649,14 +8649,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E6DF0	4			302	bosses	high	file 302: between 002E6D8C and 002E6EC0			002E6DF4
 002E6DF4	204			302	bosses	high	file 302: between 002E6D8C and 002E6EC0	src/game/world/boss_ai.cpp CBossAIComponent::set_fights	boss_fight	
 002E6EC0	68	4	create	302	bosses	high	class 0078101C: create			
-002E6F04	352	20		302	bosses	high	class 0078101C: vtable			
+002E6F04	352	20		302	bosses	high	class 0078101C: vtable	src/game/world/boss_colors.cpp CBossAIComponent::pre_begin_play	boss_colors queen_inside_in_play omega_fight_in_play	
 002E7064	12			302	bosses	high	file 302: between 002E6F04 and 002E7070			
 002E7070	64	4		302	bosses	high	class 0078101C: accessor	src/game/world/boss_ai.cpp CBossAIComponent::add_camera	alpha_in_play	
-002E70B0	308	12		302	bosses	high	file 302: reads its variable 007810F4			
+002E70B0	308	12		302	bosses	high	file 302: reads its variable 007810F4	src/game/world/boss_colors.cpp CBossAIComponent::show_flash	boss_colors omega_fight_in_play	
 002E71E4	68	4		302	bosses	high	class 0078101C: accessor	src/game/world/boss_ai.cpp CBossAIComponent::set_camera	boss_fight	
-002E7228	88	4		302	bosses	high	file 302: between 002E71E4 and 002E7284			
+002E7228	88	4		302	bosses	high	file 302: between 002E71E4 and 002E7284	src/game/world/boss_colors.cpp CBossAIComponent::flashes	boss_colors omega_fight_in_play	
 002E7280	4			302	bosses	high	file 302: between 002E71E4 and 002E7284			
-002E7284	488	16		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::renew	alpha_ai	
+002E7284	488	16		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::renew	alpha_ai boss_colors	
 002E746C	28	4			bosses	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/boss_ai.cpp CBossAIComponent::most_life	gamma_valves boss_fight	
 002E7488	1332	52			bosses	weak	related code 0.69, strength 2.4: neighbors, callers	src/game/world/boss_ai.cpp CBossAIComponent::is_found	boss_fight gamma_in_lava_lair gamma_in_its_lair	
 002E79BC	408	16			bosses	weak	related code 0.81, strength 4.0: callers, neighbors, shared data	src/game/world/boss_ai.cpp CBossAIComponent::fight_changed	boss_fight	
@@ -8665,7 +8665,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E7E78	1116	56		302	bosses	high	file 302: reads its variable 0071F260	src/game/world/boss_ai.cpp CBossAIComponent::ask_for_fight	boss_fight	
 002E82D4	1020	432	fields	302	bosses	high	class 0078101C: fields	src/game/world/boss_ai.cpp CBossAIComponent::declare	registrations	
 002E86D0	4			302	bosses	high	file 302: between 002E82D4 and 002E86D4	src/game/world/boss_ai.h CBossAIComponent::pulled		
-002E86D4	240	12		302	bosses	high	file 302: reads its variable 0071F25C			
+002E86D4	240	12		302	bosses	high	file 302: reads its variable 0071F25C	src/game/world/boss_colors.cpp CBossAIComponent::step_colors	boss_colors queen_inside_in_play omega_fight_in_play	
 002E87C4	8			302	bosses	high	file 302: between 002E86D4 and 002E8D20			
 002E87CC	64	4		302	bosses	high	file 302: between 002E86D4 and 002E8D20	src/game/camera/boss_camera.cpp CBossCameraCtrl::begin	metroid_radar_in_play	
 002E880C	4			302	bosses	high	file 302: between 002E86D4 and 002E8D20			
@@ -8690,7 +8690,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E9174	252	16		302	bosses	high	file 302: between 002E8E60 and 002E941C	src/game/world/boss_ai.cpp CBossAIComponent::put_away	boss_fight	
 002E9270	4			302	bosses	high	file 302: between 002E8E60 and 002E941C			002E9274
 002E9274	424	24		302	bosses	high	file 302: between 002E8E60 and 002E941C	src/game/world/boss_ai.cpp CBossAIComponent::died	boss_fight	
-002E941C	972	32		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::step	alpha_ai boss_fight omega_attacks	
+002E941C	972	32		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::step	alpha_ai boss_fight omega_attacks boss_colors	
 002E97E8	4			302	bosses	high	file 302: between 002E941C and 002E98F8			002E97EC
 002E97EC	244	20		302	bosses	high	file 302: between 002E941C and 002E98F8	src/game/world/boss_ai.cpp CBossAIComponent::was_hurt	boss_fight	
 002E98E0	24	4		302	bosses	high	file 302: between 002E941C and 002E98F8	src/game/world/boss_ai.cpp CBossAIComponent::met_hit	alpha_ai	
@@ -9611,7 +9611,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00319B6C	272	24		542	bosses	high	file 542: reads its variable 00739E10	src/game/world/queen_mouth.cpp CQueenAIComponent::break_free	queen_mouth queen_mouth_in_play	
 00319C7C	68	4	create	542	bosses	high	class 00789F4C: create			
 00319CC0	300	28		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::pre_begin_play	queen_combos	
-00319DEC	92			542	bosses	high	file 542: between 00319CC0 and 00319E48			
+00319DEC	92			542	bosses	high	file 542: between 00319CC0 and 00319E48	src/game/world/boss_colors.cpp CQueenAIComponent::flashes	boss_colors	
 00319E48	1744	500		542	bosses	high	class 00789F4C: accessor	src/game/world/queen_combos.cpp QueenCombos::add	queen_combos	
 0031A518	84	12		542	bosses	high	class 00789F4C: accessor	src/game/world/queen_ai.cpp CQueenAIComponent::reset_tile_group	queen_in_play	
 0031A56C	396	24		542	bosses	high	file 542: reads its variable 00739E50	src/game/world/queen_ai.cpp CQueenAIComponent::took_life	queen_ai	
@@ -18722,7 +18722,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005ABC8C	28				bosses	weak	related code 0.74, strength 1.2: neighbors	src/game/world/boss_ai.cpp CBossAIComponent::camera_floor	boss_camera boss_camera_real	
 005ABCA8	28				bosses	weak	related code 1.00, strength 0.8: neighbors	src/game/camera/boss_camera.cpp find_space	boss_camera boss_camera_real	
 005ABCC4	8				bosses	weak	related code 1.00, strength 0.8: neighbors			
-005ABCCC	752	40			bosses	weak	related code 0.73, strength 2.8: callers, neighbors			
+005ABCCC	752	40			bosses	weak	related code 0.73, strength 2.8: callers, neighbors	src/game/world/boss_colors.cpp CBossAIComponent::show_colors	boss_colors queen_inside_in_play omega_fight_in_play	
 005ABFBC	12	4	returns constant	302	bosses	high	class 0078101C: vtable			
 005ABFC8	32	4		35	graphics-engine	high	file 35: reads its variable 007716DC	src/game/camera/camera_component.h direction		
 005ABFE8	56			35	graphics-engine	high	file 35: between 005ABFC8 and 005AC020			

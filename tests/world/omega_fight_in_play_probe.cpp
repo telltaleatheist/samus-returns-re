@@ -3,8 +3,10 @@
 // holds her fire near the end until it has made all its attacks. The argument is what the random numbers begin with, and moves when she comes.
 #include "omega_attacks_in_play.h"
 
+#include "game/graphics/model_object.h"
 #include "game/world/dna_taking.h"
 #include "game/world/grab_component.h"
+#include "game/world/model_component.h"
 
 namespace {
 
@@ -56,6 +58,11 @@ const Part kParts[] = {
         static bool held = false;
         const bool now = grab_of(*it.own)->is_in_grab();
         holds_of_it += now && !held, held = now;
+        static bool was_green = false, is_red = false, was_lit = false;
+        if (const auto& all = it.ai->m_life_colors; !all.empty()) {
+            const auto& skin = it.own->way(Way::kModelUpdater)->drawn_model()->model()->m_materials[all.front().m_material];
+            is_red = skin.m_mix[2][0] > skin.m_mix[2][1], was_green |= !is_red && since < 300, was_lit |= skin.m_mix[1][3] == 1;
+        }
         broke |= !it.ai->m_has_shell, back |= broke && it.ai->m_has_shell, second |= it.ai->m_preset == 1;
         if (since % 300 == 0) {
             save("omega_fight_" + std::to_string(since));
@@ -74,6 +81,7 @@ const Part kParts[] = {
         check(has_all(), "it makes all its ten attacks");
         check(broke && back && second, "its shell breaks and comes back once, and it goes over to its second way to fight");
         check(did.contains("angry"), "it gets angry");
+        check(was_green && is_red && was_lit, "it turns from green to red as it loses its life, and flashes as it is hurt");
         check(strikes > 0 && holds_of_it > 0, "she strikes a bite back, and holds it");
         return true;
     }},
@@ -96,5 +104,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on), void(&bites), void(&after_tail);
-    return play(24000, 9);
+    return play(24000, 10);
 }

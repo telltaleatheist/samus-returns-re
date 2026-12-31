@@ -481,7 +481,7 @@ A stick that a script forces (+0x214) moves the ball only to the right: to the l
 - **It takes hold** (0x337A2C, 0x33EF2C) of anything it hits while the button is down, whatever way that lies. As the button is pressed in the air it also takes a floor, or a wall to the right or left, up to 20 away. A ball a little smaller (0.97) must have room there. Not while it can't be hurt, so not in the moments after a hit.
 - **It goes along** the surface at up to 350 a second, with no gravity but toward it. The game knows the edge under it and the next one (0x338B0C), puts it right on the edge after each move (0x3380EC), and turns it about the corner between two.
 - **The stick** (0x3395C4) counts along the surface: on a wall up is up. Pushed straight at the wall or away from it, it goes on to the next edge round the nearer corner that lies another way, or to a wall within 400 on either side. Turned round within 0.2 seconds, it turns the ball round, however the wall lies by then.
-- **It lets go** with the button, by a hit, by a bomb near enough, and when what it is on goes away and nothing else is within 5. By a hit on a wall or a ceiling it only drops. Off a ceiling the stick goes on to the same side as the ball went.
+- **It lets go** with the button, by a hit, by a bomb near enough, and when what it is on goes away and nothing else is within 5. By a hit on a wall or a ceiling it only drops, but a hit of the Diggernaut throws it off there too (0x34093C). Off a ceiling the stick goes on to the same side as the ball went.
 - **The jump**, with the Spring Ball, goes away from the surface in one of eight directions, half as strong to the side, and half as strong downward. For 0.01 seconds it doesn't take the same surface again, and for 0.2 the stick does nothing.
 - **On oil** (an edge of kind 2 or 3) it slides (0x33DBF4): the way 4, pulled down by 15,000, 25,000 or 5,000 by how the stick and the slope lie, for 0.25 seconds after the last oil. On a level piece it holds; on oil overhead it drops.
 - **On a circle that turns**, on a collider of the layer "ROTATING", it is carried round (0x340FF0).
@@ -495,8 +495,7 @@ In Area 1 it climbs the shaft to the last save station: up the left wall, along 
 - **Dust** (in 0x33AE60) lies where it touches while it goes along a surface at half its rolling speed or more. **Drops of oil** (0x33F2DC, in 0x3432AC) do the same on oil, another kind of them as it slides back.
 - **A puff** as it takes hold after the air, half as large, of dust or of oil (in 0x341EC8), and **a splash** in each step in which it lies under oil that it can't hold on to (0x33D224, 0x34034C).
 
-**Left out:** that the hits of one boss, of the class `CManicMinerBotAIComponent`, throw it off
-walls too (0x34093C), and that a bomb does nothing on a part named as that one's stunned head (0x5B23C0). While a Metroid drains her it can't hold on ([larva.md](larva.md)).
+**Left out:** that a bomb does nothing on a part named as the Diggernaut's stunned head (0x5B23C0). While a Metroid drains her it can't hold on ([larva.md](larva.md)).
 
 ### The Spider Boost
 

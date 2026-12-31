@@ -582,6 +582,7 @@ add_library(msr_game STATIC
   src/game/world/tsumuri_trail.cpp
   src/game/world/moheek_ai.cpp
   src/game/world/boss_ai.cpp
+  src/game/world/boss_colors.cpp
   src/game/world/boss_checkpoints.cpp
   src/game/world/aerial_ramming.cpp
   src/game/world/alpha_ai.cpp
@@ -1490,6 +1491,8 @@ add_executable(queen_combos_probe EXCLUDE_FROM_ALL tests/world/queen_combos_prob
 target_link_libraries(queen_combos_probe PRIVATE msr_game)
 add_executable(hung_model_probe EXCLUDE_FROM_ALL tests/world/hung_model_probe.cpp)
 target_link_libraries(hung_model_probe PRIVATE msr_game)
+add_executable(boss_colors_probe EXCLUDE_FROM_ALL tests/world/boss_colors_probe.cpp)
+target_link_libraries(boss_colors_probe PRIVATE msr_game)
 add_executable(ridley_ai_probe EXCLUDE_FROM_ALL tests/world/ridley_ai_probe.cpp)
 target_link_libraries(ridley_ai_probe PRIVATE msr_game)
 add_executable(queen_ai_probe EXCLUDE_FROM_ALL tests/world/queen_ai_probe.cpp)

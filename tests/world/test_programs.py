@@ -535,6 +535,8 @@ program("queen_ai", target="queen_ai_probe", script="tests/world/queen_ai.py", n
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py", "tests/world/queen_attacks.py"])
 program("hung_model", target="hung_model_probe", script="tests/world/hung_model.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py"])
+program("boss_colors", target="boss_colors_probe", script="tests/world/boss_colors.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py"])
 program("ridley_ai", target="ridley_ai_probe", script="tests/world/ridley_ai.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py"])
 program("queen_mouth", target="queen_mouth_probe", script="tests/world/queen_mouth.py", needs=["MSR_CODE_BIN"],

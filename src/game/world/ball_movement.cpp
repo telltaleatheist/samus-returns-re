@@ -22,6 +22,7 @@
 #include "game/world/audio_component.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
+#include "game/world/diggernaut_ai.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/held_player.h"
@@ -936,9 +937,10 @@ void CMorphBallMovement::change_or_hold() {
     m_asks_to_hold = false;
 }
 
-// From a wall or a ceiling the Spider Ball only drops. Left out: that one boss's hits throw it from there too.
-void CMorphBallMovement::thrown(const Vector3& by) {
-    const bool drops = is_on_surface() && kept_touch.m_collider && std::bit_cast<uint32_t>(kept_touch.m_contact.m_toward.y) < 0xBF333333;   // -0.7
+// From a wall or a ceiling the Spider Ball only drops, but the Diggernaut's hits throw it from there too.
+void CMorphBallMovement::thrown(const Vector3& way, const CEntity* by) {
+    const bool by_diggernaut = by && dynamic_cast<const CManicMinerBotAIComponent*>(by->way(Way::kAI));
+    const bool drops = is_on_surface() && kept_touch.m_collider && std::bit_cast<uint32_t>(kept_touch.m_contact.m_toward.y) < 0xBF333333 && !by_diggernaut;   // -0.7
     if (flies()) stop_flight_when_hit();
     move_as(BallWay::kRolls, Looks::kChanges);
     if (drops) {
@@ -946,7 +948,7 @@ void CMorphBallMovement::thrown(const Vector3& by) {
         return;
     }
     ask_for_nothing();
-    set_speed(by);
+    set_speed(way);
     constexpr uint16_t kActions = uint16_t(PlayerAction::kJump) | uint16_t(PlayerAction::kMove) | uint16_t(PlayerAction::kLook);
     if (auto* const input = dynamic_cast<CInputComponent*>(entity->way(Way::kInput))) input->ignore_for(hit_without_stick, {.actions = kActions, .to_right = true, .to_left = true}, false);
     no_stick_seconds = hit_without_stick;

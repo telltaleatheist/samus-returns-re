@@ -385,7 +385,10 @@ class Original(moves.Original):
             self.its(0x138 if a else 0x134)
         elif what == "5":
             put_floats(self.vector, *numbers)
-            guest.call(0x34093C, self.moving, self.vector, self.room("a hit that nobody gave", 0x40))
+            hit, digger = self.room("a hit", 0x40), self.room("the Diggernaut", 0x1C8)
+            guest.put(digger + 0x16C, digger)
+            guest.put(hit + 8, digger if a else 0)
+            guest.call(0x34093C, self.moving, self.vector, hit)
         elif what == "8":                # a bomb goes off beside it, 0x33C760. a: what holds it lies another way
             if a and behind(word(self.moving + 0xA0)):
                 uc.mem_write(self.moving + 0xB4, more[12:])
@@ -1722,7 +1725,7 @@ def is_hit():
 
 def is_of_class():
     """0x1EB828: only a creature's part is asked for here."""
-    return int(guest.arg(0) in current.creatures and guest.arg(1) == word(0x1A9708))
+    return int(guest.arg(1) == 0x787C74 or guest.arg(0) in current.creatures and guest.arg(1) == word(0x1A9708))
 
 
 def takes_sound():
@@ -1790,6 +1793,11 @@ def spiders(rng):
             elif before == 3 and rng.random() < 0.06:
                 both.do("5", more=floats(rng.uniform(-700, 700), rng.uniform(0, 900), 0))
                 found["throws in a boost"] += 1
+            elif before == 2 and rng.random() < 0.03:
+                by_digger = rng.randrange(2)
+                if by_digger and real(both.original.moving + 0xB8) > -0.7:
+                    found["throws off a wall or a ceiling by the Diggernaut"] += 1
+                both.do("5", by_digger, more=floats(rng.uniform(-700, 700), rng.uniform(0, 900), 0))
             if kind == 3:
                 angle += rng.choice((0.02, 0.02, 0.05))
                 c, s = math.cos(angle), math.sin(angle)
@@ -1819,7 +1827,7 @@ def spiders(rng):
                 found["steps with drops of oil"] += byte(moving + 0x4A4)
     if min(found[each] for each in ("steps, way 2", "steps, way 4", "steps, way 5", "steps on a wall", "steps on a ceiling", "steps round a corner", "steps that slide back", "steps with dust", "steps with drops of oil", "changes of its look", "times of fall", "times of oilimpact", "times of oilcontact")) < 20:
         raise SystemExit(f"not what was meant: {summary()}")
-    if min(found[each] for each in ("steps, way 3", *(f"boosts from a {each}" for each in ("floor", "wall", "ceiling")), *ends.values(), "throws in a boost", "creatures hurt", "creatures not hurt")) < 5:
+    if min(found[each] for each in ("steps, way 3", *(f"boosts from a {each}" for each in ("floor", "wall", "ceiling")), *ends.values(), "throws in a boost", "throws off a wall or a ceiling by the Diggernaut", "creatures hurt", "creatures not hurt")) < 5:
         raise SystemExit(f"not what was meant of the boost: {summary()}")
     return summary()
 

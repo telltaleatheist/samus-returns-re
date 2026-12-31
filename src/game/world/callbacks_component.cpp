@@ -20,6 +20,7 @@
 #include "game/world/ability_component.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/aim_component.h"
+#include "game/world/boss_ai.h"
 #include "game/world/cutscene.h"
 #include "game/world/dna_taking.h"
 #include "game/world/drop_component.h"
@@ -348,6 +349,14 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 151:   // 0x00359150
             if (CCameraComponent* const camera = game_camera(game_entities())) camera->stop_file();
             return;
+        case 140: {   // 0x0035A700
+            static const StringId kGone("Factor"), kSeconds("InterpTime");
+            float gone = -1.0f, seconds = 0;
+            arguments->get_number(kGone, &gone);
+            arguments->get_number(kSeconds, &seconds);
+            if (CBossAIComponent* const boss = last_boss()) boss->color_as_own(*entity, gone, seconds);
+            return;
+        }
         case 165:   // 0x0035A684
             if (const CRidleyAIComponent* const ai = ridley()) ai->color_as_own(*entity);
             return;

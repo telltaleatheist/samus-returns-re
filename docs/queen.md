@@ -162,7 +162,8 @@ While she is held Samus is kept some 50 before the mouth: whoever stands nearer 
 - **A bomb** (0x3299EC) hurts her only if the ball lay **at her heart** as it was laid: that is deep in her stomach, in the last 25 of its action's 140 frames ("Queen Bomb Core Damage"). In her throat it goes off and does nothing (tried). The harm comes once, when the bomb has been going off for six tenths of its time.
 - **A Power Bomb** (0x3B8B14) hurts her wherever the ball is, a third of a second after it went off.
 - **The harm** is that of the usual bomb, times her own number for bombs or for Power Bombs. With the player's files a bomb takes 10 of her 10,000 and a Power Bomb 1,000 (tried).
-- **Her inside flashes** with each bomb. With a Power Bomb it would too, but in the same moment the inside is hidden.
+- **Her inside flashes** with each bomb. With a Power Bomb it would too, but in the same moment the inside is hidden. She herself doesn't flash then.
+- **In the two scenes that spit the ball out** she has the colors that go with her life ([alpha.md](alpha.md#its-colors-by-its-life)); they come from an action's event 140.
 
 **After a bomb** (0x31B19C) she spits the ball out as soon as its harm since the ball came in is as much as her settings say (`fInsideMaxDamage`), or if it brought her to her next stage; then she staggers for that once the ball is out. Not while a Power Bomb lies there. **After a Power Bomb** (0x31D3F8) she always does, by a scene of its own, `metroidqueenspitpowerbomb`. That ends the stun at once too.
 
@@ -214,7 +215,7 @@ It looks further ahead of her while arcs are there and comes back when they are 
 
 ## Not ported
 
-Her flash (0x319DEC), and the colors by her life in the two scenes that spit the ball out (an action's event 140, [cutscenes.md](cutscenes.md)). Those are the same for every boss that shows its life so (0x2E86D4, 0x5ABCCC, begun in 0x2E6F04), some 1.0 KB, and so a piece of their own. The pieces with their sizes are in [area10.md](area10.md), "What is missing".
+The pieces with their sizes are in [area10.md](area10.md), "What is missing".
 
 ## Tests
 

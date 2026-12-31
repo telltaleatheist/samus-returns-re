@@ -47,7 +47,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     void round_done(const MoveRound& round) override;                                          // @ 0x00341EC8
     void done(const MoveOptions& options, const Motion& motion, MoveState& state) override;    // @ 0x00341AE0
     void thrown_by_bomb(const Vector3& from);                        // that lies there. @ 0x0033C760, with 0x005B23C0
-    void thrown(const Vector3& by) override;                         // for a while the stick does nothing and nothing slows it. @ 0x0034093C
+    void thrown(const Vector3& way, const CEntity* by) override;     // for a while the stick does nothing and nothing slows it. @ 0x0034093C
     void dies() override;                                            // it is Samus who does. @ 0x00342DF0
     void input_ends() override;                                      // @ 0x0033CC68
     void input_begins() override;                                    // @ 0x0033C170

@@ -160,6 +160,7 @@ void CBossAIComponent::renew() {
     m_angry_at = -1;
     m_target_inside_for = m_target_inside_ever = m_target_outside_for = 0;
     m_doors.clear();
+    colors_begin_again();
 }
 
 void CBossAIComponent::begin_play() {
@@ -209,6 +210,7 @@ HitResult CBossAIComponent::met_hit(Hit& hit) {
 void CBossAIComponent::step(float delta) {
     m_since_attack = canonical(m_since_attack + delta);
     m_fights_for = m_fights ? canonical(m_fights_for + delta) : 0.0f;
+    step_colors(delta, true);
     still_get_angry();
     m_is_inside = is_inside_spawn_shape(*entity, false);
     float &now = m_is_inside ? m_inside_for : m_outside_for, &other = m_is_inside ? m_outside_for : m_inside_for;
@@ -223,6 +225,7 @@ void CBossAIComponent::step(float delta) {
         if (!(m_cries_in > 0)) cry();
     }
     CBehaviorTreeAIComponent::step(delta);
+    step_flash(delta);
 }
 
 void CBossAIComponent::cry() {

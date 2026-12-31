@@ -51,6 +51,7 @@
 #include "game/world/frozen_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fire_component.h"
+#include "game/world/diggernaut_ai.h"
 #include "game/world/fx_component.h"
 #include "game/world/grapple_point.h"
 #include "game/world/gun_component.h"
@@ -685,7 +686,13 @@ int main() {
                 step.a ? ball.input_begins() : ball.input_ends();
                 break;
             }
-            case '5': dynamic_cast<CMorphBallMovement&>(*movement).thrown(read_one<Vector3>()); break;
+            case '5': {                                           // a hit throws it, a: the Diggernaut's
+                static CEntity digger;
+                static CManicMinerBotAIComponent its_ai;
+                digger.ways[static_cast<size_t>(Way::kAI)] = &its_ai;
+                dynamic_cast<CMorphBallMovement&>(*movement).thrown(read_one<Vector3>(), step.a ? &digger : nullptr);
+                break;
+            }
             case '8': {
                 const Vector3 off = read_one<Vector3>(), toward = read_one<Vector3>(), at = entity->place.place();
                 if (step.a && movement->kept_touch.m_collider) movement->kept_touch.m_contact.m_toward = toward;

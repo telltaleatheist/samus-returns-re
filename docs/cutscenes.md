@@ -191,7 +191,7 @@ The sign's item is `ITEM_FAKE_POWER_BOMB`, which no script or actor of the game 
 
 **After the credits** (`postcredits`), one take of some 930 steps. A creature of the surface finds what is left of Ridley, and something comes of it. It is the only scene with no player in the level: the script begins it as the camera enters the room ([area10.md](area10.md), "The ending"), in the middle of the camera's own step. So the controller that had just been given the camera has lost it to the scene's as it goes on; the original looks for that (0x24CF88), and ours does. The take can be skipped as any other.
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 140, which gives a boss's model in the scene the colors for its life (0x35A700; [alpha.md](alpha.md), "Not ported") and is missing in the two in which the Queen spits the ball out.
+**An action's event 140** gives a boss's model in the scene the colors for its life (0x35A700; [alpha.md](alpha.md#its-colors-by-its-life)). Only the two scenes in which the Queen spits the ball out have it.
 166 is a list of frames at which the time stands. A cutscene that needs it can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is

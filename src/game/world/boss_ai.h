@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 #include <optional>
+#include <vector>
 
 #include "game/base/list.h"
 #include "game/base/string.h"
@@ -76,8 +77,7 @@ class CCharClassBossAIComponent : public CCharClassBehaviorTreeAIComponent {
 // A script makes a fight of it: until it says that the creature is no placeholder, that does nothing and nothing touches it. The fight begins when Samus is in its place and it is in view: its doors
 // lock, and once all are its camera, BOSS, comes. Until then no hit takes any of its life. The fight ends when one of the two leaves its place.
 // Some get angry as they come to another stage: they play an action for it, at once or as soon as they may.
-// Left out: its colors by its life (0x002E86D4),
-// that the map hears of a boss that is found (in 0x002E7488), and what its death does besides (0x002E9274). vtable 0x006CF048
+// Left out: that the map hears of a boss that is found (in 0x002E7488), and what its death does besides (0x002E9274). vtable 0x006CF048
 class CBossAIComponent : public CBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xA84;
@@ -85,6 +85,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     static void declare(Declare<CBossAIComponent>& d);               // @ 0x002E82D4
     const CClass* get_class() const override { return &s_class; }
 
+    void pre_begin_play() override;                                  // the colors that it has unhurt. @ 0x002E6F04
     void renew() override;                                           // @ 0x002E7284
     void begin_play() override;                                      // the names under which its fight is kept. @ 0x002E98F8
     void put_away() override;                                        // @ 0x002E7B58
@@ -95,6 +96,9 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void attack_ended(const CAttack* attack) override;               // @ 0x002E6DD0
     bool can_be_blocked() const override { return false; }           // @ 0x005ABC24
     bool shown_placeholder() const override { return m_placeholder; }
+    bool flashes(float seconds) override;                            // when it shows its life; else its life part has it flash. @ 0x002E7228
+    // Gives its model in a scene the colors for so much life gone, in so many seconds; below 0: those that it has. In 0x0035A700
+    void color_as_own(const CEntity& other, float gone, float seconds);
 
     void add_camera(const char* name);                               // @ 0x002E7070
     void set_camera(MemoryStream& given);                            // whether at once. @ 0x002E71E4
@@ -136,7 +140,14 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     float m_target_outside_for = 0;                  // +0x980
     int32_t m_angry_at = -1;                         // +0x984, the stage that it is still to get angry at; -1: none
     StringId m_found{""};                            // +0x988, on the blackboard in the level's section: this fight has begun once
-    // +0x98C not kept, 204 bytes: what shows its life
+    struct LifeColor {
+        static constexpr uint32_t k3dsSize = 0x18;   // there also which of the names it goes by
+        uint32_t m_material = 0;                     // +0x04
+        float m_whole[4] = {1, 1, 1, 1};             // +0x08, with all its life
+    };
+    float m_shown_gone = -1.0f;                      // +0x98C, how much of its life its colors say is gone
+    float m_colors_fade_for = 0;                     // +0x990, seconds, when they go back
+    std::vector<LifeColor> m_life_colors;            // +0x994, room for eight in the original
     float m_since_attack = 0;                        // +0xA58, seconds since its last one ended
     bool m_fights = false;                           // +0xA5C
     float m_fights_for = 0;                          // +0xA60, seconds
@@ -145,7 +156,9 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     StringId m_time_name{""};                        // +0xA6C, and when that was
     float m_cries_in = 0;                            // +0xA70, seconds, after a missile hurt it
     float m_cry_pause = 0;                           // +0xA74, seconds since the last one; the original counts them and then looks only whether they are below 0
-    // +0xA78 not kept, 12 bytes: its flashes, and its settings once more
+    float m_flashes_for = 0;                         // +0xA78, seconds left
+    float m_flashed_for = 0;                         // +0xA7C
+    // +0xA80 not kept, 4 bytes: its settings once more
 
  protected:
     void preset_changed() override;                                  // @ 0x002E8CCC
@@ -167,6 +180,11 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     bool get_angry(float seconds, int32_t stage);                    // whether it did; else it is to, later. `seconds` to pass over in, below 0 the action's own. @ 0x002E6A78
     void still_get_angry();                                          // in 0x002E941C and 0x002E97EC
     void keep_door(const char* name, bool until_death);              // @ 0x002E6C5C
+    void colors_begin_again();
+    void step_colors(float delta, bool fades);                       // @ 0x002E86D4
+    void show_colors(float gone, float seconds, const CEntity& on) const;   // @ 0x005ABCCC
+    void step_flash(float delta);
+    void show_flash(bool on) const;                                  // @ 0x002E70B0
     void cry();                                                      // or not, by chance. In 0x002E941C
     void look_for_player(float delta);                               // @ 0x002E9034
     bool is_at_end() const;                                          // in 0x002E941C
@@ -180,6 +198,9 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void keep_life();                                                // for when she comes back. @ 0x002E88C4
     void recover();                                                  // what it has gained since then. @ 0x002E89BC
 };
+
+// The AI of the last boss that came out, or null.
+CBossAIComponent* last_boss();
 
 // Of a grown Metroid's numbers in the balance file the one that a hit's harm is multiplied by: by its kinds, and by where it is hit or that Samus holds it. In 0x00312728 and 0x002FC21C
 enum class MetroidPart { kCore, kMouth, kHeld };

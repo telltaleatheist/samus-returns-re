@@ -235,7 +235,7 @@ bool CSamusGunComponent::bounces_off(CEntity& who, HitResult result, const Touch
     }
     if (auto* const moves = static_cast<CPlayerMovement*>(entity->way(Way::kSamusMovement))) {
         const bool to_left = crt::canonical(entity->place.place().x - who.place.place().x) < 0;
-        moves->thrown({to_left ? -1300.0f : 1300.0f, 1500, 0});
+        moves->thrown({to_left ? -1300.0f : 1300.0f, 1500, 0}, &who);
         moves->m220 = 0.2f;
         moves->look = {to_left ? -1.0f : 1.0f, 0, 0};
     }

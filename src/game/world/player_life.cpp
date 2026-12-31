@@ -264,7 +264,7 @@ void CPlayerLifeComponent::throw_back(const Hit& hit) {
     if (!moves) return;
     const bool climbs = entity->way(Way::kSamusMovement) && action_has(*entity, "Climbing");
     const Vector3 way = moves->impact(climbs ? entity->place.angles() : away_angles(hit), hit);
-    moves->thrown(way);
+    moves->thrown(way, hit.m_by);
     if (hit.m_strength == 2 || hit.m_strength == 3) shake_camera(StringId("DAMAGE_STRENGTH_HARD"), one_long(way));
 }
 

@@ -88,7 +88,7 @@ struct Flies : CProjectileMovement {
     }
 };
 struct Moves : CSamusMovement {
-    void thrown(const Vector3& by) override { std::printf("thrown"), say(by), std::puts(""); }
+    void thrown(const Vector3& way, const CEntity*) override { std::printf("thrown"), say(way), std::puts(""); }
 };
 struct Thing {
     CEntity entity;

@@ -2,8 +2,10 @@
 // with a scene of its own. All with the keys; only that she staggers, after which she bites, and how much life she has are asked for. The argument is what the random numbers begin with, and moves where Samus stands.
 #include "queen_in_mouth.h"
 
+#include "game/graphics/model_object.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/fx_component.h"
+#include "game/world/model_component.h"
 #include "game/world/queen_inside.h"
 #include "game/world/scenario_entities.h"
 
@@ -70,11 +72,25 @@ bool in_her_throat(uint32_t since) {
     return true;
 }
 
+// Whether someone in the scene has her colors, as they are by her life.
+bool looks_like_her() {
+    const auto& own = queen().own->way(Way::kModelUpdater)->drawn_model()->model()->m_materials;
+    return std::ranges::any_of(g_cutscenes.take().m_actors, [&](const auto& each) {
+        CComponent* const updater = each.m_plays ? each.m_plays->m_entity->way(Way::kModelUpdater) : nullptr;
+        const DrawnModel* const drawn = updater ? updater->drawn_model() : nullptr;
+        return drawn && drawn->model() && drawn->model()->m_materials.size() == own.size() && !queen().ai->m_life_colors.empty() && std::ranges::all_of(queen().ai->m_life_colors, [&](const auto& its) {
+            return std::equal(own[its.m_material].m_mix[2], own[its.m_material].m_mix[2] + 4, drawn->model()->m_materials[its.m_material].m_mix[2]);
+        });
+    });
+}
+
 // Until she lets go of it. `power`: with one Power Bomb.
 struct Fight {
     uint32_t laid = 0;                               // the ball's frame then
     uint32_t scene_at = 0, over = 0, flashes = 0, most_at_once = 0;
     float harm = 0;
+    bool as_she_is = false;                          // in the scene she has the colors of her life
+    float red = 0, green = 0;                        // the first of them then
     std::string scene;
     bool goes(uint32_t since, bool power, const char* picture) {
         if (since == 0) *this = {}, hurt.begin();
@@ -97,12 +113,18 @@ struct Fight {
             if (!laid && !all.empty()) laid = uint32_t(frame_of_ball());
             return false;
         }
+        if (since == scene_at + 20 && g_cutscenes.plays()) {
+            const float* const color = queen().own->way(Way::kModelUpdater)->drawn_model()->model()->m_materials[queen().ai->m_life_colors.front().m_material].m_mix[2];
+            as_she_is = looks_like_her(), red = color[0], green = color[1];
+        }
         press(kNone), keeps_her_well();
         if ((since - scene_at) % 12 == 0) save(std::string(picture) + "_spit_" + std::to_string(1000 + since - scene_at));
         if (g_cutscenes.plays()) return false;
         if (!over) over = since;
         if (since < over + 40) return false;
         std::printf("  hurt %d times, by %.0f to %.0f, %.0f in all, %u bombs at once, %u steps of flashes; the scene '%s' after %u steps\n", hurt.times, double(hurt.least), double(hurt.most), double(harm), most_at_once, flashes, scene.c_str(), scene_at), std::printf("  the first in frame %u of the ball\n", laid);
+        std::printf("  in the scene: red %.3f, green %.3f\n", double(red), double(green));
+        check(as_she_is, "in the scene she has the colors that go with her life");
         tells("after it");
         return true;
     }
@@ -140,6 +162,7 @@ bool gets_angry(uint32_t since) {
     if (!fight.goes(since, false, "angry")) return false;
     std::printf("  stage %d, then %d\n", stage, it.ai->m_preset);
     check(hurt.times <= 2 && fight.harm < most_inside() && it.ai->m_preset == stage + 1, "a bomb that brings her to her next stage makes her spit it out before that");
+    check(fight.red > fight.green, "and by then she is red");
     check(staggers, "and she staggers for it once the ball is out");
     return true;
 }
@@ -160,5 +183,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on), void(&strike);  // of the first Metroid's
-    return play(9000, 17);
+    return play(9000, 21);
 }
