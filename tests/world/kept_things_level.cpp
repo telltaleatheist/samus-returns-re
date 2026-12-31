@@ -13,6 +13,7 @@
 
 void told(const char* what);                              // the glue's
 uint32_t said_of(const char* what);
+void without_counting(void (*does)());
 
 namespace msr::game {
 namespace {
@@ -92,7 +93,7 @@ void tell_husks() {
     for (const Husk& husk : g_husks) tell("husk %d", husk.m3C);
     tell("in use %s", g_husk_in_use ? g_husk_in_use->name.c_str() : "");
     tell("shown %d chosen %d", g_husk_is_shown, g_husk_is_chosen);
-    std::deque<Husk>().swap(g_husks);
+    without_counting([] { std::deque<Husk>().swap(g_husks); });   // in GCC's library an empty one has memory too
 }
 void light_husk(const Husk& husk, bool on, bool restarts) { tell("light %s %d %d", husk.name.c_str(), on, restarts); }
 

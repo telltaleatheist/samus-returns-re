@@ -47,6 +47,11 @@ template struct msr::TableNode<StringId, SectionPackage*>;
 void calls_during(const char*) {}
 void told(const char* what) { note("%s", what); }
 uint32_t said_of(const char* what) { return given(what); }
+void without_counting(void (*does)()) {
+    harness_counting = false;
+    does();
+    harness_counting = true;
+}
 namespace msr::game {
 void husks_of_case(const char* const* maps);
 void tell_husks();
