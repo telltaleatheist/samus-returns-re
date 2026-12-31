@@ -58,14 +58,19 @@ class Sent:
         return self._file.getvalue()
 
 
-def send(there, folder, data):
-    """pc_half.py itself goes first, by itself, since it is what takes the rest."""
-    for command, given in ((["mkdir", "-p", f"{folder}/tree/tests/harness"], b""),
-                           (["tee", f"{folder}/tree/tests/harness/pc_half.py"], (ROOT / "tests/harness/pc_half.py").read_bytes()),
-                           (["python3", f"{folder}/tree/tests/harness/pc_half.py", "take", folder], data)):
+def start(there, folder, args):
+    """The PC's side, ready to take a batch. pc_half.py stands in the folder by itself, since it is what takes the rest."""
+    for command, given in (["mkdir", "-p", folder], b""), (["tee", f"{folder}/pc_half.py"], (ROOT / "tests/harness/pc_half.py").read_bytes()):
         done = subprocess.run([*there, *command], input=given, capture_output=True)
         if done.returncode:
-            die(f"the PC doesn't take the tests, exit code {done.returncode}: {done.stderr.decode(errors='replace')[-2000:]}")
+            die(f"the PC can't be used, exit code {done.returncode}: {done.stderr.decode(errors='replace')[-2000:]}")
+    pc = subprocess.Popen([*there, "nice", "python3", f"{folder}/pc_half.py", "batch", folder, f"{args.mem_gb:g}", f"{args.limit:g}"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    said = pc.stdout.readline()
+    if not said or "ready" not in json.loads(said):
+        pc.stdin.close()
+        pc.wait()
+        die("another batch is running in that folder on the PC: try again when it is done" if said else "the PC's side doesn't start")
+    return pc
 
 
 def ours(test):
@@ -148,7 +153,8 @@ def main():
         if not os.environ.get(name):
             die(f"{name} isn't set (docs/testing.md, \"Both processors\")")
 
-    folder, sent, asked, outputs, counts = os.environ["MSR_PC_FOLDER"], Sent(), [], {}, {"ok": 0, "failed": 0, "left out": out}
+    pc = start(shlex.split(os.environ["MSR_PC"]), os.environ["MSR_PC_FOLDER"], args)
+    sent, asked, outputs, counts = Sent(), [], {}, {"ok": 0, "failed": 0, "left out": out}
     commit, dirty = git("rev-parse", "HEAD"), bool(git("status", "--porcelain"))
     machine = None
 
@@ -166,23 +172,19 @@ def main():
         else:
             asked.append({"test": name, "inputs": key["inputs"], "answers": key["answers"]})
     sent.add("batch/asked.json", json.dumps({"tests": asked, "jobs": args.jobs, "secs": args.secs}).encode())
-    there, harness, left = shlex.split(os.environ["MSR_PC"]), f"{folder}/tree/tests/harness", set(due)
-    send(there, folder, sent.whole())
-    try:
-        pc = subprocess.Popen([*there, "nice", "python3", f"{harness}/capped.py", "--mem-gb", f"{args.mem_gb:g}", "--secs", f"{args.limit:g}", "--",
-                               "python3", f"{harness}/pc_half.py", "answer", folder], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True)
-        for line in pc.stdout:
-            said = json.loads(line)
-            if "made_by" in said:
-                machine = said["made_by"]
-                print(f"the PC: {machine}", flush=True)
-                continue
-            name = said["test"]
-            left.discard(name)
-            note(name, *judged(tests[name], due[name][0], said, outputs.pop(name, None)))
-        code = pc.wait()
-    finally:
-        subprocess.run([*there, "python3", f"{harness}/pc_half.py", "forget", folder], stdin=subprocess.DEVNULL, capture_output=True)
+    left = set(due)
+    pc.stdin.write(sent.whole())
+    pc.stdin.close()
+    for line in pc.stdout:
+        said = json.loads(line)
+        if "made_by" in said:
+            machine = said["made_by"]
+            print(f"the PC: {machine}", flush=True)
+            continue
+        name = said["test"]
+        left.discard(name)
+        note(name, *judged(tests[name], due[name][0], said, outputs.pop(name, None)))
+    code = pc.wait()
     if left:
         print(f"no answer      {', '.join(sorted(left))}: the PC's side ended, exit code {code}")
     print(f"on a PC: {counts['ok']} ok, {counts['failed']} failed, {passed} passed before, {counts['left out']} left out" + (f", {len(left)} without an answer" if left else ""))

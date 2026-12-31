@@ -145,6 +145,8 @@ tools/pc_tests.py run samus_gaps 'label_*'                # one batch
   apart), a C++20 compiler (`CXX` names one). Tests on the game's objects read our classes with `clang++` (`MSR_CLANG`), so without it they are `left out`.
 - **Its limits:** 4 files compiled at once (`--jobs`), 6 GB for everything together (`--mem-gb`), 300 seconds a program
   (`--secs`), an hour for a batch (`--limit`). It opens no window and makes no sound.
+- **One batch at a time** runs in a folder there: a second one is refused at once, and nothing is recorded. The lock ends with the last program of
+  the batch, however that ends.
 - **`left out`** is also a test whose ARM64 half hasn't passed on this code, one that wants a module that Python lacks, and one with a script of its own for
   the two programs (`x86_64="..."`), which needs both on one machine. That is never counted or recorded as passed.
 - **Through Rosetta** the other half runs with the ledger's own `run` when `MSR_X86_64_PYTHON` names a Python 3.9 or later that runs as x86-64

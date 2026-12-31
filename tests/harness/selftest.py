@@ -794,6 +794,21 @@ class OnAPC(Scratch):
         self.run_all()
         self.assertIn("NOT RUN        between: changed since it passed: code", self.on_pc("status")[1])
 
+    def test_one_batch_at_a_time(self):
+        self.run_all()
+        half, folder = ROOT / "tests/harness/pc_half.py", str(self.root / "pc")
+        first = subprocess.Popen([sys.executable, half, "batch", folder, "2", "60"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.addCleanup(first.communicate)
+        self.addCleanup(first.kill)
+        self.assertIn(b"ready", first.stdout.readline())
+        code, said = self.on_pc()
+        self.assertEqual(code, 1, said)
+        self.assertIn("another batch is running in that folder on the PC", said)
+        self.assertEqual([row for row in map(json.loads, (self.root / "ledger.jsonl").read_text().splitlines()) if row.get("half")], [])
+        first.kill()                                 # and its lock is gone
+        first.wait()
+        self.assertIn("on a PC: 2 ok, 0 failed", self.on_pc()[1])
+
     def test_a_wrong_answer_there(self):
         self.edit("tests/toy/test_toy.py", "    if (t < 0.0f)", "#ifdef ON_THE_PC\n    if (a > 1e30f) return -a;\n#endif\n    if (t < 0.0f)")
         self.run_all()
