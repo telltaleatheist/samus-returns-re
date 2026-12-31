@@ -2,9 +2,9 @@
 
 The last boss, on the surface in `s110_surfaceb` ([area10.md](area10.md), "Ridley and the surface"). He is a boss with a behavior tree ([ai.md](ai.md)), over what bosses share ([alpha.md](alpha.md)).
 
-**In the game** he comes with his scene `ridley1`, the Baby in his hand, flies after Samus in his room and can be hurt. He stomps on her, and from his second stage on he comes down, swipes at her on foot, once or twice, and flies up again; in the third his big swipe comes too. His tail, his fire and the grab are missing, so in the air he only stomps, and far oftener than in the original. From stage to stage he cries out and comes down, but the scenes `ridley2` and `ridley3` are passed over, and the camera doesn't go to him. If he dies, his last scene is missing and the way to the end stays shut. The log says both once.
+**In the game** he comes with his scene `ridley1`, the Baby in his hand, flies after Samus in his room and can be hurt. He stomps on her, and from his second stage on he comes down, swipes at her on foot, once or twice, and flies up again; in the third his big swipe comes too. He shoots balls of fire out of the air and on the ground, and in the third stage sweeps the ground with fire. His tail and the grab are missing, so what he has comes oftener than in the original. From stage to stage he cries out and comes down, but the scenes `ridley2` and `ridley3` are passed over, and the camera doesn't go to him. If he dies, his last scene is missing and the way to the end stays shut. The log says both once.
 
-**Ported and compared with the original:** "How he moves" in the air, "What hurts him" without the Baby's draining, his colors, his flash, his cries, what his body does to Samus, his turns between air and ground, his stages, what his attacks share and which comes next, landing, take-off, stomp and swipes. **Only read** in the original's code and files: the tail, the fire, the draining and the grab.
+**Ported and compared with the original:** "How he moves" in the air, "What hurts him" without the Baby's draining, his colors, his flash, his cries, what his body does to Samus, his turns between air and ground, his stages, what his attacks share and which comes next, landing, take-off, stomp, swipes and fire. **Only read** in the original's code and files: the tail, the draining and the grab.
 
 ## His classes
 
@@ -76,7 +76,7 @@ Each belongs to the air or the ground, by a number in its settings, and to some 
 | tail pricks, advanced: one with a shock wave | air | 2, 3 |
 | circular tail | air | 1, 2, 3 |
 | tail sweep | air | 2, 3 |
-| three balls of fire | air | 1, 2, 3 |
+| five balls of fire | air | 1, 2, 3 |
 | stomp | air | 1, 2, 3 |
 | landing | air | 2, 3 |
 | grab | air | 3 |
@@ -104,6 +104,29 @@ Each belongs to the air or the ground, by a number in its settings, and to some 
 
 **One follows another** by an action's events: event 11 has a condition list (0x5A2448: how near she is and to which side, how high, whether she can be hurt, a chance, the stage), event 83 begins balls of fire, of the air or the ground, event 8 a stomp in the sweep of fire if he has come to the room's end.
 
+## His fire
+
+`src/game/world/ridley_fire.h`. The balls are over the Zeta's ([zeta.md](zeta.md)): each is an entity of its own, made at the joint of his head, and flies straight on.
+
+**The balls of the air** are five at once, 22.5 degrees apart, at 1,250 a second. **On the ground** it is one big one, that he only chooses when she is 700 or more away and, as a ball, less than 250 below him.
+
+- **Three times event 148** makes the shot (0x3AE730): at the first he turns his head to her and keeps the place where she is, at the second he shoots at that place (0x3AE378), at the third his head is free again. So whoever leaves the place meanwhile isn't hit.
+- He never shoots behind him or straight down, and the big ball never goes down. On the ground it goes level when she is less than 100 above him, so she can jump over it.
+- **In the air he goes farther off** when both are near the end of the room that he looks to and she is nearer to it (0x5BC594).
+- **After a swipe** (event 83) one ball comes at the end of the first and after the big one. The event says how likely that is, how far she and the end of the room must be, and he must look at her. Near the end of the room it doesn't come (seen).
+
+**What a ball does:** it bursts at her or a wall, with a sound of the Arachnus's, and she is turned to face him. **Her shots do nothing to it:** its life opens to no weapon, as its script names none, so they fly on through it. The big one and the sweep's have no life at all.
+
+**The sweep** is three passes by his settings, of 91 steps each (seen).
+
+- He spits straight down at event 148, at 2,500 a second (0x3AEEBC). Where the ball meets the ground **a wave runs to both sides**, 1,000 wide in 0.3 seconds, which hurts her as well (0x41AC3C). The ball itself flies on through her.
+- **How far from her he keeps** (0x5BC87C) is 380, more when she comes toward him (780) or is in a spin jump (580) or near the end of the room; it changes by 500 a second. So she gets away by running under him and jumping over the wave.
+- He gives it up between two passes, and doesn't begin it, when she hangs as a ball on a wall, or is high up in a Space Jump.
+- At the end of his room he stomps instead (event 8, 0x3486AC).
+- The camera sees 600 higher than him meanwhile (0x5C3D84).
+
+**Left out:** in the original there is no sweep, and none goes on, while the Baby is about to drain him (0x5B2990). The draining isn't there, so in ours that rule would keep the sweep away for good once his life is low enough. It belongs to piece 18.
+
 ## What the level's script asks
 
 - As he is made: `AI.bPlaceholder` off and `AI:AddBossCamera("CAM_Ridley")`. As the fight's room begins: `AI:SetBossCamera(true)`, the group of his spawn point on, the Baby linked to his hand.
@@ -116,10 +139,9 @@ Each belongs to the air or the ground, by a number in its settings, and to some 
 
 The rows are those of [area10.md](area10.md), "What is missing".
 
-- **16** is done, `src/game/world/ridley_attacks.h`. Event 83, the balls of fire in the big swipe and at the first swipe's end, waits for 17.
+- **16 and 17** are done, `src/game/world/ridley_attacks.h` and `ridley_fire.h`.
 - **16b, the tail:** how far the wall before him is (0x5A89B8, asked by the sweeps only), and the tail's sweep that is forced (rule 3; when it is due is there).
-- **17, the fire:** what 16 makes, his mouth's place, and the Zeta's ball of fire for the two movements.
-- **18, the grab and the draining:** rule 2; events 6, 94 and 174; `CRidleyAttackComponent`'s first half, which holds Samus instead of hurting her; the Baby.
+- **18, the grab and the draining:** rule 2; events 6, 94 and 174; `CRidleyAttackComponent`'s first half, which holds Samus instead of hurting her; the Baby; and that the sweep of fire waits while he is about to be drained ("His fire").
 - **19, from stage to stage:** the scenes, his camera with what event 2 does, event 23, his death.
 
 ## Beside the original
@@ -136,7 +158,9 @@ In the emulator, 2026-12-30, by the same numbers read from both, the attacks cho
 ## Tests
 
 - `ridley_ai` compares with the original's code, over some 20,000 drawn requests: what a hit does, his cries, colors and flash, his touch, how far from her he is to be, the box for the camera, and the flying chase.
-- `ridley_strikes` does so for his attacks, over 30,000 places with one request each: the settings, whether each attack may come, what it does as it begins and ends, which goes first, his turns, his stages, and what follows an action.
+- `ridley_strikes` does so for his attacks, over 40,000 places with one request each: the settings, whether each attack may come, what it does as it begins and ends, which goes first, his turns, his stages, and what follows an action.
+- `ridley_fire` does so for his fire, over some 53,000 requests: where and how fast the balls go, his head, the sweep's distance and passes, and what each ball does at a wall or at somebody.
 - `hung_model` does so for a model that hangs on another, over some 6,000 requests.
 - `ridley_in_play`, `_2`, `_3`: the game itself, with random numbers of its own each: his scene, what it hides and shows, his flight, high up, each weapon, his touch, her beam by the buttons, his colors down to the next stage; then Samus dies, and scene and flight come again. His attacks are held off there.
 - `ridley_strikes_in_play`, `_2`, `_3`: his attacks in the game itself. The stomp, the landing and both swipes each hit Samus as she stands and miss her as she runs, by the buttons; the take-off never hurt her. Both changes of stage, his time in the air and on foot, a Samus high above him, and the stomp after three turns. Her place and which attack may come are set by the test.
+- `ridley_fire_in_play`, `_2`, `_3`: his fire in the game itself. The balls of the air, the big one, the one after each swipe and the sweep each hit Samus as she stands, and miss her as she runs, jumps, or runs under him; her shots do nothing to the small balls; and at the end of his room he stomps.

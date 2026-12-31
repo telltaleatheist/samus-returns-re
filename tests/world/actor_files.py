@@ -50,7 +50,8 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassZetaAIComponent", "CCharClassZetaMovement", "CCharClassZetaFireBallMovement", "CCharClassOmegaAIComponent",
           "CCharClassAutoadBlackAIComponent", "CCharClassManicMinerBotAIComponent", "CCharClassManicMinerWallControllerComponent",
           "CCharClassManicMinerBotLaserComponent", "CCharClassManicMinerBotRockMovement", "CCharClassQueenAIComponent", "CCharClassQueenPlasmaBalls",
-          "CCharClassBabyHatchlingAIComponent", "CCharClassRidleyAIComponent"]
+          "CCharClassBabyHatchlingAIComponent", "CCharClassRidleyAIComponent", "CCharClassRidleyFireBallMovement", "CCharClassRidleyFireSweepBallMovement"]
+ZETA_BALLS = ["CCharClassZetaFireBallMovement", *PORTED[-2:]]   # and those that derive from it
 BALL_FIELDS = [*(("f", at) for at in range(0x128, 0x138, 4)), ("t", 0x1E0)]
 AUTOAD_FIELDS = [*(("f", at) for at in range(0x128, 0x13C, 4)), ("t", 0x13C), ("t", 0x150), ("t", 0x164)]
 BEE_FIELDS = [*(("f", at) for at in (*range(0xD4, 0xF8, 4), 0xFC, 0x100, *range(0x104, 0x11C, 4), 0xF8, 0x120, 0x124)), ("s", 0x11C), ("s", 0x128)]
@@ -227,7 +228,7 @@ def show_part(part):
         says += hexed(part + 0x30, 12)
     elif kind == PORTED[9]:
         says += f"{hexed(part + 0x30, 12)} {byte(part + 0x60)}{hexed(part + 0x64, 3)} {byte(part + 0x70)} {byte(part + 0x71)}"
-    elif kind in (*PORTED[13:15], PORTED[31], PORTED[36], "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusFireSplash", "CCharClassWallfireFireBall", "CCharClassZetaFireBallMovement",
+    elif kind in (*PORTED[13:15], PORTED[31], PORTED[36], "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusFireSplash", "CCharClassWallfireFireBall", *ZETA_BALLS,
                   "CCharClassDrivelStrongAcidBombMovement", "CCharClassManicMinerBotRockMovement"):
         says += f" {text_at(word(part + 0x34))} {text_at(word(part + 0x48))}{hexed(part + 0x5C, 4)}"
         if kind != PORTED[13]:
@@ -236,8 +237,10 @@ def show_part(part):
             says += hexed(part + 0x74, 1)
         if kind == "CCharClassDrivelStrongAcidBombMovement":
             says += f" {name_at(part + 0x74)} {name_at(part + 0x78)}"
-        if kind == "CCharClassZetaFireBallMovement":
+        if kind in ZETA_BALLS:
             says += f" {word(part + 0x74)}"
+        if kind == ZETA_BALLS[2]:
+            says += f" {name_at(part + 0x78)}"
         if kind == "CCharClassManicMinerBotRockMovement":
             says += f" {name_at(part + 0x74)}{hexed(part + 0x78, 1)}"
         if kind == "CCharClassArachnusFireSplash":

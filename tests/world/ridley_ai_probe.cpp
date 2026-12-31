@@ -220,7 +220,12 @@ int main() {
         } else if (what == "asks") {
             float least = 0, most = 0;
             settings.chase_distances(entity, &least, &most);
+            const uint32_t which = words.next();
+            CComponent*& part = entity.ways[size_t(Way::kAIAttack)];
+            attack.m_attack = which == 0 ? nullptr : which == 1 ? static_cast<CAttack*>(&ai.m_fire_sweep) : &ai.m_swipe;
+            CComponent* const was = std::exchange(part, &attack);
             const Bounds3 box = settings.fight_box(entity);
+            part = was, attack.m_attack = nullptr;
             std::printf("distances %x %x\nturns by %s\n", bits(least), bits(most), settings.turn_action(entity).c_str());
             std::printf("box %x %x %x %x %x %x\nby its speed %d\n", bits(box.least.x), bits(box.least.y), bits(box.least.z), bits(box.most.x), bits(box.most.y), bits(box.most.z), ai.goes_by_motion_speed());
         } else if (what == "chases") {

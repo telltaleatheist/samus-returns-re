@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""What Ridley's attacks share, and his landing, take-off, stomp and swipes, ours (src/game/world/ridley_attacks.h, ridley_ai.h, CAIComponent::may_follow) against the original's: their settings
-(0x3FFCBC, 0x3FFDF0, 0x3FFB88, 0x400928, 0x3FFA24, over what makes one, 0x3A49DC), whether each may be chosen (0x5A8850, 0x5B9104, 0x5B9260, 0x5B2BE0, 0x5B2DEC, 0x5BCA74), how far off its target may be
-(0x5B9198, 0x5B2D24), what each does as it begins, at its event 148 and as it ends (0x2B208C, 0x38664C, 0x386778, 0x34B364, 0x38658C, 0x34B2DC, 0x2B201C), which of them go first (0x349618), whether he
+"""What Ridley's attacks share, and his landing, take-off, stomp, swipes and when he uses his fire, ours (src/game/world/ridley_attacks.h, ridley_ai.h, CAIComponent::may_follow) against the original's: their settings
+(0x3FF740, over what makes one, 0x3A49DC, 0x42FFB0, 0x430068), whether each may be chosen (0x5A8850, 0x5B9104, 0x5B9260, 0x5B2BE0, 0x5B2DEC, 0x5BCA74, 0x5BC508, 0x5BC740), how far off its target may be
+(0x5B9198, 0x5B2D24, 0x5BC594, 0x5BC868), what each does as it begins, at its event 148 and as it ends (0x2B208C, 0x38664C, 0x386778, 0x34B364, 0x38658C, 0x34B2DC, 0x2B201C), which of them go first (0x349618), whether he
 could come down (0x5B2888), his turns in the air and on foot with what forces him to one, and a stomp or a take-off for a target beside him (0x34A15C with 0x349ABC and 0x5B2A30), his next stage
-(0x349C74, 0x348544), his actions' events 11 and 181 (0x3486AC) and whether an attack goes on (0x5A2448). Places, times, tags, chances and what the events say are drawn.
+(0x349C74, 0x348544), his actions' events 11 and 181 (0x3486AC), those that have
+him stomp or shoot instead (8 and 83 of the same) and whether an attack goes on (0x5A2448). Places, times, tags, chances and what the events say are drawn.
 
 Stood in for: as in `ridley_ai`, and what all attacks ask first (0x5E19D4: drawn), his movement's change to another way (0x2BC838), its collider and its turn (its table's +0x100, 0x2BC504), her Space Jump
 (0x5A9F00), the start of an attack (0x325124, 0x2E674C) and that he gives his turn up (0x2744D4), the usual order (0x5A1DA8), the start of an action (0x1E1FF8), whether her input counts (0x145164), who plays
 (0x1A5654), his level's script (0x1DE238, 0x20D9EC, 0x17F304, 0x1C3BAC), and his colors (0x349DE4).
-Not run, as ours leaves it out: the attacks of the tail, the fire and the grab, and the camera that shows his next stage.
+Not run, as ours leaves it out: the attacks of the tail and the grab, and the camera that shows his next stage.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -23,13 +24,17 @@ HIS = ("Flying", "Turn", "Ignore Attack", "Ridley Lock To Ground", "Ridley Prese
 NAMES_THERE = {0x73CD88: HIS[4], 0x73CD84: "Run", 0x73DE20: HIS[5], 0x73DE58: HIS[6], 0x73DE5C: HIS[7], 0x73DE1C: "airpresetchange", 0x73DE18: "presetchange", 0x70852C: HIS[2], 0x707D40: "Action",
                0x73DE34: "Action Fast", 0x708328: "Frame", 0x708B08: "Probability", 0x708AB4: "Player On View Dir", 0x707FF0: "Check Player Not Invulnerable", 0x707FEC: "Check Player Invulnerable",
                0x75CA2C: "Check Player Max Distance", 0x75CA30: "Check Player Min Distance", 0x75CA3C: "Check Player Max Up Distance", 0x75CA40: "Check Player Min Up Distance",
-               0x75CA34: "Check NavPath Max Distance", 0x75CA38: "Check NavPath Min Distance", 0x707EC4: "Behavior Preset Min", 0x707EC0: "Behavior Preset Max", 0x75CA5C: "Check In Combat"}
+               0x75CA34: "Check NavPath Max Distance", 0x75CA38: "Check NavPath Min Distance", 0x707EC4: "Behavior Preset Min", 0x707EC0: "Behavior Preset Max", 0x75CA5C: "Check In Combat",
+               0x73DE24: "Check Player Min Distance", 0x73DE28: "Check NavPath Min Distance", 0x73DE2C: "Blend Time"}
 # Each attack: where it is in the AI and in the settings, and its functions: whether it may be, begins, ends, event 148, distances.
-ATTACKS = {"landing": (0xC18, 0x514, 0x5B9104, 0x38664C, 0x386648, 0x38658C, 0x5B9198), "takeoff": (0xC40, 0x5A4, 0x5B9260, 0x386778, 0x386774, 0, 0), "swipe": (0xCD0, 0x774, 0x5B2DEC, 0x2B208C, 0x2B201C, 0, 0),
+# In the original's order as his settings make them, but for those that aren't ported.
+ATTACKS = {"air": (0xBE0, 0x470, 0x5BC508, 0, 0, 0, 0x5BC594), "ground": (0xC98, 0x6D0, 0x5BC508, 0, 0, 0, 0x5BC594), "sweep": (0xCF8, 0x804, 0x5BC740, 0, 0, 0, 0x5BC868),
+           "landing": (0xC18, 0x514, 0x5B9104, 0x38664C, 0x386648, 0x38658C, 0x5B9198), "takeoff": (0xC40, 0x5A4, 0x5B9260, 0x386778, 0x386774, 0, 0), "swipe": (0xCD0, 0x774, 0x5B2DEC, 0x2B208C, 0x2B201C, 0, 0),
            "mega": (0xD30, 0x89C, 0x5BCA74, 0x2B208C, 0x2B201C, 0, 0), "stomp": (0xD58, 0x92C, 0x5B2BE0, 0x34B364, 0x34B2DC, 0, 0x5B2D24)}
-BUILDERS = 0x3FFCBC, 0x3FFDF0, 0x3FFB88, 0x400928, 0x3FFA24
+FIRE = "air", "ground", "sweep"                       # what they do as they begin and end is compared in `ridley_fire`
+MAKES = {"air": 0x42FFB0, "ground": 0x42FFB0, "sweep": 0x430068}   # the settings; those of the others 0x3A49DC
 UP, NONE, MOVES_TABLE, PART_TABLE = (0x78AE48, 0x78AD30), 0x7049EC, 0x6CD730, 0x6D75DC
-FLOATS = "Probability", "Check Player Max Distance", "Check Player Min Distance", "Check Player Max Up Distance", "Check Player Min Up Distance", "Check NavPath Max Distance", "Check NavPath Min Distance"
+FLOATS = "Probability", "Check Player Max Distance", "Check Player Min Distance", "Check Player Max Up Distance", "Check Player Min Up Distance", "Check NavPath Max Distance", "Check NavPath Min Distance", "Blend Time"
 YES_OR_NO = "Player On View Dir", "Check Player Not Invulnerable", "Check Player Invulnerable", "Check In Combat"
 NUMBERS = "Behavior Preset Min", "Behavior Preset Max", "Frame"
 found = collections.Counter()
@@ -51,15 +56,18 @@ def says(line, answer=0):
     return answer
 
 
+def may():
+    flying = byte(word(host.arg(0) + 0xC) + 0x28)
+    return int(now["may"] and not now["tags"] >> 2 & 1 and flying in (0, 1 + (now["tags"] & 1)))
+
+
 def goes_over():
     now["state"] = host.arg(1)
     return 0
 
 
 def begins():
-    if name_at(host.arg(3)):
-        raise SystemExit("it begins with another action")
-    return says(f"starts {name_at(word(host.arg(1) + 0xC) + 0x20)} {host.arg(2)} {word(uc.reg_read(host.SP))} {floats(1)[0]:x} 0")
+    return says(f"starts {name_at(host.arg(3)) or name_at(word(host.arg(1) + 0xC) + 0x20)} {host.arg(2)} {word(uc.reg_read(host.SP))} {floats(1)[0]:x} 0")
 
 
 def starts():
@@ -101,13 +109,14 @@ def finds():
 
 
 stands_no_more(0x349ABC)
-for at, does in {0x1ED38C: has, 0x5E19D4: lambda: int(now["may"] and not now["tags"] >> 2 & 1), 0x2BC838: goes_over, 0x5A9264: lambda: now["state"], 0x2BC504: lambda: says(f"turns {host.arg(1)}"), 0x5A9F00: lambda: now["spins"],
+for at, does in {0x1ED38C: has, 0x5E19D4: may, 0x2BC838: goes_over, 0x5A9264: lambda: now["state"], 0x2BC504: lambda: says(f"turns {host.arg(1)}"), 0x5A9F00: lambda: now["spins"],
                  0x325124: begins, 0x2744D4: lambda: 0, 0x5A1DA8: varied, 0x1E1FF8: plays, 0x145164: deaf,
                  0x1A5654: lambda: now["samus"], 0x1DE238: finds, 0x20D9EC: pushes, 0x17F304: pushes, 0x1C3BAC: tells, 0x349DE4: lambda: 0, 0x2E8CCC: lambda: 0, 0x2A7CE4: lambda: 0,
                  0x5A9960: lambda: now["safe"], 0x1A4D30: lambda: 0, 0x1D71EC: lambda: 0, 0x1C6B04: lambda: 0}.items():
     stand_in(at, does)
 stand_in(word(MOVES_TABLE + 0x100), lambda: now.update(collider=host.arg(1)) or 0)
 stand_in(word(PART_TABLE + 0x80), starts)
+stand_in(word(PART_TABLE + 0x88), lambda: says("gives up"))
 for at, name in NAMES_THERE.items():
     if not word(at):
         call(0x1B2D94, at, text_in(host.SCRATCH, name.encode()))
@@ -135,11 +144,17 @@ class Original(ridley_ai.Original):
         put(self.samus + 0x13C, make(0x10))
         put(self.ground + 8, make(8))
         self.flying, self.usual = self.touched, self.other
-        self.plain = {name: make(0x90) for name in ATTACKS}
+        put(ai + 0x28, its)
+        put(its, 0x6DC3FC)
+        put(its + 0x194, *map(bits, (650, 950, 850, 1050)))
+        self.plain = {name: make(0xA4) for name in ATTACKS}
         for name, (at, _, *_) in ATTACKS.items():
             put(ai + at + 8, own, self.plain[name], self.plain[name])
             put(ai + at + 0x24, self.plain[name])
             call(0x1B2D94, self.plain[name] + 0x20, text_in(host.SCRATCH, b"attack" + name.encode()))
+            call(0x1B2D94, self.plain[name] + 0x24, text_in(host.SCRATCH, b"NAMED"))
+        for name, flying in zip(FIRE, (2, 1, 2)):
+            uc.mem_write(self.plain[name] + 0x28, bytes([flying]))
 
     def tell_ways(self):
         ai = self.ai
@@ -170,15 +185,17 @@ class Original(ridley_ai.Original):
             whole = host.allocate(0x9BC)
             uc.mem_write(whole, bytes(0x9BC))
             for name, (_, at, *_) in ATTACKS.items():
-                put(whole + at, 0)
+                call(MAKES.get(name, 0x3A49DC), whole + at)
+            for at in (0x218, 0x2A8, 0x33C, 0x3D8, 0x634):   # those that aren't ported
                 call(0x3A49DC, whole + at)
-            for build in BUILDERS:
-                call(build, whole)
+            put(whole + 0x1F4, bits(1300), bits(2100))
+            call(0x3FF740, whole)
             for name, (_, at, *_) in ATTACKS.items():
                 at += whole
                 host.out.append(f"{name} '{name_at(at + 0x24)}' '{name_at(at + 0x20)}' {' '.join(str(byte(at + each)) for each in (0x28, 0x29, 0x50, 0x51, 0x84))}"
-                                f" {' '.join(f'{word(at + each):x}' for each in (0x2C, 0x48, 0x4C, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x68, 0x6C, 0x74, 0x78, 0x7C, 0x80, 0x88, 0x8C))}\n")
-                for preset in words(word(at + 8), word(at + 0xC)):
+                                f" {' '.join(f'{word(at + each):x}' for each in (0x2C, 0x48, 0x4C, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x68, 0x6C, 0x74, 0x78, 0x7C, 0x80, 0x88, 0x8C))}"
+                                f"{''.join(f' {word(at + each):x}' for each in {'sweep': (0x90, 0x94)}.get(name, (0x90, 0x94, 0x98, 0x9C, 0xA0)) if name in FIRE)}\n")
+                for preset in words(word(at + 8), word(at + 0xC))[:3]:   # the stomp is set up twice, so it has each once more, which nothing gets to
                     host.out.append(f"  {byte(preset + 0xC)} {byte(preset + 0x40)} {byte(preset + 0x41)} {' '.join(f'{word(preset + each):x}' for each in (*range(0x18, 0x40, 4), 0x44, 0x50, 0x54))}\n")
             return self.took()
         if what == "numbers":
@@ -189,7 +206,7 @@ class Original(ridley_ai.Original):
             return []
         if what == "stands":
             (x, y, turned, look, x2, y2, *room, tags, now["runs"], has_target, now["state"], stage, wants, so_for, whole, forced, low, high, stood, swept, turns, busy, left, dead, moves2, speed, air2, now["spins"], ball, floor,
-             steep, now["safe"], named, scene, usual, has_life, fights, lines, end, other_end) = given
+             steep, now["safe"], named, scene, usual, has_life, fights, lines, end, other_end, way, steep_x, half, fired) = given
             now["tags"] = tags
             for thing, at in ((own, (x, y)), (self.samus, (x2, y2))):
                 put(thing + 0x70, at[0])
@@ -215,10 +232,15 @@ class Original(ridley_ai.Original):
             for thing in (self.her_moves, self.ball):
                 uc.mem_write(thing + 0x81, bytes([air2]))
             put(self.ball + 0xA0, self.ground if floor else 0)
-            put(self.ball + 0xC0, bits(0.5), steep, 0)
+            put(self.ball + 0xC0, steep_x, steep, 0)
+            uc.mem_write(self.ball + 0x284, bytes([way]))
+            put(self.moves + 0x1BC, self.usual if usual else self.flying)
+            for each in (self.usual, self.flying):
+                put(each + 0x78, 0, 0, half, bits(10))
+            uc.mem_write(ai + 0xAD1, bytes([fired]))
             put(self.samus + 0x12C, self.her_life if has_life else 0)
             uc.mem_write(self.her_life + 0x50, b"\0")
-            put(ai + 0x8B8, word(NONE) + 4 if not named else self.name)
+            put(ai + 0x8B8, word(self.plain["air"] + 0x24) if named else word(NONE) + 4)
             now["collider"], now["deaf"] = self.usual if usual else self.flying, 0
             uc.mem_write(ai + 0xA5C, bytes([fights]))
             uc.mem_write(its + 0x99, bytes([1]))
@@ -227,7 +249,10 @@ class Original(ridley_ai.Original):
             put(ai + 0x4C, self.points, lines + 1)
             return []
         if what == "may":
-            name, stage, now["may"], least, hers = given
+            name, stage, now["may"], least, hers, has_shot, far = given
+            uc.mem_write(ai + 0xBE0 + 0x2A, bytes([has_shot]))
+            uc.mem_write(ai + 0xC98 + 0x2A, bytes([has_shot]))
+            put(ai + 0xCF8 + 0x30, far)
             at, _, may, *_, reach = ATTACKS[name]
             put(self.plain[name] + 0x88, least, hers)
             answer = call(may, ai + at, self.asks, stage) & 1
@@ -278,6 +303,10 @@ class Original(ridley_ai.Original):
             now["random"] = 2 * [given[1]]
             self.values(given[2:])
             call(0x3486AC, ai, given[0], self.says)
+            if given[0] in (8, 83):
+                found[f"event {given[0]}"] += "gives up\n" in host.out
+                found["fire on foot"] += any("starts attackground" in line for line in host.out)
+                found["fire in the air"] += any("starts attackair" in line for line in host.out)
             found["goes on"] += any("starts attack" in line or "starts Action" in line for line in host.out)
         elif what == "follows":
             now["random"] = 2 * [given[0]]
@@ -299,7 +328,7 @@ def requests(rng):
     u = lambda low, high: bits(rng.uniform(low, high))  # noqa: E731
     yield ("settings",)
     high = low = 0
-    for i in range(30000):
+    for i in range(40000):
         if rng.random() < 0.03 or not i:
             high, low = rng.uniform(300, 1200), rng.uniform(300, 900)
             yield ("numbers", bits(high), bits(low), *(u(0, 30) for _ in range(8)), u(0, 15), u(0, 1), u(0, 3000), u(0.5, 0.9), u(0.1, 0.7))
@@ -318,17 +347,17 @@ def requests(rng):
                a((0, 0, 1)), target, state, a((0, 1, 1, 2, 2)), a((2, 3)), bits(so_for), a((bits(-1), bits(whole), bits(whole), bits(whole), bits(whole))), a((0, 0, 0, 1)), time(), time(), time(),
                a((0, 0, 0, 1)), a((0, 0, 2, 3, 3, 4)), a((0, 0, 0, 1)), a((u(1, 3000), u(1, 20000))), a((0, 0, 0, 0, 0, 1)), a((0, 1, 1, 1, 2)), a((0, bits(0.1), u(0, 0.3), u(0, 900))), air, a((0, 0, 0, 1)),
                a((0, 1, 1)), a((0, 1, 1)), a((bits(0.7), bits(1), u(-1, 1), u(-1, 1))), a((0, 0, 1)), a((0, 0, 0, 1)), a((0, 0, 0, 0, 1)), a((0, 1)), a((0, 1, 1, 1, 1)), a((0, 1)), a((0, 1, 1, 2, 3)),
-               bits(x + a((-1, 1)) * a((99, 101, 700))), bits(x + a((-1, 1)) * a((99, 101, 700))))
+               bits(x + a((-1, 1)) * a((99, 101, 700))), bits(x + a((-1, 1)) * a((99, 101, 700))), a((1, 2, 2, 4)), a((bits(0.5), bits(0.96), bits(-0.96), bits(0.95), bits(-0.95), u(-1, 1))), a((bits(300), u(0, 3000), u(2000, 6000))), a((0, 0, 1)))
         what = a(("may", "may", "may", "begins", "ends", "is_down", "order", "comes_down", "steps", "steps", "steps", "steps", "stage", "event", "event", "follows", "follows"))
         often = a((0.1, 0.3))
         some = lambda draw: draw() if rng.random() < often else "-"  # noqa: E731
         distance = lambda: a((0, bits(-1), u(0, 900), bits(100)))  # noqa: E731
         says = lambda: (*(some(lambda: a((0, 1))) for _ in YES_OR_NO), *(some(lambda: a((-1 & 0xFFFFFFFF, 0, 1, 2))) for _ in range(2)), some(lambda: a((-1 & 0xFFFFFFFF, 0, 7))),  # noqa: E731
-                        "-" if rng.random() < 0.05 else a((bits(1), bits(1), bits(1), u(0, 1), 0, bits(-1))), *(some(distance) for _ in range(6)), a((1, 1, 1, 1, 1, 1, 1, 0, "-")), a((1, 1, 0, "-")))
+                        "-" if rng.random() < 0.05 else a((bits(1), bits(1), bits(1), u(0, 1), 0, bits(-1))), *(some(distance) for _ in range(6)), some(lambda: u(0, 1)), a((1, 1, 1, 1, 1, 1, 1, 0, "-")), a((1, 1, 0, "-")))
         if what == "may":
-            yield what, a(list(ATTACKS)), a((0, 1, 1, 2, 2)), a((0, 1, 1, 1, 1)), a((0, 0, 0, bits(-1), u(0, 3000))), a((0, 0, 0, bits(-1), u(0, 3000)))
+            yield what, a([*ATTACKS, "stomp", "stomp"]), a((0, 1, 1, 2, 2)), a((0, 1, 1, 1, 1)), a((0, 0, 0, bits(-1), u(0, 3000))), a((0, 0, 0, bits(-1), u(0, 3000))), a((0, 0, 1)), u(0, 900)
         elif what in ("begins", "ends"):
-            yield what, a(list(ATTACKS))
+            yield what, a([name for name in ATTACKS if name not in FIRE])
         elif what == "is_down":
             yield what, "landing"
         elif what == "order":
@@ -342,7 +371,10 @@ def requests(rng):
         elif what == "stage":
             yield what, rng.randrange(1 << 31)
         elif what == "event":                        # without a target the original's 11 reads through null
-            yield what, a((11, 11, 11, 181, 16)) if target else 181, rng.randrange(1 << 31), *says()
+            kind, given = a((11, 11, 11, *8 * [83], 8, 8, 8, 181, 16)) if target else a((181, 8, 83)), says()
+            if kind == 83:                           # without an action it plays the attack's own, which says which one it is
+                given = (*given[:-2], a((1, 0, "-", "-")), "-")
+            yield what, kind, rng.randrange(1 << 31), *given
         else:
             yield what, a((rng.randrange(1 << 31), 0x7FFF, 0)), *says()
 
@@ -366,7 +398,8 @@ def main():
     if ours.wait():
         raise SystemExit(f"our program stopped with {ours.returncode}")
     wanted = (*(f"{name} may {answer}" for name in ATTACKS for answer in (0, 1)), "goes first", "changes its way", "is forced up", "may walk again", "has to attackstomp", "has to attacktakeoff", "tells",
-              "plays airpresetchange", "plays presetchange", "goes on", "follows 0", "follows 1", "landing is_down")
+              "plays airpresetchange", "plays presetchange", "goes on", "follows 0", "follows 1", "landing is_down",
+              "event 8", "event 83", "fire on foot", "fire in the air")
     if rare := [each for each in wanted if found[each] < 40]:
         raise SystemExit(f"hardly any case of {rare}: {dict(found)}")
     print(", ".join(f"{n} {what}" for what, n in asked.items()))

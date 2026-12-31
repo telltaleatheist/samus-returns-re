@@ -183,6 +183,7 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassAlphaGiantElectricMineMovement*>(&part)) show_one(p->m_blast_radius);
     if (const auto* const p = dynamic_cast<const CCharClassDrivelStrongAcidBombMovement*>(&part)) std::printf(" %s %s", p->m_drool.c_str(), p->m_cloud.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassZetaFireBallMovement*>(&part)) std::printf(" %u", uint32_t(p->m_kind));
+    if (const auto* const p = dynamic_cast<const CCharClassRidleyFireSweepBallMovement*>(&part)) std::printf(" %s", p->m_shock_wave_effect.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassManicMinerBotRockMovement*>(&part)) std::printf(" %s %08x", p->m_burst_effect.c_str(), bits(p->m_bursts_above));
     if (const auto* const p = dynamic_cast<const CCharClassArachnusFireSplash*>(&part))
         show_one(p->m_blast_radius), show_one(p->m_spreads), show_one(p->m_spreads_to), show_one(p->m_spreads_for), show_one(p->m_burns_for);

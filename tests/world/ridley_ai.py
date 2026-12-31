@@ -244,11 +244,17 @@ class Original:
             host.out.append(f"answers {answer if answer == 7 else 0}\n")
             found[f"strikes {answer}"] += 1
         elif what == "asks":
+            attacks, sweep = self.part, host.allocate(0x40)
+            put(sweep + 0xC, its + (0x804, 0x774)[given[0] > 1])
+            put(attacks + 0xD0, sweep if given[0] else 0)
+            was = word(own + 0x190)
+            put(own + 0x190, attacks)
             call(0x5C3CD4, its, own, self.out, self.out + 4)
             host.out.append(f"distances {hexes(words(self.out, 2))}\n")
             host.out.append(f"turns by {name_at(call(0x5C3CA4, its, own))}\n")
             call(0x5C3D84, its, own, self.out)
             host.out.append(f"box {hexes(words(self.out, 6))}\n")
+            put(own + 0x190, was)
             host.out.append(f"by its speed {call(0x5B2944, ai)}\n")
         elif what == "chases":
             put(self.node + 0x18, *given[:7])
@@ -310,6 +316,8 @@ def requests(rng):
             yield what, bits(much), *map(bits, looks), bits(goal), u(-900, 3000), u(-50, 50), a((1, 1, 2, 3)), a((1, 2, 3, 6))
         elif what == "ends":
             yield what, u(0, 4)
+        elif what == "asks":
+            yield what, a((0, 1, 1, 2))              # his attack: none, the sweep of fire, another
         else:
             yield (what,)
 

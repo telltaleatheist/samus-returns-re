@@ -101,6 +101,11 @@ CAttackPreset_Default no_preset() {
     return its;
 }
 
+void take_in(Bounds3& box, const Vector3& at) {
+    box.least = {std::min(box.least.x, at.x), std::min(box.least.y, at.y), std::min(box.least.z, at.z)};
+    box.most = {std::max(box.most.x, at.x), std::max(box.most.y, at.y), std::max(box.most.z, at.z)};
+}
+
 void fill(CCharClassAttack& attack, const char* name, const char* action, CCharClassAttack::Flying flying, std::initializer_list<CAttackPreset_Default> stages) {
     attack.m_name = StringId(name), attack.m_action = StringId(action);
     attack.m_flying = flying;
@@ -160,12 +165,19 @@ void CCharClassRidleyAIComponent::after_reading() {
 void CCharClassRidleyAIComponent::add_attacks() {
     using enum CCharClassAttack::Flying;
     constexpr uint32_t kAnywhere = 0, kOnFloor = CAttackPreset_Default::kOnFloor;
+    fill(m_fire_balls_air, "FIREBALLSAIR", "attackfireballsair", kOnly, {preset_of(2, 1, kAnywhere), preset_of(2, 0.5f, kAnywhere), preset_of(2, 0.25f, kAnywhere)});
+    m_fire_balls_air.m_balls = CCharClassRidleyFireBallsAttack::Balls::kFive, m_fire_balls_air.m_speed = m_fire_balls_air_speed;
     fill(m_landing, "LANDING", "attacklandinginit", kOnly, {no_preset(), preset_of(2, 1, kOnFloor), preset_of(2, 1, kOnFloor)});
     m_landing.m_on_screen = false;
     fill(m_take_off, "TAKEOFF", "attacktakeoff", kNot, {no_preset(), preset_of(2, 1, kAnywhere), preset_of(2, 1, kAnywhere)});
     m_take_off.m_on_screen = false;
+    fill(m_fire_ball_ground, "FIREBALLSGROUND", "attackfireballsground", kNot, {no_preset(), preset_of(2, 1, kAnywhere), preset_of(2, 1, kAnywhere)});
+    m_fire_ball_ground.m_least_distance = 700;
+    m_fire_ball_ground.m_most_up = -1.3f, m_fire_ball_ground.m_most_down = 0.3f, m_fire_ball_ground.m_head_turned = -0.8f;
+    m_fire_ball_ground.m_balls = CCharClassRidleyFireBallsAttack::Balls::kOneBig, m_fire_ball_ground.m_speed = m_fire_balls_ground_speed;
     fill(m_swipe, "SWIPE", "attackswipe1", kNot, {no_preset(), preset_of(2, 1, kAnywhere), preset_of(2, 1, kAnywhere)});
     m_swipe.m_least_distance = -1, m_swipe.m_most_distance = 800;
+    fill(m_fire_sweep, "FIRESWEEP", "attackfiresweepside", kOnly, {no_preset(), no_preset(), preset_of(2, 1, kAnywhere)});
     fill(m_mega_swipe, "MEGASWIPE", "attackmegaswipe", kNot, {no_preset(), no_preset(), preset_of(2, 1, kAnywhere)});
     m_mega_swipe.m_least_distance = -1, m_mega_swipe.m_most_distance = 900;
     fill(m_stomp, "STOMP", "attackstompinit", kOnly, {preset_of(1, 1, kOnFloor), preset_of(1, 0.5f, kOnFloor), preset_of(1, 0.25f, kOnFloor)});
@@ -176,10 +188,10 @@ float CCharClassRidleyAIComponent::preset_from(int32_t preset) const { return pr
 
 Bounds3 CCharClassRidleyAIComponent::fight_box(const CEntity& own) const {
     Bounds3 box = CCharClassBossAIComponent::fight_box(own);
-    if (!flies(own)) return box;
-    const Vector3 at = own.place.place(), low{at.x, canonical(at.y - canonical(m_flies_at + 50.0f)), at.z};
-    box.least = {std::min(box.least.x, low.x), std::min(box.least.y, low.y), std::min(box.least.z, low.z)};
-    box.most = {std::max(box.most.x, low.x), std::max(box.most.y, low.y), std::max(box.most.z, low.z)};
+    const Vector3 at = own.place.place();
+    if (flies(own)) take_in(box, {at.x, canonical(at.y - canonical(m_flies_at + 50.0f)), at.z});
+    const auto* const attacks = dynamic_cast<const CAIAttackComponent*>(own.way(Way::kAIAttack));
+    if (attacks && attacks->m_attack && attacks->m_attack->m_its == &m_fire_sweep) take_in(box, {at.x, canonical(at.y + 600.0f), at.z});
     return box;
 }
 
@@ -199,7 +211,10 @@ void CRidleyAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     CBossAIComponent::take_settings(its, its_own);
     const auto* const own = dynamic_cast<const CCharClassRidleyAIComponent*>(its);
     const auto add = [this](CAttack& attack, const CCharClassAttack* of) { m_attacks.append(&attack), attack.take_settings(of); };
+    add(m_fire_balls_air, own ? &own->m_fire_balls_air : nullptr);
+    add(m_fire_ball_ground, own ? &own->m_fire_ball_ground : nullptr);
     add(m_swipe, own ? &own->m_swipe : nullptr);
+    add(m_fire_sweep, own ? &own->m_fire_sweep : nullptr);
     add(m_mega_swipe, own ? &own->m_mega_swipe : nullptr);
     add(m_stomp, own ? &own->m_stomp : nullptr);
     add(m_landing, own ? &own->m_landing : nullptr);
@@ -237,7 +252,7 @@ void CRidleyAIComponent::renew() {
     CBossAIComponent::renew();
     m_moves_so_for = 0, m_is_to_for = -1.0f, m_forced_up = false;
     m_target_low_for = m_target_high_for = m_target_stands_for = 0;
-    m_has_swept = m_stage_was_seen = false, m_shown_for = -1.0f;
+    m_has_swept_fire = m_has_swept = m_stage_was_seen = false, m_shown_for = -1.0f;
     m_shown_loss = 0;
     for (auto& each : m_colors) std::fill(std::begin(each), std::end(each), 0.0f);
     m_cries_again_in = m_flashes_for = m_flashed_for = 0;
@@ -343,12 +358,15 @@ void CRidleyAIComponent::step_abuse() {
 
 void CRidleyAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool) const {
     List<CAttack*>& may = asked.m_may;
-    CAttack** const first = std::find_if(may.begin(), may.end(), [this](const CAttack* each) { return each == &m_landing || each == &m_take_off; });
-    if ((preset == 1 || preset == 2) && may.size() > 1 && first != may.end()) {
+    const auto goes_first = [&may](const auto& which) {
+        CAttack** const first = may.size() > 1 ? std::find_if(may.begin(), may.end(), which) : may.end();
+        if (first == may.end()) return;
         CAttack* const only = *first;
         may.clear();
         may.append(only);
-    }
+    };
+    if (preset == 1 || preset == 2) goes_first([this](const CAttack* each) { return each == &m_landing || each == &m_take_off; });
+    if (preset == 2 && !m_has_swept_fire) goes_first([this](const CAttack* each) { return each == &m_fire_sweep; });
     order_varied(asked, preset, 1, 4);
 }
 
@@ -420,7 +438,9 @@ void CRidleyAIComponent::happened(int16_t kind, NamedValues* arguments) {
         for (int i = 0; drawn && i < 2; ++i) drawn->change_mix_color(kShowsLoss[i], 0, m_colors[i], kFades);
     }
     if (kind == 2) m_shown_for = 0, g_game->ease_speed(0.2f, 0);   // 0x004212AC
+    if (kind == 8) stomp_at_end();
     if (kind == 11 && arguments) follow_up(*arguments);
+    if (kind == 83 && arguments) shoot_after(*arguments);
     if (kind == 181) go_over_to(State::kFlying);
     if (kind != 157) return;                         // his turn is over: he looks straight to his side
     entity->place.take_angles({0, entity->place.angles().y > 0 ? kSide : -kSide, 0});
@@ -443,6 +463,41 @@ void CRidleyAIComponent::follow_up(NamedValues& arguments) {
     const CLifeComponent* const life = target ? life_of(*target) : nullptr;   // FIX (A): without a target the original reads through null
     const bool is_fast = *fast.c_str() && life && !life->cannot_be_hurt();
     if (auto* const attacks = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack))) attacks->start_attack(-1.0f, StringId((is_fast ? fast : action).c_str()), kOnlyAfter, true, frame);
+}
+
+void CRidleyAIComponent::shoot_after(NamedValues& arguments) {
+    static const StringId kAction("Action"), kChance("Probability"), kLeast("Check Player Min Distance"), kLeastToEnd("Check NavPath Min Distance"), kBlend("Blend Time");
+    const CEntity* const target = target_of(*entity);
+    auto* const attacks = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack));
+    if (!target || !attacks) return;
+    String action;
+    float chance = 0, least = 0, least_to_end = 0, blend = -1.0f;
+    arguments.get(kAction.hash(), &action);
+    arguments.get(kChance.hash(), &chance);
+    arguments.get(kLeast.hash(), &least);
+    arguments.get(kLeastToEnd.hash(), &least_to_end);
+    arguments.get(kBlend.hash(), &blend);
+    if (!(chance > drawn())) return;
+    const CMovementComponent* const moves = movement_of(*entity);
+    if (!moves) return;                              // FIX (A): the original reads through null
+    const float here = entity->place.place().x, there = target->place.place().x, looks = moves->look.x, turned = entity->place.angles().y;
+    if (!(looks > 0 && turned > 0 && there > here) && !(looks < 0 && turned < 0 && there < here)) return;
+    if (least > 0 && !(std::fabs(canonical(there - here)) > least)) return;
+    if (least_to_end > 0 && !(std::fabs(canonical((turned > 0 ? m_room.most.x : m_room.least.x) - here)) > least_to_end)) return;
+    attacks->end_attack();
+    const CEnemyMovement* const walks = enemy_movement_of(*entity);
+    attacks->begin(blend, walks && walks->state == State::kWalking ? &m_fire_ball_ground : &m_fire_balls_air, kOnlyAfter, StringId(action.c_str()), -1);
+}
+
+void CRidleyAIComponent::stomp_at_end() {
+    constexpr float kRoom = 25.0f;
+    const auto* const moves = dynamic_cast<const CCharacterMovement*>(entity->way(Way::kEnemyMovement));
+    auto* const attacks = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack));
+    if (!target_of(*entity) || !moves || !attacks) return;
+    const float behind = entity->place.angles().y > 0 ? m_room.least.x : m_room.most.x;
+    if (canonical(moves->half_side() + kRoom) < std::fabs(canonical(behind - entity->place.place().x))) return;
+    attacks->end_attack();
+    attacks->begin(-1.0f, &m_stomp, kOnlyAfter, StringId(""), 0);
 }
 
 bool CRidleyAIComponent::goes_by_motion_speed() const {

@@ -59,9 +59,11 @@ struct Ridley : CRidleyAIComponent {
 struct Part : CRidleyAttackComponent {
     bool may_start(const StringId&, uint32_t) const override { return true; }
     bool start_attack(float seconds, const StringId& action, uint32_t flags, bool keeps, int32_t frame) override {
+        if (!*action.c_str()) return false;
         std::printf("starts %s %d %u %x %d\n", action.c_str(), flags, uint32_t(frame), bits(seconds), keeps);
         return false;
     }
+    void end_attack() override { std::puts("gives up"); }
 };
 struct Moves : CEnemyMovement {
     bool turn_round(bool only_after) override { return std::printf("turns %d\n", only_after), true; }
@@ -74,6 +76,9 @@ void say(const char* name, const CCharClassRidleyAttack& its) {
     for (const float each : {its.m_after_2C4, its.m_near_enough, its.m_after_2C8, its.m_after_2CC, its.m_electrified_for, its.m_after_fight_began}) std::printf(" %x", bits(each));
     std::printf(" %x", uint32_t(its.m_left_out));
     for (const float each : {its.m_most_height, its.m_least_distance, its.m_most_distance, its.m_after_hold, its.m_least_to_edge, its.m_target_least_to_edge}) std::printf(" %x", bits(each));
+    if (const auto* const balls = dynamic_cast<const CCharClassRidleyFireBallsAttack*>(&its))
+        std::printf(" %x %x %x %x %x", bits(balls->m_most_up), bits(balls->m_most_down), bits(balls->m_head_turned), uint32_t(balls->m_balls), bits(balls->m_speed));
+    if (const auto* const sweep = dynamic_cast<const CCharClassRidleyFireSweepAttack*>(&its)) std::printf(" %x %x", uint32_t(sweep->m_least_sweeps), uint32_t(sweep->m_most_sweeps));
     std::puts("");
     for (int32_t i = 0; const auto* const each = dynamic_cast<const CAttackPreset_Default*>(its.preset(i)); ++i) {
         std::printf("  %d %d %d", each->m_enabled, each->m_looks_to_target, each->m_looks_away);
@@ -88,7 +93,7 @@ void read_values(Words& words, NamedValues& values) {
         if (const std::string word = words.word(); word != "-") values.set(StringId(each), word != "0");
     for (const char* const each : {"Behavior Preset Min", "Behavior Preset Max", "Frame"})
         if (const std::string word = words.word(); word != "-") values.set(StringId(each), int32_t(std::stoul(word, nullptr, 16)));
-    for (const char* const each : {"Probability", "Check Player Max Distance", "Check Player Min Distance", "Check Player Max Up Distance", "Check Player Min Up Distance", "Check NavPath Max Distance", "Check NavPath Min Distance"})
+    for (const char* const each : {"Probability", "Check Player Max Distance", "Check Player Min Distance", "Check Player Max Up Distance", "Check Player Min Up Distance", "Check NavPath Max Distance", "Check NavPath Min Distance", "Blend Time"})
         if (const std::string word = words.word(); word != "-") values.set(StringId(each), std::bit_cast<float>(uint32_t(std::stoul(word, nullptr, 16))));
     if (const std::string word = words.word(); word != "-") values.set(StringId("Action"), word != "0" ? "Action" : "");
     if (const std::string word = words.word(); word != "-") values.set(StringId("Action Fast"), word != "0" ? "ActionFast" : "");
@@ -130,7 +135,7 @@ int main() {
     his = new CEntity, hers = new CEntity;
     his->on = hers->on = true, his->waits_for_group = hers->waits_for_group = false;
     Settings& settings = *new Settings;
-    settings.m_presets = 3;
+    settings.m_presets = 3, settings.m_least_chase = settings.m_most_chase = 0;
     Ridley& ai = *new Ridley;
     ai.take_settings(&settings, false);
     ai.m_placeholder = false;
@@ -153,8 +158,13 @@ int main() {
     auto& ground = *new Collider;
     ai.m_usual = &usual, ai.m_flying = &flying;
 
-    struct Row { const char* name; CRidleyAttack& attack; CCharClassRidleyAttack its; };
-    Row rows[] = {{"landing", ai.m_landing, {}}, {"takeoff", ai.m_take_off, {}}, {"swipe", ai.m_swipe, {}}, {"mega", ai.m_mega_swipe, {}}, {"stomp", ai.m_stomp, {}}};
+    struct Row { const char* name; CRidleyAttack& attack; CCharClassRidleyAttack& its; };
+    CCharClassRidleyAttack plain[5];
+    CCharClassRidleyFireBallsAttack balls[2];
+    CCharClassRidleyFireSweepAttack sweep;
+    Row rows[] = {{"air", ai.m_fire_balls_air, balls[0]}, {"ground", ai.m_fire_ball_ground, balls[1]}, {"sweep", ai.m_fire_sweep, sweep}, {"landing", ai.m_landing, plain[0]}, {"takeoff", ai.m_take_off, plain[1]}, {"swipe", ai.m_swipe, plain[2]},
+                  {"mega", ai.m_mega_swipe, plain[3]}, {"stomp", ai.m_stomp, plain[4]}};
+    balls[0].m_flying = sweep.m_flying = CCharClassAttack::Flying::kOnly, balls[1].m_flying = CCharClassAttack::Flying::kNot;
     for (Row& each : rows) {
         each.its.m_on_screen = each.its.m_after_pause = false;
         each.its.m_name = StringId("NAMED"), each.its.m_action = StringId((std::string("attack") + each.name).c_str());
@@ -172,8 +182,9 @@ int main() {
         const auto done = [] { std::puts("."), std::fflush(stdout); };
         if (what == "settings") {
             Settings fresh;
+            fresh.m_fire_balls_air_speed = 1300, fresh.m_fire_balls_ground_speed = 2100;
             fresh.add_attacks();
-            say("landing", fresh.m_landing), say("takeoff", fresh.m_take_off), say("swipe", fresh.m_swipe), say("mega", fresh.m_mega_swipe), say("stomp", fresh.m_stomp);
+            say("air", fresh.m_fire_balls_air), say("ground", fresh.m_fire_ball_ground), say("sweep", fresh.m_fire_sweep), say("landing", fresh.m_landing), say("takeoff", fresh.m_take_off), say("swipe", fresh.m_swipe), say("mega", fresh.m_mega_swipe), say("stomp", fresh.m_stomp);
             done();
             continue;
         }
@@ -215,6 +226,10 @@ int main() {
             ai.m_path.clear();
             for (uint32_t i = 0; i <= lines; ++i) ai.m_path.add({i == 0 ? end : i == lines ? other_end : 1.0f, 0}, GroundPath::Of::kWall);
             input.ignore_all(false, false);
+            ball.moves_as = BallWay(words.next()), ball.kept_touch.m_contact.m_normal.x = words.real();
+            const float half = words.real();
+            for (Collider* const each : {&usual, &flying}) each->m_bounds = {{0, 0}, {half, 10}}, each->m_bounds_are_old = false;
+            ai.m_has_swept_fire = words.next();
             done();
             continue;
         }
@@ -224,10 +239,11 @@ int main() {
             ai.m1A0 = words.next();
             Row& its = row(name);
             its.its.m_least_to_edge = words.real(), its.its.m_target_least_to_edge = words.real();
+            ai.m_fire_balls_air.m_has_shot = ai.m_fire_ball_ground.m_has_shot = words.next(), ai.m_fire_sweep.m_far = words.real();
             AttackAsked asked;
             asked.m_own = his;
             std::printf("may %d\n", its.attack.may_be_chosen(asked, stage));
-            if (name == "landing" || name == "stomp") {
+            if (name != "takeoff" && name != "swipe" && name != "mega") {
                 float least = 0, most = 0;
                 its.attack.distances(0, &least, &most);
                 std::printf("distances %x %x\n", bits(least), bits(most));

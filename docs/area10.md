@@ -10,7 +10,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 ## In short
 
-**Nobody can finish the game yet.** Ridley comes, stomps and swipes and can be hurt, but his other attacks are missing and he can't be beaten. Most of the scenes are missing too. That is some 152 KB of the original's code.
+**Nobody can finish the game yet.** Ridley comes, stomps, swipes and shoots fire and can be hurt, but his tail and his grab are missing and he can't be beaten. Most of the scenes are missing too. That is some 145 KB of the original's code.
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
@@ -197,7 +197,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 15 | Ridley, first part: `ridley1`, settings, AI, the two chases, his touch, what hurts him ([ridley.md](ridley.md)) | he comes, flies and is hurt | **done**, 10.1 | 8 | 14 |
 | 16 | Ridley: what his attacks share and which comes next; landing, take-off, the swipes, the stomp ([ridley.md](ridley.md)) | each one hits her, and he comes to the ground | **done**, 14.5 | 5 | 15 |
 | 16b | Ridley: the tail, in its four ways | each one hits her | 3.5 | 3 | 16 |
-| 17 | Ridley: the balls and the sweep of fire | each one hits her | 6.6 | 5 | 16 |
+| 17 | Ridley: the balls and the sweep of fire ([ridley.md](ridley.md), "His fire") | each one hits her | **done**, 6.6 | 5 | 16 |
 | 18 | Ridley: the grab, and the Baby that drains him; `ridleydrained` | all four takes | 2.4 and part of the AI | 5 | 11, 16 |
 | 19 | Ridley: the change from part to part, with the cameras, `ridley2`, `ridley3` and `ridley4`; the whole fight played | he is beaten | 3.3 and part of the AI | 3 | 16 to 18 |
 | 20 | the credits, first part: the mode, the names, how START ends them ([game-object.md](game-object.md), "CREDITS") | they run through and end, and what comes next is asked for | **done**, 13.1 | 5 | |
