@@ -68,7 +68,7 @@ character asks for it, and doesn't on the ground.
 | +0x244 to +0x290 | the registered numbers: speeds of a jump, time after a ledge in which one still can jump, and so on | 0x2C7580 |
 | +0x2B4 | the buttons' messages of this step | 0x2C50B8 |
 | +0x340 | the name of the collider that can be hit now: standing, running, crouching or in a spin | 0x2CA9B4 |
-| +0x350 | one more contact that is kept: a wall beside her | 0x2C9384, 0x2C7B54 |
+| +0x350 | the wall beside her that she touched in the last step (`m_wall`) | 0x2C9384, 0x2C7B54 |
 | +0x74C | how she moves: as usual, from the Grapple Beam, or hanging from an edge ("Samus hangs from an edge"); +0x754 is the one now | 0x6A9D88, 0x2CB7B0 |
 
 ## A step
@@ -87,7 +87,7 @@ The step is 0x2C6478 (1,860). In its order:
 | 0x2C50B8 | the buttons and the stick, below | 1,448 |
 | 0x2C5A64, 0x2CA810 | times: of a spin jump, a rise, a fall; the greatest height | 1,140 |
 | 0x2C8418 | in the air: sideways speed from the stick | 544 |
-| 0x2C4AD4 | not read. It is also called from the test for a gap to climb into (0x2C7B54) | 936 |
+| 0x2C4AD4 | she turns round at once (`turn_round`). It is also called from the test for a gap to climb into (0x2C7B54) | 936 |
 | 0x2C89AC | on the ground: "relax" or "run" when an action lets her choose (tag "Force Default Action") | 1,180 |
 | 0x2C5E70 | looks for a wall to jump off | 1,544 |
 | 0x2C8230 | a spin jump ends when her gun has been in one of its states (2, at +0xB0) for longer than a set time. It asks the gun, not the aim | 252 |
@@ -130,7 +130,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **An action can say otherwise** of gravity (0x5A9F44, "Tweak Gravity") and of how the air slows her when no way is asked for (0x5AA040, "Tweak Air Friction"). In a spin she keeps 600 units per second to the side.
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
-**Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), and
+**Left out by name:** 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), and
 0x2DD7F4 and 0x2DDD08 (round ground), the factor on the fastest fall (at 0x2C69B4),
 the dust of landing (in 0x2CC62C), and being put on the ground (0x2C5660, 0x2C4318, 0x2C4920). The blocks that break under her weight, and those that she breaks by touching them:
 [blocks.md](blocks.md), "Under Samus" and "The Screw Attack".
@@ -159,9 +159,23 @@ the dust of landing (in 0x2CC62C), and being put on the ground (0x2C5660, 0x2C43
 - **The stick does nothing** (+0x2E8, 0x5AA430) until she has gone down for 0.06 seconds, and until then she keeps looking away from the wall, whatever way is asked for (+0x2E9, 0x5AA020).
 - **Oil** (0x2CBEF0 to 0x2CBFF8, left out): a press shows an effect and is heard, and she doesn't jump.
 
-**Left out by name:** climbing into a gap (0x2C7B54), her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
+**Left out by name:** her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
 "Where she aims"). With the Screw Attack a spin jump and a Space Jump each draw from the shared random sequence for
 their sound (0x2CBD10, 0x2CC1C4). For the spin it changes nothing: both of its sounds are the same file.
+
+### She jumps at a low gap
+
+**The jump button into a gap that only the ball fits** (0x2C7B54, `find_gap`): instead of the jump she climbs in and is the ball inside. The game asks this before anything else that a press does, so "Ignore Jump" doesn't forbid it. All of this has to hold:
+
+- a way is asked for, she is on the ground, her action doesn't say "Hang", she isn't in the free aim, and nobody holds her;
+- **she stands at a wall on that side** (`stands_at_wall`): she touched it in the last step, within the height of her collider, its normal more than 0.9 to the side; or she has come to rest, and her collider moved 30 that way (from 1 behind her) meets one. By the second she may be a little away from it. If she looks the other way she is turned round at once, unless her action turns her anyway: then it counts only if she will look there when it ends (0x345280);
+- she has the Morph Ball;
+- **the ball has room** at the end of "climb1m2mb" and half the way across, as for a climb; if not, at those of "climb2m2mb", and there is an edge there that she could hang from (0x2C4338). The animations' own motion says how high that is: a gap whose floor is one block up, or two. The edge must be the level's: beside a block or a thing that stands there the higher one is refused;
+- **she herself has no room there**, with her collider as it is, at the end or half the way back. Otherwise she just jumps.
+
+Then her speed goes and the action begins as when she becomes the ball in any other way (0x2CA734). Both take 14 frames, and carry her 92 ahead and 16 or 116 up.
+
+**In the game's levels** there are hundreds of such places. In all 17 levels she was put before 412 low gaps that a program found in their collision files, with room for her outside, and pressed the button. She went in at 247, each time as the ball, and could move on. At 146 of the others a block or a thing stood in the gap or where she was put; of the 19 left, five were looked at, and at each something was in the way or she was before it in the wrong state. That covers both heights, gaps that end one block in, water (there it takes longer, as all she does), and having the Space Jump, the Screw Attack and the High Jump Boots.
 
 ## Samus hangs from an edge
 
@@ -343,7 +357,7 @@ Checked by `samus_locks` and `samus_locks_in_first_level` against the original, 
 
 ### What the ball needs
 
-Ported is the way there and back, below, the ball while it rolls, and the Spider Ball. Bombs are in [shots.md](shots.md), "The ball's bombs". Not ported: the Spider Boost, climbing into gaps, and becoming the ball by a hit.
+Ported is the way there and back, below, the ball while it rolls, and the Spider Ball. Bombs are in [shots.md](shots.md), "The ball's bombs". Not ported: the Spider Boost, and becoming the ball by a hit.
 Sizes are bytes of the original's code.
 
 - **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air by the same asking or the free aim's button (+0x2D4, left out). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on
@@ -355,8 +369,7 @@ Sizes are bytes of the original's code.
   (440): how the two colliders lie to each other. Ported.
 - **A place with room near one**, 0x5AF6BC (1,092, table +0xD4, three tries), ported. Called in the change of players (0x1EB654 and 0x1EB780, in 0x1EB4AC) and where a character takes another collider (0x185860, in 0x185804, which the ball's own code
   uses at 0x33D1DC). So it belongs to the ball, not to climbing. Three more calls through +0xD4 (0x3A056C, 0x519C78, 0x4A85F4) weren't looked into.
-- **Climbing into gaps**, 4.0 KB: 0x2C7B54 (1,756), 0x2C4338 (1,512; hanging calls it too, 0x36E6F0 and 0x36EAE8), 0x5AA1E0 (592; also 0x2C8EF4, 0x3BB4A8) and 0x5AFB00 (284; also 0x398514, 0x399A7C), the last three ported. It ends as the ball,
-  by "climb1m2mb" and "climb2m2mb", so it comes after it.
+- **Climbing into gaps**, 4.0 KB: 0x2C7B54 (1,756), 0x2C4338 (1,512; hanging calls it too, 0x36E6F0 and 0x36EAE8), 0x5AA1E0 (592; also 0x2C8EF4, 0x3BB4A8) and 0x5AFB00 (284; also 0x398514, 0x399A7C), all ported: "She jumps at a low gap", above.
 - **The ball's own movement**: 99 functions, 51 KB, nearly all between 0x337970 and 0x343A1C. It moves in one of five ways (+0x284): 1 rolls; 2, 4 and 5 are the Spider Ball, on a surface, on oil and on something
   round that turns; 3 flies off by the Spider Boost. **Plain rolling reaches about 21 KB of it**, below, 4 KB of that to make it. Another 25 functions, 5 KB, from 0x33629C to 0x337450 aren't called from there: a neighbor's.
 
@@ -591,7 +604,7 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 | 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C5A64 | 5.0 | written | |
 | 9 | she jumps off walls | 0x2C5E70, 0x5AA020, 0x6B9EF0, 0x6B9D5C | 1.7 | written | |
 | 10 | she crouches and stands up | 0x2C984C, 0x2C6C1C | 1.9 | written | |
-| 11 | she turns into the ball, and it rolls | see "What the ball needs" | 6.6, and the ball's own movement | written; climbing into gaps isn't | 10 |
+| 11 | she turns into the ball, and it rolls | see "What the ball needs" | 6.6, and the ball's own movement | written | 10 |
 
 **A capsule is two circles and a box** (0x53B1DC, 0x53AACC), so a capsule's sums needed every one of a circle's: story 7 came with Samus's own shape.
 
@@ -639,6 +652,8 @@ After these: the grapple, water, being hit, the ball
 - `samus_low_edges`: thrown at the corners of drawn ground in one collider, as a level has it, her feet about as high as they are, in no boss's fight or one of three. Then 0x2C8EF4 and 0x36E3D4 are called by themselves, with numbers near each border and with
   one that is no number at every compare that one can reach. Replaced in the original: which block is at a touch (0x5B4B04: none).
 - `samus_low_edges_in_first_level`: the same at that level's square corners, with her own files.
+- `samus_gaps`: beside drawn blocks as high as the two climbs go, or not quite, with a ceiling over them that leaves room for the ball, for her, or for nobody, some ending right behind; she runs or stands there, looks either way, and the button is pressed. With and without the item, held, hanging, in the free aim. How often each reason was come to is counted.
+- `samus_gaps_in_area1`: the same at that level's 31 low gaps that have room for her outside, with her own files, so with the two climbs' own motions.
 - `samus_aims_in_first_level`: the same with her own files, without the gun's fields. There "front" and "Default" often name one file; the original keeps an object for each, and passes over from one to the other.
 - `samus_aims_freely`: the same with L held for long stretches and drawn free sticks, standing, crouching, hanging and in the air, and leaving each. Also replaced there: her model brought up to date at once (0x1D42CC). Never come to: the lock's part of 0x5A72A8, what is near her aim (`near_aims` has it),
   and the instructions of 0x2A1C5C, 0x5A7B7C and 0x29F244 for them.

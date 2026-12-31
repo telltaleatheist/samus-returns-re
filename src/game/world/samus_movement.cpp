@@ -211,6 +211,7 @@ void CSamusMovement::take_step(float delta) {
     }
     speed.y = !(down < speed.y) ? down : !(speed.y < rising) ? rising : speed.y;
     frame.go(entity->actor_class->scale, speed, added);
+    m_wall = {};
     m_at_low_edge = false;
     if (moves && !goes_through_all() && !action_has(*entity, "Hang")) move_through_level(frame);   // the last two are vtable +0x80, 0x002C5DC4
     find_ground_height(frame);
@@ -310,7 +311,7 @@ void CSamusMovement::end_spin_by_gun(float delta) {
     speed = {0, 0, 0};
 }
 
-// Left out: climbing into a gap as a ball (0x002C7B54), the other button in a spin (+0x2C2) and the other stick.
+// Left out: the other button in a spin (+0x2C2) and the other stick.
 void CSamusMovement::ask_by_input() {
     constexpr float kLeast = 0x1.0624dep-10f;        // 0.001
     constexpr int32_t kToRun = 0x3EC3EF15;           // on the ground, the sine of 22.5 degrees: steeper than that she only looks there
@@ -337,7 +338,11 @@ void CSamusMovement::ask_by_input() {
     }
     m_hears.m_messages.clear();
     ask_to_go(to, to_side ? &to : nullptr, much);
-    if (pressed && !action_has(*entity, "Ignore Jump") && !gives_way(kept_touch)) jump();
+    if (pressed) {
+        static const StringId kOneUp("climb1m2mb"), kTwoUp("climb2m2mb");
+        if (const Gap gap = find_gap(); gap != Gap::kNone) begin_ball(*animation_of(*entity), gap == Gap::kOneUp ? kOneUp : kTwoUp, 0);
+        else if (!action_has(*entity, "Ignore Jump") && !gives_way(kept_touch)) jump();
+    }
     count_pushes_down(now);
 }
 
@@ -900,9 +905,9 @@ bool CSamusMovement::touched(const Touch& touch, const MoveRound& round) {
             state.m_carried_speed = {0, 0, 0};
         }
     }
-    // Left out: a wall beside her is remembered for a jump off it (+0x350).
     const Vector3& normal = touch.m_contact.m_normal;
     if (in_air && whole(normal.y) > whole(0.001f) && whole(std::abs(normal.x)) > whole(0.85f)) kept_side = -normal.x, kept_side_seconds = 0.05f;
+    if (whole(normal.x) > 0x3F666666 || std::bit_cast<uint32_t>(normal.x) > 0xBF666666) m_wall = touch;   // 0.9
     return true;
 }
 

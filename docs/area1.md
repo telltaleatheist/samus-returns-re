@@ -12,7 +12,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 
 **Nothing stops the way:** it was walked from the title to Area 2. The Spider Ball isn't needed to get to `LE_SaveStation004`: with the Ice Beam a chute leech that is frozen in the air is a step up a shaft that jumps don't climb. The walk used it for the rest, from `Alpha_004` to the drained pool; whether that can be done without it wasn't tried.
 
-**One thing makes it poorer:** Samus doesn't turn into the ball by jumping at a low gap (0x2C7B54, MSR-445). The tunnel to the Teleport Station lies a little higher than the ball gets by itself, so for now she has to be lifted into it by a bomb of her own.
+**The tunnel to the Teleport Station** lies two blocks up: she jumps at it and is the ball inside ([movement.md](movement.md), "She jumps at a low gap"). The walk below was made before that was ported, and used a bomb of her own to get in.
 
 ## On foot
 
@@ -107,7 +107,7 @@ Ported: [ai.md](ai.md), "The tsumuri", and [attacks.md](attacks.md), "The tsumur
 
 ## The Spider Ball
 
-Ported but for its sounds: [movement.md](movement.md), "The Spider Ball". Climbing into a gap as a ball (0x2C7B54, 1.7 KB) is apart from it.
+Ported but for its sounds: [movement.md](movement.md), "The Spider Ball". Jumping into a gap as a ball (0x2C7B54) is apart from it, and ported too: "She jumps at a low gap" there.
 
 ## Things
 

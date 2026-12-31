@@ -239,7 +239,7 @@ class Original(movements.Original):
     def may_hang(self):
         """Edges hold her, and no boss is fought (0x76F228)."""
         for at, text in ((0x7084AC, b"hanginit"), (0x7084B0, b"hanginitback"), (0x769AB4, b"hangshotfireinit"), (0x769AB8, b"hang2fall"), (0x70849C, b"Hang Shot"),
-                         (0x707FAC, b"Cant Fire"), (0x707F10, b"blockhang"), (0x7088A8, b"meleehang"), (0x708354, b"FullBody"), (0x708418, b"Grapple"), (0x708540, b"Ignore Climb"), (0x7084A4, b"hangclimb"), (0x7084A8, b"hangclimb2mb"), (0x7084BC, b"hangshotend"), (0x708B40, b"queen"), (0x7089C4, b"manicminerbot"), (0x708158, b"DC_RootMotion")):
+                         (0x707FAC, b"Cant Fire"), (0x707F10, b"blockhang"), (0x7088A8, b"meleehang"), (0x708354, b"FullBody"), (0x708418, b"Grapple"), (0x708540, b"Ignore Climb"), (0x7084A4, b"hangclimb"), (0x7084A8, b"hangclimb2mb"), (0x708008, b"climb1m2mb"), (0x70800C, b"climb2m2mb"), (0x7084BC, b"hangshotend"), (0x708B40, b"queen"), (0x7089C4, b"manicminerbot"), (0x708158, b"DC_RootMotion")):
             guest.new_name(at, text)
         guest.uc.mem_write(self.game + 0x12E, b"\1")
         guest.put(0x76F228, self.room("bosses", 0x98))
@@ -854,8 +854,9 @@ HANGING = ["hanginit", "hanginitback", "hang", "hang2fall", "hangclimb", "hangsh
            "hangaimend", "fallanalog"]
 
 
-CLIMBS = "climbs.bcskla"
-CLIMBING = "hangclimb", "hangclimb2mb", "borderup"
+turning = lambda rng: 0   # noqa: E731  the flag with which an action turns her, in "gaps"
+CLIMBS, CLIMBS_LOW = "climbs.bcskla", "climbslow.bcskla"
+CLIMBING = "hangclimb", "hangclimb2mb", "borderup", "climb1m2mb", "climb2m2mb"
 
 
 def a_hanging_action(rng, text):
@@ -869,8 +870,8 @@ def a_hanging_action(rng, text):
     rows = [struct.pack("<I", 1) + trees.text(key) + struct.pack("<2i", *((0, frames) if rng.random() < 0.8 else (0, rng.randrange(1, frames)))) + values() for key, chance in its.items() if rng.random() < chance]
     repeats = text in ("relax", "run", "crouch", "fall", "hang")
     follows = "" if repeats or text == "borderup" and rng.random() < 0.7 else rng.choice(("relax", "fall")) if text in CLIMBING else "hang" if hangs and rng.random() < 0.9 else "fall"
-    return struct.pack("<H6B", frames, len(rows), 0, 0, 0, 0, 0) + trees.text(text) + trees.text(CLIMBS if text in CLIMBING and rng.random() < 0.9 else rng.choice(actions.PLAYED)) + trees.text(follows) + \
-        struct.pack("<Ii2f", int(repeats) | 4, 2 if hangs or text.startswith("spin") else 0, rng.choice((0.0, 0.12)), -1.0) + b"".join(rows)
+    return struct.pack("<H6B", frames, len(rows), 0, 0, 0, 0, 0) + trees.text(text) + trees.text((CLIMBS_LOW if text == "climb1m2mb" else CLIMBS) if text in CLIMBING and rng.random() < 0.9 else rng.choice(actions.PLAYED)) + trees.text(follows) + \
+        struct.pack("<Ii2f", int(repeats) | 4 | turning(rng), 2 if hangs or text.startswith("spin") else 0, rng.choice((0.0, 0.12)), -1.0) + b"".join(rows)
 
 
 FREELY = ["fallanalog", "hanganalog", "crouchanalogwide", "relaxanalogwide", "relaxanalogwideturn", "fallanaloginvert", "hangaimend", "crouchshot", "relaxshot"]
@@ -1194,7 +1195,7 @@ def drawn(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=Fals
 
 # --- the player's own -----------------------------------------------------------------------------------------------------------------
 
-def in_first_level(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=False, fires=False, hangs=False, low_edged=False):
+def in_first_level(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=False, fires=False, hangs=False, low_edged=False, gaps=False):
     import packs
     import re
     rom, its = packs.RomFs(os.environ["MSR_DUMP"]), {}
@@ -1207,18 +1208,22 @@ def in_first_level(rng, jumps=False, walls_too=False, low=False, aimed=False, fr
     def file(path):
         return its[guest.hash_of(path.encode())]
     hers = "actors/characters/samus/"
-    actor, walls = file(hers + "charclasses/samus.bmsad"), file("maps/levels/c10_samus/s000_surface/s000_surface.bmscd")
+    actor, walls = file(hers + "charclasses/samus.bmsad"), file("maps/levels/c10_samus/{0}/{0}.bmscd".format("s010_area1" if gaps else "s000_surface"))
     group = actions.GROUP.search(actor)
     animations = {each: file(each) for each in sorted({each.decode() for each in re.findall(rb"[\w/.\-]+\.bcskla", actor)})
-                  if re.match(r"(relax|run|fallend|crouch|walk|jump|spin|fall|turn|hang|meleehang|blockhang|border)" if aimed else r"(relax|run|fallend|crouch|walk|jump|spin|fall)" if jumps or walls_too or low else
+                  if re.match(r"(relax|run|fallend|crouch|walk|jump|spin|fall|turn|hang|meleehang|blockhang|border|climb)" if gaps else r"(relax|run|fallend|crouch|walk|jump|spin|fall|turn|hang|meleehang|blockhang|border)" if aimed else r"(relax|run|fallend|crouch|walk|jump|spin|fall)" if jumps or walls_too or low else
                               r"(relax|run|fallend|crouch|walk)", each.split("/")[-1]) and not re.search("no such" if fires or hangs else "recoil" if aimed else "analog|recoil|shot", each)}
     actions.PLAYED[:] = animations
     found["of her animations"] = len(animations)
     for each in {each.decode() for each in re.findall(rb"[\w/.\-]+\.bcskla", actor)} - set(animations):   # stood in for by one of those
         animations[each] = animations[actions.instead_of(each)]
     model, tree = file(hers + "models/samuspower.bcmdl"), file("system/animtrees/samus.bmsat")
+    shapes = file(hers + "collisions/samus.bmscd")
+    if gaps:                             # the ball's circle too, as that of the ball that she could be
+        at = shapes.index(b"\0", 12) + 1
+        shapes = shapes[:at] + struct.pack("<I", struct.unpack_from("<I", shapes, at)[0] + 1) + shapes[at + 4:] + movements.a_circle(b"Ball", 42, 0)
     for turn in range(12 if low or locking else 6):
-        both = one_of_her(walls, model, tree, actions.head(rng) + actor[group.start():], animations, file(hers + "collisions/samus.bmscd"), in_use=True, greatest=42 if hangs else 90, hangs=hangs)
+        both = one_of_her(walls, model, tree, actions.head(rng) + actor[group.start():], animations, shapes, in_use=True, greatest=42 if hangs else 90, hangs=hangs)
         level = next(each for each in both.original.colliders if movements.space.said(each + 0x28) == "collision")
         points = [struct.unpack("<2f", guest.uc.mem_read(corner, 8)) for polygon in movements.space.rows(word(level + 0x74) + 0x44, 0x30) for corner in movements.space.rows(polygon, 0xC)]
         polygons = [[struct.unpack("<2f", guest.uc.mem_read(corner, 8)) for corner in movements.space.rows(polygon, 0xC)] for polygon in movements.space.rows(word(level + 0x74) + 0x44, 0x30)]
@@ -1226,6 +1231,11 @@ def in_first_level(rng, jumps=False, walls_too=False, low=False, aimed=False, fr
             points = [min(one, other, key=lambda at: at[1]) for its_own in polygons for one, other in zip(its_own, its_own[1:]) if abs(one[1] - other[1]) > 400 and abs(one[0] - other[0]) < 60]
         if low:                          # in the middle of a floor
             points = [((one[0] + other[0]) / 2, (one[1] + other[1]) / 2) for its_own in polygons for one, other in zip(its_own, its_own[1:]) if other[0] - one[0] > 300 and abs(other[1] - one[1]) < 100]
+        if gaps:                         # one or two blocks above a floor, and one block high
+            found["gaps in the level"] = len(corners := gaps_of(polygons, real(level + 0x40), real(level + 0x50)))
+            x, y, side = rng.choice(corners)
+            walked(both, (x - side * 45, y + HER_FEET, 0), 240, at_gaps(rng, both, corners, HER_FEET, (38, 78), (7, 8, 10)))
+            continue
         if hangs:                        # where a level top ends at an upright wall
             dx, dy, corners = real(level + 0x40), real(level + 0x50), []
             for its_own in polygons:
@@ -1280,6 +1290,8 @@ def gun_that_fires():
 
 
 def with_her_aim():
+    guest.uc.hook_del(guest.HOOKS.pop(0x2C7B54))                     # jumping into a gap: only one with an aim does
+    guest.uc.hook_add(guest.UC_HOOK_CODE, lambda *at: None if movements.current.real_aim else guest.at_call(*at), begin=0x2C7B54, end=0x2C7B54)
     files.CALLED[0x2184F0] = own_animation
     guest.CALLED[0x2A8AFC] = gun_that_fires
     guest.CALLED[0x2A127C] = lambda: files.call(0x2A127C, guest.arg(0))
@@ -1469,6 +1481,108 @@ def low_edges_in_first_level(rng):
     return movements.summary()
 
 
+GAPS = {0x2C7BE8: "gaps asked for", 0x2C7F00: "beside a wall", 0x2C7D98: "with a wall looked for", 0x2C7E14: "and found", 0x2C7EDC: "turned round for it", 0x2C7E8C: "turned away for good",
+        0x2C7F34: "with the ball", 0x2C7FC0: "climbs of one looked at", 0x2C8068: "climbs of two looked at", 0x2C808C: "with room for two", 0x2C8184: "gaps found", 0x2C817C: "with room for her too",
+        0x2C5408: "climbs of one", 0x2C542C: "climbs of two"}
+
+
+def with_gaps():
+    counted = with_edges()
+
+    def one(_uc, address, _size, _data):
+        found[GAPS[address]] += 1
+    for at, what in GAPS.items():
+        found[what] = 0
+        guest.uc.hook_add(guest.UC_HOOK_CODE, one, begin=at, end=at)
+    return counted
+
+
+def at_gaps(rng, both, corners, feet=0, reach=(20, 45), after=(2, 3, 5, 8)):
+    """She stands before one gap after another, the stick to it for some steps or since now, looking there or away, and jumps."""
+    its, since, side, waits = both.original, 99, 1, 0
+    both.do("Y", more=floats(0.4, 1, 0.45, 0.45, 15.7))
+    both.do(",")
+
+    def change(both, _step):
+        nonlocal since, side, waits
+        since += 1
+        if not abs(real(its.entity + 0x80)) < 1e6 or since > waits + 5:
+            x, y, side = rng.choice(corners)
+            both.do("p", more=floats(x - side * rng.uniform(*reach), y + feet + rng.choice((0, 0, 0.5, 2)), 0))
+            both.do("f", more=floats(0, rng.choice((1, 1, 1, 1, -1)) * side * math.pi / 2, 0))
+            both.do("v", more=floats(0, 0, 0))
+            name = rng.choice((b"relax", b"relax", b"run", b"crouch")) + b"\0"
+            both.do("P", rng.choice((2, 0)), len(name), name)
+            both.do("S", more=stick(rng.choice((side, side, side, side, 0))))
+            both.do("I", rng.choice((4, 4, 4, 4, 5, 6, 0)))
+            both.do("H", 7, rng.choice((3, 3, 3, 3, 2)), floats(rng.uniform(-1, 1), rng.uniform(-1, 1)))
+            since, waits = 0, rng.choice(after)
+        if since == waits:
+            if rng.random() < 0.7:
+                both.do("S", more=stick(rng.choice((side, side, side, side, -side, side * 0.6))))
+            both.do("B", 1)
+    return change
+
+
+def gaps_of(polygons, dx, dy):
+    """The corners at their floors' ends, as high as the floor outside: where, and on which side of it the gap."""
+    corners, level_ones = [], [(min(one[0], other[0]), max(one[0], other[0]), one[1]) for each in polygons for one, other in zip(each, each[1:] + each[:1]) if abs(one[1] - other[1]) < 1]
+    over = lambda x: sorted(y for left, right, y in level_ones if left <= x <= right)  # noqa: E731
+    for each in polygons:
+        for i, (x, y) in enumerate(each):
+            for (ax, ay), (bx, by) in ((each[i - 1], each[(i + 1) % len(each)]), (each[(i + 1) % len(each)], each[i - 1])):
+                if abs(ay - y) < 1 and abs(ax - x) > 90 and abs(bx - x) < 1 and by < y - 60:
+                    side = 1 if ax > x else -1
+                    ceiling, floor = next((at for at in over(x + side * 50) if at > y + 5), y), max((at for at in over(x - side * 45) if at < y - 5), default=y)
+                    room = min((at for at in over(x - side * 45) if at > y), default=math.inf) - floor   # for her before it
+                    if 90 < ceiling - y < 130 and 90 < y - floor < 225 and room > 260:
+                        corners.append((x + dx, floor + dy, side))
+    return corners
+
+
+def gaps_drawn(rng):
+    global turning
+    turning = lambda its: 8 * (its.random() < 0.2)   # noqa: E731
+    with_gaps()
+    actions.PLAYED[:] = [CLIMBS, CLIMBS_LOW, *(f"{each}.bcskla" for each in "abcdefghijklmn")]
+    for turn in range(24):
+        model = actions.drawn_model(rng, actions.SHADERS[:1], ["stone"], jointed=True)
+        count = actions.joints_of(model)
+        model, mover = with_joint(rng, model, count, b"DC_RootMotion")
+        halves = ("Top", "Bottom")
+        moves = lambda half: trees.listed([trees.text("RootMotion") + b"b" + bytes([half != "Top"]), trees.text("Bone") + b"s" + trees.text("DC_RootMotion")])  # noqa: E731
+        nodes = [trees.text("n") + trees.text("CNodeFilterNode") + trees.listed([]), *(trees.text(half) + trees.text(trees.ANIMATED[3]) + moves(half) for half in halves)]
+        tree = b"MSAT\1\0\2\0" + trees.listed(nodes) + trees.listed([]) + trees.listed([trees.text(half) + trees.text("n") for half in halves]) + trees.text("n")
+        texts = dict.fromkeys([*ACTIONS, *CROUCHING, *HANGING, *CLIMBING, *FREELY])
+        actor = actions.head(rng) + trees.listed([trees.text("Default") + trees.listed([]) + trees.listed([trees.text(half) + trees.listed([a_hanging_action(rng, text) for text in texts]) for half in halves])])
+        rows, corners = [[(-3000, 0), (-3000, 100), (3000, 100), (3000, 0)]], []
+        for x in range(-1800, 1801, 600):
+            top, half, lean = 100 + rng.choice((30, 30, 63.5, 63.5, 63.5, 120)), rng.choice((60, 150)), rng.choice((0, 0, 0, 0, 2, 20))
+            rows.append([(x - half - lean, 90), (x - half, top), (x + half, top), (x + half + lean, 90)])
+            corners += [(x - half, 102, 1), (x + half, 102, -1)]
+            if room := rng.choice((50, 50, 50, 60, 30, 300, 0)):    # the ball's 44, and hers
+                rows.append([(x - half, top + room), (x - half, top + room + 300), (x + half, top + room + 300), (x + half, top + room)])
+            if rng.random() < 0.2:                                  # it ends right behind
+                rows.append([(x - half + 40, top), (x - half + 40, top + 90), (x + half - 40, top + 90), (x + half - 40, top)])
+        animations = {each: actions.with_mover(rng, count) if each not in (CLIMBS, CLIMBS_LOW) else a_climb(rng, *((rng.choice((66, 70, 40)) if each == CLIMBS else rng.choice((32, 36, 20))), rng.choice((50, 60, 90)))) for each in actions.PLAYED}
+        ball = movements.a_circle(b"Ball", 22, 22)
+        both = one_of_her(a_file(polygons(rows)), model, tree, actor, animations, made_up_samus(ball).replace(b"Stand Collider\0\0\0GENERIC\0", b"Stand Collider\0\0\0AI\0"),
+                          rng.choice((1, 1, 1.25)), in_use=True, greatest=42, hangs=True)
+        both.do("I", 4)
+        walked(both, (0, 102, 0), 130, at_gaps(rng, both, corners))
+    if not all(found[each] for each in GAPS.values()):
+        raise SystemExit(f"not what was meant: {movements.summary()}")
+    return movements.summary()
+
+
+def gaps_in_area1(rng):
+    with_gaps()
+    in_first_level(rng, aimed=True, hangs=True, gaps=True)
+    if not all(found[each] for each in ("beside a wall", "and found", "turned round for it", "with the ball", "climbs of one", "climbs of two")):
+        raise SystemExit(f"not what was meant: {movements.summary()}")
+    return movements.summary()
+
+
 def hangs_on_blocks(rng):
     """Edges and low edges of a level's blocks, of every kind, as the Screw Attack goes on and off: one that she breaks doesn't hold her (0x34CEB4, 0x5B3070)."""
     with_edges()
@@ -1628,6 +1742,6 @@ if __name__ == "__main__":
            "crouches": lambda rng: drawn(rng, low=True), "crouches_real": lambda rng: in_first_level(rng, low=True),
            "water": in_water, "aims": aims_drawn, "aims_real": aims_in_first_level,
            "frees": frees_drawn, "frees_real": frees_in_first_level,
-           "hangs": hangs_drawn, "hangs_real": hangs_in_first_level, "hangs_on_blocks": hangs_on_blocks, "low_edges": low_edges_drawn, "low_edges_real": low_edges_in_first_level,
+           "hangs": hangs_drawn, "hangs_real": hangs_in_first_level, "hangs_on_blocks": hangs_on_blocks, "gaps": gaps_drawn, "gaps_real": gaps_in_area1, "low_edges": low_edges_drawn, "low_edges_real": low_edges_in_first_level,
            "locks": locks_drawn, "locks_real": locks_in_first_level,
            "shoots": shoots_drawn, "shoots_real": shoots_in_first_level}[sys.argv[1]](random.Random(sys.argv[1])))

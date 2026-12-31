@@ -227,7 +227,8 @@ class CSamusMovement : public CPlayerMovement {
     int32_t space_jumps = 0;                         // +0x324, in this spin
     // +0x328 not kept, 24 bytes: what the aim needs
     StringId m_hit_at;                               // +0x340, the name of her collider that can be hit now
-    // +0x344 not kept, 68 bytes: what the stick and jumps need
+    // +0x344 not kept, 12 bytes: what the stick and jumps need
+    Touch m_wall;                                    // +0x350, beside her, touched in the last step
     StringId oil_effect{"actors/characters/morphball/fx/oilimpact.bcptl"};   // +0x388
     // +0x38C not kept, 60 bytes: a touch and what is not known
     uint32_t m_touched_count = 0;                    // +0x3C8
@@ -403,6 +404,9 @@ class CSamusMovement : public CPlayerMovement {
     bool may_climb() const;                                          // @ 0x003BBCA4
     bool climb(StepFrame& frame);                                    // up to the edge, if there is room. @ 0x003BB4A8
     bool has_room_after(const StringId& action, Shape* shape, uint16_t layers, const Vector3& from, Vector3* there) const;   // @ 0x005AA1E0
+    enum class Gap : uint8_t { kNone, kOneUp, kTwoUp };
+    bool stands_at_wall();                                           // on the side that she is asked to go to. The first half of 0x002C7B54
+    Gap find_gap();                                                  // with room for the ball alone, one or two blocks up. @ 0x002C7B54
     Answer jump_from_edge();                                         // off it, or she lets go. @ 0x003BB024
     bool is_past_edge(const Touch& touch, const MoveRound& round, const Vector2& middle, const Vector2& half) const;   // @ 0x002DE15C
     bool stand_up(const Touch& found, const MoveRound& round, Collider& usual, float taller);   // inline at 0x002CB08C

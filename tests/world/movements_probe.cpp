@@ -450,6 +450,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         said += "wall", say(s->jumps_off_wall, s->turned_by_wall, s->at_wall, s->at_wall_seconds, s->at_wall_angles.x, s->at_wall_angles.y, s->at_wall_angles.z), said += "\n";
         said += "crouch", say(s->pushed_to_crouch, s->down_is_used, s->stands_up, s->up_is_used, s->standing_up_seconds, s->pushes_down, s->stick_let_go, s->pushes_within, s->push_seconds, s->asks_for_ball, s->since_ball_seconds, wants(PlayerChange::kToBall)), said += "\n";
         said += "low edge", say(s->m_at_low_edge), say_all({s->m_low_edge_from, s->m_low_edge_look}), said += "\n";
+        say_touch("beside", s->m_wall);
     }
     if (const auto* b = dynamic_cast<const CMorphBallMovement*>(&m)) {
         said += "ball", say_all({b->m_way}), say(b->m_way_much, b->m_stick_x, b->m_stick_y, b->stick_taken.x, b->stick_taken.y, b->stick_last.x, b->stick_last.y);

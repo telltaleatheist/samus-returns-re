@@ -21,6 +21,7 @@
 #include "game/world/fx_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/held_player.h"
+#include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/player_change.h"
 #include "game/world/life_component.h"
@@ -340,6 +341,65 @@ bool CSamusMovement::has_room_after(const StringId& action, Shape* shape, uint16
     if (is_blocked_at(plus(from, way), layers, shape)) return false;
     *there = at;
     return true;
+}
+
+// Touched in the last step, at the height of her body; or, when she didn't move at all, within 30 of her. Turned away from it she turns round at once.
+bool CSamusMovement::stands_at_wall() {
+    const auto is_upright = [](float x) { return whole(x) > 0x3F666666 || std::bit_cast<uint32_t>(x) > 0xBF666666; };   // 0.9
+    const auto is_against = [this](float x) { return (x > 0 && way.x < 0) || (x < 0 && way.x > 0); };
+    if (const Contact& on = m_wall.m_contact; m_wall.m_collider && is_against(on.m_normal.x) && is_upright(on.m_toward.x)) {
+        if (Collider* const hers = collider()) {
+            if (hers->m_bounds_are_old) hers->find_bounds();
+            if (on.m_at.y < hers->m_bounds.most.y && on.m_at.y > hers->m_bounds.least.y) return true;
+        }
+    }
+    if (real_speed_length != 0) return false;
+    Collider* const hers = collider();
+    if (!hers || !hers->m_shape || !g_level_shapes) return false;   // FIX (A): without a shape the original reads through null
+    constexpr float kBack = 1, kThere = 31;
+    SoonestTouch first;
+    const Vector3 from = minus(entity->place.place(), times(way, kBack));
+    if (!g_level_shapes->m_space.test_way(stopping, *hers->m_shape, place_and_scale(from, {1, 1, 1}), {canonical(way.x * kThere), canonical(way.y * kThere)}, &first)) return false;
+    const Contact& on = first.m_touch.m_contact;
+    if (!is_upright(on.m_normal.x) || !is_against(on.m_normal.x) || !is_upright(on.m_toward.x)) return false;
+    const CAnimationComponent* const its = animation_of(*entity);
+    if (its && !(its->m_tree && its->m_tree->m149)) {
+        turn_round();
+        return true;
+    }
+    if (!its) return false;                          // FIX (A): the original reads through null
+    const Matrix after = product(entity->place.matrix(), product(its->m_motion, its->motion_left(kMotionTurn)));
+    return !is_against(crt::lt_or_nan(after.rows[0][2], 0) ? -1.0f : 1.0f);   // @ 0x00345280
+}
+
+// Not where she would have room herself, and not while a Metroid drains her.
+CSamusMovement::Gap CSamusMovement::find_gap() {
+    static const StringId kOneUp("climb1m2mb"), kTwoUp("climb2m2mb"), kBall("ITEM_MORPH_BALL");
+    if (crt::le_or_nan(std::abs(way.x), 0) || in_air || action_has(*entity, "Hang")) return Gap::kNone;
+    const CAimComponent* const hers = aim();
+    if (!hers || hers->m_state == AimState::kFree || holds_player() || !stands_at_wall()) return Gap::kNone;
+    const CEntity* const ball = g_game->m_entities ? g_game->m_entities->m_second_player.get() : nullptr;
+    const auto* const items = dynamic_cast<const CInventoryComponent*>(entity->way(Way::kInventory));
+    if (!ball || !items || whole(items->amount(kBall)) < whole(1.0f)) return Gap::kNone;
+    const auto* const balls = dynamic_cast<const CCharacterMovement*>(ball->way(Way::kPlayerMovement));
+    if (!balls) return Gap::kNone;                   // FIX (A): the original reads through null
+    const Collider* const round = balls->m_by_action ? balls->m_by_action : balls->m_usual;
+    Shape* const small = round ? round->m_shape.get() : nullptr;
+
+    const Vector3 from = entity->place.place();
+    Vector3 there{0, 0, 0};
+    Gap found = Gap::kOneUp;
+    if (!has_room_after(kOneUp, small, m1C8, from, &there)) {
+        Edge edge;
+        if (!has_room_after(kTwoUp, small, m1C8, from, &there) || !find_edge(plus(from, {canonical(way.x * kAhead), kAbove, 0}), way, &edge)) return Gap::kNone;
+        found = Gap::kTwoUp;
+    }
+    const float back = canonical(canonical(from.x - there.x) * 0.5f);
+    const Vector3 hers_there = minus(there, from_samus_to_ball(*g_game->m_entities, *this));
+    if (!is_blocked_at(hers_there, m1C8, nullptr) && !is_blocked_at(plus(hers_there, {back, 0, 0}), stopping, nullptr)) return Gap::kNone;
+    set_speed(kStill);
+    added = kStill;
+    return found;
 }
 
 // Where only the Morph Ball has room she becomes it: the action's own event asks for the change. Not while a Metroid drains her.

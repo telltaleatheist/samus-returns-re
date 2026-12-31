@@ -4564,7 +4564,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FA9D0	60				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 001FAA0C	60				graphics-engine	weak	related code 0.77, strength 1.5: callers			
 001FAA48	56	4			unknown	none	no evidence	src/game/world/samus_gun_component.cpp CSamusGunComponent::is_in_spin	spin_attack	
-001FAA80	224	8			samus	weak	related code 0.66, strength 1.4: callers	src/game/world/player_change.cpp from_samus_to_ball	player_changes	
+001FAA80	224	8			samus	weak	related code 0.66, strength 1.4: callers	src/game/world/player_change.cpp from_samus_to_ball	player_changes samus_gaps samus_gaps_in_area1	
 001FAB60	440	12			unknown	none	no evidence	src/game/world/player_change.cpp from_ball_to_samus	player_changes	
 001FAD18	256	20			unknown	none	no evidence	src/game/world/actor_actions.cpp ActionSet::find	actions, actions_real	
 001FAE18	360				sdk	high	same code as A Link Between Worlds 005616A0	src/game/graphics/shader_file.cpp	shader_files	
@@ -8192,11 +8192,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C4318	32			739	samus	high	file 739: between 002C42C0 and 002C5074			
 002C4338	1512	32		739	samus	high	file 739: between 002C42C0 and 002C5074	src/game/world/samus_hanging.cpp CSamusMovement::find_edge	samus_hangs samus_hangs_in_first_level	
 002C4920	436	20		739	samus	high	file 739: between 002C42C0 and 002C5074	src/game/world/samus_movement.cpp CSamusMovement::drop_from	player_changes	
-002C4AD4	936	56		739	samus	high	file 739: between 002C42C0 and 002C5074	src/game/world/samus_movement.cpp CSamusMovement::turn_round	samus_walks samus_walks_in_first_level	
+002C4AD4	936	56		739	samus	high	file 739: between 002C42C0 and 002C5074	src/game/world/samus_movement.cpp CSamusMovement::turn_round	samus_walks samus_walks_in_first_level samus_gaps samus_gaps_in_area1	
 002C4E7C	144	4		739	samus	high	file 739: between 002C42C0 and 002C5074	src/game/world/samus_movement.cpp CSamusMovement::stop	samus_walks samus_walks_in_first_level	
 002C4F0C	360	16		739	samus	high	file 739: between 002C42C0 and 002C5074	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C5074	68	4	create	739	samus	high	class 00791CE4: create	src/game/world/samus_movement.h	registrations	
-002C50B8	1448	60		739	samus	high	file 739: between 002C5074 and 002C571C	src/game/world/samus_movement.cpp CSamusMovement::ask_by_input	samus_walks samus_walks_in_first_level samus_on_blocks	
+002C50B8	1448	60		739	samus	high	file 739: between 002C5074 and 002C571C	src/game/world/samus_movement.cpp CSamusMovement::ask_by_input	samus_walks samus_walks_in_first_level samus_on_blocks samus_gaps samus_gaps_in_area1	
 002C5660	164	4		739	samus	high	file 739: between 002C5074 and 002C571C	src/game/world/samus_movement.cpp CSamusMovement::stand_at	stands	
 002C5704	24	4		739	samus	high	file 739: between 002C5074 and 002C571C	src/game/world/samus_movement.h		
 002C571C	648	32		739	samus	high	file 739: reads its variable 0074EDB4	src/game/world/samus_movement.cpp CSamusMovement::start_turn	samus_walks samus_walks_in_first_level	
@@ -8218,7 +8218,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C753C	68			739	samus	high	class 00791CE4: vtable	src/game/world/cutscene.cpp		
 002C7580	1176	604	fields	739	samus	high	class 00791CE4: fields	src/game/world/samus_movement.cpp	registrations	
 002C7A18	316	16		739	samus	high	file 739: between 002C7580 and 002C7B54	src/game/world/samus_movement.cpp CSamusMovement::ask_to_go	samus_walks samus_walks_in_first_level	
-002C7B54	1756	68		739	samus	high	file 739: reads its variable 00791D04			
+002C7B54	1756	68		739	samus	high	file 739: reads its variable 00791D04	src/game/world/samus_hanging.cpp CSamusMovement::find_gap	samus_gaps samus_gaps_in_area1 area1_bomb	
 002C8230	252	16		739	samus	high	file 739: between 002C7B54 and 002C832C	src/game/world/samus_movement.cpp CSamusMovement::end_spin_by_gun	samus_aims samus_aims_freely	
 002C832C	104	4		739	samus	high	class 00791CE4: accessor	src/game/world/samus_movement.h CSamusMovement::let_go_of_grapple		
 002C8394	68			739	samus	high	file 739: between 002C832C and 002C83D8	src/game/world/samus_movement.h CSamusMovement::let_go_of_grapple	grapple_in_play	
@@ -8229,7 +8229,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C89AC	1180	48		739	samus	high	file 739: reads its variable 0074EDB0	src/game/world/samus_movement.cpp CSamusMovement::relax_or_run	samus_walks samus_walks_in_first_level	
 002C8E48	172	8		739	samus	high	file 739: between 002C89AC and 002C9384	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C8EF4	1168	32		739	samus	high	file 739: between 002C89AC and 002C9384	src/game/world/samus_hanging.cpp CSamusMovement::find_low_edge	samus_low_edges samus_low_edges_in_first_level samus_hangs_on_blocks	
-002C9384	1224	48		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks samus_breaks_blocks	
+002C9384	1224	48		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks samus_breaks_blocks samus_gaps samus_gaps_in_area1	
 002C984C	1396	144		739	samus	high	file 739: reads its variable 0074EDAC	src/game/world/samus_movement.cpp CSamusMovement::crouch_or_ball	samus_crouches samus_crouches_in_first_level ball_in_play	
 002C9DC0	616	36		739	samus	high	file 739: between 002C984C and 002CA028	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks	
 002CA028	868	40		739	samus	high	file 739: reads its variable 00791D04	src/game/world/samus_movement.cpp CSamusMovement::done	samus_on_blocks samus_breaks_blocks	
@@ -10210,7 +10210,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003450F8	112			739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.cpp CSamusMovement::left		00345168
 00345168	164	16		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp	movements movements_real	
 0034520C	116	8		886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp	samus_falls samus_falls_in_levels	
-00345280	260	12		886	engine	high	file 886: between 00345168 and 00345634			
+00345280	260	12		886	engine	high	file 886: between 00345168 and 00345634	src/game/world/samus_hanging.cpp	samus_gaps samus_gaps_in_area1	
 00345384	620	8		886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp CMovementComponent::carry	enemy_movement samus_walks samus_walks_in_first_level	
 003455F0	4			886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.h colliders_are_new	movements	
 003455F4	64			886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp CMovementComponent::push_to	melee_hits melee_in_play zeta_behaviors zeta_climbs_in_play	

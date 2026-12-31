@@ -670,6 +670,8 @@ program("samus_aims_freely_in_first_level", **WALKS, arguments=["frees_real"], n
 program("samus_hangs_on_blocks", **{**WALKS, "files": [*WALKS["files"], "tests/world/blocks.py"]}, arguments=["hangs_on_blocks"], needs=["MSR_CODE_BIN"])
 program("samus_hangs", **WALKS, arguments=["hangs"], needs=["MSR_CODE_BIN"])
 program("samus_hangs_in_first_level", **WALKS, arguments=["hangs_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
+program("samus_gaps", **WALKS, arguments=["gaps"], needs=["MSR_CODE_BIN"])
+program("samus_gaps_in_area1", **WALKS, arguments=["gaps_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("samus_low_edges", **WALKS, arguments=["low_edges"], needs=["MSR_CODE_BIN"])
 program("samus_low_edges_in_first_level", **WALKS, arguments=["low_edges_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("samus_shoots", **WALKS, arguments=["shoots"], needs=["MSR_CODE_BIN"])

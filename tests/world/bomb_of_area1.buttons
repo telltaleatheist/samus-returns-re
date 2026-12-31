@@ -1,4 +1,4 @@
-# The Bomb of Area 1: she takes it, reads its page, blows two blocks out of the way, and goes up to the tunnel to the Teleport Station, into which a bomb lifts her as the ball.
+# The Bomb of Area 1: she takes it, reads its page, blows two blocks out of the way, and goes up to the tunnel to the Teleport Station, into which she jumps and is the ball.
 # tests/world/first_level_probe.cpp reads it, and first_level.buttons says how the lines are written. $ is a number of steps from the command line.
 begin s010_area1 ST_CheckPoint_005 ITEM_MORPH_BALL ITEM_WEAPON_CHARGE_BEAM ITEM_SPECIAL_ENERGY_SCANNING_PULSE ITEM_MAX_LIFE=99 ITEM_CURRENT_LIFE=99 ITEM_WEAPON_MISSILE_MAX=24 ITEM_WEAPON_MISSILE_CURRENT=7 ITEM_MAX_SPECIAL_ENERGY=1000 ITEM_CURRENT_SPECIAL_ENERGY=1000 ITEM_METROID_COUNT=1
 none 60
@@ -66,7 +66,7 @@ l+right+y 45
 none 20
 mark at_the_door
 
-# The tunnel lies higher than the ball gets by itself: her own bomb lifts her
+# The tunnel is low and lies two blocks high: she jumps at it, and becomes the ball inside
 right x>4100 200
 charges900 150
 right x>5140 300
@@ -74,13 +74,9 @@ none ground 60
 charges900 100
 none 5
 mark before_the_tunnel
-down 2
-none 3
-down ball 30
+right+b 6
+none ball 30
 none 10
-y 3
-none 12
-right 36
 mark in_the_tunnel
 right x>5840 90
 none 5
