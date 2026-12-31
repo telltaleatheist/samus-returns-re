@@ -37,7 +37,7 @@ int forget(lua_State*) { return 0; }
 int to_text(lua_State* L) {
     const Vector3& v = check_vector(L, 1);
     char text[160];   // FIX (A): the original's holds 128, and three great numbers are longer
-    std::snprintf(text, sizeof text, "(%.2f, %.2f, %.2f)", static_cast<double>(v.x), static_cast<double>(v.y), static_cast<double>(v.z));
+    std::snprintf(text, sizeof text, "(%.2f, %.2f, %.2f)", crt::to_f64(v.x), crt::to_f64(v.y), crt::to_f64(v.z));   // FIX (A): a NaN's sign, which some PCs print and the 3DS doesn't
     lua_pushfstring(L, "%s", text);
     return 1;
 }

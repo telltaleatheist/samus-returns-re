@@ -771,7 +771,7 @@ static int str_format (lua_State *L) {
       char buff[MAX_ITEM];  /* to store the formatted item */
       arg++;
       strfrmt = scanformat(L, strfrmt, form);
-      switch (*strfrmt++) {  /* MSR 0x220FC0, FIX (A): numbers become integers as on the 3DS */
+      switch (*strfrmt++) {  /* MSR 0x220FC0, FIX (A): numbers become integers and text as on the 3DS */
         case 'c': {
           sprintf(buff, form, msr_number2int(luaL_checknumber(L, arg)));
           break;
@@ -788,7 +788,7 @@ static int str_format (lua_State *L) {
         }
         case 'e':  case 'E': case 'f':
         case 'g': case 'G': {
-          sprintf(buff, form, (double)luaL_checknumber(L, arg));
+          sprintf(buff, form, msr::crt::to_f64(luaL_checknumber(L, arg)));
           break;
         }
         case 'q': {

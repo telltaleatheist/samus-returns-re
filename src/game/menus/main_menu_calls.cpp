@@ -2,6 +2,7 @@
 
 #include <cstdio>
 
+#include "crt/arm_float.h"
 #include "game/camera/camera_component.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -37,7 +38,7 @@ sound::SoundId typing_sound = 0;
 
 std::string as_text(float number) {
     char text[16];
-    std::snprintf(text, sizeof text, "%g", double(number));
+    std::snprintf(text, sizeof text, "%g", crt::to_f64(number));
     return text;
 }
 
