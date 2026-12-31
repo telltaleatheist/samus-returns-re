@@ -536,6 +536,7 @@ bool CMissileBaseGun::fire(const FireKind&) {
     flies->m_added_speed = added_speed(*m_entity, its.direction, its.aims);
     if (auto* const missile = dynamic_cast<CProjectileMovement*>(flies); missile && ends_in_gun(*shot, *missile, its.muzzle, its.direction))
         game_entities().delete_later(*shot);
+    if (auto* const missile = dynamic_cast<CProjectileMovement*>(flies)) missile->color_trail();
     tell();
     return true;
 }

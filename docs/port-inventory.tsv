@@ -8832,7 +8832,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F45FC	120			791	samus	high	class 00793A68: vtable	src/game/world/projectile_movement.cpp CMissileMovement::entered	diggernaut_vortex_in_play	
 002F4674	196			791	samus	high	class 00793A68: vtable	src/game/world/projectile_movement.cpp CMissileMovement::left	diggernaut_vortex_in_play	
 002F4738	88			791	samus	high	file 791: between 002F4674 and 002F47E4	src/game/world/projectile_movement.cpp CMissileMovement::meet	missiles_among_shapes missiles_into_blocks	
-002F4790	84			791	samus	high	file 791: between 002F4674 and 002F47E4			
+002F4790	84			791	samus	high	file 791: between 002F4674 and 002F47E4	src/game/world/projectile_movement.cpp CMissileMovement::color_trail	guns	
 002F47E4	20			791	samus	high	class 00793A68: vtable	src/game/world/projectile_movement.cpp CMissileMovement::step	projectiles	
 002F47F8	56			791	samus	high	class 00793A68: vtable	src/game/world/projectile_movement.h	projectiles	
 002F4830	204	28		791	samus	high	class 00793A68: constructor			
@@ -17549,7 +17549,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057D824	4				unknown	none	no evidence			
 0057D828	4				unknown	none	no evidence			
 0057D82C	4				unknown	none	no evidence			
-0057D830	136				samus	weak	related code 1.00, strength 1.8: callers			
+0057D830	136				samus	weak	related code 1.00, strength 1.8: callers	src/game/world/projectile_movement.cpp CMissileMovement::color_trail	guns	
 0057D8B8	8				unknown	none	no evidence			
 0057D8C0	8				unknown	none	no evidence			
 0057D8C8	8				unknown	none	no evidence			

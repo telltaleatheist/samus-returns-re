@@ -104,6 +104,7 @@ class CProjectileMovement : public CWeaponMovement {
     void take_step(float delta) override;                            // @ 0x0036A820
     void set_shooter(CEntity* shooter) override;                     // @ 0x0036C874
 
+    virtual void color_trail() {}                                    // vtable +0x104, as it is fired. @ 0x0036C4BC
     virtual void remember_place(float delta);                        // vtable +0x108, where it was. @ 0x0036BA08
     virtual void go_on(float delta, Vector3& to);                    // vtable +0x10C. @ 0x0036AB28
     virtual Vector3 flying_angles() const;                           // vtable +0x110, along its way. @ 0x0036A730
@@ -138,7 +139,8 @@ class CProjectileMovement : public CWeaponMovement {
     Vector3 m_velocity{0, 0, 0};                     // +0x2D4
     Vector3 m_shooter_was_at{0, 0, 0};               // +0x2E0
     ObjectRef m_gun;                                 // +0x2EC, a CGun, which hears of a hit; what enemies fire has none
-    // +0x2F0 not kept, 20 bytes: a color for its trail, and whether it has one
+    float m_trail_color[4]{1, 1, 1, 1};              // +0x2F0, which only what a missile gun fires uses
+    // +0x300 not kept, 1 byte: whether there is one
     // +0x304 not kept, 12 bytes: 0 in each flight, not known
     Vector3 m_push{0, 0, 0};                         // +0x310, a push that dies away; nothing ported gives it one
     // +0x31C not kept, 4 bytes: 0 in each flight, not known
@@ -188,7 +190,7 @@ class CMissileMovement : public CProjectileMovement {
     void entered(ScenarioEntities& to) override;                     // the Diggernaut's vortex finds it there. @ 0x002F45FC
     void left(ScenarioEntities& from) override;                      // @ 0x002F4674
 
-    // Left out: the trail's color (0x002F4790).
+    void color_trail() override;                                     // @ 0x002F4790
 
     bool m_is_at_full_speed = false;                 // +0x348
     float m_flown = 0;                               // +0x34C, seconds
@@ -204,7 +206,7 @@ class CMissileMovement : public CProjectileMovement {
     void show_effects(bool on);                      // of its flight. In 0x002F437C and 0x002F43F0; false: @ 0x001C5BEC
 };
 
-// vtable 0x006D670C. It flies as a missile does. Left out: its trail's own color, as the missile's.
+// vtable 0x006D670C. It flies as a missile does.
 class CSuperMissileMovement : public CMissileMovement {
  public:
     static constexpr uint32_t k3dsSize = 0x370;

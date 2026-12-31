@@ -22,6 +22,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
 #include "game/world/actor_classes.h"
@@ -30,6 +31,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/fire_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/grapple_beam.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
@@ -46,6 +48,20 @@ using namespace msr;
 using namespace msr::game;
 
 namespace {
+
+// The trail of a shot: the colors that it is given.
+struct Trail : EffectObject {
+    void set_angles(const Vector3&) override {}
+    void set_scale(const Vector3&) override {}
+    void show_file(resource::Resource*) override {}
+    DrawnItem* item() override { return nullptr; }
+    void set_mix_color(uint32_t which, const float (&color)[4]) override {
+        char text[80];
+        std::snprintf(text, sizeof text, "trail %u %x %x %x %x\n", which, std::bit_cast<uint32_t>(color[0]), std::bit_cast<uint32_t>(color[1]), std::bit_cast<uint32_t>(color[2]), std::bit_cast<uint32_t>(color[3]));
+        said += text;
+    }
+    std::string said;
+};
 
 const char* const kParts[] = {"C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_MuzzleOpened_Ch", "C01_SuperMissile_Ch"};
 
@@ -274,10 +290,16 @@ int main() {
             aim.entity = &two->her;
             two->her.ways[static_cast<size_t>(Way::kAnimation)] = &plays, two->her.ways[static_cast<size_t>(Way::kAim)] = &aim;
             two->model.has_joints = false;
+            CEntity& flown = *kept_ones.rows[0].entity;
+            HeldEffect trail(std::make_unique<Trail>(), HeldEffect::kOfParticles | kNoPass);
+            CFXComponent effects;
+            effects.entity = &flown, effects.m_kept.push_back({.m_effect = &trail, .m_name = StringId("trail")});
+            CComponent* const own = std::exchange(flown.ways[static_cast<size_t>(Way::kFX)], &effects);
             const bool left = two->gun.m_second->fire({});
+            flown.ways[static_cast<size_t>(Way::kFX)] = own, effects.m_kept.clear();
             two->model.has_joints = true;
             two->her.ways[static_cast<size_t>(Way::kAnimation)] = two->her.ways[static_cast<size_t>(Way::kAim)] = nullptr;
-            std::printf("fires %d\n", left);
+            std::printf("fires %d\n%s", left, static_cast<Trail&>(trail.m_object).said.c_str());
             CEntity& shot = *kept_ones.rows[0].entity;
             if (left) {
                 const auto& its = *static_cast<const CMissileMovement*>(shot.way(Way::kMovement));

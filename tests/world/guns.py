@@ -9,7 +9,7 @@ are compared.
 The shot that a button asks for is samus_shoots.
 
 Stood in for in the original: the actor out of the store (0x1C8540), whether she stands at a wall (0x2DC0A8: no); the search for a class by its name, the inventory's amounts, the ability at play (none), the scripts that are told, a beam's effects (0x2AF76C, 0x2AF958), the effect at the
-muzzle (0x51A7C0, 0x51B248), how many missiles are at rest in the store (0x3300CC), of her Reserve Tank of missiles what tanks_noted.py says, and the part of her model that is shown or not (0x553F20), whether a charge may begin (0x5CC460: no; samus_shoots has that), its sounds and effects (0x2A94F0, 0x51A8AC), and the tags of her action (none). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+muzzle (0x51A7C0, 0x51B248), how many missiles are at rest in the store (0x3300CC), of her Reserve Tank of missiles what tanks_noted.py says, and the part of her model that is shown or not (0x553F20), the color of its trail (0x2F4790, 0x57D830) is noted, whether a charge may begin (0x5CC460: no; samus_shoots has that), its sounds and effects (0x2A94F0, 0x51A8AC), and the tags of her action (none). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
 import os
@@ -83,7 +83,7 @@ for at, its in {0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1BEDB4: lambda
                 0x51A7C0: lambda: 0, 0x51B248: lambda: 0, 0x3300CC: lambda: at_rest[0], 0x553F20: lambda: shown.__setitem__(guest.said(guest.arg(1)), guest.arg(2)) or 0, 0x163ACC: lambda: guest.arg(0),
                 0x1A9FE0: lambda: change(), 0x1F452C: lambda: 0, 0x270C60: lambda: 0, 0x1E9878: lambda: shot[1] if guest.arg(0) == shot[0] else ball_part[0], 0x1C8540: lambda: shot[0], 0x2DC0A8: lambda: 0, 0x26A488: lambda: 0, 0x19E630: lambda: 0, 0x1A4D30: lambda: guest.GAME + 0x2000 - 0x2400,
                 0x2AC270: lambda: 0, 0x2A94F0: lambda: 0, 0x51A8AC: lambda: 0, 0x6AB71C: lambda: 0, 0x5CC460: lambda: 0, 0x1ED38C: lambda: 0, 0x1ED304: lambda: 0, NODES_CLASS: lambda: NODE, 0x5A9388: lambda: 0,
-                0x2AF76C: lambda: 0, 0x2AF958: lambda: 0, 0x6C0B78: lambda: uc.mem_write(guest.arg(2), bytes(said_shot)) or 1}.items():
+                0x2AF76C: lambda: 0, 0x2AF958: lambda: 0, 0x57D830: lambda: 0, 0x6C0B78: lambda: uc.mem_write(guest.arg(2), bytes(said_shot)) or 1}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 tanks_noted.listen()
@@ -184,10 +184,28 @@ class Original:
         at = shot[1] = uc.reg_read(guest.R[0])
         guest.put(at + 8, entity)
         guest.put(entity + 0x148, at)
+        guest.put(entity + 0x194, part := room(0x100))
+        guest.put((trail := room(0x118)) + 8, 6 << 24)       # particles
+        colors = []
+
+        def its_trail():
+            if guest.arg(0) != part:
+                return 0
+            if guest.arg(1) != at + 0x350:
+                raise SystemExit("another effect than the trail")
+            return trail
+
+        def colored():
+            if guest.arg(0) != trail:
+                raise SystemExit("another effect gets a color")
+            colors.append(" ".join(f"{each:x}" for each in (guest.arg(1), *words(guest.arg(2), 4))))
+            return 1
+        guest.CALLED[0x26A488], guest.CALLED[0x57D830] = its_trail, colored
         guest.call(0x2DC420, gun, room(8))
         left = uc.reg_read(guest.R[0])
         shooter = word(at + 0x178)
-        return [f"fires {left}"] + [f"shot {int(shooter != 0 and word(shooter + 8) == self.entity)} " + " ".join(f"{each:x}" for each in (
+        found["trails that got a color"] += len(colors)
+        return [f"fires {left}"] + [f"trail {each}" for each in colors] + [f"shot {int(shooter != 0 and word(shooter + 8) == self.entity)} " + " ".join(f"{each:x}" for each in (
             *(word(entity + 0x70 + 0x10 * i) for i in range(3)), *words(entity + 0xA4, 3), *words(at + 0x30, 3), *words(at + 0x17C, 3), *words(at + 0x2E0, 3), word(at + 0x284), word(at + 0x208), word(at + 0x268), *words(at + 0x270, 2)))] * left
 
     def grapple(self):

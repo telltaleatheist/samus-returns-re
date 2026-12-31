@@ -2,6 +2,7 @@
 #include "game/world/projectile_movement.h"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cmath>
 #include <string>
@@ -468,9 +469,13 @@ void CMissileMovement::declare(Declare<CMissileMovement>& d) {
 CMissileMovement::CMissileMovement() {
     m_faces_way = false;
     m_breaks = 1u << static_cast<uint32_t>(BlockKind::kMissile);
+    std::ranges::copy(std::array{1.0f, 0.1f, 0.0f, 1.0f}, m_trail_color);
 }
 
-CSuperMissileMovement::CSuperMissileMovement() { m_breaks |= 1u << static_cast<uint32_t>(BlockKind::kSuperMissile); }
+CSuperMissileMovement::CSuperMissileMovement() {
+    m_breaks |= 1u << static_cast<uint32_t>(BlockKind::kSuperMissile);
+    std::ranges::copy(std::array{0.0f, 1.0f, 0.1f, 1.0f}, m_trail_color);
+}
 
 void CMissileMovement::start() {
     m_flown = 0;
@@ -500,6 +505,12 @@ void CMissileMovement::renew() {
 void CMissileMovement::show_effects(bool on) {
     if (CFXComponent* const its = effects_of(*entity))
         for (const StringId* const each : {&m_trail_effect, &m_ignition_effect, &m_burst_effect}) its->enable(*each, on, on);
+}
+
+void CMissileMovement::color_trail() {
+    CFXComponent* const its = effects_of(*entity);
+    if (HeldEffect* const trail = its ? its->effect(m_trail_effect) : nullptr; trail && trail->m_marks >> 24 == HeldEffect::kOfParticles >> 24)
+        trail->m_object.set_mix_color(0, m_trail_color);   // 0x0057D830
 }
 
 void CMissileMovement::set_speed_params(MemoryStream& given) {
