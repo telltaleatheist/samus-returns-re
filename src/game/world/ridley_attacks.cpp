@@ -119,6 +119,13 @@ bool CRidleyAttack::may_be_chosen(const AttackAsked& asked, int32_t number) cons
     return CAttack::may_be_chosen(asked, number);
 }
 
+float CRidleyAttack::to_edge() const {
+    const CRidleyAIComponent* const ai = ridley_of(*m_entity);
+    if (!ai) return 0x1.fffffep+127f;
+    const float here = x_of(*m_entity);
+    return m_entity->place.angles().y > 0 ? canonical(ai->m_room.most.x - here) : canonical(here - ai->m_room.least.x);
+}
+
 void CRidleyLandingAttack::begins() {
     CRidleyAttack::begins();
     go_over_to(*m_entity, State::kWalking);

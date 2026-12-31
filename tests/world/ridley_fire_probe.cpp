@@ -36,6 +36,7 @@
 #include "game/world/actor_classes.h"
 #include "game/world/animation_component.h"
 #include "game/world/ball_movement.h"
+#include "game/world/enemy_life.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
@@ -118,6 +119,9 @@ struct Boxed {
 bool spins = false;
 uint32_t next_random = 0;
 
+struct Settings : CCharClassRidleyAIComponent {
+    using CCharClassRidleyAIComponent::m_presets;
+};
 struct Ball : CRidleyFireBallMovement {
     const Hit& hit() const { return m_hit; }
 };
@@ -153,7 +157,8 @@ int main() {
 
     CEntity &his = *new CEntity, &hers = *new CEntity;
     his.on = hers.on = true, his.waits_for_group = hers.waits_for_group = false;
-    auto& settings = *new CCharClassRidleyAIComponent;
+    auto& settings = *new Settings;
+    settings.m_presets = 3;
     auto& ai = *new CRidleyAIComponent;
     ai.take_settings(&settings, false);
     auto& samus = *new CSamusMovement;
@@ -196,7 +201,9 @@ int main() {
     neck.m_part = &its_neck;
     tree.m_controls.push_back(std::unique_ptr<CBoneControl>(&neck));
     animation.entity = &his, animation.m_tree = &tree, animation.m_actions = &group;
-    his.ways[size_t(Way::kAI)] = &ai, his.ways[size_t(Way::kAnimation)] = &animation;
+    auto& life = *new CEnemyLifeComponent;
+    life.entity = &his, life.m_most = 100, ai.m_preset = 2;
+    his.ways[size_t(Way::kLife)] = &life, his.ways[size_t(Way::kAI)] = &ai, his.ways[size_t(Way::kAnimation)] = &animation;
 
     CCharClassRidleyFireBallsAttack its_balls;
     CCharClassRidleyFireSweepAttack its_sweep;
@@ -276,7 +283,12 @@ int main() {
                 sweep.begins();
                 std::printf("has swept %d\n", ai.m_has_swept_fire);
             } else if (does == 1) sweep.step(words.real());
-            else if (does == 2) std::printf("goes on %d\n", sweep.action_ended(*ended[words.next()]));
+            else if (does == 2) {
+                const Action& now_over = *ended[words.next()];
+                const uint32_t drain = words.next();
+                life.m_life = drain ? 0 : life.m_most, ai.m_was_drained[0] = drain == 2;
+                std::printf("goes on %d\n", sweep.action_ended(now_over));
+            }
             else {
                 LevelShapes* const here = std::exchange(g_level_shapes, nullptr);   // a wall doesn't end this one
                 sweep.event_148();

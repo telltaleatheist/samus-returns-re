@@ -21,6 +21,7 @@
 #include "game/lua/script_garbage.h"
 #include "game/script/arguments.h"
 #include "game/script/script_host.h"
+#include "game/tunables/enemy_tunables.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_navigation.h"
@@ -34,6 +35,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
 #include "game/world/grab_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
@@ -181,6 +183,9 @@ void CCharClassRidleyAIComponent::add_attacks() {
     m_landing.m_on_screen = false;
     fill(m_take_off, "TAKEOFF", "attacktakeoff", kNot, {no_preset(), preset_of(2, 1, kAnywhere), preset_of(2, 1, kAnywhere)});
     m_take_off.m_on_screen = false;
+    fill(m_grab, "GRAB", "attackgrabinit", kOnly, {no_preset(), no_preset(), preset_of(2, 0.5f, kAnywhere)});
+    m_grab.m_least_distance = 600;
+    m_grab.m_stops_from_wall = m_grab_stops_from_wall, m_grab.m_goes_past = m_grab_goes_past;
     fill(m_fire_ball_ground, "FIREBALLSGROUND", "attackfireballsground", kNot, {no_preset(), preset_of(2, 1, kAnywhere), preset_of(2, 1, kAnywhere)});
     m_fire_ball_ground.m_least_distance = 700;
     m_fire_ball_ground.m_most_up = -1.3f, m_fire_ball_ground.m_most_down = 0.3f, m_fire_ball_ground.m_head_turned = -0.8f;
@@ -221,6 +226,7 @@ void CRidleyAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     CBossAIComponent::take_settings(its, its_own);
     const auto* const own = dynamic_cast<const CCharClassRidleyAIComponent*>(its);
     const auto add = [this](CAttack& attack, const CCharClassAttack* of) { m_attacks.append(&attack), attack.take_settings(of); };
+    add(m_grab, own ? &own->m_grab : nullptr);
     add(m_fire_balls_air, own ? &own->m_fire_balls_air : nullptr);
     add(m_tail_pricks, own ? &own->m_tail_pricks : nullptr);
     add(m_tail_pricks_advanced, own ? &own->m_tail_pricks_advanced : nullptr);
@@ -266,7 +272,8 @@ void CRidleyAIComponent::renew() {
     CBossAIComponent::renew();
     m_moves_so_for = 0, m_is_to_for = -1.0f, m_forced_up = false;
     m_target_low_for = m_target_high_for = m_target_stands_for = m_not_down_for = 0;
-    m_has_swept_fire = m_has_swept = m_stage_was_seen = false, m_shown_for = -1.0f;
+    m_was_drained[0] = m_was_drained[1] = false;
+    m_has_grabbed = m_has_swept_fire = m_has_swept = m_stage_was_seen = false, m_shown_for = -1.0f;
     m_shown_loss = 0;
     for (auto& each : m_colors) std::fill(std::begin(each), std::end(each), 0.0f);
     m_cries_again_in = m_flashes_for = m_flashed_for = 0;
@@ -381,6 +388,7 @@ void CRidleyAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool)
         may.append(only);
     };
     if (preset == 1 || preset == 2) goes_first([this](const CAttack* each) { return each == &m_landing || each == &m_take_off; });
+    if (preset == 1 && !m_has_grabbed) goes_first([this](const CAttack* each) { return each == &m_grab; });   // his settings give him none then
     if (preset == 2 && !m_has_swept_fire) goes_first([this](const CAttack* each) { return each == &m_fire_sweep; });
     const CAttack* const last = asked.m_done && !asked.m_done->empty() ? asked.m_done->end()[-1].m_attack : nullptr;
     if (last != &m_tail_sweep && sweep_is_due(preset)) goes_first([this](const CAttack* each) { return each == &m_tail_sweep; });
@@ -439,10 +447,41 @@ HitResult CRidleyAIComponent::met_hit(Hit& hit) {
 
 void CRidleyAIComponent::was_hurt(const Hit& hit) {
     CBossAIComponent::was_hurt(hit);
+    if (m_preset == 2 && entity->way(Way::kAnimation) && !action_has(*entity, "Ridley Ignore Drained") && next_drain() != Drain::kNone) {
+        start_action(*entity, action_has(*entity, "Flying") ? "airdrainedinit" : "drainedinit", kOnlyAfter);
+        const CEntity* const her = game_entities().m_player.get();
+        if (CLifeComponent* const life = her ? life_of(*her) : nullptr) life->m_only_reacts = true;
+    }
     if (m_cries_again_in != 0) return;
     const CCharClassRidleyAIComponent& its = settings();
     sound_of(*entity, drawn() < 0.5f ? its.m_hurt_sound_1 : its.m_hurt_sound_2, {.volume = 1, .near = 400, .far = 3000, .pitch = 1.1f});
     m_cries_again_in = canonical(its.m_least_between_sounds + canonical(drawn() * canonical(its.m_most_between_sounds - its.m_least_between_sounds)));
+}
+
+CRidleyAIComponent::Drain CRidleyAIComponent::next_drain() const {
+    const CLifeComponent* const life = life_of(*entity);
+    if (!life || !entity->way(Way::kAnimation) || m_preset < 0 || m_preset >= settings().m_presets) return Drain::kNone;
+    const float all = canonical(life->most() * settings().preset_from(m_preset)), left = life->life();
+    if (!m_was_drained[0] && left < canonical(settings().m_drained_first * all)) return Drain::kFirst;
+    return !m_was_drained[1] && left < canonical(settings().m_drained_second * all) ? Drain::kSecond : Drain::kNone;
+}
+
+void CRidleyAIComponent::drain() {
+    const Drain which = next_drain();
+    if (which == Drain::kNone) return;
+    m_was_drained[which == Drain::kSecond] = true;
+    const CEntity* const target = target_of(*entity);
+    if (!target) return;
+    const bool is_right = target->place.place().x <= entity->place.place().x;
+    if (which == Drain::kFirst) script::call(is_right ? "CurrentScenario.LaunchRidleyDrainedARight" : "CurrentScenario.LaunchRidleyDrainedALeft");
+    else script::call(is_right ? "CurrentScenario.LaunchRidleyDrainedBRight" : "CurrentScenario.LaunchRidleyDrainedBLeft");
+}
+
+void CRidleyAIComponent::hold_begins() { script::call("CurrentScenario.SetLowModelsVisibility", {false}); }
+
+void CRidleyAIComponent::hold_ends() {
+    script::call("CurrentScenario.SetLowModelsVisibility", {true});
+    stand_here();
 }
 
 void CRidleyAIComponent::died(const Hit& hit) {
@@ -463,9 +502,24 @@ void CRidleyAIComponent::happened(int16_t kind, NamedValues* arguments) {
         for (int i = 0; drawn && i < 2; ++i) drawn->change_mix_color(kShowsLoss[i], 0, m_colors[i], kFades);
     }
     if (kind == 2) m_shown_for = 0, g_game->ease_speed(0.2f, 0);   // 0x004212AC
+    if (kind == 6) {                                 // he beats her against the wall
+        const CEntity* const target = target_of(*entity);
+        CLifeComponent* const life = target ? life_of(*target) : nullptr;
+        Hit hit;
+        hit.m_damage = CTunableCharClassAttackComponent::s_tunable.ridley_grab, hit.m_damage_name = StringId("fDamageRidleyGrab");
+        hit.m_by = entity, hit.m_whatever = true;
+        if (life) life->hit(hit);
+    }
     if (kind == 8) stomp_at_end();
     if (kind == 11 && arguments) follow_up(*arguments);
     if (kind == 83 && arguments) shoot_after(*arguments);
+    if (kind == 94) go_over_to(State::kWalking), drain();
+    if (kind == 174) {
+        static const StringId kEffects[] = {StringId("tailtrail"), StringId("blocking"), StringId("meleetrail"), StringId("initfireballs"), StringId("firesweepinit"), StringId("tailprick"), StringId("rupture"), StringId("whip")};
+        auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+        for (const StringId& each : kEffects)
+            if (effects) effects->enable(each, false, false);
+    }
     if (kind == 181) go_over_to(State::kFlying);
     if (kind != 157) return;                         // his turn is over: he looks straight to his side
     entity->place.take_angles({0, entity->place.angles().y > 0 ? kSide : -kSide, 0});
@@ -582,7 +636,11 @@ void CRidleyAIComponent::begin_stage() {
 }
 
 void CRidleyAIComponent::ignored_changed() {
-    CAINavigationComponent* const navigation = m_ignored ? nullptr : navigation_of(*entity);
+    if (!m_ignored) stand_here();
+}
+
+void CRidleyAIComponent::stand_here() {
+    CAINavigationComponent* const navigation = navigation_of(*entity);
     if (!navigation) return;
     NavigationOrder order;
     order.kind = NavigationOrder::Kind::kStand;
@@ -621,6 +679,11 @@ void CRidleyAIComponent::show_loss(bool anyway) {
     }
 }
 
+void CRidleyAIComponent::color_as_own(const CEntity& other) const {
+    DrawnModel* const drawn = model_of(other);
+    for (int i = 0; drawn && i < 2; ++i) drawn->set_mix_color(kShowsLoss[i], 0, m_colors[i]);
+}
+
 void CRidleyAIComponent::show_flash(bool on) {
     static const struct { StringId material; uint32_t which; } kFlash[] = {
         {kShowsLoss[0], 2}, {StringId("MP_CharacterMtl00_02"), 2}, {kShowsLoss[1], 2}, {StringId("MP_RidleyMtl00_01"), 0}};
@@ -638,6 +701,16 @@ HitResult CRidleyAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs)
     constexpr float kSide = std::numbers::pi_v<float> / 2;
     const CGrabComponent* const holds = grab_of(who);
     if (holds && ((holds->m_state == CGrabComponent::State::kIsAsked && holds->m_asked.get() == entity) || holds->is_in_grab())) return HitResult::kCannotBeHurt;
+    if (auto* const grab = dynamic_cast<CRidleyGrabAttack*>(m_attack)) {
+        static const StringId kClaws[] = {StringId("grab"), StringId("grabloop"), StringId("grabend")};
+        auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
+        for (const StringId& each : kClaws) {
+            const Collider* const claws = colliders ? colliders->find_kind(each) : nullptr;
+            if (!claws || claws->m_layers != kDamage) continue;
+            grab->touched_her();
+            return HitResult::kCannotBeHurt;
+        }
+    }
     if (action_has(*entity, "Ridley Tail Attack")) hit.m_turns_to = Vector3{0, entity->place.angles().y > 0 ? -kSide : kSide, 0};
     hit.m_kinds |= kAntiScrewAttack;
     return CAIAttackComponent::hurt(who, hit, theirs);

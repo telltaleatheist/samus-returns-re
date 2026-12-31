@@ -8,6 +8,7 @@
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "game/base/memory_stream.h"
+#include "game/base/named_values.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
@@ -176,10 +177,20 @@ void CEnemyMovement::find_line(const GroundPath& path) {
 void CEnemyMovement::set_state(MemoryStream& given) {
     char name[MemoryStream::kText + 1] = {};
     given.read_text(name);
+    change_state(name);
+}
+
+void CEnemyMovement::change_state(const char* name) {
     if (std::strcmp(name, "Idle") == 0) change_state(State::kIdle);
     if (std::strcmp(name, "Walking") == 0) change_state(State::kWalking);
     if (std::strcmp(name, "Flying") == 0) change_state(State::kFlying);
     if (std::strcmp(name, "Side") == 0) change_state(State::kSide);
+}
+
+void CEnemyMovement::happened(int16_t kind, NamedValues& arguments) {
+    static const StringId kState("State");
+    String name;
+    if (kind == 95 && arguments.get(kState.hash(), &name)) change_state(name.c_str());   // FIX (A): without a name the original reads through null
 }
 
 // It falls, unless it is dead, flies, or has only begun.

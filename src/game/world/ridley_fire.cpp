@@ -244,8 +244,9 @@ bool CRidleyFireSweepAttack::she_gets_away() const {
 bool CRidleyFireSweepAttack::action_ended(const Action& ended) {
     static const StringId kSweeps("attackfiresweepside"), kRests("airrelax");
     CAnimationComponent* const animation = animation_of(*m_entity);
-    if (!(ended.name == kSweeps) || !animation || !ridley_of(*m_entity)) return CRidleyAttack::action_ended(ended);
-    if (m_sweeps >= m_all_sweeps || she_gets_away()) {
+    const CRidleyAIComponent* const ai = ridley_of(*m_entity);
+    if (!(ended.name == kSweeps) || !animation || !ai) return CRidleyAttack::action_ended(ended);
+    if (m_sweeps >= m_all_sweeps || ai->next_drain() != CRidleyAIComponent::Drain::kNone || she_gets_away()) {
         animation->play(kRests, -1.0f, kOnlyAfter);
         return false;
     }
@@ -254,7 +255,11 @@ bool CRidleyFireSweepAttack::action_ended(const Action& ended) {
     return CRidleyAttack::action_ended(ended);
 }
 
-bool CRidleyFireSweepAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const { return !she_gets_away() && CRidleyAttack::may_be_chosen(asked, number); }
+bool CRidleyFireSweepAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
+    const CRidleyAIComponent* const ai = ridley_of(*m_entity);
+    if (ai && ai->next_drain() != CRidleyAIComponent::Drain::kNone) return false;
+    return !she_gets_away() && CRidleyAttack::may_be_chosen(asked, number);
+}
 
 void CRidleyFireSweepAttack::event_148() {
     static const StringId kBall("ridleyfiresweepball");

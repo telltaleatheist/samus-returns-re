@@ -417,6 +417,9 @@ program("ridley_fire_in_play_3", target="ridley_fire_in_play_probe", needs=["MSR
 program("ridley_tail_in_play", target="ridley_tail_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("ridley_tail_in_play_2", target="ridley_tail_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("ridley_tail_in_play_3", target="ridley_tail_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
+program("ridley_grab_in_play", target="ridley_grab_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("ridley_grab_in_play_2", target="ridley_grab_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
+program("ridley_grab_in_play_3", target="ridley_grab_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("queen_strikes_in_play", target="queen_strikes_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("queen_strikes_in_play_2", target="queen_strikes_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("queen_strikes_in_play_3", target="queen_strikes_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
@@ -536,6 +539,8 @@ program("ridley_strikes", target="ridley_strikes_probe", script="tests/world/rid
 program("ridley_fire", target="ridley_fire_probe", script="tests/world/ridley_fire.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/effects_noted.py", "tests/world/life.py", "tests/world/sounds_noted.py", "tests/world/sub_areas.py", "tools/packs.py"])
 program("ridley_tail", target="ridley_tail_probe", script="tests/world/ridley_tail.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/ridley_strikes.py", "tests/world/ridley_ai.py", "tests/world/queen_combos.py", "tests/harness/original.py", "tests/script/script_calls.py"])
+program("ridley_grab", target="ridley_grab_probe", script="tests/world/ridley_grab.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/ridley_strikes.py", "tests/world/ridley_ai.py", "tests/world/queen_combos.py", "tests/harness/original.py", "tests/script/script_calls.py"])
 program("ridley_storm", target="ridley_storm_probe", script="tests/world/ridley_storm.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/script/script_calls.py"])
 program("queen_attacks", target="queen_attacks_probe", script="tests/world/queen_attacks.py", needs=["MSR_CODE_BIN"],

@@ -79,6 +79,7 @@ void say(const char* name, const CCharClassRidleyAttack& its) {
     if (const auto* const balls = dynamic_cast<const CCharClassRidleyFireBallsAttack*>(&its))
         std::printf(" %x %x %x %x %x", bits(balls->m_most_up), bits(balls->m_most_down), bits(balls->m_head_turned), uint32_t(balls->m_balls), bits(balls->m_speed));
     if (const auto* const sweep = dynamic_cast<const CCharClassRidleyFireSweepAttack*>(&its)) std::printf(" %x %x", uint32_t(sweep->m_least_sweeps), uint32_t(sweep->m_most_sweeps));
+    if (const auto* const grab = dynamic_cast<const CCharClassRidleyGrabAttack*>(&its)) std::printf(" %x %x %x", bits(grab->m_stops_from_wall), bits(grab->m_goes_past), bits(grab->m_turns_past));
     std::puts("");
     for (int32_t i = 0; const auto* const each = dynamic_cast<const CAttackPreset_Default*>(its.preset(i)); ++i) {
         std::printf("  %d %d %d", each->m_enabled, each->m_looks_to_target, each->m_looks_away);
@@ -135,7 +136,7 @@ int main() {
     his = new CEntity, hers = new CEntity;
     his->on = hers->on = true, his->waits_for_group = hers->waits_for_group = false;
     Settings& settings = *new Settings;
-    settings.m_presets = 3, settings.m_least_chase = settings.m_most_chase = 0;
+    settings.m_presets = 3, settings.m_drained_first = 0.66f, settings.m_drained_second = 0.33f, settings.m_least_chase = settings.m_most_chase = 0;
     Ridley& ai = *new Ridley;
     ai.take_settings(&settings, false);
     ai.m_placeholder = false;
@@ -162,7 +163,9 @@ int main() {
     CCharClassRidleyAttack plain[5];
     CCharClassRidleyFireBallsAttack balls[2];
     CCharClassRidleyFireSweepAttack sweep;
-    Row rows[] = {{"air", ai.m_fire_balls_air, balls[0]}, {"ground", ai.m_fire_ball_ground, balls[1]}, {"sweep", ai.m_fire_sweep, sweep}, {"landing", ai.m_landing, plain[0]}, {"takeoff", ai.m_take_off, plain[1]}, {"swipe", ai.m_swipe, plain[2]},
+    CCharClassRidleyGrabAttack grab;
+    grab.m_hears_actions = false;
+    Row rows[] = {{"grab", ai.m_grab, grab}, {"air", ai.m_fire_balls_air, balls[0]}, {"ground", ai.m_fire_ball_ground, balls[1]}, {"sweep", ai.m_fire_sweep, sweep}, {"landing", ai.m_landing, plain[0]}, {"takeoff", ai.m_take_off, plain[1]}, {"swipe", ai.m_swipe, plain[2]},
                   {"mega", ai.m_mega_swipe, plain[3]}, {"stomp", ai.m_stomp, plain[4]}};
     balls[0].m_flying = sweep.m_flying = CCharClassAttack::Flying::kOnly, balls[1].m_flying = CCharClassAttack::Flying::kNot;
     for (Row& each : rows) {
@@ -182,9 +185,9 @@ int main() {
         const auto done = [] { std::puts("."), std::fflush(stdout); };
         if (what == "settings") {
             Settings fresh;
-            fresh.m_fire_balls_air_speed = 1300, fresh.m_fire_balls_ground_speed = 2100;
+            fresh.m_fire_balls_air_speed = 1300, fresh.m_fire_balls_ground_speed = 2100, fresh.m_grab_stops_from_wall = 777, fresh.m_grab_goes_past = 333;
             fresh.add_attacks();
-            say("air", fresh.m_fire_balls_air), say("ground", fresh.m_fire_ball_ground), say("sweep", fresh.m_fire_sweep), say("landing", fresh.m_landing), say("takeoff", fresh.m_take_off), say("swipe", fresh.m_swipe), say("mega", fresh.m_mega_swipe), say("stomp", fresh.m_stomp);
+            say("grab", fresh.m_grab), say("air", fresh.m_fire_balls_air), say("ground", fresh.m_fire_ball_ground), say("sweep", fresh.m_fire_sweep), say("landing", fresh.m_landing), say("takeoff", fresh.m_take_off), say("swipe", fresh.m_swipe), say("mega", fresh.m_mega_swipe), say("stomp", fresh.m_stomp);
             done();
             continue;
         }
@@ -229,7 +232,7 @@ int main() {
             ball.moves_as = BallWay(words.next()), ball.kept_touch.m_contact.m_normal.x = words.real();
             const float half = words.real();
             for (Collider* const each : {&usual, &flying}) each->m_bounds = {{0, 0}, {half, 10}}, each->m_bounds_are_old = false;
-            ai.m_has_swept_fire = words.next();
+            ai.m_has_swept_fire = words.next(), ai.m_has_grabbed = words.next(), his->was_placed = false;
             done();
             continue;
         }
@@ -240,9 +243,13 @@ int main() {
             Row& its = row(name);
             its.its.m_least_to_edge = words.real(), its.its.m_target_least_to_edge = words.real();
             ai.m_fire_balls_air.m_has_shot = ai.m_fire_ball_ground.m_has_shot = words.next(), ai.m_fire_sweep.m_far = words.real();
+            life.m_most = words.real();
+            const uint32_t drained = words.next();
+            ai.m_was_drained[0] = drained & 1, ai.m_was_drained[1] = drained >> 1;
             AttackAsked asked;
             asked.m_own = his;
             std::printf("may %d\n", its.attack.may_be_chosen(asked, stage));
+            life.m_most = life.m_life;
             if (name != "takeoff" && name != "swipe" && name != "mega") {
                 float least = 0, most = 0;
                 its.attack.distances(0, &least, &most);
@@ -264,8 +271,11 @@ int main() {
             done();
             continue;
         }
-        if (what == "begins") row(words.word()).attack.begins();
-        else if (what == "ends") row(words.word()).attack.ends();
+        if (what == "begins" || what == "ends") {
+            const std::string name = words.word();
+            what == "begins" ? row(name).attack.begins() : row(name).attack.ends();
+            if (name == "grab") std::printf("at %x placed %d grabbed %d\n", bits(his->place.place().y), his->was_placed, ai.m_has_grabbed);
+        }
         else if (what == "is_down") row(words.word()).attack.event_148();
         else if (what == "comes_down") std::printf("could %d\n", ai.can_come_down(words.real()));
         else if (what == "steps") {

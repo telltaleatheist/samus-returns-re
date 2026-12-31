@@ -1,7 +1,6 @@
 #include "game/world/ridley_tail.h"
 
 #include <cmath>
-#include <limits>
 #include <numbers>
 
 #include "crt/arm_float.h"
@@ -134,18 +133,11 @@ void CRidleyTailSweepAttack::begins() {
     m_stops = false;
 }
 
-float CRidleyTailSweepAttack::to_wall() const {
-    const CRidleyAIComponent* const ai = ridley_of(*m_entity);
-    if (!ai) return std::numeric_limits<float>::max();
-    const float here = m_entity->place.place().x;
-    return m_entity->place.angles().y > 0 ? canonical(ai->m_room.most.x - here) : canonical(here - ai->m_room.least.x);
-}
-
 void CRidleyTailSweepAttack::step(float /*delta*/) {
     static const StringId kTurns("attacktailsweepturn"), kAtWall("attacktailsweepwall");
     CAnimationComponent* const animation = animation_of(*m_entity);
     if (m_stops || !animation || !m_its_sweep || action_has(*m_entity, "Ridley Ignore Tail Sweep End")) return;   // FIX (A): without its settings the original reads through null
-    if (to_wall() <= m_its_sweep->m_stops_from_wall) {
+    if (to_edge() <= m_its_sweep->m_stops_from_wall) {
         animation->play(kAtWall);
         m_stops = true;
         return;

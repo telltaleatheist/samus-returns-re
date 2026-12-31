@@ -71,7 +71,6 @@ class CRidleyFireBallsAttack : public CRidleyAttack {
     void let_go_of_head();
 };
 
-// Left out: that he makes none while the Baby is about to drain him (0x005B2990 in 0x003AECF8 and 0x005BC740), which it doesn't yet.
 // He goes over the ground and spits straight down, again and again. vtable 0x006D76DC
 class CRidleyFireSweepAttack : public CRidleyAttack {
  public:
@@ -85,8 +84,8 @@ class CRidleyFireSweepAttack : public CRidleyAttack {
     void begins() override;                                          // @ 0x003AF198
     void step(float delta) override;                                 // @ 0x003AF0FC
     void event_148() override;                                       // a ball leaves his mouth. @ 0x003AEEBC
-    bool action_ended(const Action& ended) override;                 // once more, or he is through with it. @ 0x003AECF8
-    bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // @ 0x005BC740
+    bool action_ended(const Action& ended) override;                 // once more, or he is through with it, as when the Baby is about to drain him. @ 0x003AECF8
+    bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // the same. @ 0x005BC740
     void distances(int32_t, float* least, float* most) const override { *least = *most = m_far; }   // @ 0x005BC868
 
     const CCharClassRidleyFireSweepAttack* m_its_sweep = nullptr;    // +0x24, its settings, if they are such

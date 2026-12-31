@@ -10,7 +10,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 ## In short
 
-**Nobody can finish the game yet.** Ridley comes, stomps, swipes, strikes with his tail and shoots fire and can be hurt, but his grab is missing and he can't be beaten. Most of the scenes are missing too. That is some 145 KB of the original's code.
+**Nobody can finish the game yet.** Ridley comes, stomps, swipes, strikes with his tail, shoots fire and grabs, and can be hurt, but he can't be beaten. Some of the scenes are missing too. That is some 135 KB of the original's code.
 
 **The levels themselves are there.** All 28 starting points of the two load without a crash and with less than 0.3 GB, and look right (tried). All the common creatures are ported, and so are the doors, the elevators, the save stations and the recharges.
 
@@ -139,8 +139,8 @@ It is ported, but for what it does to Ridley: [baby.md](baby.md). Its actor come
 - **The clouds** at the top (`LE_RidleyClouds`) are drawn (tried). By the level's file whoever goes into them is hurt, without being thrown; that wasn't tried.
 - **Three parts of the fight.** After the first comes the scene `ridley2`, after the second `ridley3`, each by a camera of its own (0x5BF6C8 and the class of file 737).
 - **His attacks:** claws, a stamp, the tail in four ways, a landing and a take-off, balls of fire, a sweep of fire, and a grab. 0x5A2448 picks the next one by conditions.
-- **The Baby drains him**, seen in `ridleydrained`, in four takes for the sides and the hands.
-- **An action event that ours doesn't know**: 165 (0x35A684). 152 (0x3591B4), which hides or shows a thing of the scenery, and 187 and 188 (0x359CA4, 0x359CE8), which say how near the camera may come, are ported.
+- **The Baby drains him**, twice, seen in `ridleydrained`, in four takes for the two times and the two sides.
+- **The action events** of his scenes: 165 (0x35A684), which gives his model in a scene the colors that he has, 152 (0x3591B4), which hides or shows a thing of the scenery, and 187 and 188 (0x359CA4, 0x359CE8), which say how near the camera may come, are ported.
 
 ### The storm
 
@@ -170,7 +170,7 @@ After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08)
 
 ## Small things
 
-- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `ridley2` to `ridley4`, `ridleydrained`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
+- **The scenes** missing from `kPlayed` in `src/game/world/cutscene.cpp`: `ridley2` to `ridley4`. One more, `metroidqueendeathpowerbomb`, is on the cartridge, but no script asks for it.
 - **Two things in the background** of Area 10, `LE_Event_1001` and `LE_Event_1002`, pass once each. Not looked at.
 - **A function for scripts** that isn't ported and that only matters here: `SetSafeFarPlaneFactor`, under 140 bytes.
 
@@ -200,7 +200,7 @@ Each row is one hand-in that can be shown to work by itself. The sizes are what 
 | 16 | Ridley: what his attacks share and which comes next; landing, take-off, the swipes, the stomp ([ridley.md](ridley.md)) | each one hits her, and he comes to the ground | **done**, 14.5 | 5 | 15 |
 | 16b | Ridley: the tail, in its four ways ([ridley.md](ridley.md), "His tail") | each one hits her | **done**, 3.5 | 3 | 16 |
 | 17 | Ridley: the balls and the sweep of fire ([ridley.md](ridley.md), "His fire") | each one hits her | **done**, 6.6 | 5 | 16 |
-| 18 | Ridley: the grab, and the Baby that drains him; `ridleydrained` | all four takes | 2.4 and part of the AI | 5 | 11, 16 |
+| 18 | Ridley: the grab, and the Baby that drains him; `ridleydrained` ([ridley.md](ridley.md), "His grab", "The Baby drains him") | all four takes | **done**, 5.6 | 5 | 11, 16 |
 | 19 | Ridley: the change from part to part, with the cameras, `ridley2`, `ridley3` and `ridley4`; the whole fight played | he is beaten | 3.3 and part of the AI | 3 | 16 to 18 |
 | 20 | the credits, first part: the mode, the names, how START ends them ([game-object.md](game-object.md), "CREDITS") | they run through and end, and what comes next is asked for | **done**, 13.1 | 5 | |
 | 20b | the credits, second part: the 13 small scenes behind the names, with the suits' packs (0x231264, 0x25D63C, 0x260F18, 0x25DDCC, 0x25F2E8, 0x25FB4C, 0x25FD58, 0x261AE0, 0x262964) | they come and go behind the names | **done**, 13.8 | 5 | 20 |

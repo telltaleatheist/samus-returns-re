@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """What hurts Ridley, how he looks as he loses his life and how he flies after Samus, ours (src/game/world/ridley_ai.h, src/game/behavior/ridley_behaviors.h) against the original's: what a hit does (0x34A8D8 with 0x3493E4)
-and that he cries (0x34A65C), his colors by his life (0x349DE4), his flash (0x348220, 0x347FB8), both in his step (0x34A15C), what two of his actions' events do (0x3486AC), that he stands where he is
+and that he cries (0x34A65C), his colors by his life (0x349DE4), another in the same (0x5B2B78), his flash (0x348220, 0x347FB8), both in his step (0x34A15C), what two of his actions' events do (0x3486AC), that he stands where he is
 (0x348454), what his attack part makes of a hit (0x3AE150 with 0x3AE0DC), how far from her he is to be (0x5C3CD4), his turn's action (0x5C3CA4), the box that the fight's camera shows (0x5C3D84), whether he goes by
 his own speed (0x5B2944), and the flying chase (0x299734, 0x299D38). Places, numbers, colors and tags are drawn.
 
 Stood in for: what the parents do at each of these, what an action has (0x1ED38C), the kind of a collider (0x5B4BCC) and his movement's (0x1EB9FC), whether a grab goes on (0x5A991C), a stage's share of his life
 (0x5BABF4), the colors of a material (0x5E0D98, 0x586048, 0x586214), sounds (0x593378), the order to his navigation (0x1E2360), who her target is (0x19E80C) and random numbers (0x103580: drawn).
-Not run: his turns between air and ground (0x349ABC, in `ridley_strikes`), and, as ours leaves it out, the Baby's draining and the grab's hold.
+Not run: his turns between air and ground (0x349ABC, in `ridley_strikes`), and the Baby's draining and the grab's hold, which are in `ridley_grab`.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -221,6 +221,10 @@ class Original:
             found["flash ends"] += given[0] and not word(ai + 0xB2C)
         elif what == "tells":
             call(0x3486AC, ai, given[0], 0)
+        elif what == "colors":
+            before = dict(now["mix"])
+            call(0x5B2B78, ai, own)
+            found["colors another"] += now["mix"] != before
         elif what == "ignores":
             uc.mem_write(ai + 0x21D, bytes([given[0]]))
             call(0x348454, ai)
@@ -290,7 +294,7 @@ def requests(rng):
         yield ("stands", bits(x), bits(y), u(-50, 50), bits(turned), bits(x2), bits(y2), u(-50, 50), bits(floor), tags, *some(3, 50, 900), u(-50, 300), a((0, 1, 1, 1, 1)), bits(most),
                bits(most * a((1, rng.random(), rng.random(), rng.random()))), a((0, 0, 0, 0, 1)), a((0, 1, 2)), bits(loss), a((0, 0, u(0, 4))), bits(flashes), u(0, 1), a((0, 0, 0, 1)), a((2, 2, 3, 3, 5)),
                a((15, 15, 15, 15, 13, 7, 14)), *some(8, 0, 1), *some(8, 0, 1), *some(32, 0, 1))
-        what = a(("met", "met", "met", "cries", "shows", "shows", "flashes", "steps", "steps", "steps", "tells", "ignores", "strikes", "strikes", "asks", "asks", "chases", "chases", "chases", "chases", "ends"))
+        what = a(("met", "met", "met", "cries", "shows", "shows", "flashes", "steps", "steps", "steps", "tells", "ignores", "strikes", "strikes", "asks", "asks", "chases", "chases", "chases", "chases", "ends", "colors"))
         if what == "met":
             single = a((0x8000, 2, 8, 4, 0x1000, 0x10, 0x20, 0x40, 0x400000, 1))
             yield (what, a((single, single, single | 0x400, single | 0x80, single | 0x480, rng.randrange(1 << 32) & rng.randrange(1 << 32) & rng.randrange(1 << 32))), u(0, 900), a((0, 1, 1, 1, 1)),
@@ -341,7 +345,7 @@ def main():
     ours.stdin.close()
     if ours.wait():
         raise SystemExit(f"our program stopped with {ours.returncode}")
-    wanted = ("met 0", "met 2", "met 7", "cries", "shows", "fades", "flash ends", "turns", "strikes 1", "strikes 7", "chases")
+    wanted = ("met 0", "met 2", "met 7", "cries", "shows", "fades", "flash ends", "turns", "strikes 1", "strikes 7", "chases", "colors another")
     if rare := [each for each in wanted if found[each] < 50]:
         raise SystemExit(f"hardly any case of {rare}")
     print(", ".join(f"{n} {what}" for what, n in asked.items()))

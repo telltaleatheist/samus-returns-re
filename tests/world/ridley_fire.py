@@ -7,7 +7,7 @@ ready (0x41AB94) and how it begins anew (0x41ABFC). Places, her movements, his r
 
 Stood in for: classes (0x1EB828), his target (0x19E80C), what the parents do, which `ridley_strikes`, `zeta_fire` and `projectiles` have, what is made (0x1C8540) and how it is put somewhere (0x1D73E0,
 0x1D7200), what is in a ball's way (0x36B2B0), the joint (0x19DFBC), which action begins (0x1E1FF8), her jumps (0x5A9F00, 0x1FAA48), random numbers (0x103580: drawn), what sends a wave (0x36F4A0),
-effects and sounds. Never is the Baby about to drain him (0x5B2990), as ours leaves that out. Not run: whom a ball hurts, which is seen in play; the sweep's ball without his head, where the original makes one that stays at the origin; when he chooses each is in `ridley_strikes`.
+effects and sounds. Whether the Baby is about to drain him (0x5B2990) is drawn; it is compared in `ridley_strikes`. Not run: whom a ball hurts, which is seen in play; the sweep's ball without his head, where the original makes one that stays at the origin; when he chooses each is in `ridley_strikes`.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -99,7 +99,7 @@ def ahead():
 STANDS = {0x1EB828: lambda: 1, 0x19E80C: lambda: now["target"], 0x2B208C: lambda: 0, 0x2B201C: lambda: 0, 0x1C8540: made, 0x1D73E0: put_there, 0x1D71EC: goes,
           0x1D7200: lambda: guest.put(guest.arg(0) + 0xA4, *guest.words(guest.arg(1), 3)) or 0, 0x1E9878: lambda: word(guest.arg(0) + 0x148), 0x36B2B0: lambda: now["inside"] and now["shots"][-1]["name"] != KINDS[2], 0x19DFBC: joint,
           0x1E1FF8: lambda: say(f"plays {guest.said(guest.arg(1))} {uc.reg_read(S0):x} {guest.arg(2):x}"), 0x5A9F00: lambda: now["spins"], 0x1FAA48: lambda: now["spins"], 0x103580: lambda: now["random"],
-          0x5B2990: lambda: 0, 0x36F4A0: sends, 0x17C6B0: ahead, 0x3A0D34: lambda: 0, 0x3A0EA4: lambda: 0, ON: turned(True), OFF: turned(False), READY: lambda: 0,
+          0x5B2990: lambda: now["drain"], 0x36F4A0: sends, 0x17C6B0: ahead, 0x3A0D34: lambda: 0, 0x3A0EA4: lambda: 0, ON: turned(True), OFF: turned(False), READY: lambda: 0,
           SHOOTER: lambda: guest.put(guest.arg(0) + 0x178, guest.arg(1)) or 0}
 
 
@@ -138,7 +138,7 @@ class Original:
         guest.new_name(part + 4, b"neck")
         guest.put(self.neck + 0x14, self.control)
         guest.put(self.neck + 0x74, bits(10), bits(10))
-        now.update(shots=[], target=0, mouth=None, inside=0, spins=0, random=0, ball=0, ahead="")
+        now.update(drain=0, shots=[], target=0, mouth=None, inside=0, spins=0, random=0, ball=0, ahead="")
         for text in ("attackfiresweepside", "airrelax", "", *EFFECTS):
             guest.name(text.encode())
         self.free = guest.top                        # each case takes the same memory again
@@ -200,6 +200,8 @@ class Original:
                 uc.reg_write(S0, more[0])
                 guest.call(0x3AF0FC, at)
             elif does == 2:
+                now["drain"] = more[1]
+                found["about to be drained"] += more[1] > 0
                 guest.new_name((action := room(0xF8)) + 0x20, (b"attackfiresweepside", b"airrelax")[more[0]])
                 guest.put(ended := room(8), 1, action)
                 guest.call(0x3AECF8, at, ended)
@@ -296,7 +298,7 @@ def requests(rng):
                 yield "sweep", 1, some(1 / 60, 1 / 30, u(0, 0.3))
             if mouth:
                 yield "sweep", 3
-            yield "sweep", 2, int(rng.random() < 0.15)
+            yield "sweep", 2, int(rng.random() < 0.15), a((0, 0, 0, 1, 2))
         down = a((0, 1))
         yield ("flies", down, some(1, 1, u(0, 2)), some(-1, -1, 0, 0.1, 5), int(rng.random() < 0.9), bits(u(1, 99)), *([a(EFFECTS)] if down else []))
         for _ in range(3):
@@ -322,7 +324,7 @@ def main():
         found["gone"] += any(line.endswith("gone 1") for line in wanted)
         if wanted != got:
             raise SystemExit(f"request {count}: {last.get('stands')} {last.get('mouth')} {last.get('his_balls')} {each}\n  original " + "\n           ".join(wanted) + "\n  ours     " + "\n           ".join(got))
-    for case in (*KINDS, "3 balls", "5 balls", "gone", "neck turned", "plays attackfiresweepside", "plays airrelax", "goes on", "sends", "fired", "sound", "burst 0", "burst 1", "turns none", "ahead"):
+    for case in (*KINDS, "3 balls", "5 balls", "gone", "neck turned", "plays attackfiresweepside", "plays airrelax", "goes on", "about to be drained", "sends", "fired", "sound", "burst 0", "burst 1", "turns none", "ahead"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike; " + ", ".join(f"{found[each]} with {each}" for each in KINDS) + f", {found['sends']} waves")

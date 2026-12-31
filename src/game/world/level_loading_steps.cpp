@@ -150,6 +150,9 @@ void make_cast(Take& take, const StringId& pack, const std::string& stem) {
     if (!files->manager->mount(twin)) return;
     file::Pack& its = *packs.find_pack(twin);
     const bool was_locked = std::exchange(its.locked, false);
+    std::vector<file::Pack*> opened;                 // of the sub-area's other cutscenes: a file of theirs is there for this one too, as the original has all of them loaded
+    for (const StringId& each : sub_areas->loaded().m_packs)
+        if (file::Pack* const other = packs.find_pack(each); other && other->locked && std::string_view(each.c_str()).starts_with("packs/cutscenes/")) other->locked = false, opened.push_back(other);
     const std::string folder = "cutscenes/" + stem + "/";
     std::string cutscene;
     bool all = find_actions(folder + stem + ".bcut", take, cutscene);
@@ -173,6 +176,7 @@ void make_cast(Take& take, const StringId& pack, const std::string& stem) {
     if (all) take.m_camera_animation = KeptCameraAnimation::load(g_shared_animations->resources(), take.m_camera_file);
     if (!take.m_camera_animation)
         for (TakeActor& each : take.m_actors) each.m_plays.reset();
+    for (file::Pack* const each : opened) each->locked = true;
     its.locked = was_locked;
     files->manager->unmount(twin, false);
 }

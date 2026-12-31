@@ -118,9 +118,6 @@ class CRidleyTailSweepAttack : public CRidleyAttack {
 
     const CCharClassRidleyTailSweepAttack* m_its_sweep = nullptr;    // +0x24, its settings, if they are such
     bool m_stops = false;                            // +0x28
-
- private:
-    float to_wall() const;                                           // from him to the end of his room that he looks to. @ 0x005A89B8
 };
 
 }  // namespace msr::game

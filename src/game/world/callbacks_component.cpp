@@ -23,6 +23,7 @@
 #include "game/world/cutscene.h"
 #include "game/world/dna_taking.h"
 #include "game/world/drop_component.h"
+#include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
@@ -32,6 +33,7 @@
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/persistence_component.h"
+#include "game/world/ridley_ai.h"
 #include "game/world/samus_movement.h"
 #include "game/world/script_component.h"
 #include "game/world/smart_object.h"
@@ -279,7 +281,7 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 29: case 87: case 241: case 248:   // 0x00357DF8
             if (CDropComponent* const drops = drop_of(*entity)) drops->happened(kind, arguments);
             return;
-        case 2: case 8: case 11: case 16: case 17: case 24: case 27: case 32: case 34: case 44: case 58: case 61: case 69: case 70: case 73: case 83: case 92: case 98: case 99: case 119: case 122: case 123: case 141: case 146: case 157: case 158: case 181: case 189: case 190: case 191: case 193: case 225: case 243:   // 0x00357DA8. Left out: the other kinds that come there
+        case 2: case 6: case 8: case 11: case 16: case 17: case 24: case 27: case 32: case 34: case 44: case 58: case 61: case 69: case 70: case 73: case 83: case 92: case 94: case 98: case 99: case 119: case 122: case 123: case 141: case 146: case 157: case 158: case 174: case 181: case 189: case 190: case 191: case 193: case 225: case 243:   // 0x00357DA8. Left out: the other kinds that come there
             if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->happened(kind, arguments);
             return;
         case 152: {   // 0x003591B4
@@ -342,6 +344,12 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             return;
         case 42:
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->pull_event(*arguments);
+            return;
+        case 165:   // 0x0035A684
+            if (const CRidleyAIComponent* const ai = ridley()) ai->color_as_own(*entity);
+            return;
+        case 95:   // 0x00357CA8
+            if (auto* const moves = dynamic_cast<CEnemyMovement*>(entity->way(Way::kMovement))) moves->happened(kind, *arguments);
             return;
         case 4: case 161: case 169:
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->happened(kind);

@@ -80,6 +80,9 @@ class CRidleyAttack : public CAttack,                // +0x00
     const CCharClassRidleyAttack* m_its_ridley = nullptr;   // +0x10, its settings, if they are such
     ObjectRef m_listened;                            // +0x20, the animation part that it listens to
 
+ protected:
+    float to_edge() const;                           // from him to the end of his room that he looks to; endless without his AI. @ 0x005A89B8
+
  private:
     void listen_to(CAnimationComponent* animation);
 };

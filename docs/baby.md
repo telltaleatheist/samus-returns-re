@@ -2,7 +2,7 @@
 
 It hatches after the Queen's fight in Area 10 ([area10.md](area10.md)) and follows Samus from then on. `src/game/world/baby_creation.h` makes it, `baby_ai.h` says where it means to be, `baby_movement.h` how deep in the picture it flies, and `src/game/behavior/baby_behaviors.h` has the nodes of its tree.
 
-**Ported:** its scene, that it is made and comes along, that it follows her, that it eats walls of crystal, and what it does while she uses something and in Ridley's fight. **Not ported:** how it drains Ridley. Without that the Baby stays at one end of its path in his fight, and the log says so once.
+**Ported:** its scene, that it is made and comes along, that it follows her, that it eats walls of crystal, what it does while she uses something and in Ridley's fight, and that it drains him ([ridley.md](ridley.md), "The Baby drains him"). After `ridley3` it should be beside Samus, which comes with that scene.
 
 `babies` compares it with the original by drawn requests. `baby_in_play` is the game itself, from the scene to the next level, at three different random starts, and `baby_eats_in_play` is the same with walls of crystal in both levels. `baby_waits_in_play` has a save station, a recharge, a Teleport Station, an elevator and the path behind the ship, at three random starts too. `surface_first_crystal` opens a wall by a gamepad's buttons alone. The whole way back is told in [area10.md](area10.md), "On foot, from the Queen's room to the ship".
 

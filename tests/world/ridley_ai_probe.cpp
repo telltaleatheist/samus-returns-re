@@ -202,6 +202,8 @@ int main() {
             ai.step_looks(words.real());
         } else if (what == "tells") {
             ai.happened(int16_t(words.next()), nullptr);
+        } else if (what == "colors") {
+            ai.color_as_own(entity);
         } else if (what == "ignores") {
             ai.m_ignored = words.next();
             ai.ignored_changed();

@@ -2,9 +2,9 @@
 
 The last boss, on the surface in `s110_surfaceb` ([area10.md](area10.md), "Ridley and the surface"). He is a boss with a behavior tree ([ai.md](ai.md)), over what bosses share ([alpha.md](alpha.md)).
 
-**In the game** he comes with his scene `ridley1`, the Baby in his hand, flies after Samus in his room and can be hurt. He stomps on her, and from his second stage on he comes down, swipes at her on foot, once or twice, and flies up again; in the third his big swipe comes too. He shoots balls of fire out of the air and on the ground, and in the third stage sweeps the ground with fire. His tail and the grab are missing, so what he has comes oftener than in the original. From stage to stage he cries out and comes down, but the scenes `ridley2` and `ridley3` are passed over, and the camera doesn't go to him. If he dies, his last scene is missing and the way to the end stays shut. The log says both once.
+**In the game** he comes with his scene `ridley1`, the Baby in his hand, flies after Samus in his room and can be hurt. He stomps on her, and from his second stage on he comes down, swipes at her on foot, once or twice, and flies up again; in the third his big swipe comes too. He shoots balls of fire out of the air and on the ground, and in the third stage sweeps the ground with fire and grabs her; twice in it the Baby drains him, and Samus can strike back. He strikes with his tail in four ways. From stage to stage he cries out and comes down, but the scenes `ridley2` and `ridley3` are passed over, and the camera doesn't go to him. If he dies, his last scene is missing and the way to the end stays shut. The log says both once.
 
-**Ported and compared with the original:** "How he moves" in the air, "What hurts him" without the Baby's draining, his colors, his flash, his cries, what his body does to Samus, his turns between air and ground, his stages, what his attacks share and which comes next, landing, take-off, stomp, swipes and fire. **Only read** in the original's code and files: the tail, the draining and the grab.
+**Ported and compared with the original:** "How he moves" in the air, "What hurts him", the Baby's draining, his colors, his flash, his cries, what his body does to Samus, his turns between air and ground, his stages, what his attacks share and which comes next, landing, take-off, stomp, swipes, fire, the tail and the grab.
 
 ## His classes
 
@@ -58,13 +58,13 @@ Three, by the share of his life that is left: `m_fStage2LifePct` and `m_fStage3L
 - **Beams, Super Missiles and boosted shots** count on his head and his chest, and on his head during the sweep of fire. Elsewhere they do no harm. The harm is times a tunable number of the weapon: 1 for the Ice Beam, 0.6 for a Super Missile, 0.12 for the Plasma Beam.
 - **Ordinary missiles, the Grapple Beam and the Beam Burst** do no harm anywhere.
 - **Bombs, Power Bombs and the Screw Attack** can't hurt him.
-- **In the grab** a second set of numbers counts.
+- **While Samus holds him** ("The Baby drains him") a second set of numbers counts.
 
 He flashes white (0x348220, 0x347FB8) and cries now and then, after three to four and a half seconds at the earliest.
 
 **His touch** (0x3AE0DC, 0x3AE150) throws her back and hurts her, but not while an attack has hold of her or is about to.
 
-**When he is hurt** in the third stage and few enough of his life is left, the Baby may drain him (0x34A65C): an action begins, on foot or in the air, and its event 94 launches one of the four takes of `ridleydrained`, for the first or the second time and for the side that Samus is on. "Ridley Ignore Drained" puts it off.
+**When he is hurt** in the third stage and few enough of his life is left, the Baby drains him, below.
 
 ## His attacks
 
@@ -125,7 +125,34 @@ Each belongs to the air or the ground, by a number in its settings, and to some 
 - At the end of his room he stomps instead (event 8, 0x3486AC).
 - The camera sees 600 higher than him meanwhile (0x5C3D84).
 
-**Left out:** in the original there is no sweep, and none goes on, while the Baby is about to drain him (0x5B2990). The draining isn't there, so in ours that rule would keep the sweep away for good once his life is low enough. It belongs to piece 18.
+There is no sweep, and none goes on, while the Baby is about to drain him (0x5B2990).
+
+## His grab
+
+`src/game/world/ridley_grab.h`. Only in the third stage, and only when she is 600 or more away. He comes down to the height that he flies at (0x3207EC), draws back, and flies at her with his claws open.
+
+- **When he doesn't choose it** (0x5AF008): when he couldn't come down, for a Space Jump, or for a ball that lies on a floor.
+- **His claws take hold of her and don't hurt her** (0x3AE150, 0x3200F8): one of three colliders of his action does it, as long as it is one that hurts. It happens in his next step. The ball is made Samus for it.
+- **He carries her to the end of his room,** and from 800 before it he beats her against the wall (0x320374): three times, by event 6 of the action, 100 each with her suits (seen). That nothing can hurt her at a moment doesn't keep these off. The Lightning Armor has a price for them, twice the usual; not tried. Then he throws her down, and she stands there free.
+  **There is no way out of it:** nothing in his code or in the hold's asks for her buttons, and no weapon ends it.
+- **If he misses her** he turns once he is so far past her, or at the end of the room: there he brakes, or goes into the wall when she is behind him or a ball on a floor (0x32016C).
+- A ball on the ground gets away under his claws. One in the air doesn't (both seen).
+
+While he holds her, the level's low scenery is hidden (0x347ED8), as the camera comes near. After it he stands where he is (0x34AE68).
+
+## The Baby drains him
+
+Twice in the third stage, once he has less than a share of the life that the stage began with: 0.54 and 0.08 of it in his file (0x5B2990). It is looked at as he is hurt (0x34A65C). "Ridley Ignore Drained" puts it off: he is landing, stomping, or held.
+
+1. **He staggers,** in the air or on foot, and from then on nothing hurts Samus. Event 94 has him walk, and calls the script for one of the four takes of `ridleydrained`: the first or the second time, she to his left or to his right.
+2. **The scene,** some 127 steps. It takes no life from him.
+3. **The Baby gives Samus 200 energy,** in 25 steps after the scene (seen).
+4. **He rushes at her,** which costs 200, half of it with her suits. In frames 6 to 29 of the rush she can strike him back with a melee counter.
+5. **If she does,** a shot of hers in the next 17 frames takes hold of him: she climbs him and fires into his mouth (`grabsamusridley`, 203 frames). There a second set of numbers says what her weapons do (0x3493E4), so ordinary missiles hurt him as well. By event 95 his movement goes over to flying (0x2B93FC), and he flies on after it.
+
+**In play** his head cost her 50 more, in the second step after her counter, as the counter protects her for only 0.03 seconds. Whether it does so in the original wasn't compared in the emulator.
+
+**The model of the Baby in that scene** isn't in the scene's own pack, but in that of `ridley1` and `ridley2`, and so are three of its sounds. The original has all the cutscenes of a sub-area loaded ([cutscenes.md](cutscenes.md)).
 
 ## His tail
 
@@ -149,9 +176,8 @@ Each belongs to the air or the ground, by a number in its settings, and to some 
 
 The rows are those of [area10.md](area10.md), "What is missing".
 
-- **16, 16b and 17** are done, `src/game/world/ridley_attacks.h`, `ridley_tail.h` and `ridley_fire.h`.
-- **18, the grab and the draining:** rule 2; events 6, 94 and 174; `CRidleyAttackComponent`'s first half, which holds Samus instead of hurting her; the Baby; and that the sweep of fire waits while he is about to be drained ("His fire").
-- **19, from stage to stage:** the scenes, his camera with what event 2 does, event 23, his death.
+- **16, 16b, 17 and 18** are done, `src/game/world/ridley_attacks.h`, `ridley_tail.h`, `ridley_fire.h` and `ridley_grab.h`.
+- **19, from stage to stage:** the scenes, with the Baby beside Samus after `ridley3`, his camera with what event 2 does, event 23, his death.
 
 ## Beside the original
 
@@ -161,12 +187,13 @@ In the emulator, 2026-12-30, by the same numbers read from both, the attacks cho
   the colors by the life he has lost, the Baby in his hand, how far each thing throws Samus, and the 1.85 seconds at a new stage.
 - **The first swipe carries him farther in ours,** 662 units and not 525. Its action has him move times as much on single frames ("Tweak Displacement"), and the original's steps alternate between 0.0324 and 0.0334 seconds, ours are all 1/30.
   With such steps ours came to 548. So it is the step's length and no fault ([timing.md](timing.md), "Where a constant step differs").
-- **Missing in ours:** the camera at a new stage and the scenes `ridley2` and `ridley3`. After `ridley3` the original has the Baby free beside Samus; in ours it stays far off. Samus's life was full again 0.4 seconds after that scene: not explained.
+- **Missing in ours:** the camera at a new stage and the scenes `ridley2` and `ridley3`. After `ridley3` the original has the Baby free beside Samus; in ours it stays far off. Samus's life was full again 0.4 seconds after that scene. A guess: the Baby gives it to her, as after a draining; not checked.
 - **Not compared:** his tail, what is missing yet, and what chance chooses.
 
 ## Tests
 
 - `ridley_ai` compares with the original's code, over some 20,000 drawn requests: what a hit does, his cries, colors and flash, his touch, how far from her he is to be, the box for the camera, and the flying chase.
+- `ridley_grab` does so for the grab from step to step, the draining, and the events that belong to them, over 12,000 places with one to three requests each.
 - `ridley_strikes` does so for his attacks, over 40,000 places with one request each: the settings, whether each attack may come, what it does as it begins and ends, which goes first, his turns, his stages, and what follows an action.
 - `ridley_fire` does so for his fire, over some 53,000 requests: where and how fast the balls go, his head, the sweep's distance and passes, and what each ball does at a wall or at somebody.
 - `ridley_tail` does so for his tail, over some 24,000 requests: the settings, whether each may come and from how far, when the circle is given up, how the sweep goes on and ends, the wave, and the sweep that is due.
@@ -175,3 +202,4 @@ In the emulator, 2026-12-30, by the same numbers read from both, the attacks cho
 - `ridley_strikes_in_play`, `_2`, `_3`: his attacks in the game itself. The stomp, the landing and both swipes each hit Samus as she stands and miss her as she runs, by the buttons; the take-off never hurt her. Both changes of stage, his time in the air and on foot, a Samus high above him, and the stomp after three turns. Her place and which attack may come are set by the test.
 - `ridley_fire_in_play`, `_2`, `_3`: his fire in the game itself. The balls of the air, the big one, the one after each swipe and the sweep each hit Samus as she stands, and miss her as she runs, jumps, or runs under him; her shots do nothing to the small balls; and at the end of his room he stomps.
 - `ridley_tail_in_play`, `_2`, `_3`: his tail in the game itself. The pricks, the advanced ones with their wave, the circle and the sweep each hit Samus as she stays, and miss her as she jumps, falls down in time, or gets over him in a Space Jump. For the circle the test holds her high up.
+- `ridley_grab_in_play`, `_2`, `_3`: the grab in the game itself, to either side, over a ball on the ground and of one in the air; and all four takes of the draining, each with its Baby and the 200 energy. In one of them Samus stands and is hit, in two she strikes him back by the buttons and hurts him as she holds him, and in the last she gets away.

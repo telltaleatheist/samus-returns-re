@@ -7,6 +7,8 @@
 #include "game/world/enemy_movement_settings.h"
 #include "game/world/ground_walk.h"
 
+namespace msr { class NamedValues; }
+
 namespace msr::game {
 
 class CAIComponent;
@@ -70,6 +72,7 @@ class CEnemyMovement : public CCharacterMovement {
     Vector2 stands_up() const;                                       // away from the ground, but upright on two legs. @ 0x005A8F6C
     void go_over_to(State to);                                       // that, and its AI hears of it. @ 0x002BC838
     void set_state(MemoryStream& given);                             // "SetState". @ 0x002BC8A0
+    void happened(int16_t kind, NamedValues& arguments);             // event 95 of its action: the same. @ 0x002B93FC
 
     void tells(StepListener& who);                                   // from now on. @ 0x002B90FC
     void no_longer_tells(const StepListener& who);                   // @ 0x002BA5B8
@@ -112,6 +115,7 @@ class CEnemyMovement : public CCharacterMovement {
  private:
     void stand_on_wall();                                            // of one that walks on walls, as it begins. In 0x002BC998, with 0x002B71E4
     void change_state(State to);                                     // @ 0x006A9920
+    void change_state(const char* name);             // or by no known name nothing. In 0x002BC8A0 and 0x002B93FC
     void find_line(const GroundPath& path);                          // @ 0x002BB8B0
     void find_radius();                                              // for a walker without one. In 0x002B9BAC, 0x002BB8B0
     void step_on_path(float delta, CAIComponent& ai);                // vtable +0x140. @ 0x002B9BAC

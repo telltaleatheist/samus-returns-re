@@ -37,6 +37,7 @@ back (+0x130), -1 for each that isn't said; and five bytes: three about the musi
 
 **Its pack** is `packs/cutscenes/<name>.pkg`: the file's name, or without its last two letters, or without its last three (0x19C5C8). A sub-area brings the packs of its cutscenes along ([sub-areas.md](sub-areas.md)), locked; ours opens one
 to read the take. It is open again, and its twin if it is still there, from a take's beginning to its end (0x19CBA0; +0x168 and +0x17C of the take): some of what an action shows once, by event 114, is only read then. The original has the takes of a sub-area loaded before (0x163048), and nothing plays for one that isn't; it deletes them as the sub-area's files go (0x184680).
+A file of one cutscene is so there for the others too, and some count on it: the Baby that drains Ridley has its model and three sounds in the packs of his other scenes alone. So ours opens all of the sub-area's cutscene packs while a cast is made.
 In ours a take, its cast and their files are there from its beginning to its end. A pack with an open file can't go: it would be told to again at every edge, and each crossing would be a faded one.
 
 ## How one begins
@@ -182,10 +183,12 @@ The sign's item is `ITEM_FAKE_POWER_BOMB`, which no script or actor of the game 
 
 **Ridley comes** (`ridley1`), 621 steps, begun by the script of `s110_surfaceb` through `TG_Ridley1`. Samus and the Baby reach her ship, he drops out of the storm, and he has the Baby. As it ends he is there with it in his hand, and the fight's camera is on ([ridley.md](ridley.md)). By event 152 it hides two things of the scenery for a while, and shows the storm's two models.
 
+**The Baby drains Ridley** (`ridleydrained`), four takes of some 127 steps, of which one plays: the first or the second time, she to his left or his right. Begun by the script of `s110_surfaceb` as his action's event 94 asks for it ([ridley.md](ridley.md), "The Baby drains him"). By event 165 his model in it has the colors for the life that he has lost.
+
 **After the credits** (`postcredits`), one take of some 930 steps. A creature of the surface finds what is left of Ridley, and something comes of it. It is the only scene with no player in the level: the script begins it as the camera enters the room ([area10.md](area10.md), "The ending"), in the middle of the camera's own step. So the controller that had just been given the camera has lost it to the scene's as it goes on; the original looks for that (0x24CF88), and ours does. The take can be skipped as any other.
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 140, which gives a boss's model in the scene the colors for its life (0x35A700; [alpha.md](alpha.md), "Not ported") and is missing in the two in which the Queen spits the ball out; and 165.
-166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 140, which gives a boss's model in the scene the colors for its life (0x35A700; [alpha.md](alpha.md), "Not ported") and is missing in the two in which the Queen spits the ball out.
+166 is a list of frames at which the time stands. A cutscene that needs it can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is
 drawn. Whether what is behind the scene reaches to the new edges: not checked.

@@ -10,11 +10,12 @@
 #include "game/world/boss_ai.h"
 #include "game/world/ridley_attacks.h"
 #include "game/world/ridley_fire.h"
+#include "game/world/ridley_grab.h"
 #include "game/world/ridley_tail.h"
 
 namespace msr::game {
 
-// Left out: one of his thirteen attacks (0x003FF740: the grab). vtable 0x006DC3FC
+// vtable 0x006DC3FC
 class CCharClassRidleyAIComponent : public CCharClassBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x9BC;
@@ -24,7 +25,7 @@ class CCharClassRidleyAIComponent : public CCharClassBossAIComponent {
 
     CCharClassRidleyAIComponent() { m_follows = Follows::kGround; }  // @ 0x00401860
     void after_reading() override;                                   // @ 0x003FFF14
-    void add_attacks() override;                                     // @ 0x003FF740, with 0x00400B88, 0x004010C0, 0x00400C90, 0x00400A38, 0x00400DF0, 0x003FFCBC, 0x003FFDF0, 0x00400F58, 0x003FFB88, 0x00400928 and 0x003FFA24
+    void add_attacks() override;                                     // @ 0x003FF740, with 0x00400B88, 0x004010C0, 0x00400C90, 0x00400A38, 0x00400DF0, 0x003FFCBC, 0x003FFDF0, 0x003FF910, 0x00400F58, 0x003FFB88, 0x00400928 and 0x003FFA24
     void add_presets() override { m_presets += 3; }                  // his stages. @ 0x003FF890
     float preset_from(int32_t preset) const override;                // in 0x003FF890
     Bounds3 fight_box(const CEntity& own) const override;            // in the air down to the floor, as high as he flies; and higher during his sweep of fire. @ 0x005C3D84
@@ -72,7 +73,7 @@ class CCharClassRidleyAIComponent : public CCharClassBossAIComponent {
     CCharClassRidleyFireBallsAttack m_fire_balls_air;   // +0x470
     CCharClassRidleyLandingAttack m_landing;         // +0x514
     CCharClassRidleyTakeOffAttack m_take_off;        // +0x5A4
-    // +0x634 not kept, 156 bytes: his grab
+    CCharClassRidleyGrabAttack m_grab;               // +0x634
     CCharClassRidleyFireBallsAttack m_fire_ball_ground;   // +0x6D0
     CCharClassRidleySwipeAttack m_swipe;             // +0x774
     CCharClassRidleyFireSweepAttack m_fire_sweep;    // +0x804
@@ -80,8 +81,7 @@ class CCharClassRidleyAIComponent : public CCharClassBossAIComponent {
     CCharClassRidleyStompAttack m_stomp;             // +0x92C
 };
 
-// Left out: what belongs to the grab (in 0x00349618 and 0x003486AC), the camera that shows his next stage (the event 2 of 0x003486AC; the AI counts its time instead),
-// that the Baby drains him (in 0x0034A65C), and that Samus holds him (0x00347ED8, 0x0034AE68). vtable 0x006D263C
+// Left out: what belongs to his death (the event 23 of 0x003486AC), and the camera that shows his next stage (the event 2 there; the AI counts its time instead). vtable 0x006D263C
 class CRidleyAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xD80;
@@ -97,16 +97,26 @@ class CRidleyAIComponent : public CBossAIComponent {
     void put_away() override;                                        // the Baby hangs on him no more. @ 0x00348348
     void step(float delta) override;                                 // @ 0x0034A15C
     HitResult met_hit(Hit& hit) override;                            // @ 0x0034A8D8
-    void was_hurt(const Hit& hit) override;                          // he cries now and then. @ 0x0034A65C
+    void was_hurt(const Hit& hit) override;                          // the Baby may be about to drain him; and he cries now and then. @ 0x0034A65C
     void died(const Hit& hit) override;                              // the Baby's mind rests. @ 0x0034A0B0
     void happened(int16_t kind, NamedValues* arguments) override;    // @ 0x003486AC
     void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // a landing or a take-off that may come goes before all others, then his first sweep of fire, and the sweep of his tail that is due. @ 0x00349618
     void attack_begun(const CAttack& attack) override;               // the sweep that was due is made. @ 0x00348180
     bool goes_by_motion_speed() const override;                      // unless he walks. @ 0x005B2944
     bool flashes(float seconds) override;                            // @ 0x00348220
+    bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // once she has countered him as the Baby drains him. @ 0x005B2A28, 0x005B2B70
+    void hold_begins() override;                                     // he and Samus are seen near, so with their finer models. @ 0x00347ED8
+    void hold_ends() override;                                       // @ 0x0034AE68
+
+    // Twice in his third stage, as his life is down to a share of what he began it with. @ 0x005B2990
+    enum class Drain : uint32_t { kNone = 0, kFirst = 1, kSecond = 2 };
+    Drain next_drain() const;                        // that is due
 
     // He flies low, over a target that has been on the ground for longer than that. @ 0x005B2888
     bool can_come_down(float seconds) const;
+
+    // One that stands for him in a scene looks as he does with what he has lost. @ 0x005B2B78
+    void color_as_own(const CEntity& other) const;
 
     const CCharClassRidleyAIComponent& settings() const { return *static_cast<const CCharClassRidleyAIComponent*>(own()); }
 
@@ -119,13 +129,14 @@ class CRidleyAIComponent : public CBossAIComponent {
     float m_moves_so_for = 0;                        // +0xAA8, seconds
     float m_is_to_for = -1.0f;                       // +0xAAC, seconds after which he means to change; below 0: never
     bool m_forced_up = false;                        // +0xAB0, as his target is high up
-    // +0xAB4 not kept, 6 bytes: steps in the grab, and whether the Baby drained him
+    // +0xAB4 not kept, 4 bytes: nothing found reads it
+    bool m_was_drained[2]{};                         // +0xAB8, by the Baby, for the first time and for the second
     float m_target_low_for = 0;                      // +0xABC, seconds
     float m_target_high_for = 0;                     // +0xAC0
     float m_target_stands_for = 0;                   // +0xAC4, it hasn't moved
     // +0xAC8 not kept, 4 bytes: seconds that he could have come down
     float m_not_down_for = 0;                        // +0xACC, seconds that he couldn't
-    // +0xAD0 not kept, 1 byte: whether he made a grab
+    bool m_has_grabbed = false;                      // +0xAD0, he set out to
     bool m_has_swept_fire = false;                   // +0xAD1
     Vector3 m_babys_scale{0, 0, 0};                  // +0xAD4, before
     float m_shown_loss = 0;                          // +0xAE0, how much his colors show of what he has lost
@@ -145,6 +156,7 @@ class CRidleyAIComponent : public CBossAIComponent {
     CRidleyFireBallsAttack m_fire_balls_air;         // +0xBE0
     CRidleyLandingAttack m_landing;                  // +0xC18
     CRidleyTakeOffAttack m_take_off;                 // +0xC40
+    CRidleyGrabAttack m_grab;                        // +0xC68
     CRidleyFireBallsAttack m_fire_ball_ground;       // +0xC98
     CRidleySwipeAttack m_swipe;                      // +0xCD0
     CRidleyFireSweepAttack m_fire_sweep;             // +0xCF8
@@ -171,19 +183,21 @@ class CRidleyAIComponent : public CBossAIComponent {
     void stomp_at_end();                                             // or to a stomp, where his room ends behind him. The same
     float factor(uint32_t kinds) const;                              // of a hit's harm. @ 0x003493E4
     void show_flash(bool on);                                        // @ 0x00347FB8
+    void drain();                                                    // the scene of it, for where she is. In 0x003486AC
+    void stand_here();                                               // his navigation has him stay. In 0x00348454 and 0x0034AE68
 };
 
 // The last boss that came out, if that is Ridley. 0x001208B0
 const CRidleyAIComponent* ridley();
 
-// Left out: that his grab takes hold of her in place of hurting her (in 0x003AE150). vtable 0x006D75DC
+// vtable 0x006D75DC
 class CRidleyAttackComponent : public CAIAttackComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x1EC;
     static CClass s_class;   // @ 0x0078B3CC
     static void declare(Declare<CRidleyAttackComponent>&) {}         // @ 0x003AE0D8
     const CClass* get_class() const override { return &s_class; }
-    HitResult hurt(CEntity& who, Hit& hit, Collider* theirs) override;   // not one that is held or about to be. @ 0x003AE150
+    HitResult hurt(CEntity& who, Hit& hit, Collider* theirs) override;   // not one that is held or about to be; and his claws take hold of her instead. @ 0x003AE150
 };
 
 }  // namespace msr::game
