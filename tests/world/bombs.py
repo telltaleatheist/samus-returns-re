@@ -2,7 +2,7 @@
 """The Morph Ball's bombs, ours (src/game/world/bomb_movement.h, CBombGun in src/game/combat/guns.h) against the original's: whether one can be laid (0x5E3468, 0x5CC408), laid (0x5959C4, with
 0x5E3438, 0x5E3448, 0x5E3458, 0x5CC3EC) where the ball is (0x2A5488), made (0x2A4A44, 0x2A5A38), begun anew (0x2A5060, 0x2E27F4), that it goes round with ground that turns itself (0x2A52E0), and its steps (0x345E24, 0x2A4C24, 0x344458) until it goes off
 (0x2A48C4), its blast has grown and it is gone. Drawn bombs; after each call all that is kept is compared bit by bit. And the power bomb in the same way (0x5A87B8, 0x2B17E8, 0x347A84, 0x347C34,
-0x347C5C, 0x347AF4, 0x347718), with the flash that it asks for. And the effects that both fire (effects_noted.py), and which actor is laid, as a tag of the ball's action may name
+0x347C5C, 0x347AF4, 0x347718), with the flash that it asks for. And the effects that both fire (effects_noted.py), the explosion that the power bomb holds (0x26A488, 0x267330, 0x1E0858), and which actor is laid, as a tag of the ball's action may name
 another one (drawn: 0x5B33F8).
 
 Stood in for in the original: the bomb out of the store (0x1C8540) and how many are at rest there (0x3300CC), the player's items (0x27109C, 0x1C895C, 0x1A9FE0), the flash (0x14369C, 0x15C8F8), the camera's
@@ -29,6 +29,7 @@ CLASSES = 0x793388, 0x7931A4, 0x7944DC                   # the power bomb's move
 TAGGED, NAMED = 0x7496CC, 0x707FE0                      # "Tweak Bomb CharClass", and "CharClass", what it says; a Power Bomb's: 0x74A990
 found, amount, at_rest, laid = collections.Counter(), [0], [1], [0, 0]
 asked, tag = [], [0]                                 # the actors that were asked for, and what the ball's action says
+explosion = [0] * 7                                  # what the power bomb holds: where it is, whether it is on and emits, how often it began, how large it is
 flash = [0, 33, 0x3F800000, 0x3E19999A, 0]                # out or in, its milliseconds with a step more, its red, and the alphas from and to
 bits = lambda value: struct.unpack("<I", struct.pack("<f", value))[0]
 byte = lambda at: uc.mem_read(at, 1)[0]
@@ -52,6 +53,31 @@ def flashes(out):
         raise SystemExit("another fade, or one that waits")
     seconds = struct.unpack("<f", struct.pack("<I", seconds))[0]
     flash[:] = [out, round((seconds if out else seconds + 1 / 30) * 1000), word(guest.arg(1)), *((0, alpha) if out else (alpha, 0))]
+    return 0
+
+
+def its_explosion():
+    if guest.texts[word(guest.arg(1))] != b"explosion":
+        raise SystemExit("another effect than the explosion")
+    return explosion[0]
+
+
+def explosion_emits():
+    explosion[2] = guest.arg(2)
+    if guest.arg(3):
+        raise SystemExit("the explosion ends by itself")
+    return 0
+
+
+def explosion_on():
+    explosion[1], explosion[3] = guest.arg(2), explosion[3] + guest.arg(3)
+    return 0
+
+
+def scales():
+    if guest.arg(0) != explosion[0] + 0x14:
+        return effects_noted.scales()
+    explosion[4:] = words(guest.arg(1), 3)
     return 0
 
 
@@ -79,6 +105,10 @@ for at, its in {0x14369C: lambda: flashes(1), 0x15C8F8: lambda: flashes(0), 0x1A
     if at not in guest.HOOKS:
         guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 effects_noted.listen()
+for at, its in {0x26A488: its_explosion, 0x267330: explosion_emits, 0x1E0858: explosion_on, 0x581A78: scales}.items():
+    guest.CALLED[at] = its
+    if at not in guest.HOOKS:
+        guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
 
 class Original:
@@ -86,6 +116,7 @@ class Original:
         self.power, self.kind = power, POWER if power else PLAIN
         guest.begin()
         guest.new_name(0x7049F8, b"")
+        guest.new_name(0x7525EC, b"explosion")
         uc.mem_write(guest.GAME, bytes(0x1C00))
         for record, parent in zip(CLASSES, CLASSES[1:]):
             guest.put(record + 4, parent)
@@ -101,6 +132,9 @@ class Original:
         self.ground = room(0x90)
         guest.put(self.ground + 0x74, room(0x54))
         self.entity, self.at = self.bomb()
+        guest.put(self.entity + 0x194, room(0x100))
+        explosion[:] = [room(0x118), 0, 0, 0, *[bits(1)] * 3]
+        guest.put(explosion[0] + 8, 6 << 24)              # particles
         settings = room(0x74)
         guest.put(settings + 0x5C, 0x5A)
         guest.call(0x2E3454, self.at, settings, 0)       # it forgets its entity
@@ -226,7 +260,7 @@ class Original:
         return [*effects_noted.said(), line("speed", *words(at + 0x128, 3)), line("added", *words(at + 0x150, 3)), line("air", byte(at + 0x81), *words(at + 0x148, 2)), line("numbers", *words(at + 0x2B4, 4)),
                 line("bomb", byte(at + 0x2B0), byte(at + 0x2C4), *words(at + 0x2C8, 4)), line("rides", int(word(at + 0x2D8) != 0), word(at + 0x2DC)), line("hits", word(at + 0x208), word(at + 0x268), *words(at + 0x270, 2), int(shooter != 0)),
                 line("at", *(word(entity + 0x70 + 0x10 * i) for i in range(3))), line("angles", *words(entity + 0xA4, 3)), line("going", byte(entity + 0x40), word(word(entity + 0x160) + 0x34)),
-                line("flash", *flash), *([line("wave", byte(at + 0x2E0), byte(at + 0x2E1), *words(at + 0x2E4, 4))] if self.power else [])]
+                line("flash", *flash), line("explosion", *explosion[1:4]), line("as large as", *explosion[4:]), *([line("wave", byte(at + 0x2E0), byte(at + 0x2E1), *words(at + 0x2E4, 4))] if self.power else [])]
 
 
 def main():

@@ -273,6 +273,7 @@ It is a bomb of its own class (`CPowerBombMovement`, `src/game/world/bomb_moveme
 - **One can be laid** (0x5A87B8) with one left ("ITEM_WEAPON_POWER_BOMB_CURRENT") and one at rest in the store. The actor file has a single one, so there is no second while the first is out, 1.5 seconds and more after it went off. The gun's seconds between two aren't asked.
 - **Laid** (0x2B17E8) it lies and waits as a bomb does, 0.81 seconds. Its numbers are the tunable numbers "PowerBomb".
 - **It goes off** (0x347718) with a flash: the second of the two screen fades (+0x78C) goes to white in a second, to an alpha of 0.15, and back in half a second once the wave is at its widest (0x15C8F8).
+  The explosion itself, a ball of white light with a yellow ring, is an effect that its actor file has it hold by the name "explosion" (0x7525EC). It is off until then, begins anew, and is as large as the wave goes far, 1 for 1,000.
 - **The wave** (0x347AF4) grows by 1500 a second until it is wider than 1500. Then it shrinks twice as fast and touches nothing any more, and at 0 the bomb is gone. In each step in which it grows it is a circle as a bomb's blast is, with the same search (0x2A5554), but on the layers 0x1480: all but the
   player's. It stays where it went off.
 - **Blocks:** those that a bomb breaks and those of power bombs (0x5B2858), walls or not between them; the others are uncovered. Only groups that are on are there to be found, so not those of other rooms. Ten blocks of a group in a step at most, so a big group goes in several.

@@ -12,6 +12,8 @@
 
 #include "crt/arm_float.h"
 #include "effects_noted.h"
+#include "game/graphics/held_effect.h"
+#include "game/graphics/particle_system.h"
 #include "game/base/memory_stream.h"
 #include "game/collision/collider.h"
 #include "game/collision/shape.h"
@@ -27,6 +29,7 @@
 #include "game/world/bomb_movement.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
+#include "game/world/fx_component.h"
 #include "game/world/inventory_component.h"
 
 extern "C" {
@@ -41,6 +44,21 @@ namespace {
 struct Model : CComponent {
     bool seen = true;
     void set_visible(bool visible) override { seen = visible; }
+};
+
+// The explosion that its actor file has it hold, off until it goes off.
+struct Explosion : EffectObject {
+    Explosion() { m_on = false, system.set_emits(false); }
+    void set_angles(const Vector3&) override {}
+    void set_scale(const Vector3& scale) override { size = scale; }
+    void set_on(bool on) override { m_on = on; }
+    void show_file(resource::Resource*) override {}
+    DrawnItem* item() override { return nullptr; }
+    ParticleSystem* particles() override { return &system; }
+    void restart() override { ++restarts; }
+    ParticleSystem system;
+    Vector3 size{1, 1, 1};
+    uint32_t restarts = 0;
 };
 
 CPowerBombMovement* power(CBombMovement& its) { return dynamic_cast<CPowerBombMovement*>(&its); }
@@ -58,8 +76,14 @@ struct Lying {
         its->take_settings(&settings, false);
         entity.add(std::move(its));
         entity.ways[static_cast<size_t>(Way::kModelUpdater)] = &model;
+        effects.entity = &entity;
+        effects.m_kept.push_back({.m_effect = &explosion, .m_name = StringId("explosion")});
+        entity.ways[static_cast<size_t>(Way::kFX)] = &effects;
         entity.on = true, entity.waits_for_group = false;
     }
+    ~Lying() { effects.m_kept.clear(); }
+    HeldEffect explosion{std::make_unique<Explosion>(), HeldEffect::kOfParticles | kNoPass};
+    CFXComponent effects;
 };
 
 struct Ball {
@@ -123,6 +147,8 @@ void show(Lying& all) {
     say("going", {all.entity.is_going, all.model.seen});
     const FadeRectangle& flash = *g_game->m_second_fade.m_rectangle;
     say("flash", {g_game->m_second_fade.m_is_out, static_cast<uint32_t>(std::lround(flash.m_length * 1000)), bits(flash.m_from.r), bits(flash.m_from.a), bits(flash.m_to.a)});
+    auto& held = static_cast<Explosion&>(all.explosion.m_object);
+    say("explosion", {held.m_on, held.system.m_emits, held.restarts}), say("as large as", held.size);
     if (const CPowerBombMovement* const its = power(*all.moves))
         say("wave", {its->m_waits, its->m_grows, bits(its->m_reach), bits(its->m_alerts_ball_within), bits(its->m_farthest_reach), bits(its->m_reach_speed)});
     std::printf(".\n");

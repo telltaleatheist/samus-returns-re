@@ -272,15 +272,22 @@ void CPowerBombMovement::blast_meets(CEntity& whom, const Touch& touch) {
     ball->begin_boost();
 }
 
-// The wreck of the Diggernaut falls apart, wherever it goes off. Left out: its effects (0x001A058C, 0x0026A488).
+// The wreck of the Diggernaut falls apart, wherever it goes off.
 void CPowerBombMovement::go_off() {
     g_game->m_second_fade.fade_out(1.0f, kFlashAlpha, kWhite, false);
+    static const StringId kExplosion("explosion");
+    const float scale = canonical(m_farthest_reach * 0.001f);
     if (!m_effect.empty()) {
         if (HeldEffect* const effect = shared_effects().fire(m_effect, entity->place.place(), entity->place.angles(), entity->drift_factor, {1, 1, 1})) {
-            const float scale = canonical(m_farthest_reach * 0.001f);
             effect->m_object.set_can_be_unseen(false);
             effect->m_object.set_scale({scale, scale, scale});
         }
+    }
+    auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+    if (HeldEffect* const its = effects ? effects->effect(kExplosion) : nullptr; its && its->m_marks >> 24 == HeldEffect::kOfParticles >> 24) {
+        let_emit(*its, true);
+        effects->switch_on(*its, true, true);
+        its->m_object.set_scale({scale, scale, scale});
     }
     shake_camera(StringId("POWER_BOMB"), {0, 0, 0});
     m_waits = false;
