@@ -79,12 +79,20 @@ names, the nearest one or two mixed, as `minify` says. How the 3DS works out whi
 Before that it adds the texture's bias to the number of the size, 0 the largest, kept as a signed number in 1/256 (0x5C73B4). The game gives every texture -0.8 (0x7646E4, which nothing writes to), so a texture is
 read at its full size until it is drawn at about 0.4 of that, where without the bias it would be 0.7 (`minify` 4, the nearest size). SDL's own bias isn't there on every system, so the shader adds it.
 
-**A texture that is off gives 0, 0, 0, 0.** Twelve models have draws that read one (counted over the player's 4,085 models and their 6,075 draws, 2026-12-25): their material names none for that unit, a mixing stage of
-their shader reads it all the same, and the game clears the unit's bit (0x5DFCA8, 0x5C72C0). Four are in packs of the levels: `mp_transcubemtl00` (`powerup_gravitysuit`, `queeninside`), `mp_fxmodelmtl02` (`zeta` of the
-credits, `zetaevolved`); and eight in cutscenes, with these and with `mp_fxadditivefresnelmtl00` and `mp_metroidcoreveinsmtl00`. The Queen's body in play is another, and so are the veins in the core of the title's Metroid, one draw in every frame.
+**A texture that is off gives 0, 0, 0, 0.** Thirteen of the player's 4,085 models have such draws, 15 in all (every node counted, 2026-12-31): the material names no texture for that unit, a mixing stage of
+its shader names it all the same, and the game clears the unit's bit (0x5DFCA8, 0x5C72C0). What each does with it:
+
+| shader | unit | draws, in | what it reads |
+|---|---|---|---|
+| `mp_transcubemtl00` | 1 | 7: `powerup_gravitysuit`, `queeninside`, `queen`, `zeta`, `zetaevolved`, the Zeta of the credits, the scene after them | red alone, for the alpha |
+| `mp_fxmodelmtl02` | 0 | 2: `zetaevolved`, the Zeta of the credits | red, a factor of the alpha, and the color. The alpha is 0 then, and with their blending the draw isn't seen at all, whatever the color is |
+| `mp_metroidcoreveinsmtl00` | 2 | 2: the cores of two Metroids, the title's among them | 1 less red, a factor of the alpha, so 1. They are drawn without blending, so the alpha doesn't show |
+| `mp_fxadditivefresnelmtl00` | 0 | 4, one in the pack of each Aeion ability | the color, times the material's second color, which is black in all four files |
+
+So green and blue count nowhere, and what rests on the emulator alone is red.
 - **Seen in the emulator** (2026-12-30), at the glowing skin of the Queen's belly (`mp_transcubemtl00`). Its fourth stage makes the alpha 4 × (red of unit 1 + 0.25), and unit 1 is off. With the 0.25 made 0 in the
   finished commands the skin was gone, and so with the unit's alpha in the place of its red; with 1 less either of them it was there. So red and alpha are 0; green and blue weren't tried. **Not checked on a console.**
-- It hardly matters there: with 0.25 the alpha comes to 0.99 with an off texture of 0 and to 1 with one of 1. In the title's veins the fifth stage multiplies the alpha by unit 2's, so it is 0.
+- It hardly matters there: with 0.25 the alpha comes to 0.99 with an off texture of 0 and to 1 with one of 1.
 - Ours left such draws out until then. The skin was missing, the Queen's red heart lay bare, and the room's lamps shone through beside a ball inside her.
 
 A texture's border isn't in SDL, so the shader works out how much of a sample is border.
@@ -216,8 +224,7 @@ which the game itself takes for the shots' small pictures (0x174B44) and ours ha
 the view, the three texture places and the color. Each as the game draws it, then with all its switches on, with other joints, lights and texture places, without light or normals, and with depth by distance.
 Not compared: what the original does when a switch leaves a register as the corner before left it. A texture that lies where the normal points, in a draw without normals, is such a case; ours takes 0. The game turns normals on whenever it chooses a program for a material (0x58B8DC).
 
-**What the pixel settings lack:** of the 6,075 draws that all these models make, 12 read a texture that is off ("Textures" above), and nothing else is asked for that ours hasn't got: 4 each with `mp_fxadditivefresnelmtl00` and `mp_transcubemtl00`, and 2 each with
-`mp_metroidcoreveinsmtl00` and `mp_fxmodelmtl02`. Counted without the game's lights, which aren't there yet.
+**What the pixel settings lack:** of the 6,075 draws that all these models make, some read a texture that is off ("Textures" above), and nothing else is asked for that ours hasn't got. Counted without the game's lights, which aren't there yet.
 
 **A material's program** (`shaders/materials.hlsli`; `seen` is what they share): the corner is moved by its joints, the object, the camera and the projection. Switches 1 to 3 say how the
 joints work: number 0 for all, one for each corner, or three weighed against each other. Switch 4 is for normals, 8 for moving the texture.
