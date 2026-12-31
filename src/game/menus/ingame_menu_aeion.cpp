@@ -8,6 +8,7 @@
 #include "game/menus/ingame_menu.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
+#include "game/minimap/minimap.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/player_info.h"
 #include "game/world/special_energy_component.h"
@@ -226,11 +227,13 @@ void CIngameMenu::grow_aeion_as_ever() {
 }
 void CIngameMenu::grow_aeion(float faster) { m_aeion.m_speed = crt::canonical(faster * 0x1.d40eep-7f); }
 
-// As she gets the Scan Pulse: all of it, half as fast. Left out: what changes on the map.
+// As she gets the Scan Pulse: all of it, half as fast. Where the Morph Ball was the map shows a place for Aeion from then on.
 void CIngameMenu::fill_aeion() {
     m_aeion.m_speed = 0x1.d40eep-8f;
     if (CSpecialEnergyComponent* const its = aeion_of_player()) its->set_amount(its->m_most);   // FIX (A): without a player the original reads through null
     if (g_game) g_game->m_board.set(StringId("s000_surface").hash(), StringId("AeionAdquired"), true);
+    if (!g_minimap || !g_minimap->m_shown) return;
+    if (MinimapCell* const ball = g_minimap->m_shown->cell(68, 13)) g_minimap->m_shown->update_items(*ball);
 }
 
 }  // namespace msr::game

@@ -37,6 +37,7 @@
 #include "game/input/inputs.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/widget_event.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -49,11 +50,13 @@
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
+#include "game/world/level_music.h"
 #include "game/world/model_component.h"
 #include "game/world/player_life.h"
 #include "game/world/samus_movement.h"
 #include "game/world/special_energy_component.h"
 #include "game/world/start_point.h"
+#include "game/world/sub_areas.h"
 #include "game/world/scenario.h"
 #include "game/world/trigger_component.h"
 #include "platform/fs/storages.h"
@@ -64,7 +67,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 5200;
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 5700;
 int right = 0, wrong = 0;
 std::string wrong_ones;
 
@@ -294,6 +297,26 @@ bool looks_around(uint32_t since, bool later_is_there, const std::string& when) 
 }
 float kept_missiles = 0;
 
+// What the map shows where the Morph Ball was.
+std::string sign_of_ball() {
+    const MinimapCell* const cell = g_minimap->m_shown->cell(68, 13);
+    return cell && cell->m_square && cell->m_square->m_signs.size() ? cell->m_square->m_signs.begin()->m_shows.c_str() : "none";
+}
+// The statue's room, and what is played there. She is put before the statue; the music is chosen as the room is entered, or at once if she is in it.
+std::string music_by_statue() {
+    const SubAreaState* const room = g_sub_areas->find(StringId("collision_camera_011"));
+    if (g_sub_areas->now() != room || !g_level_music.now) return "not in the room";
+    return std::string(room->m_setup.c_str()) + " " + g_level_music.now->m_music.c_str();
+}
+bool hears(uint32_t since, const char* wanted, const std::string& when) {
+    if (!since) put({-867.7f, -5030, 0});
+    if (since < 90) return false;
+    std::printf("  by the statue: %s\n", music_by_statue().c_str());
+    check(music_by_statue() == wanted, when);
+    return true;
+}
+const char* const kQuiet = "After_ScanningPulse m_allarea_a99";
+
 const Part kParts[] = {
     {"the sphere", 120, [](uint32_t since) {
         if (!since) put({10600, -3600, 0});
@@ -366,14 +389,18 @@ const Part kParts[] = {
         if (since > 20) push(0, 1);
         return !is_ball() && since > 60;
     }},
+    {"by the statue", 200, [](uint32_t since) { return hears(since, "Default surface_arr1", "by the statue of the Scan Pulse the level's music is played"); }},
     {"the Scan Pulse's row", 60, [](uint32_t since) {
         CSpecialEnergyComponent* const aeion = aeion_of_player();
+        if (!since) check(sign_of_ball() == "itemdisabled", "where the Morph Ball was the map shows an item that is taken");
         if (!since) aeion->set_amount(300), check(script::call("guicallbacks.OnScanningPulsePickedUp"), "the script of the Scan Pulse's item asks for three messages");
         if (since < 20) return false;
         bool fills = false;
         g_game->m_board.get(StringId("s000_surface").hash(), StringId("AeionAdquired"), &fills);
         const auto& texts = windows.back().texts;
         check(last_told(MessageWindow::Kind::kScanPulse, 3) && texts[0] != texts[1] && texts[1] != texts[2] && fills && aeion->amount() == aeion->most(), "they come one after another, and her Aeion fills up");
+        check(music_by_statue() == kQuiet, "and the statue's room has another piece from then on");
+        check(sign_of_ball() == "spenergycloud", "and where the Morph Ball was the map shows a place to fill up Aeion");
         return true;
     }},
     {"a single one", 60, [](uint32_t since) {
@@ -428,6 +455,7 @@ const Part kParts[] = {
         check(is_open(kDoor), "and it opens the door");
         return true;
     }},
+    {"by the statue once more", 200, [](uint32_t since) { return hears(since, kQuiet, "she comes back to the statue, and it is the same one"); }},
     {"a tank after the checkpoint", 200, [](uint32_t since) {
         if (!walks_into(since, kLater, {5250 + 200, -7900, 0}, -1)) return false;
         check(has(kMissilesMost) == kept_missiles + 3, "a tank gives three more missiles after the checkpoint");
@@ -443,6 +471,7 @@ const Part kParts[] = {
         return true;
     }},
     {"what is gone then", 400, [](uint32_t since) { return looks_around(since, true, "after a checkpoint"); }},
+    {"by the statue then", 200, [](uint32_t since) { return hears(since, kQuiet, "also after a checkpoint"); }},
     {"a save", 200, [](uint32_t since) {
         if (!since) check(g_game->save(String("AProbe"), String("StartPoint0"), true, {}), "the game is saved");
         if (since < 60) return false;
@@ -455,6 +484,7 @@ const Part kParts[] = {
         return true;
     }},
     {"what is gone then", 400, [](uint32_t since) { return looks_around(since, true, "after Continue"); }},
+    {"by the statue at last", 200, [](uint32_t since) { return hears(since, kQuiet, "and after a save is loaded"); }},
 };
 
 void at_step(uint32_t frame) {
@@ -523,6 +553,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 54 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 55 && !wrong ? 0 : 1;
+    if (right != 62 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 62 && !wrong ? 0 : 1;
 }

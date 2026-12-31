@@ -195,6 +195,7 @@ class SubAreas {
     // before, are turned on again, and any other's off. Nothing when there is none of that name. @ 0x001A6D74
     void keep(const StringId& area, uint32_t parts, bool kept);
 
+    SubAreaState* find(const StringId& area);                     // null when there is none of that name
     const SubAreaState* now() const { return m_now; }             // null until one is entered
     SubAreaState* begin() { return m_states.begin(); }
     SubAreaState* end() { return m_states.end(); }
@@ -231,7 +232,6 @@ class SubAreas {
     void step_turning();                         // @ 0x00146318
 
     void change_parts(SubAreaState& state, const SubAreaSetup* from, const SubAreaSetup* to);   // @ 0x002DFBB8, for each part that is on
-    SubAreaState* find(const StringId& area);
 
     Crossing m_preferred = Crossing::kNone;      // +0x00
     // +0x04 not kept, 4 bytes: how the last crossing ended

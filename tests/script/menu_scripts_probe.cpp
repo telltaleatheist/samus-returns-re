@@ -62,9 +62,11 @@
 #include "game/world/gun_component.h"
 #include "game/world/husks.h"
 #include "game/world/inventory_component.h"
+#include "game/world/level_loading.h"
 #include "game/world/player_life.h"
 #include "game/world/samus_movement.h"
 #include "game/world/special_energy_component.h"
+#include "game/world/sub_areas.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -715,7 +717,11 @@ void show_message(const CIngameMenu& menu) {
     std::printf("kind %d %d", int(m.m_kind), m.m_part), show(m.m_there_seconds), std::printf(" %d", g_game->m_menu_fades_sound);
     String checkpoint("");
     g_game->m_board.get(StringId("PLAYER").hash(), StringId("CheckPointKey"), &checkpoint);
-    std::printf(" '%s'\n", checkpoint.c_str());
+    std::printf(" '%s'", checkpoint.c_str());
+    String setup("");                                // which the room of the Scan Pulse has, and that it is kept
+    const SubAreaState* const room = g_sub_areas ? g_sub_areas->find(StringId("collision_camera_011")) : nullptr;
+    const bool is_kept = room && g_game->m_board.get(section_of_level(), room->m_area->m_setup_key, &setup) && StringId(setup.c_str()) == room->m_setup;
+    std::printf(!room || room->m_setup == StringId("Default") ? " ''\n" : " '%s %s %d 0'\n", "collision_camera_011", room ? room->m_setup.c_str() : "", is_kept);
     std::printf("message %d%d%d", m.m_is_open, m.m_is_moving, m.m_comes);
     show(m.m_seconds);
     std::printf(" %x %d %d '%s' '%s'\n", m.m_said_yes | m.m_said_no << 8, menu.m_kept_input, g_menus->m_pauses_game, m.m_yes_function.c_str(), m.m_no_function.c_str());
@@ -1467,6 +1473,18 @@ int main() {
             GameObject::s_modes.push_back(new IngameMode);
             make_ingame_menu(ingame);
             hud_of(ingame_menu(ingame)).m_menu = &ingame_menu(ingame);
+            if (what == "message_hud") {                 // the room of the Scan Pulse, without anything in it
+                static SubAreas areas;
+                const std::string file = std::string(8, '\0') + std::string("\1\0\0\0", 4) + "collision_camera_011" + std::string(5, '\0');   // one without setups
+                if (!areas.read({reinterpret_cast<const uint8_t*>(file.data()), file.size()}, StringId("s000_surface"), nullptr)) return 1;
+                SubArea& room = areas.areas()[0];
+                for (const char* const each : {"Default", "After_ScanningPulse"}) {
+                    room.m_setups.resize(room.m_setups.size() + 1);
+                    room.m_setups[room.m_setups.size() - 1].m_name = StringId(each);
+                    room.m_setups[room.m_setups.size() - 1].m_cameras_wait = true;   // so that no camera is asked for
+                }
+                g_sub_areas = &areas;
+            }
         } else if (what == "hud_life") {
             take_players_life(std::stof(part[1]), std::stof(part[2]), part[3] != "0");
         } else if (what == "hud_hears") {

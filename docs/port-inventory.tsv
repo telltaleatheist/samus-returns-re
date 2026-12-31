@@ -3846,7 +3846,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001CB700	460	24			gui	weak	related code 0.62, strength 3.7: callers, shared data, neighbors	src/game/minimap/minimap_signs.cpp update_seal	minimap_signs minimap_signs_real	
 001CB8CC	856	32			gui	weak	related code 0.79, strength 7.5: shared data, callers, neighbors	src/game/minimap/minimap_signs.cpp update_metroid	minimap_signs minimap_signs_real	
 001CBC24	4872	284			gui	high	read: marks areas and items on the map	src/game/minimap/minimap_signs.cpp find_pictures	minimap_signs minimap_signs_real minimap_drawing minimap_drawing_real	
-001CCF2C	492	12			gui	weak	related code 0.76, strength 4.6: shared data, neighbors, callees	src/game/minimap/minimap_signs.cpp update_items	minimap_signs minimap_signs_real	
+001CCF2C	492	12			gui	weak	related code 0.76, strength 4.6: shared data, neighbors, callees	src/game/minimap/minimap_signs.cpp update_items	minimap_signs minimap_signs_real items_in_play	
 001CD118	768	24			gui	weak	related code 0.78, strength 4.1: shared data, neighbors, callers	src/game/minimap/minimap_signs.cpp update_item	minimap_signs minimap_signs_real	
 001CD418	1080	72			unknown	none	no evidence	src/game/minimap/minimap_signs.cpp update_sphere	minimap_signs minimap_signs_real	
 001CD850	112	8			gui	likely	related code 0.89, strength 2.7: callers, neighbors	src/game/menus/sprite_sheet.h	label_steps sprite_functions_00505C50	
@@ -8524,7 +8524,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DF180	732	96	fields	28	world	high	class 00770B4C: fields	src/game/tunables/world_tunables.cpp CTunableSubAreaManager::declare	registrations	
 002DF45C	16			28	world	high	class 00770B4C: vtable			
 002DF46C	4			28	world	high	class 00770B4C: vtable			
-002DF470	912	12			world	weak	related code 0.69, strength 4.5: callees, shared data, neighbors	src/game/world/sub_area_parts.cpp	sub_area_parts	
+002DF470	912	12			world	weak	related code 0.69, strength 4.5: callees, shared data, neighbors	src/game/world/sub_area_parts.cpp	sub_area_parts message_window_of_the_dump items_in_play	
 002DF800	304	12			unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::end_smooth	sub_area_parts samus_in_play	
 002DF930	212				graphics-engine	weak	related code 0.73, strength 2.1: callers			
 002DFA04	220	8			graphics-engine	weak	related code 0.67, strength 1.5: callers	src/game/world/sub_area_parts.cpp SubAreas::follow_camera	sub_area_parts	

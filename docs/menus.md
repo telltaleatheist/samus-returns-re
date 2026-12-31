@@ -1162,10 +1162,13 @@ For a while the HUD's parts can't be used: as she rides an elevator, uses a stat
 - **One text, "#GUI_USEDNA_CANNOTUSE", has the counter of her DNA blink in red** (0x454150, 0x4887A8): a seal wants DNA and she has none. It blinks one and a half times a second, with a quiet sound each time (`gui/hud_nodna.wav`), and what she does with her abilities ends.
 - As the second of the Scan Pulse's texts is there, her Aeion is filled up, half as fast as else (0x4984F8).
 
-**Left out:** what the Scan Pulse's messages do to the camera's place (0x2DF470), to the map (0x1CCF2C) and to a mark of the game's (+0x180);
+- **With the Scan Pulse the statue's room has another piece of music** (0x2DF470): its sub-area gets the setup `After_ScanningPulse`, which the level's music file knows, as the window opens. That is kept on the blackboard, so it is the same after a save is loaded. And where the
+  Morph Ball was the map shows a place to fill up Aeion (0x1CCF2C) once hers is filled.
+
+**Left out:** what the Scan Pulse's messages do to a mark of the game's (+0x180),
 and that what the menu's screen plays is stopped (0x4FC730).
 
-`message_window_of_the_dump` compares its making, its layout for 409 sizes, and 40 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask. And 11 messages about what is new: when each button comes, the flash, the texts in a row, the checkpoint. An ability's goes on to its page and out of it. The pieces of music aren't compared, and filling up Aeion isn't. `items_in_play` has the
+`message_window_of_the_dump` compares its making, the other setup of the Scan Pulse's room, its layout for 409 sizes, and 40 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask. And 11 messages about what is new: when each button comes, the flash, the texts in a row, the checkpoint. An ability's goes on to its page and out of it. The pieces of music aren't compared, and filling up Aeion isn't. `items_in_play` has the
 ones that the first level brings, answered by a gamepad's A.
 
 ### An elevator's ride

@@ -17,6 +17,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/pickable_component.h"
 #include "game/world/sound_there.h"
+#include "game/world/sub_areas.h"
 
 namespace msr::game {
 
@@ -212,7 +213,6 @@ void MessageWindow::tell_ability(const String& text, const String& then, bool by
     g_menus->m_pauses_game = true;
 }
 
-// Left out: that the camera's place with the Scan Pulse is another one from then on (0x002DF470).
 // The original pauses the game for any other number as well, with an empty window. FIX (A): then there is none.
 void MessageWindow::tell(Kind kind) {
     if (kind == Kind::kAmiibo && !tells_of_amiibo()) {   // FIX (B): all is as after its answer
@@ -228,6 +228,8 @@ void MessageWindow::tell(Kind kind) {
         show_text("#GUI_ITEM_ACQUIRED_SCANNING_PULSE", false, true);
         if (g_game) g_game->fade_sound_for_menu(true);
         play_music_stream("streams/music/special_ability2_32.wav");
+        // The statue's room has another piece of music from now on, also after a save is loaded. FIX (A): the original makes the sub-areas here when there are none.
+        if (g_sub_areas) g_sub_areas->change_setup(StringId("collision_camera_011"), StringId("After_ScanningPulse"), true, false);
     } else {
         return;
     }

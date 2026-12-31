@@ -4,7 +4,7 @@ out around a text of any size (0x48D844). How a script opens it (0x2290DC, 0x454
 (0x479B70, 0x44F824), and that the answer's function is called, which here asks the next question. The same window for a new tank, a new ability and those
 that bring their own texts (0x23DF28, 0x240798, 0x240690, 0x236C40, 0x495264, 0x49A388, 0x487470): its flash, when its button comes (0x4887A8), and the three texts in a row. When play counts the time that was played (0x2513FC): not while the window is there. The end of the mode's step is left out by a pause.
 
-Stood in for as in hud.py, but for the window's own step; and the panels' lock, the pieces of music, the camera's other place and Aeion with the Scan Pulse. An ability leads to the page for what is new,
+Stood in for as in hud.py, but for the window's own step; and the panels' lock, the pieces of music, and Aeion and the change of the room's setup with the Scan Pulse, of which what is asked for is compared. An ability leads to the page for what is new,
 whose coming closes the window (0x49E3F4); B leads out of it. The page and what comes with it (0x49C84C) are compared in new_item_pages.py. No side has fonts, so a text has no size here. Run by the test ledger (docs/testing.md)."""
 import random
 import struct
@@ -26,7 +26,7 @@ def shown():
     look(*PARTS)
     at = menu()
     on = "".join(str(uc.mem_read(at + o, 1)[0]) for o in (0x25D4, 0x25DC, 0x25E4))
-    out.append(f"kind {im.signed(word(at + 0x25D8))} {word(at + 0x25E8)} {word(at + 0x262C):08x} {uc.mem_read(word(GAME) + 0x1840, 1)[0]} '{asked_for['checkpoint']}'\n")
+    out.append(f"kind {im.signed(word(at + 0x25D8))} {word(at + 0x25E8)} {word(at + 0x262C):08x} {uc.mem_read(word(GAME) + 0x1840, 1)[0]} '{asked_for['checkpoint']}' '{asked_for['setup']}'\n")
     out.append(f"message {on} {word(at + 0x25E0):08x} {word(at + 0x25EC) & 0x101:x} {word(at + 0x14C)} {uc.mem_read(word(0x76F32C) + 0xEE0, 1)[0]} "
                f"'{text_at(word(at + 0x2604))}' '{text_at(word(at + 0x2618))}'\n")
     out.append(hud.lock_of(at))
@@ -58,7 +58,7 @@ def plays():
     return 0
 
 
-asked_for = {"checkpoint": ""}
+asked_for = {"checkpoint": "", "setup": ""}
 
 
 def fades_sound():
@@ -74,9 +74,15 @@ def keeps():
     return 1
 
 
+def changes_setup():
+    area, setup = (text_at(word(word(arg(i)))) for i in (1, 2))
+    asked_for["setup"] = f"{area} {setup} {arg(3)} {word(uc.reg_read(ms.arm.UC_ARM_REG_SP))}"
+    return 0
+
+
 def make():
-    hud.STANDS.update({0x270AB0: fades_sound, 0x1802E0: keeps})
-    hud.STANDS.update(dict.fromkeys((0x49C84C, 0x1E7F4C, 0x57ADB4, 0x15454C, 0x2DF470, 0x4984F8, 0x4FC730), lambda: 0))
+    hud.STANDS.update({0x270AB0: fades_sound, 0x1802E0: keeps, 0x2DF470: changes_setup})
+    hud.STANDS.update(dict.fromkeys((0x49C84C, 0x1E7F4C, 0x57ADB4, 0x15454C, 0x4984F8, 0x4FC730), lambda: 0))
     del hud.STANDS[0x48A604]
     hud.STANDS[0x16C948] = plays
     hud.make()
