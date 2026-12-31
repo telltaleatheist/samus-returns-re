@@ -35,6 +35,8 @@
 #include "game/engine/game_steps.h"
 #include "game/file/devices.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/held_effect.h"
+#include "game/graphics/shared_effects.h"
 #include "game/graphics/screen_point.h"
 #include "game/tunables/enemy_tunables.h"
 #include "game/tunables/metroid_tunables.h"
@@ -55,6 +57,7 @@
 #include "game/world/actor_class.h"
 #include "game/world/entity.h"
 #include "game/world/frozen_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/larva_ai.h"
 #include "game/world/level_shapes.h"
@@ -70,6 +73,29 @@
 
 using namespace msr;
 using namespace msr::game;
+
+// In the place of what the library has: effects without a file, and what is asked of them is said.
+namespace msr::game {
+
+void CFXComponent::show_with_joint(const StringId& name, const StringId& path, const char* joint, const Vector3& at, const Vector3& angles) {
+    if (effect(name)) return;
+    std::printf("shows %s %s %s", name.c_str(), path.c_str(), joint);
+    for (const float each : {at.x, at.y, at.z, angles.x, angles.y, angles.z}) std::printf(" %x", std::bit_cast<uint32_t>(each));
+    std::puts("");
+    auto* const its = new HeldEffect(std::make_unique<EffectInPass>(), HeldEffect::kOfParticles);
+    its->m_object.m_on = true;
+    m_kept.push_back({.m_effect = its, .m_name = name});
+}
+
+void CFXComponent::end_and_let_go(const StringId& name) {
+    HeldEffect* const its = effect(name);
+    if (!its) return;
+    if (!its->m_object.m_on) std::puts("off at once");
+    std::printf("lets go %s\n", name.c_str());
+    forget(*its);
+}
+
+}  // namespace msr::game
 
 namespace {
 std::set<std::string> tags;
@@ -470,9 +496,12 @@ int main() {
             entity = std::make_unique<CEntity>(), hers = std::make_unique<CEntity>();
             hers->name = StringId("some"), game_entities().m_stepped.add(hers->name, hers.get());
             life = std::make_unique<Life>(), her_life = std::make_unique<Life>();
+            auto& effects = *new CFXComponent;               // these stay
+            effects.entity = entity.get(), entity->ways[size_t(Way::kFX)] = &effects;
             entity->ways[size_t(Way::kLife)] = life.get(), entity->ways[size_t(Way::kAI)] = ai.get(), hers->ways[size_t(Way::kLife)] = her_life.get();
             CCharClassAIComponent& its = next() ? static_cast<CCharClassAIComponent&>(tree) : idle;
             its.m_sleeps_out_of_view = next();
+            its.m_crazy_place = {1, 2, 3}, its.m_crazy_angles = {4, 5, 6}, its.m_electrified_place = {7, 8, 9}, its.m_electrified_angles = {10, 11, 12};
             navigation = next() ? std::make_unique<CAINavigationComponent>() : nullptr;
             ai->by_speed = next(), walks_so.motion_speed = real();
             walks->take_settings(&walks_so, false), walks->entity = entity.get();
@@ -784,6 +813,8 @@ int main() {
             ai->step(real());
         } else if (what == "turned_off") {
             ai->turned_off();
+        } else if (what == "died") {
+            ai->died({});
         } else if (what == "goes") {
             navigation->step(real());
         } else if (what == "turned") {

@@ -200,8 +200,9 @@ class CAIComponent : public CComponent {
     // The Beam Burst did, or was kept off by its shield, and it lives. vtable +0x148. @ 0x00259564, 0x002E8D1C
     virtual void met_beam_burst(const Hit& /*hit*/, bool /*kept_off*/) {}
 
-    // Its creature did. Left out: that the effect of being crazy ends, which isn't ported (0x00267330). vtable +0x118. @ 0x0025B5A8
-    virtual void died(const Hit& /*hit*/) { m_shows_crazy = false; }
+    // Its creature did: what is seen of its being crazy ends. vtable +0x118. @ 0x0025B5A8
+    virtual void died(const Hit& hit);
+    void show_crazy();                                               // @ 0x00255EFC
 
     // What its action sets off, of which its state hears. But at 7 its attack goes on with another action, "Action" from "Frame" on, if it may follow (may_follow);
     // and at 25 a script's "CallbackName" is called while its state is of the class "AIState". vtable +0x74. @ 0x00258084

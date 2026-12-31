@@ -41,7 +41,8 @@ charged in full ([shots.md](shots.md)). Her aim is locked on that creature then 
 ## What becomes of the creature
 
 - **In time it is thrown back** (0x301E04, its AI's vtable +0xE0, 0x255ACC): it turns to her, and plays "crazyinit", or "crazy" without one, which it stays in until its AI has it end ([attacks.md](attacks.md)). Not in an action with the tag
-  "Ignore Crazy".
+  "Ignore Crazy". While its action has the tag "FX Crazy", as "crazy" itself does and "crazyinit" doesn't, white arcs go around it (0x255EFC): `stun.bcptl`, at the joint `m_sCrazyFXNode` of its AI settings,
+  with a place and angles of its own. After that they fade; as it dies they are gone at once (0x25B5A8).
 - **Out of time it is pushed** (vtable +0xE4, 0x255E28, with 0x25BC64): it plays "push", and turns to her. While it is "Crazy" it plays "crazypush" instead, and when it was pushed less than 2.2 seconds
   before, "pushshort" goes first. Not in an action with the tag "Ignore Push".
 - Of each such action one with "left" or "right" before its name goes first: the side away from her (0x5A0584).

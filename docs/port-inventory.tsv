@@ -6236,7 +6236,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00255E28	128	8		900	enemies	high	file 900: between 00255B68 and 00255EFC	src/game/world/ai_component.h CAIComponent::pushed	melee_hits melee_in_play	
 00255EA8	76	4		900	enemies	high	file 900: between 00255B68 and 00255EFC	src/game/world/ai_component.h CAIComponent::attack_begun		
 00255EF4	8			900	enemies	high	file 900: between 00255B68 and 00255EFC	src/game/world/ai_component.h		
-00255EFC	388	20		900	enemies	high	file 900: reads its variable 0075CA58			
+00255EFC	388	20		900	enemies	high	file 900: reads its variable 0075CA58	src/game/world/ai_component.cpp CAIComponent::show_crazy	ai melee_in_play	
 00256080	4			900	enemies	high	file 900: between 00255EFC and 00256084	src/game/world/ai_component.h CAIComponent::push_begins	glowfly_in_play	
 00256084	68	4		900	enemies	high	file 900: reads its variable 0075CA28	src/game/world/ai_component.cpp CAIComponent::set_placeholder	arachnus_in_play	
 002560C8	12			900	enemies	high	file 900: between 00256084 and 00256540			
@@ -6296,7 +6296,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025B0FC	1144	16		900	enemies	high	file 900: between 00259D98 and 0025B5A8	src/game/world/ai_component.cpp CAIComponent::is_inside_spawn_shape	alpha_ai	
 0025B574	48			900	enemies	high	file 900: between 00259D98 and 0025B5A8	src/game/behavior/target_conditions.cpp CIsTargetInsideSpawnPointShapeCondition::holds	motos moto_in_play	
 0025B5A4	4			900	enemies	high	file 900: between 00259D98 and 0025B5A8	src/game/world/ai_component.h CAIComponent	queen_mouth_in_play	
-0025B5A8	116	4		900	enemies	high	file 900: reads its variable 0075CA50	src/game/world/ai_component.h CAIComponent::died	boss_fight	
+0025B5A8	116	4		900	enemies	high	file 900: reads its variable 0075CA50	src/game/world/ai_component.cpp CAIComponent::died	ai boss_fight	
 0025B61C	16				enemies	likely	related code 1.00, strength 2.0: neighbors	src/game/world/ai_component.h CAIComponent::turned_round	enemy_contacts	
 0025B62C	4			581	enemies	high	class 0078B570: vtable			0025B630
 0025B630	1392	36		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::step	ai	
@@ -6393,9 +6393,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00266EB8	152	4		913	graphics-engine	high	file 913: between 00266B14 and 00266F50	src/game/world/fx_component.cpp CFXComponent::end_dissolving	fx_component effect_in_level	
 00266F50	656	28		913	graphics-engine	high	file 913: reads its variable 0079AEC8	src/game/world/fx_component.cpp CFXComponent::dissolve	fx_component effect_in_level	
 002671E0	336	8		913	graphics-engine	high	file 913: between 00266F50 and 00267388	src/game/world/fx_component.cpp CFXComponent::forget	fx_component	
-00267330	88			913	graphics-engine	high	file 913: between 00266F50 and 00267388	src/game/world/fx_component.cpp CFXComponent::end_and_let_go	frozen_in_play	
+00267330	88			913	graphics-engine	high	file 913: between 00266F50 and 00267388	src/game/world/fx_with_joint.cpp CFXComponent::end_and_let_go	frozen_in_play	
 00267388	100	4		913	graphics-engine	high	class 0079AEA8: accessor	src/game/world/fx_component.cpp CFXComponent::set_active	fx_component	
-002673EC	72	8		913	graphics-engine	high	file 913: between 00267388 and 00267434	src/game/world/fx_component.cpp CFXComponent::end_and_let_go	frozen_in_play	
+002673EC	72	8		913	graphics-engine	high	file 913: between 00267388 and 00267434	src/game/world/fx_with_joint.cpp CFXComponent::end_and_let_go	frozen_in_play	
 00267434	332	44		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::begins_to_play	fx_component autoad_in_play	
 00267580	108	4		913	graphics-engine	high	class 0079AEA8: accessor	src/game/world/fx_component.cpp CFXComponent::set_enabled	fx_component	
 002675EC	108			913	graphics-engine	high	file 913: between 00267580 and 0026787C			

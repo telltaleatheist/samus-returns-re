@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The AI part of a creature and its states, ours (src/game/world/ai_component.h, ai_states.h) against the original's: how it is made (0x25C504), started (0x2557C4 with
 0x5BA960, 0x5C967C), told of its play (0x255B68), taken into use anew (0x256560), put away (0x256BD8) and turned off (0x255894), its step (0x25B630 with 0x259580,
-0x2592F8, 0x255EFC), the states' (0x2CFC80 with 0x2CF7B0, and the five classes'), and five functions that scripts call (0x255A14, 0x2571C4, 0x259D98,
+0x2592F8, 0x255EFC), its death (0x25B5A8), the states' (0x2CFC80 with 0x2CF7B0, and the five classes'), and five functions that scripts call (0x255A14, 0x2571C4, 0x259D98,
 0x257A54 with 0x257AFC, 0x256898: paths of the level, which are looked up by 0x59D734), with the choice of one (0x5A22F8 with 0x5A1AFC, 0x5A8C24). With them its behavior
 tree (src/game/behavior/): the file, drawn, is read (0x28A274 with 0x289588, 0x289404), copied (0x5A5000 with 0x275974), its values given to the AI (0x5C9614), and its nodes
 run (0x27B414 with 0x29D3AC and the nodes' own functions). And its navigation part (src/game/world/ai_navigation.h), made (0x3A2070), told of its play (0x3A1618), taken
@@ -15,8 +15,8 @@ by 0x16EE2C, some of them closed.
 
 Stood in for: that a way hears when a polygon closes (0x6B7FA8), where a joint is (0x1BD000), the movement, which says what it is asked for (its vtable +0xC8), the action's tags (0x1ED38C), the start of an action (0x1E1FF8), where it stands (0x1D9E7C), whether that is on the screen (0x1BE718), who plays (0x1A5654), the
 time (0x2498D0 reads it), whether it is a boss (0x1EB828: no), the class of a number in a file (0x275908),
-an action's tag with what it says (0x5B33F8), whether an action plays (0x19E888), what a spawn point has the settings and the script do (0x25C400), the effect of one that is crazy (0x26A488,
-0x2657FC), and the list of those that wait to attack (0x15D4F0, 0x15CF18, 0x180B24).
+an action's tag with what it says (0x5B33F8), whether an action plays (0x19E888), what a spawn point has the settings and the script do (0x25C400), the parts of an effect at a joint (0x26A488,
+0x2657FC, 0x2648FC, 0x266208, 0x1E0858, 0x267330, 0x2673EC): which it is, where, and how it ends are compared; and the list of those that wait to attack (0x15D4F0, 0x15CF18, 0x180B24).
 What stores a place in a value (0x28AAAC with 0x29CBA0) finds the other creature by a stand-in (0x1C5E0C). `patrol` has the node that goes to and fro on the ground.
 Of two nodes only the settings are compared here, and what they do without an attack is stood in for: CCanAttackCondition (0x283610) and CAttackAction (0x27AA68, 0x27A83C, 0x27A8E8). attack_choice runs them.
 That the movement tells the behavior tree of its steps (0x2BA5B8, 0x2B90FC) is stood in for too.
@@ -96,6 +96,43 @@ def tag_says():
     return values
 
 
+def made():
+    guest.put(its := room(8), guest.arg(2))
+    now["path"] = guest.said(guest.arg(2))
+    return its
+
+
+def put_there():
+    whose, joint_at = guest.words(uc.reg_read(guest.arm.UC_ARM_REG_SP), 2)
+    assert guest.arg(2) == 0 and guest.arg(3) == 6 and guest.text_at(whose) == b""
+    now["there"] = f"{guest.text_at(joint_at).decode()} " + " ".join(f"{uc.reg_read(S0 + i):x}" for i in range(6))
+    return 0
+
+
+def kept_as():
+    now["effects"][guest.said(guest.arg(2))] = guest.arg(1)
+    said.append(f"shows {guest.said(guest.arg(2))} {now['path']} {now['there']}")
+    return 0
+
+
+def switched():
+    if not guest.arg(2):
+        said.append("off at once")
+    return 0
+
+
+def born():
+    assert guest.arg(2) != guest.arg(3)                 # no more, and it ends after the last
+    return 0
+
+
+def let_fly():
+    name = next(name for name, its in now["effects"].items() if its == guest.arg(1))
+    del now["effects"][name]
+    said.append(f"lets go {name}")
+    return 0
+
+
 ASKED = 0x2B951C                              # a function of a creature's movement; here in the place of the one that it is asked through
 signed_of = lambda value: value - (value >> 31 << 32)                            # noqa: E731
 for each in (0x1D1240, 0x1D1318, 0x1B3180, 0x1C5428):    # texts out of a stream, names that go, sections: the original's own, or nothing
@@ -103,7 +140,7 @@ for each in (0x1D1240, 0x1D1318, 0x1B3180, 0x1C5428):    # texts out of a stream
 for at, its in {0x1B3180: lambda: guest.arg(0), 0x19E928: lambda: room(guest.arg(0)), 0x1BEDB4: lambda: room(guest.arg(0)), 0x30490C: lambda: 0,
                 0x1ED38C: lambda: int(guest.said(guest.arg(1)).replace(" ", "_") in now["tags"]), 0x1E1FF8: plays, 0x1D9E7C: place,
                 0x1BE718: lambda: int(not (now["model"] and now["out"]) and (bool(guest.arg(1)) or now["screen"])), 0x1A5654: lambda: now["player"],
-                0x15D4F0: lambda: 0, 0x15CF18: lambda: 0, 0x180B24: lambda: 0, 0x256930: lambda: 0, 0x26A488: lambda: 0, 0x2657FC: lambda: 0, 0x1EB828: lambda: 0,
+                0x15D4F0: lambda: 0, 0x15CF18: lambda: 0, 0x180B24: lambda: 0, 0x256930: lambda: 0, 0x26A488: lambda: next((its for name, its in now["effects"].items() if name == guest.said(guest.arg(1))), 0), 0x2657FC: made, 0x2648FC: put_there, 0x266208: kept_as, 0x1E0858: switched, 0x267330: born, 0x2673EC: let_fly, 0x1EB828: lambda: 0,
                 0x275908: lambda: BY_HASH.get(guest.arg(1), 0), 0x5B33F8: tag_says, 0x19E888: lambda: int("Plays" in now["tags"]), 0x25C400: lambda: 0,
                 0x283610: lambda: 0, 0x27AA68: lambda: 0, 0x27A83C: lambda: 6, 0x27A8E8: lambda: 7,
                 0x1BD000: joint, 0x6B7FA8: lambda: 0, 0x2BA5B8: lambda: 0, 0x2B90FC: lambda: 0,  0x173384: lambda: 0, 0x1C5E0C: lambda: theirs.hers if guest.said(guest.arg(1)) == "some" else 0, 0x163DE0: lambda: 0, ASKED: asked, 0x1337E8: lambda: 0}.items():
@@ -144,7 +181,10 @@ class Original:
         guest.begin()
         for each, text in NAMES.items():
             guest.new_name(each, text.encode())
-        guest.new_name(word(0x25606C), b"Crazy")
+        for at, text in ((0x25606C, b"FX Crazy"), (0x256070, b"crazy"), (0x256074, b"system/fx/generic/stun.bcptl")):
+            guest.new_name(word(at), text)
+        guest.new_name(0x75CA44, b"lightning")
+        guest.new_name(0x75CA48, b"system/fx/hits/lightningarmorhit.bcptl")
         guest.new_name(0x7049F8, b"")
         for each, text in CLASSES.items():
             uc.mem_write(at := room(len(text) + 1), text)
@@ -153,16 +193,19 @@ class Original:
             guest.put(word(each), 0)
         guest.put(SECTION_NUMBER, guest.hash_of(b"Params"))
         guest.put(FILES, 0)
-        now.update(tags=set(), place=(0, 0, 0), hers=(0, 0, 0), joint=(0, 0, 0), player=0, model=0, out=0, screen=0)
+        now.update(effects={}, tags=set(), place=(0, 0, 0), hers=(0, 0, 0), joint=(0, 0, 0), player=0, model=0, out=0, screen=0)
         self.settings, self.ai, self.entity, self.hers = room(0x1A8), room(0x924), room(0x1C8), room(0x1C8)
         guest.call(0x4385F4 if tree else 0x393670, self.settings)
         guest.put(self.settings, 0x6DF5B0 if tree else 0x6D5C08)
+        for i in range(6):                               # where its effects are at their joints
+            guest.put(self.settings + 0xE0 + 4 * i, bits(1 + i)), guest.put(self.settings + 0xFC + 4 * i, bits(7 + i))
         uc.mem_write(self.settings + 0x69, bytes([sleeps]))
         guest.call(0x25C504, self.ai)
         guest.put(self.ai + 0x28, self.settings)
         guest.put(self.ai + 0x814, self.settings)
         guest.put(self.ai + 8, self.entity)
         guest.put(self.entity + 0x38, 1)
+        guest.put(self.entity + 0x194, room(8))          # its effects, which the stand-ins never read
         self.life, self.her_life, self.animation, self.model, held = room(0xC0), room(0xC0), room(0x100), room(0x100), room(0x200)
         guest.put(self.entity + 0x12C, self.life)
         guest.put(self.hers + 0x12C, self.her_life)
@@ -405,7 +448,7 @@ class Original:
             guest.call(0x1D1240, at, 0, 0)
             guest.call(FUNCTIONS[given[0]], self.ai, at)
         else:
-            guest.call({"start": 0x2557C4, "pre_begin_play": 0x255B68, "renew": 0x256560, "put_away": 0x256BD8, "turned_off": 0x255894}[what], self.ai)
+            guest.call({"start": 0x2557C4, "pre_begin_play": 0x255B68, "renew": 0x256560, "put_away": 0x256BD8, "died": 0x25B5A8, "turned_off": 0x255894}[what], self.ai)
         return said + list(self.state()) + list(self.goes()) + sorted(self.kept())
 
     def state(self):
@@ -465,7 +508,7 @@ NAN = 0x7FC00000
 LEFT = tuple(map(bits, (0, 0, 0, 0.01, 1 / 60, 1 / 30, 1, 5, -1, -0.0, 1e-40))) + (NAN,)
 SINCE = tuple(map(bits, (-1, -1, 0, 0, -0.0, 0.5, 7, -1e-40, -0.01)))
 DELTAS = (*map(bits, (1 / 60, 1 / 60, 1 / 30, 1 / 30, 1, 0) * 3), NAN)
-TAGS = ("Electrified", "Ignore_AI", "Can_Blend_to_Relax", "Crazy", "Allow_Crazy_End", "Ignore_AI_Navigation", "Ignore_Follow_Path", "Ignore_Follow_Path_Speed_Interpolation", "Ignore_Follow_Path_Action_Speed_Interpolation", "Names_Joint", "Names_Other", "Refused", "Plays")   # the last four are the test's own
+TAGS = ("Electrified", "Ignore_AI", "Can_Blend_to_Relax", "Crazy", "FX_Crazy", "FX_Crazy", "Allow_Crazy_End", "Ignore_AI_Navigation", "Ignore_Follow_Path", "Ignore_Follow_Path_Speed_Interpolation", "Ignore_Follow_Path_Action_Speed_Interpolation", "Names_Joint", "Names_Other", "Refused", "Plays")   # the last four are the test's own
 VTABLES = {"CParallel": 0x6E4160, "CSelector": 0x6E41B4, "CSequence": 0x6E4208, "CRepeat": 0x6E3FAC, "CRepeatIfFailed": 0x6E13E8, "CRepeatIfSuccess": 0x6E165C, "CStorePosInBlcAction": 0x6E1FEC, "CIsDead": 0x6E3F50, "CIsElectrified": 0x6E1288, "CIsAIIgnored": 0x6E0F9C,
            "CHasTrackAtCondition": 0x6E1EE0, "CCanAttackCondition": 0x6E1B70, "CIdleAction": 0x6E0E44, "CWaitAction": 0x6E0F48, "CSetCrazyEndAnimAction": 0x6E240C,
            "CAttackAction": 0x6E1104, "CFollowPathAction": 0x6E1704, "CFollowIdlePathAction": 0x6E2040}
@@ -686,7 +729,7 @@ def requests(rng):
             if navigates and now["animated"] and rng.random() < 0.12:               # without an animation the original reads through null
                 yield from flight(rng, follows)
                 continue
-            what = a(("goes", "goes", "goes", "goes", "order", "order", "turned", "nav_renews", "may_go", "may_go") if navigates and rng.random() < 0.5 else ("step", "step", "step", "step", "electrify", "renew", "put_away", "turned_off", "start", "calls", "calls", "calls", "choose", "choose", "came"))
+            what = a(("goes", "goes", "goes", "goes", "order", "order", "turned", "nav_renews", "may_go", "may_go") if navigates and rng.random() < 0.5 else ("step", "step", "step", "step", "electrify", "renew", "put_away", "turned_off", "start", "calls", "calls", "calls", "choose", "choose", "came", "died"))
             if what in ("step", "goes"):
                 yield what, a(DELTAS)
             elif what == "order":

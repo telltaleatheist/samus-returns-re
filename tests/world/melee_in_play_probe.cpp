@@ -44,6 +44,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/character_movement.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
@@ -261,6 +262,10 @@ void meets_jump(uint32_t frame, CEntity& samus, const CAbilityComponent& melee, 
     if (!it || step > 700) return check(false, "the hornoad jumps at her"), next(frame);
     static float life = 0;
     print_new_actions(step, samus, *it);
+    if (!in_time && (step == 40 || step == 150)) {   // from the blow before this one
+        const bool shows = static_cast<CFXComponent*>(it->way(Way::kFX))->effect(StringId("crazy"));
+        check(shows == (step == 40) && shows == plays_action(*it, "crazy"), step == 40 ? "it is stunned from the blow before, and that is seen around it" : "which goes with that action");
+    }
     const uint32_t since = strikes_at(step, in_time ? 155 : 999, samus, *it);
     if (since == 1) life = life_of(samus)->m_life;
     if (since == 7 && in_time) save("kept_off");
@@ -451,7 +456,7 @@ int main(int argc, char** argv) {
     const std::string how = argc > 1 ? argv[1] : "";
     if (how == "dies") cut = Cut::kDies;
     if (how == "leaves") cut = Cut::kLeaves;
-    const int all = cut == Cut::kNothing ? 28 : cut == Cut::kDies ? 22 : 21;
+    const int all = cut == Cut::kNothing ? 30 : cut == Cut::kDies ? 24 : 23;
     if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
     std::string why;

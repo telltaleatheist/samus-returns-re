@@ -611,7 +611,7 @@ void CAIComponent::electrify(float seconds) {
     m_electrified_for = seconds < 0 ? 0.0f : seconds;
     auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
     if (m_electrified_for > 0) {
-        if (before <= 0 && effects && m_own) effects->show_with_joint(kLightning, kFile, m_own->m_electrified_node.c_str(), m_own->m_electrified_place, m_own->m_electrified_angles);
+        if (!(before > 0) && effects && m_own) effects->show_with_joint(kLightning, kFile, m_own->m_electrified_node.c_str(), m_own->m_electrified_place, m_own->m_electrified_angles);
     } else if (before > 0) {
         if (m_own && action_has(*entity, "Electrified")) start_action(*entity, m_own->m_electrified_end_action.c_str(), kOnlyAfter);
         if (effects) effects->end_and_let_go(kLightning);
@@ -995,7 +995,28 @@ std::optional<float> CAIComponent::path_end(bool to_left) const {
     return to_left ? m_path.line(0).from.x : m_path.line(m_path.lines() - 1).to.x;
 }
 
-// Left out: its attacks (0x00256930), and the effect of one that is crazy (in 0x00255EFC).
+// What is seen of one that a blow in time threw back, by a tag of its action.
+void CAIComponent::show_crazy() {
+    static const StringId kName("crazy"), kFile("system/fx/generic/stun.bcptl");
+    const bool shows = action_has(*entity, "FX Crazy");
+    if (shows == m_shows_crazy) return;
+    m_shows_crazy = shows;
+    auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+    if (!effects) return;                                    // FIX (A): the original reads through null
+    if (shows) effects->show_with_joint(kName, kFile, m_own->m_crazy_node.c_str(), m_own->m_crazy_place, m_own->m_crazy_angles);
+    else effects->end_and_let_go(kName);
+}
+
+void CAIComponent::died(const Hit& /*hit*/) {
+    static const StringId kName("crazy");
+    if (!std::exchange(m_shows_crazy, false)) return;
+    auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+    if (!effects) return;                                    // FIX (A): as above
+    effects->enable(kName, false, false);                    // gone at once
+    effects->end_and_let_go(kName);
+}
+
+// Left out: its attacks (0x00256930).
 void CAIComponent::step(float delta) {
     if (!is_enabled || !entity || !entity->on || !entity->in_play() || !m_own) return;
     count_down(&m8C4, delta);
@@ -1039,7 +1060,7 @@ void CAIComponent::step(float delta) {
         m_may_sleep = false;
     }
     m8C0 = false;
-    m_shows_crazy = action_has(*entity, "Crazy");
+    show_crazy();
 }
 
 }  // namespace msr::game

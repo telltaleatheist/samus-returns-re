@@ -439,6 +439,7 @@ add_library(msr_game STATIC
   src/game/world/diggernaut_chase.cpp
   src/game/world/faction_component.cpp
   src/game/world/fx_component.cpp
+  src/game/world/fx_with_joint.cpp
   src/game/world/fx_on_floor.cpp
   src/game/world/power_up_life.cpp
   src/game/world/homing_movement.cpp
