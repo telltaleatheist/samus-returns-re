@@ -278,11 +278,11 @@ class Original(moves.Original):
             guest.put(0x7049F8, word(0x7049EC) + 4)              # a sound's name that is none
         guest.call((0x32BEC8, 0x2DEF1C, 0x2CCC88, 0x343508)[player], self.moving)
         put_floats(self.kind + 0xF4, scale)
+        put_floats(self.entity + 0x11C, 1)                        # as fast as usual
         if player == BALL:
             guest.put(self.entity + 0x13C, self.stick)
             guest.put(self.entity + 0x12C, self.aim, self.aim)   # its life part
             self.ball, self.effects, self.fired, self.hits = self.moving, [Effect() for _ in EFFECTS], [], []
-            put_floats(self.entity + 0x11C, 1)                    # as fast as usual
         if player == SAMUS:
             put_floats(self.moving + 0x28C, 600)     # its constructor doesn't set it; this is what the property is by default
         self.heard, self.items = self.room("heard", 0x18 * 20), 0
@@ -681,7 +681,7 @@ class Original(moves.Original):
         if self.player == SAMUS:
             lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C), *words(at + 0x1F4, 2), byte(at + 0x30C)))
             lines.append("jump" + bits(byte(at + 0x2C3), *words(at + 0x2C4, 4), *words(at + 0x2EC, 2), *words(at + 0x2F4, 4), word(at + 0x324), word(at + 0x2D8), *words(at + 0xB94, 4)))
-            lines.append("wall" + bits(byte(at + 0x2E8), byte(at + 0x2E9), byte(at + 0x30D), *words(at + 0x310, 4)))
+            lines.append("wall" + bits(byte(at + 0x2E8), byte(at + 0x2E9), byte(at + 0x3C4), byte(at + 0x30D), *words(at + 0x310, 4)))
             lines.append("crouch" + bits(*(byte(at + each) for each in (0x304, 0x305, 0x306, 0x307)), *words(at + 0x308, 1), word(at + 0xBA4), byte(at + 0xBAC), *words(at + 0xBB0, 2), byte(at + 0xBB8), word(at + 0xBBC), self.wants_ball))
             self.wants_ball = 0
             lines.append("low edge" + bits(byte(at + 0xBC0), *words(at + 0xBC4, 6)))

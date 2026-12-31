@@ -407,6 +407,18 @@ void say_touch(const char* what, const Touch& touch) {
     said += "\n";
 }
 
+void say_shared_effects() {
+    for (Noted& each : noted) {
+        const Vector3 scale = each.held->m_object.m_place.scale();
+        for (const float value : {scale.x, scale.y, scale.z}) add_number(each.line, value);
+        const size_t from = each.line.rfind('/') + 1, dot = each.line.find(".bcptl");   // the file without its folder
+        const std::string name = each.line.substr(from, dot - from);
+        if (name != "fall" && name != "oilimpact" && name != "oilcontact") continue;   // a block's that breaks
+        said += name + each.line.substr(dot + 6) + "\n";
+    }
+    noted.clear();
+}
+
 void say_look(const CMorphBallMovement& ball) {
     said += "look", say(ball.shows_dust, ball.shows_oil), said += "\n";
     if (balls_look) {
@@ -417,15 +429,7 @@ void say_look(const CMorphBallMovement& ball) {
             said += "\n";
         }
     }
-    for (Noted& each : noted) {
-        const Vector3 scale = each.held->m_object.m_place.scale();
-        for (const float value : {scale.x, scale.y, scale.z}) add_number(each.line, value);
-        const size_t from = each.line.rfind('/') + 1, dot = each.line.find(".bcptl");   // the file without its folder
-        const std::string name = each.line.substr(from, dot - from);
-        if (name != "fall" && name != "oilimpact" && name != "oilcontact") continue;   // a block's that breaks
-        said += name + each.line.substr(dot + 6) + "\n";
-    }
-    noted.clear();
+    say_shared_effects();
     said += std::exchange(hits, {});
 }
 
@@ -451,7 +455,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         said += "samus", say(s->rise, s->other_rise, s->other_rise_seconds, s->to_other_rise, s->to_usual_rise, s->through_creatures_seconds, s->through_creatures, s->m_stick_x, s->m_stick_y, s->m_turns_back), said += "\n";
         said += "jump", say(s->holds_jump, s->since_spin, s->spin_seconds, s->space_jump_seconds, s->grapple_seconds, s->falling_seconds, s->not_rising_seconds, s->spin_held_seconds, s->kept_side);
         say(s->kept_side_seconds, s->relaxed_seconds, uint32_t(s->space_jumps), s->lets_go_seconds, s->jumped_at_y, s->highest, s->jumped_at_x, s->farthest_aside), said += "\n";
-        said += "wall", say(s->jumps_off_wall, s->turned_by_wall, s->at_wall, s->at_wall_seconds, s->at_wall_angles.x, s->at_wall_angles.y, s->at_wall_angles.z), said += "\n";
+        said += "wall", say(s->jumps_off_wall, s->turned_by_wall, s->finds_oil, s->at_wall, s->at_wall_seconds, s->at_wall_angles.x, s->at_wall_angles.y, s->at_wall_angles.z), said += "\n";
         said += "crouch", say(s->pushed_to_crouch, s->down_is_used, s->stands_up, s->up_is_used, s->standing_up_seconds, s->pushes_down, s->stick_let_go, s->pushes_within, s->push_seconds, s->asks_for_ball, s->since_ball_seconds, wants(PlayerChange::kToBall)), said += "\n";
         said += "low edge", say(s->m_at_low_edge), say_all({s->m_low_edge_from, s->m_low_edge_look}), said += "\n";
         say_touch("beside", s->m_wall);
@@ -1210,6 +1214,7 @@ int main() {
         }
         say_movement(*entity, *movement, *colliders);
         if (blocks) say_blocks(*blocks);
+        if (dynamic_cast<const CSamusMovement*>(movement)) say_shared_effects();
         if (acting) say_actions(acting->part);
         if (acting && aim) say_aim(*aim, acting->part);
         if (fires) say_gun(*gun, *fires), say_shots();

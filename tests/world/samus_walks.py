@@ -4,7 +4,7 @@
 carry her. After each step all that her movement holds, where she is, which action plays in each half of her and how far into it are compared.
 
 She jumps with the button too, in "jumps" and "jumps_real": 0x2CB7B0, 0x2CC388, 0x2C5A64 and 0x2C8418; in "walls" and
-"walls_real" off walls: 0x2C5E70; in "crouches" and "crouches_real" she crouches and stands up: 0x2C984C and 0x2C6C1C.
+"walls_real" off walls: 0x2C5E70, and beside oil 0x5A9C7C; in "crouches" and "crouches_real" she crouches and stands up: 0x2C984C and 0x2C6C1C.
 
 In "aims" and "aims_real" she has the original's aim, from its constructor (0x2A22B4), and a gun, whose fields are drawn: 0x2A2128, 0x2A21B4 with 0x29ED48,
 which state she aims in (0x2A2010, 0x6A6388, 0x29F228), 0x2A127C, 0x5A7724, 0x3BA7A8 and 0x2A1138. What the aim holds and the animation that each half of her takes
@@ -144,6 +144,19 @@ guest.CALLED[0x1C5C40] = high_jump_shown
 guest.HOOKS[0x1C5C40] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x1C5C40, end=0x1C5C40)
 
 
+def oil_shown():
+    its = movements.current
+    if guest.arg(1) != its.moving + 0x388:
+        raise SystemExit("another effect than that of oil")
+    its.slipped.append("oilimpact" + movements.bits(*(guest.uc.reg_read(guest.arm.UC_ARM_REG_S0 + i) for i in range(10))))
+    found["times she slips on oil"] += 1
+    return 0
+
+
+guest.CALLED[0x1A058C] = oil_shown
+guest.uc.hook_del(guest.HOOKS.pop(0x5A9C7C))
+
+
 def made(by):
     guest.call(by, files.ALLOCATOR)
     return guest.uc.reg_read(guest.R[0])
@@ -151,6 +164,7 @@ def made(by):
 
 class Original(movements.Original):
     def __init__(self, walls, in_use):
+        self.slipped = []
         super().__init__(walls, in_use)
         for at, text in ((0x74EDB0, b"WhileAimPressed"), (0x74EDB4, b"relaxanalogwideturn"), (0x74ED94, b"Set Action If Charging"),   # 0x6199F8, 0x619A10
                          (0x749E14, b"Gun Unpossess Check Cant Fire"), (0x749E18, b"Buffer Input Action"), (0x749E1C, b"Buffer Input Action Forbidden"),
@@ -474,7 +488,8 @@ class Original(movements.Original):
             found["steps of " + its] += self.stepped
             said.append(f"plays {its}{' and moves her' if node == mover else ''}" + movements.bits(word(p + 4), *guest.words(p + 0x10, 2)))
         self.stepped = 0
-        return [*super().lines(), *said, *(self.aimed() if self.real_aim else ()), *(self.fired() if self.fires else ())]
+        oil, self.slipped = self.slipped, []
+        return [*super().lines(), *oil, *said, *(self.aimed() if self.real_aim else ()), *(self.fired() if self.fires else ())]
 
     def aimed(self):
         at = self.real_aim
@@ -978,16 +993,19 @@ def floors(rng):
                        (a_file(level, a_box(b"wall", b"GENERIC", 100, 600, 250), a_box(b"ledge", b"GENERIC", 100, 220, -300)), 102)))
 
 
+OILY = []                                                       # more of the walls have oil, and most of those are upright
+
+
 def shaft(rng):
     """Two walls, each upright, leaning a little or much, of boxes or polygons, some with oil, some narrow enough that there is no room to jump off."""
     wide, rows = rng.choice((130, 190, 260, 380)), [a_box(b"floor", b"GENERIC", 9000, 200)]
     for side in (-1, 1):
-        near, lean, name = side * wide / 2, rng.choice((0, 0, 0, 20, -20, 150, 700)), b"left" if side < 0 else b"right"
-        if rng.random() < 0.4:
+        near, lean, name = side * wide / 2, rng.choice((0, 0, 0, 0, 0, 20, -0.5) if OILY else (0, 0, 0, 20, -20, 150, 700)), b"left" if side < 0 else b"right"
+        if not OILY and rng.random() < 0.4:
             rows.append(a_box(name, b"GENERIC", 200, 5000, near + side * 100, 2500))
             continue
         corners = [(near, 50), (near + side * lean, 5000), (near + side * (abs(lean) + 300), 5000), (near + side * (abs(lean) + 300), 50)]
-        rows.append(a_floor(*(corners if side > 0 else corners[::-1]), name=name, surface=rng.choice((1, 1, 1, 2))))
+        rows.append(a_floor(*(corners if side > 0 else corners[::-1]), name=name, surface=2 if OILY else rng.choice((1, 1, 1, 2))))
     return a_file(*rows), 102
 
 
@@ -1314,6 +1332,15 @@ def aims_drawn(rng):
     actions.PLAYED[:] = [f"{each}.bcskla" for each in "abcdefghijklmn"]
     drawn(rng, jumps=True, aimed=True)
     return drawn(rng, low=True, aimed=True)
+
+
+def walls_drawn(rng):
+    drawn(rng, walls_too=True)
+    OILY.append(True)
+    drawn(rng, walls_too=True)
+    if found["times she slips on oil"] < 10:
+        raise SystemExit(f"hardly slips on oil: {movements.summary()}")
+    return movements.summary()
 
 
 def in_water(rng):
@@ -1741,7 +1768,7 @@ if __name__ == "__main__":
     actions.classes_wanted()
     movements.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     print({"drawn": drawn, "real": in_first_level, "jumps": lambda rng: drawn(rng, True), "jumps_real": lambda rng: in_first_level(rng, True),
-           "walls": lambda rng: drawn(rng, False, True), "walls_real": lambda rng: in_first_level(rng, False, True),
+           "walls": walls_drawn, "walls_real": lambda rng: in_first_level(rng, False, True),
            "crouches": lambda rng: drawn(rng, low=True), "crouches_real": lambda rng: in_first_level(rng, low=True),
            "water": in_water, "aims": aims_drawn, "aims_real": aims_in_first_level,
            "frees": frees_drawn, "frees_real": frees_in_first_level,

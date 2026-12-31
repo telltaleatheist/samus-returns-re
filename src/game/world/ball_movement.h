@@ -179,6 +179,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
 
     void end_rolling_sound();                        // at once. @ 0x001F2EC4 with 0
     void shaken_off();                               // the Spider Ball lets go, and can't hold on for a second. In 0x00257D00
+    static float turn_to(const Vector3& away);                       // about z, from straight up; what its effects are turned by
 
  private:
     enum class Looks : uint8_t { kStays, kChanges, kFlashes };       // whether it looks like the Spider Ball, or no longer, as it changes its way
@@ -240,7 +241,6 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     void show_oil();                                                 // a part of 0x003432AC
     void end_oil();
     void splash_oil() const;                                         // @ 0x0034034C
-    static float turn_to(const Vector3& away);                       // about z, from straight up; what its effects are turned by
     void show_impact(const Touch& on, float turned, float scale) const;   // a part of 0x00341EC8, and of 0x0033F458
     float flattest() const;                                          // @ 0x00341E98
     Vector3 surface_normal() const;                                  // @ 0x005B2038

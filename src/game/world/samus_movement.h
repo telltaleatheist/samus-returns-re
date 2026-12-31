@@ -230,7 +230,8 @@ class CSamusMovement : public CPlayerMovement {
     // +0x344 not kept, 12 bytes: what the stick and jumps need
     Touch m_wall;                                    // +0x350, beside her, touched in the last step
     StringId oil_effect{"actors/characters/morphball/fx/oilimpact.bcptl"};   // +0x388
-    // +0x38C not kept, 60 bytes: a touch and what is not known
+    Touch m_oil;                                     // +0x38C, the last with oil beside her in a spin
+    bool finds_oil = false;                          // +0x3C4, and no press has slipped on it yet
     uint32_t m_touched_count = 0;                    // +0x3C8
     Touch m_touched[16];                             // +0x3CC, in all rounds of this move
     // +0x74C not kept, 8 bytes: the start of the machine that has her states
@@ -295,6 +296,7 @@ class CSamusMovement : public CPlayerMovement {
     void count_jump(float delta);                                    // @ 0x002C5A64
     void steer_in_air();                                             // @ 0x002C8418
     void look_for_wall(float delta);                                 // to jump off. @ 0x002C5E70
+    void slip_on_oil();                                              // a press beside a wall with oil: seen and heard, but no jump. A part of 0x002CB7B0, with 0x005A9C7C
     void leave_wall();
     void jump_off_wall(float up, float across);                      // 0x002CBA24 to 0x002CBBB4
     bool keeps_its_angles() const override { return CPlayerMovement::keeps_its_angles() || turned_by_wall; }   // @ 0x005AA020

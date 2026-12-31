@@ -18632,7 +18632,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A9BB0	132	8			samus	likely	related code 1.00, strength 3.2: callers, shared data, neighbors	src/game/world/samus_swing.cpp CSamusMovement::may_spin	samus_hangs samus_hangs_in_first_level samus_swings grapple_swing_in_play	
 005A9C34	36	4			samus	likely	related code 0.87, strength 3.4: callers, shared data, neighbors			
 005A9C58	36	4			samus	weak	related code 0.66, strength 3.5: neighbors, shared data, callers	src/game/world/gamma_lightning.cpp grapples	gamma_attacks gamma_lightning_in_play	
-005A9C7C	464	136			samus	likely	related code 1.00, strength 2.9: callers, shared data, neighbors			
+005A9C7C	464	136			samus	likely	related code 1.00, strength 2.9: callers, shared data, neighbors	src/game/world/samus_movement.cpp CSamusMovement::slip_on_oil	samus_wall_jumps	
 005A9E4C	112	4			samus	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/world/samus_movement.cpp CSamusMovement::stands_up_by_stick	samus_aims samus_aims_in_first_level	
 005A9EBC	68	8			samus	likely	related code 1.00, strength 2.8: callers, shared data, neighbors	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
 005A9F00	68	4			bosses	weak	related code 0.65, strength 3.8: callers	src/game/world/gamma_lightning.cpp space_jumps	gamma_attacks gamma_lightning_in_play ridley_strikes ridley_strikes_in_play	

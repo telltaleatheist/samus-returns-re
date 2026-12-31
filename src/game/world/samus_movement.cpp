@@ -15,6 +15,8 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/held_effect.h"
+#include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
@@ -452,7 +454,6 @@ bool CSamusMovement::has(const StringId& item) const {
     return items && items->whole_amount(item) != 0;   // FIX (A): the original reads through null
 }
 
-// Left out: what is seen and heard at a wall with oil (+0x3C4).
 void CSamusMovement::jump() {
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS"), kSpaceJump("ITEM_SPACE_JUMP"), kScrew("ITEM_SCREW_ATTACK"), kJump("jumpinit"), kSpin("spinjumpinit"), kFree("fallanalog");
     CAnimationComponent* const its = animation_of(*entity);
@@ -492,6 +493,8 @@ void CSamusMovement::jump() {
             const float since = canonical(space_jump_delay - 0.2f);
             since_spin = since < 0 ? 0 : since;
             if (!cannot_steer() && whole(how_much) >= whole(0.5f)) speed.x = canonical(way.x * across);
+        } else {
+            slip_on_oil();
         }
         return;
     }
@@ -526,6 +529,18 @@ void CSamusMovement::jump_off_wall(float up, float across) {
     if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnKickJump");
 }
 
+void CSamusMovement::slip_on_oil() {
+    static const StringId kFirst("actors/morphball/spiderball_oil_out_01.wav"), kSecond("actors/morphball/spiderball_oil_out_02.wav");
+    const Contact& there = m_oil.m_contact;
+    if (!finds_oil || !(there.m_says & Contact::kNormal)) return;
+    finds_oil = false;
+    if (!near(there.m_normal.y, 0, 0.001f)) return;
+    float turned = CMorphBallMovement::turn_to(there.m_normal);
+    if (turned < 0) turned = canonical(turned + 6.2831855f);
+    shared_effects().fire(oil_effect, {there.m_at.x, entity->place.place().y, there.m_at.z}, {0, 0, turned}, entity->drift_factor, {1, 1, 1});
+    sound_of(*entity, crt::random() % 2 == 0 ? kFirst : kSecond, {.volume = 0.65f, .near = 500, .far = 50000, .pitch = 1.3f});
+}
+
 void CSamusMovement::leave_wall() {
     at_wall = false;
     at_wall_seconds = 0;
@@ -546,14 +561,14 @@ void CSamusMovement::look_for_wall(float delta) {
     BoxShape box;
     box.m_least = {canonical(middle - half), canonical(at.y - high)}, box.m_most = {canonical(middle + half), canonical(at.y + high)};
     FourTouches touches;                             // a floor near her takes places in it too
-    if (!g_level_shapes->m_space.test_shape(stopping_too, box, scale_matrix(1, 1, 1), &touches)) return leave_wall();
+    if (!g_level_shapes->m_space.test_shape(stopping_too, box, scale_matrix(1, 1, 1), &touches)) return finds_oil = false, leave_wall();
     uint32_t upright = 0;
-    bool oil = false;
+    finds_oil = false;
     for (const Touch& each : std::span(touches.m_touches.data(), touches.m_count)) {
         upright += each.m_contact.m_says & Contact::kNormal && near(each.m_contact.m_normal.y, 0, 0.1f);
-        oil = oil || each.m_surface == kOil;
+        if (each.m_surface == kOil) finds_oil = true, m_oil = each;
     }
-    if (oil) at_wall = false;
+    if (finds_oil) at_wall = false;
     else if (upright >= 2) at_wall = true, at_wall_seconds = canonical(at_wall_seconds + delta), at_wall_angles = angles;
 }
 

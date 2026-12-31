@@ -157,7 +157,8 @@ the dust of landing (in 0x2CC62C), and being put on the ground (0x2C5660, 0x2C43
 - **A press then** (0x2CBA24 to 0x2CBBB4) asks for room on her other side: a box 112 wide and 56 high, its middle 56 from hers. When that touches fewer than two things she turns round, goes "spinfall", and gets the speed
   of a jump from a run, away from the wall and up. When there is no room the press does nothing, nor does it start a spin.
 - **The stick does nothing** (+0x2E8, 0x5AA430) until she has gone down for 0.06 seconds, and until then she keeps looking away from the wall, whatever way is asked for (+0x2E9, 0x5AA020).
-- **Oil** (0x2CBEF0 to 0x2CBFF8, left out): a press shows an effect and is heard, and she doesn't jump.
+- **Oil** (0x2CBEF0 to 0x2CBFF8, `slip_on_oil`): the last touch with oil is kept (+0x38C, +0x3C4). A press then shows drops of oil there, at her own height, and one of two sounds is drawn (0x5A9C7C); she doesn't jump.
+  It counts for one press, and once she is out of the spin too, as nothing forgets it until the next spin beside something. A wall that leans by more than 0.001 shows nothing.
 
 **Left out by name:** her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
 "Where she aims"). With the Screw Attack a spin jump and a Space Jump each draw from the shared random sequence for
