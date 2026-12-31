@@ -40,7 +40,7 @@ void Saving::keep_in(file::Storage* storage) {
 
 bool save_is_going_on() { return saving().is_going_on(); }
 
-bool Saving::ask(const String& profile, std::span<Blackboard* const> boards, Finished finished) {
+bool Saving::ask(const String& profile, std::span<Blackboard* const> boards, Finished finished, bool rest_stays) {
     if (!keeper_ || !*profile.c_str()) {
         log_once("The game isn't saved: there is no folder for saves, or no file was chosen");
         return false;
@@ -50,13 +50,19 @@ bool Saving::ask(const String& profile, std::span<Blackboard* const> boards, Fin
     profile_ = profile.c_str();
     boards_.assign(boards.begin(), boards.end());
     finished_ = std::move(finished);
+    rest_stays_ = rest_stays;
     waits_ = is_new_ = true;
     return true;
 }
 
 // The original writes only the packages that changed, over the files that are there. Ours writes them all, as the save before stays as it is.
 void Saving::write() {
+    waits_ = false;
     SaveKeeper::Files files;
+    if (rest_stays_ && find(String(profile_.c_str()), {kSettings, kCommon}, &files) != Found::kWhole) {
+        good_ = false, is_done_ = true;
+        return;
+    }
     for (Blackboard* const board : boards_)
         for (const auto& [name, package] : board->files()) {
             MemoryStream bytes;
@@ -66,7 +72,6 @@ void Saving::write() {
             if (same != files.end()) same->second = std::move(held);
             else files.emplace_back(name, std::move(held));
         }
-    waits_ = false;
     const bool sets_aside = !set_aside_.empty() && set_aside_ == profile_;
     good_ = keeper_->write(profile_, files, sets_aside);
     if (good_ && sets_aside) set_aside_.clear();

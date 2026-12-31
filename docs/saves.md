@@ -84,13 +84,16 @@ After the credits the surface's script calls `SaveGameComplete` (0x22FFB8). It s
 - **The credits ask for what was so before.** As Ridley dies the script keeps the answer (`SetGameCompletedOnRidleyDead`, 0x24345C, the game's +0x1803; 0x242F10 gives it back). So the first time they can't be skipped and the two messages come ([menus.md](menus.md), "After the first finished game"), although the file is finished by then.
 - **If writing fails** the save before it is still there, as with any save; the log says so, and the file isn't one of a finished game.
 
+**The profile alone** is written as the title notes that a way to play was seen ([menus.md](menus.md), "The ways to play"; 0x26C330 with 0). The original writes its one file over the old one. Ours always makes a new save, so it takes the other files from the newest whole one as they are, and that one is kept as the save before. Without a whole
+save nothing is written.
+
 `credits_names` compares these functions with the original; `ending_in_play` has a save fail, finishes the game twice and reads the file on the disk.
 
 ## Not ported
 
 
 - A script's use of 0x26C11C (0x228208).
-- Of what the title reads of a file (0x3F8B98): whether the amiibo's tutorial was played, and how many suits are unlocked. Nothing in ours shows them yet.
+- Of what the title reads of a file (0x3F8B98): how many suits are unlocked. Nothing in ours shows it yet.
 - The scripts' `slots.SetDirtyByProfileID` is called, but no script with that table is in the game's files.
 - What the original does with its devices after an error (from 0x116D88 on), and with the title of the save for the console.
 - What a checkpoint doesn't keep, a save doesn't either: see [checkpoints.md](checkpoints.md).

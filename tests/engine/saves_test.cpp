@@ -7,6 +7,7 @@
 #include <random>
 #include <string>
 
+#include "game/data/file_reader.h"
 #include "game/engine/blackboard.h"
 #include "game/engine/saving.h"
 #include "game/file/save_keeper.h"
@@ -358,6 +359,66 @@ void copying() {
     saving().keep_in(nullptr);
 }
 
+// Only the profile is asked for: the new save has the other file of the one before as it was. Whatever stops, one of the two can be read; without a whole save nothing is written.
+void one_board() {
+    Blackboard profile, save;
+    profile.set_file(String("pkprfl"), String(".bmssv")), save.set_file(String("common"), String(".bmssv"));
+    Blackboard *const both[] = {&profile, &save}, *const only[] = {&profile};
+    const StringId kHers("HERS"), kIt("it");
+    std::string told;
+    lua_State* const L = lua::g_state = lua::new_state();   // a failure is told to a script
+    const auto ask = [&told](Memory& storage, std::span<Blackboard* const> boards, bool rest_stays) {
+        told.clear();
+        saving().keep_in(&storage);
+        saving().ask(String("p"), boards, [&told](bool good) { told += good ? "good " : "bad "; }, rest_stays);
+        saving().finish(), saving().tell();
+        saving().keep_in(nullptr);
+        return told == "good ";
+    };
+    Memory storage;
+    check(!ask(storage, only, true) && told == "bad " && storage.held.empty(), "without a save the profile alone isn't written");
+    for (int32_t i = 1; i <= 2; ++i) {
+        profile.set(kHers.hash(), kIt, i), save.set(kHers.hash(), kIt, 10 * i);
+        check(ask(storage, both, false), "both are written");
+    }
+    const Memory before = storage;
+    const std::string profile_at = "p/pkprfl.bmssv", save_at = "p/common.bmssv";
+    profile.set(kHers.hash(), kIt, int32_t{3}), save.set(kHers.hash(), kIt, int32_t{30});
+    check(ask(storage, only, true) && storage.held.at(save_at) == before.held.at(save_at) && storage.held.at(profile_at) != before.held.at(profile_at), "the profile alone changes");
+    check(folder_in(storage.held, "p.before") == folder_in(before.held, "p"), "and the save before is kept whole");
+    const Bytes changed = storage.held.at(profile_at);
+    int stops = 0;
+    for (bool ended = false; !ended; ++stops) {
+        Memory one = before;
+        one.changes = 0, one.stops_at = stops;
+        ended = ask(one, only, true);
+        one.broken = false, one.stops_at = -1;
+        SaveKeeper::Files files;
+        bool damaged = false;
+        const auto can_be_read = [](const Bytes& bytes) {
+            Blackboard scratch;
+            data::FileReader from(bytes);
+            return scratch.read(from);
+        };
+        const Which which = SaveKeeper(one, can_be_read).read("p", {"pkprfl.bmssv", "common.bmssv"}, &files, &damaged);
+        const auto file = [&files](const char* name) {
+            for (const auto& [its, bytes] : files)
+                if (its == name) return bytes;
+            return Bytes{};
+        };
+        const Bytes its = file("pkprfl.bmssv");
+        check(which != Which::kNone && file("common.bmssv") == before.held.at(save_at) && (its == changed || (!ended && its == before.held.at(profile_at))), "the profile alone, stopped at " + std::to_string(stops));
+    }
+    std::printf("the profile alone: %d stops\n", stops);
+    check(stops >= 5, "it was stopped");
+    Memory damaged = before;
+    damaged.held[save_at].back() ^= 1, damaged.held["p.before/common.bmssv"].back() ^= 1;
+    const auto kept = damaged.held;
+    check(!ask(damaged, only, true) && damaged.held == kept, "over damaged saves nothing is written");
+    lua_close(L);
+    lua::g_state = nullptr;
+}
+
 void damage() {
     Memory good;
     const Files first = save_number(1), second = save_number(2);
@@ -486,6 +547,7 @@ int main() {
     damage();
     on_the_disk(folder);
     request();
+    one_board();
     std::filesystem::remove_all(folder);
     std::printf("%d failed\n", failed);
     return failed != 0;

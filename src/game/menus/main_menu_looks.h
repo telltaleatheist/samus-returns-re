@@ -21,4 +21,11 @@ inline void place_big_button(const BigMenuButton& button, const Vector2& at) {
     place(button.m_badge, {at.x + button.m_badge_at.x, at.y + button.m_badge_at.y});
 }
 
+// The mark for something new on a large button, which is seen only while the button is there.
+inline void put_badge(BigMenuButton& button, bool on) {
+    if (button.m_badge_is_on == on) return;
+    button.m_badge_is_on = on;
+    if (button.m_badge) button.m_badge->set_enabled(on && button.m_base && button.m_base->m_own.m_enabled);
+}
+
 }  // namespace msr::game

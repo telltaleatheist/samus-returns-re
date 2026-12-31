@@ -353,12 +353,18 @@ const OneSave& three_saves() {
     return made;
 }
 
+void show_boards(int count);
+
 void show_game() {
     const ScenarioRequest& r = g_game->m_request;
     std::printf("mode %d '%s' request [%d, %d, %d, %d, %d, %d] ['%s', '%s', '%s', '%s', '%s', '%s']\n", g_game->m_mode_is_asked_for, g_game->m_mode_asked_for.c_str(), r.m_asked, r.m_fade_in,
                 r.m59, r.m5A, r.m70, r.m71, r.m_level.c_str(), r.m_scenario.c_str(), r.m_start_point.c_str(), r.m_player_name.c_str(), r.m_camera.c_str(), r.m5C.c_str());
     std::printf("profile %s played %08x\n", g_game->m_profile.c_str(), std::bit_cast<uint32_t>(g_game->m_time_played));
-    for (int i = 0; i < 5; ++i)
+    show_boards(5);
+}
+
+void show_boards(int count) {
+    for (int i = 0; i < count; ++i)
         for (const char* const name : {"OLD", "GAME", "SETTINGS"}) {
             const uint32_t id = StringId(name).hash();
             if (!begun_boards()[i]->has_section(id)) continue;
@@ -478,6 +484,18 @@ void show_opened(const CLowerScreenMenu& m) {
     show_all(m.m_slot_reserve_energy, m.m_slot_reserve_special, m.m_slot_reserve_missiles, m.m_slot_icon, m.m_slot_metroids, m.m_slot_difficulty, m.m_slot_completion,
              m.m_slot_time, m.m_slot_new_game, m.m_slot_federation, m.m_slot_weave);
     show_placed(m.m_middle.get()), show_placed(m.m_fade.get()), show_placed(m.m_circle.get()), show_placed(m.m_background_logo.get());
+}
+
+// See popped() in menu_scripts.py.
+void show_pop_up(const CLowerScreenMenu& m) {
+    for (const CDisplayObject* const part : std::initializer_list<const CDisplayObject*>{m.m_top.get(), m.m_bottom.get(), m.m_middle.get(), m.m_fade.get(), m.m_samus_icon.get(), m.m_highlight_top.get(),
+                                                                                         m.m_highlight_bottom.get(), m.m_circle.get(), m.m_pop_up.get(), m.m_pop_up_message.get()})
+        show_placed(part);
+    std::printf("says"), show(m.m_pop_up_message.get()->m_given), std::printf("\n");
+    std::printf("button %x", m.m_pop_up_accept.m_is_on | m.m_pop_up_accept.m_is_pressed << 8);
+    show(m.m_pop_up_accept.m_seconds_left);
+    for (const Color& color : m.m_pop_up_accept.m_from) show(color);
+    std::printf("\n");
 }
 
 // See to_big() and big_shown() in menu_scripts.py.
@@ -1160,6 +1178,21 @@ int main() {
             f.m_difficulty = std::stoi(part[8]);
         } else if (what == "seen") {
             put_seen(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), mode->m_files[std::stoul(part[1])], part);
+        } else if (what == "played") {
+            mode->m_files[std::stoul(part[1])].m_amiibo_tutorial_played = part[2] == "1";
+        } else if (what == "to_message") {
+            auto& menu = *static_cast<CLowerScreenMenu*>(mode->m_menu.get());
+            menu.m_message = std::stoi(part[1]), menu.mFAD = part[2] == "1", menu.mFA8 = std::stoi(part[3]);
+        } else if (what == "popped") {
+            show_pop_up(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
+        } else if (what == "profile") {
+            static OneSave empty;
+            saving().keep_in(&empty);
+            g_game->m_profile_board.clear();
+            g_game->m_profile = String(("profile" + part[1]).c_str());
+        } else if (what == "profile_shown") {
+            std::printf("written %d\n", saving().is_going_on());
+            show_boards(1);
         } else if (what == "opened") {
             show_opened(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
         } else if (what == "corners") {

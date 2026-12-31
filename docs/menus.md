@@ -879,7 +879,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **Copy and erase have no button in the original:** they are only touched (0x4CB5A0, 0x4D1708), and the menu's functions for X and Y do nothing. **In ours X copies and Y erases,** by the player's own buttons for those two, and only on this screen. What to press
   stands beside each picture (`make_key_signs`); a touch does the same as before. X and Y are the 3DS's names: by their places an Xbox controller's Y copies and its X erases, and so its signs say.
 - **A damaged file** in ours: its text says so on the large button, there are no three buttons, and only erase and B do anything ([fixes.md](fixes.md)).
-- **Not ported:** where the other buttons lead, states 23 (the options) and 29 (the message). `can_go_to` keeps the menu where it is, and they do nothing.
+- **Not ported:** the options, state 23. The message before them leads only there, so `can_show_message` keeps that away too, and the button does nothing.
 - **Checked:** `menu_scripts_of_the_dump` compares all of it: each file and back, each way on, entering from ten states with eleven kinds of marks, and both changes to and from eleven states at twelve times of their way. Stood in for: the reading of the
   profile, which `new_game_in_play` has.
 
@@ -892,8 +892,35 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **Yes to the second** (0x4E3814): the difficulty is Normal, the file counts as one without a game, and the story begins (35), as from an empty file.
 - **When state 34 then starts the game,** the file's profile and its last save are read first (0x26C11C with 1 and 1), and only the six values of the reserve tanks are taken back. So what the profile has stays with the file: that the game was completed, what is unlocked, and which
   buttons and images were looked at. What becomes of the old save: [saves.md](saves.md).
-- **After a completed game** the first Yes leads to the ways to play instead (42: Normal, Hard, Fusion), from there to 41, 43 or 45, and back there with No. Not ported. Until it is, that Yes does nothing but tell the log, and No and B lead back.
+- **After a completed game** the first Yes leads to the ways to play instead (42), and from there to 41, 43 or 45: the next part.
 - **Checked:** `menu_scripts_of_the_dump` compares the three states from and to each state that they tell apart, at thirteen times of each change; the buttons in them; all of it in a row; and the start of the game with the reserve tanks there and not. `new_game_in_play` goes that way by buttons.
+
+### The ways to play
+
+**Ported** (`main_menu_ways.cpp`, and the texts and questions in `main_menu_questions.cpp`): the states 42 to 46, and 29.
+
+- **State 42** has three large buttons: Normal, Hard and Fusion. Normal is chosen as it opens, or the one that a No or B leads back to. B leads back to the file (18).
+- **Hard is marked as new** until this screen was open once, and so is Fusion once it is there. That it was seen goes into the file at once (`HardModeButtonSeen`, `FusionModeButtonSeen` in the profile's `SETTINGS`), and only the profile is written (0x26C330 with 0): the
+  finished game that the file still has stays as it is ([saves.md](saves.md)).
+- **Fusion is there only if the profile has `FusionMode`,** which an amiibo gives. Otherwise the third button is a smaller one with the sign of the amiibo and no name. It leads to a message about them, 1 in state 29, or 12 if their tutorial was played, and that to their menu (28). **In ours that
+  button does nothing yet,** as state 28 isn't ported; the log says so. It works by itself once it is.
+- **Normal asks at once** (41). **Hard and Fusion say first what they are** (43 "#GUI_MSG_HARD_MODE", 45 "#GUI_MSG_FUSION_MODE"), where only A does anything, and then ask (44, 46). No is chosen each time, and No and B lead back to 42. Yes takes the difficulty (0, 1, 2) and begins the story.
+- **State 29** shows one of the messages in the middle, with a button for A, a quarter of a second to come and to go. Which state comes after it is the message's own; one that would lead to 42 leads to the options if it was asked for there (+0xFAD).
+- **Checked:** `menu_scripts_of_the_dump` compares the six states from and to each state that they tell apart, at several times of each change, with Fusion there and not and with the marks seen and not; their buttons; and what is written into the profile. `ways_to_play_in_play` begins a game in each of the three by keys alone, and reads the file on the disk.
+  Fusion Mode is given there by the test, as nothing in ours does it yet.
+
+**What the ways change in play.** Read from the functions that a search of the code found asking for the mode (11, the game's +0x1859 to +0x185C, beside the scripts' own, which nothing but the debug menu uses) and from the cartridge's scripts and tables, of which none asks for it:
+
+| what | Hard | Fusion | in ours |
+|---|---|---|---|
+| Harm to Samus, but not that of the level itself ([life.md](life.md)) | 2 times | 4 times | yes |
+| Her suits, as herself and as the ball ([entities.md](entities.md)) | | her Fusion suits | yes |
+| Her picture on the status page and on the page of a new suit | | the Fusion suit's | yes |
+| The picture at the credits' end | by the mode and the time | one for the mode | yes |
+| What the file shows in the menu | its name | its name | yes |
+| The effect as she dies, in the color of her suit | | an effect of its own | no, for no suit yet |
+
+Nothing else changes. The enemies' life, what they drop, where things are and how the creatures behave are the same in all three.
 
 ### Erasing a file
 
@@ -1170,7 +1197,7 @@ each question with no and with yes, and the title, and compares the bytes of the
 - **State 22** (0x46B718, 0x454824, 0x4708A8, 0x489928, 0x485498, 0x473FC0) shows one message with a button for A: first that the harder mode is there, then that the gallery takes amiibo. Each comes and goes in a quarter of a second. Leaving the first leads to 22 again with the second (+0x2538). B does nothing.
 - **State 1 then goes to the title** (0x44F90C), as after state 6's yes, but without calling `logiccallbacks.OnQuit`.
 - **In our one view** the message lies in the middle over the dark view, as every page does.
-- **What they promise isn't all there in ours:** a new game over a finished file doesn't lead to the ways to play yet ("A new game over a file"), and the gallery and amiibo aren't ported.
+- **What they promise isn't all there in ours:** the harder mode is ("The ways to play"), the gallery and amiibo aren't.
 
 State 22 has more messages, for the first use of amiibo and of the markers. Those aren't ported.
 

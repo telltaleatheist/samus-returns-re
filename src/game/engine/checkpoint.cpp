@@ -131,6 +131,15 @@ bool GameObject::is_finished() {
     return m_profile_board.get(kSettings.hash(), kFinished, &value) && value;
 }
 
+void GameObject::set_in_profile(const char* setting) { m_profile_board.set(kSettings.hash(), StringId(setting), true); }
+
+void GameObject::save_profile() {
+    saving().finish();
+    saving().tell();
+    Blackboard* const boards[] = {&m_profile_board};
+    saving().ask(m_profile, boards, {}, true);
+}
+
 // For a script (0x00228208) it reads the last save too, which isn't ported. A file that can't be read leaves no profile. @ 0x0026C11C, 0x0026FFB4
 bool GameObject::read_profile_file(const String& name, bool with_save) {
     saving().finish();

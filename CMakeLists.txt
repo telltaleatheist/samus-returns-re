@@ -266,6 +266,7 @@ add_library(msr_game STATIC
   src/game/menus/main_menu_game_file.cpp
   src/game/menus/main_menu_copy.cpp
   src/game/menus/main_menu_questions.cpp
+  src/game/menus/main_menu_ways.cpp
   src/game/menus/main_menu_story.cpp
   src/game/menus/main_menu_parts.cpp
   src/game/menus/main_menu_states.cpp
@@ -1202,6 +1203,9 @@ target_include_directories(credits_in_play_probe PRIVATE tests/graphics)
 add_executable(ending_in_play_probe EXCLUDE_FROM_ALL tests/world/ending_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ending_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ending_in_play_probe PRIVATE tests/graphics)
+add_executable(ways_to_play_in_play_probe EXCLUDE_FROM_ALL tests/world/ways_to_play_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(ways_to_play_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(ways_to_play_in_play_probe PRIVATE tests/graphics)
 add_executable(storm_in_play_probe EXCLUDE_FROM_ALL tests/world/storm_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(storm_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(storm_in_play_probe PRIVATE tests/graphics)

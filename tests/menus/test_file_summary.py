@@ -10,7 +10,7 @@ SOURCES = ["src/game/menus/file_summary.cpp", "src/game/engine/blackboard.cpp", 
            "src/game/reflection/class.cpp"]
 AREAS = ("s000_surface", "s010_area1", "s020_area2", "s030_area3", "s040_area4", "s060_area6", "s070_area7", "s090_area9", "s100_area10")
 TANKS = [f"ITEM_RESERVE_TANK_{which}_{what}" for which in ("LIFE", "SPECIAL_ENERGY", "MISSILE") for what in ("ACTIVE", "FULL")]
-SHOWN = [*TANKS, "GAME_COMPLETED", "GalleryMetroidIIUnlocked", "GalleryConceptArtUnlocked", "GalleryMusicUnlocked", "FusionMode", "CreditsButtonSeen", "HardModeButtonSeen", "FusionModeButtonSeen", "AMIIBO_MENU_UNLOCKED", "AmiiboButtonSeen"]
+SHOWN = [*TANKS, "GAME_COMPLETED", "GalleryMetroidIIUnlocked", "GalleryConceptArtUnlocked", "GalleryMusicUnlocked", "FusionMode", "CreditsButtonSeen", "HardModeButtonSeen", "FusionModeButtonSeen", "AMIIBO_MENU_UNLOCKED", "AmiiboButtonSeen", "MenuAmiiboTutorialPlayed"]
 NUMBERS = ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE", "ITEM_METROID_TOTAL_COUNT", "ITEM_METROID_COUNT")
 # The original's own names, which the program's static constructors make.
 IDS = {0x708AAC: "PLAYER", 0x708AB0: "PLAYER_INVENTORY", 0x70839C: "GAME", 0x7083A0: "GAME_PROGRESS", 0x708CF4: "SETTINGS", 0x7087CC: "LevelID", 0x708C70: "ScenarioID", 0x708DD8: "StartPoint",

@@ -1,4 +1,4 @@
-// The main menu's messages and questions about a file, states 22 and 39 to 41: whether it is to be erased, or a new game to take the place of the one in it. docs/menus.md, "A new game over a file", "Erasing a file".
+// The main menu's messages and questions about a file, states 22, 39 to 41 and 43 to 46: whether it is to be erased, or a new game to take the place of the one in it. docs/menus.md, "A new game over a file", "The ways to play", "Erasing a file".
 #include "crt/arm_float.h"
 #include "game/base/string.h"
 #include "game/engine/game_object.h"
@@ -174,9 +174,9 @@ void CLowerScreenMenu::press_yes_to_new_game() {
     go_to_state(next_state, true, false);
 }
 
-// From here on the file counts as one without a game. @ 0x004E3814
-void CLowerScreenMenu::press_yes_to_start_over() {
-    m_chosen_slot->m_file->m_difficulty = 0;
+// From here on the file counts as one without a game. The original has it once for each way to play. @ 0x004E3814, 0x004E34CC, 0x004E3674
+void CLowerScreenMenu::press_yes_to_start_over(int32_t difficulty) {
+    m_chosen_slot->m_file->m_difficulty = difficulty;
     m_chosen_slot->m_file->m_is_there = false;
     m_begins_new_game = false;
     play_menu_sound("gui/hud_play.wav");   // of 0x00755A30

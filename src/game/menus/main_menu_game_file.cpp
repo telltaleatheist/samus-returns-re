@@ -22,12 +22,6 @@ namespace {
 constexpr float kChangeSeconds = 0.25f, kGameSeconds = 1.0f;
 constexpr int32_t kNewImageMessage = 14;
 
-void put_badge(BigMenuButton& button, bool on) {
-    if (button.m_badge_is_on == on) return;
-    button.m_badge_is_on = on;
-    if (button.m_badge) button.m_badge->set_enabled(on && button.m_base && button.m_base->m_own.m_enabled);
-}
-
 // What was won and not yet looked at: another way to play, or something in the options.
 bool has_new_way_to_play(const FileSummary& file) { return file.m_is_completed && (!file.m_hard_seen || (file.m_fusion_unlocked && !file.m_fusion_seen)); }
 bool has_new_option(const FileSummary& file) {
@@ -54,23 +48,7 @@ void CLowerScreenMenu::enter_game_file() {
     enable(true, m_samus_icon);
     start_button_lines();
     if (from_files || from_later) {
-        enable(true, m_top, m_top_info, m_top_title);
-        if (CLabel* const title = m_top_title.get()) {
-            title->set_text(String("#GUI_SAMUS_DATA_TITLE"));   // of 0x00707B3C
-            title->show_now(false);
-            place_top_corners(title->first_page_size().x);
-        }
-        enable(true, m_bottom);
-        for (const MenuButton* const button : {&m_back, &m_accept, &m_copy, &m_erase}) enable(true, *button);
-        enable(false, m_button_ornament, m_info_big);
-        enable(true, m_bottom_ornament_left, m_bottom_ornament_right);
-        enable(false, m_description_ornaments[0], m_description_ornaments[1]);
-        enable(true, m_middle);
-        enable(false, m_label, m_slot_label);
-        for (const FileSlot& slot : m_slots)
-            if (slot.m_container) slot.m_container->set_enabled(false);
-        enable(true, m_circle, m_slot, m_huge_middle, m_huge_bottom);
-        show_file_on_top(*m_chosen_slot, from_files);
+        show_open_file(from_files);
         if (from_files) set_alpha(m_buttons.get(), 0);
         place(m_samus_icon.get(), {0.00625f, 0.0625f});
         place_open_file(m_chosen_slot, !from_files);
@@ -92,6 +70,27 @@ void CLowerScreenMenu::enter_game_file() {
     m155 = true;
     g_game->read_profile_file(profile_of(*m_chosen_slot));
     m155 = false;   // the original's thread takes a while, and the menu waits for it. @ 0x001501FC
+}
+
+// The file's large button with its data, and the bars around it. In 0x004CC6CC and 0x004D8170
+void CLowerScreenMenu::show_open_file(bool all_reserves) {
+    enable(true, m_top, m_top_info, m_top_title);
+    if (CLabel* const title = m_top_title.get()) {
+        title->set_text(String("#GUI_SAMUS_DATA_TITLE"));   // of 0x00707B3C
+        title->show_now(false);
+        place_top_corners(title->first_page_size().x);
+    }
+    enable(true, m_bottom);
+    for (const MenuButton* const button : {&m_back, &m_accept, &m_copy, &m_erase}) enable(true, *button);
+    enable(false, m_button_ornament, m_info_big);
+    enable(true, m_bottom_ornament_left, m_bottom_ornament_right);
+    enable(false, m_description_ornaments[0], m_description_ornaments[1]);
+    enable(true, m_middle);
+    enable(false, m_label, m_slot_label);
+    for (const FileSlot& slot : m_slots)
+        if (slot.m_container) slot.m_container->set_enabled(false);
+    enable(true, m_circle, m_slot, m_huge_middle, m_huge_bottom);
+    show_file_on_top(*m_chosen_slot, all_reserves);
 }
 
 bool CLowerScreenMenu::chosen_is_damaged() const { return m_chosen_slot && m_chosen_slot->m_file && m_chosen_slot->m_file->m_is_damaged; }
@@ -181,6 +180,16 @@ void CLowerScreenMenu::open_game_file(float seconds) {
     if (is_over && (m_is_leaving || !m155)) end_change();
 }
 
+// The screen's bars and its middle come in from the edges, or go there.
+void CLowerScreenMenu::move_bars(float shown) {
+    place(m_top.get(), {0, interpolate(-0.125f, 0, shown)});
+    set_alpha(m_top.get(), shown);
+    place(m_bottom.get(), {0, interpolate(1, 0.875f, shown)});
+    set_alpha(m_bottom.get(), shown);
+    place(m_middle.get(), {interpolate(-0.09375f, 0, shown), 0.125f});
+    set_alpha(m_middle.get(), shown);
+}
+
 // @ 0x004DD578
 void CLowerScreenMenu::change_game_file(float seconds) {
     const int32_t other = m_is_leaving ? m_next_state : m_state_before;
@@ -198,12 +207,7 @@ void CLowerScreenMenu::change_game_file(float seconds) {
     } else {
         const bool is_late = crt::ge_or_nan(shown, 0.75f);
         const float bars = !to_game ? shown : is_late ? (shown - 0.75f) * 4.0f : 0.0f;
-        place(m_top.get(), {0, interpolate(-0.125f, 0, bars)});
-        set_alpha(m_top.get(), bars);
-        place(m_bottom.get(), {0, interpolate(1, 0.875f, bars)});
-        set_alpha(m_bottom.get(), bars);
-        place(m_middle.get(), {interpolate(-0.09375f, 0, bars), 0.125f});
-        set_alpha(m_middle.get(), bars);
+        move_bars(bars);
         if (to_game) {
             set_alpha(m_circle.get(), bars);
             enable(true, m_background_logo);
@@ -274,7 +278,7 @@ void CLowerScreenMenu::press_new_game() {
 // The first time that there is something new in the gallery, a message says so. @ 0x004E1058
 void CLowerScreenMenu::press_options() {
     const bool tells = !m157 && new_gallery_image(*m_chosen_slot->m_file) >= 0;
-    if (!can_go_to(tells ? 29 : 23, true, false)) return;
+    if (tells ? !can_show_message(kNewImageMessage) : !can_go_to(23, true, false)) return;
     play_menu_sound(kAcceptSound);
     go_to_big_button(m_big_buttons[2], false, true, false);
     if (tells) m157 = true, m_message = kNewImageMessage;

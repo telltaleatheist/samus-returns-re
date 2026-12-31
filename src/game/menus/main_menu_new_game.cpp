@@ -156,12 +156,7 @@ void CLowerScreenMenu::change_to_story(float seconds, uint32_t buttons) {
     const float shown = m_is_leaving ? 1.0f - m_change_seconds : m_change_seconds;
     step_big_button_screen(seconds, buttons);
     const float bars = crt::ge_or_nan(shown, 0.75f) ? (shown - 0.75f) * 4.0f : 0.0f;
-    place(m_top.get(), {0, interpolate(-0.125f, 0, bars)});
-    set_alpha(m_top.get(), bars);
-    place(m_bottom.get(), {0, interpolate(1, 0.875f, bars)});
-    set_alpha(m_bottom.get(), bars);
-    place(m_middle.get(), {interpolate(-0.09375f, 0, bars), 0.125f});
-    set_alpha(m_middle.get(), bars);
+    move_bars(bars);
     if (crt::gt_or_nan(m_change_seconds, 0.5f)) {
         enable(true, m_top_fade);
         set_alpha(m_top_fade.get(), 1.0f - shown * 2.0f);

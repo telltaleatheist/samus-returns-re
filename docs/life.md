@@ -73,7 +73,7 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 
 Everything that hurts her comes in at one door: her part's `hit` (0x384C94) with a `Hit` that says how much, of which kinds, by whom and where.
 
-1. **The game's mode.** In the Fusion mode the damage is multiplied by the tunable `m_fFusionDamageMult`, else in the hard mode by `m_fHardModeDamageMult`. What levels do is left as it is: spikes, brambles, heat, poison, lava and the fleech swarm.
+1. **The game's mode.** In the Fusion mode the damage is multiplied by the tunable `m_fFusionDamageMult`, else in the hard mode by `m_fHardModeDamageMult`. In the cartridge's table they are 4 and 2 (in the code 2 and 1.5). What levels do is left as it is: spikes, brambles, heat, poison, lava and the fleech swarm.
 2. **Her suits.** With the Gravity Suit nothing comes of heat, lava and the fleech swarm; with the Varia Suit alone, of heat. Other harm is multiplied by the suit's factor, only the Gravity Suit's when she has both. Poison is never made weaker.
 3. **Nothing happens** while she can't be hurt, during an action with the tag "Ignore Impact", when she is dead, or when whoever hits her is dead. A hit may be marked to hurt her even so (+0x0D), as most of the levels' are, but not when she or who hits her is dead.
 4. She loses the damage. For spikes a random number is drawn, for one of two sounds.

@@ -665,3 +665,4 @@ program("audio_component", target="audio_component_probe", script="tests/world/a
         needs=["MSR_CODE_BIN"])
 program("credits_in_play", target="credits_in_play_probe", needs=["MSR_DUMP"])
 program("ending_in_play", target="ending_in_play_probe", needs=["MSR_DUMP"])
+program("ways_to_play_in_play", target="ways_to_play_in_play_probe", needs=["MSR_DUMP"])

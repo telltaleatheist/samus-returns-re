@@ -367,6 +367,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     // Calls a function of a state, or tells the log that it isn't ported.
     void call_function(MenuFunction function, float seconds);
     bool can_go_to(int32_t state, bool a145, bool at_once);
+    bool can_show_message(int32_t message);               // and go on from it: the state after it is ported, too
     void enter_next_state();
     void step_state(float seconds);
     void step_amiibo_reader(float seconds);
@@ -420,6 +421,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     bool open_file(float seconds, const FileSlot* slot, bool with_icon, LowerSigns signs);
     // State 18, in main_menu_game_file.cpp.
     void enter_game_file();
+    void show_open_file(bool all_reserves);
     void show_file_on_top(const FileSlot& slot, bool all_reserves);
     void show_damage_on_top();
     void show_damaged_file();
@@ -430,6 +432,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void step_game_file(float seconds);
     void open_game_file(float seconds);
     void change_game_file(float seconds);
+    void move_bars(float shown);
     void leave_game_file_for_files();
     void accept_game_file();
     void press_continue();
@@ -455,11 +458,24 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void press_no(int32_t next_state);
     void enter_new_game_question();
     void press_yes_to_new_game();
-    void press_yes_to_start_over();
+    void press_yes_to_start_over(int32_t difficulty);
     void enter_erase_question();
     void leave_erase_question();
     void change_erase_question(float seconds);
     void press_yes_to_erase();
+    // State 42, how to play, and the message in the middle, state 29, in main_menu_ways.cpp.
+    void enter_ways_to_play();
+    void leave_ways_to_play();
+    void step_ways_to_play(float seconds);
+    void open_ways_to_play(float seconds);
+    void change_ways_to_play(float seconds);
+    void accept_way_to_play();
+    void press_way_to_play(uint32_t number);
+    String text_of_message() const;
+    void enter_pop_up();
+    void leave_pop_up();
+    void change_pop_up(float seconds);
+    void accept_pop_up();
     // States 36 to 38, in main_menu_copy.cpp.
     FileSlot& target() { return m_slots[m154]; }
     void open_help_to_copy(float seconds);

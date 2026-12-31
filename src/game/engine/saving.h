@@ -25,8 +25,9 @@ class Saving {
     void keep_in(file::Storage* storage);
     bool has_folder() const { return keeper_ != nullptr; }
 
-    // The boards are to be written as `profile`'s save. False: it can't be, and `finished` isn't called. @ 0x002F722C, kinds 1 and 4
-    bool ask(const String& profile, std::span<Blackboard* const> boards, Finished finished);
+    // The boards are to be written as `profile`'s save. `rest_stays`: what else is in the newest whole save goes into the new one, too; without one nothing
+    // is written. False: it can't be, and `finished` isn't called. @ 0x002F722C, kinds 1 and 4
+    bool ask(const String& profile, std::span<Blackboard* const> boards, Finished finished, bool rest_stays = false);
     // The save that is there is another game's: the next write of `profile` that works sets it aside, with the one before it. Reading any save forgets it.
     void set_aside_with_next(const String& profile) { set_aside_ = profile.c_str(); }
     void step();                                                     // what is waiting is written, from the second step on
@@ -51,6 +52,7 @@ class Saving {
     std::string profile_, set_aside_;
     std::vector<Blackboard*> boards_;
     Finished finished_;
+    bool rest_stays_ = false;
     bool waits_ = false, is_new_ = false, is_done_ = false, good_ = false;
 };
 

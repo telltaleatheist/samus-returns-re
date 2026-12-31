@@ -88,6 +88,7 @@ bool summarize(Blackboard& profile, Blackboard& save, FileSummary& to) {
     to.m_percent = float(steps) * kPerStep * 100.0f;
     to.m_amiibo_unlocked = is("AMIIBO_MENU_UNLOCKED");
     to.m_amiibo_seen = is("AmiiboButtonSeen");
+    to.m_amiibo_tutorial_played = is("MenuAmiiboTutorialPlayed");
     return true;
 }
 

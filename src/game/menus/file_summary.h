@@ -37,7 +37,8 @@ struct FileSummary {
     float m_percent = 0;                   // +0x98
     bool m_amiibo_unlocked = false;        // +0x9C, AMIIBO_MENU_UNLOCKED
     bool m_amiibo_seen = false;            // +0x9D, AmiiboButtonSeen
-    // +0x9E not kept, 6 bytes: MenuAmiiboTutorialPlayed, a byte that starts as 1, and SuitsUnlocked
+    bool m_amiibo_tutorial_played = false;   // +0x9E, MenuAmiiboTutorialPlayed
+    // +0x9F not kept, 5 bytes: one that starts as 1, and SuitsUnlocked
     bool m_is_damaged = false;             // ours alone: a save is there, but none that is whole. FIX (A)
 };
 

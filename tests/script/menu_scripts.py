@@ -318,16 +318,68 @@ def show_game():
     flags = [uc.mem_read(game + o, 1)[0] for o in (0x284, 0x2DC, 0x2DD, 0x2DE, 0x2F4, 0x2F5)]
     out.append(f"mode {uc.mem_read(game + 0x2F8, 1)[0]} '{text_at(word(game + 0x2FC))}' request {flags} {texts}\n")
     out.append(f"profile {text_at(word(game + 0x414))} played {word(game + 0x3B0):08x}\n")
-    for i, board in enumerate(BEGUN_BOARDS):
+    show_boards(len(BEGUN_BOARDS))
+
+
+def show_boards(count):
+    for i, board in enumerate(BEGUN_BOARDS[:count]):
         for name in "OLD", "GAME", "SETTINGS":
             at = allocate(4)
             put(at, word(word(name_id(name)) + 0x10))
-            if not call(0x143368, game + board, at):
+            if not call(0x143368, word(GAME) + board, at):
                 continue
-            section = call(0x1C5428, game + board, at)
+            section = call(0x1C5428, word(GAME) + board, at)
             entries = [struct.unpack("<IIB", uc.mem_read(word(section + 4) + 12 * n, 9)) for n in range(word(section + 8))]
             values = bytes(uc.mem_read(word(section + 0x48), word(section + 0x4C)))
             out.append(f"board {i} {name} {uc.mem_read(section + 0x58, 1)[0]}" + "".join(f" {id:08x}{chr(kind)}" for id, _, kind in entries) + f" {values.hex()}\n")
+
+
+saves_profile = [False]
+
+
+def writes_profile(*_):
+    """The profile's file is to be written (0x0026C330 with 0). With 1 it is the end of a game, which is another test's."""
+    if arg(1):
+        return
+    assert not saves_profile[0]
+    saves_profile[0] = True
+    uc.reg_write(sc.PC, uc.reg_read(sc.LR))
+
+
+uc.hook_add(sc.UC_HOOK_CODE, writes_profile, begin=0x26C330, end=0x26C330)
+
+
+def profile(number):
+    """A file's profile is read, with nothing in it."""
+    call(0x1433CC, word(GAME) + BEGUN_BOARDS[0])
+    string_of(f"profile{number}", word(GAME) + 0x414)
+    saves_profile[0] = False
+
+
+def profile_shown():
+    """What is in it now, and whether it was asked to be written since it was read."""
+    out.append(f"written {int(saves_profile[0])}\n")
+    show_boards(1)
+
+
+def message(number, for_ways, gift):
+    """The message in the middle: which one, whether it was asked for at the ways to play, and what the amiibo gave."""
+    put(main_menu_at() + 0xFA0, number)
+    uc.mem_write(main_menu_at() + 0xFAD, bytes([for_ways]))
+    put(main_menu_at() + 0xFA8, gift)
+
+
+def popped():
+    """What the message in the middle shows and hides, and its button."""
+    menu = main_menu_at()
+    for o in 0x160, 0x2B0, 0x65C, 0x894, 0x898, 0x820, 0x824, 0x89C, 0xEA8, 0xEAC:
+        show_part(word(word(menu + o) + 8))
+    out.append(f"says {swapped(wide(word(word(menu + 0xEAC) + 8) + 0x108))}\n")
+    out.append(f"button {word(menu + 0xEB0 + 0xC) & 0xFFFF:x} " + " ".join(f"{word(menu + 0xEB0 + 0x10 + 4 * i):08x}" for i in range(25)) + "\n")
+
+
+def played(number, tutorial):
+    uc.mem_write(MODE + 0x60 + 0xA4 * number + 0x9E, bytes([tutorial]))
 
 
 TANKS = [f"ITEM_RESERVE_TANK_{tank}_{what}" for tank in ("LIFE", "SPECIAL_ENERGY", "MISSILE") for what in ("ACTIVE", "FULL")]
@@ -742,7 +794,7 @@ def parts():
     while node:
         names.append(name_of(word(node)))
         node = word(node + 4)
-    out.append(f"focus list {' '.join(names)}\n")
+    out.append("".join(f" {name}" for name in ("focus list", *names))[1:] + "\n")
 
 
 def quarter(number, state):
@@ -969,7 +1021,7 @@ def window_does(what, value):
 
 
 COMMANDS = {"window": window, "window_does": window_does, "new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "seen": seen, "opened": opened, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
+            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "seen": seen, "opened": opened, "played": played, "to_message": message, "popped": popped, "profile": profile, "profile_shown": profile_shown, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
             "answer": answer, "ready": files_are_read, "record": record, "files": files, "screen": screen, "plain": plain, "letters": letters, "story": story, "to_big": to_big, "step_big": step_big, "big_shown": big_shown, "lines": lines, "corners": corners, "shown": shown, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
@@ -1247,6 +1299,8 @@ def of_the_dump():
     yield from the_game_file()
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_new_game_questions()
+    yield from (*begun, ("root_off",), ("enter", "", 0))
+    yield from the_ways_to_play()
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_erasing()
     yield from (*begun, ("root_off",), ("enter", "", 0))
@@ -1625,6 +1679,133 @@ def the_new_game_questions():
         yield "steps", count, 0.0625, 0
         yield from show()
     yield ("tree",)
+
+
+def the_ways_to_play():
+    """A finished file's ways to play, what Hard and Fusion say of themselves, their questions, and the message in the middle: from and to each state that they
+    tell apart, with every kind of file, and every way on and back."""
+    MESSAGE, SURE, WAYS, HARD, HARD_SURE, FUSION, FUSION_SURE, STORY, GAME_FILE, OPTIONS, AMIIBO = 29, 41, 42, 43, 44, 45, 46, 35, 18, 23, 28
+    ACCEPT, BACK, UP, DOWN, ROWS = 0x4AC7A0, 0x4E4028, 0x4C7E40, 0x4CB684, (0x4CB2F4, 0x4CB39C, 0x4CB448)
+    at_rest = 1.0, 1.05, 0.5, 0, 0, -1.0
+    bits = lambda *numbers: [f"{struct.unpack('<I', struct.pack('<f', x))[0]:x}" for x in numbers]
+    nothing = "0" * 11
+    ways = 0.0, 0.06, 0.12, 0.2, 0.24, 0.3, 0.45, 0.6, 0.7, 0.8, 0.93, 0.97, float("nan")
+
+    def show():
+        yield ("big_shown",)
+        yield ("shown",)
+        yield ("opened",)
+        yield ("look",)
+    yield "plain", 14, MESSAGE, WAYS, HARD, HARD_SURE, FUSION, FUSION_SURE
+    yield ("begin",)
+    yield "steps", TITLE_STEPS, 0.0625, 0
+    yield "record", 0, "1" + "0" * 10, *bits(99, 99, 40, 60, 0), 0
+    yield "record", 1, "1" * 11, *bits(1099, 1099, 0, 359999.9, 100), 2
+    yield "record", 2, "11101010101", *bits(350.6, 700, 39.9, 3661, 12.25), 1
+    yield "go", 13, 1, 0
+    yield "steps", 20, 0.0625, 0
+    # The ways to play: nothing new, Hard is, Fusion can't be had, is new, and was seen.
+    kinds = "010000", "000000", "001100", "000100", "011100", "010100"
+    others = GAME_FILE, SURE, HARD, HARD_SURE, FUSION, FUSION_SURE, MESSAGE, AMIIBO
+    for kind in kinds:
+        for before in others:
+            for file in range(3) if before in (GAME_FILE, MESSAGE) else (2,):
+                yield "seen", file, kind, nothing, nothing, 0
+                yield "profile", file
+                yield "screen", before, 11, WAYS, 1, 1, 0, 1, 0.0, file, 0.25, 0, *at_rest
+                yield "steps", 1, 0.0625, 0
+                yield from show()
+                yield ("profile_shown",)
+                yield ("tree",)
+                yield ("parts",)
+                yield "screen", WAYS, before, GAME_FILE, 0, 0, 0, 0, 0.0, file, 0.1, 0, *at_rest   # left at once
+                yield "go", GAME_FILE, 0, 1
+                yield from show()
+                yield ("parts",)
+    for other in others:
+        for a145 in 0, 1:
+            for done in ways:
+                for leaves in 0, 1:
+                    yield "screen", WAYS, 11 if leaves else other, other if leaves else WAYS, 1, leaves, a145, 0, done, 1, -0.3, 0, *at_rest
+                    yield "steps", 1, 0.03125, 0
+                    yield from show()
+                    yield ("popped",)
+    for unlocked in 0, 1:
+        for tutorial in 0, 1:
+            yield "seen", 1, "011" + str(unlocked) + "00", nothing, nothing, 0
+            yield "played", 1, tutorial
+            for function in ACCEPT, BACK, UP, DOWN, *ROWS:
+                for big in 0, 1, 2, 3:
+                    yield "to_message", 0, 0, 0
+                    yield "screen", WAYS, GAME_FILE, WAYS, 0, 0, 0, 0, 0.0, 1, 0.1, 0, *at_rest
+                    yield "answer", function, WAYS, 0, 0, 0, big, 1, 7, 0, 0, 1, 7
+                    yield from show()
+    # What each of the two others says, and its question.
+    for says, asks in (HARD, HARD_SURE), (FUSION, FUSION_SURE):
+        for state, others in (says, (WAYS, asks)), (asks, (says, WAYS, STORY)):
+            for other in others:
+                for a145 in 0, 1:
+                    yield "screen", other, 11, state, 1, 1, a145, 1, 0.0, 1, 0.25, 0, *at_rest
+                    yield "steps", 1, 0.0625, 0
+                    yield from show()
+                    yield ("tree",)
+                    for done in ways:
+                        for leaves in 0, 1:
+                            yield "screen", state, 11 if leaves else other, other if leaves else state, 1, leaves, a145, 0, done, 1, -0.3, 0, *at_rest
+                            yield "steps", 1, 0.03125, 0
+                            yield from show()
+            yield "screen", state, others[0], state, 0, 0, 0, 0, 0.0, 1, 0.1, 0, *at_rest[:3], 1, 0, 0.12
+            yield "steps", 2, 0.0625, 0
+            yield from show()
+            yield "go", GAME_FILE, 0, 1
+            yield from show()
+            for function in ACCEPT, BACK, UP, DOWN, *ROWS[:2]:
+                for big in 0, 1:
+                    yield "screen", state, others[0], state, 0, 0, 0, 0, 0.0, 1, 0.1, 0, *at_rest
+                    yield "answer", function, state, 0, 0, 0, big, 1, 3, 0, 0, 0, 7
+                    yield from show()
+                    yield ("files",)
+    # The message in the middle, each of them.
+    for number in range(24):
+        for gift in range(4) if 15 <= number <= 18 else (0,):
+            yield "to_message", number, 0, gift
+            yield "screen", WAYS, 11, MESSAGE, 1, 1, 1, 1, 0.0, 1, 0.25, 0, *at_rest
+            yield "steps", 1, 0.0625, 0
+            yield ("popped",)
+            yield ("look",)
+        for a145 in 0, 1:
+            for done in ways[:6] + ways[-1:]:
+                for leaves in 0, 1:
+                    yield "screen", MESSAGE, 11 if leaves else WAYS, OPTIONS if leaves else MESSAGE, 1, leaves, a145, 0, done, 1, -0.3, 0, *at_rest
+                    yield "steps", 1, 0.03125, 0
+                    yield ("popped",)
+                    yield ("look",)
+        for for_ways in 0, 1:
+            for function in ACCEPT, BACK, UP:
+                yield "to_message", number, for_ways, 0
+                yield "screen", MESSAGE, WAYS, MESSAGE, 0, 0, 0, 0, 0.0, 1, 0.1, 0, *at_rest
+                yield "answer", function, MESSAGE, 0, 0, 0, 2, 1, 7, 0, 0, 0, 7
+                yield ("popped",)
+        yield "go", GAME_FILE, 0, 1
+        yield ("popped",)
+    # All of it as it is played, Hard and then Fusion, once from the message on.
+    for unlocked, presses in (0, ((WAYS, 1), (HARD, 0), (HARD_SURE, 0))), (1, ((WAYS, 2), (FUSION, 0), (FUSION_SURE, 0))), (0, ((WAYS, 2), (MESSAGE, 2))):
+        yield "seen", 1, "000" + str(unlocked) + "00", nothing, nothing, 0
+        yield "profile", 1
+        yield "screen", GAME_FILE, 13, GAME_FILE, 0, 0, 0, 0, 0.0, 1, 0.1, 0, *at_rest
+        yield "go", WAYS, 1, 0
+        for state, big in presses:
+            for count in 1, 4, 5, 5, 10:
+                yield "steps", count, 0.0625, 0
+                yield from show()
+                yield ("popped",)
+            yield ("tree",)
+            yield "answer", ACCEPT, state, 0, 0, 0, big, 1, 3 if state in (HARD_SURE, FUSION_SURE) else 7, 0, 0, 0, 7
+        for count in 1, 4, 5, 5, 10:
+            yield "steps", count, 0.0625, 0
+            yield from show()
+        yield ("files",)
+        yield ("tree",)
 
 
 def the_erasing():

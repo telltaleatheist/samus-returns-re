@@ -108,8 +108,42 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4E1244: return [](Menu& m, float) { m.press_no_to_overwrite(); };
         case 0x4DF32C: return [](Menu& m, float) { m.enter_new_game_question(); };
         case 0x4E2450: return [](Menu& m, float seconds) { m.change_to_story(seconds, 2); };
-        case 0x4E3814: return [](Menu& m, float) { m.press_yes_to_start_over(); };
+        case 0x4E3814: return [](Menu& m, float) { m.press_yes_to_start_over(0); };
         case 0x4E39A4: return [](Menu& m, float) { m.press_no(m.m_state_before == 42 ? 42 : 18); };
+        case 0x4D8170: return [](Menu& m, float) { m.enter_ways_to_play(); };
+        case 0x4D57C4: return [](Menu& m, float) { m.leave_ways_to_play(); };
+        case 0x4DC6AC: return [](Menu& m, float seconds) { m.step_ways_to_play(seconds); };
+        case 0x4E07C8: return [](Menu& m, float seconds) { m.open_ways_to_play(seconds); };
+        case 0x4DFACC: return [](Menu& m, float seconds) { m.change_ways_to_play(seconds); };
+        case 0x4DD46C: return [](Menu& m, float) { m.go_back_from_question(18); };
+        case 0x4DD278: return [](Menu& m, float) { m.accept_way_to_play(); };
+        case 0x4E1F84: return [](Menu& m, float) { m.press_way_to_play(0); };
+        case 0x4E2014: return [](Menu& m, float) { m.press_way_to_play(1); };
+        case 0x4E20B8: return [](Menu& m, float) { m.press_way_to_play(2); };
+        case 0x4E07B8: return [](Menu& m, float) { m.enter_message(String("#GUI_MSG_HARD_MODE")); };   // of 0x00707ACC
+        case 0x4E12D8: return [](Menu& m, float) { m.enter_message(String("#GUI_MSG_FUSION_MODE")); };   // of 0x00707AC8
+        case 0x4DFAC8: case 0x4E113C: return [](Menu& m, float) { m.leave_message(); };
+        case 0x4E1140: case 0x4E1CD8: return [](Menu& m, float seconds) { m.step_message(seconds); };
+        case 0x4E34C8: case 0x4E3670: return [](Menu& m, float seconds) { m.open_message(seconds); };
+        case 0x4E33DC: case 0x4E366C: return [](Menu& m, float seconds) { m.change_message(seconds); };
+        case 0x4E12E8: return [](Menu& m, float) { m.accept_message(44); };
+        case 0x4E1F78: return [](Menu& m, float) { m.accept_message(46); };
+        case 0x4DDDD4: return [](Menu& m, float) { m.enter_question(String("#GUI_MSG_NEW_GAME_CONFIRMATION_HARD")); };   // of 0x00707AE0
+        case 0x4DF2C0: return [](Menu& m, float) { m.enter_question(String("#GUI_MSG_NEW_GAME_CONFIRMATION_FUSION")); };   // of 0x00707ADC
+        case 0x4DD4F0: case 0x4DE310: return [](Menu& m, float) { m.leave_question(); };
+        case 0x4DE314: case 0x4DFEA0: return [](Menu& m, float seconds) { m.step_big_button_screen(seconds, 2); };
+        case 0x4E1D2C: case 0x4E323C: return [](Menu& m, float seconds) { m.open_question(seconds); };
+        case 0x4E12F4: case 0x4E21CC: return [](Menu& m, float seconds) { m.change_to_story(seconds, 2); };
+        case 0x4DF320: case 0x4E0924: return [](Menu& m, float) { m.go_back_from_question(42); };
+        case 0x4DF2FC: case 0x4E0900: return [](Menu& m, float) { m.accept_question(); };
+        case 0x4E34CC: return [](Menu& m, float) { m.press_yes_to_start_over(1); };
+        case 0x4E3674: return [](Menu& m, float) { m.press_yes_to_start_over(2); };
+        case 0x4E3660: case 0x4E3808: return [](Menu& m, float) { m.press_no(42); };
+        case 0x4BF5E0: return [](Menu& m, float) { m.enter_pop_up(); };
+        case 0x4AF6B8: return [](Menu& m, float) { m.leave_pop_up(); };
+        case 0x4C1054: return [](Menu& m, float seconds) { m.m_pop_up_accept.step(seconds); };
+        case 0x4D1978: case 0x4CC24C: return [](Menu& m, float seconds) { m.change_pop_up(seconds); };
+        case 0x4C21B8: return [](Menu& m, float) { m.accept_pop_up(); };
         case 0x4A94C0: return [](Menu& m, float) { m.start_game(); };
         case 0x4C91B8: return [](Menu& m, float) { m.enter_story(); };
         case 0x4C76E4: return [](Menu& m, float) { m.leave_story(); };
@@ -136,6 +170,14 @@ bool CLowerScreenMenu::can_go_to(int32_t state, bool a145, bool at_once) {
         return false;
     }
     return true;
+}
+
+bool CLowerScreenMenu::can_show_message(int32_t message) {
+    if (!s_stays_out_of_unported_states) return true;
+    const MenuState& after = m_states[uint32_t(m_messages[size_t(message)].m_next_state)];
+    if (find_function(after.m_enter)) return can_go_to(29, true, false);
+    report_menu_call(after.m_enter);
+    return false;
 }
 
 void CLowerScreenMenu::begin() {
