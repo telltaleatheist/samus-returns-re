@@ -92,9 +92,7 @@ class Half:
         if isinstance(test, program.Program):
             self._programs = _programs(test, self._wait)
             parts = {"program": registry.digest(self._programs[1].read_bytes()), "arm64": registry.digest(json.dumps(key, sort_keys=True).encode())}
-            if test.x86_64 is not True:
-                parts["script"] = registry.digest(registry.python_text(native.ROOT / test.x86_64).encode())
-            return parts
+            return {**parts, **script_of(test)}
         return {"original": key["original"], **self._ask(test=test.name)}
 
     def judge(self, test, key, mine):
@@ -152,19 +150,19 @@ def _programs(test, waits=program.rest):
 
 
 def _judge_program(test, arm64, x86_64):
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", MSR_NO_USER_FOLDERS="1", SDL_VIDEO_DRIVER="dummy", SDL_AUDIO_DRIVER="dummy")
-    if test.x86_64 is not True:
-        done = subprocess.run([sys.executable, native.ROOT / test.x86_64, *test.arguments], cwd=native.ROOT, capture_output=True, text=True,
-                              env=dict(env, MSR_PROGRAM=str(arm64), MSR_PROGRAM_X86_64=str(x86_64)))
-        said = (done.stdout + done.stderr).strip()
-        return (None, said.splitlines()[-1] if said else "") if done.returncode == 0 else (f"exit code {done.returncode}\n{said[-3000:]}", "")
+    env = dict(os.environ, MSR_NO_USER_FOLDERS="1", SDL_VIDEO_DRIVER="dummy", SDL_AUDIO_DRIVER="dummy")
     arguments, given = recorded(test)
     said = [subprocess.run([file, *arguments], stdin=open(given, "rb"), stdout=subprocess.PIPE, cwd=native.ROOT, env=env)
             for file in (arm64, x86_64)]
     given.unlink()
     if any(s.returncode for s in said):
         return f"exit code {said[0].returncode} as ARM64, {said[1].returncode} as x86-64", ""
-    return compared(*(s.stdout for s in said))
+    return compared(test, *(s.stdout for s in said))
+
+
+def script_of(test):
+    """A script of its own for this half counts in its key."""
+    return {} if test.x86_64 is True else {"script": registry.digest(registry.python_text(native.ROOT / test.x86_64).encode())}
 
 
 def recorded(test):
@@ -177,20 +175,36 @@ def recorded(test):
         file.unlink(missing_ok=True)
     recorder.write_text(RECORDER)
     recorder.chmod(0o755)
+    script = test.script if test.x86_64 is True else test.x86_64
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", MSR_NO_USER_FOLDERS="1", MSR_PROGRAM=str(recorder))
-    done = subprocess.run([sys.executable, native.ROOT / test.script, *test.arguments], cwd=native.ROOT, env=env, capture_output=True)
+    env.pop("MSR_OUTPUTS", None)
+    done = subprocess.run([sys.executable, native.ROOT / script, *test.arguments], cwd=native.ROOT, env=env, capture_output=True)
     if done.returncode == 0 or not given.exists():
-        raise RuntimeError(f"{test.script} doesn't give our program all its input before anything else: x86_64=True needs that")
+        raise RuntimeError(f"{script} doesn't give our program all its input before anything else: the x86-64 half needs that")
     return arguments.read_text().splitlines(), given
 
 
-def compared(a, b):
-    """What is wrong with the x86-64 program's output b, None when nothing is, and a note."""
+def compared(test, a, b):
+    """What is wrong with the x86-64 program's output b, None when nothing is, and a note. a: the ARM64 program's."""
+    if test.x86_64 is not True:
+        return _compared_by_script(test, a, b)
     if a == b:
         return None, f"the same {len(a)} bytes"
     at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
     start = at & ~3
     return f"the output differs from byte {at} of {len(a)}: ARM64, and the original, {_shown(a[start:start + 16])}; x86-64 {_shown(b[start:start + 16])}", ""
+
+
+def _compared_by_script(test, *outputs):
+    files = [native.BUILD / test.name / name for name in ("output-arm64", "output-x86_64")]
+    for file, output in zip(files, outputs):
+        file.write_bytes(output)
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", MSR_PROGRAM="", MSR_OUTPUTS=os.pathsep.join(map(str, files)))
+    done = subprocess.run([sys.executable, native.ROOT / test.x86_64, *test.arguments], cwd=native.ROOT, env=env, capture_output=True, text=True)
+    for file in files:
+        file.unlink()
+    said = (done.stdout + done.stderr).strip()
+    return (None, said.splitlines()[-1] if said else "") if done.returncode == 0 else (f"exit code {done.returncode}\n{said[-3000:]}", "")
 
 
 def _shown(data):

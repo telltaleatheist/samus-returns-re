@@ -106,6 +106,6 @@ def program(name, *, target=None, script=None, arguments=(), files=(), needs=(),
     """target: the CMake program to build, run by itself or by `script` (which finds it in MSR_PROGRAM). files: what else
     the test reads or builds; a C++ file brings its headers. needs: environment variables it can't run without.
     x86_64: for a program that does the game's arithmetic, so that it is also run as x86-64 and must say the same. True when
-    `script` gives it all its input before it does anything else; else a script that compares MSR_PROGRAM and
-    MSR_PROGRAM_X86_64 (docs/testing.md, "Both processors")."""
+    `script` gives it all its input before it does anything else; else a script that does so, and that compares what both
+    said when MSR_OUTPUTS names the two files (docs/testing.md, "Both processors")."""
     registry.add(Program(name, target, script, list(arguments), list(files), list(needs), x86_64))

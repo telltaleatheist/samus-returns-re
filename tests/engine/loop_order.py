@@ -219,20 +219,17 @@ def cases():
 
 
 def main():
-    ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    given = "".join(" ".join([kind, *(f"{k}={v}" for k, v in values.items())]) + "\n" for kind, values in cases())
+    ours = iter(subprocess.run([os.environ["MSR_PROGRAM"]], input=given, stdout=subprocess.PIPE, text=True, check=True).stdout.splitlines())
     count = calls = 0
     for case in cases():
-        ours.stdin.write(" ".join([case[0], *(f"{k}={v}" for k, v in case[1].items())]) + "\n")
-        ours.stdin.flush()
-        got = list(itertools.takewhile(lambda line: line != "end", (line.rstrip("\n") for line in iter(ours.stdout.readline, ""))))
+        got = list(itertools.takewhile(lambda line: line != "end", ours))
         want = original(case)
         if got != want:
             at = next((i for i, (a, b) in enumerate(itertools.zip_longest(got, want)) if a != b))
             print(f"case {count}, {case}: call {at} is\n  {(got + ['nothing'])[at]!r}, and the original's\n  {(want + ['nothing'])[at]!r}")
             return 1
         count, calls = count + 1, calls + len(want)
-    ours.stdin.close()
-    ours.wait()
     unseen = CALLED.keys() - seen
     if unseen:
         print("never called:", ", ".join(f"0x{a:08X}" for a in sorted(unseen)))

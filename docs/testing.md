@@ -147,8 +147,7 @@ tools/pc_tests.py run samus_gaps 'label_*'                # one batch
   (`--secs`), an hour for a batch (`--limit`). It opens no window and makes no sound.
 - **One batch at a time** runs in a folder there: a second one is refused at once, and nothing is recorded. The lock ends with the last program of
   the batch, however that ends.
-- **`left out`** is also a test whose ARM64 half hasn't passed on this code, one that wants a module that Python lacks, and one with a script of its own for
-  the two programs (`x86_64="..."`), which needs both on one machine. That is never counted or recorded as passed.
+- **`left out`** is also a test whose ARM64 half hasn't passed on this code, and one that wants a module that Python lacks. That is never counted or recorded as passed.
 - **Through Rosetta** the other half runs with the ledger's own `run` when `MSR_X86_64_PYTHON` names a Python 3.9 or later that runs as x86-64
   (macOS's `/usr/bin/python3` will do). `tests/harness/x86_64.py` has that. Without a name the ledger ends with `x86-64 left out`.
 
@@ -321,8 +320,8 @@ its turn its time limit stands still; the building itself counts.
 
 - `x86_64=True`: when the script gives our program all its input at once, before anything else, and stops if the program
   fails. That input then goes to both programs, and their output must be the same.
-- `x86_64="tests/lua/both.py"`: else, a script that compares `MSR_PROGRAM` with `MSR_PROGRAM_X86_64` itself, without the
-  original.
+- `x86_64="tests/lua/both.py"`: else, or when the two outputs may differ in something, a script of its own for this half, without the original. It gives `MSR_PROGRAM`
+  all its input the same way; and called with `MSR_OUTPUTS`, the files with the ARM64 and the x86-64 program's output, separated as in `PATH`, it says whether they are the same.
 
 Where the original is slow in Unicorn, two things help, both in `tests/script/menu_scripts.py`. `emu_start` without `count` ran the menus' scripts about three times as fast, since Unicorn counts by stopping at each instruction; a hook that is added later is then only heard after `ctl_flush_tb()`. And what the
 original does the same way again and again, such as the menus' start, it does once: its memory after it is kept and put back.

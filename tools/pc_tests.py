@@ -35,7 +35,7 @@ HALF = x86_64.HALF
 def key_of(test, key):
     """What a pass on a PC stands for. key: the ARM64 half's. Our own code is in it as ARM64 has it, since a change may show in the other's answers alone."""
     of = {"arm64": registry.digest(json.dumps(key, sort_keys=True).encode())}
-    return of if isinstance(test, program.Program) else {**of, "code": native.code_of(test.name)}
+    return {**of, **x86_64.script_of(test)} if isinstance(test, program.Program) else {**of, "code": native.code_of(test.name)}
 
 
 class Sent:
@@ -95,7 +95,7 @@ def judged(test, key, said, output):
     if isinstance(test, program.Program):
         if said["code"]:
             return "failed", f"exit code {said['code']} there, 0 here"
-        wrong, note = x86_64.compared(output, zlib.decompress(base64.b64decode(said["output"])))
+        wrong, note = x86_64.compared(test, output, zlib.decompress(base64.b64decode(said["output"])))
         return ("failed", wrong) if wrong else ("ok", note)
     if said["inputs"] != key["inputs"]:
         return "failed", "the PC's Python made other inputs from the same test: the two halves can't be compared"
@@ -135,10 +135,7 @@ def main():
     for row in test_ledger.reports("status", [name for name in wanted if x86_64.Half.of(tests[name])], ledger, asks):
         name = row["test"]
         test = tests[name]
-        if isinstance(test, program.Program) and test.x86_64 is not True:
-            out += 1
-            print(f"left out       {name}: {test.x86_64} runs both programs on one machine")
-        elif row["state"] != "passed before":
+        if row["state"] != "passed before":
             out += 1
             print(f"left out       {name}: its ARM64 half hasn't passed on this code")
         elif (key := key_of(test, row["key"])) in ledger.passed_keys(name, HALF) and not args.force:
