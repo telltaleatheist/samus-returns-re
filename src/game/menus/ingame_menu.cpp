@@ -11,6 +11,7 @@
 #include "game/menus/stage.h"
 #include "game/menus/widget_requests.h"
 #include "game/reflection/declare.h"
+#include "game/script/script_host.h"
 #include "game/world/component.h"
 #include "game/world/level_loading.h"
 
@@ -203,7 +204,10 @@ void make_menu_of_play(ObjectRef& menu) {
 }
 
 void take_away_menu_of_play(ObjectRef& menu) {
-    if (auto* const there = static_cast<CIngameMenu*>(menu.get())) delete_widget(*there);
+    if (auto* const there = static_cast<CIngameMenu*>(menu.get())) {
+        delete_widget(*there);
+        script::g_script_host->unload("hud");                      // so that the scripts' calls for the HUD do nothing until the next menu
+    }
     menu.clear();
     if (g_game) g_game->m_menu_of_play.clear();
 }

@@ -138,12 +138,11 @@ All of [omega.md](omega.md) holds here. The evolved one has the same attacks wit
 
 - **The fan** `LE_Fan_001` blows down on her until she pulls away the block beside it with the Grapple Beam. That it is pulled is kept. The fan runs (tried); the block wasn't pulled.
 - **Something flies by in the background** of the eastern cave, `LE_Event_09_01`, as she passes a place there (tried).
-- **An action's event 151** comes up here too, as in [area3.md](area3.md).
 - **The Teleport Stations' starting points** don't let her go at the start of a new game, as in [area4.md](area4.md). Riding by one wasn't tried.
 
 ## What is missing, in the order for making it
 
-No piece of the original's code that this area needs is known to be missing, but for event 151, so there are no sizes in KB. The way itself is walked. What is left is one hand-in, and its points are a guess.
+No piece of the original's code that this area needs is known to be missing, so there are no sizes in KB. The way itself is walked. What is left is one hand-in, and its points are a guess.
 
 | | what | how it shows | points | after |
 |---|---|---|---|---|

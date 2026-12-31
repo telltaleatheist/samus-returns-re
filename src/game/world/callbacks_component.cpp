@@ -345,13 +345,16 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 42:
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->pull_event(*arguments);
             return;
+        case 151:   // 0x00359150
+            if (CCameraComponent* const camera = game_camera(game_entities())) camera->stop_file();
+            return;
         case 165:   // 0x0035A684
             if (const CRidleyAIComponent* const ai = ridley()) ai->color_as_own(*entity);
             return;
         case 95:   // 0x00357CA8
             if (auto* const moves = dynamic_cast<CEnemyMovement*>(entity->way(Way::kMovement))) moves->happened(kind, *arguments);
             return;
-        case 4: case 161: case 169:
+        case 4: case 19: case 161: case 169:
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->happened(kind);
             return;
         case 234: {   // 0x00359328, with a text; one that has "true" in it is a yes

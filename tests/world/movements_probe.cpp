@@ -860,6 +860,21 @@ int main() {
                 break;
             }
             case 'W': {                                           // her gun, b: 1, the first, 2, 4, 32, three of its fields; an event of an action, a: its kind
+                if (step.a == 19) {                               // the Space Jumps of this spin; whether she has effects
+                    auto& samus = dynamic_cast<CSamusMovement&>(*movement);
+                    const auto jumps = std::exchange(samus.space_jumps, read_one<int32_t>());
+                    CFXComponent effects;
+                    HeldEffect held(std::make_unique<BallsEffect>(), HeldEffect::kOfParticles | kNoPass);
+                    effects.entity = entity.get(), effects.m_kept.push_back({.m_effect = &held, .m_name = StringId("highjump")});
+                    CComponent*& way = entity->ways[static_cast<size_t>(Way::kFX)];
+                    CComponent* const before = std::exchange(way, read_one<int32_t>() ? &effects : nullptr);
+                    read_one<int32_t>();
+                    samus.happened(19);
+                    way = before, samus.space_jumps = jumps;
+                    said += "high jump", say(uint32_t((effects.m_kept[0].m_was_on || held.m_object.m_on) && static_cast<BallsEffect&>(held.m_object).restarts == 1)), said += "\n";
+                    effects.m_kept.clear();
+                    break;
+                }
                 const auto since = read_one<float>(), front = read_one<float>();
                 gun->mA8 = read_one<float>();
                 gun->m_uses_first = step.b & 1, gun->mA6 = (step.b & 2) != 0, gun->mC8 = (step.b & 4) != 0, gun->mAC = (step.b & 32) != 0;

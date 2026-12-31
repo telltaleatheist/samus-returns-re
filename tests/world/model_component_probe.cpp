@@ -14,6 +14,7 @@
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/base/named_values.h"
+#include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
 #include "game/camera/camera_presets.h"
@@ -181,9 +182,12 @@ struct Shake : CCameraFX {
     void start() override { std::printf("shakes %s %08x %08x %08x\n", id.c_str(), bits(direction.x), bits(direction.y), bits(direction.z)); }
 };
 void add_preset(const char* name) { g_camera_presets.push_back(new Shake), g_camera_presets.back()->id = StringId(name); }
+CAnimatedCameraCtrl file_of_camera;
 void add_shaking_camera() {
     CEntity& camera = *new CEntity;   // these stay to the end
-    camera.ways[size_t(Way::kCamera)] = new CCameraComponent;
+    auto* const part = new CCameraComponent;
+    file_of_camera.m_name = StringId("ANIMATED"), part->m_controllers.append(&file_of_camera);
+    camera.ways[size_t(Way::kCamera)] = part;
     game_entities().m_waiting.push_back(&camera);
     for (const char* const name : {"one", "two"}) add_preset(name);
 }
@@ -404,7 +408,9 @@ int main() {
             values.read(from, false);
             std::string left;
             if (kind == 60) there->entity.seconds_left = std::bit_cast<float>((words >> left) ? uint32_t(std::stoul(left, nullptr, 16)) : 0xBF800000);
+            file_of_camera.m_state = CAnimatedCameraCtrl::kPlaying;
             there->callbacks.happened(kind, &values, there->node);
+            if (file_of_camera.m_state != CAnimatedCameraCtrl::kPlaying) std::puts("ends the camera's file");
             if (kind == 232 || kind == 233) std::printf("music %s held %d sounds %d\n", sound::MusicStatesLook::asked(music).c_str(), g_level_music.is_held, g_surrounding_sounds.is_held);
             if (kind == 60) {
                 if (there->entity.is_going) std::puts("goes"), there->entity.is_going = false, game_entities().m_going.clear();

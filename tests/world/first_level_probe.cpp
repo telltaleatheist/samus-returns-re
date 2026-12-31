@@ -351,6 +351,11 @@ void expect(std::istringstream& words) {
         const CEntity* const its = game_entities().find(StringId(name.c_str()), 0xFF);
         return its && !its->on ? void(std::printf("ok: step %u: %s is off\n", step_now, name.c_str())) : fail("step " + std::to_string(step_now) + ": " + name + " isn't off");
     }
+    if (what == "no-hud") {                          // of the scripts, so that their calls for it do nothing
+        const auto& loaded = script::g_script_host->scripts();
+        const bool is_none = std::ranges::none_of(loaded, [](const auto& each) { return each.name == "hud"; });
+        return is_none ? void(std::printf("ok: step %u: the scripts have no HUD\n", step_now)) : fail("step " + std::to_string(step_now) + ": the scripts still have the HUD");
+    }
     words >> least;
     if (what == "gone") return blocks_shown() ? fail("step " + std::to_string(step_now) + ": hidden blocks are still shown") : void(std::printf("ok: step %u: no hidden blocks are shown\n", step_now));
     const bool is_light = !g_game->m_first_fade.m_is_out && !g_game->m_first_fade.m_fade_in_waits;

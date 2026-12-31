@@ -151,7 +151,6 @@ Tried here: a stronger drivel bombs her and can be beaten; the puzzle's glowfly 
 
 ## Small things
 
-- **An action's events 19 and 151** aren't ported. The second comes up in many places, as in [area3.md](area3.md).
 - **The second Teleport Station's starting point** doesn't let her go at the start of a new game, as in [area4.md](area4.md).
 
 ## What is missing, in the order for making it

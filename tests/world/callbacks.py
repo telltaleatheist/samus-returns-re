@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """What an action sets off, ours (src/game/world/callbacks_component.h) against the original's (0x357854): the two kinds that play a sound, the five
-that the model part takes (0x3A8B74), what the music is asked for and whether the level's and the surroundings' sounds are held (232, 233), by name which sound ends (55), the one that the entity itself goes by, the one that shakes the camera, and the one that slows the game, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
+that the model part takes (0x3A8B74), what the music is asked for and whether the level's and the surroundings' sounds are held (232, 233), by name which sound ends (55), the one that the entity itself goes by, the one that shakes the camera, the one that ends its file (151), and the one that slows the game, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
 random number, whether the entity goes and in how long, which script's function is called with what, the model as tests/world/model_component.py does, its materials' colors and those that change, which steps move on.
 
 With "real": every different event and note of these kinds in the player's actor files, read by the original (0x18451C): the sounds without a model, the
 others on the first model that their own file names. Run by the test ledger, which sets MSR_PROGRAM.
 
-Written here in place of the original: the shaking itself (0x26EFC0), the slowing (0x26DB9C), what the audio part does with a sound (0x2D12FC) and with a stop (0x2D21E0), calling a script (0x18406C), the list of those to delete (0x18002C), and what model_component.py names."""
+Written here in place of the original: the shaking itself (0x26EFC0), the slowing (0x26DB9C), the game's camera (0x1802CC) and the end of its file (0x1344BC, which tests/world/camera.py compares), what the audio part does with a sound (0x2D12FC) and with a stop (0x2D21E0), calling a script (0x18406C), the list of those to delete (0x18002C), and what model_component.py names."""
 import os
 from pathlib import Path
 import struct
@@ -20,7 +20,7 @@ from model_component import FOLDER, ONE, SHADERS, at, byte, call, files, hexed, 
 
 CUTSCENES, PLAYER_OF, GAME = 0x76F320, 0x1A5654, 0x76F314
 STEP = struct.unpack("<f", bytes.fromhex("8988083d"))[0]   # a 30th
-SOUNDS, OF_MODEL, GOES, SCRIPT, TWO_FLAGS, PLAIN_SCRIPT, FADES, SEEN, SHOWN, MUSIC, HOLDS, ENDS, SHAKES, SLOWS = (0, 45), (77, 78, 162, 163, 224), 60, 234, 235, 79, (56, 57), (80, 81), 85, 232, 233, 55, 153, 229
+SOUNDS, OF_MODEL, GOES, SCRIPT, TWO_FLAGS, PLAIN_SCRIPT, FADES, SEEN, SHOWN, MUSIC, HOLDS, ENDS, SHAKES, SLOWS, CAMERA_ENDS = (0, 45), (77, 78, 162, 163, 224), 60, 234, 235, 79, (56, 57), (80, 81), 85, 232, 233, 55, 153, 229, 151
 MATERIALS = 0x14   # of a model's file
 NAMES = 0x603B8C   # the initializer of the names that code compares with
 TRUE = 0x75D8DC
@@ -116,7 +116,14 @@ def slows():
     return 0
 
 
-for address, answer in {0x26DB9C: slows, 0x26EFC0: shakes, 0x14369C: fades_out, 0x15C8F8: fades_in, 0x2EDAD0: lambda: 0, 0x18406C: script, 0x18002C: goes, 0x2D12FC: played, 0x2D21E0: stopped, 0x20EEBC: ended, PLAYER_OF: lambda: 0}.items():
+def camera_ends():
+    if files.arg(0) != at["camera"]:
+        raise SystemExit("another camera than the game's")
+    out.append("ends the camera's file")
+    return 0
+
+
+for address, answer in {0x1802CC: lambda: at["camera"], 0x1344BC: camera_ends, 0x26DB9C: slows, 0x26EFC0: shakes, 0x14369C: fades_out, 0x15C8F8: fades_in, 0x2EDAD0: lambda: 0, 0x18406C: script, 0x18002C: goes, 0x2D12FC: played, 0x2D21E0: stopped, 0x20EEBC: ended, PLAYER_OF: lambda: 0}.items():
     files.CALLED[address] = answer
     uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=address, end=address)
 
@@ -136,7 +143,7 @@ def sounds(how):
         put(at["mode"] + 8, 3)                             # play goes on
         put(at["music"] + 8, at["mode"])
         put(0x76F2C8, at["music"]), put(0x76F28C, at["surroundings"])
-        at["parts"] = zeros(4)
+        at.update(parts=zeros(4), camera=zeros(0x180))
     at["plays"] = how == "1"
     put(at["parts"], at["part"])
     put(at["entity"] + 0x44, at["parts"], 1)
@@ -275,6 +282,8 @@ def of_model(rng, kind, parts, materials):
         return ways + [("Preset", "s", rng.choice((*PRESETS, *PRESETS, "neither", ""))) for _ in range(rng.random() < 0.9)]
     if kind == SLOWS:   # its two numbers are always said: without them the original takes what its stack holds
         return [("Slomo", "f", rng.choice((0.1, 0.5, 1.0))), ("Time", "f", rng.choice((0.0, 0.2, 1.5)))] + [("Function", "s", rng.choice(("diss", "")))] * rng.randrange(2)
+    if kind == CAMERA_ENDS:
+        return []
     if kind == SHOWN:
         return [("Visible", "b", rng.random() < 0.5)]
     if kind == 224:
@@ -321,12 +330,12 @@ def drawn(rng):
             yield "sounds", hears
         if rng.random() < 0.1:
             yield "ask", "SetVisible", 1, rng.choice(("00", "01"))
-        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, TWO_FLAGS, TWO_FLAGS, PLAIN_SCRIPT, *FADES, *SEEN, *SEEN, SHOWN, SHOWN, MUSIC, HOLDS, SHAKES, SHAKES, SLOWS, *([ENDS] if hears != "none" else []), rng.choice((-1, 26, 0xF9, 0x7FFF))))
+        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, TWO_FLAGS, TWO_FLAGS, PLAIN_SCRIPT, *FADES, *SEEN, *SEEN, SHOWN, SHOWN, MUSIC, HOLDS, SHAKES, SHAKES, SLOWS, CAMERA_ENDS, *([ENDS] if hears != "none" else []), rng.choice((-1, 26, 0xF9, 0x7FFF))))
         if rng.random() < 0.1:   # the time is always said: without it the original takes what its stack holds
             yield "happens", GOES, values([("Time To Delete", "f", rng.choice((0.0, -0.0, 0.0, 0.5, 2.0, -1.0, float("nan"))))]), rng.choice(("bf800000", "bf800000", "00000000", "3f000000", "7fc00000"))
         if kind in SEEN:
             yield "times", rng.randrange(1, 60)
-        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT, TWO_FLAGS, PLAIN_SCRIPT, *FADES, *SEEN, SHOWN, MUSIC, HOLDS, ENDS, SHAKES, SLOWS) else sound(rng, kind))
+        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT, TWO_FLAGS, PLAIN_SCRIPT, *FADES, *SEEN, SHOWN, MUSIC, HOLDS, ENDS, SHAKES, SLOWS, CAMERA_ENDS) else sound(rng, kind))
         yield ("colors",)
         if rng.random() < 0.1:
             yield ("away",)

@@ -1,5 +1,5 @@
 # The end of the game by a gamepad's buttons alone: she saves, goes to the title and on with the file, climbs to her ship, beats Ridley, and the credits and their messages lead to the title. docs/ridley.md, "Played with the buttons alone".
-# The words are in first_level.buttons. More: goes_to_ridley, fights_ridley: what tests/world/ridley_player.h wants in each step; scene, mode:NAME, won: until when; dleft, dup: the pad with four arrows; $: a number from the command line.
+# The words are in first_level.buttons. More: goes_to_ridley, fights_ridley: what tests/world/ridley_player.h wants in each step; scene, mode:NAME, won: until when; expect no-hud: the scripts have none; dleft, dup: the pad with four arrows; $: a number from the command line.
 
 # The save station before the ship, with what one has there
 none 60
@@ -37,6 +37,7 @@ dup 3
 none 30
 a 3
 none mode:MAINMENU 300
+expect no-hud                    # so the scripts' calls for it do nothing as she goes on
 none 100
 a* free 1500
 none free 900

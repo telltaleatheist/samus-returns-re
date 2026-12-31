@@ -262,7 +262,7 @@ class CSamusMovement : public CPlayerMovement {
     // False when no action starts for it. @ 0x002C571C
     bool start_turn(bool forced);
     void lower_gun();                                                // an action's event 182. A part of 0x002C86B4
-    void happened(int16_t kind);                                     // its events 4, 161 and 169. @ 0x003BAE5C, a part of 0x002C86B4
+    void happened(int16_t kind);                                     // its events 4, 19, 161 and 169. @ 0x003BAE5C, a part of 0x002C86B4
     void step_state(StepFrame& frame);                               // @ 0x006A9D88
     float gravity_of_action() const;                                 // @ 0x005A9F44
     bool hangs_by_grapple() const { return m_grapple.m_as == GrapplesAs::kHangs; }   // or is on her way. @ 0x005AA4B8

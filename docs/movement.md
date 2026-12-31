@@ -108,7 +108,7 @@ The step is 0x2C6478 (1,860). In its order:
 (+0xC8 of the table, 0x2C7A18). For the jump it first looks whether she stands before a gap that she can climb into as a ball (0x2C7B54), then whether the action forbids jumping, then calls
 +0x128, the jump. Who puts the messages there wasn't looked for.
 
-**The jump** (0x2CB7B0, 2,912): from the ground "jumpinit", or "spinjumpinit" when she is asked to go sideways; its speed upward is one number, or a greater one with the High Jump Boots. In the air it is the
+**The jump** (0x2CB7B0, 2,912): from the ground "jumpinit", or "spinjumpinit" when she is asked to go sideways; its speed upward is one number, or a greater one with the High Jump Boots, and with them the jump shows a trail at the ground (the action's event 19, 0x2C872C: the effect "highjump", only while she rises, and neither from a spin's Space Jump nor while she hangs). In the air it is the
 Space Jump, the jump off a wall, or a spin that starts late. She can still jump a little while after leaving a ledge (+0x25C against +0x148).
 
 **Landing.** The mover tells of what it touched. +0x104 (0x2CA39C, 0x2DEB20, 0x32B4A0) is called when +0x1B0 changes: it ends "in the air", picks the action for landing (0x2CA3FC) and calls +0x144 (0x2CC62C), which
@@ -245,7 +245,7 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 | what | functions | bytes |
 |---|---|---|
 | of the lock: what a script sets | 0x22DB04 | done |
-| what else her movement hears of an action's events: looking one way while she goes the other (kind 76), effects and states (19, 42, 161, 169) | 0x2C86B4, without kind 182 | 640 |
+| what else her movement hears of an action's events: looking one way while she goes the other (kind 76) | 0x2C86B4, without its other kinds | not measured |
 | turning round into the free aim | the rest of 0x2CA734, 0x2A1A94 | 676 |
 
 **Ported, but not happening in play yet: the end of a spin jump by her gun** (0x2C8230). With the gun's +0xC8 set and its state (+0xB0) at 2 a spin becomes "fall" after 0.1 seconds, and she stops. What that state is isn't known. The power beam alone brings neither

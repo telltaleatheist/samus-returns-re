@@ -68,7 +68,7 @@ In play Samus can do nothing for 71 steps, and time goes slowly for 26 (seen). A
 - **Bombs, Power Bombs and the Screw Attack** can't hurt him.
 - **While Samus holds him** ("The Baby drains him") a second set of numbers counts.
 
-He flashes white (0x348220, 0x347FB8) and cries now and then, after three to four and a half seconds at the earliest.
+He flashes white (0x348220, 0x347FB8). He was to cry now and then too, after three to four and a half seconds at the earliest, but his settings leave the names of both sounds empty. So the original asks for a sound without a name (0x34A65C), and none is heard. Ours does the same.
 
 **His touch** (0x3AE0DC, 0x3AE150) throws her back and hurts her, but not while an attack has hold of her or is about to.
 

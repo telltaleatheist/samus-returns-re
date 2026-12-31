@@ -18,6 +18,7 @@
 #include "game/world/blocks.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/held_player.h"
 #include "game/world/level_shapes.h"
@@ -369,8 +370,14 @@ bool CSamusMovement::climb(StepFrame& frame) {
 
 // Of an action's events, those that her way to move hears. Nothing on the cartridge has 161: it is the climb's own motion that carries her up.
 void CSamusMovement::happened(int16_t kind) {
-    static const StringId kShotEnd("hangshotend");
+    static const StringId kShotEnd("hangshotend"), kHighJump("highjump");
     if (kind == 4) return ask_for_ball(*g_game, true, false);
+    if (kind == 19) {                                                 // 0x002C872C
+        if ((space_jumps > 0 && action_has(*entity, "Spin Jump")) || action_has(*entity, "Hang") || !(speed.y > 0)) return;
+        auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+        if (effects && has(StringId("ITEM_HIGH_JUMP_BOOTS"))) effects->enable(kHighJump, true, true);
+        return;
+    }
     if (m_moves_as != MovesAs::kHangs) return;
     if (kind == 161) {
         entity->place.put_at(m_hanging.m_stand);

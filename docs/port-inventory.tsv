@@ -6109,7 +6109,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024EBAC	4		fields	692	samus	high	class 0078FC2C: fields	src/game/combat/guns.h CIceBeamGun::declare	registrations	
 0024EBB0	992	48		692	samus	high	class 0078FC2C: vtable	src/game/combat/guns.cpp CIceBeamGun::fire	beam_guns	
 0024EF90	16			692	samus	high	class 0078FC2C: vtable			
-0024EFA0	268	28			samus	weak	related code 0.72, strength 1.2: neighbors			
+0024EFA0	268	28			samus	weak	related code 0.72, strength 1.2: neighbors	src/game/menus/ingame_menu.cpp take_away_menu_of_play	ridley_by_buttons	
 0024F0AC	4				samus	weak	related code 1.00, strength 0.7: neighbors			
 0024F0B0	180	8			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_toggle_pause_IngameMode_0024F0B0	
 0024F164	4				unknown	none	no evidence			

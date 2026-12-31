@@ -129,6 +129,18 @@ def name(text):
 guest.name = name
 
 
+def high_jump_shown():
+    if guest.texts[word(guest.arg(1))] != b"highjump" or guest.arg(0) != EFFECTS or guest.arg(2) != 1 or guest.arg(3) != 1:
+        raise SystemExit("another effect than that of the high jump")
+    shown.append(1)
+    return 0
+
+
+EFFECTS, shown = guest.RETURN + 0xA40, []                       # her part for effects, of which only 0x1C5C40 is asked
+guest.CALLED[0x1C5C40] = high_jump_shown
+guest.HOOKS[0x1C5C40] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x1C5C40, end=0x1C5C40)
+
+
 def made(by):
     guest.call(by, files.ALLOCATOR)
     return guest.uc.reg_read(guest.R[0])
@@ -140,7 +152,7 @@ class Original(movements.Original):
         for at, text in ((0x74EDB0, b"WhileAimPressed"), (0x74EDB4, b"relaxanalogwideturn"), (0x74ED94, b"Set Action If Charging"),   # 0x6199F8, 0x619A10
                          (0x749E14, b"Gun Unpossess Check Cant Fire"), (0x749E18, b"Buffer Input Action"), (0x749E1C, b"Buffer Input Action Forbidden"),
                          (0x707FA8, b"Cant Charge"), (0x708710, b"ITEM_WEAPON_CHARGE_BEAM"), (0x749C44, b"Gun Check Back Hang Distance"), (0x749C3C, b"Gun Check Back Analog Distance"), (0x749C40, b"Gun Check Back Analog Fall Distance"),
-                         (0x708168, b"Default"), (0x708494, b"Hang"), (0x708574, b"Ignore Hang")):
+                         (0x708168, b"Default"), (0x74ED8C, b"highjump"), (0x708494, b"Hang"), (0x708574, b"Ignore Hang")):
             guest.new_name(at, text)
 
     def room(self, what, size):
@@ -342,6 +354,20 @@ class Original(movements.Original):
             movements.with_float(struct.unpack("<f", more)[0])
             guest.call(0x2A21B4, self.real_aim)
             guest.put(self.game + 0x1860, struct.unpack("<I", floats(struct.unpack("<f", struct.pack("<I", word(self.game + 0x1860)))[0] + struct.unpack("<f", more)[0]))[0])
+        elif what == "W" and a == 19:    # her event 19: how many Space Jumps she has made in this spin, and whether she has effects
+            jumps, effects = struct.unpack("<2i", more[:8])
+            kept = guest.words(self.moving + 0x324, 1)
+            guest.put(self.moving + 0x324, jumps & 0xFFFFFFFF)
+            guest.put(self.entity + 0x18C, self.stick)
+            guest.put(self.entity + 0x194, EFFECTS if effects else 0)
+            shown.clear()
+            none = guest.allocate(0x54)
+            guest.uc.mem_write(none, bytes(0x54))
+            guest.call(0x2C86B4, self.moving, 19, none)
+            guest.put(self.entity + 0x194, 0)
+            guest.put(self.moving + 0x324, *kept)
+            found["events of a high jump, shown" if shown else "events of a high jump, not shown"] += 1
+            return ["high jump" + movements.bits(*(shown or [0])), *self.lines()]
         elif what == "W":
             guest.uc.mem_write(self.real_gun + 0xA4, bytes([b & 1, 0, b >> 1 & 1]))
             guest.uc.mem_write(self.real_gun + 0xA8, more[8:])
@@ -1039,6 +1065,8 @@ def at_edges(rng, both, corners, walls):
             name = rng.choice((b"fall", b"fall", b"spinjumpinit", b"fallanalog")) + b"\0"
             both.do("P", rng.choice((2, 0)), len(name), name)
             both.do("S", more=stick(side))
+            if rng.random() < 0.7:
+                both.do("W", 19, more=struct.pack("<3i", rng.choice((0, 0, 1, 2, -1)), rng.random() < 0.9, 0))
             both.do("H", 7, rng.choice((3, 3, 2, 1)), floats(rng.uniform(-1, 1), rng.uniform(-1, 1)))
             since = 0
         elif hangs and since % 6 == 5 or rng.random() < 0.03:
@@ -1055,6 +1083,8 @@ def at_edges(rng, both, corners, walls):
                 name = rng.choice((b"blockhang", b"meleehang", b"hang", b"hanginit", b"fall")) + b"\0"
                 both.do("P", 2, len(name), name)
             elif what < 0.2:
+                if rng.random() < 0.2:
+                    both.do("W", 19, more=struct.pack("<3i", rng.choice((0, 1)), 1, 0))
                 both.do("W", rng.choice((0, 0, 161, 169, 169, 4)), rng.choice((1, 1, 5, 5, 5, 0x41, 0xC1)), floats(0, 0, 0))
             elif what < 0.23 and walls:
                 on = movements.behind(word(word(its.moving + 0x754) + 0x34))
