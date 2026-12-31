@@ -181,7 +181,7 @@ def is_there(mode, x, y, how):
 def show_her():
     at = her["entity"]
     say("her", *(f"{word(each):08x}" for each in (at + 0x70, at + 0x80, at + 0x90, at + 0xA8, her["input"] + 0xC2C, her["movement"] + 0x218, her["movement"] + 0x21C)),
-        str(uc.mem_read(her["input"] + 0xC32, 1)[0]), str(uc.mem_read(her["movement"] + 0x214, 1)[0]),
+        str(uc.mem_read(her["input"] + 0xC32, 1)[0]), str(uc.mem_read(her["movement"] + 0x214, 1)[0]), str(uc.mem_read(her["life"] + 0x50, 1)[0]),
         *(f"{word(VOLUME + at):08x}" for at in (0x1DA0, 0x1D88)))
     if word(MANAGER + 8) == 2:
         say("walk", *(f"{word(MANAGER + each):08x}" for each in (0x34, 0x38, 0x3C, 0x4C, 0x50, 0x54, 0x58)))
@@ -194,6 +194,7 @@ def as_fixed():
     if uc.mem_read(her["movement"] + 0x214, 1)[0]:
         faded["stick freed"] += 1
         uc.mem_write(her["movement"] + 0x214, bytes(12))
+    uc.mem_write(her["life"] + 0x50, bytes(1))
     uc.mem_write(MANAGER + 0x34, bytes(0x2C))
     if word(VOLUME + 0x1DA0) == 0:
         faded["effects back"] += 1

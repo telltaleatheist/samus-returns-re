@@ -23,11 +23,12 @@ Vector3 less(const Vector3& a, const Vector3& b) { return {a.x - b.x, a.y - b.y,
 
 }  // namespace
 
-// Left out: what her life part is told (+0x50, until it is over).
+// She loses no life from now on, until the new one comes.
 void SubAreas::cross_faded() {
     m_crossing = Crossing::kFaded;
     end_music_before(m_now->m_area->m_name, m_now->m_setup);
     const Vector3 camera = stop_crossing_camera();
+    guard_crossing_player(true);
     if (const CrossingPlayer her = crossing_player(); her.is_led && m_before->m_area->m_name != m_now->m_area->m_name) {
         deafen_crossing_player(true);
         lead_crossing_player(sign(her.place.x - camera.x));
@@ -70,6 +71,7 @@ void SubAreas::step_faded() {
 void SubAreas::arrive() {
     const SubArea &from = *m_before->m_area, &to = *m_now->m_area;   // of a crossing that the camera begins meanwhile the script isn't told here
     const StringId &from_setup = m_before->m_setup, &to_setup = m_now->m_setup;
+    guard_crossing_player(false);
     set_sound_volume(kSoundGroup0, 1.0f, kSoundFade);
     if (const CrossingPlayer her = crossing_player(); her.is_led && her.is_samus && from.m_name != to.m_name && squared(m_walk.farthest) != 0.0f) {
         free_crossing_player();
@@ -97,6 +99,7 @@ void SubAreas::arrive() {
 void SubAreas::let_player_go() {
     free_crossing_player();
     deafen_crossing_player(false);
+    guard_crossing_player(false);
     set_sound_volume(kSoundGroup0, 1.0f, kSoundFade);
     m_walk = {};
 }

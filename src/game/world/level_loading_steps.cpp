@@ -621,6 +621,11 @@ void deafen_crossing_player(bool deaf) {
     if (auto* const input = player ? static_cast<CInputComponent*>(player->way(Way::kInput)) : nullptr) input->ignore_all(deaf, false);
 }
 
+void guard_crossing_player(bool guarded) {
+    const CEntity* const player = game_entities().m_player.get();
+    if (auto* const life = player ? static_cast<CLifeComponent*>(player->way(Way::kLife)) : nullptr) life->m_only_reacts = guarded;
+}
+
 void lead_crossing_player(float stick_x) { static_cast<CPlayerMovement*>(game_entities().m_player.get()->way(Way::kPlayerMovement))->force_stick(stick_x, 0); }
 
 void free_crossing_player() {

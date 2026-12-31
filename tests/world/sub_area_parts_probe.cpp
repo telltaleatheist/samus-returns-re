@@ -40,7 +40,7 @@ struct Samus {
     CrossingPlayer is;
     int mode = 1;
     float forced = 0;
-    bool deaf = false, led = false;
+    bool deaf = false, led = false, safe = false;
     float effects = 1, gains = 0;                      // where their volume goes, and by how much in a second; here it never gets there
 
     // 0: nobody plays; 1: Samus, 2: the ball, 3: without controls, 4: moving in the air.
@@ -50,7 +50,7 @@ struct Samus {
     }
     void show() const {
         say({"her", hex(is.place.x).c_str(), hex(is.place.y).c_str(), hex(is.place.z).c_str(), hex(is.angles.y).c_str(), hex(0).c_str(), hex(forced).c_str(), hex(0).c_str(),
-             deaf ? "1" : "0", led ? "1" : "0", hex(effects).c_str(), hex(gains).c_str()});
+             deaf ? "1" : "0", led ? "1" : "0", safe ? "1" : "0", hex(effects).c_str(), hex(gains).c_str()});
     }
 };
 std::unique_ptr<Samus> her;
@@ -195,6 +195,7 @@ CrossingPlayer crossing_player() { return her->mode ? her->is : CrossingPlayer{}
 void put_crossing_player(const Vector3& to) { her->is.place = to; }
 void face_crossing_player(const Vector3& angles) { her->is.angles = angles; }
 void deafen_crossing_player(bool deaf) { if (her->mode && her->mode != 3) her->deaf = deaf; }
+void guard_crossing_player(bool guarded) { if (her->mode) her->safe = guarded; }
 void set_sound_volume(SoundGroup group, float volume, float seconds) {
     if (group == kSoundGroup0) her->effects = volume, her->gains = (volume - 1) / seconds;
 }

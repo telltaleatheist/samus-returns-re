@@ -293,6 +293,7 @@ CrossingPlayer crossing_player();
 void put_crossing_player(const Vector3& to);
 void face_crossing_player(const Vector3& angles);
 void deafen_crossing_player(bool deaf);                      // to all controls
+void guard_crossing_player(bool guarded);                    // she loses no life, but is hit all the same
 void lead_crossing_player(float stick_x);                    // as if the stick were held so
 void free_crossing_player();                                 // the stick is the player's again
 void relax_crossing_player();                                // in 0x0015F8F4: a step of the movement, and "relax" begins; not while going up or down
