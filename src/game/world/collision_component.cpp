@@ -246,7 +246,7 @@ std::vector<Collider*> CCollisionComponent::all_marked(uint32_t layers) {
 Collider* CCollisionComponent::add_layers(const StringId& name, uint32_t layers) {
     const auto found = std::ranges::find(m_rows, name, &ColliderRow::m_name);   // the first alone
     if (found == m_rows.end()) return nullptr;
-    found->m_collider->set_layers(found->m_collider->m_layers | layers);
+    found->m_collider->set_layers(static_cast<uint16_t>(found->m_collider->m_layers | layers));
     return found->m_collider.get();
 }
 
@@ -267,7 +267,7 @@ std::vector<Collider*> CCollisionComponent::all_of_kind(const StringId& kind) {
 
 void CCollisionComponent::add_layers_of_kind(const StringId& kind, uint32_t layers) {
     for (ColliderRow& row : m_rows)
-        if (row.m_kind == kind) row.m_collider->set_layers(row.m_collider->m_layers | layers);
+        if (row.m_kind == kind) row.m_collider->set_layers(static_cast<uint16_t>(row.m_collider->m_layers | layers));
 }
 
 void CCollisionComponent::take_layers_of_kind(const StringId& kind, uint32_t layers) {

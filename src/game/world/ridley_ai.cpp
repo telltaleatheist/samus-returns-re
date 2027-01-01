@@ -638,7 +638,7 @@ void CRidleyAIComponent::stand_here() {
     NavigationOrder order;
     order.kind = NavigationOrder::Kind::kStand;
     order.look = Vector3{entity->place.angles().y < 0 ? -1.0f : 1.0f, 0, 0};
-    order.how_much = 0;
+    order.how_much = 0.0f;
     order.place = entity->place.place();
     navigation->order(order, true);
 }

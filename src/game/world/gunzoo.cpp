@@ -191,7 +191,7 @@ void CGunzooLaserAttack::stand() {
     NavigationOrder order;
     order.kind = NavigationOrder::Kind::kStand;
     order.place = m_entity->place.place();
-    order.how_much = 0;
+    order.how_much = 0.0f;
     navigation->order(order, true);
 }
 

@@ -46,7 +46,7 @@ void stand_turned_to_target(const CEntity& own) {
     NavigationOrder order;
     order.kind = NavigationOrder::Kind::kStand;
     order.look = Vector3{target->place.place().x < here.x ? -1.0f : 1.0f, 0, 0};
-    order.how_much = 0;
+    order.how_much = 0.0f;
     order.place = here;
     goes->order(order, true);
 }

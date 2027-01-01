@@ -71,10 +71,10 @@ class ProgramNames {
 
  private:
     static std::pair<uint8_t, uint8_t> kind_of(uint32_t place) {
-        if (place < 0x10) return {ProgramNumber::kInput, 0};
-        if (place < 0x70) return {ProgramNumber::kRow, 0x10};
-        if (place < 0x78) return {ProgramNumber::kLoop, 0x70};
-        if (place < 0x88) return {ProgramNumber::kSwitch, 0x78};
+        if (place < 0x10) return {uint8_t{ProgramNumber::kInput}, uint8_t{0}};
+        if (place < 0x70) return {uint8_t{ProgramNumber::kRow}, uint8_t{0x10}};
+        if (place < 0x78) return {uint8_t{ProgramNumber::kLoop}, uint8_t{0x70}};
+        if (place < 0x88) return {uint8_t{ProgramNumber::kSwitch}, uint8_t{0x78}};
         return {};
     }
     Bytes& bytes_;

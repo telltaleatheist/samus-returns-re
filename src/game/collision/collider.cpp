@@ -16,7 +16,7 @@ constexpr std::pair<std::string_view, uint16_t> kLayers[] = {
     {"CHARACTER_PLAYER", kCharacterPlayer}, {"HITTABLE_PLAYER", kHittablePlayer}, {"CHARACTER_ENEMY", kCharacterEnemy},
     {"HITTABLE_ENEMY", kHittableEnemy}, {"DAMAGE", kDamage}, {"CHARACTER_FROZEN", kCharacterFrozen}, {"HITTABLE_PROP", kHittableProp},
     {"GRAPPLE_HELPER", kGrappleHelper}, {"HITTABLE_ENEMY_NO_AUTOAIM", kHittableEnemyNoAutoaim},
-    {"BREAKABLE_TILE_BLOCKER", kBreakableTileBlocker}, {"LISTENER", kListener}, {"ROTATING", kRotating}, {"ALL", 0xFFFF},
+    {"BREAKABLE_TILE_BLOCKER", kBreakableTileBlocker}, {"LISTENER", kListener}, {"ROTATING", kRotating}, {"ALL", uint16_t{0xFFFF}},
 };
 
 // @ 0x001926BC
