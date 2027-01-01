@@ -10075,7 +10075,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00337158	4			722	bosses	high	class 007912B4: vtable			
 0033715C	244	8		722	bosses	high	class 007912B4: vtable	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::step	metroid_camera metroid_camera_real samus_in_play	
 00337250	232	20		722	bosses	high	class 007912B4: vtable	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::begin	metroid_camera metroid_camera_real samus_in_play	
-00337338	12			722	bosses	high	class 007912B4: vtable			
+00337338	12			722	bosses	high	class 007912B4: vtable	src/game/camera/metroid_camera.h CMetroidCameraCtrl::jump_next		
 00337344	56	4		722	bosses	high	class 007912B4: vtable	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::end	metroid_camera metroid_camera_real samus_in_play	
 0033737C	212	32		722	bosses	high	class 007912B4: constructor	src/game/camera/metroid_camera.h CMetroidCameraCtrl	metroid_camera metroid_camera_real samus_in_play	
 00337450	16			722	bosses	high	class 007912B4: vtable	src/game/camera/metroid_camera.h get_class	registrations	

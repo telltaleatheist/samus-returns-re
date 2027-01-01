@@ -51,6 +51,7 @@ class CCameraCtrl : public CTypedObject {
     virtual bool is_over() const { return !m_enabled; }              // vtable +0x2C. @ 0x0024C5A4
     virtual void came() {}                                           // among those at play. vtable +0x34. @ 0x0024C638
     virtual void went() {}                                           // from there. vtable +0x38. @ 0x0024C66C
+    virtual void jump_next() {}                                      // in its next step. vtable +0x3C. @ 0x0024D144
     virtual void jump();                                             // to where it wants to be. vtable +0x40. @ 0x0024CCA0
     virtual void start_over() {}                                     // vtable +0x44. @ 0x0024C5BC
     virtual void want_position(const Vector3& to) { m_wanted.position = to; }     // vtable +0x4C. @ 0x0024C61C

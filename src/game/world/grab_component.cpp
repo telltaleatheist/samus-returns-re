@@ -6,6 +6,8 @@
 
 #include "crt/arm_float.h"
 #include "game/base/named_values.h"
+#include "game/camera/camera_component.h"
+#include "game/camera/camera_controller.h"
 #include "game/camera/camera_presets.h"
 #include "game/collision/collider.h"
 #include "game/collision/plane.h"
@@ -264,6 +266,8 @@ void CGrabComponent::begin() {
     m_target = EntityHandle(target);
     theirs->m_holder = theirs->m_asked = EntityHandle(entity);
     theirs->m_grab = m_grab;
+    const CCameraComponent* const camera = game_camera(game_entities());
+    if (CCameraCtrl* const shows = camera ? camera->first() : nullptr) shows->jump_next();
     m_slanted_view_before = std::exchange(g_drawer->m_slanted_view, -1.0f);   // 0x001D9C68, 0x0019B320
     turn_part(*entity, Way::kMovement, false);
     turn_part(*target, Way::kMovement, false);

@@ -29,7 +29,7 @@ BOTH = [each for each in ACTIONS if each.startswith("both")]
 NAMES = {0x7049F8: b"", 0x708414: HOLDS.encode(), 0x708568: b"Ignore Grab Movement", 0x70840C: HELD.encode(), 0x708544: b"Ignore Collision", 0x708354: b"FullBody", 0x70814C: b"DC_Grab", 0x707E7C: b"attacksynchrofail",
          0x707E80: b"attacksynchronograbfail", 0x708410: b"GrabbedCharClass", 0x70824C: b"EnergyShield", 0x708250: b"EnergyWave", 0x708A80: b"PhaseDisplacement", 0x708C6C: b"ScanningPulse", 0x707D2C: b"ABILITY", 0x7089B8: b"OffsetX", 0x708E94: b"Time", 0x7085B4: b"Ignore Rotation"}
 STUB = guest.RETURN + 0x900
-NOTHING, ENABLES, STEPS, ENDS_INPUT = STUB, STUB + 4, STUB + 8, STUB + 12
+NOTHING, ENABLES, STEPS, ENDS_INPUT, JUMPS = STUB, STUB + 4, STUB + 8, STUB + 12, STUB + 16
 found, now = collections.Counter(), {}
 f32 = lambda value: struct.unpack("<f", struct.pack("<f", value))[0]   # noqa: E731
 real_s0 = lambda: struct.unpack("<f", struct.pack("<I", uc.reg_read(S0)))[0]   # noqa: E731
@@ -162,7 +162,7 @@ def chooses():
 
 
 for at, its in {0x1E1FF8: plays, 0x1E1F48: holds, 0x1ED38C: says, 0x5B37F8: is_over, STEPS: animation_steps, 0x1D8414: its_seconds, 0x1D83EC: lambda: 0, 0x5B3498: its_name, 0x1C8804: takes_seconds, 0x212C5C: lambda: 0, 0x20A35C: lambda: 0,
-                0x19DFBC: lambda: 0, 0x5432A8: moves, 0x20F0F0: tells, ENABLES: enables, NOTHING: lambda: 0, ENDS_INPUT: lambda: found.update(["her input ends"]) or 0, 0x32FFA4: lambda: 0, 0x163ACC: lambda: guest.arg(0), 0x1802CC: lambda: 0,
+                0x19DFBC: lambda: 0, 0x5432A8: moves, 0x20F0F0: tells, ENABLES: enables, NOTHING: lambda: 0, ENDS_INPUT: lambda: found.update(["her input ends"]) or 0, 0x32FFA4: lambda: 0, 0x163ACC: lambda: guest.arg(0), 0x1802CC: lambda: now["camera"], JUMPS: lambda: found.update(["the camera jumps"]) or say("the camera jumps", 0),
                 0x15D4F0: lambda: guest.arg(0), 0x15CF18: lambda: 0, 0x120468: lambda: 1, 0x1EB828: lambda: int(guest.arg(0) in now["characters"]), 0x1EB9FC: lambda: word(guest.arg(0) + 0x1BC),
                 0x163DE0: lambda: 0, 0x1A5654: lambda: 0, 0x1E9878: part_of, 0x3084C0: ability("may"), 0x308480: ability("there"), 0x307340: ability("off"), 0x306054: chooses, 0x5AD3EC: lambda: now["chosen"]}.items():
     if at in guest.HOOKS:
@@ -197,6 +197,11 @@ class Original:
             guest.put(table + at, its)
         quiet = room(0x200)
         guest.put(quiet, *(NOTHING,) * 0x80)
+        now["camera"] = room(0x80)
+        guest.put(now["camera"] + 0x44, shows := room(4))
+        guest.put(shows, shown := room(4))
+        guest.put(shown, its_calls := room(0x80))
+        guest.put(its_calls + 0x3C, JUMPS)
         guest.put(moves_as := room(0x200), *(NOTHING,) * 0x80)
         guest.put(moves_as + 0x94, 0x5B26D4)             # whether it keeps its angles
         guest.put(moves_as + 0xE4, 0x1EF53C)             # those with which it looks some way

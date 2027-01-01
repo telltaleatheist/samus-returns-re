@@ -11,6 +11,8 @@
 
 #include "crt/arm_float.h"
 #include "game/base/named_values.h"
+#include "game/camera/camera_component.h"
+#include "game/camera/camera_controller.h"
 #include "game/collision/collider.h"
 #include "game/collision/shape.h"
 #include "game/engine/game_clock.h"
@@ -238,6 +240,8 @@ void add_calls(lua_State* L, const char* table) {
 
 }  // namespace
 
+struct Shows : CCameraCtrl { void jump_next() override { std::puts("the camera jumps"); } };
+
 int main() {
     build_classes();
     crt::set_game_float_mode();
@@ -256,6 +260,10 @@ int main() {
     tree_file.root = StringId("FullBody"), tree_file.animated = 1;
     tree_file.nodes.emplace_back().name = StringId("FullBody"), tree_file.nodes.back().type = StringId("CSimpleSkeletalAnimationNode");
     ScenarioEntities entities(game_entities());
+    CEntity eye;
+    auto* const camera = new CCameraComponent;           // it stays, as its end asks for more than there is here
+    camera->m_at_play.append(new Shows), eye.ways[size_t(Way::kCamera)] = camera;
+    game_entities().m_waiting.push_back(&eye);
     std::unique_ptr<Level> level;
     for (std::string line; std::getline(std::cin, line);) {
         std::vector<std::string> given;

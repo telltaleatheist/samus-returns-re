@@ -174,12 +174,12 @@ A counter ([melee.md](melee.md), "A counter against a boss") only makes the crea
 
 - **Room for a Zeta's scene** (0x2BE538): event 88 of the action has both pushed to the middle of its arena, or "OffsetX" past it to where the Zeta looks, in "Time" seconds. Only when the one that leads is a Zeta.
 
+- **The camera** that shows is where it wants to be in its next step, if it is METROID, in place of easing there (0x2BF358, vtable +0x3C, 0x337338).
+
 **Left out:**
 
 | what | where |
 |---|---|
-| that the camera METROID is told of the hold | 0x337338 |
-| the call of a script by event 79 of the action | 0x3592F0 |
 | how far above the ground each may be, as no file of the game's says | 0x5B24AC |
 | the list of all these parts, and a script's "GrabbedCharClass" | 0x2BEBC4, 0x2C0954 |
 

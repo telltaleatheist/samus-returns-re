@@ -35,6 +35,8 @@ class CMetroidCameraCtrl : public CCameraBoundaryCtrl {
     void take_lift(float to, float now) override { m_lift_room = to, m_ahead.lift = now; }          // @ 0x003370A8
     float most_lift() const override { return kMostLift; }           // @ 0x0033711C
 
+    void jump_next() override { m_jumps_next = true; }               // @ 0x00337338
+
     // A level starts: in the next three steps it is where it wants to be, unless a second passes between two. @ 0x0014B090
     void follow_at_once();
 
@@ -68,7 +70,7 @@ class CMetroidCameraCtrl : public CCameraBoundaryCtrl {
     float m_wants_height_speed = 1.0f;       // +0x1AC
     // +0x1B0 not kept, 2 bytes: whether it followed the ball, and that one rolled fast
     int32_t m_steps_to_jump = 0;             // +0x1B4, in which it is at once where it wants to be if the region changes
-    bool m_jumps_next = true;                // +0x1B8; so it does in the first step. vtable +0x3C sets it again (0x00337338), which nothing ported calls
+    bool m_jumps_next = true;                // +0x1B8; so it does in the first step, and as a hold begins
     int32_t m_steps_at_once = 0;             // +0x1BC
     float m_last_at_once = 0;                // +0x1C0, on the clock
 
