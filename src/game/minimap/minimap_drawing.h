@@ -1,6 +1,7 @@
 // What the map of the lower screen looks like: its pictures in the order they lie on each other, with their places, sizes and colors. docs/minimap.md, "How it is drawn".
 // Places and sizes are parts of the lower screen as the original counts them, from the map's upper left corner; whoever draws them may put them anywhere, in any size.
 #pragma once
+#include <utility>
 #include <vector>
 
 #include "game/base/string_id.h"
@@ -41,6 +42,9 @@ Color sign_color(const MinimapSquare& square, const MinimapSign& sign, const Col
 Color her_mark_color(float seconds);
 Vector2 her_mark_place(const MinimapData& map, int32_t column, int32_t row);   // in 0x00506F30
 Vector2 size_of_sign(const StringId& picture);    // a square's without that picture
+// The signs of abilities that lie there yet, each with a light over it: four at most, as the original has four. @ 0x001CEFCC, 0x001CF27C
+std::vector<std::pair<const MinimapSquare*, const MinimapSign*>> glowing_signs(const MinimapScenario& map);
+inline constexpr Vector2 kGlowFromSign{-0.025f, -0x1.7776c4p-5f};   // 0x00756254
 // What flashes about a seal, a husk or a marked Metroid: larger and fainter, and then from the start, by its seconds. In 0x0018F484, 0x0018F6FC
 enum class Flash { kHusk, kSeal, kMetroid };
 float flash_share(float seconds);                 // how far it is, from 0 to 1

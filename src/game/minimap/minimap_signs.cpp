@@ -306,7 +306,7 @@ void MinimapScenario::update_teleporter(MinimapSign& sign) {
 
 bool MinimapScenario::is_on_screen() const { return g_minimap && g_minimap->m_shown == this; }
 
-// @ 0x001F5AEC. Left out: that a mark which lies on an ability's sign goes with it (0x001CEFCC, 0x001CF27C).
+// @ 0x001F5AEC. The light over an ability's sign is glowing_signs().
 void MinimapScenario::update(MinimapCell& cell) {
     if (!cell.m_square || !(cell.m_state & (MinimapCell::kBeenThere | MinimapCell::kScanned)) || !is_on_screen()) return;
     for (MinimapSign& sign : cell.m_square->m_signs) {
@@ -329,7 +329,7 @@ void MinimapScenario::update(MinimapCell& cell) {
     if (cell.been_there()) open_ways(*cell.m_square);
 }
 
-// Of a square's signs only the items. @ 0x001CCF2C, less the same
+// Of a square's signs only the items. @ 0x001CCF2C
 void MinimapScenario::update_items(MinimapCell& cell) {
     if (!cell.m_square || !(cell.m_state & (MinimapCell::kBeenThere | MinimapCell::kScanned))) return;
     for (MinimapSign& sign : cell.m_square->m_signs) {

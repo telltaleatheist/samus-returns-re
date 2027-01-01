@@ -117,6 +117,7 @@ def set_text():
 
 
 # The pictures.
+LIGHT_FROM_SIGN = 0x756254
 pictures = {}
 
 
@@ -169,11 +170,22 @@ def arguments():
     return 1
 
 
-STANDS = {0x1C5428: lambda: section_of(word(arg(1))).at, 0x1D1240: seek, 0x1D1230: read, 0x1D1378: write, 0x1D1318: read_text, 0x6A5358: set_text, 0x1E46BC: set_picture, 0x1AF714: show_picture, 0x1CA2E8: color_picture,
+def place_light():
+    put(arg(0) + 0x48, *words(arg(1), 2))
+    return 0
+
+
+def place_of_light():
+    for i, value in enumerate(words(arg(0), 2)):
+        uc.reg_write(arm.UC_ARM_REG_S0 + i, value)
+    return 0
+
+
+STANDS = {0x1AF928: place_light, 0x1BD2D4: place_of_light, 0x1C5428: lambda: section_of(word(arg(1))).at, 0x1D1240: seek, 0x1D1230: read, 0x1D1378: write, 0x1D1318: read_text, 0x6A5358: set_text, 0x1E46BC: set_picture, 0x1AF714: show_picture, 0x1CA2E8: color_picture,
           0x1B152C: new_picture, 0x1C895C: amount, 0x1EC200: lambda: there["map"], 0x1ED424: level_section, 0x18E528: lambda: 1, 0x1C9F5C: lambda: 0, 0x2251B8: arguments,
           0x1D0248: lambda: guest.hash_of(text_at(arg(0))), 0x57CA80: lambda: 0, 0x194DDC: lambda: 0,
           0x1BB780: lambda: put(arg(0), name({b"s110_surfaceb": b"s000_surface"}.get(guest.texts[word(arg(2))], guest.texts[word(arg(2))]))) or arg(0), 0x1EB828: lambda: 1,
-          **dict.fromkeys((0x18CE4C, 0x1C9F88, 0x1AF868, 0x1AF8C8, 0x1AFBE4, 0x1AF928, 0x1B11F4, 0x19B120, 0x1E3734, 0x1CEFCC, 0x1CF27C, 0x1AF310, 0x20FAA0, 0x1E3788, 0x1AFE10,   # how it is drawn
+          **dict.fromkeys((0x18CE4C, 0x1C9F88, 0x1AF868, 0x1AF8C8, 0x1AFBE4, 0x1B11F4, 0x19B120, 0x1E3734, 0x1AF310, 0x20FAA0, 0x1E3788, 0x1AFE10,   # how it is drawn
                            0x1E1FF8, 0x19E888, 0x593378, 0x5933E0, 0x3C68CC, 0x3AB28C, 0x1D6480, 0x1B9B64, 0x1BCE0C, 0x4743A4, 0x471798, 0x1FE6B8, 0x1941AC, 0x1B6BA8, 0x19B1B4), lambda: 0),
           0x19E928: lambda: arg(0) != 240 and take_memory(arg(0))}                 # not what the pictures lie on
 for native in (0x1F5AEC, 0x1DB19C, 0x20FA84):        # the original's own here
@@ -227,13 +239,19 @@ class Signs:
         put(self.object + 0x1D4, nodes[0], self.map.object)
         holder, screen = allocate(12), allocate(12)
         put(holder, 0, 1, self.object), put(screen, 0, 1, hud)
-        put(hud + 0x550, holder), put(guest.GAME + 0x17FC, screen)
+        put(self.map.object + 0x218, holder), put(hud + 0x550, holder), put(guest.GAME + 0x17FC, screen)
         shown = allocate(0x164)
         uc.mem_write(shown, bytes(0x164))
         frame = allocate(12)
         put(frame, 0, 1, shown)
         put(hud + 0x338, frame), put(hud + 0x364, shown, shown, shown)
-        self.hud = hud
+        self.hud, self.many_glow = hud, False
+        self.lights = []
+        for i in range(4):
+            its, frame = allocate(0x164), allocate(12)
+            uc.mem_write(its, bytes(0x164)), put(frame, 0, 1, its), put(self.object + 0x2A4 + 4 * i, frame)
+            self.lights.append(its)
+        put(LIGHT_FROM_SIGN, bits(0), bits(0))
         self.sections = sorted({*self.names, said(self.map.data + 4), "Legend", "GAME", "teleport_locations", "s000_surface", "s020_area2", "s028_area2c", "s050_area5", "s070_area7", "s010_area1", "s030_area3",
                                 "s040_area4", "s060_area6", "s090_area9", "GAME_PROGRESS"})
 
@@ -256,11 +274,20 @@ class Signs:
                         raise SystemExit(f"another color: {[real_of(each) for each in words(drawn + 0x70, 4)]}")
                 line.append(f"{shows or '-'} {word(sign + 0x40):x} {layer} {now or '-'} {shown} {dim}")
             out.append(" | ".join(line))
+        out.append(self.say_lights())
         for each in self.sections:
             out += [f"{each} {line}" for line in section_of(guest.hash_of(each.encode())).dump()]
         return out
 
     # What is on the board beforehand.
+    def say_lights(self):
+        """Which signs have a light over them. Which four of more have is how it came about; that no real map has."""
+        which = {words(sign + 0x4C, 2): (i, j) for i, square in enumerate(self.squares) for j, sign in enumerate(self.signs[square])}
+        lit = sorted(which[words(its + 0x48, 2)] for its in self.lights if uc.mem_read(its + 0x84, 1)[0])
+        self.many_glow |= len(lit) == 4
+        found["lit"] += len(lit)
+        return "lights many" if self.many_glow else "lights" + "".join(f" {i}.{j}" for i, j in lit)
+
     def candidates(self):
         a = self.rng.choice
         for square in self.squares:
@@ -499,6 +526,8 @@ def compare_group(rng, ours, group, rounds, times):
         if is_whole(each):
             put(each.object + 0xD0, word(each.data + 4))          # its name (0x18EDC8)
             guest.call(0x1CBC24, each.object, each.data)
+            for i, sign in enumerate(sign for square in guest.rows(each.data + 0x74, 0x1C) for sign in Signs.signs_of(square)):
+                put(sign + 0x4C, bits(float(i)), bits(0.0))      # a place of its own; minimap_drawing.py has the real ones
     for number, each in enumerate(maps):
         if is_whole(each):
             found["maps"] += 1
@@ -524,7 +553,7 @@ def main():
         for i in range(120):
             base.made_group(rng, f"c{i}_made")
             compare_group(rng, ours, f"c{i}_made", 2, 40)
-    for case in ("shows itemdisabledpoison", "shows spenergycloud", "shows doorpowerleft", "dim", "door", "cover", "way", "uncovered", "some progress", "245680"):
+    for case in ("lit", "shows itemdisabledpoison", "shows spenergycloud", "shows doorpowerleft", "dim", "door", "cover", "way", "uncovered", "some progress", "245680"):
         if found[case] < (2 if sys.argv[1:] else 15):
             raise SystemExit(f"hardly any case of {case}: {found}")
     print("alike: " + ", ".join(f"{case} {times}" for case, times in sorted(found.items())))

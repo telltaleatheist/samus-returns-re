@@ -115,6 +115,8 @@ std::string kept_in(Blackboard& board, const MinimapScenario& map, const char* w
 
 struct View : CCameraCtrl {};
 
+bool many_glow = false;
+
 // All of the signs of the map that is shown, the ways between its squares, and what the board has in those sections.
 void dump_signs(Minimap& map, const std::vector<std::string>& sections) {
     std::printf("states %s poison %d %d\n", hex_of(states_of(*map.m_shown)).c_str(), map.m_first_poison, map.m_second_poison);
@@ -125,6 +127,12 @@ void dump_signs(Minimap& map, const std::vector<std::string>& sections) {
             std::printf(" | %s %x %d %s %d %d", or_dash(sign.m_picture), sign.m_is, sign.m_layer, sign.m_has_picture ? or_dash(sign.m_shows) : "none", sign.m_is_shown, sign.m_is_dim);
         std::puts("");
     }
+    const auto lit = glowing_signs(*map.m_shown);
+    many_glow |= lit.size() == 4;               // which of them have one is then how it came about, in the original
+    std::printf(many_glow ? "lights many" : "lights");
+    if (!many_glow)
+        for (const auto& [square, sign] : lit) std::printf(" %td.%td", square - map.m_shown->m_data.m_squares.data(), sign - square->m_signs.data());
+    std::puts("");
     for (const std::string& each : sections) {
         const uint32_t id = StringId(each.c_str()).hash();
         std::vector<std::string> lines;
@@ -372,6 +380,7 @@ int main() {
             map.m_last_column = static_cast<int32_t>(words.next()), map.m_last_row = static_cast<int32_t>(words.next());
             map.find_poison(nullptr);
             map.m_shown->make_pictures();
+            many_glow = false;
             dump_signs(map, sections);
         } else if (what == "sizes") {
             sizes.clear();

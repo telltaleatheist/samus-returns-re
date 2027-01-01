@@ -20,7 +20,7 @@ constexpr float kPart = 0x1.4p-6f, kPartDown = 0x1.4p-5f;    // a square's pictu
 constexpr float kPixel = 1.0f / 320, kPixelDown = 1.0f / 240;
 constexpr Vector2 kWaysSize{0.03125f, 0x1.555532p-5f};        // in 0x0016B2D4
 constexpr Vector2 kLongElevatorSize{0.0125f, 2.0f};          // in 0x0016AD58: two screens
-constexpr Vector2 kHerMarkSize{0.09375f, 0.125f};            // 0x00755EA0, three squares
+constexpr Vector2 kHerMarkSize{0.09375f, 0.125f};            // 0x00755EA0, three squares; the light over an ability too
 
 // Which of the 16 pictures of a square has these walls. @ 0x006C85C4
 constexpr std::array<uint8_t, 16> kPictureOfWalls{5, 1, 9, 13, 4, 0, 8, 12, 6, 2, 10, 14, 7, 3, 11, 15};
@@ -195,8 +195,18 @@ Vector2 pin_place(const MinimapData& map, int32_t column, int32_t row) {
     return {canonical(static_cast<float>(column) * kMapSquare.x), canonical(canonical(static_cast<float>(map.m_rows - row - 1) * kMapSquare.y) - 0.020833f)};
 }
 
+std::vector<std::pair<const MinimapSquare*, const MinimapSign*>> glowing_signs(const MinimapScenario& map) {
+    static const StringId kSphere("itemsphere"), kOther("itemspherehspec");
+    const auto is_one = [](const StringId& name) { return name == kSphere || name == kOther; };
+    std::vector<std::pair<const MinimapSquare*, const MinimapSign*>> all;
+    for (const MinimapSquare& square : map.m_data.m_squares)
+        for (const MinimapSign& sign : square.m_signs)
+            if (all.size() < 4 && sign.m_has_picture && sign.m_is_shown && is_one(StringId(sign.m_kind.c_str())) && is_one(sign.m_shows)) all.emplace_back(&square, &sign);
+    return all;
+}
+
 std::vector<MapPicture> map_pictures(const Minimap& map, float seconds) {
-    static const StringId kNoWays("secret0000"), kHerMark("playericon"), kFlash("DNAHighlight");
+    static const StringId kNoWays("secret0000"), kHerMark("playericon"), kFlash("DNAHighlight"), kGlow("itemsphereicon");
     std::vector<MapPicture> layers[4];
     if (!map.m_shown) return {};
     MinimapScenario& its = *map.m_shown;
@@ -241,6 +251,11 @@ std::vector<MapPicture> map_pictures(const Minimap& map, float seconds) {
     const MinimapSign* const marked = map.m_mark_flashes_for >= 0 ? map.m_marked : nullptr;
     const Vector2 at_mark = marked ? sign_place(its.m_data, *map.m_marked_in, *marked, size_of_sign(marked->m_placed_as)) : Vector2{0, 0};
     if (const SpriteItem* const metroid = marked ? item_of(kMetroid) : nullptr) layers[3].push_back({at_mark, kHuskSize, *metroid->m_frames.begin()});
+    if (const SpriteItem* const glow = item_of(kGlow))
+        for (const auto& [square, sign] : glowing_signs(its)) {
+            const Vector2 at = sign_place(its.m_data, *square, *sign, size_of_sign(sign->m_placed_as));
+            layers[3].push_back({{canonical(at.x + kGlowFromSign.x), canonical(at.y + kGlowFromSign.y)}, kHerMarkSize, *glow->m_frames.begin()});
+        }
     if (map.her_column() >= 0 && map.her_row() >= 0)
         if (const SpriteItem* const mark = item_of(kHerMark)) {
             Color color = her_mark_color(seconds);

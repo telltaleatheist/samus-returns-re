@@ -3858,8 +3858,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001CEC44	264	20			gui	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/minimap/map_files.cpp read_minimaps	minimap minimap_real	
 001CED4C	332	4			gui	likely	related code 0.88, strength 2.0: callers, neighbors, callees			
 001CEE98	308	12			unknown	none	no evidence	src/game/minimap/minimap_signs.cpp cell_at	minimap_signs minimap_signs_real	
-001CEFCC	688	4		822	gui	high	file 822: reads its variable 00756254			
-001CF27C	488	4		822	gui	high	file 822: reads its variable 00756254			
+001CEFCC	688	4		822	gui	high	file 822: reads its variable 00756254	src/game/minimap/minimap_drawing.cpp glowing_signs	minimap_signs minimap_signs_real	
+001CF27C	488	4		822	gui	high	file 822: reads its variable 00756254	src/game/minimap/minimap_drawing.cpp glowing_signs	minimap_signs minimap_signs_real	
 001CF464	424	36			unknown	none	no evidence	src/game/minimap/minimap_signs.cpp know_what_it_is	minimap_signs minimap_signs_real	
 001CF60C	52				gui	likely	related code 1.00, strength 2.6: callers, neighbors	src/game/menus/main_menu_looks.h	menu_scripts_of_the_dump	
 001CF640	68				gui	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/menus/main_menu_looks.h	menu_scripts_of_the_dump	

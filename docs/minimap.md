@@ -155,6 +155,8 @@ as what is in it changes, or as a script says so. In a square that was only scan
 | a Metroid (0x1CB8CC) | `Metroid_A`, and `Metroid_B` once its arena is empty or, without an arena, it is gone | until it was found (`_discovered`), which happens as its fight begins, by the sign for a Metroid nearby (0x1F6750, [radar.md](radar.md)); one that flees to another cave has to be found again ([arenas.md](arenas.md)) |
 | a seal (0x1CB700) | `systemmechdna` for the one that she needs DNA for, else `systemmechdnaoff` | |
 
+**An ability that still lies there has a light over its sign,** the picture `itemsphereicon`, three squares wide (0x1CEFCC, 0x1CF27C). The original makes four of them with the map (0x18E534), and no map has more than three abilities.
+
 The two looks of an item have two more each, `...heat` and `...poison`, for a square in the heat (looks 2) and one in a pool's poison (4, and 8 for a level's second pool). Which pool is there is found
 as the map is shown and as one goes down (0x16BF5C). One that isn't shown yet for want of a player stays as it was.
 
@@ -238,11 +240,10 @@ About 107 KB in all, by the functions' sizes; about half of them are what is des
 | **How it moves** on the lower screen, but for the way to a square and back: its edges, and the touch | 11 | the rest of 0x506F30, 0x16B774, 0x18EFFC |
 | **The map in the pause menu** | 21 | 0x49D7E4, 0x5089BC |
 | **A faint ring** that goes out from her mark with the Scan Pulse | not measured | 0x508A5C, 0x508C7C, 0x18F3F0 |
-| **Four pictures,** `itemsphereiconA` to `D`, that are made with the map. What shows them wasn't checked | 2 | the rest of 0x18E534 |
 | **A pool that goes down:** the squares lose its color one after another, and their items its look | 28 | 0x509054, 0x4E7D78 |
 
 Also left out: the scripts' calls
-`minimap.SetScenarioSelected` and `SaveCurrentScenarioGameWithAllPreviousMapsCellsVisited` (0x245B90), the marks that lie on an ability's sign and go with it (0x1CEFCC, 0x1CF27C).
+`minimap.SetScenarioSelected` and `SaveCurrentScenarioGameWithAllPreviousMapsCellsVisited` (0x245B90).
 The sign of the ball that Arachnus leaves is chosen when the camera of his death is done (0x37DBA8), in `src/game/world/arachnus.cpp`.
 
 ## How it was compared
