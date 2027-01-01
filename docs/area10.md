@@ -6,7 +6,7 @@ It is two levels and a list of names: `s100_area10`, with the Metroids, the Quee
 
 - **Tried** (2026-12-30): ours ran without a window, with Samus put at one of a level's own starting points, and the scripts' own functions called where no player could get to yet.
 - **Read:** taken from the levels' files, their scripts, the original's code, and a map of which places are joined, and by which doors and blocks. What doesn't say "tried" is only read.
-- **Walked** (2026-12-30): from the elevator up to the Queen's door with a gamepad's buttons and nothing else, below. From behind the Queen to the title too, below and in [ridley.md](ridley.md), "Played with the buttons alone". From the checkpoint that her death makes, the way to the title is one test (`queen_to_title`); the fight before it is another (`queen_beaten_in_play`, which goes on past that checkpoint).
+- **Walked** (2026-12-30): from the elevator up to the Queen's door with a gamepad's buttons and nothing else, below. From behind the Queen to the title too, below and in [ridley.md](ridley.md), "Played with the buttons alone". From the checkpoint that her death makes, the way to the title is one test (`queen_to_title`); the fight before it is another (`queen_beaten_in_play`, which goes on past that checkpoint). All of it in one game, from "New game" on: [whole-game.md](whole-game.md).
 
 ## In short
 
