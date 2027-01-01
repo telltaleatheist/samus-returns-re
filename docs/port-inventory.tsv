@@ -16087,7 +16087,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F7B4C	380	68		945	gui	high	file 945: between 004F7804 and 004F7CC8	src/game/menus/hud.cpp CHUD::show_dna	hud_of_the_dump seal_in_play	
 004F7CC8	4		fields	945	gui	high	class 0079C574: fields	src/game/menus/hud.h CHUD		
 004F7CCC	20	4		945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::change_harm	hud_of_the_dump	
-004F7CE0	2444	144		945	gui	high	file 945: between 004F7CC8 and 004F8930			
+004F7CE0	2444	144		945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::step_cancel_cross	hud_of_the_dump phase_drift_in_play	
 004F866C	16			945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::change_harm	hud_of_the_dump	
 004F867C	192	68		945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::leave_low_energy	hud_of_the_dump	
 004F873C	336	80		945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::step_low_energy	hud_of_the_dump	

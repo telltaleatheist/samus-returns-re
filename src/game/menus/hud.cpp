@@ -11,6 +11,7 @@
 #include "game/menus/widget_call.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_sounds.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/world/ability_component.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
@@ -201,13 +202,12 @@ void CHUD::leave_low_energy() {
     light->start_fading(-1);
 }
 
-// Left out: that it waits while the pause menu is open (its +0x151), and the circle that fills as she ends two abilities at once (in 0x004F7CE0): there is one.
+// Left out: that it waits while the pause menu is open (its +0x151).
 void CHUD::step(float seconds) {
     if (m_menu && g_menus && !g_menus->m_pauses_game && !g_menus->m_pauses_game_too) {
         if ((m_next_harm == Harm::kNothing ? m_harm : m_next_harm) == Harm::kNone) choose_harm();
         step_harm(seconds);
-        for (const auto& each : m_cancel_signs)          // in 0x004F7CE0
-            if (each.get()) each.get()->set_enabled(false);
+        step_cancel_cross();
         step_ability_signs();
     }
     CDisplayObjectContainer::step(seconds);
@@ -232,6 +232,7 @@ void CHUD::find_ability_signs() {
     static constexpr const char* kCorners[] = {"TL", "TR", "BL", "BR"};
     for (size_t i = 0; i < m_corners.size(); ++i) {
         keep_part(m_cancel_signs[i], cross, std::string("Cancel") + kCorners[i]);
+        paint(m_cancel_signs[i].get(), {4, 0, 0, 1});
         keep_part(m_corners[i], cross, std::string("Closure") + kCorners[i]);
     }
 }
@@ -270,6 +271,29 @@ void CHUD::show_abilities() {
         sign.m_frame = sign.m_steps = 0;
     }
     if (m_menu) m_menu->show_abilities(has_any);
+}
+
+// Only with two or more that she has, used or not. The hum gets louder as it grows.
+void CHUD::step_cancel_cross() {
+    constexpr int kPictures = 14;
+    constexpr float kEach = 0x1.249248p-4f;              // a 14th. The original has the 13 products, from 0x004F8050 on
+    const CAbilityComponent* const part = abilities_of_player();
+    if (!part) return;
+    const auto& its = CTunableAbilityComponent::s_tunable;
+    const auto owned = std::ranges::count_if(part->m_abilities, [](const auto& each) { return each->is_unlocked(); });
+    const float from = its.hold_to_start_deactivating_all;
+    const float share = owned > 1 ? crt::canonical(crt::canonical(part->m_button_seconds - from) / crt::canonical(its.hold_to_complete_deactivating_all - from)) : 0.0f;
+    const bool fills = share > 0;
+    if (fills) m_cancel_hum.play("generic/cancelpowers_hum.wav", share), m_cancel_hum.keep_pitch();
+    else m_cancel_hum.fade(0.1f), m_cancel_hum = {};     // once
+    for (const auto& each : m_cancel_signs)
+        if (each.get()) each.get()->set_enabled(fills);
+    if (!fills || share > 1) return;
+    int picture = 0;
+    while (picture < kPictures - 1 && share >= crt::canonical(float(picture + 1) * kEach)) ++picture;
+    const String name((std::string(picture < 10 ? "Cancel0" : "Cancel") + std::to_string(picture)).c_str());
+    for (const auto& each : m_cancel_signs)
+        if (each.get()) each.get()->set_picture(name);
 }
 
 void CHUD::step_ability_signs() {

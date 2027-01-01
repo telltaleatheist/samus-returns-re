@@ -77,6 +77,8 @@ void LoopedMenuSound::play(const char* file, float loudness) {
     m_sound = begin_sound(menu_effect(file, loudness, true));
 }
 
+void LoopedMenuSound::keep_pitch() { keep_sound_pitch(m_sound); }
+
 void LoopedMenuSound::set_pitch(float pitch) {
     if (!sound_is_heard(m_sound)) return;
     note(0x19BC68, as_text(pitch));

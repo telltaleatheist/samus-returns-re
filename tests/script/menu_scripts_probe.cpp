@@ -1556,6 +1556,25 @@ int main() {
             light.is_fading();                           // makes the effect
             light.m_effects[0]->step(0.0625f);
             show_ingame_part("UpperComposition.StatusComposition.UpperScreenHighlight");
+        } else if (what == "hud_cancels") {
+            static CCharClassComponent settings;
+            static const AbilityKind kind{StringId("any"), StringId("any")};
+            struct Owned : CAbility {
+                Owned(bool is_owned) : CAbility(kind) {
+                    for (const uint32_t each : {kLocked, kReady}) m_states.add({each, nullptr, nullptr, nullptr});
+                    ask(is_owned ? kReady : kLocked);
+                }
+            };
+            CAbilityComponent hers;
+            settings.name = StringId("ABILITY"), hers.settings = &settings, hers.entity = game_entities().m_player.get();
+            for (int i = 0; i < 4; ++i) hers.m_abilities.push_back(std::make_unique<Owned>(i < std::stoi(part[2])));
+            hers.m_button_seconds = std::stof(part[1]);
+            CTunableAbilityComponent::s_tunable.hold_to_start_deactivating_all = 0.3f, CTunableAbilityComponent::s_tunable.hold_to_complete_deactivating_all = 1.3f;
+            auto& parts = hers.entity->parts;
+            parts.append(&hers);
+            hud_of(ingame_menu(ingame)).step_cancel_cross();
+            parts.remove(&hers);
+            for (const char* const each : {"TL", "TR", "BL", "BR"}) show_ingame_part(std::string("UpperComposition.SpecialAbilitiesIconsComposition.AbilitiesSelector.Cancel") + each);
         } else if (what == "hud_taken") {
             CIngameMenu& menu = ingame_menu(ingame);
             CHUD& hud = hud_of(menu);

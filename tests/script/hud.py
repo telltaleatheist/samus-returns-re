@@ -15,7 +15,7 @@ from ingame_menu import look, menu
 from menu_scripts import CUTSCENES, GAME, allocate, arg, call, out, put, sc, text_at, uc, word
 from unicorn import UC_HOOK_MEM_WRITE
 
-PLAYER, LIFE, HAS, GUN, AEION, TAKES, PARTS, NAMED = allocate(0x1C8), allocate(0xC0), allocate(0x10), allocate(0x10), allocate(0x3C), allocate(0x244), allocate(4), allocate(0xC)
+PLAYER, LIFE, HAS, GUN, AEION, TAKES, PARTS, NAMED, HUM = allocate(0x1C8), allocate(0xC0), allocate(0x10), allocate(0x10), allocate(0x3C), allocate(0x244), allocate(4), allocate(0xC), allocate(0x440)
 scene = {"cutscene": 0, "gun": 0, "aeion": 0, "husk": 0, "goes to": 0, "knows": 0, "flashes": 0, "checkpoint": ""}
 amounts = {}
 TOTAL = "ITEM_METROID_TOTAL_COUNT"
@@ -323,6 +323,49 @@ def refuses(name, too_little, cannot_stop, taken):
     sc.CALLED[0x16C948] = kept
 
 
+def cancels(seconds, owned):
+    """The button is held for so long, with so many abilities of the four: the red cross that grows to end them all (0x4F7CE0)."""
+    begun = []
+
+    def begins():
+        put(arg(0), HUM, 7)
+        sp = uc.reg_read(ms.arm.UC_ARM_REG_SP)
+        if (arg(2), word(sp), text_at(word(word(word(sp + 4)))), uc.reg_read(ms.arm.UC_ARM_REG_S0 + 1), uc.reg_read(ms.arm.UC_ARM_REG_S0 + 2)) != (4, 1, "DEFAULT", bits(1), 0):
+            raise SystemExit("the original's hum is another kind of sound than ours")
+        begun.append(f"call 16c948 {text_at(word(word(arg(3))))} {ms.as_g(ms.arm.UC_ARM_REG_S0)} over and over\n")
+        out.extend(begun)
+        return 0
+
+    def swells():                                    # as it begins too, where it changes nothing
+        return 0 if begun else louder()
+
+    def ends():
+        put(hud() + 0x388, 0, 0)
+        out.append(f"call 1e490c {ms.as_g(ms.arm.UC_ARM_REG_S0)}\n")
+        return 0
+    put(HUM, HUM, 7)
+    put(HUM + 0x10, HUM + 0x100, 4)                     # her part: the abilities that she could have, and for how long the button is down
+    put(HUM + 0x60, bits(seconds))
+    put(0x77A678 + 0x50, bits(0.3), bits(1.3))
+    for i in range(4):
+        put(HUM + 0x100 + 4 * i, HUM + 0x200 + 0x80 * i)
+        put(HUM + 0x200 + 0x80 * i + 0x3C, 4 if i < owned else 1)
+    at = hud()
+    if 0x4FA808 in hooks:                            # which finds the signs
+        uc.hook_del(hooks.pop(0x4FA808))
+        call(0x4FA808, at)
+    does = {0x270C60: lambda: HUM - 0x20, 0x16C948: begins, 0x19BB6C: swells, 0x1E490C: ends, 0x59774C: lambda: 0, 0x4FA3D0: lambda: 0}   # the last: the signs, which follow
+    kept = {each: sc.CALLED.get(each) for each in does}
+    new = [uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=each, end=each) for each in does if each not in sc.CALLED]
+    sc.CALLED.update(does)
+    call(0x4F7CE0, at, floats=(0,))
+    for each in new:
+        uc.hook_del(each)
+    for each, was in kept.items():
+        sc.CALLED.pop(each) if was is None else sc.CALLED.update({each: was})
+    look(*(f"UpperComposition.SpecialAbilitiesIconsComposition.AbilitiesSelector.Cancel{each}" for each in ("TL", "TR", "BL", "BR")))
+
+
 def taken():
     """A blow takes her abilities (0x4F8900): what of the menu shakes, and how. The shaking itself (0x4A82B0) tests/menus/test_effects.py has."""
     def shakes():
@@ -342,7 +385,7 @@ def steps(count):
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_refuses": refuses, "hud_taken": taken, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_refuses": refuses, "hud_cancels": cancels, "hud_taken": taken, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
 
 
 def script(number, line):
@@ -567,6 +610,11 @@ def commands():
         for reason in (0, 0), (1, 0), (0, 1):
             for taken in 0, 1:
                 yield "hud_refuses", ability, *reason, taken
+    # The button that ends all abilities is held: along its whole time, around each edge between two pictures, and with too few abilities.
+    for seconds in (0, 0.25, 0.3, 0.31, *(0.3 + k / 14 + by for k in range(1, 14) for by in (-1e-4, 1e-4)), 1.29, 1.3, 1.31, 0):
+        yield "hud_cancels", seconds, 2
+    for owned in 1, 2, 4, 0:
+        yield "hud_cancels", 0.8, owned
     # Such a blow: the cross shakes, and the bar while it still shows what she lost.
     for behind in False, True:
         yield "hud_aeion", 1000, 1000, 0, 1, 1

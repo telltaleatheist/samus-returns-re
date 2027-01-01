@@ -4,6 +4,7 @@
 #include "game/engine/game_object.h"
 #include "game/menus/display_container.h"
 #include "game/menus/hud_number.h"
+#include "game/menus/main_menu_calls.h"
 
 namespace msr::game {
 
@@ -59,7 +60,9 @@ class CHUD : public CDisplayObjectContainer {
     void refuse_ability(const StringId& name, bool too_little, bool cannot_stop);
     bool m_abilities_are_taken = false;                       // +0x390, by a blow, for a time: another sound. Off @ 0x004F6ED8
     void take_abilities();                                    // @ 0x004F8900
-    std::array<PartRef<CDisplayObject>, 4> m_cancel_signs;    // +0x368, for all of them at once, which takes two that are on
+    std::array<PartRef<CSprite>, 4> m_cancel_signs;           // +0x368, the red cross between them that grows while the button is held to end them all
+    LoopedMenuSound m_cancel_hum;                             // +0x388
+    void step_cancel_cross();                                  // @ 0x004F7CE0
     std::array<PartRef<CDisplayObject>, 4> m_corners;     // +0x378, above at the left and the right, then below
 
  private:

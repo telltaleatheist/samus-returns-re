@@ -1051,6 +1051,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
   - **The scene of the Scan Pulse** has four functions for scripts. `Game.ScanningPulseTutorialSE_XY` makes the bar and the cross of her abilities (+0x264) clear, and they come back within a second (0x48ACC0), also while the HUD comes or goes. `..._A` (0x23F5B0, 0x4984B4) shows
     at once what she has. `..._B` (0x23F5D0) fills her up and `..._C` (0x23F5F0, 0x498810) has the bar grow as fast as ever again; no script of the game calls these two, as the message does both itself.
 - **An ability that does nothing** (0x4F9744) has its icon in the cross go red and fade in half a second: to the dark blue of one that can't be used, or for a Scan Pulse that goes on and can't be broken off to its own light blue. When that happens and what is heard is in [abilities.md](abilities.md), "The buttons".
+- **The button held ends all that she has on**, and a red cross grows between the four signs meanwhile (0x4F7CE0): once she has two or more of the abilities, used or not (0x5AD460), from 0.3 seconds to 1.3, in 14 pictures. `generic/cancelpowers_hum.wav` gets louder with it and fades in a tenth of a second as the button is let go or the cross is whole.
 - **The cross of her abilities** (0x4FA808, 0x4F8930, 0x4FA3D0): a frame and an icon for each of the four, at the top the Scan Pulse, at the left the Lightning Armor, at the right the Beam Burst, below the Phase Drift. One that she lacks has no icon, the chosen one a bright frame. The icon
   is dark while it can't be used, faint while it is ready, and full while it is on. Then a glow lies over it too, which grows as it charges and pulses while it is active.
 - **The alarm** (0x16A0A8): a sound that goes on while the energy shown is below 50, and is louder and has a second one with it below 25. It is silent without energy, outside state 2, and until the state has come.
@@ -1076,7 +1077,6 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 
 **Not ported**, and not seen in ours:
 
-- of the cross of the abilities: the circle that fills as she ends two abilities at once (0x4F7CE0);
 - the map (0x5089BC);
 - the signs over the map for what was found (0x47BB30, 0x48ACC0).
 

@@ -1,4 +1,4 @@
-// The game itself, without a window, in Area 6: Samus chooses the Phase Drift by a gamepad and has it on and off by its button. Meanwhile a crawling creature and the spit of another go slowly, and so does an effect; what is heard is lower, which
+// The game itself, without a window, in Area 6: Samus chooses the Phase Drift by a gamepad and has it on and off by its button; held, that ends all that she has on. Meanwhile a crawling creature and the spit of another go slowly, and so does an effect; what is heard is lower, which
 // is read from the voices, as nothing is played aloud; blocks that give way under her hold for a time; and her Aeion runs out. The test gives her the ability, puts her where things are, and keeps her energy
 // and, but for one look at it, her Aeion. With MSR_PICTURES, a folder, pictures are saved there.
 #include "used_in_play.h"
@@ -7,6 +7,8 @@
 #include "game/graphics/held_effect.h"
 #include "game/graphics/particle_system.h"
 #include "game/graphics/shared_effects.h"
+#include "game/menus/hud.h"
+#include "game/menus/sprite.h"
 #include "game/sound/game_sounds.h"
 #include "game/world/ability_component.h"
 #include "game/world/blocks.h"
@@ -57,6 +59,24 @@ CEntity* nearest(const char* actor, Vector2 to, float within) {
         if (const float off = std::hypot(each->place.place().x - to.x, each->place.place().y - to.y); off < within) its = each, within = off;
     }
     return its;
+}
+
+const CSprite& cancel_cross() { return *hud_in_play()->m_cancel_signs[0].get(); }
+bool hums() { return sounds_heard_of(StringId("generic/cancelpowers_hum.wav")) != 0; }
+
+// Held, the button ends all that she has on, with a red cross between the abilities that grows meanwhile.
+bool holds(uint32_t since) {
+    constexpr uint32_t kFrom = 5, kHalf = kFrom + 24, kOver = kFrom + 45;
+    if (since == kFrom) press("a", true);
+    if (since == kHalf) {
+        std::printf("  after 24 steps: %s\n", cancel_cross().m_picture_name.c_str());
+        check(cancel_cross().m_own.m_enabled && hums() && std::string(cancel_cross().m_picture_name.c_str()) == "Cancel07", "as the button is held a red cross grows between her abilities, with a hum");
+        save("cancels");
+    }
+    if (since < kOver) return false;
+    press("a", false);
+    check(!cancel_cross().m_own.m_enabled && !hums(), "and is gone once it is whole");
+    return true;
 }
 
 // How far the crawling creature goes in a second.
@@ -126,6 +146,7 @@ const std::vector<Part> kParts = {
         check(abilities().m_chosen == &drift(), "down on the directional pad chooses it");
         return true;
     }},
+    {"held", 100, holds},
     {"a creature", 200, [](uint32_t since) {
         crawled = crawls(since);
         if (since < 30) return false;
@@ -206,4 +227,4 @@ void each_step() {}
 
 }  // namespace
 
-int main() { return play("phase-drift", 8000, 13); }
+int main() { return play("phase-drift", 8000, 15); }
