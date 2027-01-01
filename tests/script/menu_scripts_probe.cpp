@@ -1556,6 +1556,8 @@ int main() {
             light.is_fading();                           // makes the effect
             light.m_effects[0]->step(0.0625f);
             show_ingame_part("UpperComposition.StatusComposition.UpperScreenHighlight");
+        } else if (what == "hud_dna_comes") {
+            ingame_menu(ingame).m_message.m_dna_comes = part[1] == "1";
         } else if (what == "hud_cancels") {
             static CCharClassComponent settings;
             static const AbilityKind kind{StringId("any"), StringId("any")};

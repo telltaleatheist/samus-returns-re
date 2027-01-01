@@ -1034,7 +1034,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
   Fewer are shown at once, more are counted up to as the energy is (0x478E98, 0x47FBC4), from half a missile in each 30th of a second on. With all that she can have, the number is yellow and the icon another one.
   They are asked for as she readies one or puts it away, and by scripts: after each shot, each pickup, and when she is made, revived or set back.
 - **At the bottom are three counters** (`ingame_menu_counters.cpp`), in the lower panel:
-  - **The Metroid DNA that she carries** (0x4F7B4C, 0x49E3DC) counts as the missiles do, without the yellow shine at the end, as there is no most.
+  - **The Metroid DNA that she carries** (0x4F7B4C, 0x49E3DC) counts as the missiles do, without the yellow shine at the end, as there is no most. While she takes DNA out of a Metroid, the light beside it comes and goes twice a second (0x47BB30).
   - **How much DNA the seal in use has got, of how much it wants** (0x47813C), as "2 / 5": only while one is in use, from the moment that a script leads her to it until its pool is empty. The first time it is there at once, later it counts (0x471798, 0x4787D8, 0x4743A4).
   - **The Metroids that are left** (0x169FC0): the whole number less those she has beaten, written at once. The whole is 40, which is set here the first time that it is asked for, and a script makes it more (`Game.IncrementMetroidTotalCount`, 0x23FDD4). It is written as a level's map is there, as play goes on after a menu or
     the credits, and as she takes in a Metroid's DNA. Two bosses do so too (0x31DF14, 0x369BBC), which aren't ported.
@@ -1077,8 +1077,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 
 **Not ported**, and not seen in ours:
 
-- the map (0x5089BC);
-- the signs over the map for what was found (0x47BB30, 0x48ACC0).
+- the map (0x5089BC).
 
 `hud_of_the_dump` makes the menu by the dump's scripts in ours and in the original's code, brings the HUD, sends it away and has cutscenes come between, and compares after each step the state, the number, the panels, the ten tanks and each sound
 that is asked for, over changes of energy, missiles and Aeion by chance and by hand, and of her DNA, the seal in use and the Metroids by hand. `seal_in_play` has a seal's counter come, count and go, and `gamma_in_play` a Metroid less. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and her missiles go down with a shot, and the bar of Aeion with what is used up and up with a drop, and `samus_dies` that the HUD is back after her death.

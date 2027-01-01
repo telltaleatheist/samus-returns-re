@@ -120,7 +120,7 @@ def knows():
     return 0
 
 
-LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x48AE28, 0x49C12C, 0x51002C, 0x510704, 0x48A604, 0x47BB30, 0x475A00, 0x498900,
+LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x48AE28, 0x49C12C, 0x51002C, 0x510704, 0x48A604, 0x475A00, 0x498900,
             0x1F4978, 0x449CF8, 0x5089BC, 0x4F8930, 0x4FA808)
 STANDS = {**dict.fromkeys(LEFT_OUT, lambda: 0), 0x16C948: plays, 0x19BB6C: louder, 0x19BC68: pitched, 0x1E490C: fades, 0x1B237C: stops, 0x1A5654: lambda: PLAYER if word(PLAYER + 0x130) else 0,
           0x144C58: lambda: scene["aeion"], 0x1C895C: amount, 0x2A9274: lambda: scene["gun"], 0x13FA98: lambda: scene["cutscene"], 0x59C40C: lambda: scene["cutscene"],
@@ -366,6 +366,11 @@ def cancels(seconds, owned):
     look(*(f"UpperComposition.SpecialAbilitiesIconsComposition.AbilitiesSelector.Cancel{each}" for each in ("TL", "TR", "BL", "BR")))
 
 
+def dna_comes(on):
+    """She takes DNA out of a Metroid, or has it."""
+    uc.mem_write(menu() + 0x2568, bytes([on]))
+
+
 def taken():
     """A blow takes her abilities (0x4F8900): what of the menu shakes, and how. The shaking itself (0x4A82B0) tests/menus/test_effects.py has."""
     def shakes():
@@ -385,7 +390,7 @@ def steps(count):
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_refuses": refuses, "hud_cancels": cancels, "hud_taken": taken, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_refuses": refuses, "hud_cancels": cancels, "hud_dna_comes": dna_comes, "hud_taken": taken, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
 
 
 def script(number, line):
@@ -615,6 +620,10 @@ def commands():
         yield "hud_cancels", seconds, 2
     for owned in 1, 2, 4, 0:
         yield "hud_cancels", 0.8, owned
+    # She takes DNA, and has it: the light beside her count comes and goes, beginning at both ends of its way.
+    for on, steps in (1, 6), (1, 7), (0, 3), (1, 25), (0, 30), (1, 2), (0, 9):
+        yield "hud_dna_comes", on
+        yield "hud_steps", steps
     # Such a blow: the cross shakes, and the bar while it still shows what she lost.
     for behind in False, True:
         yield "hud_aeion", 1000, 1000, 0, 1, 1

@@ -123,7 +123,8 @@ struct {
     bool out = false, held = true, not_counted = true, kept_early = false, ages = false, others_camera = false, scene_is_back = false, together = true;
     uint32_t scene_from = 0, scene_to = 0, steps = 0;
     float from_body = 0, went = 0;
-    uint32_t flew = 0;
+    uint32_t flew = 0, lit = 0;
+    bool is_lit = false;
     Vector3 last{0, 0, 0};
 } seen;
 
@@ -137,6 +138,11 @@ void watch(const Alpha& it) {
     } else {
         if (seen.scene_from && !seen.scene_to) seen.scene_to = seen.steps;
         seen.others_camera |= takes().m_state != Taking::kIdle && !dna_camera_plays();
+    }
+    if (const MessageWindow& window = play_menu()->m_message; window.m_dna_comes) {
+        const Placement& light = window.m_dna_light.get()->on_stage();
+        const bool now = light.m_enabled && light.m_color.a > 0.5f;
+        seen.lit += now && !seen.is_lit, seen.is_lit = now;
     }
     if (takes().m_state != Taking::kTakesIn) seen.not_counted &= amount("ITEM_ADN") == had() && amount("ITEM_METROID_COUNT") == 0 && count() == 0;
     const CEntity* const its = dna();
@@ -252,6 +258,7 @@ const Part kParts[] = {
         check(seen.held && !seen.ages, "until she has it she can neither act nor be hurt, and nothing else that lies about grows old");
         check(seen.not_counted && !seen.kept_early, "before that nothing is counted, and the checkpoint is the one before the fight");
         check(amount("ITEM_ADN") == had() + 1 && amount("ITEM_METROID_COUNT") == 1 && count() == 1, "then she has one more, and the Metroid is counted");
+        check(seen.lit >= 2 && !play_menu()->m_message.m_dna_comes, "meanwhile the light beside her DNA comes and goes");
         return true;
     }},
     {"she is shown the seal", 500, [](uint32_t since) {
@@ -401,7 +408,7 @@ void at_step(uint32_t frame) {
 
 int main(int count, char** arguments) {
     has_another = count > 1 && std::string_view(arguments[1]) == "enough";
-    if (has_another) return play(2400, 43);
+    if (has_another) return play(2400, 44);
     is_near_it = count > 1;                          // it ends as the DNA is hers: what follows is the same
-    return is_near_it ? play(1100, 33) : play(1900, 56);
+    return is_near_it ? play(1100, 34) : play(1900, 57);
 }

@@ -262,6 +262,12 @@ void CADNScannerUserComponent::show(const StringId& effect) {
     its->m_object.m_least_speed = entity->drift_factor;
 }
 
+namespace {
+void light_for_dna(bool on) {
+    if (auto* const menu = g_game ? static_cast<CIngameMenu*>(g_game->m_menu_of_play.get()) : nullptr) menu->m_message.m_dna_comes = on;
+}
+}  // namespace
+
 void CADNScannerUserComponent::begin_holding_out() {
     static const StringId kHolds("relaxanalogwidedna");
     const Vector2 way = way_to_creature();
@@ -276,6 +282,7 @@ void CADNScannerUserComponent::begin_holding_out() {
         dna->go();
         if (CScriptComponent* const script = script_of(*m_dna.get())) script->call_own("StartADNAbsorb");
     }
+    light_for_dna(true);
 }
 
 void CADNScannerUserComponent::step_holding_out(float delta) {
@@ -334,6 +341,7 @@ void CADNScannerUserComponent::step_taking_in(float delta) {
             items->add(kMetroids, 1.0f);
             tell_of_metroids();
             if (CScriptComponent* const script = dna ? script_of(*dna) : nullptr) script->call_own("IncrementADN");
+            light_for_dna(false);
         }
     }
     if (std::bit_cast<int32_t>(m_for) < std::bit_cast<int32_t>(kLasts)) return;

@@ -301,6 +301,19 @@ void MessageWindow::blink_dna(float seconds) {
     set_alpha(m_dna_light.get(), interpolate(0.4f, 1, ease(back_and_forth(blinks))));
 }
 
+// It shares its time and its way with the window, and the window gets its light.
+void MessageWindow::step_dna_comes(float seconds) {
+    constexpr float kEachWay = 0.25f;
+    if (!m_dna_comes) return;
+    m_seconds = crt::canonical(m_seconds + seconds);
+    const float share = crt::canonical(m_seconds * 4.0f);
+    const float light = m_comes ? share : crt::canonical(1.0f - share);
+    CSprite* const dna = m_dna_light.get();
+    set_alpha(dna, m_comes || !dna ? light : crt::canonical(dna->m_own.m_color.a * light));
+    set_alpha(m_window.get(), light);
+    if (m_seconds >= kEachWay) m_comes = !m_comes, m_seconds = 0;
+}
+
 void MessageWindow::wait_for_button(float seconds) {
     if (m_kind == Kind::kNoDna) return blink_dna(seconds);
     if (m_kind != Kind::kTank && m_kind != Kind::kAbility && m_kind != Kind::kScanPulse) return;

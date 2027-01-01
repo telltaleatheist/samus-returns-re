@@ -144,7 +144,7 @@ void CIngameMenu::step_enough_dna(float seconds) {
     if (auto* const takes = samus ? dna_taking_of(*samus) : nullptr) takes->let_go();
 }
 
-// While a Reserve Tank fills her up nothing else is done, and it waits for the end of another lock. Left out: the map, a sign for what was found (0x0047BB30).
+// While a Reserve Tank fills her up nothing else is done, and it waits for the end of another lock. Left out: the map.
 void CIngameMenu::step_hud(float seconds) {
     if (in_cutscene() && g_cutscenes.plays() && g_cutscenes.take().m_can_be_skipped && !m_is_changing) {   // through one that can't be skipped the HUD stays
         rest();
@@ -155,6 +155,7 @@ void CIngameMenu::step_hud(float seconds) {
     step_weapon_groups(seconds);
     step_enough_dna(seconds);
     step_message(seconds);
+    m_message.step_dna_comes(seconds);
     step_aeion_back(seconds);
     if (m_is_changing) return step_weapons(seconds);
     if (m_fill_step != kNothingFills) {
@@ -190,7 +191,7 @@ void CIngameMenu::change_hud(float seconds) {
     end_change();
 }
 
-// The upper screen gets dark meanwhile, or light again. With a tank that is about to fill her up the game waits on, until it has. Left out: that START isn't kept while a sign for what was found is there.
+// The upper screen gets dark meanwhile, or light again. With a tank that is about to fill her up the game waits on, until it has.
 void CIngameMenu::change_hud_and_pause(float seconds) {
     const bool fills = m_fill_step == kFillBegins;
     if (!fills && m_change_seconds == 0 && m_goes_by_a) stop_alarm();

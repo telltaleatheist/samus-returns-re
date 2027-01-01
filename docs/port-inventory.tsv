@@ -15125,7 +15125,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0047AD90	848	4		815	gui	high	file 815: between 0047A188 and 0047BC98			
 0047B0E0	660	28		815	gui	high	file 815: between 0047A188 and 0047BC98			
 0047B374	1980	44		815	gui	high	file 815: between 0047A188 and 0047BC98	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump world_map_page_of_the_dump	
-0047BB30	360	20		815	gui	high	file 815: between 0047A188 and 0047BC98			
+0047BB30	360	20		815	gui	high	file 815: between 0047A188 and 0047BC98	src/game/menus/message_window.cpp MessageWindow::step_dna_comes	hud_of_the_dump alpha_dies	
 0047BC98	140	20		815	gui	high	file 815: reads its variable 00755568	src/game/menus/ingame_menu_abilities.cpp CIngameMenu::show_new_item	new_item_pages_of_the_dump pause_in_play	
 0047BD24	8			815	gui	high	file 815: between 0047BC98 and 0047C024	src/game/menus/ingame_menu_play.cpp CIngameMenu::unlock_for_abilities	hud_of_the_dump panels_lock_in_play	0047BD2C
 0047BD2C	132	4		815	gui	high	file 815: between 0047BC98 and 0047C024	src/game/menus/ingame_menu_play.cpp CIngameMenu::unlock_panels	hud_of_the_dump reserve_tanks_of_the_dump message_window_of_the_dump panels_lock_in_play	

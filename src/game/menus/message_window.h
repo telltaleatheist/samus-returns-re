@@ -42,6 +42,7 @@ class MessageWindow {
     void answer(bool yes);                               // by its button, if that is there; then the window goes. @ 0x00479BA8, 0x0044F854
     bool step(float seconds);                            // true as soon as it has come. In 0x0048A604
     void step_buttons(float seconds);                    // the end of that
+    void step_dna_comes(float seconds);                  // the light beside her DNA comes and goes twice a second while she takes some. @ 0x0047BB30
 
     PartRef<CDisplayObjectContainer> m_window;           // +0x2264
     PartRef<CSprite> m_pieces[kPieces];                  // +0x2268
@@ -49,6 +50,7 @@ class MessageWindow {
     PartRef<CLabel> m_item_text;                         // +0x2290, in its place where the window says what a new item is
     PartRef<CSprite> m_dna_light;                        // +0x340, one of the HUD's parts
     bool m_dna_light_falls = true;                       // +0x2569
+    bool m_dna_comes = false;                            // +0x2568, out of a Metroid
     MenuButton m_yes;                                    // +0x2294
     MenuButton m_no;                                     // +0x232C
     bool m_is_open = false;                              // +0x25D4, from its first step to its last
