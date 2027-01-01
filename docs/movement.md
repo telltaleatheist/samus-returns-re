@@ -260,7 +260,7 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 | what | functions | bytes |
 |---|---|---|
 | of the lock: what a script sets | 0x22DB04 | done |
-| what else her movement hears of an action's events: looking one way while she goes the other (kind 76) | 0x2C86B4, without its other kinds | not measured |
+| what else her movement hears of an action's events: for a time she keeps the side she looks to (kind 76; "After a drag" below) | 0x2C86B4, without its other kinds | done |
 | turning round as she becomes the ball | 0x2CA734, 0x2A1A94 | done |
 
 **Ported, but not happening in play yet: the end of a spin jump by her gun** (0x2C8230). With the gun's +0xC8 set and its state (+0xB0) at 2 a spin becomes "fall" after 0.1 seconds, and she stops. What that state is isn't known. The power beam alone brings neither
@@ -272,9 +272,9 @@ about, so a spin goes on until she lands or does something else.
 |---|---|---|
 | the buttons and the stick (0x2C50B8) | for 0.04 seconds after L is let go she stands still on the ground, and that push down is used up | done |
 | counting pushes down (from 0x2C5568) | none count while she aims freely or is locked on | done |
-| crouching and the ball (0x2C984C) | only in the usual state; else that push is used up. In the air, with the ball's button: whether she aims down | done, but for that button |
+| crouching and the ball (0x2C984C) | only in the usual state; else that push is used up. In the air, when the stick is pushed down anew: whether she aims down | done |
 | standing up (0x2C6C1C) | not in the free aim, and by the stick alone only in the usual state | done |
-| turning round (0x2C571C) | "relaxanalogwideturn" in the free aim or locked on | done; the gun isn't told (0x2AC8B8) |
+| turning round (0x2C571C) | "relaxanalogwideturn" in the free aim or locked on | done, and the gun is told (0x2AC8B8) |
 | "relax" or "run" (0x2C89AC) | L held keeps "run" from being forced, unless the action says "WhileAimPressed" | done |
 | a jump (0x2CB7B0) | in the free aim straight up, with "fallanalog"; the gun's +0xB0 at 2 with +0xDA keeps her from a spin | done |
 | a jump begins (0x2CC388) | in the free aim a sound; the lock ends (0x2A1370), the gun takes back a shot that waits (0x2AB1A0) | done |
@@ -361,7 +361,7 @@ Checked by `samus_locks` and `samus_locks_in_first_level` against the original, 
 Ported is the way there and back, below, the ball while it rolls, the Spider Ball and the Spider Boost. Bombs are in [shots.md](shots.md), "The ball's bombs". Not ported: becoming the ball by a hit.
 Sizes are bytes of the original's code.
 
-- **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air by the same asking or the free aim's button (+0x2D4, left out). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on
+- **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air by the same asking or by one push down anew while she aims straight down (+0x2D4; "The ball out of a jump" below). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on
   the action, nothing left of a short wait (+0xBBC), no faded crossing under way, and a ball that isn't already the player (0x5A46E4).
 - **How:** she plays "crouch2mb", or "fall2mb" in the air, and **an event of kind 4 in that action** asks for the change (0x2C86B4, whatever state she is in). In a spin, whose action says "Instant Morphball Conversion", "spinfall2mb" starts and the change is asked for at once.
   Before the action starts (`begin_ball`, 0x2CA734) her gun gets ready (0x2AAA18): she aims straight ahead, and a full charge is fired, while one that isn't full is lost. Not while she hangs, nor on her way into a narrow gap, whose action has an event for the charge.
@@ -529,7 +529,17 @@ Nothing in her movement has a speed for the ground: **the animation carries her*
 6. **In the air** "fall" starts, or what "Tweak Fall Action" names, and "jump2fall" once she goes down after a jump (0x36E7F4, her usual state's). On the ground again it is "fallend" or "fallend2run",
    "spinfallend" or "spinfallend2run" (0x2CA3FC).
 
-**Left out by name:** while she aims, which side she looks to and that she may go backwards (+0x2DC, +0x2E0, her aim's +0x178 and +0x17C, "relaxanalogwideturn"), and that her gun is told of a turn (0x2AC8B8).
+**After a drag** with the Grapple Beam she keeps the side she looks to for a moment, whatever the stick says (+0x2DC). The event 76 of three actions begins it (0x2C8930): "grappledragwide" and "grappledragwidezeta" for 0.15 seconds, "grappledragwidequeen"
+for 0.4. Dragging a block it comes as the action ends. Until the time is up (0x2C5A64 counts it) she doesn't turn round (0x2C4AD4), doesn't run to the other side (0x2C89AC), and with "LockViewDirChange" (+0x2E0), which all three have, the side she is to look to stays too
+(0x2C7A18). Without it she would turn at once and run off where she stands, as the stick is still held away from the block. She never walks backwards: during a drag she stands.
+
+**The ball out of a jump.** Besides two full pushes down within 0.4 seconds, one is enough in the air while she aims straight down already, in the animation of her upper half and by her aim (0x2C984C, +0x2D4). In the air the aim stays down after
+the stick is let go, so the second push of a jump does it, however late. The first never does, and neither does holding it. It counts when the stick leaves its middle, more than 0.21 down and at most 0.1 to the side in that step (0x2C50B8). On each device:
+
+- **the stick of a gamepad:** as the Circle Pad; a second push 30 degrees to the side doesn't count;
+- **S on the keyboard:** always full and straight, so a second press always counts, unless A or D is held;
+- **the D-pad** doesn't move or aim her, so it does nothing here.
+
 
 ## The mover (0x5432A8)
 
@@ -668,6 +678,7 @@ After these: the grapple, water, being hit, the ball
 - `samus_low_edges_in_first_level`: the same at that level's square corners, with her own files.
 - `samus_gaps`: beside drawn blocks as high as the two climbs go, or not quite, with a ceiling over them that leaves room for the ball, for her, or for nobody, some ending right behind; she runs or stands there, looks either way, and the button is pressed. With and without the item, held, hanging, in the free aim. How often each reason was come to is counted.
 - `samus_gaps_in_area1`: the same at that level's 31 low gaps that have room for her outside, with her own files, so with the two climbs' own motions.
+- `pushes_down_in_play`: the game itself in the first level, by keys and a gamepad through the settings. In a jump S or the stick held down only aims; pushed down again it makes her the ball, but not to a side, and the D-pad does nothing.
 - `samus_aims_in_first_level`: the same with her own files, without the gun's fields. There "front" and "Default" often name one file; the original keeps an object for each, and passes over from one to the other.
 - `samus_aims_freely`: the same with L held for long stretches and drawn free sticks, standing, crouching, hanging and in the air, and leaving each. Also replaced there: her model brought up to date at once (0x1D42CC). Never come to: the lock's part of 0x5A72A8, what is near her aim (`near_aims` has it),
   and the instructions of 0x2A1C5C, 0x5A7B7C and 0x29F244 for them.

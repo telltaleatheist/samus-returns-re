@@ -472,6 +472,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         say(s->kept_side_seconds, s->relaxed_seconds, uint32_t(s->space_jumps), s->lets_go_seconds, s->jumped_at_y, s->highest, s->jumped_at_x, s->farthest_aside), said += "\n";
         said += "wall", say(s->jumps_off_wall, s->turned_by_wall, s->finds_oil, s->at_wall, s->at_wall_seconds, s->at_wall_angles.x, s->at_wall_angles.y, s->at_wall_angles.z), said += "\n";
         said += "crouch", say(s->pushed_to_crouch, s->down_is_used, s->stands_up, s->up_is_used, s->standing_up_seconds, s->pushes_down, s->stick_let_go, s->pushes_within, s->push_seconds, s->asks_for_ball, s->since_ball_seconds, wants(PlayerChange::kToBall)), said += "\n";
+        said += "holds", say(s->pushes_down_anew, s->held_side_seconds, s->keeps_look), said += "\n";
         said += "low edge", say(s->m_at_low_edge), say_all({s->m_low_edge_from, s->m_low_edge_look}), said += "\n";
         say_touch("beside", s->m_wall);
     }
@@ -750,9 +751,10 @@ int main() {
             case '6': dynamic_cast<CMorphBallMovement&>(*movement).dies(); break;
             case '7': movement->prepare(); break;
             case 'S': test_stick.now = {read_one<float>(), read_one<float>(), 0}, test_stick.now.length = read_one<float>(), test_input.m_x = test_stick.now.x, test_input.m_y = test_stick.now.y; break;
-            case 'B':                                             // the jump button's messages, a: a digit of base 4 for each
+            case 'B':                                             // the jump button's messages, a: a digit of base 4 for each; b: the event of the stick's up and down after them, or 0
                 for (uint32_t left = step.a; left; left /= 4)
                     dynamic_cast<CSamusMovement&>(*movement).m_hears.m_messages.push_back({.action = PlayerAction::kJump, .event = static_cast<InputEvent>(left % 4), .value = 1});
+                if (step.b) dynamic_cast<CSamusMovement&>(*movement).m_hears.m_messages.push_back({.action = PlayerAction::kLook, .event = static_cast<InputEvent>(step.b), .value = read_one<float>()});
                 break;
             case 'I':
                 fill(bag, step.a), entity->ways[static_cast<size_t>(Way::kInventory)] = &bag;   // a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball, 32, the Spider Ball
@@ -933,6 +935,15 @@ int main() {
                     way = before, samus.space_jumps = jumps;
                     said += "high jump", say(uint32_t((effects.m_kept[0].m_was_on || held.m_object.m_on) && static_cast<BallsEffect&>(held.m_object).restarts == 1)), said += "\n";
                     effects.m_kept.clear();
+                    break;
+                }
+                if (step.a == 76) {                               // b: 1, it says how long, 2, as a whole number, 4, whether she keeps her look, 8, that she does
+                    NamedValues says;
+                    const auto seconds = read_one<float>();
+                    if (step.b & 2) says.set(StringId("Time"), static_cast<int32_t>(seconds));
+                    else if (step.b & 1) says.set(StringId("Time"), seconds);
+                    if (step.b & 4) says.set(StringId("LockViewDirChange"), (step.b & 8) != 0);
+                    dynamic_cast<CSamusMovement&>(*movement).hold_side(says);
                     break;
                 }
                 const auto since = read_one<float>(), front = read_one<float>();

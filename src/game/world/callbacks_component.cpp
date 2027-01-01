@@ -369,8 +369,11 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 20: case 66: case 147:   // 0x00357DD0. Left out: the other kinds that come there
             if (CAnimationComponent* const its = animation_of(*entity)) its->happened(kind, *arguments);
             return;
-        case 182:   // 0x00357CA8, and 161 and 169 below. Left out: 76, a look that stays as it is for a time, as she aims
+        case 182:   // 0x00357CA8, and 161 and 169 below
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->lower_gun();
+            return;
+        case 76:
+            if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->hold_side(*arguments);
             return;
         case 89: {   // 0x00357CBC, of the thing that is used, or of the player
             static const StringId kUsable("USABLE"), kSmartObject("SMARTOBJECT");

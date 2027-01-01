@@ -230,7 +230,8 @@ bool CSamusMovement::is_jumping() const { return !action_has(*entity, "Hang") &&
 void CSamusMovement::stop(bool starts_action) {
     CPlayerMovement::stop(starts_action);
     m_turns_back = false;
-    relaxed_seconds = lets_go_seconds = spin_held_seconds = 0;
+    relaxed_seconds = lets_go_seconds = held_side_seconds = spin_held_seconds = 0;
+    pushes_down_anew = false;
     space_jumps = 0;
     jumps_off_wall = turned_by_wall = false;
     leave_wall();
@@ -253,7 +254,7 @@ void CSamusMovement::input_ends() {
 void CSamusMovement::input_begins() {
     how_much = 0;
     real_speed = {0, 0, 0};
-    m220 = lets_go_seconds = spin_held_seconds = 0;
+    m220 = lets_go_seconds = held_side_seconds = spin_held_seconds = 0;
     m_stick_x = m_stick_y = 0;
     may_run = true;
     kept_side = kept_side_seconds = 0;
@@ -286,6 +287,14 @@ void CSamusMovement::lower_gun() {
     CAnimationComponent* const its = animation_of(*entity);
     if (const CGunComponent* const hers = gun(); !its || (hers && hers->mC8)) return;
     its->play(action_has(*entity, "Crouch") ? kCrouched : kStanding);
+}
+
+void CSamusMovement::hold_side(NamedValues& arguments) {
+    static const StringId kSeconds("Time");
+    static const uint32_t kKeeps = name_hash("LockViewDirChange");
+    held_side_seconds = 0, keeps_look = false;
+    arguments.get_number(kSeconds, &held_side_seconds);
+    arguments.get(kKeeps, &keeps_look);
 }
 
 void CSamusMovement::act_while_charging() {
@@ -334,12 +343,15 @@ void CSamusMovement::ask_by_input() {
     if (hears_nothing || (heard && heard->is_input_ignored())) m_hears.m_messages.clear();
     bool pressed = false;
     holds_jump = false;
+    pushes_down_anew = false;
     for (const PlayerActionMessage& each : m_hears.m_messages) {
+        if (each.action == PlayerAction::kLook && each.event == InputEvent::kPressed && each.value < 0) pushes_down_anew = true;
         if (each.action != PlayerAction::kJump || each.event == InputEvent::kReleased) continue;
         holds_jump = true;
         pressed = pressed || each.event == InputEvent::kPressed;
     }
     m_hears.m_messages.clear();
+    if (whole(across) > whole(0.1f)) pushes_down_anew = false;
     ask_to_go(to, to_side ? &to : nullptr, much);
     if (pressed) {
         static const StringId kOneUp("climb1m2mb"), kTwoUp("climb2m2mb");
@@ -378,7 +390,14 @@ void CSamusMovement::begin_ball(CAnimationComponent& its, const StringId& name, 
     if (its.play(name, seconds, flags) && aim) aim->hide_laser();
 }
 
-// The action's own event then changes her, unless its tag has it done at once. Left out: in the air the free aim's button for it (+0x2D4).
+// Both in the animation that her upper half takes and by her stick.
+static bool aims_straight_down(const CAnimationComponent& its, const CAimComponent* hers) {
+    static const StringId kTop("Top");
+    const auto* const top = dynamic_cast<const CSamusBaseAnimationNode*>(its.m_tree->node(kTop));
+    return top && top->m_aims == kAimDown && hers && hers->m_direction == kAimDown;
+}
+
+// The action's own event then changes her, unless its tag has it done at once. In the air the stick pushed down anew is enough while she aims straight down.
 void CSamusMovement::crouch_or_ball() {
     static const StringId kCrouch("relax2crouch"), kShooting("relax2crouchshot"), kBall("ITEM_MORPH_BALL");
     static const StringId kBecomes("crouch2mb"), kBecomesFalling("fall2mb"), kBecomesAtOnce("spinfall2mb");
@@ -395,8 +414,8 @@ void CSamusMovement::crouch_or_ball() {
     const bool has_ball = items && whole(items->amount(kBall)) >= whole(1.0f);
     const bool may_be_ball = since_ball_seconds <= 0 && may_become_ball(game_entities()) && !action_has(*entity, "Ignore Morphball");
     if (in_air || action_has(*entity, "Hang")) {
-        if (!asked || !may_be_ball || !has_ball) return;
-        const bool at_once = action_has(*entity, "Instant Morphball Conversion");
+        if (!may_be_ball || !has_ball || !(asked || (pushes_down_anew && aims_straight_down(*its, aim())))) return;
+        const bool at_once = asked && action_has(*entity, "Instant Morphball Conversion");
         begin_ball(*its, at_once ? kBecomesAtOnce : kBecomesFalling, at_once ? 8 : 0);
         if (!at_once) return;
         static const StringId kSound("actors/samus/samus_to_mb_03.wav");
@@ -600,13 +619,13 @@ void CSamusMovement::jump_began() {
     highest = farthest_aside = 0;
 }
 
-// Left out: the aim's time (+0x2DC).
 void CSamusMovement::count_jump(float delta) {
     const auto count = [delta](float& seconds, bool goes_on) { seconds = goes_on ? canonical(seconds + delta) : 0; };
     count(relaxed_seconds, !(how_much > 0));
     // The step counts it down too (0x00344394), so it lasts half as long.
     if (float& left = through_creatures_seconds; left > 0) left = canonical(left - delta), left = left > 0 ? left : 0;
     if (float& left = lets_go_seconds; left > 0) left = canonical(left - delta), left = left > 0 ? left : 0;
+    if (float& left = held_side_seconds; left > 0) left = canonical(left - delta), left = left > 0 ? left : 0;
     count(grapple_seconds, action_has(*entity, "Grapple"));
     const bool spins = in_air && action_has(*entity, "Spin Jump");
     count(spin_seconds, spins);
@@ -647,20 +666,18 @@ void CSamusMovement::steer_in_air() {
     else speed.x = to;
 }
 
-// Left out: while she holds her aim she looks there (+0x2DC, +0x2E0).
 void CSamusMovement::ask_to_go(const Vector3& to, const Vector3* to_look, float much) {
     if (!is_enabled || !entity || !entity->on || !entity->in_play()) return;
     way = to;
-    if (to_look && !action_has(*entity, "Hang") && !action_has(*entity, "Ignore ViewDir Change") && !action_has(*entity, "Analog Aim")) look = *to_look;
+    if (to_look && !(keeps_look && held_side_seconds > 0) && !action_has(*entity, "Hang") && !action_has(*entity, "Ignore ViewDir Change") && !action_has(*entity, "Analog Aim")) look = *to_look;
     how_much = much;
 }
 
-// Left out: not while she holds her aim (+0x2DC).
 void CSamusMovement::turn_round() {
     static const StringId kForced("Force Default Action"), kTweak("Tweak Turn Action");
     static const uint32_t kRelax = name_hash("relax"), kRun = name_hash("run");
     CAnimationComponent* const its = animation_of(*entity);
-    if (!its || !its->m_tree || action_has(*entity, "Hang") || action_has(*entity, "Ignore Turn")) return;   // FIX (A): the original reads through null
+    if (!its || !its->m_tree || action_has(*entity, "Hang") || held_side_seconds > 0 || action_has(*entity, "Ignore Turn")) return;   // FIX (A): the original reads through null
     if (action_has(*entity, "Turn")) {
         if (near(m_stick_x, 0, 0x1.4f8b58p-17f)) return;   // 1e-5
         const Matrix after = product(entity->place.matrix(), its->motion_left(kMotionTurn));
@@ -692,7 +709,6 @@ bool CSamusMovement::start_turn(bool forced) {
     return true;
 }
 
-// Left out: a side that an action holds her to while she goes to the other (+0x2DC).
 void CSamusMovement::relax_or_run() {
     static const StringId kForced("Force Default Action"), kToRelax("To Relax"), kRunning("run");
     static const uint32_t kRelax = name_hash("relax"), kRun = name_hash("run"), kMaintain = name_hash("Maintain Frame"), kWhileAims = name_hash("WhileAimPressed");
@@ -715,7 +731,7 @@ void CSamusMovement::relax_or_run() {
     };
     if (runs) {
         if (forced && turns_first()) return;
-        if (action_has(*entity, "Ignore Turn")) {
+        if (held_side_seconds > 0 || action_has(*entity, "Ignore Turn")) {
             const Matrix& now = entity->place.matrix();
             if (crt::lt_or_nan(canonical(way.x * now.rows[0][2] + way.y * now.rows[1][2] + way.z * now.rows[2][2]), 0)) return;
         }
@@ -1123,7 +1139,7 @@ void CSamusMovement::fall_ended() {
     rise = usual_rise;
     other_rise_seconds = -1;
     m_turns_back = false;
-    relaxed_seconds = lets_go_seconds = spin_held_seconds = kept_side = kept_side_seconds = 0;
+    relaxed_seconds = lets_go_seconds = held_side_seconds = spin_held_seconds = kept_side = kept_side_seconds = 0;
     jumps_off_wall = turned_by_wall = false;
 }
 

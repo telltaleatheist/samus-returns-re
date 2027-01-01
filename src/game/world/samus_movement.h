@@ -157,7 +157,6 @@ class CSamusMovement : public CPlayerMovement {
     void lives_again() override { ask_for(MovesAs::kUsual); }        // @ 0x002CC600
     void dies() override;                                            // @ 0x002CC310
     void landed() override;                                          // @ 0x002CC62C
-    // Left out: what of the aim they set back (+0x2DC to +0x2E7).
     void input_ends() override;                                      // @ 0x002C5E10
     void input_begins() override;                                    // @ 0x002C5A1C
     // The mover's, once for each contact, once for each round and at the end of a move.
@@ -203,9 +202,11 @@ class CSamusMovement : public CPlayerMovement {
     float spin_seconds = 0;                          // +0x2C8
     float space_jump_seconds = 0;                    // +0x2CC, spinning since she did one
     float grapple_seconds = 0;                       // +0x2D0
-    // +0x2D4 not kept, 4 bytes: a button of the free aim's for the ball
+    bool pushes_down_anew = false;                   // +0x2D4, the stick, in this step, and hardly to a side
     float lets_go_seconds = 0;                       // +0x2D8, that are left in which she takes hold of nothing
-    // +0x2DC not kept, 12 bytes: what the aim needs
+    float held_side_seconds = 0;                     // +0x2DC, that are left in which she neither turns round nor runs to the other side
+    bool keeps_look = false;                         // +0x2E0, nor looks another way while that lasts
+    // +0x2E4 not kept, 4 bytes: set to 0 and never read
     bool jumps_off_wall = false;                     // +0x2E8, she still rises from one, and the stick does nothing
     bool turned_by_wall = false;                     // +0x2E9, and turned: she keeps her angles, whatever way she looks
     float falling_seconds = 0;                       // +0x2EC
@@ -264,6 +265,7 @@ class CSamusMovement : public CPlayerMovement {
     // False when no action starts for it. @ 0x002C571C
     bool start_turn(bool forced);
     void lower_gun();                                                // an action's event 182. A part of 0x002C86B4
+    void hold_side(NamedValues& arguments);                          // and 76, as a drag ends. The same
     void happened(int16_t kind);                                     // its events 4, 19, 161 and 169. @ 0x003BAE5C, a part of 0x002C86B4
     void step_state(StepFrame& frame);                               // @ 0x006A9D88
     float gravity_of_action() const;                                 // @ 0x005A9F44

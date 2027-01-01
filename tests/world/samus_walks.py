@@ -14,7 +14,7 @@ for it are compared too. Not covered, as this file answers in place of the origi
 - 0x2184F0, where an action's animation is kept: an object for each entry;
 - what the gun and the lock are told (0x2AC8B8, 0x2AB1A0, 0x2AD274, 0x2A1370): nothing.
 Her movement (0x2C6478) asks the same aim and gun, with 0x2C8230, and hears event 182 (0x2C86B4). In the other modes both do nothing.
-The lock comes in "locks" alone, and off never. In "shoots_as_ball" her gun is told before she becomes the ball: 0x2CA734 with 0x2AAA18 and 0x2A1A94.
+The lock comes in "locks" alone, and off never. With a gun of hers it is told before she becomes the ball: 0x2CA734 with 0x2AAA18 and 0x2A1A94.
 The events come without their "Time", and in "aims_real" there are none and the gun's fields stay.
 
 In "frees" and "frees_real" she also aims freely, with L held for long: 0x5A72A8, 0x2A045C, 0x29EC28, 0x2A1C5C, 0x5A7CE8, 0x5A7B7C, 0x34598C and 0x29F244.
@@ -199,7 +199,8 @@ class Original(movements.Original):
         for at, text in ((0x74EDB0, b"WhileAimPressed"), (0x74EDB4, b"relaxanalogwideturn"), (0x74ED94, b"Set Action If Charging"),   # 0x6199F8, 0x619A10
                          (0x749E14, b"Gun Unpossess Check Cant Fire"), (0x749E18, b"Buffer Input Action"), (0x749E1C, b"Buffer Input Action Forbidden"),
                          (0x707FA8, b"Cant Charge"), (0x708710, b"ITEM_WEAPON_CHARGE_BEAM"), (0x749C44, b"Gun Check Back Hang Distance"), (0x749C3C, b"Gun Check Back Analog Distance"), (0x749C40, b"Gun Check Back Analog Fall Distance"),
-                         (0x708168, b"Default"), (0x74ED8C, b"highjump"), (0x708494, b"Hang"), (0x708574, b"Ignore Hang")):
+                         (0x708168, b"Default"), (0x74ED8C, b"highjump"), (0x708494, b"Hang"), (0x708574, b"Ignore Hang"),
+                         (0x708E94, b"Time"), (0x74ED90, b"LockViewDirChange")):
             guest.new_name(at, text)
 
     def room(self, what, size):
@@ -415,6 +416,16 @@ class Original(movements.Original):
             guest.put(self.moving + 0x324, *kept)
             found["events of a high jump, shown" if shown else "events of a high jump, not shown"] += 1
             return ["high jump" + movements.bits(*(shown or [0])), *self.lines()]
+        elif what == "W" and a == 76:    # with what its event says, b: 1, how long, 2, as a whole number, 4, whether she keeps her look, 8, that she does
+            says = self.room("says", 0x60)
+            guest.uc.mem_write(says, bytes(0x60))
+            files.call(0x57CA80, says, 0x3D)
+            if b & 3:
+                files.uc.reg_write(files.arm.UC_ARM_REG_S0, struct.unpack("<I", more)[0])
+                files.call(0x6BCCCC if b & 2 else 0x1DCE6C, says, files.name_of("Time", SPOT), int(struct.unpack("<f", more)[0]))
+            if b & 4:
+                files.call(0x218A3C, says, files.name_of("LockViewDirChange", SPOT), b >> 3 & 1)
+            guest.call(0x2C86B4, self.moving, 76, says)
         elif what == "W":
             guest.uc.mem_write(self.real_gun + 0xA4, bytes([b & 1, 0, b >> 1 & 1]))
             guest.uc.mem_write(self.real_gun + 0xA8, more[8:])
@@ -837,6 +848,8 @@ def crouches(rng, both, ball, low=()):
         if jumps:
             both.do("B", 1)
             found["presses while crouching"] += crouching
+        elif AS_BALL and movements.byte(moving + 0x81) and rng.random() < 0.3:   # the stick pushed down anew, as it seems to her
+            both.do("B", 0, rng.choice((1, 1, 1, 2)), floats(rng.choice((-1, -1, -0.5, 1, math.nan))))
     return change
 
 
@@ -1235,6 +1248,11 @@ def drawn(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=Fals
 
         def all_of_it(both, step):
             change(both, step)
+            if rng.random() < 0.05:                                             # as when a drag with the Grapple Beam ends
+                both.do("W", 76, rng.choice((1, 2, 5, 13, 13, 13, 12)), floats(rng.choice((0.15, 0.4, 1, 1, -1))))
+            held = real(both.original.moving + 0x2DC) > 0
+            found["steps held to her side"] += held
+            found["of them asked to the other"] += held and real(both.original.moving + 0x60) > 0 and real(both.original.moving + 0x30) * real(both.original.moving + 0x48) < 0
             if jumps and not (locking and step % 40 < 30):
                 presses(both, step)
             if step % 16 == 5 and not low:
@@ -1245,6 +1263,8 @@ def drawn(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=Fals
             if rng.random() < (0.005 if locking else 0.02 if low else 0.06) and not walls_too:
                 both.do("P", rng.choice((0, 2)), len(its := rng.choice(ACTIONS).encode() + b"\0"), its)
         walked(both, (under if places else 0 if walls_too else rng.uniform(-300, 200), high + rng.choice((0, 0, 40)), 0), 70, all_of_it, rng.choice((-1, 1)), odd_order=turn % 2 > 0)
+    if not (jumps or walls_too or low or aimed) and not found["of them asked to the other"]:
+        raise SystemExit(f"never held to her side: {movements.summary()}")
     return movements.summary()
 
 
@@ -1751,6 +1771,8 @@ def with_her_gun():
     for each in (0x212C5C, 0x1BD000, 0x1147C0, *answers):
         if each not in guest.HOOKS:
             guest.HOOKS[each] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
+    for each in (0x2AAA18, 0x2A1A94):                               # her gun and her aim are told before she becomes the ball
+        guest.uc.hook_del(guest.HOOKS.pop(each))
 
 
 def with_a_lock():
@@ -1801,14 +1823,16 @@ def lowers_gun(*_):
 
 def shoots_as_ball(rng):
     with_her_gun()
-    for each in (0x2AAA18, 0x2A1A94):
-        guest.uc.hook_del(guest.HOOKS.pop(each))
     guest.uc.hook_add(guest.UC_HOOK_CODE, lowers_gun, begin=0x2AAA18, end=0x2AAA18)
+    guest.uc.hook_add(guest.UC_HOOK_CODE, lambda *_: found.update({"times the stick down anew was enough": not movements.byte(movements.current.moving + 0xBB8)}), begin=0x2C9A70, end=0x2C9A70)
     actions.PLAYED[:] = [f"{each}.bcskla" for each in "abcdefghijklmn"]
     AS_BALL.append(True)
     drawn(rng, low=True, aimed=True, fires=True)
     drawn(rng, low=True, aimed=True, fires=True)
-    return drawn(rng, low=True, aimed=True, freely=True, fires=True)
+    drawn(rng, low=True, aimed=True, freely=True, fires=True)
+    if found["times the stick down anew was enough"] < 5:
+        raise SystemExit(f"hardly ever by the stick down anew: {movements.summary()}")
+    return movements.summary()
 
 
 def shoots_drawn(rng):

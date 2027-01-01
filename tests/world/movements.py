@@ -366,6 +366,9 @@ class Original(moves.Original):
             while a:
                 uc.mem_write(self.heard + 0x18 * count, struct.pack("<HBx5f", 0x20, a % 4, 0, 0, 0, 0, 1))
                 a, count = a // 4, count + 1
+            if b:                        # the event of the stick's up and down
+                uc.mem_write(self.heard + 0x18 * count, struct.pack("<HBx4f4s", 2, b, 0, 0, 0, 0, more))
+                count += 1
             guest.put(self.moving + 0x2B4, count, self.heard)
         elif what == "1":
             for i in range(a):
@@ -688,6 +691,7 @@ class Original(moves.Original):
             lines.append("wall" + bits(byte(at + 0x2E8), byte(at + 0x2E9), byte(at + 0x3C4), byte(at + 0x30D), *words(at + 0x310, 4)))
             lines.append("crouch" + bits(*(byte(at + each) for each in (0x304, 0x305, 0x306, 0x307)), *words(at + 0x308, 1), word(at + 0xBA4), byte(at + 0xBAC), *words(at + 0xBB0, 2), byte(at + 0xBB8), word(at + 0xBBC), self.wants_ball))
             self.wants_ball = 0
+            lines.append("holds" + bits(byte(at + 0x2D4), word(at + 0x2DC), byte(at + 0x2E0)))
             lines.append("low edge" + bits(byte(at + 0xBC0), *words(at + 0xBC4, 6)))
             lines.append(self.touched("beside", at + 0x350))
             if word(at + 0x754) and word(word(at + 0x754) + 8) == 3:

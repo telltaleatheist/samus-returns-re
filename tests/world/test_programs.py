@@ -231,6 +231,7 @@ program("gravity_suit_in_play", target="gravity_suit_in_play_probe", needs=["MSR
 program("fleech_swarm_in_play", target="fleech_swarm_in_play_probe", needs=["MSR_DUMP"])
 program("spin_attack_in_play", target="spin_attack_in_play_probe", needs=["MSR_DUMP"])
 program("grapple_in_play", target="grapple_in_play_probe", needs=["MSR_DUMP"])
+program("pushes_down_in_play", target="pushes_down_in_play_probe", needs=["MSR_DUMP"])
 program("grapple_swing_in_play", target="grapple_swing_in_play_probe", needs=["MSR_DUMP"])
 program("grapple_moves_in_play", target="grapple_moves_in_play_probe", needs=["MSR_DUMP"])
 program("grapple_hang_in_play", target="grapple_hang_in_play_probe", needs=["MSR_DUMP"])

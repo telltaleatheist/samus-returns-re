@@ -229,10 +229,11 @@ const std::vector<Part> kParts = {
         if (since == 20) check(plays("grapplerelaxwide") && own().m_grapple.m_stage == 0, "she takes her stand, and nothing comes off by itself");
         push(-1, 0);
         if (since == 30) save("drags"), check(plays("grappledragwide"), "with the stick away from it she drags");
-        if (since == 31) press("y", false);
+        if (since == 31) press("y", false), press("l", false);
         if (since < 34) return false;
-        check(is_off() && the_block()->on && own().m_moves_as == MovesAs::kUsual, "with the beam let go too early the block stays");
-        press("l", false);
+        if (since == 34) check(is_off() && the_block()->on && own().m_moves_as == MovesAs::kUsual, "with the beam let go too early the block stays");
+        if (who().place.angles().y > 1.5f && since < 60) return false;
+        check(since >= 38 && since <= 40, "for 0.15 seconds more she looks to the block, whatever the stick says, and only then turns round");
         push(0, 0);
         return true;
     }},
@@ -302,4 +303,4 @@ const std::vector<Part>& parts() { return kParts; }
 void each_step() {}
 }  // namespace
 
-int main() { return play("grapple-in-play", 3600, 26); }
+int main() { return play("grapple-in-play", 3600, 27); }
