@@ -311,6 +311,7 @@ void MapView::draw_names(gfx::Renderer& renderer, const ViewRect& at, int height
 
 void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) const {
     if ((!is_open() && !shows_small_ && !shows_in_pause_) || !g_minimap || !g_minimap->m_shown) return;
+    if (!is_open() && !shows_in_pause_ && !plays()) return;   // a scene that has just begun: this is seen before the next step
     const auto* const loaded = dynamic_cast<const resource::GraphicsResource*>(file_);
     const Texture* const texture = loaded && loaded->texture_file() ? loaded->texture_file()->texture() : nullptr;
     if (!texture) return;

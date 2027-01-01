@@ -182,11 +182,21 @@ struct Visor {
         name(kEdge, kUpperHeight + 44, names.beam, moves.beam_name, kLong, mixed(moves.core, white, 0.25f), true);
     }
 
+    // Grows out between the four while the button is held that ends them all.
+    void ends_all(Point middle) const {
+        constexpr float kAcross = 54, kDown = 45;
+        canvas.part("abilities");
+        for (const float way : {-1.0f, 1.0f})
+            canvas.stroke({{middle.x - kAcross * has.ends_all, middle.y - way * kDown * has.ends_all}, {middle.x + kAcross * has.ends_all, middle.y + way * kDown * has.ends_all}}, 10, tint_of(set.low, has.abilities_seen), false, true);
+    }
+
     void cross() const {
         constexpr Point kPlaces[] = {{0, -kCrossDown}, {-kCrossAcross, 0}, {kCrossAcross, 0}, {0, kCrossDown}};
+        const Point middle{kCross.x + moves.cross.x, kCross.y + moves.cross.y};
+        if (has.ends_all > 0) ends_all(middle);
         for (size_t i = 0; i < has.abilities.size(); ++i) {
             const HudValues::Ability& its = has.abilities[i];
-            const Point at{kCross.x + kPlaces[i].x, kCross.y + kPlaces[i].y};
+            const Point at{middle.x + kPlaces[i].x, middle.y + kPlaces[i].y};
             const float larger = 1 + 0.15f * moves.starts[i], chosen = moves.chosen[i];
             const Line outline = hexagon(at, kCrossSign * larger);
             const float seen = has.abilities_seen;
@@ -234,18 +244,19 @@ struct Visor {
         }
     }
 
-    void lower(float lower_seen, float upper_seen, const auto& put) const {
+    void lower(float left, const auto& put) const {
         const bool has_cross = has.abilities_seen > 0;
         const float x = has_cross ? kInfo : kInfoAlone;
         const auto [wide, height] = lower_size(has);
-        put(lower_seen);
+        put(has.lower_seen * left);
         canvas.part("");
         canvas.pane(0, -height, wide, height, ground, {{0, 0.7f}, {0.6f, 0.45f}, {1, 0}}, 70);
         canvas.part("lower line");
         canvas.bar(0, 0, wide - 76, kThin, white.faded(0.7f)), canvas.bar(0, 0, 110, kThick, white);
         metroids(x), dna(x);
-        name(x - 24, -16, names.ability, moves.ability_name, wide - 76 - x + 24, tint_of(set.chosen), false);
-        put(upper_seen);                          // the cross is in the original's upper panel
+        put(has.lower_seen);                      // what she just chose can be read in a fight too
+        name(x - 24, -16, names.ability, moves.ability_name, wide - 76 - x + 24, tint_of(set.chosen), left < 1);
+        put(has.upper_seen * left);               // the cross is in the original's upper panel
         if (has_cross) cross();
     }
 };
@@ -259,7 +270,7 @@ void draw_visor(Canvas& canvas, const HudValues& values, const Moves& moves, con
     const float aside = at.left + moved(moves.both.x), below = moved(moves.both.y);
     canvas.put(aside + moved(moves.upper.x), std::max(float(view.y), at.top + below + moved(moves.upper.y)), at.scale, values.upper_seen * left.upper);
     if (values.upper_seen > 0) visor.upper();
-    visor.lower(values.lower_seen * left.lower, values.upper_seen * left.lower, [&](float seen) { canvas.put(aside, at.bottom + below, at.scale, seen); });
+    visor.lower(left.lower, [&](float seen) { canvas.put(aside, at.bottom + below, at.scale, seen); });
 }
 
 GiveWayTo give_way_to(const Moves& moves) { return {{.samus = moves.low <= 0, .fighters = false}, {.samus = true, .fighters = true}}; }

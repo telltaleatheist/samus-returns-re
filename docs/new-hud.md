@@ -9,7 +9,7 @@ What Samus has, drawn by us in two corners of the view, and a small map in a thi
 | | missiles, Super Missiles, Power Bombs, only those that she can have. The kind that a shot would use up is bright; a number is yellow when she has all that she can carry | the same |
 | | Aeion, with what was just used up in red, once she has an ability; its whole length is the most that she can have | the same |
 | | the Reserve Tanks that she has, each at the right of what it fills, full or empty | the HUD's signs of them |
-| lower left | the cross of the abilities, once she has one: at the top the Scan Pulse, at the left the Lightning Armor, at the right the Beam Burst, below the Phase Drift. The chosen one is filled in yellow while it is ready, one that is on in its own color | the cross's own colors |
+| lower left | the cross of the abilities, once she has one: at the top the Scan Pulse, at the left the Lightning Armor, at the right the Beam Burst, below the Phase Drift. The chosen one is filled in yellow while it is ready, one that is on in its own color. While the button is held that ends them all, a red cross grows out between them, as there | the cross's own colors |
 | | the Metroid's sign and how many are left | the sign's own colors and lights ([radar.md](radar.md)) |
 | | the DNA that she carries, and while a seal is in use its places: as many as it wants, those filled that have got one | the menu's numbers |
 
@@ -29,6 +29,7 @@ It goes by the game's steps, 30 a second, and stands still while the game's time
 | the core breathes, and its ring turns | always | 2 for a breath |
 | a light runs through the bar of Aeion | always, while there is some | one each 5 |
 | the energy turns red and shakes | a hit, as in the original; it shakes by none that the original doesn't shake at | 0.5, the original's |
+| the cross of the abilities shakes | a blow takes them from her, as in the original | 0.5, the original's |
 | a red trail stays behind in the energy's bar, and then follows | energy is lost | 0.35, and then quickly |
 | a tank breaks off in two halves; one fills from below | the number passes a hundred | 0.6, 0.5 |
 | the core flashes | a shot of the beam | 0.25 |
@@ -40,13 +41,29 @@ It goes by the game's steps, 30 a second, and stands still while the game's time
 | all corners stay behind a little, 7 units at most | she runs, jumps or falls | |
 | the lower corner goes up, and down again after it | a lesson's window is at the bottom | |
 
-- **The names** are in the game's language: an ability's is the game's own text, a beam's is ours (`game.HUD_BEAM_...` in `shared/strings.csv`), as the game only has sentences about those. One with a letter that our font lacks isn't shown, as an ability's in Japanese.
+- **The names** are in the game's language: an ability's is the game's own text, a beam's is ours (`game.HUD_BEAM_...` in `shared/strings.csv`), as the game only has sentences about those. It is in capitals, those of Greek and Russian too, and without the mark `#G#` that the Spanish name of the Lightning Armor ends with in the game's file.
+  One with a letter that our font lacks isn't shown, as an ability's in Japanese, which the US copy can't be played in anyway ([texts.md](texts.md), "A language without its fonts"). With a table of the player's own, letters that the font lacks come from the same free font as in the game's texts ([texts.md](texts.md), "Letters that the game never had"), as high and as thick as the others.
+- **An ability's name doesn't dim** with its corner: it is there for two seconds, as she chose it, and often in a fight. It has a dark ground of its own then.
 - **`motion`** (`src/upgrades/hud/motion.h`) sees how the values change from one step to the next and says how far each part is moved; `visor` draws it so. It knows nothing of the game.
 - **The alarm** (0x16A0A8) is the original's sound below 50 energy, with a second one below 25. Both files have 6,561 samples at 16,000 a second and are begun again at once, so a tone comes every 0.41 seconds. The HUD counts from when the energy goes below 50,
   and its red is at its fullest in the middle of a tone, where that is the loudest; between two it stays a little red. It doesn't ask the sound player where it is, so the two can be some hundredths of a second apart. The original shows nothing for little energy ([menus.md](menus.md), "Steady harm").
 - **A beam that was found in a scene** has its name shown once the HUD is back. Not so after another game was loaded.
 - **Without motion** the digits are red with little energy and don't pulse. The red of a hit still comes and goes, a name is there or isn't, and the lower corner is at once above a lesson's window.
 - **After a menu, a scene or a loaded game** everything is where it belongs at once: what changed meanwhile isn't shown as if it happened now.
+
+## What the 3DS's HUD has and this hasn't
+
+| there | here |
+|---|---|
+| the buttons for the beams and missiles that she could touch | only what she fires now, in the core. What a touch did is on buttons ([one-view.md](one-view.md)) |
+| the small button for the pause menu | START does it |
+| the seal's sign with "4 / 8" | a place for each DNA that it wants |
+| the flares of the numbers as they grow, and the Aeion bar's pulse and flare while it fills | the numbers count as there, and are yellow at the most; the bar grows as there |
+| an Aeion bar that gets longer with her most | the bar is always as long, and full is her most |
+| the light beside the DNA while she takes some out of a Metroid | the sign grows and shines at each |
+| a life bar of a boss | there is none there either, as far as the HUD's code is known ([menus.md](menus.md), "The HUD") |
+
+Two things are as on the 3DS though they may look wrong: as she dies the number stays at what she had before the last hit, and during a scene that can be skipped the corners go by themselves, in others at once.
 
 ## The small map
 
@@ -62,7 +79,7 @@ With the new HUD the map in the upper right corner ([map-view.md](map-view.md)) 
 With the new HUD the words on the whole map are in its letters too: what lies under the cursor, the lines that name the buttons, the list of the pins, and the names while a Teleport Station is chosen. So they are smooth at any size, where the game's font was made for the 3DS's small screen.
 
 - **The buttons' signs** are shapes of ours (`src/upgrades/hud/words.cpp`): a disc with A, B, X, Y or one of PlayStation's four, a longer one with L or R, the D-pad's cross, and a disc with four arrows for the stick, whose plain disc in the game's font would look like the circle's here. Any other button is named by letters, as ever.
-- **A line with a letter that our font lacks** stays in the game's font, the whole of it, as every line in Japanese.
+- **A line with a letter that our font lacks** stays in the game's font, the whole of it, as every line in Japanese. With a table of the player's own that isn't so for the letters that the free font has, such as Greek and Russian ones.
 - **The map's own squares and signs,** and the pins' pictures, are the game's.
 - A line is as high as in the game's font and mostly shorter. Without the new HUD, and over the pause menu, all is in the game's font.
 

@@ -18,6 +18,19 @@ enum Sign : char16_t {
 // In heights of a capital.
 constexpr float kRadius = 0.72f, kShoulder = 2.1f, kBeside = 0.1f;
 
+// Of the letters of Europe's languages. Greek capitals have no accents.
+char32_t capital(char16_t c) {
+    const auto in = [c](char16_t first, char16_t last) { return c >= first && c <= last; };
+    // of y with two dots, dotless i, final sigma and the Greek vowels with an accent
+    static constexpr std::u16string_view kSmall = u"\u00FF\u0131\u03C2\u03AC\u03AD\u03AE\u03AF\u03CC\u03CD\u03CE", kLarge = u"\u0178I\u03A3\u0391\u0395\u0397\u0399\u039F\u03A5\u03A9";
+    if (const size_t at = kSmall.find(c); at != kSmall.npos) return kLarge[at];
+    if (in(u'a', u'z') || (in(0xE0, 0xFE) && c != 0xF7) || in(0x3B1, 0x3CB) || in(0x430, 0x44F)) return c - 0x20;
+    if (in(0x450, 0x45F)) return c - 0x50;
+    if (in(0x139, 0x148) || in(0x179, 0x17E)) return c % 2 ? c : c - 1;          // in pairs, the capital first
+    if (in(0x100, 0x137) || in(0x14A, 0x177) || in(0x218, 0x21B) || in(0x48A, 0x4BF) || in(0x4D0, 0x52F) || in(0x1EA0, 0x1EFF)) return c & ~1;
+    return c;
+}
+
 bool is_sign(char16_t c) { return c == kSignR || (c >= kSignL && c <= kSignStick) || (c >= kCross && c <= kTriangle); }
 float width_of_sign(char16_t c) { return (c == kSignL || c == kSignR ? kShoulder : 2 * kRadius) + 2 * kBeside; }
 
@@ -77,6 +90,16 @@ float write_line(Canvas& canvas, float x, float y, float capital, std::u16string
 
 float width_of_line(Canvas& canvas, float capital, std::u16string_view line, Weight weight) {
     return go_along(line, 0, capital, [](char16_t, float) {}, [&](const std::u32string& piece, float at) { return at + canvas.width_of(capital, piece, weight); });
+}
+
+std::u32string name_in_capitals(std::u16string_view name) {
+    std::u32string all;
+    for (size_t i = 0; i < name.size(); ++i) {
+        if (const size_t end = name[i] == u'#' ? name.find(u'#', i + 1) : name.npos; end != name.npos) i = end;
+        else all += capital(name[i]);
+    }
+    while (all.ends_with(U' ')) all.pop_back();
+    return all;
 }
 
 }  // namespace msr::hud

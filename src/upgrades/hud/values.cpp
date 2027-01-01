@@ -20,7 +20,9 @@
 #include "game/menus/effects.h"
 #include "game/menus/tutorial_window.h"
 #include "game/text/texts.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/world/gun_component.h"
+#include "upgrades/hud/words.h"
 
 namespace msr::hud {
 
@@ -47,8 +49,15 @@ Tint tint(const CDisplayObject* part) {
 }
 int whole(float number) { return crt::to_s32(std::floor(number + 0.5f)); }
 
+float shakes_for(CDisplayObject* part) {
+    const auto* const shake = part ? static_cast<const ShakeEffect*>(part->effect(ShakeEffect::kName)) : nullptr;
+    return shake && !shake->is_over() ? shake->m_time : -1;
+}
+
 void read_abilities(const CHUD& hud, const CEntity& player, HudValues& out) {
     const CAbilityComponent* const part = abilities_of(player);
+    if (const auto& its = CTunableAbilityComponent::s_tunable; part && std::ranges::count_if(part->m_abilities, [](const auto& each) { return each->is_unlocked(); }) > 1)   // as the original's cross grows
+        out.ends_all = std::clamp((part->m_button_seconds - its.hold_to_start_deactivating_all) / (its.hold_to_complete_deactivating_all - its.hold_to_start_deactivating_all), 0.0f, 1.0f);
     for (size_t i = 0; part && i < out.abilities.size(); ++i) {
         const CAbility* const its = part->ability(StringId(kAbilities[i]));
         const auto* const sign = hud.m_ability_signs[i].m_parts.get();
@@ -63,16 +72,6 @@ void read_abilities(const CHUD& hud, const CEntity& player, HudValues& out) {
         }
         if (to.is_on) to.glow = tint(part_of<CDisplayObject>(sign, "FX_Static")).a;
     }
-}
-
-char32_t capital(char16_t c) {
-    const bool is_small = (c >= u'a' && c <= u'z') || (c >= 0xE0 && c <= 0xFE && c != 0xF7);
-    return is_small ? char32_t(c - 0x20) : c == 0x153 ? 0x152 : char32_t(c);
-}
-std::u32string in_capitals(const std::u16string& text) {
-    std::u32string all;
-    for (const char16_t c : text) all += capital(c);
-    return all;
 }
 
 template <class T>
@@ -98,7 +97,7 @@ HudValues read_hud() {
     out.energy = std::max(all, 0) % 100, out.tanks = std::max(all, 0) / 100;
     out.most_tanks = std::clamp((whole(menu->m_energy.m_most) - 99) / 100, 0, int(menu->m_energy_tanks.size()));
     out.energy_color = tint(energy);
-    if (const auto* const shake = energy ? static_cast<const ShakeEffect*>(energy->effect(ShakeEffect::kName)) : nullptr; shake && !shake->is_over()) out.shakes_for = shake->m_time;
+    out.shakes_for = shakes_for(energy);
 
     const auto* const guns = samus ? dynamic_cast<const CGunComponent*>(samus->way(Way::kGun)) : nullptr;
     const auto* const here = dynamic_cast<const CGunComponent*>(player->way(Way::kGun));   // as the ball she has Power Bombs in hand
@@ -120,6 +119,7 @@ HudValues read_hud() {
     for (size_t i = 0; i < order.size(); ++i) out.reserve[i] = {menu->m_tank_signs[size_t(order[i])].m_is_there, menu->m_tank_signs[size_t(order[i])].m_is_full};
 
     out.abilities_seen = seen_in(menu->m_abilities.get());
+    out.abilities_shake_for = shakes_for(menu->m_abilities.get());
     read_abilities(*hud, *player, out);
 
     out.metroids = whole(menu->m_metroids.m_shown);
@@ -138,8 +138,8 @@ std::u32string name_of(Beam beam) {
     if (!text::g_own_text || !text::g_texts) return {};
     const char* const key = kBeamTexts[size_t(beam)];
     const std::u16string own = text::g_own_text(key, text::g_texts->language());
-    return in_capitals(own.empty() ? text::g_own_text(key, text::kEnglish) : own);
+    return name_in_capitals(own.empty() ? text::g_own_text(key, text::kEnglish) : own);
 }
-std::u32string name_of_ability(size_t which) { return in_capitals(text::g_texts ? text::g_texts->find(StringId(kAbilityTexts[which])) : std::u16string()); }
+std::u32string name_of_ability(size_t which) { return name_in_capitals(text::g_texts ? text::g_texts->find(StringId(kAbilityTexts[which])) : std::u16string()); }
 
 }  // namespace msr::hud

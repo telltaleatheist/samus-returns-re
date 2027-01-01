@@ -2,16 +2,20 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <tuple>
 #include <vector>
 
+#include "game/text/more_letters.h"
+
 namespace msr::hud {
 
-// Two .ttf files.
+// Two .ttf files, and who draws a letter that they lack, if anyone does.
 struct FontFiles {
     std::vector<uint8_t> bold, medium;
+    std::function<bool(char16_t which, const text::LetterLike& like, text::DrawnLetter* out)> more{};
 };
 
 enum class Weight { kBold, kMedium };
@@ -30,7 +34,7 @@ public:
     Letters& operator=(const Letters&) = delete;
 
     bool is_ready() const;                                   // both files are fonts
-    bool has(char32_t which) const;                          // both fonts have it
+    bool has(char32_t which) const;                          // both fonts have it, or `more` draws it
     int size_for(Weight weight, float capital) const;        // at which a capital letter is that high, in pixels
     // One that the font lacks is its empty box.
     const Letter& letter(Weight weight, int size, char32_t which);
@@ -50,7 +54,12 @@ private:
     bool find_room(int width, int height, int* x, int* y);
 
     struct Font;
+    bool is_in_fonts(char32_t which) const;
+    bool draw_more(const Font& font, int size, char32_t which, text::DrawnLetter* out) const;
+    void keep(Letter& its, int width, int height, const std::vector<uint8_t>& covered);
     std::unique_ptr<Font> fonts_[2];
+    std::function<bool(char16_t, const text::LetterLike&, text::DrawnLetter*)> more_;
+    mutable std::map<char32_t, bool> has_more_;              // those that were asked for and aren't in the fonts
     std::map<std::tuple<Weight, int, char32_t>, Letter> made_;
     std::vector<uint8_t> sheet_;
     int side_ = 0, row_y_ = 0, row_height_ = 0, row_x_ = 0, picture_height_ = 0;

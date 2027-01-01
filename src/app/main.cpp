@@ -401,7 +401,7 @@ int main(int argc, char** argv) {
         std::unique_ptr<msr::hud::NewHud> new_hud;
         if (window && settings.view.one && settings.view.new_hud) {
             const auto font = [](bool body) { return rekit::sdl::theme_font(rekit::sdl::Theme{}, body); };   // the setup kit's letters
-            new_hud = std::make_unique<msr::hud::NewHud>(msr::hud::FontFiles{font(false), font(true)}, settings.new_hud);
+            new_hud = std::make_unique<msr::hud::NewHud>(msr::hud::FontFiles{font(false), font(true), msr::text::g_draw_letter}, settings.new_hud);
             if (!new_hud->is_ready()) {
                 say(stderr, {"hud.no_letters", {}});
                 new_hud.reset();

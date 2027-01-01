@@ -35,6 +35,8 @@ struct HudValues {
     };
     float abilities_seen = 0;
     std::array<Ability, 4> abilities;           // at the top, the left, the right, below
+    float ends_all = 0;                         // 0 to 1, how long the button has been held that ends them all
+    float abilities_shake_for = -1;             // as shakes_for, by a blow that takes them from her
     int metroids = 0;
     float detector_still = 1;                   // how much of its color at rest is left
     Tint detector{1, 1, 1, 0}, detector_light{1, 1, 1, 0};   // over that, and the light behind it

@@ -89,11 +89,11 @@ void Motion::follow(const HudValues& now) {
     const bool leaps = std::abs(across) > kLeaps || std::abs(up) > kLeaps;
     const auto wanted = [&](float speed) { return leaps ? 0 : std::clamp(speed / kRunsAt, -1.0f, 1.0f) * kFarthest; };
     near(drift_.x, -wanted(across), 4), near(drift_.y, wanted(up) * 0.6f, 4);
-    moves_.both = drift_, moves_.upper = {};
-    if (now.shakes_for >= 0 && now.shakes_for < kShakes) {
-        const float left = 1 - now.shakes_for / kShakes;
-        moves_.upper = {left * 10 * std::sin(70 * now.shakes_for + 1), left * 4 * std::cos(55 * now.shakes_for)};
-    }
+    const auto shaken = [](float since) {
+        const float left = 1 - since / kShakes;
+        return since >= 0 && left > 0 ? Point{left * 10 * std::sin(70 * since + 1), left * 4 * std::cos(55 * since)} : Point{};
+    };
+    moves_.both = drift_, moves_.upper = shaken(now.shakes_for), moves_.cross = shaken(now.abilities_shake_for);
 }
 
 // Names come and go and the corner makes room for a lesson, also where nothing moves: at once then.

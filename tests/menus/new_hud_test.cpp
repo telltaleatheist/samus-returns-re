@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <ranges>
 #include <set>
@@ -14,6 +15,7 @@
 #include "rekit/sdl/theme.h"
 #include "upgrades/hud/visor.h"
 #include "upgrades/hud/words.h"
+#include "upgrades/more_letters.h"
 
 using namespace msr;
 using namespace msr::hud;
@@ -58,6 +60,7 @@ void nothing_overlaps(Canvas& canvas, const View& view, int size, const HudValue
     NewHudSettings settings;
     settings.size = size;
     const Corners corners = corners_of(values, moves, settings, float(view.width) / float(view.height));
+    const float line = std::max(2.0f, 2 * unit_of(settings, view.height));     // half of one may lie outside
     Moves rests = moves;
     rests.both = rests.upper = {};
     canvas.begin(view.height);
@@ -68,7 +71,7 @@ void nothing_overlaps(Canvas& canvas, const View& view, int size, const HudValue
         const Box whole = a.top < float(view.y) + float(view.height) / 2 ? corners.upper : corners.lower;
         const auto x = [&](float share) { return float(view.x) + share * float(view.width); };
         const auto y = [&](float share) { return float(view.y) + share * float(view.height); };
-        check(a.left >= x(whole.left) - 2 && a.right <= x(whole.right) + 2 && a.top >= y(whole.top) - 2 && a.bottom <= y(whole.bottom) + 2, std::string(each.name) + " is in the corner that gives way, at " + std::to_string(size) + " and " + std::to_string(view.height));
+        check(a.left >= x(whole.left) - line && a.right <= x(whole.right) + line && a.top >= y(whole.top) - line && a.bottom <= y(whole.bottom) + line, std::string(each.name) + " is in the corner that gives way, at " + std::to_string(size) + " and " + std::to_string(view.height));
     }
     canvas.begin(view.height);
     draw_visor(canvas, values, moves, {U"Beam", U"Something rather long to say here"}, settings, view);
@@ -107,10 +110,13 @@ void moves_and_rests() {
     check(hit.trail == 99 && hit.breaks[1] > 0 && hit.breaks[0] == 0 && hit.upper.x != 0 && hit.kicks[0] > 0 && hit.dna > 0 && hit.flash > 0 && hit.beam_name > 0 && hit.ability_name > 0 && hit.lift > 0 && hit.lift < 1 && hit.chosen[2] > 0, "a hit, a tank less, another beam, a missile, DNA, another ability and a lesson are seen");
     steps(20, false);
     check(std::memcmp(&hit, &motion.moves(), sizeof hit) == 0, "a pause holds it still");
-    now.shakes_for = -1, now.lesson_top = 0;
+    now.abilities_shake_for = 0.1f;
+    steps(1);
+    check(hit.cross.x == 0 && motion.moves().cross.x != 0 && motion.moves().cross.x == motion.moves().upper.x, "the cross of the abilities shakes by a blow that takes them, and by no other");
+    now.shakes_for = now.abilities_shake_for = -1, now.lesson_top = 0;
     steps(150);
     const Moves rest = motion.moves();
-    check(rest.trail <= 90 && rest.breaks[1] == 0 && rest.upper.x == 0 && rest.kicks[0] == 0 && rest.dna == 0 && rest.flash == 0 && rest.beam_name == 0 && rest.ability_name == 0 && rest.lift < 0.01f && rest.chosen[0] < 0.01f, "after a while it rests");
+    check(rest.trail <= 90 && rest.breaks[1] == 0 && rest.upper.x == 0 && rest.cross.x == 0 && rest.kicks[0] == 0 && rest.dna == 0 && rest.flash == 0 && rest.beam_name == 0 && rest.ability_name == 0 && rest.lift < 0.01f && rest.chosen[0] < 0.01f, "after a while it rests");
     now.tanks = 2;
     steps(2);
     check(motion.moves().fills[1] > 0, "a tank that is filled is seen");
@@ -195,8 +201,40 @@ void words_in_line(const Letters& letters, Canvas& canvas) {
         check(std::fabs(ends - 100 - width_of_line(canvas, capital, line)) < 1 && all.left >= 100 && all.right <= ends + 1, "a line is as long as it says");
     }
     const auto seen = [&](char16_t sign) { return covered(canvas, [&] { write_line(canvas, 100, 200, 100, {&sign, 1}, Tint{}, Tint{1, 1, 1, 0.5f}); }); };
-const double disc = 3.14159 * 72 * 72;
+    const double disc = 3.14159 * 72 * 72;
     for (const char16_t each : {u'\u2637', u'\uE040', u'\uE041', u'\uE042', u'\uE043'}) check(seen(each) > disc * 1.02 && seen(each) < disc * 1.2, "what is on the sign " + std::to_string(each) + " is drawn over its disc: " + std::to_string(seen(each) / disc));
+}
+
+// The names for a moment: in capitals, with letters that only the other font has once a player's table asks for it, and readable while their corner is dimmed.
+void names_for_a_moment(Canvas& canvas) {
+    check(name_in_capitals(u"blindaje el\u00E9ctrico #G#") == U"BLINDAJE EL\u00C9CTRICO" && name_in_capitals(u"no. # 1") == U"NO. # 1", "a mark of the game's isn't shown, a lone # is");
+    check(name_in_capitals(u"\u017C\u00F3\u0142w \u010D\u013A\u0148 \u0131\u0219 \u00FF\u00DF\u00F7") == U"\u017B\u00D3\u0141W \u010C\u0139\u0147 I\u0218 \u0178\u00DF\u00F7", "Latin letters become capitals");
+    check(name_in_capitals(u"\u03AC\u03B3\u03C2\u03CE \u0451\u0436\u044F\u0491\u0457 \u0139\u0416") == U"\u0391\u0393\u03A3\u03A9 \u0401\u0416\u042F\u0490\u0407 \u0139\u0416", "and so do Greek and Cyrillic ones");
+
+    const rekit::sdl::Theme theme;
+    Letters more({rekit::sdl::theme_font(theme, false), rekit::sdl::theme_font(theme, true), draw_more_letter});
+    check(more.has(U'\u0416') && more.has(U'A') && !more.has(U'\u30B5') && can_write(more, u"\u0416 \u03A9"), "with the other font there are Cyrillic and Greek letters, and still no Japanese ones");
+    for (const int size : {20, 60}) {
+        const Letter own = more.letter(Weight::kBold, size, U'H'), other = more.letter(Weight::kBold, size, U'\u0416');
+        check(std::abs(own.height - other.height) <= 1 && std::abs(own.top - other.top) <= 1 && other.advance > float(other.width) * 0.8f, "one of them is as high as the font's own and stands on the line");
+    }
+
+    Moves moves;
+    moves.ability_name = 1;
+    const auto seen = [&](const Names& names, float share) {
+        return covered(canvas, [&] { draw_visor(canvas, given(99, 1, 1, 10, 1, true, 0), moves, names, NewHudSettings{.size = 150}, {0, 0, 400, 400}, {1, share}); });
+    };
+    const double bright = seen({U"", U"ARMOR"}, 1) - seen({}, 1), dimmed = seen({U"", U"ARMOR"}, 0.35f) - seen({}, 0.35f);
+    check(bright > 0 && dimmed >= bright, "an ability's name doesn't dim with its corner");
+
+    HudValues held = given(99, 1, 1, 10, 1, true, 0);
+    double before = 0;
+    for (const float share : {0.0f, 0.3f, 1.0f}) {
+        held.ends_all = share;
+        const double all = covered(canvas, [&] { draw_visor(canvas, held, Moves{}, {}, NewHudSettings{}, {0, 0, 400, 400}); });
+        check(all > before + 1, "the red cross grows as the button is held");
+        before = all;
+    }
 }
 
 }  // namespace
@@ -212,7 +250,7 @@ int main() {
     Moves farthest{.both = {-7, 4.2f}, .upper = {-10, -4}, .lift = 1, .lesson_top = 0.83f, .beam_name = 1, .ability_name = 1};
     farthest.fills.fill(0.5f), farthest.chosen.fill(1);
     for (const View& view : {View{0, 0, 1278, 720}, View{1, 0, 2558, 1440}, View{160, 30, 1000, 600}})
-        for (const int size : {60, 80, 100})
+        for (const int size : {60, 80, 140})
             for (const int energy : {0, 7, 11, 99})
                 for (const int most : {0, 1, 5, 10})
                     for (const int wants : {0, 4, 10}) for (const Moves& moves : {Moves{}, farthest}) nothing_overlaps(canvas, view, size, given(energy, most / 2, most, most > 5 ? 250 : 24, most > 5 ? 3 : most > 1 ? 2 : 1, most > 0, wants), moves);
@@ -236,6 +274,7 @@ int main() {
     near(covered(canvas, [&] { canvas.fill({{100, 100}, {200, 100}, {150, 130}, {200, 200}, {100, 200}}, Tint{}); }), 7500, "a shape with a notch");
 
     words_in_line(letters, canvas);
+    names_for_a_moment(canvas);
 
     // A letter that the font lacks is seen all the same, and a full sheet begins anew with the next picture.
     const Letter unknown = letters.letter(Weight::kBold, 40, U'\u3042');

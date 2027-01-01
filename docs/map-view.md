@@ -24,7 +24,7 @@ Places and sizes are settings, `[map]` in [config.md](config.md). They are in pe
 | the picture goes black, or is | no | no |
 | she is dead | yes, until the picture goes black | no |
 
-A cutscene that isn't ported is passed over within one step, and hides the small one for that step.
+A cutscene that isn't ported is passed over within one step, and hides the small one for that step. The small one is gone with the first picture of a scene.
 
 **The whole one holds the game still.** The main loop asks for no frame of the game until it is closed: no step, no time, no sound that begins. Its own button closes it, and so does B, which goes back in the menus.
 What was pressed while it was open isn't shown to the game until it is let go and pressed again, so the B that closes it is no jump. What the game knew as held before and is still held goes on: a charge isn't let go. The sticks count at once

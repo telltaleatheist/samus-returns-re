@@ -17,6 +17,7 @@ Tint core_color(const HudValues& values, const NewHudSettings& settings);
 // As it is made here nothing moves. Shares go from 1, when it happens, to 0, lengths are in the design's units.
 struct Moves {
     Point both, upper;                        // how far the corners are from their places, and the upper one besides
+    Point cross;                              // and the cross of the abilities
     float lift = 0, lesson_top = 0;           // 0 to 1: the lower corner is above a lesson's window, whose upper edge is there, in parts of the view
     float turn = 0;                           // of the core's ring
     float breath = 0, flash = 0;              // the core's: how much larger than at rest; a shot
