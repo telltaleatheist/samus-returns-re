@@ -8,6 +8,20 @@ namespace {
 constexpr uint32_t kFlies = 600, kAtEdge = kFlies + 200, kAway = kAtEdge + 100;
 constexpr int kSmallBehind = 40;
 
+// How much the draws cover of the corner that a frame cuts off.
+struct Cut : gfx::Renderer {
+    float farthest = -1e9f;
+    bool has_frame = false;
+    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override {
+        const float wide = float(settings.viewport.width), high = float(settings.viewport.height);
+        const auto& place = settings.inputs[0];
+        for (uint32_t i = 0; i < draw.count; ++i) {
+            const auto* const at = reinterpret_cast<const float*>(static_cast<const uint8_t*>(place.data) + size_t(static_cast<const uint16_t*>(draw.indices)[i]) * place.stride);
+            farthest = std::max(farthest, (at[0] + 1) / 2 * wide + (1 - at[1]) / 2 * high - wide - high);   // pixels beyond the corner
+        }
+    }
+};
+
 // How much there is of the map's ground, of its first square and of her mark: the draws of the small map are its ground, its pictures and its edge.
 struct Looks : gfx::Renderer {
     std::vector<std::pair<float, float>> firsts_and_lasts;
@@ -92,6 +106,11 @@ void at_step(uint32_t frame) {
     }
     if (step >= kAtEdge && step < kAway) it.own->put_at({samus->place.place().x - 300, samus->place.place().y + 200, it.at().z});
     if (step == kAway) {
+        check(is_samus_at({0.3f, 0.2f, 0.7f, 0.9f}) && !is_samus_at({0, 0, 0.1f, 0.1f}), "she is seen in the middle of the view, not in its corner");
+        Cut cut;
+        off->set_small_frame({{0, 0, 0, 1}, 20.0f / 480, [](ViewRect& at, const ViewRect&) { at.x -= 3; }, [&](gfx::Renderer&, const ViewRect& at, int, int, float left) { cut.has_frame = at.x + at.width == 852 - 17 - 3 && left == 1; }});
+        off->draw(cut, {0, 0, 852, 480}, 480);
+        check(cut.has_frame && std::fabs(cut.farthest + 20) < 0.1f, "with a frame of its own the map is moved, and nothing is drawn in the corner that the frame cuts off: " + std::to_string(cut.farthest));
         check(now == 0, "with the Metroid on the other side the map is there again");
         check(off_share == 0, "with 100 in the settings it never gives way");
         const MapView* const own = g_map_view;
@@ -101,4 +120,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(kPut + kAway + 150, 9); }
+int main() { return play(kPut + kAway + 150, 11); }

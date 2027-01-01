@@ -1,5 +1,9 @@
 // Ours: the game's map over its view, for one screen: a small one in a corner while playing, and the whole one on a button, while the game stands still. docs/map-view.md.
 #pragma once
+#include <functional>
+#include <utility>
+
+#include "game/menus/placement.h"
 #include "platform/gfx/draw_settings.h"
 #include "platform/settings/settings.h"
 #include "upgrades/behind_map.h"
@@ -12,6 +16,14 @@ class Resource;
 }
 
 namespace msr {
+
+// Another look of the small one, in place of its own ground and the line around it.
+struct SmallFrame {
+    game::Color ground;                                       // its alpha counts for nothing: the settings say how much it hides
+    float cut = 0;                                            // of its lower right corner, in parts of the view's height
+    std::function<void(ViewRect& at, const ViewRect& view)> move;   // from its place, in pixels, and not out of the view
+    std::function<void(gfx::Renderer& renderer, const ViewRect& at, int view_height, int height, float stays)> draw;
+};
 
 class MapView {
 public:
@@ -31,11 +43,13 @@ public:
     const MapCursor& cursor() const { return cursor_; }       // of the whole one, while it is open
     // Over what is there: `view` is where the game's view lies in a picture of that height.
     void draw(gfx::Renderer& renderer, const ViewRect& view, int height) const;
+    void set_small_frame(SmallFrame frame) { frame_ = std::move(frame); }
 
 private:
     void draw_names(gfx::Renderer& renderer, const ViewRect& at, int height) const;   // which station is chosen, and what the buttons do
 
     MapSettings settings_;
+    SmallFrame frame_;
     StationChoice choice_;
     MapCursor cursor_;
     GivesWay gives_way_;

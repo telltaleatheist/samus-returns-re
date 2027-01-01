@@ -5,6 +5,8 @@ On the 3DS the map is on the lower screen all the time. Here there is one screen
 - **a small one** in the upper right corner while she plays, with the square that she is in in its middle, or on the way to one that the game shows. It is 30 percent of the view wide and 34 high, and shows about 11 by 7 squares, a little larger than on the 3DS;
 - **the whole one** of the level, or of all of it that she knows, in the middle of the view, on the map's button (M, or the gamepad's back button). It gets as large as its place allows, up to `whole_zoom`. The same lies between the bars of the pause menu that START opens, where the 3DS has its map ([one-view.md](one-view.md)); there it comes and goes with the menu, and its own button does nothing; the menu's button for the pins gives it the cursor. It is the map of the area that was chosen on the map of the world, if one was ([menus.md](menus.md), "The map of the world"), and her sign is only on her own.
 
+With the new HUD the small one is smaller and has another frame, by settings of its own: [new-hud.md](new-hud.md), "The small map".
+
 What is on it, where and in which color is the original's ([minimap.md](minimap.md), "How it is drawn"): `map_pictures` says it and `MapView` draws it, with the original's texture. Only the background and the line around it are ours.
 Places and sizes are settings, `[map]` in [config.md](config.md). They are in percent of the view, so they hold for a window of any size. A square is a whole number of pixels wide, so that its lines are all as thick.
 
@@ -69,6 +71,7 @@ As it closes, the map is that of her level again, and she is on it. **Left out:*
 
 - **`map_in_first_level`** plays the first level to a door after its first save station, by buttons alone, and says at each place of the table but a cutscene, another level and her death which of the two maps is there. She doesn't move while the whole one is open, and B doesn't make her jump.
 - **`map_gives_way`** has the first Metroid in play: the map gives way each time it flies behind it, stays so as it moves along the edge, and is as ever once it is away. It also looks at how much of each part is left, at her mark, and at the setting 100.
+- It also has a frame of another look: nothing is drawn in the corner that it cuts off.
 - **`pc_input`** has the buttons that are held as it opens and closes, and the settings.
 - **`minimap_drawing`** compares what is drawn with the original's.
 - Not tested: how it looks. It was looked at in pictures of the first level.

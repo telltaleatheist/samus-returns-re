@@ -11,6 +11,7 @@ namespace msr::hud {
 enum class Beam { kPower, kIce, kWave, kSpazer, kPlasma, kGrapple, kCount };
 
 struct HudValues {
+    bool is_there = false;                      // a game goes on, with a HUD, seen or not
     float upper_seen = 0, lower_seen = 0;       // 0 to 1, of the original's upper and lower panel
     int energy = 0, tanks = 0, most_tanks = 0;  // the last two digits, and the hundreds
     Tint energy_color;                          // red and back after a hit

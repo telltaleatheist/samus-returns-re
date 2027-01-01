@@ -2,7 +2,11 @@
 // Without a graphics card: the triangles are only looked at.
 #include <cmath>
 #include <cstdio>
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <cstring>
+#include <ranges>
 #include <set>
 #include <string>
 #include <string_view>
@@ -38,7 +42,7 @@ struct Covered : gfx::Renderer {
 
 HudValues given(int energy, int tanks, int most, int missiles, int kinds, bool abilities, int wants) {
     HudValues v;
-    v.upper_seen = v.lower_seen = 1;
+    v.is_there = true, v.upper_seen = v.lower_seen = 1;
     v.energy = energy, v.tanks = tanks, v.most_tanks = most, v.metroids = 40, v.dna = 10;
     for (int i = 0; i < kinds; ++i) v.ammo[size_t(i)] = {true, false, i == 1, i == 0 ? missiles : 48};
     for (auto& each : v.reserve) each = {most > 4, tanks > 4};
@@ -52,6 +56,19 @@ HudValues given(int energy, int tanks, int most, int missiles, int kinds, bool a
 void nothing_overlaps(Canvas& canvas, const View& view, int size, const HudValues& values, const Moves& moves) {
     NewHudSettings settings;
     settings.size = size;
+    const Corners corners = corners_of(values, moves, settings, float(view.width) / float(view.height));
+    Moves rests = moves;
+    rests.both = rests.upper = {};
+    canvas.begin(view.height);
+    draw_visor(canvas, values, rests, {}, settings, view);
+    for (const Canvas::Part& each : canvas.parts()) {
+        const Box& a = each.box;
+        if (each.name.empty() || a.right < a.left) continue;
+        const Box whole = a.top < float(view.y) + float(view.height) / 2 ? corners.upper : corners.lower;
+        const auto x = [&](float share) { return float(view.x) + share * float(view.width); };
+        const auto y = [&](float share) { return float(view.y) + share * float(view.height); };
+        check(a.left >= x(whole.left) - 2 && a.right <= x(whole.right) + 2 && a.top >= y(whole.top) - 2 && a.bottom <= y(whole.bottom) + 2, std::string(each.name) + " is in the corner that gives way, at " + std::to_string(size) + " and " + std::to_string(view.height));
+    }
     canvas.begin(view.height);
     draw_visor(canvas, values, moves, {U"Beam", U"Something rather long to say here"}, settings, view);
     const std::string where = std::to_string(view.width) + " by " + std::to_string(view.height) + " at " + std::to_string(size) + ", energy " + std::to_string(values.tanks) + " and " + std::to_string(values.energy) + ": ";
@@ -97,14 +114,46 @@ void moves_and_rests() {
     steps(2);
     check(motion.moves().fills[1] > 0, "a tank that is filled is seen");
 
+    // Little energy: a pulse for each tone of the alarm, 0.41 seconds long, and none with more energy or a full tank.
+    now.tanks = 0, now.energy = 31;
+    steps(5);
+    check(motion.moves().low == 0, "31 isn't little");
+    now.energy = 29;
+    float least = 1, most = 0;
+    int peaks = 0;
+    for (float before = 0, rises = 0; const int i : std::views::iota(0, 123)) {
+        steps(1);
+        const float low = motion.moves().low;
+        peaks += low < before && rises > 0, rises = low - before, before = low;
+        if (i) least = std::min(least, low), most = std::max(most, low);
+    }
+    check(peaks == 10 && least > 0.3f && least < 0.45f && most > 0.95f && most <= 1, "in 4.1 seconds the digits pulse ten times, not " + std::to_string(peaks) + ", and stay red");
+    now.tanks = 1;
+    steps(1);
+    check(motion.moves().low == 0, "with a tank they don't");
+
+    // A beam that she finds in a scene, and one of another game.
+    HudValues unseen = now;
+    unseen.upper_seen = unseen.lower_seen = 0;
+    motion.step(unseen, true);
+    now.beam = Beam::kWave;
+    steps(4);
+    check(motion.moves().beam_name > 0 && motion.moves().flash == 0, "a beam found in a scene has its name shown after it");
+    steps(90);
+    motion.step({}, true);
+    now.beam = Beam::kPower;
+    steps(4);
+    check(motion.moves().beam_name == 0, "another game's doesn't");
+
     settings.motion = false;
+    now.beam = Beam::kPlasma;
     Motion still(settings);
     still.step(now, true);
     now.tanks = 0, now.shakes_for = 0.1f, now.place = {20, 0}, now.beam = Beam::kPower, now.ammo[0].has = 5, now.dna = 12, now.lesson_top = 0.8f;
     still.step(now, true);
-    Moves wanted{.lift = 1, .lesson_top = 0.8f, .core = core_color(now, settings), .beam_name = 1};
+    Moves wanted{.lift = 1, .lesson_top = 0.8f, .core = core_color(now, settings), .beam_name = 1, .low = 1};
     wanted.chosen[2] = 1;
-    check(std::memcmp(&wanted, &still.moves(), sizeof wanted) == 0, "without motion only the name and the place above a lesson come, at once");
+    check(std::memcmp(&wanted, &still.moves(), sizeof wanted) == 0, "without motion only the name, the place above a lesson and the red of little energy come, at once");
 }
 
 double covered(Canvas& canvas, const auto& draw) {
@@ -132,6 +181,14 @@ int main() {
             for (const int energy : {0, 7, 11, 99})
                 for (const int most : {0, 1, 5, 10})
                     for (const int wants : {0, 4, 10}) for (const Moves& moves : {Moves{}, farthest}) nothing_overlaps(canvas, view, size, given(energy, most / 2, most, most > 5 ? 250 : 24, most > 5 ? 3 : most > 1 ? 2 : 1, most > 0, wants), moves);
+
+    for (const int height : {720, 1440}) {
+        const View place{1000, 20, height * 284 / 1000, height * 15 / 100};
+        canvas.begin(height);
+        draw_map_frame(canvas, NewHudSettings{}, height, place, 1);
+        const Box& its = canvas.parts().back().box;
+        check(std::fabs(its.left - 1000) < 1 && std::fabs(its.top - 20) < 1 && std::fabs(its.right - float(1000 + place.width)) < 1 && std::fabs(its.bottom - float(20 + place.height)) < 1, "the map's frame is where the map is");
+    }
 
     moves_and_rests();
 

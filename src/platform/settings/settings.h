@@ -55,8 +55,13 @@ struct NewHudSettings {
     int size = 80;                         // of the design's
     int across = 2, down = 3;              // from the view's left edge, and from its upper and lower one, in percent of its width and height
     bool motion = true;
+    int behind = 35;                       // how much of a corner is left while she or a creature is behind it, in percent
+    int low_energy = 30;                   // without a full tank, and below this, the digits pulse
+    int map_width = 16, map_height = 15;   // of the small map in the upper right corner, in percent of the view: these stand in place of [map]'s
+    int map_zoom = 67;                     // of its squares
+    int map_ground = 50;
     // Red, green and blue, two hexadecimal digits each.
-    uint32_t text = 0xffffff, ground = 0x12081a, tank = 0xff6bd6, aeion = 0xffb52e, aeion_end = 0xfff07a, spent = 0xff4b63, full = 0xffe98a, chosen = 0xffd34d;
+    uint32_t text = 0xffffff, ground = 0x12081a, tank = 0xff6bd6, aeion = 0xffb52e, aeion_end = 0xfff07a, spent = 0xff4b63, full = 0xffe98a, chosen = 0xffd34d, low = 0xff2a3c;
     uint32_t missiles = 0xff8fa0, super_missiles = 0x8dff9a, power_bombs = 0xffd34d, metroids = 0x9fe0ff, dna = 0xc6f24e;
     uint32_t power_beam = 0xffd34d, ice_beam = 0x7fe3ff, wave_beam = 0xc58bff, spazer_beam = 0xff9d4d, plasma_beam = 0x7dff6a, grapple_beam = 0x5ab4ff;
 };

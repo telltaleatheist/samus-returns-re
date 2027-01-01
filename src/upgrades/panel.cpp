@@ -3,7 +3,11 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <iterator>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "game/graphics/texture_units.h"
 
@@ -13,11 +17,33 @@ using namespace game;
 
 void Panel::add(float x, float y, float width, float height, const SpriteFrame& part, const Color& color) {
     if (x >= float(at_.width) || y >= float(at_.height) || x + width <= 0 || y + height <= 0) return;
+    if (cut_ > 0 && x + width + y + height > float(at_.width) + float(at_.height) - cut_) return add_cut(x, y, width, height, part, color);
     const auto first = static_cast<uint16_t>(corners_.size());
     for (const auto& [right, down] : {std::pair{0, 0}, {0, 1}, {1, 0}, {1, 1}})
         corners_.push_back({{(x + float(right) * width) / float(at_.width) * 2 - 1, 1 - (y + float(down) * height) / float(at_.height) * 2},
                             {part.u + float(right) * part.width, part.v + float(down) * part.height}, {color.r, color.g, color.b, color.a}});
     for (const int each : {0, 1, 2, 2, 1, 3}) indices_.push_back(static_cast<uint16_t>(first + each));
+}
+
+// What of it is on the near side of the cut, as a fan of triangles.
+void Panel::add_cut(float x, float y, float width, float height, const SpriteFrame& part, const Color& color) {
+    struct Share { float right, down; };
+    constexpr Share kAround[] = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
+    const auto beyond = [&](const Share& at) { return x + at.right * width + y + at.down * height - (float(at_.width) + float(at_.height) - cut_); };
+    std::vector<Share> left;
+    for (size_t i = 0; i < std::size(kAround); ++i) {
+        const Share a = kAround[i], b = kAround[(i + 1) % std::size(kAround)];
+        const float from = beyond(a), to = beyond(b);
+        if (from <= 0) left.push_back(a);
+        if ((from <= 0) != (to <= 0)) left.push_back({std::lerp(a.right, b.right, from / (from - to)), std::lerp(a.down, b.down, from / (from - to))});
+    }
+    if (left.size() < 3) return;
+    const size_t first = corners_.size();
+    for (const Share& at : left)
+        corners_.push_back({{(x + at.right * width) / float(at_.width) * 2 - 1, 1 - (y + at.down * height) / float(at_.height) * 2},
+                            {part.u + at.right * part.width, part.v + at.down * part.height}, {color.r, color.g, color.b, color.a}});
+    for (size_t i = 2; i < left.size(); ++i)
+        for (const size_t each : {size_t(0), i - 1, i}) indices_.push_back(static_cast<uint16_t>(first + each));
 }
 
 void Panel::draw(gfx::Renderer& renderer, const Texture* texture, int height, bool only_its_alpha, bool is_light) {
@@ -79,9 +105,9 @@ void Panel::add_text(const text::Font& font, std::u16string_view text, float mid
     }
 }
 
-void draw_ground(gfx::Renderer& renderer, const ViewRect& at, float hides, int height) {
-    Panel ground(at);
-    ground.add(0, 0, float(at.width), float(at.height), {}, {kDarkGround.r, kDarkGround.g, kDarkGround.b, hides});
+void draw_ground(gfx::Renderer& renderer, const ViewRect& at, float hides, int height, const Color& color, float cut) {
+    Panel ground(at, cut);
+    ground.add(0, 0, float(at.width), float(at.height), {}, {color.r, color.g, color.b, hides});
     ground.draw(renderer, nullptr, height);
 }
 

@@ -1,6 +1,6 @@
 # The new HUD
 
-What Samus has, drawn by us in two corners of the view in place of the 3DS's parts ([one-view.md](one-view.md)). `[view] new_hud = true` in [config.md](config.md) brings it; without that nothing of it runs. It reads the game and changes nothing there.
+What Samus has, drawn by us in two corners of the view, and a small map in a third, in place of the 3DS's parts ([one-view.md](one-view.md)). `[view] new_hud = true` in [config.md](config.md) brings it; without that nothing of it runs. It reads the game and changes nothing there.
 
 | corner | what | from |
 |---|---|---|
@@ -12,6 +12,8 @@ What Samus has, drawn by us in two corners of the view in place of the 3DS's par
 | lower left | the cross of the abilities, once she has one: at the top the Scan Pulse, at the left the Lightning Armor, at the right the Beam Burst, below the Phase Drift. The chosen one is filled in yellow while it is ready, one that is on in its own color | the cross's own colors |
 | | the Metroid's sign and how many are left | the sign's own colors and lights ([radar.md](radar.md)) |
 | | the DNA that she carries, and while a seal is in use its places: as many as it wants, those filled that have got one | the menu's numbers |
+
+| upper right | the small map, in the same style ("The small map", below) | the game's map |
 
 - **Everything in the upper corner begins at one edge,** and nothing lies over anything else, whatever she has. `new_hud` tests that at several sizes.
 - **Numbers, colors and times are the original's** ([menus.md](menus.md), "The HUD"): they are read each time a picture is made, as they stand in its own HUD then. So a number counts, the energy turns red at a hit, an ability that can't be used blinks and the Metroid's sign pulses as there.
@@ -34,13 +36,29 @@ It goes by the game's steps, 30 a second, and stands still while the game's time
 | the core's color glides to the next one, and the beam's name stands below the corner | another beam | 2.2 for the name |
 | the yellow glides to another ability, which grows for a moment, and its name stands below the DNA | another one is chosen | 2.2 for the name |
 | the DNA's sign, or a place of the seal, grows and shines | one more | 0.8 |
-| both corners stay behind a little, 7 units at most | she runs, jumps or falls | |
+| the digits pulse in red | no full tank is left and less than 30 energy (`low_energy`) | 0.41, one tone of the game's alarm |
+| all corners stay behind a little, 7 units at most | she runs, jumps or falls | |
 | the lower corner goes up, and down again after it | a lesson's window is at the bottom | |
 
 - **The names** are in the game's language: an ability's is the game's own text, a beam's is ours (`game.HUD_BEAM_...` in `shared/strings.csv`), as the game only has sentences about those. One with a letter that our font lacks isn't shown, as an ability's in Japanese.
 - **`motion`** (`src/upgrades/hud/motion.h`) sees how the values change from one step to the next and says how far each part is moved; `visor` draws it so. It knows nothing of the game.
-- **Without motion** the red of a hit still comes and goes, a name is there or isn't, and the lower corner is at once above a lesson's window.
+- **The alarm** (0x16A0A8) is the original's sound below 50 energy, with a second one below 25. Both files have 6,561 samples at 16,000 a second and are begun again at once, so a tone comes every 0.41 seconds. The HUD counts from when the energy goes below 50,
+  and its red is at its fullest in the middle of a tone, where that is the loudest; between two it stays a little red. It doesn't ask the sound player where it is, so the two can be some hundredths of a second apart. The original shows nothing for little energy ([menus.md](menus.md), "Steady harm").
+- **A beam that was found in a scene** has its name shown once the HUD is back. Not so after another game was loaded.
+- **Without motion** the digits are red with little energy and don't pulse. The red of a hit still comes and goes, a name is there or isn't, and the lower corner is at once above a lesson's window.
 - **After a menu, a scene or a loaded game** everything is where it belongs at once: what changed meanwhile isn't shown as if it happened now.
+
+## The small map
+
+With the new HUD the map in the upper right corner ([map-view.md](map-view.md)) is smaller: 16 percent of the view wide and 15 high, about 10 by 5 squares, where the other one is 30 by 34. Its frame, with the cut corner, and its ground are the HUD's, and it is as far from the view's edges. It moves with the other corners.
+
+- **What is in it** is as ever the game's own, with its texture, and so are when it is there, where its middle is and that the map's button opens the whole one. It never grows.
+- **Its settings** are `map_width`, `map_height`, `map_zoom` and `map_ground` in `[new_hud]`. They are apart from `[map]`, as a settings file that was written before has that one's values in it. `[map] small = false` takes it away here too. They don't change with `size`.
+- **The squares' size:** 67 percent of the 3DS's 10 points is 20 pixels at 720 lines and 40 at 1440. Smaller ones, 50 percent, show more, but signs of 15 pixels at 720; larger ones, 85 percent, show only 8 by 4 squares.
+
+## When something is behind it
+
+A corner goes down to 35 percent (`behind`) while Samus or a creature that fights her is behind it, and comes back after: by the same rule as the small map ([map-view.md](map-view.md), "When a creature is behind it"), each corner for itself. The map only does so for a creature, as ever. Counted over five pieces of the game, a corner did so about 1 to 8 times a minute, and was dimmed for 3 to 29 percent of the time, the most in a part with many creatures.
 
 ## How it is drawn
 

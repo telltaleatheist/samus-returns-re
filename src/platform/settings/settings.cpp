@@ -77,7 +77,7 @@ constexpr const char* kViewSection =
 constexpr const char* kNewHudTable = "new_hud";
 constexpr const char* kNewHudSection =
     "\n"
-    "# The new display of what Samus has, with new_hud = true above: energy, weapons and Aeion in the upper left corner, abilities, Metroids and DNA in the lower left one.\n"
+    "# The new display of what Samus has, with new_hud = true above: energy, weapons and Aeion in the upper left corner, abilities, Metroids and DNA in the lower left one, and a small map in the upper right one.\n"
     "[new_hud]\n"
     "# false: nothing in it moves. The red of a hit stays.\n"
     "motion = true\n";
@@ -205,6 +205,12 @@ constexpr struct {
     {"size", "How large it is, in percent.", &NewHudSettings::size, 40, 150},
     {"across", "How far it is from the view's left edge, in percent of its width.", &NewHudSettings::across, 0, 50},
     {"down", "How far it is from the view's upper edge, and from its lower one, in percent of its height.", &NewHudSettings::down, 0, 30},
+    {"behind", "How much of a corner is left while you or a creature that fights you is behind it, in percent; of the small map only for a creature. 100: it never gives way.", &NewHudSettings::behind, 0, 100},
+    {"low_energy", "Without a full Energy Tank and with less energy than this, the two digits pulse in red. 0: they never do.", &NewHudSettings::low_energy, 0, 99},
+    {"map_width", "The small map beside it, in the upper right corner: these stand in place of [map]'s small_width and the like. How wide it is, in percent of the view's width.", &NewHudSettings::map_width, 5, 100},
+    {"map_height", "How high it is, in percent of the view's height.", &NewHudSettings::map_height, 5, 100},
+    {"map_zoom", "How large its squares are, in percent of those on the 3DS.", &NewHudSettings::map_zoom, 25, 400},
+    {"map_ground", "How much its background hides of the game, in percent.", &NewHudSettings::map_ground, 0, 100},
 };
 constexpr struct {
     const char* name;
@@ -219,6 +225,7 @@ constexpr struct {
     {"spent", "What was just used up of it.", &NewHudSettings::spent},
     {"full", "The number of missiles or Power Bombs when she has all that she can carry.", &NewHudSettings::full},
     {"chosen", "The ability that the button starts.", &NewHudSettings::chosen},
+    {"low", "The two digits with little energy.", &NewHudSettings::low},
     {"missiles", "The signs of what she fires, and of what is counted below.", &NewHudSettings::missiles},
     {"super_missiles", "", &NewHudSettings::super_missiles},
     {"power_bombs", "", &NewHudSettings::power_bombs},

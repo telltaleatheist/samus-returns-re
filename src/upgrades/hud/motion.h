@@ -2,6 +2,7 @@
 #pragma once
 #include <array>
 #include <cstddef>
+#include <optional>
 
 #include "platform/settings/settings.h"
 #include "upgrades/hud/values.h"
@@ -28,6 +29,7 @@ struct Moves {
     std::array<float, 4> starts{};            // an ability is chosen or goes on
     float dna = 0, place = 0;                 // one more that she carries, and one more in the seal
     float beam_name = 0, ability_name = 0;    // how much is seen of them
+    float low = 0;                            // how red the digits are, as she has little energy left
 };
 
 class Motion {
@@ -43,15 +45,18 @@ private:
     void see_changes(const HudValues& now);
     void follow(const HudValues& now);
     void make_room(const HudValues& now);
+    void warn(const HudValues& now);
 
     const NewHudSettings& settings_;
     HudValues before_;
     bool has_before_ = false;
+    std::optional<Beam> last_beam_;           // that was in her hand when this was last seen in this game
     Moves moves_;
     float seconds_ = 0;                       // for what goes around; begins anew after a while
     float trail_ = 0, trail_waits_ = 0;       // all of her energy, hundreds too
     Point drift_;
     float beam_name_ = 0, ability_name_ = 0;  // seconds left
+    float alarm_ = -1;                        // seconds since the game's alarm began; below 0: it is silent
 };
 
 }  // namespace msr::hud

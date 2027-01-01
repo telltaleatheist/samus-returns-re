@@ -18,6 +18,21 @@ struct Names {
     std::u32string beam, ability;   // what is in her hand, and the ability that is chosen
 };
 
-void draw_visor(Canvas& canvas, const HudValues& values, const Moves& moves, const Names& names, const NewHudSettings& settings, const View& view);
+struct Shares {
+    float upper = 1, lower = 1;     // how much is left of each corner
+};
+
+void draw_visor(Canvas& canvas, const HudValues& values, const Moves& moves, const Names& names, const NewHudSettings& settings, const View& view, const Shares& left = {});
+
+// Where the two corners lie at rest, in parts of a view that is so many times as wide as high.
+struct Corners {
+    Box upper, lower;
+};
+Corners corners_of(const HudValues& values, const Moves& moves, const NewHudSettings& settings, float aspect);
+
+// The frame of the small map in the upper right corner, in the same style.
+constexpr float kMapCut = 26;       // what its lower right corner lacks, in the design's units
+float unit_of(const NewHudSettings& settings, int view_height);    // in pixels
+void draw_map_frame(Canvas& canvas, const NewHudSettings& settings, int view_height, const View& place, float left);
 
 }  // namespace msr::hud

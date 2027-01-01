@@ -20,6 +20,9 @@ constexpr float kNameSeconds = 2.2f, kNameComes = 0.15f, kNameGoes = 0.5f;
 constexpr float kRunsAt = 1000, kFarthest = 7;     // her speed in the game's units a second, and how far the HUD is then
 constexpr float kLeaps = 3000;                     // faster than she ever is: she is somewhere else
 constexpr float kShakes = 0.5f;                    // seconds, the original's
+constexpr int kAlarmBelow = 50;                    // the game's alarm is heard from there on (0x16A0A8)
+constexpr float kAlarmEach = 6561.0f / 16000;      // seconds: its two sounds are both so long, and begin again at once
+constexpr float kLeastRed = 0.35f;                 // between two of its tones
 
 Tint tint_of(uint32_t color) { return {float(color >> 16 & 0xFF) / 255, float(color >> 8 & 0xFF) / 255, float(color & 0xFF) / 255, 1}; }
 void near(float& now, float wanted, float each_second) { now += (wanted - now) * std::min(1.0f, each_second * kStep); }
@@ -104,12 +107,23 @@ void Motion::make_room(const HudValues& now) {
     near(moves_.lift, now.lesson_top > 0 ? 1 : 0, settings_.motion ? 8 : 1 / kStep);
 }
 
+// One pulse for each tone of the alarm, from when that begins: the brightest as the tone is the loudest, in its middle.
+void Motion::warn(const HudValues& now) {
+    const int all = energy_of(now);
+    alarm_ = all < 1 || all >= kAlarmBelow ? -1 : alarm_ < 0 ? 0 : std::fmod(alarm_ + kStep, kAlarmEach);
+    const bool is_low = all > 0 && all < settings_.low_energy;
+    const float tone = std::sin(std::numbers::pi_v<float> * std::max(0.0f, alarm_) / kAlarmEach);
+    moves_.low = !is_low ? 0 : settings_.motion ? std::lerp(kLeastRed, 1.0f, tone * tone) : 1;
+}
+
 void Motion::step(const HudValues& now, bool goes) {
+    if (!now.is_there) last_beam_.reset();
     if (now.upper_seen <= 0 && now.lower_seen <= 0) return void(has_before_ = false);
     if (!has_before_) {
         stand(now);
         moves_.lift = now.lesson_top > 0 ? 1 : 0, moves_.lesson_top = now.lesson_top;
         beam_name_ = ability_name_ = moves_.beam_name = moves_.ability_name = 0;
+        if (last_beam_ && *last_beam_ != now.beam) beam_name_ = kNameSeconds;   // she found it in a scene
     } else if (!goes) {
         return;
     } else {
@@ -117,7 +131,8 @@ void Motion::step(const HudValues& now, bool goes) {
         settings_.motion ? follow(now) : stand(now);
         make_room(now);
     }
-    before_ = now, has_before_ = true;
+    warn(now);
+    before_ = now, has_before_ = true, last_beam_ = now.beam;
 }
 
 }  // namespace msr::hud

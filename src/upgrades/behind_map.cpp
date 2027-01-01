@@ -67,19 +67,26 @@ std::optional<ViewPart> seen_at(const CEntity& its) {
     return part;
 }
 
+bool is_at(const CEntity& its, const ViewPart& part) {
+    const auto seen = seen_at(its);
+    return seen && seen->left < part.right && seen->right > part.left && seen->top < part.bottom && seen->bottom > part.top;
+}
+
 }  // namespace
 
 bool is_fighter_at(const ViewPart& part) {
-    return std::ranges::any_of(game_entities().m_stepped.m_entities, [&](const CEntity* each) {
-        if (!each || !fights_her(*each)) return false;
-        const auto its = seen_at(*each);
-        return its && its->left < part.right && its->right > part.left && its->top < part.bottom && its->bottom > part.top;
-    });
+    return std::ranges::any_of(game_entities().m_stepped.m_entities, [&](const CEntity* each) { return each && fights_her(*each) && is_at(*each, part); });
 }
 
-void GivesWay::step(const ViewPart& map) {
+bool is_samus_at(const ViewPart& part) {
+    const CEntity* const her = game_entities().m_player.get();   // the ball too
+    return her && her->on && is_at(*her, part);
+}
+
+void GivesWay::step(const ViewPart& place, Behind who) {
     const float around = is_behind_ ? kFar : kNear;
-    if (is_fighter_at({map.left - around, map.top - around, map.right + around, map.bottom + around}))
+    const ViewPart near{place.left - around, place.top - around, place.right + around, place.bottom + around};
+    if (is_fighter_at(near) || (who == Behind::kFightersAndSamus && is_samus_at(near)))
         is_behind_ = true, far_ = 0;
     else if (is_behind_ && ++far_ > kWaits)
         is_behind_ = false;

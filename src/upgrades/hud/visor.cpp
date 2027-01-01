@@ -18,6 +18,7 @@ constexpr float kSlant = 0.28f;                   // of bars and tanks: how far 
 
 // The upper corner, from its upper left: the beam's core, and everything else from one edge at its right.
 constexpr float kEdge = 132, kLong = 430, kUpperHeight = 200;
+constexpr float kUpperWidth = kEdge + kLong + 38;     // with the Reserve Tanks
 constexpr Point kCore{57, 95};
 constexpr float kCoreRadius = 66;
 constexpr float kNumberTop = 22, kNumberHeight = 64;
@@ -38,6 +39,24 @@ constexpr int kInRow = 5;                         // of a seal's places
 
 Tint tint_of(uint32_t color, float alpha = 1) {
     return {float(color >> 16 & 0xFF) / 255, float(color >> 8 & 0xFF) / 255, float(color & 0xFF) / 255, alpha};
+}
+
+Point lower_size(const HudValues& has) { return has.abilities_seen > 0 ? Point{610, 250} : Point{350, 212}; }
+
+// Where the corners are at rest: their left edge, the top of the upper one and the bottom line of the lower one, in pixels.
+struct Places {
+    float scale, left, top, bottom;
+};
+Places places_of(const Moves& moves, const NewHudSettings& settings, const View& view) {
+    Places at{};
+    at.scale = unit_of(settings, view.height);
+    at.left = std::round(float(view.x) + float(view.width * settings.across) / 100);
+    const float down = std::round(float(view.height * settings.down) / 100);
+    at.top = float(view.y) + down;
+    const float bottom = float(view.y + view.height) - down - std::round(kThick * at.scale);
+    const float over_lesson = float(view.y) + float(view.height) * moves.lesson_top - 2 * kThick * at.scale;
+    at.bottom = bottom - std::round(std::max(0.0f, bottom - over_lesson) * moves.lift);
+    return at;
 }
 
 struct Visor {
@@ -78,7 +97,7 @@ struct Visor {
         const auto hit = [&](const Tint& c) { return Tint{c.r * has.energy_color.r, c.g * has.energy_color.g, c.b * has.energy_color.b, 1}; };
         const Tint color = hit(white), tank_color = hit(tint_of(set.tank));
         canvas.part("energy");
-        canvas.number(kEdge, kNumberTop + kNumberHeight, kNumberHeight, has.energy, 2, color);
+        canvas.number(kEdge, kNumberTop + kNumberHeight, kNumberHeight, has.energy, 2, mixed(color, tint_of(set.low), moves.low));
         const float from = kEdge + canvas.width_of(kNumberHeight, U"00") + 12, slant = kSlant * kNumberHeight;
         const float tank = std::min(kLargestTank, (kEdge + kLong - slant - from - float(kMostTanks - 1) * kTankGap) / float(kMostTanks));
         canvas.part("tanks");
@@ -217,7 +236,8 @@ struct Visor {
 
     void lower(float lower_seen, float upper_seen, const auto& put) const {
         const bool has_cross = has.abilities_seen > 0;
-        const float x = has_cross ? kInfo : kInfoAlone, height = has_cross ? 250 : 212, wide = has_cross ? 610 : 350;
+        const float x = has_cross ? kInfo : kInfoAlone;
+        const auto [wide, height] = lower_size(has);
         put(lower_seen);
         canvas.part("");
         canvas.pane(0, -height, wide, height, ground, {{0, 0.7f}, {0.6f, 0.45f}, {1, 0}}, 70);
@@ -232,18 +252,36 @@ struct Visor {
 
 }  // namespace
 
-void draw_visor(Canvas& canvas, const HudValues& values, const Moves& moves, const Names& names, const NewHudSettings& settings, const View& view) {
+void draw_visor(Canvas& canvas, const HudValues& values, const Moves& moves, const Names& names, const NewHudSettings& settings, const View& view, const Shares& left) {
     const Visor visor{canvas, values, moves, names, settings};
-    const float scale = float(view.height) / kDesignHeight * float(settings.size) / 100;
-    const float left = std::round(float(view.x) + float(view.width * settings.across) / 100), down = std::round(float(view.height * settings.down) / 100);
-    const auto moved = [&](float units) { return std::round(units * scale); };      // everything of a corner by the same pixels
-    const float aside = left + moved(moves.both.x), below = moved(moves.both.y);
-    canvas.put(aside + moved(moves.upper.x), std::max(float(view.y), float(view.y) + down + below + moved(moves.upper.y)), scale, values.upper_seen);
+    const Places at = places_of(moves, settings, view);
+    const auto moved = [&](float units) { return std::round(units * at.scale); };      // everything of a corner by the same pixels
+    const float aside = at.left + moved(moves.both.x), below = moved(moves.both.y);
+    canvas.put(aside + moved(moves.upper.x), std::max(float(view.y), at.top + below + moved(moves.upper.y)), at.scale, values.upper_seen * left.upper);
     if (values.upper_seen > 0) visor.upper();
-    const float bottom = float(view.y + view.height) - down - std::round(kThick * scale);
-    const float over_lesson = float(view.y) + float(view.height) * moves.lesson_top - 2 * kThick * scale;
-    const float lifted = std::round(std::max(0.0f, bottom - over_lesson) * moves.lift);
-    visor.lower(values.lower_seen, values.upper_seen, [&](float seen) { canvas.put(aside, bottom - lifted + below, scale, seen); });
+    visor.lower(values.lower_seen * left.lower, values.upper_seen * left.lower, [&](float seen) { canvas.put(aside, at.bottom + below, at.scale, seen); });
+}
+
+Corners corners_of(const HudValues& values, const Moves& moves, const NewHudSettings& settings, float aspect) {
+    const View view{0, 0, int(std::lround(kDesignHeight * aspect)), int(kDesignHeight)};
+    const Places at = places_of(moves, settings, view);
+    const auto part = [&](float top, float bottom, float wide) { return Box{at.left / float(view.width), top / float(view.height), (at.left + wide * at.scale) / float(view.width), bottom / float(view.height)}; };
+    const Point lower = lower_size(values);
+    return {part(at.top, at.top + (kUpperHeight + kThin) * at.scale, kUpperWidth), part(at.bottom - lower.y * at.scale, at.bottom + kThick * at.scale, lower.x)};
+}
+
+float unit_of(const NewHudSettings& settings, int view_height) { return float(view_height) / kDesignHeight * float(settings.size) / 100; }
+
+void draw_map_frame(Canvas& canvas, const NewHudSettings& settings, int view_height, const View& place, float left) {
+    const float unit = unit_of(settings, view_height), wide = float(place.width) / unit, high = float(place.height) / unit;
+    const Tint white = tint_of(settings.text), faint = white.faded(0.7f);
+    constexpr float kAcross = 110, kDown = 60;       // of the thick part, in its upper right corner
+    canvas.put(float(place.x), float(place.y), unit, left);
+    canvas.part("map");
+    canvas.bar(0, 0, wide - kAcross, kThin, faint), canvas.bar(0, kThin, kThin, high - kThin, faint), canvas.bar(kThin, high - kThin, wide - kMapCut - kThin, kThin, faint);
+    canvas.bar(wide - kThin, kDown, kThin, high - kMapCut - kDown, faint);
+    canvas.stroke({{wide - kMapCut, high - kThin / 2}, {wide - kThin / 2, high - kMapCut}}, kThin, faint);
+    canvas.bar(wide - kAcross, 0, kAcross, kThick, white), canvas.bar(wide - kThick, kThick, kThick, kDown - kThick, white);
 }
 
 }  // namespace msr::hud

@@ -198,6 +198,7 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
     Vector2 middle{0, 0};
     int solid = 0;
     float stays = 1;                                 // of it all, but her mark
+    const bool is_framed = !is_open() && !shows_in_pause_ && frame_.draw;
     float light = 1;                                 // of its pictures: it is dimmed while the original's lower screen is
     if (is_open() || shows_in_pause_) {
         at = {0, 0, part_of(view.width, settings_.whole_width), part_of(view.height, settings_.whole_height)};
@@ -227,12 +228,14 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
         stays = 1 - gives_way_.share() * (1 - float(settings_.small_behind) / 100);
     }
     if (at.width < 1 || at.height < 1) return;
+    if (is_framed) frame_.move(at, view);
+    const float cut = is_framed ? std::round(frame_.cut * float(view.height)) : 0;
     square = std::max(1.0f, std::floor(square));                     // whole pixels, so that the squares' lines are all as wide
     const float left = std::round(float(at.width) / 2 - middle.x * square), top = std::round(float(at.height) / 2 - middle.y * square);
 
     const bool hers = is_hers(*g_minimap);
-    draw_ground(renderer, at, float(solid) / 100 * stays, height);
-    Panel map(at), plain(at), glow(at);
+    draw_ground(renderer, at, float(solid) / 100 * stays, height, is_framed ? frame_.ground : kDarkGround, cut);
+    Panel map(at, cut), plain(at, cut), glow(at, cut);
     for (const MapPicture& each : map_pictures(*g_minimap, seconds_)) {
         if (each.m_is_her && !hers) continue;
         Color color = each.m_color;
@@ -259,7 +262,7 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
         const float light = 0.6f + 0.4f * std::fabs(std::fmod(seconds_, 1.0f) * 2 - 1);
         cursor_.draw(renderer, at, left + float(cursor_.column()) * square, top + float(data.m_rows - cursor_.row() - 1) * square, square, float(at.height - part_of(at.height, kWordsHeight)), float(part_of(view.height, settings_.list_height)), light, *texture, height);
     }
-    draw_edge(renderer, at, view.height, height, stays);
+    is_framed ? frame_.draw(renderer, at, view.height, height, stays) : draw_edge(renderer, at, view.height, height, stays);
 }
 
 }  // namespace msr

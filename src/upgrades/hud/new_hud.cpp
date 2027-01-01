@@ -1,20 +1,33 @@
 #include "upgrades/hud/new_hud.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <string>
+#include <utility>
 
 #include "game/engine/game_object.h"
+#include "game/graphics/beside_view.h"
 #include "upgrades/hud/values.h"
 
 namespace msr::hud {
 
+namespace {
+
+constexpr float kTopHeight = 240;      // of the 3DS's upper screen
+constexpr int kCutAt = 1080;           // any height: it is asked for as a part of it
+
+}  // namespace
+
 void NewHud::step() {
     const HudValues now = read_hud();
     const float time = game::g_game ? game::g_game->m_game_time : -1;
-    motion_.step(now, time != game_time_);
+    const bool goes = time != game_time_;
+    motion_.step(now, goes);
     game_time_ = time;
+    give_way(now, goes);
     // Not one with a box in it: the font has no Japanese.
     const auto known = [&](std::u32string name) { return std::ranges::all_of(name, [&](char32_t c) { return letters_.has(c); }) ? name : std::u32string(); };
     if (const float seen = motion_.moves().beam_name; seen > 0 && (now.beam != values_.beam || names_.beam.empty())) names_.beam = known(name_of(now.beam));
@@ -25,10 +38,45 @@ void NewHud::step() {
     values_ = now;
 }
 
+// Each corner for what is behind that one alone.
+void NewHud::give_way(const HudValues& now, bool goes) {
+    if (now.upper_seen <= 0 && now.lower_seen <= 0) return upper_gives_way_.forget(), lower_gives_way_.forget();
+    if (!goes || settings_.behind >= 100) return;
+    const Corners at = corners_of(now, motion_.moves(), settings_, float(game::kTopLength) / kTopHeight * game::beside_factor());
+    const auto part = [](const Box& box) { return ViewPart{box.left, box.top, box.right, box.bottom}; };
+    upper_gives_way_.step(part(at.upper), Behind::kFightersAndSamus);
+    lower_gives_way_.step(part(at.lower), Behind::kFightersAndSamus);
+}
+
+MapSettings NewHud::map_settings(MapSettings map) const {
+    map.small_width = settings_.map_width, map.small_height = settings_.map_height, map.small_zoom = settings_.map_zoom, map.small_ground = settings_.map_ground;
+    map.small_across = settings_.across, map.small_down = settings_.down, map.small_behind = settings_.behind;
+    return map;
+}
+
+SmallFrame NewHud::map_frame(std::function<const void*(const Letters& sheet)> keep) {
+    const uint32_t ground = settings_.ground;
+    SmallFrame frame;
+    frame.ground = {float(ground >> 16 & 0xFF) / 255, float(ground >> 8 & 0xFF) / 255, float(ground & 0xFF) / 255, 1};
+    frame.cut = kMapCut * unit_of(settings_, kCutAt) / float(kCutAt);
+    frame.move = [this](ViewRect& at, const ViewRect& view) {
+        const float unit = unit_of(settings_, view.height);
+        at.x = std::clamp(at.x + int(std::round(motion_.moves().both.x * unit)), view.x, std::max(view.x, view.x + view.width - at.width));
+        at.y = std::clamp(at.y + int(std::round(motion_.moves().both.y * unit)), view.y, std::max(view.y, view.y + view.height - at.height));
+    };
+    frame.draw = [this, keep = std::move(keep)](gfx::Renderer& renderer, const ViewRect& at, int view_height, int height, float left) {
+        canvas_.begin(height);
+        draw_map_frame(canvas_, settings_, view_height, {at.x, at.y, at.width, at.height}, left);
+        canvas_.draw(renderer, keep(letters_), at.x, at.y, at.width, at.height);
+    };
+    return frame;
+}
+
 void NewHud::draw(gfx::Renderer& renderer, const View& view, int height, const std::function<const void*(const Letters& sheet)>& keep) {
-    if (values_.upper_seen <= 0 && values_.lower_seen <= 0) return;
+    if (!is_seen()) return;
+    const auto left = [&](const GivesWay& its) { return 1 - its.share() * (1 - float(settings_.behind) / 100); };
     canvas_.begin(height);
-    draw_visor(canvas_, values_, motion_.moves(), names_, settings_, view);
+    draw_visor(canvas_, values_, motion_.moves(), names_, settings_, view, {left(upper_gives_way_), left(lower_gives_way_)});
     canvas_.draw(renderer, keep(letters_), view.x, view.y, view.width, view.height);
 }
 

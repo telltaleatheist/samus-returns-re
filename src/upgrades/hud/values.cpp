@@ -89,6 +89,7 @@ HudValues read_hud() {
     const CHUD* const hud = hud_in_play();
     const CEntity *const player = g_game ? game_entities().m_player.get() : nullptr, *const samus = g_game ? game_entities().m_first_player.get() : nullptr;
     if (!menu || !hud || !player) return out;
+    out.is_there = true;
     const auto parent = [](const CDisplayObject* part) { return part ? part->m_parent : nullptr; };
     CText* const energy = menu->m_energy.m_text.get();
     out.upper_seen = seen_in(parent(energy));
