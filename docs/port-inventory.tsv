@@ -6246,7 +6246,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025655C	4			452	enemies	high	class 007868C0: vtable	src/game/world/gunzoo.h CGunzooAIComponent	gunzoo gunzoo_in_play	00256560
 00256560	824	16		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::renew	ai	
 00256898	152	8		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.cpp CAIComponent::add_idle_path	ai	
-00256930	552	8			enemies	likely	related code 0.93, strength 4.4: callers, neighbors, callees			
+00256930	552	8			enemies	likely	related code 0.93, strength 4.4: callers, neighbors, callees	src/game/world/ai_component.cpp CAIComponent::wait_for_attack	attack_choice omega_fight_in_play ridley_by_buttons	
 00256B58	80				unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::let_attack_go	attack_turns attack_choice	
 00256BA8	44	8			enemies	weak	related code 0.85, strength 3.9: neighbors, callers, shared data	src/game/world/ai_component.cpp CAIComponent::has_hurt		
 00256BD4	4			490	enemies	high	class 00787FE8: vtable			00256BD8
@@ -6287,7 +6287,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00259564	4			900	enemies	high	file 900: between 002592F8 and 00259D98	src/game/world/ai_component.h CAIComponent::met_beam_burst	enemy_life	
 00259568	24			900	enemies	high	file 900: between 002592F8 and 00259D98	src/game/world/ai_component.cpp CAIComponent::met_wall	enemy_contacts	
 00259580	1408	16		900	enemies	high	file 900: between 002592F8 and 00259D98	src/game/world/ai_component.cpp CAIComponent::look_for_target	ai attack_choice	
-00259B00	584	12		900	enemies	high	file 900: between 002592F8 and 00259D98			
+00259B00	584	12		900	enemies	high	file 900: between 002592F8 and 00259D98	src/game/world/ai_component.cpp CAIComponent::wait_for_attack	attack_choice	
 00259D48	80			900	enemies	high	file 900: between 002592F8 and 00259D98	src/game/world/diggernaut_rocks.cpp arena_of	diggernaut_rocks_in_play	
 00259D98	40	4		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.h CAIComponent::use_polygons	ai	
 00259DC0	1412	20		900	enemies	high	file 900: between 00259D98 and 0025B5A8			
@@ -10893,7 +10893,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00371DB8	52			640	enemies	high	file 640: between 00371BE8 and 00371DEC	src/game/world/ai_states.cpp CAIBehaviorTreeState::happened	gamma_004_flees gamma_005_flees gamma_007_flees	
 00371DEC	36			640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.cpp CAIBehaviorTreeState::ends	ai	
 00371E10	56			640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.cpp CAIBehaviorTreeState::step	ai	
-00371E48	128	4		640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.cpp CAIBehaviorTreeState::begins	ai	
+00371E48	128	4		640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.cpp CAIBehaviorTreeState::begins	ai attack_turns	
 00371EC8	32	4		640	enemies	high	class 0078D830: sets its vtable			
 00371EE8	112	8		640	enemies	high	class 0078D830: vtable			
 00371F58	12				enemies	weak	related code 1.00, strength 1.0: neighbors	src/game/world/enemy_movement.cpp CEnemyMovement::stopped_action	enemy_contacts	

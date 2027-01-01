@@ -44,6 +44,8 @@ These are nodes of its tree. The tree asks what it is on and what it was on befo
 
 ## Its bite and its leap
 
+What it chose on the floor and can't begin it gives up after three seconds. Then only the bite or "CLOSEFIRE" has it choose again ([attacks.md](attacks.md#when-it-waits-too-long-for-its-attack-0x256930-0x259b00)).
+
 Each attack says on which surfaces it may begin, and whether it counts among those after which it leaves the surface (0x5A00B0, 0x2FBB8C). These two are for the floor, and need Samus on the ground, not hanging.
 
 **She is within its reach** (0x5A0280) when what she stands on is less than 500 above the arena's floor, or when she is in the air for less than three seconds and neither in a Space Jump's spin nor hanging. Only the bite asks for that.

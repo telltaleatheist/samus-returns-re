@@ -100,7 +100,7 @@ int main() {
             its.entity.ways[size_t(Way::kAIAttack)] = bit(0) ? &its.part : nullptr;
             its.ai.is_enabled = bit(2), its.entity.on = bit(3), its.entity.waits_for_group = bit(4);
             its.entity.group = bit(5) ? reinterpret_cast<ScenarioEntities*>(scenario) : nullptr;
-            its.tree_settings.m_chooses_ahead = bit(8);
+            its.tree_settings.m_chooses_ahead = bit(8), its.tree_settings.m_all_choose = bit(11);
             const auto follows = CCharClassAIComponent::Follows(words.next());
             for (CCharClassAIComponent* const each : {static_cast<CCharClassAIComponent*>(&its.tree_settings), &its.plain_settings})
                 each->m_waits_for_turn = bit(6), each->m_uses_target_place = bit(7), each->m_follows = follows;
@@ -125,6 +125,7 @@ int main() {
             else if (Creature& its = all[words.next()]; what == "on") its.ai.turned_on();
             else if (what == "off") its.ai.turned_off();
             else if (what == "begin") its.ai.begin_play();
+            else if (what == "tree") its.tree.begins(nullptr);
             else if (what == "gives") AttackTurns::give_up(its.entity);
             std::printf("members");
             for (const AttackTurns::Member& each : attack_turns().m_members)

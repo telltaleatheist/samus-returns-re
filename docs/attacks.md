@@ -98,7 +98,7 @@ When several attacks may begin, chance decides (`CAIComponent::choose_attack`). 
 1. **The last attack isn't drawn.** It goes to the end if its preset has a chance at all, so it comes again only when there is no other.
 2. **One is drawn** by how likely each is, and goes to the front. Those before it that have no chance are gone.
 3. **What it did before goes back:** each of its last ten attacks, from the oldest on, goes to the end every second time, also the one just drawn.
-4. If asked for, those whose distance is wrong go behind the others, from middle to middle with both sizes. `CCanAttackCondition` doesn't ask for that, nor does a tree that chooses ahead (0x371BEC); the AI's step does (0x256930, not ported).
+4. If asked for, those whose distance is wrong go behind the others, from middle to middle with both sizes. `CCanAttackCondition` doesn't ask for that, nor does a tree that chooses ahead (0x371BEC); an AI that has waited too long does (0x256930, below).
 
 **How likely a preset is** (0x5BA428) goes by how far off the target is: near, medium or far, by the AI settings' `m_fShortDistance` and `m_fLongDistance`; with neither of the two it is 0. There are three numbers for that, and three more for when the
 creature "abuses" an attack, which is when it waits too long to make the one it chose (`m_fAbuseTime`, 0x256930). The distance isn't the one now, but the one that was last taken by the object at `*0x76F228`
@@ -106,6 +106,8 @@ creature "abuses" an attack, which is when it waits too long to make the one it 
 
 **One that varies** (0x5A1DA8) is asked instead by a Gamma (0x312BE8). With fewer than two that may begin nothing changes. Else one is drawn as above, then the attack made last is taken out for good, and the first in the list that wasn't among
 the last 4 goes to the front; an attack's settings may have another number than 4 (+0x6C), and those with the same name at +0x70 count as one. So the one that was drawn comes only when it hasn't been made lately, or when they all have.
+
+Three bosses put their attacks in an order of their own ([omega.md](omega.md), [diggernaut.md](diggernaut.md), [queen.md](queen.md)).
 
 The gullugg has one attack, which its tree names, so nothing is chosen in play. `CCanAttackCondition` with `m_bUseSuitableAttack` asks for the choice when there is no attack of its name.
 
@@ -120,6 +122,33 @@ creature comes, a level is loaded or the player is put somewhere else, this happ
 4. **One after the other they choose** an attack to come (0x15CBC8), if they have none and none is at play. Only an AI with a behavior tree and +0x11C in its settings chooses then (0x371BEC); a gullugg's hasn't. `CCanAttackCondition` and `CAttackAction` take that one when they name none.
 
 So the order says who chooses first, and that is all: nobody is kept from an attack because another is at one. A creature gives up its turn, and with it the attack that it chose, when that couldn't begin, and each time an attack of its own is over (0x2744D4, 0x274428, 0x256B58). Without that last one a creature with several attacks that goes by a tree could be left with one that its next stage doesn't have.
+
+**All choose at once as a tree begins** if the settings ask for it (+0x11D, in 0x371E48). Of all creatures only an Omega does (0x3EBF84). So it has its first attack chosen in the very step in which its tree begins, and not up to 0.2 seconds later.
+
+**Behind after a scene.** While a cutscene plays the time goes on and nobody chooses. Afterward they choose in every step until all of it is made up for (0x27498C): after Ridley's scene for the second stage that lasted eight seconds (seen in ours).
+
+## When it waits too long for its attack (0x256930, 0x259B00)
+
+What is chosen can't always begin: she is too far off, or the tree isn't there yet. In each step of its AI (`CAIComponent::wait_for_attack`) a creature counts for how long it has had an attack chosen. When that is as long as the attack's preset says (`m_fAbuseTime`) and none is at play, it chooses again.
+
+- **The time** is that of its own steps, so less of it passes while Phase Drift slows it. It goes on while an attack plays, while it staggers, while an action has the tag "Ignore AI", and under ice, which stops only its movement. It stops only with its AI: when that is off, or the creature sleeps.
+- **Only a step that finds nothing chosen sets it back to 0.** Neither choosing does, nor beginning an attack, nor changing the state. Usually there is such a step between two attacks. But while all choose in every step (above) there is none, so the second attack after such a scene may be given up at once. Seen with Ridley: four swipes in a row, each given up in the step in which it was chosen, and each time his ball of fire came.
+- **It chooses among all that may begin now.** The one that it waited for isn't shut out and may come again, if it can begin. How likely each is goes by the three numbers for that (`m_fAbuseShortDistanceProb` and the two like it). Its target counts as far off as it is to the side alone, without one as 0. Those with a wrong distance go behind the others.
+- **The one it takes may wait as long as it likes:** it chooses anew only once, until that one is made or let go.
+- **If none may begin** it lets go of the one it had and gives up its turn. With the next choosing, within 0.2 seconds, all begins anew.
+- **Random numbers** are drawn as for every choice: one, and one more for each of its last ten that may begin. Without any that may begin none is drawn.
+
+**Who has such a time:** the Omega, the Zeta and Ridley, whose presets are set in code. No file of the game names it. For all others it is -1, which is never.
+
+| | seconds |
+|---|---|
+| Omega | leap 0.5; stream, blast and arc 1; claws, bite, tail, beating the floor and pool 3; slap 5 |
+| Zeta | bite, leap, "CLOSEFIRE", "GROUNDFIREBURST" 3; none for those of the wall and the ceiling |
+| Ridley | tail pricks (both) and stomp 1; all others 2 |
+
+Of the Zeta's four only the bite and "CLOSEFIRE" have a chance at all once it has waited, and only from near by and the middle. Without one of those two it takes none.
+
+**How often it comes** (ours, in the tests' fights): four times in each of three fights with the first Omega; eight times in one with Ridley; once in four short ones with a Zeta. Of these 21 times another attack was taken 12 times, the same twice, and none 7 times.
 
 ## The gullugg's dive (0x7864E4)
 
@@ -470,7 +499,6 @@ While a Metroid drains her she strikes nobody ([larva.md](larva.md)).
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it.
 - That a wall ends the charge of a moto, or a stronger one, that doesn't keep to its path (in 0x5A9018).
 - Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; that a script (0x23E20C) and a cutscene (0x1BA3F4) have all choose; and that a creature gives up its turn when its preset changes (0x257F68, 0x2570F0).
-- That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that, and none of the Diggernaut's has it. Three bosses put their attacks in an order of their own ([omega.md](omega.md), [diggernaut.md](diggernaut.md), [queen.md](queen.md)).
 - In 0x5B9784: planes that the target must be in front of (+0x8C) and room behind (+0x48, 0x5DE3A4).
 - Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).

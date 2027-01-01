@@ -100,6 +100,8 @@ Each belongs to the air or the ground, by a number in its settings, and to some 
 2. In the second stage the grab, if it may come and he hasn't made one (+0xAD0); in the third the sweep of fire, the same way (+0xAD1). The grab's settings turn it off in the second stage, so there this rule finds nothing.
 3. In the second stage, near its end (`m_fStage2ForceTailSweepLife` of life more than the third needs), a tail sweep, if she is to his left and the last attack wasn't one. It is meant to be forced once (+0xB24), and never is: the original takes the third stage's share (0.543) of the life that he has now, not of the most that he can have, so only some 2,200 or less would do, and the third stage begins at some 10,000 of his 18,400.
 
+**When he waits too long** for the one that he chose, one second for the tail pricks and the stomp and two for all others, he chooses anew ([attacks.md](attacks.md#when-it-waits-too-long-for-its-attack-0x256930-0x259b00)). So a swipe that she is too far off for becomes a ball of fire (seen).
+
 **Two are forced from his step** once he has turned round three times since his last attack (+0x810) and she is within 300 to a side of him: a take-off when he is on foot, a stomp when he flies and she is 200 or more below him.
 
 **The stomp** has a rule of its own (0x5B2BE0). In the second and third stage it doesn't come when she is more than 600 from both ends of his room: there it only comes forced, after his three turns. Nor does it come while she runs, until she has stood for a tenth of a second, or in a Space Jump.

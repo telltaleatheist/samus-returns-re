@@ -9,6 +9,7 @@
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/attack.h"
+#include "game/world/attack_turns.h"
 #include "game/world/entity.h"
 #include "game/world/life_component.h"
 
@@ -86,6 +87,9 @@ void CAIBehaviorTreeState::prepare() {
 void CAIBehaviorTreeState::begins(CAIBaseState* before) {
     CAIState::begins(before);
     if (m_tree) m_tree->begin();
+    const auto* const ai = dynamic_cast<const CAIComponent*>(m_entity->way(Way::kAI));
+    const auto* const its = ai ? dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(ai->own()) : nullptr;
+    if (its && its->m_chooses_ahead && its->m_all_choose) attack_turns().choose();
 }
 
 void CAIBehaviorTreeState::step(float delta) {

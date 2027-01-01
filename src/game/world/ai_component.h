@@ -141,7 +141,7 @@ class CCharClassBehaviorTreeAIComponent : public CCharClassAIComponent {
     void after_reading() override;                                             // @ 0x00438520
 
     bool m_chooses_ahead = false;                    // +0x11C, its state chooses the next attack before the tree asks; no name in the file
-    // +0x11D not kept, 1 byte: that all choose when the state begins. An Omega asks for it (0x003EBF84)
+    bool m_all_choose = false;                       // +0x11D, when its state begins, all who wait for a turn choose at once; only an Omega asks for it
     StringId m_tree;                                 // +0x120, the file's path
 };
 
@@ -264,6 +264,8 @@ class CAIComponent : public CComponent,        // +0x00
     // The attack that it chose isn't to come any more: it is given up, or it was at play and is over. vtable +0x98. @ 0x00256B58
     virtual void let_attack_go(bool given_up = true);
     bool keeps_attack() const;                                       // or is it let go when none is at play. @ 0x0017FEA4
+    // Counts how long it waits for the attack that it chose, and after that one's m_abuse_time chooses again. @ 0x00256930, and 0x00259B00 for the other
+    void wait_for_attack(float delta);
     // It chooses an attack to come if it has none and none is at play. Whether it did. @ 0x0015CBC8
     bool choose_ahead();
     float rank(float distance) const;                                // among those that wait for a turn: the least goes first. @ 0x0017FF20
@@ -357,7 +359,9 @@ class CAIComponent : public CComponent,        // +0x00
     AIStateMachine* m_states = nullptr;              // +0x1BC, its own
     int32_t m_preset = 0;                            // +0x1C0, of the attack it is at
     CAttack* m_chosen = nullptr;                     // +0x1C4, the attack that is to come next
-    // +0x1C8 not kept, 12 bytes: how long it has waited to make that one, and whether it began (0x00256930)
+    bool m_is_other = false;                         // +0x1C8, that one came in place of another that it waited for too long
+    float m_waited = 0;                              // +0x1CC, seconds since it chose, the time at play included; taken back only by a step that finds none chosen
+    // +0x1D0 not kept, 1 byte: whether that one began, which nothing found reads
     float m1D4 = 0;                                  // +0x1D4, seconds left in which its rank is multiplied by the next; nothing ported sets it
     float m1D8 = 0;                                  // +0x1D8
     List<AttackDone> m_done;                         // +0x1DC, its last ten attacks, there the last first, here the last at the end

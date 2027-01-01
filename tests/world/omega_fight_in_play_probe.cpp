@@ -16,6 +16,17 @@ uint32_t fills = 0, fired = 0, strikes = 0, holds_of_it = 0;
 const std::set<std::string> kAll{"CLAW", "BITE", "CRUSHINGJUMP", "SLAP", "TAIL", "PLASMASTREAM", "PLASMAFRONT", "PLASMAARC", "EARTHQUAKE", "PLASMAPOOL"};
 bool has_all() { return std::ranges::all_of(kAll, [](const std::string& each) { return came.contains(each); }); }
 
+// Steps in which it still waits for the first attack that it chose after that one's time is up; and the longest that it waited for one.
+uint32_t overdue = 0;
+float longest = 0;
+void look_at_waiting(const Omega& it) {
+    const auto* const attacks = dynamic_cast<const CAIAttackComponent*>(it.own->way(Way::kAIAttack));
+    if (!it.ai->m_chosen || it.ai->m_is_other || attacks->m_attacks) return;
+    const auto* const preset = dynamic_cast<const CAttackPreset_Default*>(it.ai->m_chosen->preset(it.ai->m_preset));
+    if (!preset || preset->m_abuse_time < 0) return;
+    longest = std::max(longest, it.ai->m_waited), overdue += it.ai->m_waited >= preset->m_abuse_time;
+}
+
 // What she does in this step.
 std::vector<SDL_Scancode> plays_on(const Omega& it, uint32_t since) {
     static uint32_t struck = 0;
@@ -52,7 +63,7 @@ const Part kParts[] = {
         const Omega it = omega();
         static bool broke = false, back = false, second = false;
         if (since == 0) life_of(her())->set_most(kTanks), life_of(her())->set_life(kTanks, false), came.clear(), did.clear();
-        look(since);
+        look(since), look_at_waiting(it);
         if (energy() < kLow && !grab_of(*it.own)->is_in_grab()) life_of(her())->set_life(kTanks, false), ++fills;
         if (amount("ITEM_WEAPON_MISSILE_CURRENT") < 20) dynamic_cast<CInventoryComponent*>(her().way(Way::kInventory))->set(StringId("ITEM_WEAPON_MISSILE_CURRENT"), 200.0f), std::puts("  more missiles");
         static bool held = false;
@@ -82,6 +93,8 @@ const Part kParts[] = {
         check(broke && back && second, "its shell breaks and comes back once, and it goes over to its second way to fight");
         check(did.contains("angry"), "it gets angry");
         check(was_green && is_red && was_lit, "it turns from green to red as it loses its life, and flashes as it is hurt");
+        std::printf("  the longest that it waited for an attack it chose: %.2f seconds\n", double(longest));
+        check(longest > 1 && overdue == 0, "it never waits for an attack past that one's time");
         check(strikes > 0 && holds_of_it > 0, "she strikes a bite back, and holds it");
         return true;
     }},
@@ -104,5 +117,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on), void(&bites), void(&after_tail);
-    return play(24000, 10);
+    return play(24000, 11);
 }

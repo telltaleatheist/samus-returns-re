@@ -84,7 +84,7 @@ void CCharClassOmegaAIComponent::declare(Declare<CCharClassOmegaAIComponent>& d)
 
 void CCharClassOmegaAIComponent::after_reading() {
     CCharClassBossAIComponent::after_reading();
-    m_chooses_ahead = true;
+    m_chooses_ahead = m_all_choose = true;
 }
 
 void CCharClassOmegaAIComponent::name_death_cameras() {

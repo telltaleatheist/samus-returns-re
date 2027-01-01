@@ -22,7 +22,7 @@ It has two ways to fight: the second once it has less than 0.66 of its life (0x3
 
 ## What it attacks with from near by
 
-All that follows is for both ways to fight (0x3ECA98). Which one comes is chosen as for any creature ([attacks.md](attacks.md), "Which attack comes next"). Between two it waits up to half a second. The distances are to the side, and her size comes on top.
+All that follows is for both ways to fight (0x3ECA98). Which one comes is chosen as for any creature ([attacks.md](attacks.md), "Which attack comes next"). Between two it waits up to half a second. If it can't begin the one that it chose it takes another or none after half a second to five, by which one it is ([attacks.md](attacks.md#when-it-waits-too-long-for-its-attack-0x256930-0x259b00)). The distances are to the side, and her size comes on top.
 
 | | from | up to | when |
 |---|---|---|---|

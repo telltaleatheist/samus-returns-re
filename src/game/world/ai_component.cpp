@@ -301,7 +301,7 @@ void CAIComponent::begin_play() {
 }
 
 void CAIComponent::let_attack_go(bool /*given_up*/) {
-    if (m_chosen && dynamic_cast<const CAttackPreset_Default*>(m_chosen->preset(m_preset))) m_chosen = nullptr;
+    if (m_chosen && dynamic_cast<const CAttackPreset_Default*>(m_chosen->preset(m_preset))) m_chosen = nullptr, m_is_other = false;
 }
 
 bool CAIComponent::keeps_attack() const {
@@ -314,7 +314,28 @@ bool CAIComponent::choose_ahead() {
     if (m_chosen || (part && part->m_attacks) || !m_states) return false;
     const auto* const state = dynamic_cast<const CAIState*>(m_states->m_now.get());
     m_chosen = state ? state->choose_attack() : nullptr;
+    if (m_chosen) m_is_other = false;
     return m_chosen;
+}
+
+// The same one may come again. The one it takes may wait for as long as it does. The target's distance counts only to the side. docs/attacks.md, "When it waits too long for its attack"
+void CAIComponent::wait_for_attack(float delta) {
+    if (!m_chosen) {
+        m_waited = 0;
+        return;
+    }
+    m_waited = canonical(m_waited + delta);
+    const auto* const part = dynamic_cast<const CAIAttackComponent*>(entity->way(Way::kAIAttack));
+    if (!m_own || !m_chosen->m_its || m_is_other || !part || part->m_attacks) return;
+    const auto* const preset = dynamic_cast<const CAttackPreset_Default*>(m_chosen->preset(m_preset));
+    if (!preset || !(preset->m_abuse_time >= 0) || !(m_waited >= preset->m_abuse_time)) return;
+    const CEntity* const target = target_of(*entity);
+    AttackAsked asked{.m_own = entity, .m_abused = true, .m_done = &m_done};
+    asked.m_far = asked.m_near = target ? std::fabs(canonical(target->place.place().x - entity->place.place().x)) : 0;
+    CAttack* const other = choose_attack(asked, true);
+    AttackAsked anywhere{.m_own = entity, .m_done = &m_done};
+    if (other && find_attacks(anywhere, m_preset) && std::find(anywhere.m_may.begin(), anywhere.m_may.end(), other) != anywhere.m_may.end()) m_chosen = other, m_is_other = true;
+    else AttackTurns::give_up(*entity);
 }
 
 float CAIComponent::distance_for_attacks(const CEntity& target) const {
@@ -1040,7 +1061,6 @@ void CAIComponent::died(const Hit& /*hit*/) {
     effects->end_and_let_go(kName);
 }
 
-// Left out: its attacks (0x00256930).
 void CAIComponent::step(float delta) {
     if (!is_enabled || !entity || !entity->on || !entity->in_play() || !m_own) return;
     count_down(&m8C4, delta);
@@ -1068,6 +1088,7 @@ void CAIComponent::step(float delta) {
     }
     if (m_ignored != was_ignored) ignored_changed();
     next_preset();
+    wait_for_attack(delta);
 
     m_target_side = -1;
     look_for_target(&m_reached, &m_target_there, &m_target_side);

@@ -92,7 +92,6 @@ class CAIIdleState : public CAIState {
 };
 
 // Goes through the creature's behavior tree. vtable 0x006D472C
-// Left out: that all who wait for a turn choose when one begins (in 0x00371E48, with its settings' +0x11D).
 class CAIBehaviorTreeState : public CAIState {
  public:
     static constexpr uint32_t k3dsSize = 0x3C;

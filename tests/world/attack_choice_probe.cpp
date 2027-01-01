@@ -144,7 +144,7 @@ int main() {
             preset.m_enabled = words.next(), preset.m_least_pause = words.real(), preset.m_most_pause = words.real(), preset.m_again_after = words.real();
             preset.m_player_is = words.next(), preset.m_minds_distance = words.next();
             for (float* const each : {&preset.m_near, &preset.m_medium, &preset.m_far, &preset.m_abused_near, &preset.m_abused_medium, &preset.m_abused_far}) *each = words.real();
-            preset.m_looks_to_target = words.next(), preset.m_looks_away = words.next();
+            preset.m_looks_to_target = words.next(), preset.m_looks_away = words.next(), preset.m_abuse_time = words.real();
         } else if (what == "ai") {
             CAIComponent& ai = now->ai;
             ai.m_forced_attack = words.name();
@@ -260,6 +260,16 @@ int main() {
         } else if (what == "chooses") {
             const uint32_t chosen = words.next();
             now->ai.m_chosen = chosen ? &now->attacks[chosen - 1] : nullptr;
+        } else if (what == "waits") {
+            const uint32_t chosen = words.next();
+            now->ai.m_chosen = chosen ? &now->attacks[chosen - 1] : nullptr;
+            now->ai.m_is_other = words.next(), now->ai.m_waited = words.real();
+        } else if (what == "goes on") {
+            now->part.m_attacks = words.next(), now->part.m_attack = nullptr;
+            const float delta = words.real();
+            crt::seed_random(words.next());
+            now->ai.wait_for_attack(delta);
+            std::printf("waits for %d %d %x next %x\n", now->ai.m_chosen ? int(now->ai.m_chosen - now->attacks) + 1 : 0, now->ai.m_is_other, bits(now->ai.m_waited), uint32_t(crt::random()));
         } else if (what == "cancel") {
             CCheckCancelAttackOrderAction node;
             node.m_entity = &entity, node.m_minds_look = words.next();
