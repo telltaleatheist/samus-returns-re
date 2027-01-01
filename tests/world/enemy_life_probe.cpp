@@ -19,6 +19,8 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
+#include "game/lua/lua_state.h"
+#include "game/lua/script_garbage.h"
 #include "game/tunables/enemy_tunables.h"
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
@@ -35,6 +37,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
 #include "game/world/player_info.h"
+#include "game/world/script_component.h"
 #include "sounds_noted.h"
 
 using namespace msr;
@@ -161,6 +164,16 @@ int main() {
     entity.ways[size_t(Way::kModelUpdater)] = &looks;
     std::unique_ptr<Told> part;
     SoundsNoted sounds;
+    lua_State* const L = lua::g_state = luaL_newstate();
+    lua_createtable(L, 0, 0);
+    for (const char* const each : {"LaunchDamageSound", "OnDead"}) {
+        lua_pushstring(L, each);
+        lua_pushcclosure(L, [](lua_State* in) { return std::printf("script %s\n", lua_tostring(in, lua_upvalueindex(1))), 0; }, 1);
+        lua_setfield(L, -2, each);
+    }
+    lua_setfield(L, LUA_GLOBALSINDEX, "Its");
+    CScriptComponent script;
+    script.entity = &entity, script.m_name = String("Its");
     CCharClassAbilityComponent abilities;
     CAbilityComponent hers_are;
     abilities.name = StringId("ABILITY"), abilities.m_kill_effect = StringId("kill effect"), abilities.m_kill_sound = StringId("kill.wav");
@@ -191,6 +204,7 @@ int main() {
             const uint32_t how = words.next();
             entity.ways[size_t(Way::kCollision)] = how & 1 ? &colliders : nullptr;
             entity.ways[size_t(Way::kAudio)] = &sounds;
+            entity.ways[size_t(Way::kScript)] = how & 2048 ? &script : nullptr;
             hers_are.settings = how & 1024 ? &abilities : nullptr;
             its_moves = how & 128 ? static_cast<CCharacterMovement*>(&side_moves) : &any_moves;
             entity.ways[size_t(Way::kMovement)] = how & 2 ? its_moves : nullptr;

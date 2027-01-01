@@ -1,5 +1,5 @@
 // The game itself, without a window, with the hornoads of the first level. She stands past the end of the path of one, and it goes to and fro on it; she stands on the path, and it jumps at her and
-// hurts her; from behind she shoots it, it turns, and dies by her shots. Then she stands between two that share a path: each jumps once she is near enough to it, and neither waits for the other.
+// hurts her; from behind she shoots it, it cries out and turns, and dies by her shots. Then she stands between two that share a path: each jumps once she is near enough to it, and neither waits for the other.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
@@ -25,6 +25,7 @@
 #include "game/graphics/held_model.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/actor_class.h"
 #include "game/world/action_tags.h"
@@ -216,6 +217,8 @@ void dies(uint32_t frame, CEntity& samus, const Hornoad& it) {
         for (const uint64_t key : {kInputStickY, kInputStickYFull}) input->m_listener.take({key, InputEvent::kHeld, 0.0f, y / far});
         if (step >= kFires && (step - kFires) % kEvery < 3) input->m_listener.take({kInputY, static_cast<InputEvent>((step - kFires) % kEvery + 1), 0.0f, 1.0f});
     }
+    if (it.life->life() < life && !hits)
+        check(sounds_heard_of(StringId("actors/hornhoad/hornhoad_impact_01.wav")) || sounds_heard_of(StringId("actors/hornhoad/hornhoad_impact_02.wav")), "hurt, it cries out");
     if (it.life->life() < life) {
         life = it.life->life(), ++hits;
         const bool behind = !it.to_left();
@@ -297,6 +300,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 15 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 15 && !wrong ? 0 : 1;
+    if (right != 16 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 16 && !wrong ? 0 : 1;
 }

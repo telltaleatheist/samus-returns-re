@@ -35,6 +35,7 @@
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 #include "game/world/player_info.h"
+#include "game/world/script_component.h"
 
 namespace msr::game {
 
@@ -159,8 +160,8 @@ void CEnemyLifeComponent::turn_to_who_hit(Hit& hit) {
 }
 
 // Left out: that one with a target part is hurt by the player alone,
-// what the attack of who hit it does when the shield keeps it off (its vtable +0x8C, nothing in all), and what scripts are told: "LaunchDamageSound",
-// and Sound.BlockSound with the shield, which in the game's files plays a sound without a name.
+// what the attack of who hit it does when the shield keeps it off (its vtable +0x8C, nothing in all), and the script's
+// Sound.BlockSound with the shield, which in the game's files plays a sound without a name.
 HitResult CEnemyLifeComponent::hit(Hit& hit) {
     m_is_being_hit = true;
     const HitResult result = take_hit(hit);
@@ -246,6 +247,7 @@ HitResult CEnemyLifeComponent::take_hit(Hit& hit) {
         const float drawn = static_cast<float>(crt::random() & 0x7FFF);
         const float between = canonical(its->m_most_between_sounds - its->m_least_between_sounds);
         m_next_sound = canonical(its->m_least_between_sounds + canonical(between * canonical(drawn * kShare)));
+        if (CScriptComponent* const script = script_of(*entity)) script->call_own("LaunchDamageSound");
     }
     tell_of_burst(false);
     return result;

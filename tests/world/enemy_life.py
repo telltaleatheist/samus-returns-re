@@ -7,8 +7,8 @@ Stood in for: the action's tags (0x1ED38C, 0x5B33F8), the start of an action (0x
 look-up of a tunable number by its name (0x5A4DEC), the next random number (0x103580), the model's colors (0x5E0E30, 0x5860A4), the colliders going out (0x35EF70), whether its
 movement keeps its angles, which only a tag says here, whether its AI's settings say that a hit does no harm, and the inventory's amounts. What its AI hears (0x25BC1C, 0x25BBA0) and the
 values that it keeps are the original's own, as is how it turns (0x363B04, 0x1D7200, 0x1E2360). Left out, as in ours: its AI's next way to attack (0x257F68), its
-target part and who holds it answer; effects (0x1A058C, 0x1EF544, 0x2657FC, 0x5B34D0, 0x18406C), and the flash that all share (0x26694C): for how long; that its ice flashes (0x2F019C), and for how long; what scripts are told
-(0x2C19B8, 0x20F0F0); the list of targets (0x15D4F0, 0x180B24). Stood in for too: what its ice and its shield answer, which `frozen` and `wallfires` have, and whether its movement is a CSideEnemyMovement (0x1EB828). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+target part and who holds it answer; effects (0x1A058C, 0x1EF544, 0x2657FC, 0x5B34D0, 0x18406C), and the flash that all share (0x26694C): for how long; that its ice flashes (0x2F019C), and for how long; Sound.BlockSound
+(0x2C19B8); the list of targets (0x15D4F0, 0x180B24). Stood in for too: what its ice and its shield answer, which `frozen` and `wallfires` have, and whether its movement is a CSideEnemyMovement (0x1EB828). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
 import os
@@ -80,7 +80,7 @@ def ice_flashes():
     return 0
 
 
-NOTHING = (0x257F68, 0x163DE0, 0x173384, 0x2657FC, 0x18406C, 0x2C19B8, 0x20F0F0, 0x15D4F0, 0x180B24)
+NOTHING = (0x257F68, 0x163DE0, 0x173384, 0x2657FC, 0x18406C, 0x2C19B8, 0x15D4F0, 0x180B24)
 
 
 def struck():
@@ -91,6 +91,7 @@ def struck():
 
 STANDS = {each: lambda: 0 for each in NOTHING} | {
     0x26694C: struck,
+    0x20F0F0: lambda: base.say(f"script {bytes(uc.mem_read(guest.arg(1), 32)).split(bytes(1))[0].decode()}", 1) if guest.arg(0) == now["script"] else 0,
     0x2F019C: ice_flashes,
     BURST: lambda: base.say(f"met the Beam Burst {guest.arg(2)}", 0), KEEPS: lambda: int("Ignore Rotation" in base.tags), IGNORES: lambda: now["ignores"], ICE: lambda: base.say("asks the ice", now["ice"]), SHIELD: lambda: base.say("asks the shield", now["shield"]), 0x5B34D0: launches, 0x1ED38C: lambda: int(guest.said(guest.arg(1)) in base.tags), 0x5B33F8: tag, 0x1E1FF8: starts,
     0x203F64: lambda: int(guest.said(guest.arg(1)) in now["actions"]), 0x1D9E7C: place_of, 0x1A5654: lambda: now["player"], 0x5A4DEC: life_by_name, 0x103580: lambda: now["random"],
@@ -140,6 +141,8 @@ class Original:
         guest.put(word(self.moves) + 0x94, KEEPS)
         guest.put(self.moves + 8, self.entity)
         guest.put(self.hers + 0x12C, self.her_life)
+        for each in (self.hers + 0x3C, self.other + 0x3C):
+            guest.new_name(each, b"")
         updater, model, drawn, object_ = room(0x40), room(0x100), room(0x48), room(0x30)
         guest.put(self.entity + 0x160, updater)
         guest.put(updater + 0x30, model)
@@ -167,7 +170,7 @@ class Original:
         guest.put(0x7049F8, guest.name(b""))
         guest.put(self.entity + 0x11C, bits(1))
         colors[:] = [(0, 0, 0, 0)] * 2
-        self.has_ai, self.how = 0, 0
+        self.has_ai, self.how, now["script"] = 0, 0, room(0x70)
         self.ice, self.ice_link = room(0xA0), room(0x10)
         guest.put(self.ice, table := room(0x90))
         guest.put(table + 0x80, ICE)
@@ -248,6 +251,7 @@ class Original:
             now.update(actions=actions, hurt=self.values(hurt, 0), death=self.values(death, frame), player=self.hers if how & 8 else 0, side=how & 128, moves=self.moves)
             guest.put(self.abilities + 0x28, self.hers_are if how & 1024 else 0)
             guest.put(entity + 0x1A0, 1 if how & 1 else 0)
+            guest.put(entity + 0x140, now["script"] if how & 2048 else 0)
             guest.put(entity + 0x148, self.moves if how & 2 else 0)
             uc.mem_write(self.moves + 0x81, bytes([how >> 2 & 1]))
             guest.put(self.moves + 0x128, bits(1), bits(2), bits(3))
@@ -345,7 +349,7 @@ def requests(rng, fresh):
     stopped = rng.random() < 0.12                                                          # in its charge, by a charged shot
     tags = {"Crazy"} if stopped else tags
     actions = {each for each in ACTIONS if rng.random() < 0.6}
-    how = a((1, 1, 0)) | a((0, 2, 2, 6)) | a((8, 8, 8, 0, 24)) | a((32, 32, 32, 0)) | a((64, 64, 64, 0, 320)) | a((0, 0, 128)) | a((0, 0, 512)) | a((1024, 1024, 0))
+    how = a((1, 1, 0)) | a((0, 2, 2, 6)) | a((8, 8, 8, 0, 24)) | a((32, 32, 32, 0)) | a((64, 64, 64, 0, 320)) | a((0, 0, 128)) | a((0, 0, 512)) | a((1024, 1024, 0)) | a((2048, 2048, 0))
     yield "around", how, x, angle, a(("fLifeHornoad", "fLifeHornoad", "fLifeNobody", "-")), *blocks(a, f), *sorted(tags), ".", *sorted(actions), ".", a(("other", "-")), a(("other", "-", "death")), a((0, 7))
     yield "minds", int(rng.random() < 0.1), a((0, 1, 1)), a((0, 0, 1)), a((0, 1, 1)), a((4, 4, 0)), a((1, 1, 1, 0, 4)), f(1, -1, 1, -1, 0.5, 0, math.nan), f(0, 0.25), f(0, -0.0)
     yield ("colors", *(f(0, 0.25, 0.5, 1) for _ in range(8)))
@@ -379,7 +383,7 @@ def main():
         return said
 
     count, own_radius, shielded = 0, False, False
-    for _ in range(950):
+    for _ in range(1150):
         theirs = Original()
         send("new")
         for line in (each for turn in range(4) for each in requests(rng, turn == 0)):
@@ -400,10 +404,10 @@ def main():
             found["kept off with a block"] += bool(shielded) and "asks the shield" in wanted and any(each.startswith("fired system/fx/generic/block") for each in wanted)
             found["kept off"] += bool(shielded) and "asks the shield" in wanted
             found["damage counted"] += line[0] == "hit" and "kept bDamaged 1" in wanted
-            found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "hit ", "look", "hear", "kept")] + [" ".join(each.split(" ")[:2]) for each in wanted if each[:6] in ("starts", "answer", "met th")])
+            found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "hit ", "look", "hear", "kept")] + [" ".join(each.split(" ")[:2]) for each in wanted if each[:6] in ("starts", "answer", "met th", "script")])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("kept off", "kept off with a block", "died", "out", "starts hurtback", "starts other", "starts death", "starts leftdeath", "starts rightdeath", "starts deathback", "starts air", "starts airback", "answers 0", "answers 1", "answers 7", "turned", "looks back", "harmless", "asks", "damage counted", "boost", "met the", "blocks", "blocks at its own radius", "bleeds", "sound"):
+    for each in ("kept off", "kept off with a block", "died", "out", "starts hurtback", "starts other", "starts death", "starts leftdeath", "starts rightdeath", "starts deathback", "starts air", "starts airback", "answers 0", "answers 1", "answers 7", "turned", "looks back", "harmless", "asks", "damage counted", "boost", "met the", "blocks", "blocks at its own radius", "bleeds", "sound", "script LaunchDamageSound", "script OnDead"):
         if found[each] < 15:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike, {found['hit']} hits, {found['died']} deaths")
