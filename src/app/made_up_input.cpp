@@ -59,6 +59,7 @@ MadeUpInput::~MadeUpInput() {
 void MadeUpInput::only_made_up_gamepads() {
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0");
     SDL_SetHint(SDL_HINT_JOYSTICK_MFI, "0");
+    SDL_SetHint(SDL_HINT_JOYSTICK_IOKIT, "0");   // the Mac's own, which takes what the two leave
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");   // a picture's hidden window never has the keyboard
 }
 

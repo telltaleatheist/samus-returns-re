@@ -18,7 +18,7 @@ int frame_of_ball() { return animation_of(her())->frame_in("FullBody"); }
 // The stick, of a gamepad that SDL makes up.
 void push(float x, float y) {
     static SDL_Joystick* const pad = [] {
-        for (const char* const off : {SDL_HINT_JOYSTICK_HIDAPI, SDL_HINT_JOYSTICK_MFI}) SDL_SetHint(off, "0");   // none of the ones on the desk
+        for (const char* const off : {SDL_HINT_JOYSTICK_HIDAPI, SDL_HINT_JOYSTICK_MFI, SDL_HINT_JOYSTICK_IOKIT}) SDL_SetHint(off, "0");   // none of the ones on the desk
         SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
         SDL_VirtualJoystickDesc what;
         SDL_INIT_INTERFACE(&what);

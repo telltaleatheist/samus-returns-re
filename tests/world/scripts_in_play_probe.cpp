@@ -332,7 +332,7 @@ int main(int count, char** arguments) {
         pad.type = SDL_JOYSTICK_TYPE_GAMEPAD, pad.naxes = SDL_GAMEPAD_AXIS_COUNT, pad.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
         pad.vendor_id = 0x045E, pad.product_id = 0x028E;
         if (pictures) {
-            SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0"), SDL_SetHint(SDL_HINT_JOYSTICK_MFI, "0");   // none of the ones on the desk
+            SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0"), SDL_SetHint(SDL_HINT_JOYSTICK_MFI, "0"), SDL_SetHint(SDL_HINT_JOYSTICK_IOKIT, "0");   // none of the ones on the desk
             if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD) || !SDL_AttachVirtualJoystick(&pad) || !input.start()) return 1;
         }
         Strings strings;

@@ -558,6 +558,7 @@ int main(int count, char** arguments) {
     crt::set_game_float_mode();
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0");   // only the made-up gamepads: none of the ones on the desk
     SDL_SetHint(SDL_HINT_JOYSTICK_MFI, "0");
+    SDL_SetHint(SDL_HINT_JOYSTICK_IOKIT, "0");   // the Mac's own, which takes what the two leave
     if (!SDL_Init(SDL_INIT_EVENTS)) {
         std::printf("SDL doesn't start: %s\n", SDL_GetError());
         return 1;
