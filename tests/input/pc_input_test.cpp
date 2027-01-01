@@ -768,6 +768,7 @@ void buttons_have_names(const char* table) {
             CHECK(sign(kInputA, plays).empty() && sign(kInputB, plays).empty() && sign(kInputX, plays).empty() && sign(kInputY, plays).empty() && sign(kInputR, plays).empty());   // as on the console
             CHECK(button_sign(kBall, settings, plays, strings) == "ZL" && button_sign(kSuperMissile, settings, plays, strings) == "ZR");
             CHECK(button_name(kMapToSamus, settings, plays, strings) == "Left Stick Click");
+            CHECK(printed_name(plays, "back", strings) == "Minus" && printed_name(plays, "north", strings) == "X" && printed_name(plays, "leftshoulder", strings) == "Left Shoulder");
         }
         SDL_DetachVirtualJoystick(id);
     }
@@ -790,6 +791,7 @@ void buttons_have_names(const char* table) {
             }
             text::g_has_shapes = true;
             CHECK(sign(kInputL, plays) == "L1" && name(kInputL, plays) == "Left Shoulder" && sign(kInputA, nullptr) == "[L]");
+            CHECK(printed_name(plays, "back", strings) == "Create" && printed_name(plays, "north", strings) == "Triangle");   // no character of the menus' font
             text::g_has_shapes = false;
         }
         SDL_DetachVirtualJoystick(id);
@@ -800,6 +802,36 @@ void buttons_have_names(const char* table) {
         const std::string key = std::string("button.") + control.button;
         CHECK(!control.button[0] || strings.text({key, {}}) != key);
     }
+}
+
+// SDL gives nothing of a gamepad's while no window has the keyboard. Until one has had it, ours hears it all the same.
+void a_gamepad_is_heard_before_the_window_has_the_keyboard() {
+    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "dummy", SDL_HINT_OVERRIDE);
+    CHECK(SDL_InitSubSystem(SDL_INIT_VIDEO));
+    SDL_Window* const window = SDL_CreateWindow("", 80, 48, SDL_WINDOW_HIDDEN);
+    CHECK(window && !SDL_GetKeyboardFocus());
+    {
+        Game game;
+        game.input.start();
+        MadeUpGamepad pad;
+        const auto hears = [&] {
+            pad.button(SDL_GAMEPAD_BUTTON_SOUTH, true);
+            bool pressed = false;
+            for (SDL_Event event; SDL_PollEvent(&event);) pressed |= event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN, game.input.handle_event(event);
+            pad.button(SDL_GAMEPAD_BUTTON_SOUTH, false);
+            for (SDL_Event event; SDL_PollEvent(&event);) game.input.handle_event(event);
+            return pressed;
+        };
+        CHECK(!hears());
+        game.input.hear_before_focus();
+        CHECK(hears() && hears());
+        SDL_Event focus = {};
+        focus.type = SDL_EVENT_WINDOW_FOCUS_GAINED;
+        game.input.handle_event(focus);
+        CHECK(!hears());   // the made-up event gives it to no window: as later, when the player is elsewhere
+    }
+    SDL_DestroyWindow(window);
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
 }  // namespace
@@ -830,6 +862,7 @@ int main(int count, char** arguments) {
     one_gamepad_has_its_own(folder.string());
     std::filesystem::remove_all(folder, error);
     buttons_have_names(count > 1 ? arguments[1] : "");
+    a_gamepad_is_heard_before_the_window_has_the_keyboard();
     SDL_Quit();
     std::printf("%d checks, %d failed\n", checks, failures);
     return failures != 0;

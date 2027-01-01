@@ -53,6 +53,9 @@ public:
     PcInput& operator=(const PcInput&) = delete;
 
     bool start();                                  // SDL's gamepads; false when it has none to give, and the keyboard still works
+    // Gamepads are heard also while no window has the keyboard, until one gets it for the first time: started from a terminal a window may come up without it.
+    // SDL drops what they send otherwise.
+    void hear_before_focus();
     void use(const ControlSettings& settings);     // from now on
     // What works the controls now: the settings, with what the gamepad that plays has of its own.
     const ControlSettings& in_use() const { return m_settings; }
@@ -119,6 +122,7 @@ private:
     game::TouchSample m_touch;
     uint16_t m_pen_x = 0, m_pen_y = 0;
     bool m_started = false;
+    bool m_until_focus = false;   // gamepads are heard without it
     std::array<bool, kControlCount> m_held{}, m_shown{}, m_shown_before{}, m_kept{}, m_withheld{};
     bool m_map_pressed = false, m_cancel_pressed = false;
 };

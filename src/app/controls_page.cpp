@@ -3,8 +3,11 @@
 #include <utility>
 #include <vector>
 
+#include "platform/fs/whole_file.h"
+#include "platform/input/button_names.h"
 #include "platform/settings/settings.h"
 #include "platform/system/close_request.h"
+#include "rekit/family.h"
 #include "rekit/sdl/game_menu.h"
 
 namespace msr {
@@ -44,14 +47,34 @@ std::vector<rekit::ControlEntry> entries(const Strings& strings) {
     return all;
 }
 
+const std::vector<std::string> kHotkey = {"back", "guide"};   // the first that the gamepad has
+
+constexpr rekit::Family kFamily = {"Samus Returns", nullptr, "samus-returns-root.txt", "launcher", "C:/Games/Samus Returns", nullptr, "saves"};
+
 }  // namespace
+
+std::string splash_line(const std::string& file, SDL_Gamepad* gamepad, const Strings& strings) {
+    std::string line = strings.text({"setup.splash", {}});
+    if (!gamepad) return line;
+    std::vector<uint8_t> bytes;
+    read_whole_file(file, &bytes);
+    rekit::Toml settings;
+    settings.text.assign(bytes.begin(), bytes.end());
+    char guid[33];
+    SDL_GUIDToString(SDL_GetJoystickGUIDForID(SDL_GetGamepadID(gamepad)), guid, sizeof guid);
+    const auto has = [gamepad](const std::string& button) { return gamepad_source(button) < SDL_GAMEPAD_BUTTON_COUNT && SDL_GamepadHasButton(gamepad, SDL_GamepadButton(gamepad_source(button))); };
+    const std::vector<std::string> hotkey = rekit::controls_hotkey(settings, guid, kHotkey, has);
+    if (!hotkey.empty())
+        line += " " + strings.text({"setup.splash_pad", {{"held", printed_name(gamepad, hotkey.front(), strings)}, {"pressed", printed_name(gamepad, "north", strings)}}});
+    return line;
+}
 
 struct ControlsPage::Kit {
     Kit(rekit::sdl::MenuHooks hooks) : menu(std::move(hooks), {}) {}
     rekit::sdl::GameMenu menu;
 };
 
-ControlsPage::ControlsPage(SDL_Window* window, const std::string& folder, const std::string& file, const Strings& strings, PcInput& input)
+ControlsPage::ControlsPage(SDL_Window* window, const std::string& folder, const std::string& file, const Strings& strings, PcInput& input, const SetupMenu* menu)
     : m_file(folder + file), m_input(input) {
     std::vector<Message> told_at_the_start;
     const ControlSettings had = load_settings(m_file, &told_at_the_start).controls;
@@ -60,7 +83,24 @@ ControlsPage::ControlsPage(SDL_Window* window, const std::string& folder, const 
         m_asked[guid];
     rekit::sdl::MenuHooks hooks;
     hooks.window = window;
-    hooks.settings_only = true;
+    hooks.settings_only = !menu;
+    if (menu) {
+        rekit::use_family(kFamily);
+        hooks.splash_line = splash_line(m_file, input.playing(), strings);
+        hooks.files_in_use = menu->dump;
+        hooks.report_url = menu->report_url;
+        hooks.no_updates_page = hooks.no_check_page = true;   // no update source, and the dump is checked at every start
+        hooks.restart_for_setup = menu->choose_dump;
+        hooks.reset_settings = [this, reset = menu->reset] {
+            if (!reset()) return false;
+            std::vector<Message> told_at_the_start;
+            m_input.use(load_settings(m_file, &told_at_the_start).controls);
+            m_took_new = true;
+            return true;
+        };
+        hooks.settings = {m_file};
+        for (const SetupMenu::Choice& each : menu->display) hooks.display.push_back({each.label, each.names, each.current, each.choose});
+    }
     hooks.title = strings.text({"app.game_name", {}});
     hooks.user_folder = folder;
     hooks.draw = [this](const rekit::sdl::MenuImage& image) { m_picture = {static_cast<const uint8_t*>(image.pixels), image.w, image.h, image.pitch, image.serial}; };
@@ -71,9 +111,8 @@ ControlsPage::ControlsPage(SDL_Window* window, const std::string& folder, const 
     hooks.controls.entries = entries(strings);
     hooks.controls.keyboard_first = true;   // open_by_itself in place of the kit's rule, which has no end
     hooks.controls.file = file;
-    hooks.controls.hotkey_default = {"back", "guide"};
+    hooks.controls.hotkey_default = kHotkey;
     hooks.controls.reload = [this] {
-        if (after_writing) after_writing();
         std::vector<Message> told_at_the_start;
         m_input.use(load_settings(m_file, &told_at_the_start).controls);
         m_took_new = true;
@@ -120,11 +159,14 @@ void ControlsPage::open_by_itself() {
         fresh |= !m_asked.count(guid);
     if (fresh || (!known && !m_keyboard_asked)) {
         m_waits_for_gamepad = !fresh;
-        m_kit->menu.show();
+        if (fresh)
+            m_kit->menu.show_controllers();
+        else
+            m_kit->menu.show_until_controller();
     }
 }
 
-// The kit writes the file as it had it, so what is written here goes with its next save, and comes back as the page closes again.
+// So that it doesn't come by itself again.
 void ControlsPage::closed() {
     m_waits_for_gamepad = false;
     bool known = false;
@@ -132,11 +174,10 @@ void ControlsPage::closed() {
     m_asked.insert(unknown.begin(), unknown.end());
     m_keyboard_asked = true;
     remember_asked(m_file, m_input.in_use().keys, m_asked);
-    if (after_writing) after_writing();
 }
 
 void ControlsPage::step() {
-    if (!m_looked && !m_kit->menu.is_open()) {
+    if (!m_looked && !m_kit->menu.holds_game()) {
         m_looked = true;
         open_by_itself();
     }
@@ -153,7 +194,7 @@ void ControlsPage::draw(gfx::GameWindow& window) {
         window.draw_picture(m_picture);
 }
 
-void ControlsPage::open() { m_kit->menu.show(); }
+void ControlsPage::open() { m_kit->menu.show_controllers(); }
 
 bool ControlsPage::took_new_controls() { return std::exchange(m_took_new, false); }
 

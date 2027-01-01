@@ -21,4 +21,7 @@ std::string button_sign(uint64_t input, const ControlSettings& settings, SDL_Gam
 // For one of ours, which no button of the console was for: never empty.
 std::string button_sign(Control control, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings);
 
+// A gamepad's own button, by its name in the settings: as it is called on that gamepad, always in words.
+std::string printed_name(SDL_Gamepad* gamepad, const std::string& button, const Strings& strings);
+
 }  // namespace msr

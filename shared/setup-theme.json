@@ -1,5 +1,5 @@
 {
-  "_read_me": "The look of the setup pages, built into the program: the new HUD's colors (docs/new-hud.md) and the setup kit's own letters. docs/config.md, \"The setup page's look\".",
+  "_read_me": "The look of the setup menu and the page of the first start, built into the program: the new HUD's colors (docs/new-hud.md) and the setup kit's own letters. docs/config.md, \"The setup menu's look\".",
   "theme": 1,
   "colours": {
     "bg": "#12081a",

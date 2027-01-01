@@ -21,7 +21,7 @@ using namespace game;
 std::function<std::u16string(const std::string&)> g_loudness_words;
 std::function<void(const SoundSettings&)> g_keep_loudness;
 std::function<void(GiftSetting)> g_keep_gifts;
-const LoudnessPage* g_loudness_page = nullptr;
+LoudnessPage* g_loudness_page = nullptr;
 
 namespace {
 
@@ -65,6 +65,12 @@ LoudnessPage::LoudnessPage(const SoundSettings& settings, GiftBags& bags) : sett
 LoudnessPage::~LoudnessPage() {
     if (is_open_) close();
     g_loudness_page = nullptr;
+}
+
+void LoudnessPage::take(const SoundSettings& settings, GiftSetting gifts) {
+    settings_ = settings;
+    bags_.set(gifts);
+    use(settings_);
 }
 
 void LoudnessPage::close() {

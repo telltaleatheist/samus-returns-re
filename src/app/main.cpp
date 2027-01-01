@@ -24,6 +24,7 @@
 #include "app/player_texts.h"
 #include "app/run_game.h"
 #include "app/script_log.h"
+#include "app/setup_menu.h"
 #include "app/told_in_box.h"
 #include "game/engine/saving.h"
 #include "game/file/pack_manager.h"
@@ -46,8 +47,11 @@
 #include "platform/gfx/game_window.h"
 #include "platform/input/button_names.h"
 #include "platform/settings/settings.h"
+#include "platform/system/close_request.h"
 #include "platform/text/strings.h"
+#include "rekit/sdl/game_menu.h"
 #include "rekit/sdl/theme.h"
+#include "rekit/settings.h"
 #include "upgrades/gift_page.h"
 #include "upgrades/hud/new_hud.h"
 #include "upgrades/loudness_page.h"
@@ -68,6 +72,7 @@ struct Arguments {
     bool window = false;
     bool check = false;
     bool write_texts = false;
+    bool choose_dump = false;
     uint32_t frame_count = 0;   // 0: the loop isn't run
     bool help = false;
 };
@@ -85,6 +90,10 @@ bool read_arguments(int argc, char** argv, Arguments* out, msr::Message* why) {
         }
         if (name == "--check") {
             out->check = true;
+            continue;
+        }
+        if (name == "--choose-dump") {
+            out->window = out->choose_dump = true;
             continue;
         }
         if (name == "--write-texts") {
@@ -257,12 +266,14 @@ int main(int argc, char** argv) {
     const std::string dump = arguments.dump.empty() ? settings.dump : full_path(arguments.dump);
     if (dump.empty())
         why = {"dump.none", {}};
-    if (dump.empty() || !take(dump, &why)) {
-        say_refused(why);
+    const bool asks_anyway = arguments.choose_dump && !arguments.frame_count;
+    if (asks_anyway || dump.empty() || !take(dump, &why)) {
+        if (!asks_anyway) say_refused(why);
         if (!arguments.window || arguments.frame_count) return 1;
         if (!open_window()) return 1;
         msr::PcInput input(settings.controls);
         input.start();
+        input.hear_before_focus();
         msr::FirstStart page(strings, layout.width, layout.height, window->window(), [&](const std::string& path, msr::Message* why_not) {
             if (take(full_path(path), why_not)) return true;
             say_refused(*why_not);
@@ -273,7 +284,7 @@ int main(int argc, char** argv) {
             if (button < 0 || button >= SDL_GAMEPAD_BUTTON_COUNT) return {};
             return {msr::button_name(msr::game::kInputA, input.in_use(), input.playing(), strings), button};
         });
-        if (!dump.empty()) page.refuse(why);
+        if (!dump.empty() && !asks_anyway) page.refuse(why);
         if (!msr::ask_for_copy(page, *window, input)) return 0;
     }
     if (arguments.write_texts) {
@@ -324,6 +335,7 @@ int main(int argc, char** argv) {
             msr::MadeUpInput::only_made_up_gamepads();
         if (!input.start())
             say(stderr, {"input.no_gamepads", {{"detail", SDL_GetError()}}});
+        if (shows_window) input.hear_before_focus();
         std::unique_ptr<msr::MadeUpInput> made_up;
         if (!arguments.presses.empty()) {
             made_up = std::make_unique<msr::MadeUpInput>(arguments.presses);
@@ -390,11 +402,30 @@ int main(int argc, char** argv) {
             if (!msr::remember_gifts(settings_file, gifts)) say(stderr, {"settings.not_written", {{"file", settings_file}}});
         };
         msr::g_keep_gifts = [&gifts, keep_gifts](msr::GiftSetting now) { gifts = now, keep_gifts(); };
+        msr::ViewSettings view = settings.view;   // as the setup menu changes it, most of it for the next start
+        const auto keep_view = [&view, &settings_file, &say] {
+            if (!msr::remember_view(settings_file, view)) say(stderr, {"settings.not_written", {{"file", settings_file}}});
+        };
+        bool restarts = false;
+        msr::SetupMenu menu;
+        menu.dump = arguments.dump.empty() ? msr::load_settings(settings_file, &problems, player_texts.added_languages()).dump : dump;
+        menu.report_url = "https://github.com/telltaleatheist/samus-returns-re/issues";
+        menu.choose_dump = [&restarts] { restarts = true, msr::request_close(); };
+        menu.reset = [&] {
+            if (!msr::reset_settings(settings_file)) return false;
+            std::vector<msr::Message> told_at_the_start;
+            const msr::Settings fresh = msr::load_settings(settings_file, &told_at_the_start, player_texts.added_languages());
+            view = fresh.view, loudness = fresh.sound, gifts = fresh.gifts;
+            window->draw_finer(view.sharpness);
+            if (msr::g_loudness_page) msr::g_loudness_page->take(loudness, gifts);
+            return true;
+        };
+        menu.display = msr::display_choices(strings, view, keep_view, [&window](int times) { window->draw_finer(times); });
         msr::game::g_damaged_save_text = widened(strings.text({"menu.damaged_save", {}}));
         std::unique_ptr<msr::ControlsPage> controls_page;
         if (arguments.window) {
-            controls_page = std::make_unique<msr::ControlsPage>(window->window(), folder, settings_name, strings, input);
-            controls_page->after_writing = [keep_loudness, keep_gifts] { keep_loudness(), keep_gifts(); };
+            if (shows_window) rekit::load_kit_settings(base ? base : "", folder, [](const std::string& line) { std::fprintf(stderr, "%s\n", line.c_str()); });
+            controls_page = std::make_unique<msr::ControlsPage>(window->window(), folder, settings_name, strings, input, shows_window ? &menu : nullptr);
             say(stdout, {"app.controls_keys", {{"keys", msr::ControlsPage::keys()}}});
         }
         std::unique_ptr<msr::audio::SoundDevice> sound_device;
@@ -433,6 +464,12 @@ int main(int argc, char** argv) {
                 return 1;
             }
             say(stdout, {"app.picture_saved", {{"file", arguments.picture}}});
+        }
+        if (restarts) {
+            controls_page.reset(), new_hud.reset(), window.reset();
+            std::vector<std::string> again = {"--choose-dump"};
+            if (!arguments.write_dir.empty()) again.insert(again.end(), {"--write-dir", full_path(arguments.write_dir)});
+            if (!rekit::sdl::relaunch_for_setup(again)) say_at_start({"app.no_restart", {}});
         }
     }
     return 0;

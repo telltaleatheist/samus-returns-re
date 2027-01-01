@@ -5,6 +5,7 @@ app.usage,"Printed by --help and after a wrong argument. The words after -- are 
   --write-dir <folder>   Keep settings in this folder instead of your user folder.
   --file <name>          Open one of the game's files by its name and say how long it is.
   --window               Run the game in a window, until you close it. It is the same as no option at all.
+  --choose-dump          Run the game in a window, and ask for your dump first, although one is remembered.
   --write-texts          Write the game's texts from your copy into texts.csv in the settings' folder, to change or translate them.
   --check                Say whether the dump is right, and stop. --dump alone does the same.
   --frames <count>       For developers: run the game's loop this many times, then stop. Without --window it opens none.
@@ -124,6 +125,11 @@ button.leftstick,"The left stick pressed in, as a button.",Left Stick Click
 button.rightstick,"The right stick pressed in, as a button.",Right Stick Click
 button.start,"A gamepad's START, Menu or Options button.",Start
 button.back,"A gamepad's SELECT, View or Create button.",Back
+button.back.nintendo,"The same button as it is called on the gamepads of each maker. Here on the Nintendo Switch's: -.",Minus
+button.back.xbox,"On an Xbox One or Series gamepad.",View
+button.back.ps3,"On a PlayStation 3 gamepad.",Select
+button.back.ps4,"On a PlayStation 4 gamepad.",Share
+button.back.ps5,"On a PlayStation 5 gamepad.",Create
 button.guide,"The gamepad's button with its maker's sign.",Guide
 button.dpup,"The D-pad, pushed up.",D-Pad Up
 button.dpdown,"The D-pad, pushed down.",D-Pad Down
@@ -247,7 +253,21 @@ button.key.Down,,Dn
 button.key.Left,,Lft
 button.key.Right,,Rgt
 app.game_name,"The game's name in a sentence. It stays as it is.",Metroid: Samus Returns
+app.no_restart,"The player asked for another dump in the setup menu. The game has closed, and should have started again by itself to ask for it.","The program can't start itself again. Start it with --choose-dump to choose another dump."
 app.controls_keys,"Printed as the game starts in a window. {keys} is what opens the page, like Shift + Alt + F1.","To set up a controller or the keyboard, press {keys} in the game."
+setup.splash,"As the program starts, under the keys that open the setup menu, like Cmd + Shift + F1.","To set up your controller, display and game file."
+setup.splash_pad,"Comes after the line above when a gamepad is connected. {held} and {pressed} are its buttons by their names, like Minus and X: one is held, then the other pressed.",On your controller: hold {held} and press {pressed}.
+setup.sharpness,"The setup.* rows from here on are on the DISPLAY page of the setup menu, in capitals. This is how finely the game is drawn.",Sharpness
+setup.automatic,"The program chooses how finely it draws.",Automatic
+setup.as_on_3ds,"One of the choices of each row there: the way it was on the Nintendo 3DS.",As on the 3DS
+setup.times,"So many pixels for each of the 3DS's, across and down.",{count} times
+setup.hud,"What shows energy, missiles and abilities while you play. The choices: as on the 3DS, new.",HUD
+setup.new,"The HUD that this program draws.",New
+setup.letters,"How the letters of the menus and messages are drawn. The choices: as on the 3DS, sharp.",Letters
+setup.sharp,"The letters without the 3DS's coarse pixels.",Sharp
+setup.view,"How much of the world is seen. The choices: as on the 3DS, wide.",View
+setup.wide,"A view of 16 to 9, with more of the world at both sides.",Wide
+setup.next_start,"Said after a choice that doesn't count at once.",Counts from the next time the game is started.
 controls.circle_pad,"The controls.* rows are on the page that sets up a controller or the keyboard. It asks for each: PRESS B (JUMP, BACK), or for this one: MOVE THE STICK FOR MOVEMENT, or PRESS MOVEMENT UP. In capitals, and short: about 30 letters.",MOVEMENT
 controls.second_stick,"The four keys that move the map: PRESS MAP MOVEMENT UP.",MAP MOVEMENT
 controls.a,"The 3DS's button, then what it does.","A (USE ABILITY, YES)"

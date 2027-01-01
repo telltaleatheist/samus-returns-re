@@ -24,6 +24,7 @@ public:
     void step(const game::PadSample& pad, bool cancelled);
     bool is_open() const { return is_open_; }         // the game stands still, but is heard
     bool is_offered() const { return is_offered_; }   // Y would open it
+    void take(const SoundSettings& settings, GiftSetting gifts);   // as they were set elsewhere: counts at once
     const SoundSettings& settings() const { return settings_; }
     size_t chosen() const { return chosen_; }         // all, music, effects, the gift bags
     void draw(gfx::Renderer& renderer, const ViewRect& view, int height) const;   // the page, or the line that says what opens it
@@ -46,6 +47,6 @@ extern std::function<std::u16string(const std::string&)> g_loudness_words;
 extern std::function<void(const SoundSettings&)> g_keep_loudness;
 extern std::function<void(GiftSetting)> g_keep_gifts;
 
-extern const LoudnessPage* g_loudness_page;   // the one of the game that runs, or null
+extern LoudnessPage* g_loudness_page;   // the one of the game that runs, or null
 
 }  // namespace msr

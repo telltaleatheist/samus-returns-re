@@ -36,10 +36,10 @@ using Names = std::vector<std::string>;
 
 // The program's side, stepped as run_game does it.
 struct Program {
-    Program(const std::string& folder, const Strings& strings) : folder(folder), input(settings()) {
+    Program(const std::string& folder, const Strings& strings, const SetupMenu* menu = nullptr) : folder(folder), input(settings()) {
         input.start();
         window = SDL_CreateWindow("", 800, 480, SDL_WINDOW_HIDDEN);
-        page = std::make_unique<ControlsPage>(window, folder, "settings.toml", strings, input);
+        page = std::make_unique<ControlsPage>(window, folder, "settings.toml", strings, input, menu);
     }
     ~Program() {
         page.reset();
@@ -244,7 +244,7 @@ void plugged_in_later(const std::string& folder, const Strings& strings) {
     CHECK(program.page->holds_game());
 }
 
-// How loud the player wants it: changed in the file while the page is there, which writes the file as it was at its start.
+// How loud the player wants it: changed in the file since the program started, it stays as the page writes there.
 void loudness_stays(const std::string& folder, const Strings& strings) {
     const std::string file = folder + "settings.toml";
     const auto put = [&](const std::string& text) { write_whole_file(file, text.data(), text.size()); };
@@ -283,8 +283,6 @@ void loudness_stays(const std::string& folder, const Strings& strings) {
     put("[keyboard]\na = ['L']\n");
     Program program(folder, strings);
     const SoundSettings wanted{70, 60, 100, 30};
-    int asked = 0;
-    program.page->after_writing = [&] { ++asked, remember_loudness(file, wanted); };
     CHECK(remember_loudness(file, wanted));
     program.open_or_close();
     program.tap(SDL_SCANCODE_RIGHT), program.tap(SDL_SCANCODE_RETURN);
@@ -292,9 +290,9 @@ void loudness_stays(const std::string& folder, const Strings& strings) {
                                     SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_RETURN, SDL_SCANCODE_TAB, SDL_SCANCODE_F6, SDL_SCANCODE_F7, SDL_SCANCODE_R, SDL_SCANCODE_F8, SDL_SCANCODE_F9, SDL_SCANCODE_F10,
                                     SDL_SCANCODE_T, SDL_SCANCODE_G, SDL_SCANCODE_F, SDL_SCANCODE_H})
         program.tap(each);
-    CHECK(program.page->took_new_controls() && asked == 1 && is(read(0), 60, 100, 30));
+    CHECK(program.page->took_new_controls() && is(read(0), 60, 100, 30));
     program.open_or_close();
-    CHECK(!program.page->holds_game() && asked == 2 && is(read(0), 60, 100, 30) && program.settings().keys[kB] == Names{"Space"});
+    CHECK(!program.page->holds_game() && is(read(0), 60, 100, 30) && program.settings().keys[kB] == Names{"Space"});
 }
 
 // With the keyboard set up it doesn't open by itself. The gamepad's own buttons open it, and are asked for.
@@ -420,6 +418,139 @@ void the_program_ends(const std::string& folder, const Strings& strings) {
     CHECK(close_requested());
 }
 
+std::string text_of(const std::string& file) {
+    std::vector<uint8_t> written;
+    CHECK(read_whole_file(file, &written));
+    return {written.begin(), written.end()};
+}
+void put(const std::string& file, const std::string& text) { write_whole_file(file, text.data(), text.size()); }
+
+constexpr SDL_Scancode kAllKeys[] = {SDL_SCANCODE_UP, SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT, SDL_SCANCODE_RIGHT, SDL_SCANCODE_SPACE, SDL_SCANCODE_Z, SDL_SCANCODE_X, SDL_SCANCODE_C, SDL_SCANCODE_LSHIFT,
+                                     SDL_SCANCODE_V, SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_RETURN, SDL_SCANCODE_TAB, SDL_SCANCODE_F6, SDL_SCANCODE_F7, SDL_SCANCODE_R,
+                                     SDL_SCANCODE_F8, SDL_SCANCODE_F9, SDL_SCANCODE_F10, SDL_SCANCODE_T, SDL_SCANCODE_G, SDL_SCANCODE_F, SDL_SCANCODE_H};
+
+// The whole menu shows its keys first, and the game waits for that. What ends it isn't the game's.
+void the_start(const std::string& folder, const Strings& strings) {
+    const std::string file = folder + "settings.toml", mine = "[game]\nlanguage = 'dutch'\n";
+    const SetupMenu menu;
+    {   // a gamepad is there
+        put(file, mine);
+        MadeUpGamepad pad;
+        Program program(folder, strings, &menu);
+        CHECK(program.page->holds_game());
+        program.step();
+        CHECK(program.page->holds_game());
+        pad.button(program, SDL_GAMEPAD_BUTTON_SOUTH, true);
+        CHECK(!program.page->holds_game() && program.pad().held == 0);
+        pad.button(program, SDL_GAMEPAD_BUTTON_SOUTH, false);
+        program.step();
+        CHECK(!program.page->holds_game() && text_of(file) == mine);   // nobody set anything up
+        pad.button(program, SDL_GAMEPAD_BUTTON_SOUTH, true);
+        CHECK(program.pad().held == kButtonB);
+        pad.button(program, SDL_GAMEPAD_BUTTON_SOUTH, false);
+        // The pause menu's "Controls" is the page for the controls, and not the first one: it asks for the keys at once.
+        program.page->open();
+        CHECK(program.page->holds_game());
+        program.tap(SDL_SCANCODE_RIGHT), program.tap(SDL_SCANCODE_RETURN);
+        for (const SDL_Scancode each : kAllKeys) program.tap(each);
+        CHECK(program.page->took_new_controls() && program.settings().keys[kB] == Names{"Space"});
+        program.open_or_close();
+        CHECK(!program.page->holds_game());
+    }
+    {   // neither a gamepad nor keys in the file: the page for the controls comes after the start, until there is a gamepad
+        put(file, mine);
+        Program program(folder, strings, &menu);
+        program.step();
+        program.tap(SDL_SCANCODE_A);
+        CHECK(program.page->holds_game() && program.pad().held == 0);
+        const MadeUpGamepad pad;
+        program.step(), program.step();
+        CHECK(!program.page->holds_game() && program.settings().keyboard_in_file);
+    }
+    {   // a gamepad comes while the keys are shown: no page
+        put(file, mine);
+        Program program(folder, strings, &menu);
+        program.step();
+        const MadeUpGamepad pad;
+        program.step(), program.step();
+        CHECK(program.page->holds_game());
+        program.tap(SDL_SCANCODE_A);
+        program.step();
+        CHECK(!program.page->holds_game() && text_of(file) == mine);
+        put(file, mine + "[keyboard]\na = ['L']\n");
+    }
+    {   // keys in the file: nothing comes after it
+        Program program(folder, strings, &menu);
+        program.step();
+        program.tap(SDL_SCANCODE_A);
+        program.step();
+        CHECK(!program.page->holds_game());
+        program.page->open();
+        const MadeUpGamepad pad;
+        program.step(), program.step();
+        CHECK(program.page->holds_game());   // asked for, it stays
+    }
+}
+
+void the_first_words(const std::string& folder, const Strings& strings) {
+    const std::string file = folder + "settings.toml", alone = strings.text({"setup.splash", {}});
+    const auto with = [&](const char* held) { return alone + " " + strings.text({"setup.splash_pad", {{"held", held}, {"pressed", strings.text({"button.letter_y", {}})}}}); };
+    put(file, "");
+    const MadeUpGamepad pad;
+    SDL_Gamepad* const its = SDL_OpenGamepad(pad.id);
+    CHECK(splash_line(file, nullptr, strings) == alone);
+    CHECK(splash_line(file, its, strings) == with("Back"));
+    put(file, "[gamepad]\nhotkey = ['leftshoulder']\n");
+    CHECK(splash_line(file, its, strings) == with("Left Shoulder"));
+    put(file, "[gamepad]\nhotkey = []\n");   // the player wants none
+    CHECK(splash_line(file, its, strings) == alone);
+    SDL_CloseGamepad(its);
+}
+
+// DISPLAY's choices, and RESET SETTINGS with the keyboard set up after it in the same run.
+void the_settings(const std::string& folder, const Strings& strings) {
+    const std::string file = folder + "settings.toml";
+    const auto read = [&] { std::vector<Message> problems; const Settings its = load_settings(file, &problems); CHECK(problems.empty()); return its; };
+    put(file, "[game]\ndump = 'C:\\games\\mine.3ds'\nlanguage = 'dutch'\n[view]\nhud_size = 100\nsharpness = 3  # mine\n[keyboard]\na = ['P']\n");
+    ViewSettings view = read().view;
+    std::vector<int> drawn;
+    SetupMenu menu;
+    menu.display = display_choices(strings, view, [&] { CHECK(remember_view(file, view)); }, [&](int times) { drawn.push_back(times); });
+    CHECK(menu.display.size() == 4 && menu.display[0].names.size() == 5 && menu.display[0].current() == -1);
+    CHECK(menu.display[0].choose(4).empty() && drawn == std::vector<int>{9} && menu.display[0].current() == 4);
+    for (size_t i = 1; i < 4; ++i) {
+        const int had = menu.display[i].current();
+        CHECK(had == (i == 3) && !menu.display[i].choose(!had).empty() && menu.display[i].current() == !had);
+    }
+    CHECK(text_of(file) == "[game]\ndump = 'C:\\games\\mine.3ds'\nlanguage = 'dutch'\n[view]\nwide = false\nsharp_letters = true\nnew_hud = true\nhud_size = 100\nsharpness = 9  # mine\n[keyboard]\na = ['P']\n");
+
+    menu.reset = [&] {
+        if (!reset_settings(file)) return false;
+        view = read().view;
+        return true;
+    };
+    Program program(folder, strings, &menu);
+    program.step();
+    program.tap(SDL_SCANCODE_A);
+    CHECK(program.input.in_use().keys[kA] == Names{"P"});
+    program.open_or_close();
+    for (int i = 0; i < 4; ++i) program.tap(SDL_SCANCODE_DOWN);   // GAME FILES, DISPLAY, CONTROLLERS, REPORT A PROBLEM, RESET SETTINGS
+    program.tap(SDL_SCANCODE_RIGHT), program.tap(SDL_SCANCODE_RETURN);
+    CHECK(read().view.hud_size == 100);                            // it asks first
+    program.tap(SDL_SCANCODE_UP), program.tap(SDL_SCANCODE_RETURN);
+    const Settings fresh = read();
+    CHECK(fresh.dump == "C:\\games\\mine.3ds" && fresh.language == 8 && fresh.view.hud_size == ViewSettings{}.hud_size && fresh.view.sharpness == 0 && fresh.view.wide && !fresh.view.new_hud);
+    CHECK(program.page->took_new_controls() && program.input.in_use().keys[kA] == Names{"L"});
+    program.open_or_close();
+    program.page->open();
+    program.tap(SDL_SCANCODE_RIGHT), program.tap(SDL_SCANCODE_RETURN);
+    for (const SDL_Scancode each : kAllKeys) program.tap(each);
+    program.open_or_close();
+    const Settings after = read();
+    CHECK(after.controls.keys[kB] == Names{"Space"} && after.dump == fresh.dump && after.language == 8 && after.view.sharpness == 0 && after.view.wide && !after.view.new_hud && !after.view.sharp_letters);
+    CHECK(std::filesystem::remove_all(folder + "Backups") > 1);    // the kit's copy of what was there
+}
+
 }  // namespace
 
 int main(int count, char** arguments) {
@@ -447,6 +578,9 @@ int main(int count, char** arguments) {
     the_keyboard(at, strings);
     a_gamepad(at, strings);
     an_unknown_gamepad(at, strings);
+    the_start(at, strings);
+    the_first_words(at, strings);
+    the_settings(at, strings);
     the_program_ends(at, strings);
     int files = 0;
     for (const auto& each : std::filesystem::directory_iterator(folder)) files += each.path().filename() != "settings.toml";

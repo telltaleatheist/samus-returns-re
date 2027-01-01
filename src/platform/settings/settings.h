@@ -100,7 +100,7 @@ struct Settings {
 // [game] language may have besides the game's.
 Settings load_settings(const std::string& path, std::vector<Message>* problems, const std::vector<std::string>& more_languages = {});
 
-// As the setup page is closed, so that it doesn't ask again: [keyboard] with these keys, if the file has no such table, and one with its name for each of
+// As the setup menu is closed, so that it doesn't ask again: [keyboard] with these keys, if the file has no such table, and one with its name for each of
 // these gamepads (by SDL's GUID) that has none. Every other line stays as it is. False when the file can't be read or written.
 bool remember_asked(const std::string& path, const ControlSettings::Names& keys, const std::map<std::string, std::string>& gamepads);
 
@@ -109,6 +109,12 @@ bool remember_loudness(const std::string& path, const SoundSettings& sound);
 
 // The same for [gifts] bags.
 bool remember_gifts(const std::string& path, GiftSetting gifts);
+
+// The same for [view] sharpness, new_hud, sharp_letters and wide.
+bool remember_view(const std::string& path, const ViewSettings& view);
+
+// The file as a new player has it, but for [game] dump and language, which stay. False when it can't be read or written; it is then as it was.
+bool reset_settings(const std::string& path);
 
 // Changes [game] dump in the file and leaves every other line and comment as it is. False when the file can't be read
 // or written; it is then as it was.

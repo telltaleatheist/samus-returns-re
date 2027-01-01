@@ -18,7 +18,7 @@ constexpr const char* kLanguage = "language";
 constexpr const char* kKeyboard = "keyboard";
 constexpr const char* kGamepad = "gamepad";
 constexpr const char* kCirclePad = "circle_pad";
-// What the setup page keeps for itself or for one gamepad (docs/config.md, "The setup page").
+// What the page for the controls keeps for itself or for one gamepad (docs/config.md, "The page for the controls").
 constexpr const char* kOneGamepad = "gamepad_device.";
 constexpr const char* kLayouts = "gamepad_mapping";
 constexpr const char* kHotkey = "hotkey";
@@ -340,7 +340,7 @@ std::string default_file() {
     text += kGiftsSection;
     text += kKeyboardSection;
     for (const ControlDefault& c : kControls)
-        text += "# " + control_line(c.name, standard.keys[static_cast<size_t>(&c - kControls.data())]) + "\n";   // the setup page takes a keyboard without its table for one that isn't set up
+        text += "# " + control_line(c.name, standard.keys[static_cast<size_t>(&c - kControls.data())]) + "\n";   // the page for the controls takes a keyboard without its table for one that isn't set up
     text += kGamepadSection;
     for (const ControlDefault& c : kControls)
         text += control_line(c.name, standard.buttons[static_cast<size_t>(&c - kControls.data())]) + "\n";
@@ -742,6 +742,39 @@ bool remember_gifts(const std::string& path, GiftSetting gifts) {
     for (const auto& [name, way] : kGiftWays)
         if (way == gifts)
             change_value(&lines, kGifts, kBags, quoted(name));
+    return write_file(path, joined(lines));
+}
+
+bool remember_view(const std::string& path, const ViewSettings& view) {
+    std::string text;
+    if (!read_file(path, &text))
+        return false;
+    std::vector<Message> told_at_the_start;
+    const ViewSettings had = load_settings(path, &told_at_the_start).view;
+    std::vector<std::string> lines = split(text);
+    bool changes = had.sharpness != view.sharpness;
+    if (changes)
+        change_value(&lines, kViewTable, "sharpness", std::to_string(view.sharpness));
+    for (const auto& [name, value] : {std::pair{"new_hud", &ViewSettings::new_hud}, {"sharp_letters", &ViewSettings::sharp_letters}, {"wide", &ViewSettings::wide}})
+        if (had.*value != view.*value) {
+            change_value(&lines, kViewTable, name, view.*value ? "true" : "false");
+            changes = true;
+        }
+    return !changes || write_file(path, joined(lines));
+}
+
+bool reset_settings(const std::string& path) {
+    std::string text, table;
+    if (!read_file(path, &text))
+        return false;
+    std::vector<std::string> lines = split(default_file());
+    for (const std::string& line : split(text)) {
+        const Line read = read_line(line);
+        if (read.kind == Line::Table)
+            table = read.name;
+        else if (read.kind == Line::Value && table == kTable && read.text && (read.name == kDump || read.name == kLanguage))
+            change_value(&lines, kTable, read.name, quoted(*read.text));
+    }
     return write_file(path, joined(lines));
 }
 

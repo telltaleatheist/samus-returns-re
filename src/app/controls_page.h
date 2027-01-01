@@ -1,4 +1,4 @@
-// The page where the player sets up the keyboard and the gamepads: the setup kit's, with our list of controls. docs/config.md, "The setup page".
+// The setup kit's menu over the game, with our list of controls, and what it shows as the program starts. docs/config.md, "The setup menu".
 #pragma once
 #include <functional>
 #include <map>
@@ -6,10 +6,14 @@
 #include <string>
 
 #include "app/over_game.h"
+#include "app/setup_menu.h"
 #include "platform/input/pc_input.h"
 #include "platform/text/strings.h"
 
 namespace msr {
+
+// What the menu is for, and how `gamepad` opens it by the settings in `file`, if there is one. The kit shows it under the keys as the program starts.
+std::string splash_line(const std::string& file, SDL_Gamepad* gamepad, const Strings& strings);
 
 class ControlsPage final : public OverGame {
 public:
@@ -17,7 +21,8 @@ public:
     // It opens by itself at the first step when no gamepad that SDL knows is there and the file has no keys, and once for each gamepad that SDL doesn't know.
     // Opened for want of a gamepad, it closes as one that SDL knows is connected.
     // Once it is closed the file has the keys, and a table for each of those that were there.
-    ControlsPage(SDL_Window* window, const std::string& folder, const std::string& file, const Strings& strings, PcInput& input);
+    // Without `menu` there is only the page for the controls, and nothing shows at the start: for a run that is counted in steps.
+    ControlsPage(SDL_Window* window, const std::string& folder, const std::string& file, const Strings& strings, PcInput& input, const SetupMenu* menu = nullptr);
     ~ControlsPage() override;
 
     void handle_event(const SDL_Event& event) override;
@@ -28,7 +33,6 @@ public:
     bool took_new_controls() override;
 
     static std::string keys();   // that open it, in words
-    std::function<void()> after_writing;   // the kit writes the whole file as it was at the start, so what was changed there since has to be written again
 
 private:
     void open_by_itself();

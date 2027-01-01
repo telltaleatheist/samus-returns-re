@@ -106,7 +106,9 @@ Left out: the scripts' functions that are called as an action begins or ends (0x
 
 `PcInput` follows SDL's events one at a time and makes one sample at each step (`take_events` in `run_game.cpp`).
 
-- **The setup page** ([config.md](config.md), "The setup page") gets each event first and hands on what is the game's (`OverGame`). While it is open the game stands still, as under the whole map.
+- **The setup menu** ([config.md](config.md), "The setup menu") gets each event first and hands on what is the game's (`OverGame`). While it is open the game stands still, as under the whole map.
+- **Before the window has the keyboard** gamepads are heard too. SDL drops what they send while no window of the program has it, and started from a terminal a window may come up without it, so that the gamepad would seem dead.
+  `PcInput::hear_before_focus` allows it until a window gets the keyboard for the first time; from then on a gamepad that is used for something else does nothing here. Not checked with a real window.
 - The keyboard always works. Of several gamepads, the one connected first plays. When it goes, its buttons are let go and the next one plays.
 - **No press is lost,** which departs from the original: FIX (B) in `PcInput::step`. A button pressed and let go between two steps is held for one
   step. One let go and pressed again between two steps is let go for one step, then pressed. So a press may be seen a step late,
@@ -147,7 +149,7 @@ that rebuild carry no license line, so nothing was taken from them.
 - `input_part`: her input part in the original and ours, with the stick at the border of a run (0.7071 along each axis and the diagonals, one step to each side, and no number), then drawn
   messages, listeners and orders to ignore them. What her movement does when it is told is compared too.
 - `pc_input`: made-up key events and SDL's made-up gamepad through `PcInput` and the game's own step, with no window, and the settings file.
-- `controls_page`: the setup page walked through with made-up keys and a made-up gamepad, in a hidden window without a screen: what it writes is read and used at once, what opens it, and what ends the program. How it looks isn't tested.
+- `controls_page`: the setup menu walked through with made-up keys and a made-up gamepad, in a hidden window without a screen: what it writes is read and used at once, what opens it, and what ends the program. How it looks isn't tested.
 
 ## Not checked
 

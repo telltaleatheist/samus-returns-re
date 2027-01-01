@@ -193,6 +193,11 @@ void PcInput::set_source(int source, bool down) {
     refresh();
 }
 
+void PcInput::hear_before_focus() {
+    m_until_focus = !SDL_GetKeyboardFocus();
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, m_until_focus ? "1" : "0");
+}
+
 void PcInput::refresh() {
     for (int i = 0; i < kControlCount; ++i)
         m_controls[i].set(m_combined_by[i] != kNoSource ||
@@ -210,6 +215,9 @@ void PcInput::handle_event(const SDL_Event& event) {
                 m_key_down[event.key.scancode] = event.key.down;
                 refresh();
             }
+            break;
+        case SDL_EVENT_WINDOW_FOCUS_GAINED:
+            if (std::exchange(m_until_focus, false)) SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "0");
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST: forget_taps(); break;   // SDL still tells what is let go
         case SDL_EVENT_GAMEPAD_ADDED: open(event.gdevice.which); break;

@@ -119,18 +119,37 @@ number and left out of the list. How they become the console's input: docs/input
 - **Pressed the other way round** each button does its own.
 - Of two held buttons that both make a combination with the third, the one pressed last counts.
 - A button in no combination works as if there were none.
-- **Back with the top button or START** is the setup page's or ends the program (below), so don't use them for a control. Nor is back good as the second button: alone it reaches the game only when it is let go, so it can't be held.
+- **Back with the top button or START** opens the setup menu or ends the program (below), so don't use them for a control. Nor is back good as the second button: alone it reaches the game only when it is let go, so it can't be held.
 
 **In the game's messages** a button of the 3DS is named as the player's own (`src/platform/input/button_names.h`): the first in its list, of the gamepad if one is connected, or else the key. A face button has the
 name that is printed on it where SDL knows it, and otherwise its place. On a PlayStation gamepad it is the sign itself, drawn by us. The short names of the shoulders and triggers go by the gamepad's maker, LB and LT or L1 and L2; with another maker they are an Xbox gamepad's if its lowest face button is A, and else L and ZL. Two buttons together are named as "X + Y". The names are rows of the table of texts, `button.…`; a key has SDL's name. Where a menu has a picture of a button, a shorter sign stands: [menus.md](menus.md), "Buttons". Both change when a controller is connected or taken away.
 
-## The setup page
+## The setup menu
 
-A page sets up a controller or the keyboard by asking for each button in turn. It is the setup kit's (`extern/re-kit`, its docs/controls.md), with our list of controls (`src/app/controls_page.h`); the
-game stands still under it.
+The setup kit's menu (`extern/re-kit`, its DESIGN.md, "The menu inside a game") lies over the game, which stands still under it. Its pages:
 
-- **It opens** with Cmd + Shift + F1 on a Mac and Shift + Alt + F1 elsewhere, with the gamepad's back button held (Select, View, Minus) and its top button pressed, and by itself: at the start when no gamepad that SDL knows is
-  there and the file has no keys, and once for each gamepad that SDL doesn't know. A gamepad without a back button has guide in its place. Back alone still opens the map, when it is let go. The page asks for this button last, and the one that the player sets up is the only one then. Only a run with `--window` has the page.
+| page | what |
+|---|---|
+| GAME FILES | the dump in use. CHANGE closes the program and starts it again with `--choose-dump`, which shows the page of the first start; the remembered dump stays until another is found right |
+| DISPLAY | `[view] sharpness`, which counts at once, and `new_hud`, `sharp_letters` and `wide`, which count from the next start, as the page says (`src/app/setup_menu.h`). A sharpness that isn't among the choices lights none |
+| CONTROLLERS | a controller or the keyboard, set up by asking for each button in turn: below. "Controls" in the pause menu's options opens this page |
+| REPORT A PROBLEM | opens the page for reports in the browser. The program keeps no log in a file |
+| RESET SETTINGS | `settings.toml` as a new player has it, but for the dump and the texts' language. The old one is copied to `Backups` first. Controls, loudness, gift bags and sharpness count at once, the rest from the next start |
+| OPEN MY DATA FOLDER | the folder of `settings.toml` and the saves |
+
+UPDATES and CHECK MY FILES are left out: there is no source for updates, and the dump is checked at every start.
+
+**At the start** the menu's keys are shown on black for five seconds, and how the gamepad opens it, if one is there. The game waits silently and fades in after it; any key, click or button goes on at once and does nothing else. Then the
+keys stand in the lower left corner for ten seconds. Without a right dump the page of the first start comes before all that. `setup-kit-settings.json` beside `settings.toml` changes it: `{"splash_seconds": 0, "hint_starts": 0}` turns both off.
+
+Only a run with a window has the menu, and one with `--frames` as well has just the page for the controls, and shows nothing at the start.
+
+### The page for the controls
+
+It is the kit's too (its docs/controls.md), with our list of controls (`src/app/controls_page.h`).
+
+- **The menu opens** with Cmd + Shift + F1 on a Mac and Shift + Alt + F1 elsewhere, with the gamepad's back button held (Select, View, Minus) and its top button pressed. This page opens by itself: after the start when no gamepad that SDL knows is
+  there and the file has no keys, and once for each gamepad that SDL doesn't know. A gamepad without a back button has guide in its place. Back alone still opens the map, when it is let go. The page asks for this button last, and the one that the player sets up is the only one then.
 - **Opened for want of a gamepad,** it closes as soon as one that SDL knows is plugged in, also while it asks for the keys, and the game goes on with that one.
 - **That button and START held for a second** end the program.
 - **It asks** for movement (a stick, or four keys), B, Y, X, A, L, R, the D-pad, START and the map, then for the Morph Ball, the Super Missiles, the change of beam, the Grapple Beam, the map's way back to Samus and SELECT, and on the keyboard for the four keys that move the map. These six and
@@ -138,7 +157,6 @@ game stands still under it.
 - **What is skipped keeps what it had,** even a key that was just given to something else.
 - **Closed without setting anything up,** it doesn't come by itself again: the keys in use go into `[keyboard]`, and an unknown gamepad gets a table with its name.
 - **It writes** a list of one key or button for each into `settings.toml`, and leaves every other line as it is. What it wrote counts at once, in the game's messages too.
-  The kit writes the file as it was when the program started; how loud the game is and how the gift bags are had, which may have been changed since, are written again after it.
 
 | in the file | what it is |
 |---|---|
@@ -151,7 +169,7 @@ game stands still under it.
 Keys are written by their place on a US keyboard, as this file reads them, whatever is printed on them. The page's own words are the kit's and only in English; the names of the controls are rows
 of our table, `controls.…`. The menus keep Metroid's: the right button is yes and the bottom one goes back.
 
-### The setup page's look
+### The setup menu's look
 
 `shared/setup-theme.json` gives it and the page of the first start the new HUD's colors (`NewHudSettings` in `src/platform/settings/settings.h`), the kit's own letters, Saira Condensed, and no sounds. It is built into the program, so a change needs a build.
 
@@ -173,9 +191,10 @@ window. A file can also be dropped on the window.
 - **No file window** where the system has none to give: the page says so, and dropping the file still works.
 - **Where no window can come**, as `strings.csv` is missing, the player's folder can't be made or there is no graphics card that it can draw on, the system's small message window says so (`src/app/told_in_box.cpp`), besides the
   log. Not in test runs, nor when the program wasn't to show a window.
+- **`--choose-dump`** shows the page although the remembered dump is right, to take another. Closed without one, the program ends and keeps the one it had.
 - With `--frames` there is no page: a run that ends by itself doesn't wait for a player.
 
-The page stands before any file of the game is open. So its letters and colors are the setup kit's, those of the setup page. The kit's own setup window isn't used: it is another window, and it searches the computer and
+The page stands before any file of the game is open. So its letters and colors are the setup kit's, those of the setup menu. The kit's own setup window isn't used: it is another window, and it searches the computer and
 copies or downloads, none of which is needed for one file that is read where it is.
 
 `first_start` tests the page without a window, with made-up files and a stand-in for the system's file window. The way from the page into the game was walked on a Mac on 2027-01-01, in

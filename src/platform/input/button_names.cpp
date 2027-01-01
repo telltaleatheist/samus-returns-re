@@ -153,4 +153,23 @@ std::string button_name(Control control, const ControlSettings& settings, SDL_Ga
 }
 std::string button_sign(Control control, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings) { return sign_of(control, "", settings, gamepad, strings); }
 
+std::string printed_name(SDL_Gamepad* gamepad, const std::string& button, const Strings& strings) {
+    if (const char* const label = label_of(gamepad, gamepad_source(button))) return strings.text({label, {}});
+    const char* maker = "";
+    switch (SDL_GetGamepadType(gamepad)) {
+        case SDL_GAMEPAD_TYPE_XBOXONE: maker = ".xbox"; break;
+        case SDL_GAMEPAD_TYPE_PS3: maker = ".ps3"; break;
+        case SDL_GAMEPAD_TYPE_PS4: maker = ".ps4"; break;
+        case SDL_GAMEPAD_TYPE_PS5: maker = ".ps5"; break;
+        case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO:
+        case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT:
+        case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
+        case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR: maker = ".nintendo"; break;
+        default: break;
+    }
+    for (const std::string& key : {"button." + button + maker, "button." + button})
+        if (std::string name = row(strings, key); !name.empty()) return name;
+    return button;
+}
+
 }  // namespace msr
