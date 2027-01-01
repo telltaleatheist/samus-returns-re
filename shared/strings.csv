@@ -1,10 +1,11 @@
 ﻿key,context,en,fr,de,it,es,nl,ja
-app.usage,"Printed by --help and after a wrong argument. The words after -- are typed as they are: don't translate them.","Usage: msr_native [--dump <file>] [--write-dir <folder>] [--window] [--frames <count>] [--picture <file>] [--press <list>]
+app.usage,"Printed by --help and after a wrong argument. The words after -- are typed as they are: don't translate them.","Usage: msr_native [--dump <file>] [--write-dir <folder>] [--window] [--check] [--frames <count>] [--picture <file>] [--press <list>]
 
   --dump <file>          Your own decrypted dump of Metroid: Samus Returns (.3ds, .cci, .cxi or .cia). It is remembered.
   --write-dir <folder>   Keep settings in this folder instead of your user folder.
   --file <name>          Open one of the game's files by its name and say how long it is.
-  --window               Run the game in a window, until you close it. Most of the game isn't there yet.
+  --window               Run the game in a window, until you close it. It is the same as no option at all.
+  --check                Say whether the dump is right, and stop. --dump alone does the same.
   --frames <count>       For developers: run the game's loop this many times, then stop. Without --window it opens none.
   --picture <file>       For developers, with --frames: draw as well, and save the last picture as a PNG file.
   --press <list>         For developers, with --frames and no window: buttons and touches at those frames, like 60:a,90:b,120:touch=160x200.
@@ -42,11 +43,15 @@ settings.bad_language,"{line} is a line number in settings.toml, {key} a setting
 settings.bad_gifts,"{line} is a line number in settings.toml, {key} a setting's name. The words in quotes are typed as they are.","settings.toml, line {line}: {key} needs 'none', 'play' or 'all'. The default is used."
 settings.repeated_key,"{line} is a line number in settings.toml, {key} a setting's name.","settings.toml, line {line}: {key} is set twice. The first one is used."
 settings.unknown_key,"{line} is a line number in settings.toml, {key} a setting's name.","settings.toml, line {line}: there is no setting called {key}, so it was skipped."
-dump.none,Shown when no dump was given and none is remembered.,"I need your own copy of the game. Dump your Metroid: Samus Returns cartridge or download on your own 3DS with GodMode9, decrypted, then start this program with --dump and the file."
-dump.unreadable,{file} is the dump's path; {detail} is a short technical reason.,"This file can't be read as a 3DS game: {file} ({detail})"
-dump.encrypted,{file} is the dump's path.,"This dump is encrypted, or damaged: {file}. Decrypt it on your own 3DS with GodMode9, then pick it again."
+dump.none,"Shown when no dump was given and none is remembered. --dump is typed as it is.","I need your own copy of the game: Metroid: Samus Returns, the USA release, dumped from your own cartridge or download with your own console, and decrypted. Start this program with --dump and the file, or without anything to choose it in the window."
+dump.unreadable,"{file} is the dump's path or name.","This is a 3DS game, but it is damaged or cut short: {file}. Dump it again."
+dump.detail,"For the log, after a refusal. {detail} is a short technical reason in English.","The reader says: {detail}"
+dump.no_file,"{file} is the dump's path or name.","This file can't be read: {file}. It may have been moved or deleted, or its drive isn't connected."
+dump.not_3ds,"{file} is the file's path or name.","This isn't a 3DS game: {file}. Your dump usually ends in .3ds."
+dump.encrypted,"{file} is the dump's path or name.","This dump is still encrypted, or damaged: {file}. Decrypt it with your own console, then choose it again."
 dump.no_code,{file} is the dump's path.,"The game's code can't be read from this dump, so it is damaged or incomplete: {file}. Dump the game again."
-dump.wrong_title,"{product}, {region} and {title} say what the dump is; {wanted_product} and {wanted_title} what is needed.","This is a different game, or another region's release: {file} is {product} (region: {region}), title {title}. This program needs the USA release of Metroid: Samus Returns: {wanted_product}, title {wanted_title}."
+dump.wrong_title,"{file} is the dump's path or name, {product} a code and {region} a region in English.","This is a different game: {file} ({product}, {region}). This program needs the USA release of Metroid: Samus Returns."
+dump.wrong_region,"{file} is the dump's path or name, {region} a region in English and {product} a code.","This is Metroid: Samus Returns, but another region's release: {file} ({region}, {product}). This program needs the USA release."
 dump.wrong_code,{file} is the dump's path.,"This is the USA release of Metroid: Samus Returns, but its code isn't the original version 0: {file}. It may be updated, patched or damaged. Use a clean dump of the original release."
 dump.good,{file} is the dump's path.,"Found your copy of Metroid: Samus Returns (USA, version 0), and its code is right: {file}"
 dump.remembered,{file} is the settings file's path.,"I'll use this dump from now on. The choice is kept in {file}"
@@ -56,6 +61,18 @@ files.missing,{file} is the dump's path.,"The game's own list of files or its fi
 files.no_balance,{file} is the dump's path.,"The game's balance file (health, damage and the like) can't be read, so this dump is damaged or incomplete: {file}. Dump the game again."
 files.opened,{name} is one of the game's file names; {size} is a number of bytes.,"Opened {name}: {size} bytes"
 files.not_found,{name} is what was typed after --file.,"The game has no file called {name}"
+first.heading,"The heading of the page that asks for the dump.","Choose your copy of the game"
+first.needed,"Below the heading. .3ds is typed as it is.","To play, you need your own copy of Metroid: Samus Returns, the USA release: a file ending in .3ds, dumped from your own cartridge or download with your own console, and decrypted. It stays where it is and is never changed."
+first.choose,"A button that opens the system's file window.","Choose the file"
+first.choose_again,"The same button, after a file that was refused.","Choose another file"
+first.try_again,"A second button, when a file couldn't be read: to read the same one again.","Try again"
+first.drop,"Below the button.","Or drop the file on this window."
+first.pad,"Below that, when a controller plays. {button} is a button of it, like A or Cross.","On your controller, press {button}."
+first.found,"The heading once the right file was chosen.","Found your copy"
+first.begins,"Below it, for the blink of an eye until the game is there, or longer on a slow computer.","The game begins in a moment."
+first.no_file_window,"When the button can't open the system's file window.","The file window can't be opened on this computer. Drop the file on this window instead."
+first.dumps,"In the system's file window: which files it lists.","3DS games"
+first.all_files,"In the system's file window: which files it lists.","All files"
 not_drawn.program,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces with a vertex program I have no version of yet: {count}"
 not_drawn.vertices,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces whose corners I can't read: {count}"
 not_drawn.texture_kind,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces with a texture that isn't flat: {count}"

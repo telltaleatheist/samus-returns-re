@@ -1,5 +1,7 @@
 #include "platform/fs/game_code.h"
 
+#include <SDL3/SDL_filesystem.h>
+#include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_stdinc.h>
 
 #include "platform/fs/sha1.h"
@@ -28,6 +30,27 @@ std::string printable(const std::string& bytes) {
     return out;
 }
 
+// Why the reader can't open it: no file to be read, none of a 3DS, or one of a 3DS that is damaged.
+const char* refused_as(const std::string& path) {
+    SDL_PathInfo what;
+    SDL_IOStream* const file = SDL_GetPathInfo(path.c_str(), &what) && what.type == SDL_PATHTYPE_FILE ? SDL_IOFromFile(path.c_str(), "rb") : nullptr;
+    if (!file) return "dump.no_file";
+    uint8_t head[0x104] = {};
+    const size_t count = SDL_ReadIO(file, head, sizeof head);
+    const bool failed = count < sizeof head && SDL_GetIOStatus(file) == SDL_IO_STATUS_ERROR;
+    SDL_CloseIO(file);
+    if (failed) return "dump.no_file";
+    const bool is_cartridge = SDL_memcmp(head + 0x100, "NCSD", 4) == 0 || SDL_memcmp(head + 0x100, "NCCH", 4) == 0;
+    const bool is_download = head[0] == 0x20 && head[1] == 0x20 && head[2] == 0 && head[3] == 0;
+    return is_cartridge || is_download ? "dump.unreadable" : "dump.not_3ds";
+}
+
+// The product code is the same but for its last letter, the region's, and the one that says how it was sold.
+bool is_other_region(const std::string& product) {
+    const std::string ours = kProduct;
+    return product.size() >= ours.size() && product.compare(6, 3, ours, 6, 3) == 0 && product[9] != ours[9];
+}
+
 }  // namespace
 
 bool read_game_code(const std::string& path, std::vector<uint8_t>* code, Message* why) {
@@ -35,15 +58,13 @@ bool read_game_code(const std::string& path, std::vector<uint8_t>* code, Message
     rekit::ds::Dump dump;
     std::string error;
     if (!dump.open(path, &error)) {
-        *why = dump.encrypted() ? Message{"dump.encrypted", {{"file", path}}}
-                                : Message{"dump.unreadable", {{"file", path}, {"detail", error}}};
+        *why = {dump.encrypted() ? "dump.encrypted" : refused_as(path), {{"file", path}, {"detail", error}}};
         return false;
     }
     const rekit::ds::Info& info = dump.info();
     if (info.program_id != kTitle) {
-        *why = {"dump.wrong_title",
-                {{"file", path}, {"product", printable(info.product)}, {"region", info.region}, {"title", title_text(info.program_id)},
-                 {"wanted_product", kProduct}, {"wanted_title", title_text(kTitle)}}};
+        *why = {is_other_region(info.product) ? "dump.wrong_region" : "dump.wrong_title",
+                {{"file", path}, {"product", printable(info.product)}, {"region", info.region}, {"detail", "title " + title_text(info.program_id) + ", not " + title_text(kTitle)}}};
         return false;
     }
     const rekit::ds::Dump::File* file = dump.find("exefs/code.bin");

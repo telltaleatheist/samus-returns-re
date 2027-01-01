@@ -1,7 +1,7 @@
 # Building
 
 The first program, `msr_native`, opens the player's own dump of the game, checks that its code is the release this
-project is made from, and says so (docs/game-code.md). With `--window` or `--frames` it then runs the game's main loop.
+project is made from, and says so (docs/game-code.md). Then it runs the game.
 
 You need CMake 3.21 or later, Ninja, a C++20 compiler (clang or GCC; on Windows clang-cl) and SDL3. The setup kit is a submodule:
 
@@ -36,12 +36,15 @@ Every build is optimized (`Release`) unless `-DCMAKE_BUILD_TYPE` names another, 
 ## Running
 
 ```sh
-build/msr_native --dump "/path/to/your dump.3ds"
+build/msr_native
 ```
 
-`--file <name>` also opens one of the game's files by its name and says how long it is.
+Without an option it runs the game in a window, until you close it, with the dump that it remembers. Where there is none, or it isn't right, a page in that window asks for it ([config.md](config.md), "The first start").
+`--window` is the same, for a start with other options: `--window --dump "/path/to/your dump.3ds"`.
 
-`--window` runs the game in a window until you close it.
+`--check` says whether the dump is right and ends, without a window. So does `--dump <file>` alone, for that file.
+
+`--file <name>` also opens one of the game's files by its name and says how long it is.
 
 `--frames <count>` runs the main loop that many times, at the game's speed, and ends (docs/main-loop.md). Without `--window` it opens none and draws nothing, unless `--picture <file>` asks for the last
 picture as a PNG file. After drawing, the program says how many pieces it drew and which it left out, and why.
@@ -80,7 +83,7 @@ A pointer cast to an integer too small to hold it doesn't compile either: nothin
 | `src/platform` | the PC's side: files, settings, text |
 | `shared` | data files the build and the program read |
 | `tests`, `tools` | the tests and the ledger that runs them |
-| `extern` | `lua-5.1.4`, Lua's source as released (docs/lua.md), and `re-kit`, the setup kit, a submodule whose 3DS dump reader is the only part built |
+| `extern` | `lua-5.1.4`, Lua's source as released (docs/lua.md), and `re-kit`, the setup kit, a submodule: its 3DS dump reader, its page for the controls and its letters are built |
 
 The 3DS parts shared with the author's other 3DS rebuild join `extern` as a submodule of their own; `CMakeLists.txt` marks
 the place, after the arithmetic flags and before our own targets.

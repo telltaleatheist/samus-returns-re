@@ -49,7 +49,7 @@ class Program(unittest.TestCase):
 class MadeUpDumps(Program):
     def test_another_game(self):
         self.refused(self.made_up(b"not a game", 0x0004000000FF1200, b"CTR-P-TESP"),
-                     "different game", "CTR-P-TESP", "Europe", "0004000000FF1200", "CTR-P-A9AE", "00040000001BB200")
+                     "different game", "CTR-P-TESP", "Europe", "0004000000FF1200", "00040000001BB200")
 
     def test_a_product_code_is_never_printed_raw(self):
         self.refused(self.made_up(b"not a game", 0x0004000000FF1200, b"CTR\x1b[2JX"), "CTR?[2JX")
@@ -64,20 +64,32 @@ class MadeUpDumps(Program):
         self.refused(self.made_up(None, TITLE, PRODUCT), "game's code can't be read")
 
     def test_encrypted(self):
-        self.refused(self.made_up(b"not a game", TITLE, PRODUCT, encrypted=True), "This dump is encrypted, or damaged: ", "GodMode9")
+        self.refused(self.made_up(b"not a game", TITLE, PRODUCT, encrypted=True), "This dump is still encrypted, or damaged: ")
 
     def test_not_a_dump(self):
         path = self.scratch / "notes.txt"
         path.write_text("hello " * 200)
-        self.refused(path, "can't be read as a 3DS game")
+        self.refused(path, "isn't a 3DS game", "The reader says: ")
 
     def test_missing_file(self):
-        self.refused(self.scratch / "gone.3ds", "can't be read as a 3DS game")
+        self.refused(self.scratch / "gone.3ds", "can't be read")
 
     def test_no_dump_chosen(self):
-        code, _, err = self.run_program()
+        code, _, err = self.run_program("--check")
         self.assertEqual(code, 1)
         self.assertIn("I need your own copy", err)
+        self.assertNotIn("graphics card", err)
+
+    def test_without_an_option_it_wants_a_window(self):
+        """Which SDL's driver without a screen can't give, so it ends there."""
+        for args in ((), ("--window",), ("--window", "--dump", self.scratch / "gone.3ds")):
+            code, _, err = self.run_program(*args)
+            self.assertEqual(code, 1)
+            self.assertIn("gone.3ds" if "--dump" in args else "I need your own copy", err)
+            self.assertIn("I can't draw on this computer's graphics card", err)
+        code, _, err = self.run_program("--window", "--frames", "5")   # a run that ends by itself doesn't wait for a player
+        self.assertEqual(code, 1)
+        self.assertNotIn("graphics card", err)
 
     def test_arguments(self):
         for args, word in ((["--dunp", "x"], '"--dunp"'), (["--dump"], "--dump needs"), (["--frames", "0"], '"0"'), (["--frames", "9x"], '"9x"'),
@@ -100,7 +112,7 @@ class MadeUpDumps(Program):
 
     def test_settings_mistakes_are_named_and_skipped(self):
         self.write_settings('\ufeff[game]\nspeed = 2\nwhat\ndump = "C:\\Games\\a.3ds"\ndump = \'b\'\n[video]\nsize = 1\n')
-        _, _, err = self.run_program()
+        _, _, err = self.run_program("--check")
         for words in ("line 2: there is no setting called game.speed", "line 3: not understood", "line 4: game.dump needs text",
                       "line 5: game.dump is set twice", "line 7: there is no setting called video.size", "I need your own copy"):
             self.assertIn(words, err)
@@ -111,7 +123,7 @@ class MadeUpDumps(Program):
                 if not self.folder.exists():
                     self.write_settings("")
                 self.settings.write_text("[game]\r\n" + text + "\r\n", "utf-8", newline="")
-                code, _, err = self.run_program()
+                code, _, err = self.run_program("--check")
                 self.assertEqual(code, 1)
                 self.assertIn("C:\\new\\{gone}.3ds", err)
                 self.assertNotIn("settings.toml", err)
@@ -142,7 +154,7 @@ class RealDump(Program):
         self.assertIn("its code is right: " + str(dump), out)
         kept = str(dump).replace('"', '\\"')
         self.assertEqual(self.settings.read_bytes().decode("utf-8"), first.replace("'old'", f'"{kept}"'))
-        code, out, err = self.run_program()
+        code, out, err = self.run_program("--check")
         self.assertEqual(code, 0, err)
         self.assertNotIn("from now on", out)
 
@@ -155,7 +167,7 @@ class RealDump(Program):
                 self.assertEqual((code, err), (0, ""))
                 self.assertIn("from now on", out)
                 self.assertEqual(self.settings.read_text("utf-8").count("[game]"), 1)
-                code, out, err = self.run_program()
+                code, out, err = self.run_program("--check")
                 self.assertEqual((code, err), (0, ""))
 
     def test_the_loop_runs_and_ends(self):

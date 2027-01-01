@@ -15,8 +15,8 @@ The one release this project is made from:
 Checked in this order, each with its own message (`dump.*` in `shared/strings.csv`):
 
 1. The file is a 3DS game image (.3ds, .cci, .cxi or .cia), whole and decrypted. The program holds no keys and decrypts
-   nothing; an encrypted dump is sent back to GodMode9.
-2. The title is the USA release's. Another game or region is refused by its product code and title.
+   nothing; an encrypted dump is refused with a sentence that says so.
+2. The title is the USA release's. Another region's release is known by its product code, which differs in the last letter; the rest is another game.
 3. The code's size and SHA-1 are version 0's. An updated, patched or damaged copy is refused.
 
 Only a dump that passes all three is remembered.

@@ -18,7 +18,7 @@ fails instead of writing among a player's files.
 
 | Setting | Default | What |
 |---|---|---|
-| `[game] dump` | `''` | the player's dump, as a full path. `--dump` changes it once the dump is found to be right |
+| `[game] dump` | `''` | the player's dump, as a full path. `--dump` and the page of the first start change it once the dump is found to be right |
 | `[game] language` | `'english'` | the language of the game's texts: `'english'`, `'french'`, `'german'`, `'italian'`, `'spanish'`, `'dutch'` or `'japanese'`. Your copy of the game must have the letters for it; if it hasn't, the game says so in its log and goes on in English, or in the first language that it can show. The US cartridge has all of them but Japanese's |
 | `[video] vsync` | `true` | each picture waits for the screen's refresh. Nothing reads it until the program has a window |
 | `[video] bloom` | `true` | bright things glow, as on the 3DS ([graphics.md](graphics.md), "The finished picture") |
@@ -116,6 +116,30 @@ game stands still under it.
 
 Keys are written by their place on a US keyboard, as this file reads them, whatever is printed on them. The page's own words are the kit's and only in English; the names of the controls are rows
 of our table, `controls.…`. The menus keep Metroid's: the right button is yes and the bottom one goes back.
+
+## The first start
+
+Started without an option, the program needs a dump. With none remembered, or one that is gone or wrong, its window opens with a page (`src/app/first_start.cpp`) that says what is needed. Its button opens the system's own file
+window. A file can also be dropped on the window.
+
+- **A file that isn't right** is refused with a sentence of its own, and the page stays: it can't be read, it is no 3DS game, another game, another region's release, still encrypted, another version, or damaged (`dump.*` and
+  `files.*` in `shared/strings.csv`). The log has the technical reason too.
+- **One that can't be read**, as when its drive isn't connected, can be tried again with a second button, which is then the one that is lit. The page shows its whole path, or the two ends of a long one.
+- **The right one** goes into `[game] dump`, and the game begins in the same window. Until then the remembered one stays there. The file itself stays where it is and is only read.
+- **With the keyboard:** Enter or Space presses the button that is lit, and Up, Down and Tab light the other. **With a gamepad:** the button that is set as the game's A, which the page names, and also the lower one, the right one
+  and Start; the D-pad lights the other. The system's file window itself can't be worked with a gamepad.
+- **No file window** where the system has none to give: the page says so, and dropping the file still works.
+- **Where no window can come**, as `strings.csv` is missing, the player's folder can't be made or there is no graphics card that it can draw on, the system's small message window says so (`src/app/told_in_box.cpp`), besides the
+  log. Not in test runs, nor when the program wasn't to show a window.
+- With `--frames` there is no page: a run that ends by itself doesn't wait for a player.
+
+The page stands before any file of the game is open. So its letters and colors are the setup kit's, those of the setup page. The kit's own setup window isn't used: it is another window, and it searches the computer and
+copies or downloads, none of which is needed for one file that is read where it is.
+
+`first_start` tests the page without a window, with made-up files and a stand-in for the system's file window. The way from the page into the game was walked on a Mac on 2027-01-01, in
+the card's picture without a window and with made-up events: a dump dropped, one dropped after another whose files were refused as damaged, and a remembered one that was gone and came back. Each time the picture after 600 steps
+was the one of a plain start, to the byte. The game's first picture comes 15 ms after the page's last, and the first that isn't black after 0.4 s. **Not checked:** the file window itself, a file dropped with a mouse, the
+small message window, and all of it on a screen.
 
 ## Text
 

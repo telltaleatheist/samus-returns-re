@@ -1,7 +1,9 @@
 // The program: finds the player's own dump of the game (--dump, or the one settings.toml remembers), checks that its
-// code is the release this program was made from, starts the game's file devices on it, and says so. With --file it opens
-// one of the game's files by name and says how long it is; with --frames it runs the game's loop that many times. With
-// --window the game runs in a window; --picture draws without one and saves the last picture. docs/build.md says how to run it.
+// code is the release this program was made from, starts the game's file devices on it, and says so. Started without
+// arguments, or with --window, it then runs the game in a window, where a page asks for the dump if there is no right one.
+// With --check, or --dump alone, it ends there. With --file it opens one of the game's files by name and says how long it is;
+// with --frames it runs the game's loop that many times; --picture draws without a window and saves the last picture.
+// docs/build.md says how to run it.
 // Exit codes: 0 the dump is right, 1 it isn't or something failed, 2 the arguments make no sense.
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>   // on Windows, main's arguments as UTF-8
@@ -16,9 +18,11 @@
 #include <vector>
 
 #include "app/controls_page.h"
+#include "app/first_start.h"
 #include "app/own_texts.h"
 #include "app/run_game.h"
 #include "app/script_log.h"
+#include "app/told_in_box.h"
 #include "game/engine/saving.h"
 #include "game/file/pack_manager.h"
 #include "game/graphics/beside_view.h"
@@ -56,6 +60,7 @@ struct Arguments {
     std::string press;
     std::vector<msr::MadeUpPress> presses;
     bool window = false;
+    bool check = false;
     uint32_t frame_count = 0;   // 0: the loop isn't run
     bool help = false;
 };
@@ -69,6 +74,10 @@ bool read_arguments(int argc, char** argv, Arguments* out, msr::Message* why) {
         }
         if (name == "--window") {
             out->window = true;
+            continue;
+        }
+        if (name == "--check") {
+            out->check = true;
             continue;
         }
         std::string* value = name == "--dump" ? &out->dump : name == "--write-dir" ? &out->write_dir : name == "--file" ? &out->file
@@ -103,6 +112,7 @@ bool read_arguments(int argc, char** argv, Arguments* out, msr::Message* why) {
         *why = {"app.bad_press", {{"value", wrong}}};
         return false;
     }
+    if (!out->check && out->dump.empty() && out->file.empty() && out->frames.empty()) out->window = true;   // as by a double click
     return true;
 }
 
@@ -133,18 +143,27 @@ std::string full_path(const std::string& path) {
 }  // namespace
 
 int main(int argc, char** argv) {
+    msr::Message why;
+    Arguments arguments;
+    const bool understood = read_arguments(argc, argv, &arguments, &why), shows_window = understood && !arguments.help && arguments.window && !arguments.frame_count;   // to a player
+
     msr::Strings strings;
     const char* base = SDL_GetBasePath();
     const std::string table = std::string(base ? base : "") + "strings.csv";
     if (!strings.load(table)) {
-        std::fprintf(stderr, "strings.csv, which holds this program's text, is missing or damaged. It belongs beside the program.\n");
+        const char* const missing = "strings.csv, which holds this program's text, is missing or damaged. It belongs beside the program.";
+        std::fprintf(stderr, "%s\n", missing);
+        if (shows_window) msr::tell_in_box("Metroid: Samus Returns (unofficial PC port)", missing);
         return 1;
     }
     const auto say = [&strings](std::FILE* to, const msr::Message& message) { std::fprintf(to, "%s\n", strings.text(message).c_str()); };
 
-    msr::Message why;
-    Arguments arguments;
-    if (!read_arguments(argc, argv, &arguments, &why)) {
+    // Why there will be no window.
+    const auto say_at_start = [&](const msr::Message& message) {
+        say(stderr, message);
+        if (shows_window) msr::tell_in_box(strings.text({"app.window_title", {}}), strings.text(message));
+    };
+    if (!understood) {
         say(stderr, why);
         say(stderr, {"app.usage", {}});
         return 2;
@@ -156,7 +175,7 @@ int main(int argc, char** argv) {
 
     std::string folder;
     if (!msr::find_write_folder(arguments.write_dir, &folder, &why)) {
-        say(stderr, why);
+        say_at_start(why);
         return 1;
     }
     const std::string settings_name = "settings.toml", settings_file = folder + settings_name;
@@ -165,42 +184,80 @@ int main(int argc, char** argv) {
     for (const msr::Message& problem : problems)
         say(stderr, problem);
 
-    const std::string dump = arguments.dump.empty() ? settings.dump : full_path(arguments.dump);
-    if (dump.empty()) {
-        say(stderr, {"dump.none", {}});
-        return 1;
-    }
-    std::vector<uint8_t> code;
-    if (!msr::read_game_code(dump, &code, &why)) {
-        say(stderr, why);
-        return 1;
-    }
-    say(stdout, {"dump.good", {{"file", dump}}});
-    if (dump != settings.dump) {
-        if (msr::remember_dump(settings_file, dump))
-            say(stdout, {"dump.remembered", {{"file", settings_file}}});
-        else
-            say(stderr, {"settings.not_written", {{"file", settings_file}}});
-    }
-
     std::string detail;
-    const auto rom = msr::open_dump_files(dump, &detail);
-    if (!rom) {
-        say(stderr, {"dump.unreadable", {{"file", dump}, {"detail", detail}}});
-        return 1;
-    }
     const auto saves = msr::open_save_files(folder + "save/");
-    const auto files = msr::file::start_files(rom.get(), saves.get());
-    msr::game::saving().keep_in(saves.get());
-    if (!files->table_read || !files->system_mounted || !files->sets_read) {
-        say(stderr, {"files.missing", {{"file", dump}}});
-        return 1;
-    }
-    say(stdout, {"files.ready", {{"packs", std::to_string(files->packs->packs().size())}}});
+    std::unique_ptr<msr::file::Storage> rom;
+    std::unique_ptr<msr::file::Files> files;
+    // Checks the dump, starts the game's files on it and remembers it, or says why not.
+    const auto take = [&](const std::string& dump, msr::Message* why_not) {
+        std::vector<uint8_t> code;
+        if (!msr::read_game_code(dump, &code, why_not)) return false;
+        say(stdout, {"dump.good", {{"file", dump}}});
+        files.reset();   // what a damaged one before left
+        rom = msr::open_dump_files(dump, &detail);
+        if (!rom) {
+            *why_not = {"dump.unreadable", {{"file", dump}, {"detail", detail}}};
+            return false;
+        }
+        files = msr::file::start_files(rom.get(), saves.get());
+        if (!files->table_read || !files->system_mounted || !files->sets_read) {
+            *why_not = {"files.missing", {{"file", dump}}};
+            return false;
+        }
+        say(stdout, {"files.ready", {{"packs", std::to_string(files->packs->packs().size())}}});
+        if (!msr::game::load_tunables(files->devices)) {
+            *why_not = {"files.no_balance", {{"file", dump}}};
+            return false;
+        }
+        if (dump != settings.dump) {
+            if (msr::remember_dump(settings_file, dump))
+                say(stdout, {"dump.remembered", {{"file", settings_file}}});
+            else
+                say(stderr, {"settings.not_written", {{"file", settings_file}}});
+        }
+        return true;
+    };
     msr::build_classes();   // 0x0011E3E0
-    if (!msr::game::load_tunables(files->devices)) {
-        say(stderr, {"files.no_balance", {{"file", dump}}});
-        return 1;
+    msr::game::saving().keep_in(saves.get());
+
+    msr::game::g_bloom_wanted = settings.bloom;
+    msr::game::g_points_beside = settings.view.one && settings.view.wide ? msr::game::kWideBeside : 0;
+    const msr::gfx::ScreenLayout layout = settings.view.one ? msr::gfx::wide_view(msr::game::g_points_beside) : msr::gfx::ScreenLayout{};
+    std::unique_ptr<msr::gfx::GameWindow> window;
+    const auto open_window = [&] {
+        if (start_video(arguments.window))
+            window = msr::gfx::GameWindow::open(arguments.window, settings.vsync, strings.text({"app.window_title", {}}).c_str(), &detail, layout);
+        else
+            detail = SDL_GetError();
+        if (!window) say_at_start({"app.no_picture", {{"detail", detail}}});
+        return window != nullptr;
+    };
+
+    const auto say_refused = [&say](const msr::Message& message) {
+        say(stderr, message);
+        if (const auto at = message.args.find("detail"); at != message.args.end()) say(stderr, {"dump.detail", {{"detail", at->second}}});
+    };
+    const std::string dump = arguments.dump.empty() ? settings.dump : full_path(arguments.dump);
+    if (dump.empty())
+        why = {"dump.none", {}};
+    if (dump.empty() || !take(dump, &why)) {
+        say_refused(why);
+        if (!arguments.window || arguments.frame_count) return 1;
+        if (!open_window()) return 1;
+        msr::PcInput input(settings.controls);
+        input.start();
+        msr::FirstStart page(strings, layout.width, layout.height, window->window(), [&](const std::string& path, msr::Message* why_not) {
+            if (take(full_path(path), why_not)) return true;
+            say_refused(*why_not);
+            return false;
+        }, [&]() -> msr::FirstStart::PadButton {
+            const auto& buttons = input.in_use().buttons[msr::kA];
+            const int button = input.playing() && !buttons.empty() ? msr::gamepad_source(buttons.front()) : msr::kNoSource;
+            if (button < 0 || button >= SDL_GAMEPAD_BUTTON_COUNT) return {};
+            return {msr::button_name(msr::game::kInputA, input.in_use(), input.playing(), strings), button};
+        });
+        if (!dump.empty()) page.refuse(why);
+        if (!msr::ask_for_copy(page, *window, input)) return 0;
     }
     if (!arguments.file.empty()) {
         msr::file::FilePtr file;
@@ -211,18 +268,8 @@ int main(int argc, char** argv) {
         say(stdout, {"files.opened", {{"name", arguments.file}, {"size", std::to_string(file->bytes().size())}}});
     }
     if (arguments.frame_count || arguments.window) {
-        msr::game::g_bloom_wanted = settings.bloom;
-        msr::game::g_points_beside = settings.view.one && settings.view.wide ? msr::game::kWideBeside : 0;
-        std::unique_ptr<msr::gfx::GameWindow> window;
         if (arguments.window || !arguments.picture.empty()) {
-            if (start_video(arguments.window))
-                window = msr::gfx::GameWindow::open(arguments.window, settings.vsync, strings.text({"app.window_title", {}}).c_str(), &detail, settings.view.one ? msr::gfx::wide_view(msr::game::g_points_beside) : msr::gfx::ScreenLayout{});
-            else
-                detail = SDL_GetError();
-            if (!window) {
-                say(stderr, {"app.no_picture", {{"detail", detail}}});
-                return 1;
-            }
+            if (!window && !open_window()) return 1;
             window->on_refused_texture([&](const msr::gfx::RefusedTexture& texture) {
                 say(stderr, {texture.is_known_format ? "not_drawn.texture_size" : "not_drawn.unknown_format",
                              {{"width", std::to_string(texture.width)}, {"height", std::to_string(texture.height)}, {"format", std::to_string(texture.format)}}});

@@ -727,8 +727,9 @@ target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game msr_audio)
 msr_game_code(msr_data)
 
-add_executable(msr_native src/app/main.cpp src/app/controls_page.cpp src/app/made_up_input.cpp src/app/own_texts.cpp src/app/run_game.cpp src/app/script_log.cpp)
+add_executable(msr_native src/app/main.cpp src/app/controls_page.cpp src/app/first_start.cpp src/app/made_up_input.cpp src/app/own_texts.cpp src/app/run_game.cpp src/app/script_log.cpp src/app/told_in_box.cpp)
 target_link_libraries(msr_native PRIVATE msr_data msr_platform rekit_sdl_core)
+target_include_directories(msr_native PRIVATE extern/re-kit/src/sdl)   # the kit's letters, for the page of the first start
 
 # Test programs, built by the ledger when it needs them (docs/testing.md). When all are known, each gets quiet_crash.cpp,
 # and those that play the game itself made_up_clock.cpp, so that no step waits, and, but for the two that see the arrival whole, arrival_is_passed_over.cpp. Those of the first Alpha's fight get alpha_scene_is_passed_over.cpp too, those of the first Gamma's gamma_scene_is_passed_over.cpp, and water_in_play station_scene_is_passed_over.cpp.
@@ -827,6 +828,12 @@ add_executable(pc_input_test EXCLUDE_FROM_ALL tests/input/pc_input_test.cpp)
 target_link_libraries(pc_input_test PRIVATE msr_game msr_platform)
 add_executable(controls_page_test EXCLUDE_FROM_ALL tests/app/controls_page_test.cpp src/app/controls_page.cpp)
 target_link_libraries(controls_page_test PRIVATE msr_game msr_platform rekit_sdl_core)
+add_executable(told_in_box_test EXCLUDE_FROM_ALL tests/app/told_in_box_test.cpp src/app/told_in_box.cpp)
+target_link_libraries(told_in_box_test PRIVATE SDL3::SDL3)
+target_include_directories(told_in_box_test PRIVATE src)
+add_executable(first_start_test EXCLUDE_FROM_ALL tests/app/first_start_test.cpp src/app/first_start.cpp)
+target_link_libraries(first_start_test PRIVATE msr_game msr_platform rekit_sdl_core)
+target_include_directories(first_start_test PRIVATE extern/re-kit/src/sdl)
 add_executable(device_requests_probe EXCLUDE_FROM_ALL tests/file/device_requests_probe.cpp)
 target_link_libraries(device_requests_probe PRIVATE msr_data)
 add_executable(resource_test EXCLUDE_FROM_ALL tests/resource/resource_test.cpp)
