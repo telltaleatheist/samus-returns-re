@@ -1023,7 +1023,7 @@ names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that h
 
 ### The HUD
 
-`CHUD` hears of changes and the menu has the numbers. It is one of those who listen in the game ([game-object.md](game-object.md), "Who listens"): in ours to Samus's energy (0x4F88BC), to her secondary guns (0x4F9A54), to her Aeion (0x4FB15C) and to what she has (0x4FA29C, for "ITEM_MAX_LIFE" and "ITEM_ADN").
+`CHUD` hears of changes and the menu has the numbers. It is one of those who listen in the game ([game-object.md](game-object.md), "Who listens"): in ours to Samus's energy (0x4F88BC), to each hit that takes some (0x4F7808), to her secondary guns (0x4F9A54), to her Aeion (0x4FB15C) and to what she has (0x4FA29C, for "ITEM_MAX_LIFE" and "ITEM_ADN").
 Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the secondary guns (`UpdateSecondaryGunsInfo`), for the Metroid DNA (`UpdateDNACounter`), for Aeion (`UpdatePlayerSpecialEnergy`, told once with one value and nothing without), for steady harm, for `LockEnabled` and `UnlockEnabled` work, the others do nothing in ours.
 
 - **Three panels** come and go with state 2, by its time: the upper from above, the lower from below, the one at the side from the right (0x472264). They aren't seen before.
@@ -1058,14 +1058,21 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 
 - **Steady harm** has four states of its own (0x4FC67C, 0x6A96B0, 0x6A97A4), and none of them shows anything in play:
   - 0, nothing; 2, something goes on harming her, by the scripts' `OnContinuousDamageStart` and `...End`. Their functions are empty.
-  - 1, her energy is low: a light, `UpperScreenHighlight`, pulses in red, 0.35 seconds each time (0x4F8740). That needs the flag +0x1F4, and a value at +0x1EC that isn't below her energy. The constructor (0x4FD444) sets the second to -1
+  - 1, her energy is low: a light, `UpperScreenHighlight`, which has nothing in it ("A hit", below), pulses in red, 0.35 seconds each time (0x4F8740). That needs the flag +0x1F4, and a value at +0x1EC that isn't below her energy. The constructor (0x4FD444) sets the second to -1
     and leaves the first out. **Nothing was found that sets either.** Searched: all stores to these offsets in the menus' code, the HUD's code for sums that give them, the registered fields (it has none), and the three places that take a widget as
     a `CHUD` (0x109E74, 0x251C84, 0x45648C). Not searched: a store by an address worked out elsewhere. With -1 there the HUD is in state 2 as soon as it has her energy.
   - 3, a hit, for a time (`StartImpactDamageAnimation`): it keeps the time and does nothing with it. No script of the game calls it. The HUD itself asks for the same state as she is hit.
-- **Left out: what a hit does to the HUD** (0x4F7808, told of each hit that takes energy from her: [life.md](life.md)). The number of her energy and the row of her tanks turn red at once (3, 0.25, 0.25) and fade back to white in half a second. Unless the hit is one that she doesn't react to, both shake too, by 0.01 for half a second, and
-  `UpperScreenHighlight` lights up in red (1, 0.4, 0.4) and goes dark in half a second. Read, not seen in a picture.
 
   Ours has it all, preserved. What calls `OnContinuousDamageStart` in the end is a tsumuri's trail ([attacks.md](attacks.md)).
+- **A hit** (0x4F7808) is told after the new energy, so the number already counts as its color changes: of each one that takes energy from her, also of the one that kills her ([life.md](life.md)).
+  - **The number and the row of tanks turn red** at once (3, 0.25, 0.25) and fade back to white in half a second. The red flare behind them is the number's own, for a loss. A hit within that time begins it anew.
+  - **Both shake** by 0.01 for half a second, unless the hit is one that she doesn't react to. Lava, heat, poison and brambles are all of that kind, in every level, and so are the fleech swarm, the larva that drains her, a tsumuri's trail if its settings say so, and the inside of the Queen.
+    So steady harm makes them red again each time that it takes some, every half second in the levels' places, and they never shake.
+  - **The light is empty.** With the shaking, `UpperScreenHighlight` gets red (1, 0.4, 0.4) and fades to black in half a second. But the HUD's script makes it as a container without anything in it, and nothing puts anything there: its name is in no other script and at three places in the code (this one, and where her energy is low), which only color it.
+    So nothing is seen of it, on the 3DS or in ours. The four pieces of the panel's frame (`BackgroundOrnament...`) lie beside it, not in it.
+  - Last it asks for state 3 of the steady harm, for half a second. That does nothing, as said above: no rumble, no sound.
+  - It draws no random number. `hud_of_the_dump` compares made-up hits, one within another too, `player_life` when it is told, and `hit_seen_in_play` is a hornoad's hit and the poison in the game itself. In the emulator (2027-01-01) both look alike: the number red and white again, each half second in the poison, and the panel's frame stays blue.
+    She had no tanks there.
 
 - **The buttons for what she fires** (`ingame_menu_weapons.cpp`) stand at the right of the 3DS's lower screen, one below the other: two of Samus's and, apart from them, the ball's.
   - **Which there are** (0x48AE28): the first gun of each of her three groups of beams; while missiles are readied, her three other guns instead. One that she hasn't is a dark frame without a picture. A gun's picture is `Icon_` and its name.

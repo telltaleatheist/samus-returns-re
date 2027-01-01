@@ -32,7 +32,7 @@ NAMES = {0x708428: b"grapplebeam", 0x708578: b"Ignore Impact", 0x7085A4: b"Ignor
          0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708708: b"ITEM_VARIA_SUIT", 0x708120: b"CurrentTanks", 0x70889C: b"Melee Damage", 0x708894: b"Melee", 0x708494: b"Hang", 0x707E58: b"Attack",
          0x707F98: b"Cant Be Blocked With Melee", 0x70824C: b"EnergyShield", 0x7049F8: b"", 0x708230: b"", 0x75E790: b"levels/spikes_pain_01.wav", 0x75E794: b"levels/spikes_pain_02.wav"}
 ITEMS = {guest.hash_of(name.encode()): name for name in ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE")}
-STOPS, GROUND, AIR, ALIVE, KEEPS, DEAD, HEARS, STRUCK = (guest.RETURN + 0x920 + 4 * i for i in range(8))
+STOPS, GROUND, AIR, ALIVE, KEEPS, DEAD, HEARS, STRUCK, TOLD = (guest.RETURN + 0x920 + 4 * i for i in range(9))
 GAME = {"fusion": 0x1859, "hard": 0x185B}
 found = collections.Counter()
 
@@ -93,6 +93,7 @@ NOTHING = (0x5A99A4, 0x5ACD34, 0x1C84BC, 0x2711DC, 0x1BECA4, 0x26EFC0, 0x125F0C,
 STANDS = {each: lambda: 0 for each in NOTHING} | {
     0x19E888: lambda: int(guest.arg(1) == 0x7080F8 and "crouch2mb" in base.tags), 0x1F2074: becomes_ball,
     0x1A9FE0: keeps, 0x18406C: tells, 0x1A5608: lambda: scene["ingame"], ALIVE: lambda: base.say("lives again"), DEAD: lambda: base.say("is dead"), HEARS: lambda: base.say(f"hears {guest.arg(0)}", 1),
+    TOLD: lambda: base.say(f"told of the hit {byte(guest.arg(1))}", 1),
     STRUCK: lambda: struck(), 0x1A4D30: lambda: scene["menu"], 0x145164: ignores, 0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
     0x2A89AC: lambda: scene.update(gun=f" no more {guest.said(guest.arg(1))}") or 0, 0x270C60: lambda: scene["melee"], 0x308D14: lambda: base.say("strikes back"),
     0x2AB1A0: lambda: 0, KEEPS: lambda: scene["keeps"], 0x103580: draws,
@@ -133,6 +134,9 @@ class Original:
             guest.put(listeners + 4 * i, room(12))
             guest.put(word(listeners + 4 * i), 0, i + 1, HEARS)
         guest.put(guest.GAME + 0x16B0, listeners, 2, 2)
+        guest.put(guest.GAME + 0x1750, told := room(8), 1, 1)         # and one who hears of each hit that takes some
+        guest.put(told, told_one := room(12))
+        guest.put(told_one, 0, 3, TOLD)
         guest.put(0x79B174 + 0x38, bits(0.75), bits(0.5), bits(2), bits(1.5), bits(100))
         guest.put(0x76F320, room(0xC70))
         self.entity, self.moves, self.items, self.animation, self.other, self.other_life = (room(size) for size in (0x1C8, 0xC00, 0x64, 0x40, 0x1C8, 0xC0))
@@ -383,6 +387,7 @@ def main():
             if any(each.startswith("lost") for each in wanted) and heat:
                 found["helps in the heat" if tanks_noted.found["energy"] > before else "doesn't in the heat"] += 1
                 heat = False
+            found.update([each for each in wanted if each.startswith("told of the hit")])
             found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "spee", "look", "colo")] + [f"{line[0]} {each[:9]}" for each in wanted if each[:7] == "answers"] + ["plays dead" for each in wanted if each[:10] == "plays dead"])
             if line[0] == "boost":
                 flies = line[1]
@@ -390,7 +395,7 @@ def main():
                 found["boost " + ("with" if any(each.startswith("struck") for each in wanted) else "without") + f" a blow {next(each[:9] for each in wanted if each.startswith('answers'))}"] += 1
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("becomes the ball", "hears", "died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 4", "strikes", "hit answers 7", "sound", "spikes_pain_01.wav", "spikes_pain_02.wav", "struck", "boost with a blow answers 0", "boost with a blow answers 7", "boost without a blow answers 1"):
+    for each in ("becomes the ball", "told of the hit 0", "told of the hit 1", "hears", "died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 4", "strikes", "hit answers 7", "sound", "spikes_pain_01.wav", "spikes_pain_02.wav", "struck", "boost with a blow answers 0", "boost with a blow answers 7", "boost without a blow answers 1"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
     if min(found[f"boost with a blow answers {each}"] for each in (1, 4)) < 1:

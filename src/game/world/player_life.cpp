@@ -231,6 +231,7 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     if (!m_only_reacts && result == HitResult::kNothing) result = lose_to(hit);
     if (result == HitResult::kHurt) {
         tell_hurt(hit, true);
+        if (g_game) g_game->m_hit_listeners.tell(hit.m_without_reaction);   // also of the hit that kills her. At 0x00385158
         if (armor_gives_back(*entity, hit)) {}                     // nothing is seen of it. 0x005A99A4
         else if (!hit.m_without_reaction && is_safe_then) flash(Flash::kHurt);
         else m_red_left = m_red_for, step_flash(0);

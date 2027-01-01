@@ -88,6 +88,9 @@ Everything that hurts her comes in at one door: her part's `hit` (0x384C94) with
 - **She flashes** (0x382CF0) for as long as nothing hurts her: red for 0.3 seconds, then white for a tenth of a second and as usual for the next, and so on. A hit that took nothing makes her flash white from the start. One without reaction makes her red for 0.3 seconds. These are the two mix
   colors of eight materials of her suit (0x404920).
 
+**Who is told of a hit that takes energy, in this order:** who listens to her energy, as it is set, the HUD's number among them; what 0x2C19B8 tells; then who listens to hits (0x385158, the list at the game's +0x174C), with whether she reacts to it; then come her flashing and her reaction, and her death, if none is left.
+A Reserve Tank fills her up before who listens to hits is told. In ours only the HUD listens to hits (0x4F7808): [menus.md](menus.md), "The HUD".
+
 This is the way out of spikes. In the test in the first level she drifts against the spikes on a shaft's wall, loses 7.5 with the Gravity Suit, is thrown off at 700 and is out of them two steps later, before they would hurt her again.
 
 **Her life and her tanks** (0x3840C4, 0x382A84): a new amount within 0.00001 of the old one changes nothing. Else her inventory has it at once ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE"), and the full tanks of 100 are counted; scripts ask for them with "CurrentTanks". Then those who listen are told, among them the HUD ([menus.md](menus.md), "The HUD").
@@ -118,7 +121,6 @@ hazard, nor where it is hot unless she has the Varia Suit ([gift-bags.md](gift-b
 - Of her death: an action that the hit names for it (its +0x5C; nothing ported
   sets it), the level's `OnPlayerDeadControl` while the game's +0x154 is set (nothing sets it: [checkpoints.md](checkpoints.md), "What isn't ported"), and two lists for other bosses that are emptied (0x3A3984, [checkpoints.md](checkpoints.md), "Before a boss").
 - Who else is told of her life (the game's +0x16B0).
-- **The HUD on a hit.** Each hit that takes energy from her is told (0x385158, the list at the game's +0x174C), with whether she reacts to it, and the HUD is on that list (0x4F7808, put there in its start at 0x4FBDC4). What it shows is in [menus.md](menus.md), "The HUD".
 
 ## What isn't ported
 

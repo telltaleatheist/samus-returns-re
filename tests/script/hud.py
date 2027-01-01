@@ -288,11 +288,40 @@ def harm(least=None, low=None):
         uc.hook_del(im.OWN.pop(0x4FC7AC))
     uc.mem_write(menu() + 0x151, b"\1")              # the pause menu isn't open
     call(0x4FC7AC, at, floats=(bits(0.0625),))
-    now, before = (word(at + o) for o in (0x1B4, 0x1B8))
-    out.append(f"harm {word(now + 8) if now else 4} {word(at + 0x1E0)} {uc.mem_read(at + 0x1E4, 1)[0]} {uc.mem_read(at + 0x1F5, 1)[0]} {word(at + 0x1F8):08x} {word(at + 0x1FC):08x}\n")
+    say_harm(at)
     fade = call(0x4A8944, im.part(STATUS + "UpperScreenHighlight"))
     call(word(word(fade) + 0xC), fade, floats=(bits(0.0625),))
     look(STATUS + "UpperScreenHighlight")
+
+
+def say_harm(at):
+    now = word(at + 0x1B4)
+    out.append(f"harm {word(now + 8) if now else 4} {word(at + 0x1E0)} {uc.mem_read(at + 0x1E4, 1)[0]} {uc.mem_read(at + 0x1F5, 1)[0]} {word(at + 0x1F8):08x} {word(at + 0x1FC):08x}\n")
+
+
+def hit(without_reaction, count):
+    """A hit takes energy from her (0x4F7808), and so many eighths of a second after it. What shakes is told, as in taken()."""
+    at, parts = hud(), [STATUS + name for name in ("EnergyCounter", "EnergyTanksContainerComposition", "UpperScreenHighlight")]
+
+    named = {im.part(name): name for name in parts}
+
+    def shakes():
+        out.append(f"{named[arg(0)]} shakes by {text_at(word(arg(1)))} {ms.as_g(ms.arm.UC_ARM_REG_S0)} for {ms.as_g(ms.arm.UC_ARM_REG_S1)}\n")
+        return 0
+    sc.CALLED[0x4A82B0] = shakes
+    hook = uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=0x4A82B0, end=0x4A82B0)
+    told = allocate(4)
+    uc.mem_write(told, bytes([without_reaction]))
+    if call(0x4F7808, at, told) != 1:
+        raise SystemExit("the original's HUD wouldn't hear of the next hit")
+    uc.hook_del(hook)
+    say_harm(at)
+    look(*parts)
+    for _ in range(count):
+        for name in parts:
+            fade = call(0x4A8944, im.part(name))
+            call(word(word(fade) + 0xC), fade, floats=(bits(0.125),))
+        look(*parts)
 
 
 def heard():
@@ -420,7 +449,7 @@ def steps(count):
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_blinks": blinks, "hud_refuses": refuses, "hud_cancels": cancels, "hud_dna_comes": dna_comes, "hud_taken": taken, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_hit": hit, "hud_blinks": blinks, "hud_refuses": refuses, "hud_cancels": cancels, "hud_dna_comes": dna_comes, "hud_taken": taken, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
 
 
 def script(number, line):
@@ -639,6 +668,10 @@ def commands():
         if line:
             yield from script(30 + i, line)
         yield "hud_harm", *values
+    yield "hud_harm", -1, 0
+    # Hits: one that she reacts to and its whole time, one in the midst of another, a steady harm's every half second, and both kinds after each other.
+    for without_reaction, count in (0, 6), (0, 2), (0, 5), (1, 3), (1, 4), (1, 5), (1, 1), (0, 1), (1, 2), (0, 0), (0, 6):
+        yield "hud_hit", without_reaction, count
     yield "hud_harm", -1, 0
     # An ability does nothing: each of them, for each reason, and while a blow has taken them from her.
     for ability in "ScanningPulse", "EnergyShield", "EnergyWave", "PhaseDisplacement":

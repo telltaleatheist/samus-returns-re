@@ -95,7 +95,6 @@ const CAbilityComponent* abilities_of_player() {
 
 }  // namespace
 
-// Left out: that it hears of each hit on her, and turns red for a moment (0x004F7808). docs/menus.md, "The HUD".
 void CHUD::on_start() {
     CDisplayObjectContainer::on_start();
     m_locked = false;
@@ -106,12 +105,14 @@ void CHUD::on_start() {
     m_hears_gun = {this, [](void* who) { return static_cast<CHUD*>(who)->show_weapons(false), true; }};   // @ 0x004F888C
     m_hears_burst = {this, [](void* who) { return static_cast<CHUD*>(who)->show_weapons(false), true; }};   // @ 0x004F9A28
     m_hears_life = {this, [](void* who) { return static_cast<CHUD*>(who)->show_energy(false), true; }};   // @ 0x004F88BC
+    m_hears_hit = {this, [](void* who, bool without_reaction) { return static_cast<CHUD*>(who)->show_hit(without_reaction), true; }};
     m_hears_aeion = {this, [](void* who) { return static_cast<CHUD*>(who)->show_aeion(); }};
     if (!g_game) return;                                 // FIX (A): there is no game in some tests
     g_game->m_item_listeners.add(m_hears_items);
     g_game->m_second_gun_listeners.add(m_hears_second_gun);
     g_game->m_gun_listeners.add(m_hears_gun);
     g_game->m_burst_listeners.add(m_hears_burst);
+    g_game->m_hit_listeners.add(m_hears_hit);
     g_game->m_life_listeners.add(m_hears_life);
     g_game->m_aeion_listeners.add(m_hears_aeion);
 }
@@ -122,6 +123,7 @@ CHUD::~CHUD() {
     g_game->m_second_gun_listeners.remove(m_hears_second_gun);
     g_game->m_gun_listeners.remove(m_hears_gun);
     g_game->m_burst_listeners.remove(m_hears_burst);
+    g_game->m_hit_listeners.remove(m_hears_hit);
     g_game->m_life_listeners.remove(m_hears_life);
     g_game->m_aeion_listeners.remove(m_hears_aeion);
 }
@@ -206,6 +208,26 @@ void CHUD::leave_low_energy() {
     light->start_fading(-1);
 }
 
+// Each hit begins it anew, so what comes again and again keeps it red.
+void CHUD::show_hit(bool without_reaction) {
+    constexpr float kFades = 0.5f;                       // 0x007617B8, 0x007617BC
+    const String curve("SqooooooszI");
+    for (CDisplayObject* const part : {static_cast<CDisplayObject*>(m_energy_counter.get()), static_cast<CDisplayObject*>(m_tanks.get())}) {
+        if (!part) continue;
+        part->set_color({3, 0.25f, 0.25f, 1});           // 0x0079C524
+        part->fade_to({1, 1, 1, 1});                     // 0x0079C63C
+        part->start_fading(kFades);
+        if (!without_reaction) part->shake(curve, 0.01f, 0.5f);
+    }
+    CDisplayObject* const light = without_reaction ? nullptr : harm_light(this);   // an empty container: nothing is seen of it
+    if (!light) return;
+    light->set_color({1, 0.4f, 0.4f, 1});
+    light->fade_to({0, 0, 0, 1});
+    light->start_fading(kFades);
+    m_hit_seconds = 0.5f;
+    change_harm(Harm::kHit);
+}
+
 // Left out: that it waits while the pause menu is open (its +0x151).
 void CHUD::step(float seconds) {
     if (m_menu && g_menus && !g_menus->m_pauses_game && !g_menus->m_pauses_game_too) {
@@ -219,11 +241,12 @@ void CHUD::step(float seconds) {
     CDisplayObjectContainer::step(seconds);
 }
 
-// Left out: the tanks, which only the menu sets.
 void CHUD::on_entered(const WidgetEvent& event) {
     CDisplayObjectContainer::on_entered(event);
     if (event.m_widget.get() != this) return;
     const auto* const status = part_of<CDisplayObjectContainer>(part_of<CDisplayObjectContainer>(this, "UpperComposition"), "StatusComposition");
+    keep_part(m_tanks, status, "EnergyTanksContainerComposition");
+    keep_part(m_energy_counter, status, "EnergyCounter");
     for (size_t kind = 0; kind < m_ammo.size(); ++kind) {
         keep_part(m_ammo[kind].m_icon, status, kAmmo[kind].m_icon);
         keep_part(m_ammo[kind].m_counter, status, kAmmo[kind].m_counter);

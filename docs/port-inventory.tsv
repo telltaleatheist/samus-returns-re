@@ -16083,7 +16083,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F6DEC	236	4		945	gui	high	file 945: between 004F6D60 and 004F6EE4			
 004F6ED8	12			945	gui	high	file 945: between 004F6D60 and 004F6EE4	src/game/world/ability_component.cpp see_whether_allowed	abilities	
 004F6EE4	2336	360		945	gui	high	class 0079C574: vtable	src/game/menus/hud.h CHUD::call		
-004F7804	840	140		945	gui	high	file 945: reads its variable 0079C63C			
+004F7804	840	140		945	gui	high	file 945: reads its variable 0079C63C	src/game/menus/hud.cpp CHUD::show_hit	hud_of_the_dump hit_seen_in_play	
 004F7B4C	380	68		945	gui	high	file 945: between 004F7804 and 004F7CC8	src/game/menus/hud.cpp CHUD::show_dna	hud_of_the_dump seal_in_play	
 004F7CC8	4		fields	945	gui	high	class 0079C574: fields	src/game/menus/hud.h CHUD		
 004F7CCC	20	4		945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::change_harm	hud_of_the_dump	

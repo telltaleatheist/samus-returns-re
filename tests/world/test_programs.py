@@ -421,6 +421,7 @@ program("diggernaut_by_keys_5", target="diggernaut_by_keys_probe", needs=["MSR_D
 program("diggernaut_by_keys_6", target="diggernaut_by_keys_probe", needs=["MSR_DUMP"], arguments=["33"])
 program("diggernaut_by_keys_7", target="diggernaut_by_keys_probe", needs=["MSR_DUMP"], arguments=["41"])
 program("diggernaut_by_keys_8", target="diggernaut_by_keys_probe", needs=["MSR_DUMP"], arguments=["52"])
+program("hit_seen_in_play", target="hit_seen_in_play_probe", needs=["MSR_DUMP"])
 program("drained_in_play", target="drained_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("drained_in_play_2", target="drained_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("drained_in_play_3", target="drained_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])

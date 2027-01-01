@@ -202,10 +202,11 @@ class GameObject {
     bool m13CC = true;                         // +0x13CC
     bool m13CD = false;                        // +0x13CD
     // +0x13D0 not kept, 484 bytes: the level's blocks (world/blocks.h), and other objects of 0x12195C
-    // +0x15B4 not kept, 568 bytes: who listens to what the player does, 0x2A9680: ours has the six groups below, of the original's seven
+    // +0x15B4 not kept, 568 bytes: who listens to what the player does, 0x2A9680: ours has the seven groups below
     Listeners<> m_burst_listeners;             // ours alone: for +0x15B4, the Beam Burst begins or ends
     Listeners<> m_second_gun_listeners;        // ours alone: for +0x15BC, she readied a secondary gun or put it away
     Listeners<> m_gun_listeners;               // ours alone: for +0x160C, another gun of hers fires from now on
+    Listeners<bool> m_hit_listeners;           // ours alone: for +0x174C, a hit took energy from who plays; given whether it is one that she doesn't react to
     Listeners<> m_life_listeners;              // ours alone: for +0x16AC, the energy of who plays has changed
     Listeners<> m_aeion_listeners;             // ours alone: for +0x16FC, the Aeion of who plays has changed
     Listeners<const ItemChange&> m_item_listeners;   // ours alone: for +0x179C, what the one who plays has has changed

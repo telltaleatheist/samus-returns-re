@@ -153,6 +153,8 @@ int main() {
         hears[i] = {&who[i], [](void* its) { return std::printf("hears %d\n", *static_cast<int32_t*>(its)) > 0; }};
         g_game->m_life_listeners.add(hears[i]);
     }
+    static const Listeners<bool>::Listener told{nullptr, [](void*, bool without_reaction) { return std::printf("told of the hit %d\n", without_reaction) > 0; }};
+    g_game->m_hit_listeners.add(told);
     CTunablePlayerLifeComponent& numbers = CTunablePlayerLifeComponent::s_tunable;
     numbers.varia_suit_damage_factor = 0.75f, numbers.gravity_suit_damage_factor = 0.5f, numbers.fusion_damage_factor = 2, numbers.hard_mode_damage_factor = 1.5f, numbers.morph_impulse_default_damage = 100;
     const StringId kItems[] = {StringId("ITEM_CURRENT_LIFE"), StringId("ITEM_MAX_LIFE"), StringId("ITEM_VARIA_SUIT"), StringId("ITEM_GRAVITY_SUIT")};

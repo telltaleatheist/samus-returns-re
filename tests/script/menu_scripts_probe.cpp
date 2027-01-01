@@ -9,6 +9,7 @@
 #include <map>
 #include <memory>
 #include <sstream>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -690,6 +691,14 @@ void show_window(const TutorialWindow& w) {
 }
 
 CIngameMenu& ingame_menu(const ObjectRef& kept) { return *static_cast<CIngameMenu*>(kept.get()); }
+
+std::span<Effect* const> effects_of(const CDisplayObject& w) { return {w.m_effects, std::min(w.m_effect_count, 3u)}; }
+
+void say_harm(const CHUD& hud) {
+    std::printf("harm %u %u %d %d", unsigned(hud.m_harm), unsigned(hud.m_next_harm), hud.m_steps_harm, hud.m_harm_goes_on);
+    show(hud.m_hit_seconds), show(hud.m_hit_goes_on);
+    std::printf("\n");
+}
 
 void show_ingame_part(const std::string& path) {
     const CDisplayObject* const w = g_menus->m_root->find(String(("IngameMenuRoot.IngameMenuComposition." + path).c_str()));
@@ -1572,13 +1581,29 @@ int main() {
             CHUD& hud = hud_of(ingame_menu(ingame));
             if (!part[1].empty()) hud.m_least_energy = std::stof(part[1]), hud.m_energy_is_low = part[2] == "1";
             hud.step(0.0625f);
-            std::printf("harm %u %u %d %d", unsigned(hud.m_harm), unsigned(hud.m_next_harm), hud.m_steps_harm, hud.m_harm_goes_on);
-            show(hud.m_hit_seconds), show(hud.m_hit_goes_on);
-            std::printf("\n");
+            say_harm(hud);
             CDisplayObject& light = *hud.find(String("UpperComposition.StatusComposition.UpperScreenHighlight"));
             light.is_fading();                           // makes the effect
             light.m_effects[0]->step(0.0625f);
             show_ingame_part("UpperComposition.StatusComposition.UpperScreenHighlight");
+        } else if (what == "hud_hit") {
+            CHUD& hud = hud_of(ingame_menu(ingame));
+            const std::string names[] = {"UpperComposition.StatusComposition.EnergyCounter", "UpperComposition.StatusComposition.EnergyTanksContainerComposition", "UpperComposition.StatusComposition.UpperScreenHighlight"};
+            g_game->m_hit_listeners.tell(part[1] == "1");
+            for (const std::string& name : names)
+                for (Effect* const each : effects_of(*hud.find(String(name.c_str()))))
+                    if (auto* const shakes = dynamic_cast<ShakeEffect*>(each); shakes && shakes->m_time == 0) {
+                        std::printf("%s shakes by %s %g for %g\n", name.c_str(), shakes->m_curve.c_str(), double(shakes->m_strength), double(shakes->m_length));
+                        shakes->m_time = 0.25f;
+                    }
+            say_harm(hud);
+            for (const std::string& name : names) show_ingame_part(name);
+            for (int i = std::stoi(part[2]); i > 0; --i) {
+                for (const std::string& name : names)
+                    for (Effect* const each : effects_of(*hud.find(String(name.c_str()))))
+                        if (auto* const fades = dynamic_cast<FadeEffect*>(each)) fades->step(0.125f);
+                for (const std::string& name : names) show_ingame_part(name);
+            }
         } else if (what == "hud_dna_comes") {
             ingame_menu(ingame).m_message.m_dna_comes = part[1] == "1";
         } else if (what == "hud_cancels") {

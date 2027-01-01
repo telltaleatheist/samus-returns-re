@@ -41,6 +41,9 @@ class CHUD : public CDisplayObjectContainer {
 
     bool m_locked = false;                                // +0x1E8, by a script
     float m_energy = -1;                                  // +0x1F0
+    PartRef<CDisplayObjectContainer> m_tanks;             // +0x27C
+    PartRef<CText> m_energy_counter;                      // +0x280
+    void show_hit(bool without_reaction);                 // her energy turns red for a moment. @ 0x004F7808
     struct Ammo {
         PartRef<CSprite> m_icon;
         PartRef<CText> m_counter;
@@ -85,6 +88,7 @@ class CHUD : public CDisplayObjectContainer {
     Listeners<>::Listener m_hears_second_gun;             // +0x14C
     Listeners<>::Listener m_hears_gun;                    // +0x15C
     Listeners<>::Listener m_hears_burst;                  // +0x16C
+    Listeners<bool>::Listener m_hears_hit;                // +0x17C
     Listeners<>::Listener m_hears_aeion;                  // +0x19C
     Listeners<>::Listener m_hears_life;                   // +0x18C
 };
