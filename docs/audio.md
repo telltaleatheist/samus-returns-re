@@ -53,7 +53,7 @@ holds for this game is in the table's last column: "the same" was read in this g
 | a bus | its callback, then back into the main mix at its volume; without one it carries nothing | albw-native | it has the reverb on one, which ours doesn't have |
 
 **Between samples.** This game never chooses how: every voice stays with the DSP's own filter (0x1E2A0C), of which nn::snd takes one of
-three, for a speed up to 1, up to 4/3, and above (0x42A55C). What they hold is in the DSP, not in the game. Ours has the cubic. For
+three, for a speed up to 1, up to 4/3, and above (0x42A55C). What they hold is in the DSP's program, which wasn't read. Ours has the cubic. For
 music it is no matter, as at speed 1 both should give the samples as they are. Nearly every effect is at 16,000 a second, though, so
 there it may sound a little brighter or duller than on a 3DS.
 
@@ -61,10 +61,10 @@ there it may sound a little brighter or duller than on a 3DS.
 So how much of the rear is heard in stereo decides how loud effects are beside music. In full, an effect at the loudest that the game
 allows goes past 16 bits: two that I tried were cut off at 20 samples each. A door of the Charge Beam that opens three steps beside Samus
 goes past them for a second, 1,003 samples in all: four sounds at once, all to one side. That speaks against "in full", but proves nothing.
-The game leaves the rear's share at nn::snd's default, 0x8000 (0x428A04 in 0x42805C), which speaks for "in full" again; whether the DSP looks at it in stereo isn't in the game.
+The game leaves the rear's share at nn::snd's default, 0x8000 (0x428A04 in 0x42805C), which speaks for "in full" again; whether the DSP looks at it in stereo is for its program to say, which wasn't read.
 A recording from a 3DS would settle both.
 
-**What is too loud.** The DSP's program isn't in the game, so nothing there says how it bends a sum. Ours leaves it as it is up to 0.7 of the limit; from there on it
+**What is too loud.** The DSP's program is in the game (0x6F1B20, 49,772 bytes, for another processor), but it wasn't read, so how it bends a sum isn't known. Ours leaves it as it is up to 0.7 of the limit; from there on it
 gets flatter without a corner, `0.7 + 0.3 u / sqrt(1 + u^2)`, where u is how far it is past that, in parts of the rest. In 138 seconds from a new game to the first
 Alpha's death, 7,713 samples of nine million were at the limit when it was cut off there, nearly all in the fight; now none is, and one in 200 is made softer.
 
@@ -355,7 +355,8 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 ## Not here yet
 
 - **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which triggers, a level's surroundings and scripts can choose (0x1B1A58, 0x1E9D1C), each for the effects alone. But no trigger and none of the surroundings on the cartridge asks for one: each that changes them turns it off (0x1CFED0),
-  as does the end after Samus's death (0x250170). Of the scripts only a menu for developers chooses one. The sound's start may turn on the first preset (0x5994D8), which would hold until the first level's surroundings: whether it does, and whether an effect is heard by then, isn't checked. What a reverb does to the samples is the DSP's.
+  as does the end after Samus's death (0x250170). Of the scripts only a menu for developers chooses one. So none is ever heard, not even before the first level: what could turn the first preset on by itself (0x5994D8) is called only as one of the 11 numbers of the class `Reverb` is set (0x5E8998 and its neighbors), and does nothing until the class is marked as ready (+0x08).
+  The game's start gives the numbers their defaults before that mark (0x133C60, 0x133CF0), and the cartridge's file, read after it, has none of the 11. What is left are the developers' settings file and menu. What a reverb does to the samples is the DSP's.
 - That the music hears of the fights with the Diggernaut, whose code asks by itself (0x4187F4, 0x4188DC, 0x418A48).
 - The voice with its text that a cutscene ends with. Nothing begins one.
 
