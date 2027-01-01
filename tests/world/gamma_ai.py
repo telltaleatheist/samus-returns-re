@@ -42,10 +42,11 @@ def start():
 
 STANDS = {0x186F58: lambda: now["boots"], 0x1E1FF8: start, 0x2B705C: lambda: out.append("met") or now["stops"], 0x326564: lambda: out.append(f"kinds {word(guest.arg(2) + 0x64):x}") or 1,
           0x2E7488: lambda: 0, 0x18406C: lambda: out.append(f"calls {guest.text_at(guest.arg(0)).decode()}") or 1,
-          0x30FCD0: lambda: out.append(f"thaws {guest.arg(1)}") or 0, 0x2BC838: lambda: out.append(f"over to {guest.arg(1)}") or 0, 0x1C5C40: lambda: 0, 0x17FF4C: lambda: 0,
-          0x5B33F8: lambda: now.get("tweak", 0) if guest.said(guest.arg(1)) == "Gamma Tweak Frozen Action" else 0, 0x5A9C58: lambda: now["grapples"],
           **{each: lambda: 0 for each in (0x3E90C4, 0x311EC4, 0x312074, 0x311B98, 0x312E3C, 0x310578)}}
-for each, its in STANDS.items():
+# Of its ice, for this test alone: those that borrow the others need them as they are.
+ICE = {0x30FCD0: lambda: out.append(f"thaws {guest.arg(1)}") or 0, 0x2BC838: lambda: out.append(f"over to {guest.arg(1)}") or 0, 0x1C5C40: lambda: 0, 0x17FF4C: lambda: 0,
+       0x5B33F8: lambda: now.get("tweak", 0) if guest.said(guest.arg(1)) == "Gamma Tweak Frozen Action" else 0, 0x5A9C58: lambda: now["grapples"]}
+for each, its in {**STANDS, **(ICE if __name__ == "__main__" else {})}.items():
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
     guest.CALLED[each] = its
