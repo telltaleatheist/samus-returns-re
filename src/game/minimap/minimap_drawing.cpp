@@ -231,7 +231,7 @@ std::vector<MapPicture> map_pictures(const Minimap& map, float seconds) {
             const SpriteItem *const shows = item_of(sign.m_shows), *const first = item_of(sign.m_placed_as);
             if (!shows) continue;
             const Vector2 place = sign_place(its.m_data, square, sign, first ? size_of(*first) : kMapSquare);
-            layers[sign.m_layer + 2].push_back({place, sign.m_picture == kLong ? kLongElevatorSize : size_of(*shows), *shows->m_frames.begin(), sign_color(square, sign, color)});
+            layers[sign.m_layer + 2].push_back({place, sign.m_picture == kLong ? kLongElevatorSize : size_of(*shows), *shows->m_frames.begin(), sign_color(square, sign, color), false, false, false, &sign});
         }
         if (!(square.m_walls >> 4)) continue;
         const SpriteItem* const ways = item_of(name_of_ways(square.m_ways));
@@ -253,7 +253,7 @@ std::vector<MapPicture> map_pictures(const Minimap& map, float seconds) {
     if (const SpriteItem* const glow = item_of(kGlow))
         for (const auto& [square, sign] : glowing_signs(its)) {
             const Vector2 at = sign_place(its.m_data, *square, *sign, size_of_sign(sign->m_placed_as));
-            layers[3].push_back({{canonical(at.x + kGlowFromSign.x), canonical(at.y + kGlowFromSign.y)}, kHerMarkSize, *glow->m_frames.begin()});
+            layers[3].push_back({{canonical(at.x + kGlowFromSign.x), canonical(at.y + kGlowFromSign.y)}, kHerMarkSize, *glow->m_frames.begin(), {1, 1, 1, 1}, false, false, false, sign});
         }
     if (map.her_column() >= 0 && map.her_row() >= 0)
         if (const SpriteItem* const mark = item_of(kHerMark)) {

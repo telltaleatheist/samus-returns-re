@@ -1307,6 +1307,8 @@ State 22 has more messages, for the first use of amiibo and of the markers. Thos
 
 ### The map of the world
 
+Our whole map opens this page too, and what Samus has: then the way out leads to play and not to the pause menu ([map-view.md](map-view.md), "The buttons of the whole map").
+
 **State 10** ([ingame_menu_world_map.cpp](../src/game/menus/ingame_menu_world_map.cpp); 0x46DFAC, 0x455834, 0x4711A8, 0x48BD08) is what the first of the five buttons opens: the areas where she has been, with their elevators, and her sign on the one where she is.
 
 - **The area whose map was shown is chosen first**, and named at the bottom. The surface's elevator is there once she knows the surface's other part.

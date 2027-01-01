@@ -25,12 +25,13 @@ public:
         bool can_be = true;              // otherwise it is dark, and passed over
     };
 
-    explicit MapCursor(int squares_a_second) : squares_a_second_(squares_a_second) {}
+    MapCursor(int squares_a_second, int fast) : squares_a_second_(squares_a_second), fast_(fast) {}   // by the one stick and by the other
 
     // On her square if it is among them, otherwise in their middle. What is held as it opens moves and answers nothing until it is let go.
     void open(const MapSquares& known, const game::PadSample& pad);
     // Once a step. False: B asks to leave the map; with the list open it only closes that.
     bool step(const MapSquares& known, const game::PadSample& pad, bool cancelled);
+    void go_to_her(const MapSquares& known);                 // on her square as open() does
     int32_t column() const { return column_; }
     int32_t row() const { return row_; }
     const std::vector<Row>& list() const { return list_; }   // empty: it isn't open
@@ -42,14 +43,15 @@ public:
     // The frame around the square, whose upper left corner is there, and the list beside it, above `bottom` if it is low enough. `row_height`: of the list, in pixels.
     void draw(gfx::Renderer& renderer, const ViewRect& at, float x, float y, float square, float bottom, float row_height, float light, const game::Texture& map_texture, int height) const;
     // What lies under it by the legend's words, and what the buttons do.
-    void draw_words(gfx::Renderer& renderer, const ViewRect& at, float strip, int height) const;
+    // `lit`: at the left, what else is said there. `cut`: of the lower right corner, in pixels.
+    void draw_words(gfx::Renderer& renderer, const ViewRect& at, float strip, int height, const std::u16string& lit, float cut) const;
 
 private:
     std::vector<Row> rows() const;
     void choose(const Row& row);
     void move_in_list(int way);
 
-    int squares_a_second_;
+    int squares_a_second_, fast_;
     int32_t column_ = 0, row_ = 0;
     std::vector<Row> list_;
     size_t chosen_ = 0;
@@ -61,7 +63,9 @@ private:
     float to_next_ = 0;                  // steps until it moves on, while one is held
 };
 
-// Its words, in the player's language: "help" with the buttons' signs, "remove", and a pin's name by its number, "pin.1" to "pin.5". Not set: nothing is said.
+bool is_her_map(const game::Minimap& map);                   // she is on the one that is shown: the pause menu and a teleporter show other areas too
+
+// Its words, in the player's language: "help" and "help_more" with the buttons' signs, "no_signs", "remove", and a pin's name by its number, "pin.1" to "pin.5". Not set: nothing is said.
 extern std::function<std::u16string(const std::string&)> g_map_words;
 
 }  // namespace msr

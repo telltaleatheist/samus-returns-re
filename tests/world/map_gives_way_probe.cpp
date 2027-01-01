@@ -112,7 +112,7 @@ void at_step(uint32_t frame) {
     if (step == kAway) {
         check(is_samus_at({0.3f, 0.2f, 0.7f, 0.9f}) && !is_samus_at({0, 0, 0.1f, 0.1f}), "she is seen in the middle of the view, not in its corner");
         Cut cut;
-        off->set_small_frame({{0, 0, 0, 1}, 20.0f / 480, [](ViewRect& at, const ViewRect&) { at.x -= 3; }, [&](gfx::Renderer&, const ViewRect& at, int, int, float left) { cut.has_frame = at.x + at.width == 852 - 17 - 3 && left == 1; }});
+        off->set_frame({{0, 0, 0, 1}, 20.0f / 480, [](ViewRect& at, const ViewRect&) { at.x -= 3; }, [&](gfx::Renderer&, const ViewRect& at, int, int, float left) { cut.has_frame = at.x + at.width == 852 - 17 - 3 && left == 1; }});
         off->draw(cut, {0, 0, 852, 480}, 480);
         check(cut.has_frame && std::fabs(cut.farthest + 20) < 0.1f, "with a frame of its own the map is moved, and nothing is drawn in the corner that the frame cuts off: " + std::to_string(cut.farthest));
         check(now == 0, "with the Metroid on the other side the map is there again");

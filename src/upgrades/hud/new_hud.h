@@ -26,7 +26,7 @@ public:
     bool is_seen() const { return values_.upper_seen > 0 || values_.lower_seen > 0; }
     // The small map beside it: its settings in place of [map]'s, and its frame, which moves along with the corners. Both as long as this is there.
     MapSettings map_settings(MapSettings as_ever) const;
-    SmallFrame map_frame(std::function<const void*(const Letters& sheet)> keep);
+    MapFrame map_frame(std::function<const void*(const Letters& sheet)> keep);
     void draw(gfx::Renderer& renderer, const View& view, int height, const std::function<const void*(const Letters& sheet)>& keep);
 
 private:

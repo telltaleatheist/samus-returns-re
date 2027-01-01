@@ -6,6 +6,7 @@
 #include <string_view>
 #include <utility>
 
+#include "game/engine/game_object.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/main_menu_calls.h"
 #include "game/minimap/minimap_drawing.h"
@@ -43,19 +44,29 @@ std::u16string of_ours(const std::string& key) { return g_map_words ? g_map_word
 
 }  // namespace
 
+bool is_her_map(const Minimap& map) { return g_game && map.m_shown && map.m_shown == const_cast<Minimap&>(map).find(GameObject::blackboard_section_of(g_game->m_scenario)); }
+
 void MapCursor::open(const MapSquares& known, const PadSample& pad) {
     list_.clear();
     asks_ = false;
-    column_ = g_minimap ? g_minimap->her_column() : 0, row_ = g_minimap ? g_minimap->her_row() : 0;
-    if (column_ < known.left || column_ > known.right || row_ < known.bottom || row_ > known.top) column_ = (known.left + known.right) / 2, row_ = (known.bottom + known.top) / 2;
+    go_to_her(known);
     held_before_ = pad.held;
     across_before_ = up_before_ = 0;
     waits_ = true;
 }
 
+void MapCursor::go_to_her(const MapSquares& known) {
+    const bool is_hers = g_minimap && is_her_map(*g_minimap);
+    column_ = is_hers ? g_minimap->her_column() : -1, row_ = is_hers ? g_minimap->her_row() : -1;
+    if (column_ < known.left || column_ > known.right || row_ < known.bottom || row_ > known.top) column_ = (known.left + known.right) / 2, row_ = (known.bottom + known.top) / 2;
+}
+
 bool MapCursor::step(const MapSquares& known, const PadSample& pad, bool cancelled) {
     const uint32_t pressed = pad.held & ~std::exchange(held_before_, pad.held);
     int across = way_of(pad.held, kButtonRight, kButtonLeft, pad.x), up = way_of(pad.held, kButtonUp, kButtonDown, pad.y);
+    const int fast_across = way_of(0, 0, 0, pad.second_x), fast_up = way_of(0, 0, 0, pad.second_y);
+    const bool is_fast = list_.empty() && (fast_across || fast_up);
+    if (is_fast) across = fast_across, up = fast_up;
     waits_ = waits_ && (across || up);
     if (waits_) across = up = 0;
     const bool is_new = across != across_before_ || up != up_before_;
@@ -64,7 +75,7 @@ bool MapCursor::step(const MapSquares& known, const PadSample& pad, bool cancell
     if (is_new) {
         moves = 1, to_next_ = kFirstWait;
     } else if ((across || up) && --to_next_ <= 0) {
-        moves = 1, to_next_ += kStepsASecond / float(squares_a_second_);
+        moves = 1, to_next_ += kStepsASecond / float(is_fast ? fast_ : squares_a_second_);
     }
     if (cancelled) {
         if (list_.empty()) return false;
@@ -114,7 +125,7 @@ bool MapCursor::has_choice() const { return std::ranges::any_of(rows(), &Row::ca
 std::u16string MapCursor::signs() const {
     MinimapScenario* const its = map();
     std::vector<std::string> keys;
-    if (its && g_minimap->her_column() == column_ && g_minimap->her_row() == row_) keys.emplace_back("#GUI_LEGEND_SAMUS");
+    if (its && is_her_map(*g_minimap) && g_minimap->her_column() == column_ && g_minimap->her_row() == row_) keys.emplace_back("#GUI_LEGEND_SAMUS");
     const MinimapCell* const cell = its ? its->cell(column_, row_) : nullptr;
     if (cell && cell->m_square && cell->m_state & (MinimapCell::kBeenThere | MinimapCell::kScanned))
         for (const MinimapSign& sign : cell->m_square->m_signs)
@@ -214,16 +225,19 @@ void MapCursor::draw(gfx::Renderer& renderer, const ViewRect& at, float x, float
     words.draw_text(renderer, *font, height);
 }
 
-void MapCursor::draw_words(gfx::Renderer& renderer, const ViewRect& at, float strip, int height) const {
+void MapCursor::draw_words(gfx::Renderer& renderer, const ViewRect& at, float strip, int height, const std::u16string& lit, float cut) const {
     const text::Font* const font = text::g_fonts && text::g_texts ? text::g_fonts->get(0, "digital_medium") : nullptr;
     if (!font || !map()) return;
     const float top = float(at.height) - strip, middle = float(at.width) / 2;
-    Panel ground(at);                                // an elevator's shaft may reach there
+    Panel ground(at, cut);                           // an elevator's shaft may reach there
     ground.add(0, top, float(at.width), strip, {}, {kDarkGround.r, kDarkGround.g, kDarkGround.b, 0.9f});
     ground.draw(renderer, nullptr, height);
     Panel words(at);
-    words.add_text(*font, signs(), middle, top + strip * 0.1f, strip * 0.38f, {1, 1, 1, 1});
-    words.add_text(*font, of_ours("help"), middle, top + strip * 0.58f, strip * 0.32f, kPale);
+    const float size = strip * 0.28f;
+    words.add_text(*font, signs(), middle, top + strip * 0.07f, size, {1, 1, 1, 1});
+    words.add_text(*font, lit, strip * 0.2f + Panel::width_of(*font, lit, size) / 2, top + strip * 0.07f, size, kGold);
+    words.add_text(*font, of_ours("help"), middle, top + strip * 0.42f, strip * 0.22f, kPale);
+    words.add_text(*font, of_ours("help_more"), middle, top + strip * 0.7f, strip * 0.22f, kPale);
     words.draw_text(renderer, *font, height);
 }
 

@@ -149,7 +149,8 @@ void the_keyboard(const std::string& folder, const Strings& strings) {
                                     SDL_SCANCODE_LSHIFT, SDL_SCANCODE_V, SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_RETURN, SDL_SCANCODE_TAB})
         program.tap(each);
     for (const SDL_Scancode each : {SDL_SCANCODE_F6, SDL_SCANCODE_F7, SDL_SCANCODE_R}) program.tap(each);
-    program.hold(SDL_SCANCODE_F5);   // the Grapple Beam and SELECT are skipped
+    program.hold(SDL_SCANCODE_F5);   // the Grapple Beam and SELECT are skipped, and not the map's way back to Samus between them
+    program.tap(SDL_SCANCODE_F9);
     program.hold(SDL_SCANCODE_F5);
     for (const SDL_Scancode each : {SDL_SCANCODE_T, SDL_SCANCODE_G, SDL_SCANCODE_F})
         program.tap(each);
@@ -160,7 +161,7 @@ void the_keyboard(const std::string& folder, const Strings& strings) {
 
     const ControlSettings read = program.settings();
     const char* const wanted[kControlCount] = {"C", "Space", "X", "Z", "Left Shift", "V", "", "", "Return", "Backspace", "1", "2", "3", "4",
-                                               "Up", "Down", "Left", "Right", "T", "G", "F", "H", "Tab", "F6", "F7", "R", "G"};
+                                               "Up", "Down", "Left", "Right", "T", "G", "F", "H", "Tab", "F6", "F7", "R", "G", "F9"};
     for (int i = 0; i < kControlCount; ++i) {
         const Names its = *wanted[i] ? Names{wanted[i]} : Names{};
         CHECK(read.keys[size_t(i)] == its && program.input.in_use().keys[size_t(i)] == its);
@@ -288,7 +289,7 @@ void loudness_stays(const std::string& folder, const Strings& strings) {
     program.open_or_close();
     program.tap(SDL_SCANCODE_RIGHT), program.tap(SDL_SCANCODE_RETURN);
     for (const SDL_Scancode each : {SDL_SCANCODE_UP, SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT, SDL_SCANCODE_RIGHT, SDL_SCANCODE_SPACE, SDL_SCANCODE_Z, SDL_SCANCODE_X, SDL_SCANCODE_C, SDL_SCANCODE_LSHIFT, SDL_SCANCODE_V,
-                                    SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_RETURN, SDL_SCANCODE_TAB, SDL_SCANCODE_F6, SDL_SCANCODE_F7, SDL_SCANCODE_R, SDL_SCANCODE_F8, SDL_SCANCODE_F9,
+                                    SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_RETURN, SDL_SCANCODE_TAB, SDL_SCANCODE_F6, SDL_SCANCODE_F7, SDL_SCANCODE_R, SDL_SCANCODE_F8, SDL_SCANCODE_F9, SDL_SCANCODE_F10,
                                     SDL_SCANCODE_T, SDL_SCANCODE_G, SDL_SCANCODE_F, SDL_SCANCODE_H})
         program.tap(each);
     CHECK(program.page->took_new_controls() && asked == 1 && is(read(0), 60, 100, 30));
@@ -327,6 +328,7 @@ void a_gamepad(const std::string& folder, const Strings& strings) {
     pad.tap(program, SDL_GAMEPAD_BUTTON_RIGHT_STICK);
     for (const bool down : {true, false})   // the Grapple Beam gets two buttons together
         pad.button(program, SDL_GAMEPAD_BUTTON_RIGHT_STICK, down), pad.button(program, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, down);
+    pad.button(program, SDL_GAMEPAD_BUTTON_SOUTH, true), program.wait(), pad.button(program, SDL_GAMEPAD_BUTTON_SOUTH, false);   // the map's way back to Samus is skipped
     pad.tap(program, SDL_GAMEPAD_BUTTON_BACK);
     CHECK(!program.page->took_new_controls());
     pad.button(program, SDL_GAMEPAD_BUTTON_EAST, true);   // the hotkey is skipped, and what skips it is still held as the page closes
@@ -382,7 +384,7 @@ void an_unknown_gamepad(const std::string& folder, const Strings& strings) {
     for (const int i : {2, 4, 5, 3, 6, 7}) tap(i);
     sides();
     for (const int i : {0, 1, 8, 9, 11, 10}) tap(i);
-    skip();
+    skip(), skip();
     CHECK(!program.page->took_new_controls());
     tap(1);                                       // the hotkey: the map's button may be it
     CHECK(program.page->took_new_controls());

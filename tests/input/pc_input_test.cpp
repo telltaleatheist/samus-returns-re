@@ -109,7 +109,7 @@ void keys_press_what_they_are_bound_to() {
         game.step();
         CHECK(!game.held(k.input) && !game.pressed(k.input));
     }
-    const struct { const char* key; Control control; } ours[] = {{"U", kBall}, {"O", kSuperMissile}, {"F", kSwitchBeam}, {"G", kGrapple}};
+    const struct { const char* key; Control control; } ours[] = {{"U", kBall}, {"O", kSuperMissile}, {"F", kSwitchBeam}, {"G", kGrapple}, {"H", kMapToSamus}};
     for (const auto& k : ours) {   // the game hears nothing of them
         PadSample sample;
         key(SDL_GetScancodeFromName(k.key), true);

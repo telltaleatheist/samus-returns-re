@@ -17,6 +17,7 @@ const std::array<ControlDefault, kControlCount> kControls = {{
     {"second_up", "Keypad 8", "", false}, {"second_down", "Keypad 2", "", false}, {"second_left", "Keypad 4", "", false}, {"second_right", "Keypad 6", "", false},
     {"map", "M", "back", true},
     {"ball", "U", "lefttrigger", true}, {"super_missile", "O", "righttrigger", false}, {"switch_beam", "F", "rightstick", true}, {"grapple_beam", "G", "", true},
+    {"map_to_samus", "H", "leftstick", true},
 }};
 
 ControlSettings::ControlSettings() {

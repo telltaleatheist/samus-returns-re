@@ -37,6 +37,8 @@ fails instead of writing among a player's files.
 | `[map] whole_ground` | 88 | how much its background hides of the game, in percent, 0 to 100 |
 | `[map] cursor_zoom` | 60 | how large the whole map's squares are at least, to point at them, in percent of those on the 3DS, 25 to 400. Where the map doesn't fit then, it moves along with the cursor |
 | `[map] cursor_speed` | 12 | how many squares its cursor goes in a second while a direction is held, 1 to 30 |
+| `[map] cursor_fast` | 30 | the same with the second stick, 1 to 30 |
+| `[map] zoom_most` | 240 | how large the whole map's squares get as you zoom in, in percent of those on the 3DS, 25 to 400 |
 | `[map] list_height` | 6 | how high a row of the list of pins is, in percent of the view's height, 3 to 12 |
 | `[view] one` | `true` | the game's view fills the window and what was on the 3DS's lower screen lies over it ([one-view.md](one-view.md)). `false`: both screens, one below the other |
 | `[view] wide` | `true` | with one view: it is as wide as 16 to 9, with a little more of the world at both sides ([wide-view.md](wide-view.md)). `false`: 5 to 3, as on the 3DS |
@@ -62,7 +64,7 @@ fails instead of writing among a player's files.
 | `[new_hud] map_zoom`, `map_ground` | 67, 50 | the same for `small_zoom` and `small_ground` |
 | `[new_hud]` colors: `text`, `ground`, `tank`, `aeion`, `aeion_end`, `spent`, `full`, `chosen`, `low`, `missiles`, `super_missiles`, `power_bombs`, `metroids`, `dna`, `power_beam`, `ice_beam`, `wave_beam`, `spazer_beam`, `plasma_beam`, `grapple_beam` | as in a new file | each as `'#rrggbb'`. The colors of a hit, of the Metroid's sign while one is near and of the abilities' signs are the game's |
 | `[gifts] bags` | `'play'` | how the gifts that the original has for amiibo are had ([gift-bags.md](gift-bags.md)): `'play'`, a bag for every half hour of play; `'all'`, all lasting ones open at once; `'none'`, as the original without a figure. The page that Y opens in the pause menu's options, and in those of a file at the title, changes it too |
-| `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on, `map`, `ball`, `super_missile`, `switch_beam`, `grapple_beam` | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none. On a gamepad also two buttons together: "Two buttons together" |
+| `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on, `map`, `ball`, `super_missile`, `switch_beam`, `grapple_beam`, `map_to_samus` | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none. On a gamepad also two buttons together: "Two buttons together" |
 | `[gamepad] circle_pad` | `'left'` | the stick that is the Circle Pad, `'left'` or `'right'`. The other is the second stick |
 | `[gamepad] dead_zone` | 10 | percent of a stick's travel that counts as the middle, 0 to 90 |
 | `[gamepad] full_at` | 95 | percent of it that counts as all the way, 91 to 100 |
@@ -88,11 +90,12 @@ fails instead of writing among a player's files.
 | `super_missile`, held: the Super Missiles, as R the missiles | O | the right trigger (R2) |
 | `switch_beam`: from the main beam to the Ice Beam and back | F | a click of the right stick |
 | `grapple_beam`: the Grapple Beam | G | none |
+| `map_to_samus`: on the whole map, back to where Samus is | H | a click of the left stick |
 | D-pad | the arrow keys | the D-pad |
 | Circle Pad | W, A, S, D | the left stick |
 | the second stick | keypad 8, 4, 2, 6 | the right stick |
 
-The four from `ball` on stand for touches of the 3DS's lower screen ([one-view.md](one-view.md), "What a touch did"). They do nothing while she lacks what they are for; the Grapple Beam comes into her hand, and the fire button sends it off ([grapple-beam.md](grapple-beam.md)).
+The four from `ball` to `grapple_beam` stand for touches of the 3DS's lower screen ([one-view.md](one-view.md), "What a touch did"). They do nothing while she lacks what they are for; the Grapple Beam comes into her hand, and the fire button sends it off ([grapple-beam.md](grapple-beam.md)).
 
 Keys have SDL's names, gamepad buttons `south`, `east`, `west`, `north` or SDL's names. A name the program doesn't know is told with its line
 number and left out of the list. How they become the console's input: docs/input.md.
@@ -106,10 +109,11 @@ number and left out of the list. How they become the console's input: docs/input
 
 | control | with its button also held for a combination |
 |---|---|
-| START, SELECT, ZL, ZR, `map`, `ball`, `switch_beam`, `grapple_beam` | waits until it is let go |
+| START, SELECT, ZL, ZR, `map`, `ball`, `switch_beam`, `grapple_beam`, `map_to_samus` | waits until it is let go |
 | A, B, X, Y, L, R, `super_missile`: abilities, jump, melee, fire, aim, missiles | at once: they can't wait, or are held |
 | the D-pad, and keys or buttons for the sticks' directions | at once: held, they go on through a menu and over the map |
 
+- **On the whole map** the triggers zoom, and a combination works as in play: [map-view.md](map-view.md), "The buttons of the whole map".
 - **Pressed the other way round** each button does its own.
 - Of two held buttons that both make a combination with the third, the one pressed last counts.
 - A button in no combination works as if there were none.
@@ -127,7 +131,7 @@ game stands still under it.
   there and the file has no keys, and once for each gamepad that SDL doesn't know. A gamepad without a back button has guide in its place. Back alone still opens the map, when it is let go. The page asks for this button last, and the one that the player sets up is the only one then. Only a run with `--window` has the page.
 - **Opened for want of a gamepad,** it closes as soon as one that SDL knows is plugged in, also while it asks for the keys, and the game goes on with that one.
 - **That button and START held for a second** end the program.
-- **It asks** for movement (a stick, or four keys), B, Y, X, A, L, R, the D-pad, START and the map, then for the Morph Ball, the Super Missiles, the change of beam, the Grapple Beam and SELECT, and on the keyboard for the four keys that move the map. These five and
+- **It asks** for movement (a stick, or four keys), B, Y, X, A, L, R, the D-pad, START and the map, then for the Morph Ball, the Super Missiles, the change of beam, the Grapple Beam, the map's way back to Samus and SELECT, and on the keyboard for the four keys that move the map. These six and
   the sticks can be skipped, by holding any button for a second. On a gamepad each but the stick can be given two buttons together: hold the first and press the second. Last comes the button that opens the page, on a gamepad only; skipped, there is none.
 - **What is skipped keeps what it had,** even a key that was just given to something else.
 - **Closed without setting anything up,** it doesn't come by itself again: the keys in use go into `[keyboard]`, and an unknown gamepad gets a table with its name.

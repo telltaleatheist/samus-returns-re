@@ -18,6 +18,7 @@
 #include "game/engine/saving.h"
 #include "game/file/pack_manager.h"
 #include "game/menus/ingame_menu.h"
+#include "game/menus/world_map_areas.h"
 #include "game/minimap/minimap.h"
 #include "game/minimap/minimap_drawing.h"
 #include "game/reflection/class.h"
@@ -59,6 +60,7 @@ void press(const std::string& control, bool down) {
         SDL_PushEvent(&key);
         return;
     }
+    if (control == "second right") return void(SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_RIGHTX, Sint16(down ? 32767 : 0)));
     if (control.starts_with("stick ")) {
         const bool across = control == "stick left" || control == "stick right", back = control == "stick left" || control == "stick up";
         return void(SDL_SetJoystickVirtualAxis(pad, across ? SDL_GAMEPAD_AXIS_LEFTX : SDL_GAMEPAD_AXIS_LEFTY, Sint16(!down ? 0 : back ? -32767 : 32767)));
@@ -94,6 +96,11 @@ bool list_is_of(std::initializer_list<Does> does, size_t chosen) {
     return cursor().chosen() == chosen && std::ranges::equal(list, does, {}, &MapCursor::Row::does);
 }
 bool stands() { return samus()->place.place().x == stood.x && samus()->place.place().y == stood.y; }
+bool is_hers() { return is_her_map(*g_minimap); }
+MinimapScenario* other_map() { return g_minimap->find(StringId(kWorldMapAreas[1].m_name)); }
+std::vector<MinimapCell*> hidden;        // squares with a sign, as if she had never been there
+std::vector<uint8_t> states;
+int32_t left_end = 0;
 int drawn() {
     int count = 0;
     for (const MapPicture& each : map_pictures(*g_minimap, 0))
@@ -181,7 +188,55 @@ const std::vector<Part>& all_parts() {
          }},
         {"still another", {"b", "left", "left", "a", "down", "a"}, for_steps(3), [] { check(placed() == 10 && pin_at(0, 0) == 0x82, "but one that is there can be changed"); }},
         {"all", {"a", "up", "up", "a", "up", "a"}, for_steps(3), [] { check(placed() == 0 && drawn() == 0 && cursor().list().empty() && g_map_view->is_open(), "yes: none is left"); }},
-        {"from the checkpoint", {"map", "start", "left", "a", "down", "a", "up", "a"}, [] { return is_free() && placed() == 1; }, [] {
+        {"larger", {"key O"}, for_steps(8), [] { check(std::fabs(g_map_view->zoom() - 1.3f) < 0.001f && cursor_is_at(0, 0), "the Super Missiles' key makes the map larger, by one step"); }},
+        {"held larger", {}, for_steps(1), [] { press("key O", true); }},
+        {"as large as it gets", {}, for_steps(40), [] {
+             press("key O", false);
+             check(std::fabs(g_map_view->zoom() - 1.5f) < 0.001f, "and held on to the largest that the settings allow: " + std::to_string(g_map_view->zoom()));
+         }},
+        {"smaller", {"key U", "key U", "key U"}, for_steps(8), [] { check(g_map_view->zoom() == 1, "the Morph Ball's makes it smaller, down to where all that she knows is seen"); }},
+        {"the second stick", {}, for_steps(1), [] { press("left", true); }},
+        {"as far as it goes", {}, for_steps(60), [] { press("left", false), press("second right", true), left_end = cursor().column(); }},
+        {"fast", {}, for_steps(4), [] {
+             check(cursor().column() == left_end + 1, "the second stick goes one square and waits, as the first does");
+         }},
+        {"faster", {}, for_steps(15), [] {
+             press("second right", false);
+             check(cursor().column() >= left_end + 7, "and then goes a square a step: " + std::to_string(cursor().column() - left_end));
+         }},
+        {"back to her", {"map_to_samus"}, for_steps(3), [] { check(cursor_is_at(0, 0), "a click of the left stick brings the cursor back to her"); }},
+        {"one kind", {"y"}, for_steps(3), [] {
+             const int lit = g_map_view->lit_kind();
+             check(lit == legend_number_of(StringId("item_ship")), "Y lights up a kind of sign that she knows: " + std::string(lit > 0 ? legend_text_at(lit) : "none"));
+         }},
+        {"none", {"y"}, for_steps(3), [] {
+             check(g_map_view->lit_kind() == 0, "it is the only one: then all are as ever");
+             for (const MinimapSquare& square : its().m_data.m_squares)
+                 for (const MinimapSign& sign : square.m_signs)
+                     if (MinimapCell* const cell = its().cell(square.m_column, square.m_row); sign.m_has_picture && cell->m_state & 3) hidden.push_back(cell), states.push_back(cell->m_state), cell->m_state &= uint8_t(~3);
+         }},
+        {"nothing unseen", {"y"}, for_steps(3), [] {
+             check(!hidden.empty() && g_map_view->lit_kind() == 0, "and none that lies where she hasn't been");
+             for (size_t i = 0; i < hidden.size(); ++i) hidden[i]->m_state = states[i];
+         }},
+        {"what she has", {"r"}, [] { return is_in(CIngameMenu::kStatusPage); }, [] { check(!g_map_view->is_open() && g_game->m_mode->m_name == "MAP_MENU", "R opens the menu's page of what she has"); }},
+        {"back to the map", {"b"}, [] { return g_map_view->is_open(); }, [] { check(menu().m_state == CIngameMenu::kPlay && cursor_is_at(0, 0) && stands(), "B there leads back to the map"); }},
+        {"once more", {"r"}, [] { return is_in(CIngameMenu::kStatusPage); }, [] { check(!g_map_view->is_open(), "from which R opens it again"); }},
+        {"and to her", {"b", "b"}, plays, [] { check(!g_map_view->is_open() && stands(), "B, and B on the map: she plays on"); }},
+        {"the planet", {"map", "x"}, [] { return is_in(CIngameMenu::kWorldMapPage); }, [] { check(!g_map_view->is_open(), "X opens the menu's map of the world"); }},
+        {"back from it", {"b"}, [] { return g_map_view->is_open(); }, [] {
+             check(cursor_is_at(0, 0) && is_hers(), "B there: the map");
+             keep_as_known(other_map()->m_data.m_name, other_map()->m_data.m_levels[0]);
+         }},
+        {"another area", {"x", "down", "a"}, [] { return g_map_view->is_open(); }, [] {
+             check(&its() == other_map() && !is_hers() && menu().m_state == CIngameMenu::kPlay, "A on another area: its map");
+             check(cursor().signs().find(text::g_texts->with_keys(u"#GUI_LEGEND_SAMUS")) == std::u16string::npos, "without her on it");
+         }},
+        {"hers again", {"map_to_samus"}, for_steps(3), [] { check(is_hers() && cursor_is_at(0, 0), "the click of the stick shows hers again, with the cursor on her"); }},
+        {"and closed from another", {"x", "down", "a", "b"}, plays, [] {
+             check(is_hers() && !g_map_view->is_open() && stands() && g_minimap->m_last_column == column && g_minimap->m_last_row == row, "closed from another area's, the map of play is hers");
+         }},
+        {"from the checkpoint", {"start", "left", "a", "down", "a", "up", "a"}, [] { return is_free() && placed() == 1; }, [] {
              check(pin_at(-1, 0) == 0x81 && drawn() == 1, "from the checkpoint the pin that it kept is there again");
              stood = samus()->place.place(), column = g_minimap->m_last_column, row = g_minimap->m_last_row;
          }},
@@ -226,7 +281,7 @@ void at_step(uint32_t frame) {
     }
     if (frame < last + 10) return;
     if (button < now.buttons.size()) {
-        if (!g_game->m_menu_of_play.get() || menu().m_is_changing) return;
+        if (!g_game->m_menu_of_play.get() || (menu().m_is_changing && !g_map_view->is_open())) return;
         press(held = now.buttons[button++], true);
         last = frame;
         return;
@@ -276,7 +331,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 36;
+    constexpr int kChecks = 55;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

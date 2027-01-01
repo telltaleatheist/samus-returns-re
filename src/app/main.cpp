@@ -330,7 +330,17 @@ int main(int argc, char** argv) {
                 }
                 return utf8;
             };
-            return widened(strings.text({key, {{"accept", sign(msr::game::kInputA)}, {"back", sign(msr::game::kInputB)}, {"move", sign(msr::game::kInputStickX)}, {"open", sign(msr::game::kInputY)}}}));
+            const auto sign_of_ours = [&](msr::Control control) {
+                std::string utf8;
+                for (const char16_t each : msr::text::as_sign(widened(msr::button_sign(control, input.in_use(), input.playing(), strings)))) {
+                    char bytes[4];
+                    utf8.append(bytes, SDL_UCS4ToUTF8(each, bytes));
+                }
+                return utf8;
+            };
+            return widened(strings.text({key, {{"accept", sign(msr::game::kInputA)}, {"back", sign(msr::game::kInputB)}, {"move", sign(msr::game::kInputStickX)}, {"open", sign(msr::game::kInputY)},
+                                               {"light", sign(msr::game::kInputY)}, {"planet", sign(msr::game::kInputX)}, {"equipment", sign(msr::game::kInputR)}, {"samus", sign_of_ours(msr::kMapToSamus)},
+                                               {"smaller", sign_of_ours(msr::kBall)}, {"larger", sign_of_ours(msr::kSuperMissile)}}}));
         };
         msr::g_station_choice_help = [with_signs] { return with_signs("map.station_choice"); };
         msr::g_map_words = [with_signs](const std::string& what) { return with_signs("map." + what); };

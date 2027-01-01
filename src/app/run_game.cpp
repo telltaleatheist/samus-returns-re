@@ -151,7 +151,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
         return window->keep_texture({sheet.pixels(), sheet.width(), sheet.height(), sheet.width() * 4, sheet.serial()});
     };
     auto map_view = std::make_unique<MapView>(view_settings.new_hud ? new_hud->map_settings(map) : map);
-    if (view_settings.new_hud) map_view->set_small_frame(new_hud->map_frame(keep_letters));
+    if (view_settings.new_hud) map_view->set_frame(new_hud->map_frame(keep_letters));
     auto one_view = std::make_unique<OneView>(view_settings);
     auto gift_bags = std::make_unique<GiftBags>(gift_setting);
     auto loudness = std::make_unique<LoudnessPage>(sound_settings, *gift_bags);
@@ -203,7 +203,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
             one_view->see_press(pad);
             if (!over || !over->holds_game()) {
                 const bool cancelled = input.cancel_pressed();
-                map_view->step(input.map_pressed(), cancelled, pad);
+                map_view->step(input.map_pressed(), cancelled, pad, {.samus = input.is_held(kMapToSamus), .smaller = input.is_held(kBall), .larger = input.is_held(kSuperMissile)});
                 loudness->step(pad, cancelled);
                 gift_page->step(pad, cancelled);
                 if (gift_page->menu_changed())

@@ -39,9 +39,34 @@ The whole map has a cursor, a frame around one square, on hers at first (`src/up
 - **B closes the list first, then the map.** The map's own button closes both.
 - **Below the map** stands what lies in the square, by the legend's words, with ??? for what she doesn't know yet, and what the buttons do, with the same small pictures or short names of the buttons as in the menus ([menus.md](menus.md), "Buttons"). An elevator isn't named, as the legend doesn't have it.
 - **By the pause menu:** its button for the pins gives the map between the bars the cursor, also that of another area that was chosen on the map of the world. B leads back to the menu.
-- **The size:** a square is at least `cursor_zoom` percent of the 3DS's. A map that doesn't fit then moves along with the cursor. The largest of the game's are, once all of one is known.
+- **The size** as it opens: a square is at least `cursor_zoom` percent of the 3DS's. A map that doesn't fit then moves along with the cursor. The largest of the game's are, once all of one is known. The buttons below change it.
 
-The list's heading, "remove all" and its question are the game's own texts; the rest is ours, `map.help`, `map.pin.1` to `map.pin.5` and `map.remove` in `shared/strings.csv`. **Left out:** the menu's sounds for pins are asked for, but not heard yet, as all of the menus'; the lesson before the first pin, which is about dragging.
+The list's heading, "remove all" and its question are the game's own texts; the rest is ours, `map.help`, `map.help_more`, `map.no_signs`, `map.pin.1` to `map.pin.5` and `map.remove` in `shared/strings.csv`. **Left out:** the menu's sounds for pins are asked for, but not heard yet, as all of the menus'; the lesson before the first pin, which is about dragging.
+
+## The buttons of the whole map
+
+They are Metroid Dread's. Each is one of our controls by its name ([config.md](config.md), "Controls"), so a player's own button or key for it counts here too. The two lines at the bottom name them for the gamepad that plays, or the keys without one.
+
+| control | what it does |
+|---|---|
+| the stick, the D-pad | the cursor goes square by square |
+| the second stick | the same, 2.5 times as fast (`cursor_fast`) |
+| `map_to_samus`, a click of the left stick, or H | back to her square; from another area's map to hers |
+| `super_missile` and `ball`, the triggers, or O and U | larger and smaller. ZL and ZR do it too, if they have a button |
+| A | the list of pins |
+| Y | lights up one kind of sign after another, then none |
+| X | the game's map of the world |
+| R | the game's page of what she has |
+| B, or the map's own | closes it |
+
+- **The zoom** goes by steps of 1.3 times and glides from one to the next in about 0.15 seconds. Held, it goes on. It ends at all that she knows, and at `zoom_most`; on its way it always stops at the size that the map opens with. It is kept until the program ends, for every map as far as that one allows it. The place that the map opens at isn't: that is always hers.
+- **Y goes through the kinds in the legend's order.** Each sign of the kind has a white frame that blinks slowly, all else is dimmed, and its name stands at the lower left. A door's two halves are one kind. Only signs count that lie on squares that she knows and that the legend names to her: nothing says what else there is. With none the lower left says so for a moment.
+- **X and R leave the map** for the pages of the game's own menu, by the way that START goes, without the pause menu in between (`CIngameMenu::open_page_of_map`). They do nothing while START couldn't open it. B there, and L or START on R's page, lead back to this map, and the game doesn't go on in between. A on an area shows that area's map here, without her on it. Closed, the map is hers again.
+- **Over the pause menu** they lead to the same pages, and from there back to the pause menu as ever.
+- **A button that is also held for a combination** acts when it is let go, and a zoom by it can't be held; `super_missile` acts at once. A combination's second button does nothing here by itself. So with `lefttrigger+dpright`, the left trigger held and right don't move the cursor.
+- While the list of pins is open only the list answers.
+
+With the new HUD the whole map has its frame and ground too ([new-hud.md](new-hud.md)); over the pause menu it stays as it was.
 
 ## When a creature is behind it
 
@@ -66,7 +91,7 @@ As it closes, the map is that of her level again, and she is on it. **Left out:*
 
 ## Tests
 
-- **`map_pins_in_play`** has the cursor and the list in the first level, by a gamepad and by keys: pins placed, changed and removed, the tenth and an eleventh, all of them at once, kept with a checkpoint and back from it, and the way over the pause menu. **`minimap_pins`** compares the rules with the original's.
+- **`map_pins_in_play`** has the cursor and the list in the first level, by a gamepad and by keys: pins placed, changed and removed, the tenth and an eleventh, all of them at once, kept with a checkpoint and back from it, and the way over the pause menu. Also the buttons: the zoom to both ends, the second stick, back to her, a kind lit and none that she hasn't seen, both pages and back, and another area's map. **`minimap_pins`** compares the rules with the original's.
 - **`teleporter_in_play`** has the choice, by the gamepad's buttons.
 
 - **`map_in_first_level`** plays the first level to a door after its first save station, by buttons alone, and says at each place of the table but a cutscene, another level and her death which of the two maps is there. She doesn't move while the whole one is open, and B doesn't make her jump.

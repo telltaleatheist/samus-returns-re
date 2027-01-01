@@ -76,20 +76,28 @@ CSprite* add_sprite(CDisplayObjectContainer& to, const std::string& name, const 
 
 }  // namespace
 
-const char* legend_text_of(const StringId& sign) {
-    static const StringId kLegend("Legend");
+int legend_number_of(const StringId& sign) {
     // One that is in heat or in poison looks otherwise, and the legend has doors by their right half.
     std::string picture = sign.c_str();
     for (const char* const look : {"heat", "hspec", "poison"})
         if (picture.ends_with(look)) picture.resize(picture.size() - std::string_view(look).size());
     if (picture.starts_with("door") && picture.ends_with("left")) picture.replace(picture.size() - 4, 4, "right");
-    for (size_t i = 0; i < kLegendSigns; ++i) {
-        if (picture != kSigns[i].m_picture) continue;
-        int32_t kept = 0;
-        g_game->m_board.get(kLegend.hash(), StringId(kSigns[i].m_picture), &kept);
-        return kept == 2 || i == 0 || picture == "item_ship" ? kSigns[i].m_text : "???";
-    }
-    return nullptr;
+    for (size_t i = 0; i < kLegendSigns; ++i)
+        if (picture == kSigns[i].m_picture) return int(i);
+    return -1;
+}
+
+const char* legend_text_of(const StringId& sign) {
+    const int number = legend_number_of(sign);
+    return number < 0 ? nullptr : legend_text_at(number);
+}
+
+const char* legend_text_at(int number) {
+    static const StringId kLegend("Legend");
+    const auto& its = kSigns[size_t(number)];
+    int32_t kept = 0;
+    g_game->m_board.get(kLegend.hash(), StringId(its.m_picture), &kept);
+    return kept == 2 || number == 0 || its.m_picture == std::string_view("item_ship") ? its.m_text : kUnknownSign;
 }
 
 // In 0x0045648C.
@@ -161,7 +169,7 @@ void CIngameMenu::enter_legend() {
         if (m_list_rows[count]) m_list_rows[count]->set_enabled(true);
         if (CLabel* const text = m_list_texts[count]) {
             text->set_enabled(true);
-            text->set_text(String(known ? kSigns[i].m_text : "???"));
+            text->set_text(String(known ? kSigns[i].m_text : kUnknownSign));
         }
         if (CSprite* const icon = m_list_icons[count]) {
             icon->set_enabled(true);

@@ -14,6 +14,7 @@ enum Control {
     kSecondUp, kSecondDown, kSecondLeft, kSecondRight,     // the second stick, the same
     kMap,                                                  // ours, as those below: the game doesn't hear of it
     kBall, kSuperMissile, kSwitchBeam, kGrapple,           // what the lower screen was touched for in play (upgrades/lower_screen_buttons.h)
+    kMapToSamus,                                           // on the whole map
     kControlCount
 };
 

@@ -52,10 +52,35 @@ void CIngameMenu::open_pause() {
     if (m_is_locked) return;
     IngameMode* const mode = playing();
     if (!mode || !mode->can_open_menu() || m_fill_step != kNothingFills) return;
-    m_is_in_play = false;
+    m_is_in_play = m_from_map = false;
     play_menu_sound(kStartSound);
     mode->open_map_menu();
     go_to_state(kPause, true, false, true);
+}
+
+// FIX (B), ours, for the whole map's buttons: out of play by the way that START goes, but past the pause menu at once, and the page leads back to play. Within the pause menu as its own buttons do.
+bool CIngameMenu::open_page_of_map(StateNumber page) {
+    if (m_state == kPause && !m_is_changing) {
+        if (page == kStatusPage) return press_side(true), true;
+        play_menu_sound(kAcceptSound);
+        choose_pause_button(kPauseWorldMap, false, true, false);
+        return go_to_state(page, true, false, true), true;
+    }
+    if (m_state != kPlay || m_is_locked || m_fill_step != kNothingFills) return false;
+    if (!comes_back_to_map()) {               // otherwise the menu's mode is still on
+        IngameMode* const mode = playing();
+        if (m_is_changing || !mode || !mode->can_open_menu()) return false;
+        mode->open_map_menu();
+    }
+    m_is_in_play = false;
+    m_from_map = true;
+    stop_alarm();
+    play_menu_sound(kAcceptSound);
+    go_to_state(kPause, true, true, true);
+    go_to_state(page, true, true, true);
+    set_alpha(m_top_fade.get(), 0.8f);        // as leaving play has it in the end
+    m_is_changing = m_goes_by_a = true;       // it comes as it does from the pause menu
+    return true;
 }
 
 BigMenuButtons CIngameMenu::pause_buttons() {

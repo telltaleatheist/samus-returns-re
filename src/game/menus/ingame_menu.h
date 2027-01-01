@@ -94,9 +94,12 @@ class CIngameMenu : public CDisplayObjectContainer {
     void on_left_stick_up(WidgetEvent& event) override;      // @ 0x00484810
     void on_left_stick_down(WidgetEvent& event) override;    // @ 0x0048C38C
 
+    void say_what_was_found(const StringId* area);        // null: nothing. @ 0x00485FD0
+    bool open_page_of_map(StateNumber page);              // ours, for the whole map's buttons: kWorldMapPage or kStatusPage. False: no menu can open now
+    bool comes_back_to_map() const { return m_state == kPlay && m_is_changing && !m_is_leaving && m_from_map; }   // ours: from such a page, and the game hasn't gone on yet
+    void name_area();                                     // of the map that is shown. Of 0x0046DB44
     // Goes to a state, at once or by way of what both states do while it changes. One that isn't ported isn't gone to: the log says which.
     // @ 0x0049E630
-    void say_what_was_found(const StringId* area);        // null: nothing. @ 0x00485FD0
     void go_to_state(int32_t number, bool by_a, bool at_once, bool waits_longer);
 
     void rest();                                          // goes to state 1, unless it is there. @ 0x00451400
@@ -161,6 +164,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     int32_t m_change_wait = 0;        // +0x148, 2: the old state is done, 1: the next step enters the new one
     int32_t m_kept_input = kKeptNone; // +0x14C
     bool m_waits_longer = false;      // +0x150, begins that with 2
+    bool m_from_map = false;          // ours alone: the page was opened from the whole map, and leads back to play
     bool m_is_in_play = true;         // +0x151, and false from when a page is asked for until play has come back
     PartRef<CDisplayObjectContainer> m_composition;       // +0x15C, the widget its script makes, with all the parts
     HudNumber m_energy;                                   // +0x164
@@ -425,7 +429,6 @@ class CIngameMenu : public CDisplayObjectContainer {
     void open_pause();                                    // in 0x00488C30
     void choose_pause_button(PauseButton which, bool at_once, bool accepted, bool up);   // @ 0x0048A04C
     void enter_pause();                                   // @ 0x0049EF60
-    void name_area();                                     // of the map that is shown. Of 0x0046DB44
     void show_her_map();                                  // again, as the menu closes. In 0x0049E4D0, 0x004506E0, 0x00489F44
     void leave_pause();                                   // @ 0x0049E4D0
     void step_pause(float seconds);                       // @ 0x0044DE58
@@ -543,6 +546,9 @@ extern std::function<void(CIngameMenu&)> g_dress_pause_menu;   // once a step, a
 
 // What the legend says under that sign, as a key of the game's texts; "???" while she doesn't know it, and null for one that isn't in it.
 const char* legend_text_of(const StringId& sign);
+inline constexpr const char* kUnknownSign = "???";
+const char* legend_text_at(int number);              // of the sign at that place in it
+int legend_number_of(const StringId& sign);          // its place in the legend, the same for a door's two halves; -1: it isn't in it, 0: Samus
 
 // Makes the pause menu under the menus' root and keeps it in `menu`. @ 0x00250CAC
 void make_ingame_menu(ObjectRef& menu);

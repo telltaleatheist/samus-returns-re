@@ -120,13 +120,13 @@ void CIngameMenu::change_world_map_a(float seconds) {
 void CIngameMenu::go_back_world_map() {
     m_back.press(false);
     play_menu_sound(kBackSound);
-    go_to_state(kPause, false, false, true);
+    go_to_state(m_from_map ? kPlay : kPause, false, false, true);
 }
 
 void CIngameMenu::accept_world_map() {
     m_accept.press(false);
     play_menu_sound(kAcceptSound);
-    go_to_state(kPause, false, false, true);
+    go_to_state(m_from_map ? kPlay : kPause, false, false, true);
     m_area_was_chosen = true;
 }
 

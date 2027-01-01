@@ -28,7 +28,9 @@ struct MapSettings {
     int whole_zoom = 160;                         // the largest that it gets to fill its place
     int whole_ground = 88;
     int cursor_zoom = 60;                         // the least that the whole one's squares are, to point at them
+    int zoom_most = 240;                          // the largest that they get as the player zooms in
     int cursor_speed = 12;                        // squares a second while a direction is held
+    int cursor_fast = 30;                         // the same by the second stick
     int list_height = 6;                          // of a row of the pins' list
 };
 

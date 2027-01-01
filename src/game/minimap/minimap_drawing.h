@@ -21,6 +21,7 @@ struct MapPicture {
     bool m_is_her = false;      // ours alone: the mark of where she is
     bool m_is_light = false;    // it is added to what is below
     bool m_is_plain = false;    // only its color, without the texture
+    const MinimapSign* m_sign = nullptr;   // ours alone: whose picture it is, or the light over it
 };
 
 inline constexpr const char* kMapTexture = "gui/textures/texturehud.bctex";

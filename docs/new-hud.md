@@ -54,6 +54,7 @@ With the new HUD the map in the upper right corner ([map-view.md](map-view.md)) 
 
 - **What is in it** is as ever the game's own, with its texture, and so are when it is there, where its middle is and that the map's button opens the whole one. It never grows.
 - **Its settings** are `map_width`, `map_height`, `map_zoom` and `map_ground` in `[new_hud]`. They are apart from `[map]`, as a settings file that was written before has that one's values in it. `[map] small = false` takes it away here too. They don't change with `size`.
+- **The whole map** has the same frame and ground, but for the one over the pause menu. Its place and its ground's darkness stay those of `[map]`.
 - **The squares' size:** 67 percent of the 3DS's 10 points is 20 pixels at 720 lines and 40 at 1440. Smaller ones, 50 percent, show more, but signs of 15 pixels at 720; larger ones, 85 percent, show only 8 by 4 squares.
 
 ## When something is behind it

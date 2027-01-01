@@ -172,6 +172,8 @@ constexpr MapSetting kMapNumbers[] = {
     {"whole_ground", "", &MapSettings::whole_ground, 0, 100},
     {"cursor_zoom", "How large the whole one's squares are at least, to point at them, in percent of those on the 3DS. Where the map doesn't fit then, it moves along with the cursor.", &MapSettings::cursor_zoom, 25, 400},
     {"cursor_speed", "How many squares the cursor goes in a second while you hold a direction.", &MapSettings::cursor_speed, 1, 30},
+    {"cursor_fast", "The same with the second stick.", &MapSettings::cursor_fast, 1, 30},
+    {"zoom_most", "How large the whole one's squares get as you zoom in, in percent of those on the 3DS.", &MapSettings::zoom_most, 25, 400},
     {"list_height", "How high a row of the list of pins is, in percent of the view's height.", &MapSettings::list_height, 3, 12},
 };
 

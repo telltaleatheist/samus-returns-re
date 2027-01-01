@@ -55,9 +55,9 @@ MapSettings NewHud::map_settings(MapSettings map) const {
     return map;
 }
 
-SmallFrame NewHud::map_frame(std::function<const void*(const Letters& sheet)> keep) {
+MapFrame NewHud::map_frame(std::function<const void*(const Letters& sheet)> keep) {
     const uint32_t ground = settings_.ground;
-    SmallFrame frame;
+    MapFrame frame;
     frame.ground = {float(ground >> 16 & 0xFF) / 255, float(ground >> 8 & 0xFF) / 255, float(ground & 0xFF) / 255, 1};
     frame.cut = kMapCut * unit_of(settings_, kCutAt) / float(kCutAt);
     frame.move = [this](ViewRect& at, const ViewRect& view) {

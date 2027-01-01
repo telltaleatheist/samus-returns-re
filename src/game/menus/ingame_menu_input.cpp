@@ -72,7 +72,7 @@ void CIngameMenu::press_side(bool right) {
     } else if (m_state == (right ? kAbilitiesPage : kStatusPage)) {
         (right ? m_map_right_button : m_map_left_button).press(false);
         play_menu_sound(kSound);
-        go_to_state(kPause, false, false, true);
+        go_to_state(m_from_map ? kPlay : kPause, false, false, true);
     }
 }
 
