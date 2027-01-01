@@ -37,6 +37,14 @@ class CCharClassAttackComponent : public CCharClassComponent {
     String m_back;                                   // +0xA4
 };
 
+// Told by someone's attack part of each hit that took life.
+struct HearsLifeTaken {
+    virtual void hears_life_taken(float much, CEntity& of) = 0;
+
+ protected:
+    ~HearsLifeTaken() = default;
+};
+
 // vtable 0x006CEF98
 class CAttackComponent : public CComponent {
  public:
@@ -75,7 +83,7 @@ class CAttackComponent : public CComponent {
     float m_least_x = 0;                             // +0x3C
     // +0x40 not kept, 8 bytes: a pointer and a table, not known
     // +0x48 not kept, 76 bytes: who hears that it hurt someone, and who joins and leaves meanwhile (0x002E53B4, 0x002E55BC)
-    // +0x94 not kept, 8 bytes: a function that is told how much life that took: took_life
+    HearsLifeTaken* m_hears_life = nullptr;          // +0x94, 8 bytes: who is told how much life that took, besides its AI
     const CCharClassAttackComponent* m_its = nullptr;   // +0x9C, its settings
 
  protected:

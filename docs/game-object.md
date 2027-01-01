@@ -124,7 +124,7 @@ The code for it is inline everywhere (0x4FB1E8, 0x4FD694, 0x1A9FE0, 0x3840C4). O
 
 | group | what for | who tells |
 |---|---|---|
-| +0x15BC | she readied a secondary gun or put it away | 0x2AB228, at the end of her gun part's step (0x2AC8D4) |
+| +0x15BC | she readied a secondary gun or put it away | 0x2AB228, at the end of her gun part's step (0x2AC8D4); then her script makes the sound of it ([audio.md](audio.md), "Samus's sounds") |
 | +0x16AC | her energy, or the most that she can have | 0x3840C4, if it is asked to |
 | +0x16FC | her Aeion | 0x18A6B8, at each change |
 | +0x179C | the amount of something that she has: which, and how much there is now; only of the one who plays | 0x1A9FE0, if it is asked to |

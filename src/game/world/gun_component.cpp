@@ -83,7 +83,16 @@ void CGunComponent::step(float delta) {
     sound_charge(delta, was_held);
     if (mAC) mAC = false, shoot(m_uses_first);
     if (std::exchange(m_second_chosen, false)) script::call("guicallbacks.OnPlayerSecondaryGunLoop");
-    if (std::exchange(m_second_readied, false) && g_game) g_game->m_second_gun_listeners.tell();
+    if (std::exchange(m_second_readied, false) && g_game) tell_second_readied();
+}
+
+// The script makes the sounds of it: Samus's has the first two, the ball's the third.
+void CGunComponent::tell_second_readied() {
+    g_game->m_second_gun_listeners.tell();
+    CScriptComponent* const script = script_of(*entity);
+    if (!script || g_game->m_first_fade.m_rectangle->m_is_fading) return;
+    script->call_own(m_uses_first ? "OnMissileClose" : "OnMissileOpen");
+    script->call_own("OnBombWeaponChanged");
 }
 
 // The gun that fired until now hears the button, and then the other one may be the one that shoots. While the way to another room is black the gun stays as it

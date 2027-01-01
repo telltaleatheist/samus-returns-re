@@ -162,6 +162,11 @@ void listen_to_all() {
     lua_setfield(lua::g_state, -2, "OnBeamWeaponChanged");
     lua_pushcclosure(lua::g_state, [](lua_State*) { return called += " a missile", 0; }, 0);
     lua_setfield(lua::g_state, -2, "OnMissileWeaponChanged");
+    for (const char* const each : {"OnMissileOpen", "OnMissileClose", "OnBombWeaponChanged"}) {
+        lua_pushstring(lua::g_state, each);
+        lua_pushcclosure(lua::g_state, [](lua_State* state) { return called += std::string(" ") + lua_tostring(state, lua_upvalueindex(1)), 0; }, 1);
+        lua_setfield(lua::g_state, -2, each);
+    }
     lua_setfield(lua::g_state, LUA_GLOBALSINDEX, "Heard");
     static Listeners<>::Listener hears{nullptr, [](void*) { return called += " listeners", true; }};
     g_game->m_second_gun_listeners.add(hears);
@@ -204,6 +209,7 @@ int main() {
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     new (&g_game->m_board) Blackboard;
+    g_game->m_first_fade.m_rectangle = static_cast<FadeRectangle*>(std::calloc(1, sizeof(FadeRectangle)));
     lua::g_state = luaL_newstate();              // making an entity collects the scripts' garbage
     listen_to_all();
     Actor file("CMissileMovement"), super_file("CSuperMissileMovement");
@@ -323,6 +329,7 @@ int main() {
             ++heard;
             begin_panels();
             panels().m_is_locked = heard % 7 == 1;
+            g_game->m_first_fade.m_rectangle->m_is_fading = heard % 5 == 2;
             while (words >> action >> event) two->gun.m_hears.m_messages.push_back({PlayerAction(action), InputEvent(event)});
             two->her.ways[static_cast<size_t>(Way::kAim)] = &two->its_aim;
             two->gun.step(0);

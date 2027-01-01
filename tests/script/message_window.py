@@ -82,7 +82,7 @@ def changes_setup():
 
 def make():
     hud.STANDS.update({0x270AB0: fades_sound, 0x1802E0: keeps, 0x2DF470: changes_setup})
-    hud.STANDS.update(dict.fromkeys((0x49C84C, 0x1E7F4C, 0x57ADB4, 0x15454C, 0x4984F8, 0x4FC730), lambda: 0))
+    hud.STANDS.update(dict.fromkeys((0x49C84C, 0x1E7F4C, 0x57ADB4, 0x15454C, 0x4984F8), lambda: 0))
     del hud.STANDS[0x48A604]
     hud.STANDS[0x16C948] = plays
     hud.make()
@@ -162,6 +162,7 @@ def commands():
     for waits in 1, 5, 9, 40, 90:
         number += 1
         yield "file", f"asks_{number}.lc", b"GUI.LaunchMessage('#GUI_USEDNA_CANNOTUSE', 'Answers.Yes', '')"
+        yield "hud_hums",
         yield "run", f"asks_{number}.lua"
         yield "message",
         yield "message_steps", waits
@@ -171,6 +172,8 @@ def commands():
         yes, no = (name and f"Answers.{name}" for name in (yes, no))
         for before, then in ("", "a"), ("", "b"), ("a", "b"), ("b", "a"), ("ba", ""):
             number += 1
+            if before:
+                yield "hud_hums",                            # which each window stops
             yield "file", f"asks_{number}.lc", f"GUI.LaunchMessage('Question {number}', '{yes}', '{no}')".encode()
             yield "run", f"asks_{number}.lua"
             yield "message",
@@ -203,6 +206,7 @@ def commands():
         if "PowerUp" in asks or "Ability" in asks:           # which close by the page alone
             asks = asks.replace("Answers.Yes", "Answers.Page").replace("Answers.Next", "Answers.Page")
         yield "file", f"asks_{number}.lc", f"GUI.LaunchMessage{asks}".encode()
+        yield "hud_hums",
         yield "run", f"asks_{number}.lua"
         yield "message",
         yield "message_new", "ITEM_SPECIAL_ENERGY_SCANNING_PULSE" if "(4)" in asks else "ITEM_MORPH_BALL"

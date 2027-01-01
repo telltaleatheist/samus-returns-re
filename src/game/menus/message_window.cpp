@@ -147,7 +147,14 @@ void MessageWindow::begin(Kind kind, const String& yes, const String& no) {
     m_no_function = no;
 }
 
-// Left out: that what the menu's screen plays is stopped (0x004FC730).
+namespace {
+// Play waits while the window is there.
+void wait_for_answer() {
+    stop_cancel_hum();
+    g_menus->m_pauses_game = true;
+}
+}  // namespace
+
 void MessageWindow::ask(const String& text, const String& yes, const String& no) {
     begin(Kind::kAsks, yes, no);
     if (text == "#GUI_USEDNA_CANNOTUSE") {
@@ -172,7 +179,7 @@ void MessageWindow::ask(const String& text, const String& yes, const String& no)
         label->show_now(false);
         lay_out(label->first_page_size());
     }
-    g_menus->m_pauses_game = true;
+    wait_for_answer();
 }
 
 void MessageWindow::show_text(const char* text, bool with_yes, bool as_item) {
@@ -192,7 +199,6 @@ void MessageWindow::show_text(const char* text, bool with_yes, bool as_item) {
     }
 }
 
-// Left out, here and in the next two: that what the menu's screen plays is stopped (0x004FC730).
 void MessageWindow::tell_tank(const String& text, const String& then) {
     begin(Kind::kTank, then, String(""));
     m_said_yes = true;                               // however it is closed
@@ -200,7 +206,7 @@ void MessageWindow::tell_tank(const String& text, const String& then) {
     lock_panels();
     script::call("guicallbacks.SetAudioForPickable");
     play_music_stream("streams/music/tank_jingle.wav");
-    g_menus->m_pauses_game = true;
+    wait_for_answer();
 }
 
 void MessageWindow::tell_ability(const String& text, const String& then, bool by_script) {
@@ -210,7 +216,7 @@ void MessageWindow::tell_ability(const String& text, const String& then, bool by
     lock_panels({.upper = by_script});
     if (g_game) g_game->fade_sound_for_menu(true);
     play_music_stream(by_script ? "streams/music/special_ability2_32.wav" : "streams/music/sphere_jingle_placeholder.wav");
-    g_menus->m_pauses_game = true;
+    wait_for_answer();
 }
 
 // The original pauses the game for any other number as well, with an empty window. FIX (A): then there is none.
@@ -233,7 +239,7 @@ void MessageWindow::tell(Kind kind) {
     } else {
         return;
     }
-    g_menus->m_pauses_game = true;
+    wait_for_answer();
 }
 
 void MessageWindow::give_at_end(CEntity& item) { m_item = EntityHandle(&item); }

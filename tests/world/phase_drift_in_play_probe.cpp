@@ -8,6 +8,7 @@
 #include "game/graphics/particle_system.h"
 #include "game/graphics/shared_effects.h"
 #include "game/menus/hud.h"
+#include "game/menus/menu_manager.h"
 #include "game/menus/sprite.h"
 #include "game/sound/game_sounds.h"
 #include "game/world/ability_component.h"
@@ -128,6 +129,7 @@ uint32_t lasts(uint32_t since) {
 }
 
 float crawled = 0;
+uint32_t hummed = 0;
 uint32_t lasted = 0;
 
 const std::vector<Part> kParts = {
@@ -221,10 +223,19 @@ const std::vector<Part> kParts = {
         check(aeion().m_amount < 1 && g_time_speed == 1, "and without Aeion it ends");
         return true;
     }},
+    {"held as a message comes", 100, [](uint32_t since) {
+        constexpr uint32_t kFrom = 5, kComes = kFrom + 24;
+        if (since == kFrom) press("a", true);
+        if (since == kComes) check(hums() && script::call("GUI.LaunchMessage", {"Test", "", ""}), "a message comes as the button is held");
+        if (since > kComes && since < kComes + 30) hummed += hums();
+        if (since == kComes + 30) check(hummed == 0 && g_menus->m_pauses_game, "and while the game waits for it the hum is silent: " + std::to_string(hummed) + " steps"), press("a", false);
+        if (since == kComes + 32) const_cast<CIngameMenu&>(menu()).m_message.close();
+        return since > kComes + 40;
+    }},
 };
 const std::vector<Part>& parts() { return kParts; }
 void each_step() {}
 
 }  // namespace
 
-int main() { return play("phase-drift", 8000, 15); }
+int main() { return play("phase-drift", 8000, 17); }

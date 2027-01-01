@@ -4,8 +4,8 @@ what its action says of it, 0x2E4D80, and the names of its colliders, 0x5B4BCC),
 begin of an attack (0x2E674C, 0x2E45CC) and its end (0x2E6820), its renewal (0x2E4D50) and what a script asks of it (0x2E6898). Places, looks and numbers are NaN at times.
 
 Stood in for: the action's tags (0x1ED38C, 0x5B33F8), the start of an action (0x1E1FF8) and whether it may (0x3512D0), the target (0x19E80C), a tunable number by its name
-(0x5A4CDC), the life part's hit, whether its AI lets it hurt anyone (0x5A3050), and the motion that is forgotten (0x163DE0). Not run, as ours leaves it out: Samus's melee
-counter in 0x2E58C4 (she has no gun here), who is told that it hurt someone (nobody), and the turns to attack (0x15D4F0).
+(0x5A4CDC), the life part's hit, whether its AI lets it hurt anyone (0x5A3050), and the motion that is forgotten (0x163DE0). Not run here: Samus's melee
+counter in 0x2E58C4 (she has no gun here), who is told how much life it took (nobody here; queen_balls.py has one), and the turns to attack (0x15D4F0, attack_turns.py).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os

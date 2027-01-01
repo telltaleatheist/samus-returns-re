@@ -17,6 +17,7 @@
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
+#include "game/script/script_host.h"
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/entity.h"
@@ -351,6 +352,7 @@ void CFXComponent::begins_to_play(CEntity* before) {
     } else {
         end_weak();
     }
+    script::call("fxcallbacks.OnPlayerChange");        // what an area's heat or liquid does to her begins anew
 }
 
 void CFXComponent::turned_on() {

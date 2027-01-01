@@ -185,6 +185,7 @@ HitResult CAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs) {
 
 void CAttackComponent::took_life(float much, CEntity& of, const Hit& hit) {
     if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->took_life(much, of, hit);
+    if (m_hears_life) m_hears_life->hears_life_taken(much, of);
 }
 
 // FIX (A): the original reads settings through null.

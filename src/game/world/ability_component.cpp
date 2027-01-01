@@ -350,7 +350,10 @@ void CAbilityComponent::see_whether_allowed(float delta) {
 void CAbilityComponent::allow(bool allowed, bool turns_off) {
     if (m_can_be_used == allowed) return;
     if (allowed) unlock_panels_for_abilities();
-    else m_button_seconds = 0, m_button_is_down = false;
+    else {
+        m_button_seconds = 0, m_button_is_down = false;
+        stop_cancel_hum();
+    }
     m_can_be_used = allowed;
     for (const auto& each : m_abilities)
         if (each->settle(); turns_off) each->turn_off(true);

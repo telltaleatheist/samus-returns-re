@@ -309,7 +309,7 @@ for at, its in ({each: lambda: guest.arg(0) for each in nothing} | {0x1BEDB4: la
     if at not in guest.HOOKS:
         guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 guest.CALLED[0x1D8124] = lambda: int(guest.arg(1) == scene["entities"][0]["at"])      # is it Samus or the ball
-for at, its in {0x270C60: lambda: scene["weak"], 0x18406C: lambda: 0, 0x581C04: let_emit(lambda: guest.arg(1), 0x14), 0x577320: let_emit(lambda: guest.arg(1), 0), 0x581568: burst_restarted}.items():
+for at, its in {0x270C60: lambda: scene["weak"], 0x18406C: lambda: went.append(f"script {guest.text_at(guest.arg(0)).decode()}") or 0, 0x581C04: let_emit(lambda: guest.arg(1), 0x14), 0x577320: let_emit(lambda: guest.arg(1), 0), 0x581568: burst_restarted}.items():
     guest.CALLED[at] = its
     if at not in guest.HOOKS:
         guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
@@ -666,7 +666,7 @@ def kept(rng, both, spots):
         what, step = asked(rng)
         said = both.do(**step)
         found[what] += 1
-        found["kept"] = max(found["kept"], sum(not each.startswith(("flies ", "is given back ", "dissolves ", "and ", "hurt ", "loses ", "struck ", "in ")) for each in said))
+        found["kept"] = max(found["kept"], sum(not each.startswith(("script ", "flies ", "is given back ", "dissolves ", "and ", "hurt ", "loses ", "struck ", "in ")) for each in said))
         for each in ("flies", "is given back"):
             found[each] += sum(line.startswith(each + " ") for line in said)
 

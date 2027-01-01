@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The Metroid Queen's balls of plasma, ours (src/game/world/queen_plasma_balls.h, queen_attacks.h) against the original's: that her attack makes them where she is and tells them whose they are and for how long
-(0x3BA0A8, 0x31FE1C), that she knows them (0x31FF18, 0x31FC78), that one out of the store has forgotten that (0x31FC28), and when they go and what of them is off then (0x31FD10).
+(0x3BA0A8, 0x31FE1C), that she knows them (0x31FF18, 0x31FC78), that one out of the store has forgotten that (0x31FC28), that their attack part tells them of hits (0x31FBFC) until they go and what the script is told then (0x31FB30), and when they go and what of them is off then (0x31FD10).
 
 Stood in for: that the actor is made and put there (0x1C8540, 0x1D73E0, 0x1D7200) and its model takes its first step (0x1D42CC), its part of that name (0x1E9878), and that its colliders and its effects are off (0x17F5A0, 0x17FF4C).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -51,6 +51,15 @@ def room(size):
     uc.mem_write(at := host.allocate(size), bytes(size))
     return at
 
+def script():
+    stack = uc.reg_read(host.arm.UC_ARM_REG_SP)
+    found["heard"] += 1
+    places = [host.arg(2), host.arg(3), *(word(stack + 4 * i) for i in range(4))]
+    return noted(f"script {text_at(host.arg(0))} " + " ".join(f"{at:x}" for at in places))
+
+
+stand_in(0x18406C, script)
+
 
 class Original:
     def __init__(self):
@@ -61,6 +70,7 @@ class Original:
         put(self.part + 8, self.balls)
         put(self.part + 0x28, settings)
         put(self.part + 0x34, 0, bits(-1), 0xFFFFFFFF)
+        put(self.part + 0x44, self.part, 0x31FB30)
         for way in (0x180, 0x194, 0x1A0):
             put(self.balls + way, room(0x100))
         now["balls"] = self.balls
@@ -90,6 +100,14 @@ class Original:
                 host.out.append(f"drifts {word(self.balls + 0x11C):x}\n")
         elif what == "owner":
             call(0x31FE1C, part, own if given[0] else 0)
+        elif what == "prepares":
+            call(0x31FBFC, part)
+        elif what == "hurts":                        # as the end of the attack part's hit, 0x2E63D0
+            for at, value in zip((0x70, 0x80, 0x90), given):
+                put(self.balls + at, value)
+            attack = word(self.balls + 0x180)
+            if word(attack + 0x98):
+                call(word(attack + 0x98), word(attack + 0x94), own, 0, floats=(bits(1),))
         elif what == "begins":
             call(0x31FF18, part)
         elif what == "renews":
@@ -119,6 +137,9 @@ def requests(rng):
         yield ("event", int(rng.random() < 0.95), int(rng.random() < 0.95), bits(u(-2000, 2000)), bits(u(-2000, 2000)), bits(a((0, u(-50, 50)))), bits(a((0, u(-3.1, 3.1)))), bits(u(0, 1)))
         if rng.random() < 0.15:
             yield "owner", rng.randrange(2)
+        if rng.random() < 0.8:
+            yield ("prepares",)
+        yield "hurts", *(bits(u(-2000, 2000)) for _ in range(3))
         if rng.random() < 0.95:
             yield ("begins",)
         for _ in range(a((3, 10, 30))):
@@ -127,6 +148,7 @@ def requests(rng):
             yield "steps", bits(a((1 / 30, 1 / 30, 0.1, 0.2, 1.0))), bits(a((-1.0, -1.0, 0.25, 0)))
         if rng.random() < 0.7:
             yield ("away",)
+        yield "hurts", *(bits(u(-2000, 2000)) for _ in range(3))
 
 
 def main():
@@ -146,7 +168,7 @@ def main():
     ours.stdin.close()
     if ours.wait():
         raise SystemExit(f"our program stopped with {ours.returncode}")
-    if rare := [each for each in ("made", "not made", "off", "stays", "goes") if found[each] < 20]:
+    if rare := [each for each in ("made", "not made", "off", "stays", "goes", "heard") if found[each] < 20]:
         raise SystemExit(f"hardly any case of {rare}: {found}")
     print(", ".join(f"{n} {what}" for what, n in (*asked.items(), *found.items())))
 

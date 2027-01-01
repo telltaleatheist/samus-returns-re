@@ -10,6 +10,7 @@
 #include "game/menus/main_menu_calls.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
+#include "game/menus/panels_lock.h"
 #include "game/menus/tank_signs.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/inventory_component.h"
@@ -149,7 +150,7 @@ void CIngameMenu::use_aeion_tank() {
     set_aeion(given * kShare * kSteps * kStep, std::floor(0.5f + most * kShare * kSteps) * kStep);
 }
 
-// The game waits meanwhile, and the upper screen is dark but for the HUD's upper panel. Left out: a sound that the HUD keeps ends (0x004FC730). @ 0x00498F50
+// The game waits meanwhile, and the upper screen is dark but for the HUD's upper panel. @ 0x00498F50
 void CIngameMenu::fill_from_tank(float seconds) {
     if (m_fill_step == kNothingFills || (g_sub_areas && g_sub_areas->crossing() == SubAreas::Crossing::kFaded)) return;
     HudNumber &missiles = m_ammo[0], &supers = m_ammo[1];
@@ -165,6 +166,7 @@ void CIngameMenu::fill_from_tank(float seconds) {
     const auto flashes = [this](ReserveTank tank) { return m_tank_signs[size_t(tank)].m_is_there && m_tank_signs[size_t(tank)].m_flashes; };
     switch (m_fill_step) {
         case kFillBegins: {
+            stop_cancel_hum();
             g_menus->m_pauses_game_too = true;
             if (m_is_in_play) g_game->fade_sound_for_menu(true);
             lock_panels({.upper = true});

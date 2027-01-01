@@ -62,6 +62,8 @@ def tells():
         called.append("a beam by itself" if guest.arg(3) & 0xFF else "a beam")
     elif name == b"OnMissileWeaponChanged":
         called.append("a missile")
+    elif name in (b"OnMissileOpen", b"OnMissileClose", b"OnBombWeaponChanged"):
+        called.append(name.decode())
     return 0
 
 
@@ -78,7 +80,7 @@ for each in (0x1D1240, 0x1D1318):                       # texts out of a stream:
     uc.hook_del(guest.HOOKS.pop(each))
 for at, its in {0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1BEDB4: lambda: guest.allocate(guest.arg(0)), 0x1337E8: lambda: 0,
                 0x1912A8: lambda: asked.__setitem__(0, guest.text_at(guest.arg(1))) or guest.arg(0), 0x1B28E8: lambda: guest.arg(0),
-                0x1E15D8: lambda: {b"CPowerBeamGun": RECORDS[0], b"CMissileGun": MISSILES[0], b"CSuperMissileGun": SUPER, b"CGrappleBeamGun": GRAPPLE}.get(asked[0], 0), 0x1C895C: amount, 0x271014: lambda: 0, 0x18406C: lambda: called.append(guest.text_at(guest.arg(0)).decode().split(".")[-1]) or 0, 0x2AB228: lambda: called.append("listeners") or 0,
+                0x1E15D8: lambda: {b"CPowerBeamGun": RECORDS[0], b"CMissileGun": MISSILES[0], b"CSuperMissileGun": SUPER, b"CGrappleBeamGun": GRAPPLE}.get(asked[0], 0), 0x1C895C: amount, 0x271014: lambda: 0, 0x18406C: lambda: called.append(guest.text_at(guest.arg(0)).decode().split(".")[-1]) or 0,
                 0x20F0F0: tells, 0x1300C8: lambda: loading[0], 0x39992C: lambda: 0, 0x39983C: lambda: 0, 0x397EFC: lambda: 0, 0x6B2838: lambda: 0,
                 0x51A7C0: lambda: 0, 0x51B248: lambda: 0, 0x3300CC: lambda: at_rest[0], 0x553F20: lambda: shown.__setitem__(guest.said(guest.arg(1)), guest.arg(2)) or 0, 0x163ACC: lambda: guest.arg(0),
                 0x1A9FE0: lambda: change(), 0x1F452C: lambda: 0, 0x270C60: lambda: 0, 0x1E9878: lambda: shot[1] if guest.arg(0) == shot[0] else ball_part[0], 0x1C8540: lambda: shot[0], 0x2DC0A8: lambda: 0, 0x26A488: lambda: 0, 0x19E630: lambda: 0, 0x1A4D30: lambda: guest.GAME + 0x2000 - 0x2400,
@@ -86,6 +88,7 @@ for at, its in {0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1BEDB4: lambda
                 0x2AF76C: lambda: 0, 0x2AF958: lambda: 0, 0x57D830: lambda: 0, 0x6C0B78: lambda: uc.mem_write(guest.arg(2), bytes(said_shot)) or 1}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+uc.hook_add(guest.UC_HOOK_CODE, lambda *_: called.append("listeners"), begin=0x2AB9FC, end=0x2AB9FC)   # who listens has been told, here nobody, and her script is next
 tanks_noted.listen()
 
 
@@ -105,6 +108,8 @@ class Original:
         for at, each in zip((0x707F68, 0x707F6C, 0x707F70, 0x707F74), PARTS):
             guest.new_name(at, each.encode())
         uc.mem_write(guest.GAME, bytes(0x1C00))
+        self.fade = room(0x118)
+        guest.put(guest.GAME + 0x75C, self.fade)
         tanks_noted.begin()
         shown.update(dict.fromkeys(PARTS, 1))
         self.entity, other, self.inventory, self.others = room(0x200), room(0x200), room(0x64), room(0x64)
@@ -371,6 +376,7 @@ def main():
                     theirs.step_first()
                 if not byte(theirs.part + 0xA4):         # as her step does next
                     theirs.step_second()
+                uc.mem_write(theirs.fade + 0xE4, bytes([heard[0] % 5 == 2]))
                 uc.mem_write(theirs.part + 0xAC, b"\0")
                 uc.reg_write(guest.arm.UC_ARM_REG_R4, theirs.part)
                 uc.reg_write(guest.arm.UC_ARM_REG_R5, 0)
@@ -454,6 +460,9 @@ def main():
             found["one that waited comes in her step"] += what == "hear" and before[0].split()[-1] != "-" and "a beam by itself" in said[-3]
             found["it goes back as she stops playing"] += what == "stops" and before[0].split()[-2] != "-" and "a beam by itself" in said[-3]
             found["none waits then"] += what == "stops" and before[0].split()[-1] != "-"
+            found["readied or put away while the picture fades"] += " listeners" in said[-3] and "OnMissile" not in said[-3]
+            for each in ("OnMissileOpen", "OnMissileClose"):
+                found[each] += each in said[-3]
             found["with a missile out"] += said[-2] == "shown 1 0 1 0"
             found["with a Super Missile out"] += said[-2] == "shown 0 0 1 1"
             found["with the cannon open and none in it"] += said[-2] == "shown 0 0 1 0"

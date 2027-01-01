@@ -99,7 +99,7 @@ def make(*holds):
     for at, table in zip(TANKS, (0x6D4E60, 0x6D289C, 0x6D84F0)):
         put(word(GAME) + at, table)
     put(0x799030 + 0x38, *map(hud.bits, holds))
-    for address, does in {0x5AC3FC: is_on, 0x1BB840: empties, 0x1A9FE0: takes_item, 0x168724: takes_aeion, 0x16C948: plays, 0x1E490C: fades, 0x270AB0: fades_sound, 0x4FC730: lambda: 0, 0x27109C: lambda: hud.HAS,
+    for address, does in {0x5AC3FC: is_on, 0x1BB840: empties, 0x1A9FE0: takes_item, 0x168724: takes_aeion, 0x16C948: plays, 0x1E490C: fades, 0x270AB0: fades_sound, 0x27109C: lambda: hud.HAS,
                           0x1B237C: hud.stops}.items():
         known = address in sc.CALLED
         sc.CALLED[address] = does
@@ -203,6 +203,7 @@ def commands():
 
     now = [99, 600, 24, 3]
     yield from she(*now)
+    yield "hud_hums",
     yield "tanks_used", 0
     yield "hud_hears", ""
     for count, button in (3, "start"), (30, "a"), (40, "start"), (260, None):   # START does nothing meanwhile

@@ -352,6 +352,13 @@ def refuses(name, too_little, cannot_stop, taken):
     sc.CALLED[0x16C948] = kept
 
 
+def hums():
+    """The button that ends all her abilities is held, as far as its hum goes."""
+    put(HUM, HUM, 7)
+    put(hud() + 0x388, HUM, 7)
+    out.append("call 16c948 generic/cancelpowers_hum.wav 0.5 over and over\n")
+
+
 def cancels(seconds, owned):
     """The button is held for so long, with so many abilities of the four: the red cross that grows to end them all (0x4F7CE0)."""
     begun = []
@@ -449,7 +456,7 @@ def steps(count):
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_hit": hit, "hud_blinks": blinks, "hud_refuses": refuses, "hud_cancels": cancels, "hud_dna_comes": dna_comes, "hud_taken": taken, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_hit": hit, "hud_blinks": blinks, "hud_refuses": refuses, "hud_cancels": cancels, "hud_hums": hums, "hud_dna_comes": dna_comes, "hud_taken": taken, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
 
 
 def script(number, line):

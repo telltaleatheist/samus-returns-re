@@ -9,6 +9,7 @@
 #include "game/menus/ingame_menu.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
+#include "game/menus/panels_lock.h"
 #include "game/menus/placement.h"
 #include "game/menus/widget_call.h"
 #include "game/reflection/declare.h"
@@ -27,6 +28,11 @@ namespace msr::game {
 CHUD* hud_in_play() {
     const auto* const menu = g_game ? static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get()) : nullptr;
     return menu ? static_cast<CHUD*>(menu->m_composition.get()) : nullptr;
+}
+
+// The HUD doesn't step while the game waits, so it would hum on. @ 0x004FC730
+void stop_cancel_hum() {
+    if (CHUD* const hud = hud_in_play()) hud->m_cancel_hum.stop();
 }
 
 constinit CClass CHUD::s_class = a_class<CHUD, CDisplayObjectContainer>("CHUD");

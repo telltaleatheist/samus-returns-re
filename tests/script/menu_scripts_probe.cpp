@@ -1568,6 +1568,9 @@ int main() {
             abilities_class.name = StringId();       // the part isn't told: it is there for its one state alone
             set_cutscene(part[1] == "1");
             abilities_class.name = name;
+        } else if (what == "hud_hums") {
+            g_game->m_menu_of_play = ObjectRef(&ingame_menu(ingame));
+            hud_in_play()->m_cancel_hum.play("generic/cancelpowers_hum.wav", 0.5f);
         } else if (what == "hud_play") {
             ingame_menu(ingame).play_with_hud();
         } else if (what == "hud_seal") {

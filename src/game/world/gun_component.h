@@ -125,6 +125,7 @@ class CGunComponent : public CComponent {
     virtual void step_charge(float delta);           // vtable +0x8C. @ 0x002A8B10
     virtual void charge_filled();                    // vtable +0x90. @ 0x002A8D98
     void step_waiting_gun();                         // vtable +0x88 of Samus's own part, nothing of the ball's, for which none waits. @ 0x0034CE40, 0x002ABC28
+    void tell_second_readied();                      // @ 0x002AB228
     void shoot(bool first);                          // the primary gun or the secondary one, if she may now. @ 0x002AC270
     virtual void take(CGun& gun, bool tells = true);   // vtable +0x94, less the displays and the sound. @ 0x002A9680
     void hold_charge(bool may);                      // with the button held a charge begins or goes on. The last part of 0x002A7FE0, and 0x002A7E18

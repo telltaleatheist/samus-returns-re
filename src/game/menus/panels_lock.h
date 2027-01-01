@@ -16,6 +16,7 @@ inline constexpr LitPanels kAllLit{true, true, true, true};
 void lock_panels(const LitPanels& stay_lit = {});
 void unlock_panels();
 void unlock_panels_for_abilities();                       // as she may use her abilities again
+void stop_cancel_hum();                                   // of the button that ends all abilities, as play waits or is left. @ 0x004FC730
 bool panels_are_locked();
 // Ours: as in the original, or by what stands in place of amiibo (g_gifts_now in ingame_menu.h).
 bool tells_of_amiibo();                               // or of the bags, in the game's own messages

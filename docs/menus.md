@@ -1117,7 +1117,7 @@ What they do is in [gift-bags.md](gift-bags.md), "The Reserve Tanks". `src/game/
 - **She has what it gave from the first step on.** Only the HUD counts later.
 - **As play begins or comes back** a full tank for missiles or Aeion is used at once if she has none (0x48A420, 0x48EB2C). For Super Missiles only if she can have more than one: the original compares with one.
 - **If it was used as a save station began,** it fills her up as the station lets her go (0x49ADC8).
-- **Left out:** a sound that the HUD keeps ends then (0x4FC730).
+- **The hum of the button that ends all abilities stops** as it begins (0x4FC730).
 
 `reserve_tanks_of_the_dump` compares it step by step with the original's code; `reserve_tanks_in_play` plays each of the three.
 
@@ -1180,8 +1180,9 @@ For a while the HUD's parts can't be used: as she rides an elevator, uses a stat
 - **With the Scan Pulse the statue's room has another piece of music** (0x2DF470): its sub-area gets the setup `After_ScanningPulse`, which the level's music file knows, as the window opens. That is kept on the blackboard, so it is the same after a save is loaded. And where the
   Morph Ball was the map shows a place to fill up Aeion (0x1CCF2C) once hers is filled.
 
-**Left out:** what the Scan Pulse's messages do to a mark of the game's (+0x180),
-and that what the menu's screen plays is stopped (0x4FC730).
+**Each of them stops the hum** of the button that ends all abilities (0x4FC730): the HUD doesn't step meanwhile, so it would hum on. The same is done as play is left for a menu and as a blow takes her abilities.
+
+**Left out:** what the Scan Pulse's messages do to a mark of the game's (+0x180).
 
 `message_window_of_the_dump` compares its making, the other setup of the Scan Pulse's room, its layout for 409 sizes, and 40 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask. And 11 messages about what is new: when each button comes, the flash, the texts in a row, the checkpoint. An ability's goes on to its page and out of it. The pieces of music aren't compared, and filling up Aeion isn't. `items_in_play` has the
 ones that the first level brings, answered by a gamepad's A.

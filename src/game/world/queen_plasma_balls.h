@@ -4,6 +4,7 @@
 
 #include "game/base/string.h"
 #include "game/world/actor_class.h"
+#include "game/world/attack_component.h"
 #include "game/world/component.h"
 #include "game/world/entity.h"
 
@@ -30,6 +31,8 @@ class CQueenPlasmaBalls : public CComponent {
     static void declare(Declare<CQueenPlasmaBalls>&) {}              // @ 0x0031FD0C
     const CClass* get_class() const override { return &s_class; }
 
+    ~CQueenPlasmaBalls() override { tell_attack(nullptr); }          // @ 0x0032008C
+    void prepare() override { m_hears.m_part = this, tell_attack(&m_hears); }   // its attack part tells it of hits. @ 0x0031FBFC
     void begin_play() override;                                      // the Queen knows them. @ 0x0031FF18
     void renew() override;                                           // @ 0x0031FC28
     void put_away() override;                                        // @ 0x0031FC78
@@ -42,9 +45,14 @@ class CQueenPlasmaBalls : public CComponent {
     float m_seconds = -1.0f;                         // +0x38, 0 or below: as long as the combo
     int32_t m_combo = -1;                            // +0x3C, the number of the one that they belong to, below 0: none
     EntityHandle m_queen;                            // +0x40
-    // +0x44 not kept, 8 bytes: a function that hears how much life they took and does nothing with it (0x0031FB30, 0x0031FBFC)
+    struct Hears : HearsLifeTaken {
+        void hears_life_taken(float much, CEntity& of) override;     // the script makes its sound. @ 0x0031FB30
+        const CQueenPlasmaBalls* m_part = nullptr;
+    };
+    Hears m_hears;                                   // +0x44, 8 bytes: for its attack part
 
  private:
+    void tell_attack(HearsLifeTaken* who);
     CQueenAIComponent* queen() const;
 };
 

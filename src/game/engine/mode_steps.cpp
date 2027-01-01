@@ -6,6 +6,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/menus/ingame_menu.h"
+#include "game/menus/panels_lock.h"
 #include "game/script/script_host.h"
 #include "game/world/level_loading_steps.h"
 
@@ -32,7 +33,8 @@ void IngameMode::enter(const String& previous) {                    // only what
     if (!comes_back) make_menu_of_play(m_menu);
     if (comes_back || is_after_credits) tell_of_metroids();
 }
-void IngameMode::leave(const String& next) {                        // only what it does to the menu, and the unloading
+void IngameMode::leave(const String& next) {                        // only what it does to the HUD and the menu, and the unloading
+    stop_cancel_hum();
     if (next == "LOADING" || next == "INGAME_MENU" || next == "MAP_MENU") return;
     take_away_menu_of_play(m_menu);
     if (next == "CREDITS") return;

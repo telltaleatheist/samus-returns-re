@@ -1,4 +1,6 @@
 // The Metroid Queen's balls of plasma, on the requests of tests/world/queen_balls.py, which has the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
+#include <array>
+#include <bit>
 #include <cstdlib>
 #include <iostream>
 
@@ -9,6 +11,7 @@
 #include "game/lua/script_garbage.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/actor_classes.h"
+#include "game/world/attack_component.h"
 #include "game/world/fx_component.h"
 #include "game/world/queen_ai.h"
 #include "game/world/queen_plasma_balls.h"
@@ -26,6 +29,9 @@ struct Noted : ModelEffectInPass {
     explicit Noted(std::string name) : name(std::move(name)) {}
     ParticleSystem* particles() override { return std::printf("off %s\n", name.c_str()), nullptr; }
 };
+struct Attack : CAttackComponent {
+    using CAttackComponent::took_life;
+};
 struct Collision : CCollisionComponent {
     void enable(bool on) override { std::printf("touches %d\n", on); }
 };
@@ -38,6 +44,17 @@ int main() {
     crt::set_game_float_mode();
     g_game = new GameObject;
     lua::g_state = luaL_newstate();                  // making an entity collects the scripts' garbage
+    lua_newtable(lua::g_state);
+    lua_pushcclosure(lua::g_state, [](lua_State* state) {
+        std::printf("script Queen.OnProjectileEntityCollision");
+        for (int i = 1; i <= 3; ++i) {
+            const auto its = std::bit_cast<std::array<uint32_t, 2>>(double(lua_tonumber(state, i)));
+            std::printf(" %x %x", its[0], its[1]);
+        }
+        return std::puts(""), 0;
+    }, 0);
+    lua_setfield(lua::g_state, -2, "OnProjectileEntityCollision");
+    lua_setfield(lua::g_state, LUA_GLOBALSINDEX, "Queen");
     Actor file("queenplasmaballs", "CQueenPlasmaBalls", "PLASMABALLS");
     file::Registry files;
     files.add(std::make_unique<file::StorageDevice>(StringId("memory"), &file))->open();
@@ -63,6 +80,8 @@ int main() {
             effects.m_kept.push_back({.m_effect = new HeldEffect(std::make_unique<Noted>(name), HeldEffect::kModel), .m_name = StringId(name.c_str())});
         }
     balls.ways[size_t(Way::kFX)] = &effects, balls.ways[size_t(Way::kCollision)] = new Collision;
+    auto& hurts = *new Attack;
+    hurts.entity = &balls, balls.ways[size_t(Way::kAttack)] = &hurts;
 
     for (std::string line; std::getline(std::cin, line);) {
         Words words{std::istringstream(line)};
@@ -93,6 +112,12 @@ int main() {
             }
         } else if (what == "owner") {
             part.set_owner(words.next() ? &queen : nullptr);
+        } else if (what == "prepares") {
+            part.prepare();
+        } else if (what == "hurts") {
+            const float x = words.real(), y = words.real();
+            balls.put_at({x, y, words.real()});
+            hurts.took_life(1, queen, Hit{});
         } else if (what == "begins") {
             part.begin_play();
         } else if (what == "renews") {

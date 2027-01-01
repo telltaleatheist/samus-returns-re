@@ -5,6 +5,7 @@
 #include <array>
 
 #include "game/graphics/model_in_pass.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/attack_component.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/queen_plasma_balls.h"
@@ -61,6 +62,7 @@ struct Flight {
     void tell() const { std::printf("  there from %u to %u, %s, the combo over at %u, %u hits from %u on\n", came, gone, actions.c_str(), over, hits, hit_first); }
 };
 Flight flight;
+uint32_t sounds = 0, loud = 0;                       // of hits, and those at full volume where the balls' actor is
 std::vector<Places> first_ways;
 
 bool hits_her(uint32_t since) {
@@ -68,6 +70,8 @@ bool hits_her(uint32_t since) {
     press(kNone);
     if (!flight.goes_on(since, "balls_hit")) return false;
     flight.tell();
+    std::printf("  %u sounds of hits, %u of them as they should be\n", sounds, loud);
+    check(sounds == flight.hits && loud == sounds, "each hit is heard, once");
     check(flight.hits > 1 && flight.thrown && !flight.other_harm, "they hurt who stands in their way, and throw, again and again");
     check(flight.over > flight.hit_first + 200 && flight.over > flight.came + 14 * 30, "her combo goes on all the same, and they with it");
     check(flight.gone > flight.over && flight.gone < flight.over + 20 && flight.actions == "spawn relax", "and with the combo they go");
@@ -144,6 +148,11 @@ const std::span<const Part> parts = kParts;
 
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
+    on_sound_asked = [](const sound::Effect& what, const Vector3* at, float near, float far) {
+        if (!std::string(what.file.c_str()).starts_with("actors/queen/queen_greenballs_hit_0")) return;
+        const auto* const balls = static_cast<const CEntity*>(queen().ai->m_balls.get());
+        ++sounds, loud += balls && at && at->x == balls->place.place().x && at->y == balls->place.place().y && what.volume == 1 && near == 500 && far == 1750;
+    };
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(6000, 9);
+    return play(6000, 10);
 }

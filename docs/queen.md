@@ -124,7 +124,7 @@ It goes all at once, and its flames in the second after, each at a time of its o
 
 **What they do to Samus:** `fDamageQueenPlasmaBalls`, half of it with both suits, and she is thrown. The same ball can hit her again later. The Screw Attack is no help. **She can't shoot them down:** they have no life, and missiles fly through them (tried). But there is a place in her room where none comes, on the floor some 1,150 ahead of her (tried, standing).
 
-**That a ball hit Samus doesn't count for her combos:** the function that hears of it does nothing (0x31FB30). An attack that is over once Samus was hit goes on.
+**Each hit is heard:** their attack part tells them of it, and the script plays one of two sounds where the balls' actor is (0x31FBFC, 0x31FB30). It doesn't count for her combos. An attack that is over once Samus was hit goes on.
 
 ## Her mouth
 

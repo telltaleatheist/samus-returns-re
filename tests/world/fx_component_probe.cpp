@@ -28,6 +28,8 @@
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/shared_effects.h"
 #include "game/graphics/skeleton.h"
+#include "game/lua/lua_api.h"
+#include "game/lua/script_garbage.h"
 #include "game/world/ability_component.h"
 #include "game/world/actor_actions.h"
 #include "game/world/actor_class.h"
@@ -245,6 +247,11 @@ void end_shared_effects() {}
 
 int main() {
     build_classes();
+    lua::g_state = luaL_newstate();
+    lua_newtable(lua::g_state);
+    lua_pushcclosure(lua::g_state, [](lua_State*) { return went += "script fxcallbacks.OnPlayerChange\n", 0; }, 0);
+    lua_setfield(lua::g_state, -2, "OnPlayerChange");
+    lua_setfield(lua::g_state, LUA_GLOBALSINDEX, "fxcallbacks");
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     g_frame_drawing = static_cast<FrameDrawing*>(std::calloc(1, sizeof(FrameDrawing)));   // one pass, which nothing draws
