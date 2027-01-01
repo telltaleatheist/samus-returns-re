@@ -62,7 +62,6 @@ int32_t CStartPointComponent::call(FunctionCall& given) {
     return 1;
 }
 
-// Left out: the message of a boss's checkpoint (0x001663E4).
 void CStartPointComponent::arrived(CEntity& player) {
     if (auto* const its = dynamic_cast<CCharacterMovement*>(player.way(Way::kSamusMovement))) {
         if (!its->on_ground) its->on_ground = true, its->ground_changed();

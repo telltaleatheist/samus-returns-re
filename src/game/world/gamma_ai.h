@@ -15,7 +15,7 @@
 
 namespace msr::game {
 
-// Left out: the giant mine that an evolved one leaves (in 0x003E90C4). vtable 0x006DB1EC
+// vtable 0x006DB1EC
 class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xC38;
@@ -116,7 +116,7 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
 // It is in the air or on the ground, its movement's state: LANDING and TAKEOFF take it from one to the other, each after a time. On the ground an ice beam at its core freezes it.
 // In a lair it can only be heard, until a certain block there is uncovered: then the level's script lets it out.
 // A few go into a valve in the wall when they have lost enough of their life, or time is up, and come out of one in another cave (arenas.h).
-// Left out: what plasma keeps off. vtable 0x006D0468
+// vtable 0x006D0468
 class CGammaAIComponent : public CBaseAlphaAIComponent,           // +0x000
                           public ActionEndListener {               // +0xE1C, four words there: itself, its function and whom it asked
  public:

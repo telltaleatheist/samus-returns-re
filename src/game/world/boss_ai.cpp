@@ -367,7 +367,6 @@ bool CBossAIComponent::was_found() const {
     return found;
 }
 
-// Left out: that the game hears which boss it is.
 void CBossAIComponent::ask_for_fight(bool wanted, bool at_once) {
     static const StringId kBoss("BOSS");
     CCameraComponent* const camera = game_camera(game_entities());

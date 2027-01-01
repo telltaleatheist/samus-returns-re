@@ -158,8 +158,7 @@ void CEnemyLifeComponent::turn_to_who_hit(Hit& hit) {
     navigation->order(back, false);
 }
 
-// Left out, as those parts aren't ported: that one with a target part is hurt by the player alone, the next of its AI's ways to attack (0x00257F68; the
-// ported ones that attack have one),
+// Left out: that one with a target part is hurt by the player alone,
 // what the attack of who hit it does when the shield keeps it off (its vtable +0x8C, nothing in all), and what scripts are told: "LaunchDamageSound",
 // and Sound.BlockSound with the shield, which in the game's files plays a sound without a name.
 HitResult CEnemyLifeComponent::hit(Hit& hit) {
@@ -344,7 +343,7 @@ void CEnemyLifeComponent::show_block(NamedValues& tag) {
     shared_effects().fire(block_effect(), at, {0, 0, 0}, entity->drift_factor, {1, 1, 1});
 }
 
-// Left out: the spark of a hit, and that its effects part can name a blood of its own (its +0x5C).
+// The original also has a spark for a hit of fire (0x0075E5C8) and a blood of its effects part's own (its +0x5C). The cartridge has no file of the first, nor of the usual blood, and no actor file names another.
 void CEnemyLifeComponent::flash(const Hit& hit) {
     static const StringId kEffects("FX"), kBlood("system/fx/generic/blood.bcptl");
     if (!entity->part(kEffects)) return;

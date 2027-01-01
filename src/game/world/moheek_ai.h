@@ -94,7 +94,7 @@ class CMoheekAttackComponent : public CAIAttackComponent {
     HitResult hurt(CEntity& who, Hit& hit, Collider* theirs) override;   // its electricity gets through the Screw Attack too. @ 0x003ABEDC
 };
 
-// Left out: what becomes of it when it touches the lightning armor (its vtable +0x40, 0x005C3C5C). vtable 0x006DC378
+// vtable 0x006DC378
 class CCharClassMoheekAIComponent : public CCharClassBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x264;

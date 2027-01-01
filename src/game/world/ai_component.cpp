@@ -591,7 +591,6 @@ void CAIComponent::set_placeholder(bool on) {
 
 void CAIComponent::put_away() { electrify(0); }
 
-// Left out: that its attacks are no longer waited for (0x00180B24).
 void CAIComponent::turned_off() {
     attack_turns().leave(*entity);
     if (CAINavigationComponent* const navigation = navigation_of(*entity)) {

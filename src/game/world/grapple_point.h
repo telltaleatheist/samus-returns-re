@@ -28,7 +28,6 @@ class CCharClassGrapplePointComponent : public CCharClassComponent {
     StringId m_drag_action{""};                      // +0x38, of hers, as she pulls it
 };
 
-// Left out: that a block which she moves is seen to glide (in 0x003A66B0).
 // vtable 0x006D7080
 class CGrapplePointComponent : public CComponent {
  public:

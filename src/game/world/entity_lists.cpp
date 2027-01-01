@@ -155,7 +155,6 @@ void EntityLists::delete_those_going() {
         m_stepped.remove(entity.name);
         if (entity.group) entity.group->remove(&entity);
         attack_turns().leave(entity);
-        // Left out: the object at *0x0076F320 forgets it (0x00162928).
         // FIX (A): where the original forgets one, as after a change of name, and goes on with it when it is freed.
         for (EntityTable* const table : {&m_stepped, &m_idle}) table->forget(entity);
         while (drop_enemy(entity)) {}
@@ -196,7 +195,7 @@ void EntityLists::take_in() {
         came.push_back(entity);
         stay(entity);
         const CCharClass* const of = entity->actor_class;
-        // Left out: one whose class has +0x116 is given to the object at *0x0076F320 (0x00183958).
+        // Left out: one whose class has +0x116 steps in cutscenes too (0x00183958). No actor seen in seven of the levels has it.
         if (of && of->mE4) {
             m_idle.add(entity->name, entity);
             if (CComponent* const model = entity->way(Way::kModelUpdater)) model->step(0);

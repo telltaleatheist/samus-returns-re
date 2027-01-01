@@ -77,7 +77,7 @@ class CCharClassBossAIComponent : public CCharClassBehaviorTreeAIComponent {
 // A script makes a fight of it: until it says that the creature is no placeholder, that does nothing and nothing touches it. The fight begins when Samus is in its place and it is in view: its doors
 // lock, and once all are its camera, BOSS, comes. Until then no hit takes any of its life. The fight ends when one of the two leaves its place.
 // Some get angry as they come to another stage: they play an action for it, at once or as soon as they may.
-// Left out: that the map hears of a boss that is found (in 0x002E7488), and what its death does besides (0x002E9274). vtable 0x006CF048
+// vtable 0x006CF048
 class CBossAIComponent : public CBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xA84;

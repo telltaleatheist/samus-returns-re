@@ -194,7 +194,7 @@ class CAIComponent : public CComponent {
     // And was hurt by it. vtable +0xA4. Left out: that its state hears of it (the state's vtable +0x48), which does nothing in any that is ported. @ 0x0025BBA0
     virtual void was_hurt(const Hit& /*hit*/) { m_since_hurt = 0; }
 
-    // Its creature shows for so long that it was hurt; false: not in a way of its own. vtable +0x160. Left out: a boss's own (0x002E7228). @ 0x00255EF4
+    // Its creature shows for so long that it was hurt; false: not in a way of its own. vtable +0x160; a boss has its own. @ 0x00255EF4
     virtual bool flashes(float /*seconds*/) { return false; }
 
     // The Beam Burst did, or was kept off by its shield, and it lives. vtable +0x148. @ 0x00259564, 0x002E8D1C
@@ -251,7 +251,7 @@ class CAIComponent : public CComponent {
     // Puts those of its attacks in asked.m_may that may begin now, with that preset. Whether there is one. vtable +0x120. @ 0x00257BE4
     virtual bool find_attacks(AttackAsked& asked, int32_t preset) const;
     // Puts first the one that comes next, by chance; by_distance: then those last whose distance is wrong. vtable +0x124.
-    // Left out: a boss's own, which prefers one attack to others (0x002584E4, in the vtable at 0x006D0758). @ 0x00258794
+    // An Omega's own prefers one attack to others (omega_ai.h). @ 0x00258794
     virtual void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const;
     // Another order: by chance alone, without one that was each of its last `in_a_row`; and first one that isn't among so many of the last ones as its settings say, or else `left_out`. @ 0x005A1DA8
     void order_varied(AttackAsked& asked, int32_t preset, uint32_t in_a_row, uint32_t left_out) const;

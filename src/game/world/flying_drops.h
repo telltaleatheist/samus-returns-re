@@ -31,7 +31,7 @@ struct DropAsked {
     bool fades;                                      // Aeion for one who can't use it
 };
 
-// Finds where it comes from, and has it fly. Left out: DNA, which is an actor of its own (0x005469C8). @ 0x00546D20
+// Finds where it comes from, and has it fly. DNA is an actor of its own (leave_dna in dna_taking.h). @ 0x00546D20
 void fly_out(const DropAsked& asked);
 // The same from a place that is given, and turned by those angles; `joint`, both offsets, `attracted` and `taken_at_once` don't count, and one that is to fade is taken at once instead.
 // What a swarm's creature leaves. @ 0x00546738, 0x0054654C

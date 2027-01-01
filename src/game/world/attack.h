@@ -64,7 +64,7 @@ class CAttack : public CTypedObject {
     virtual void step(float /*delta*/) {}                            // vtable +0x1C
     virtual void ends() {}                                           // vtable +0x20
     // Whether it may begin now, with its AI's preset of that number. vtable +0x24. Left out: what CCharClassAttack leaves out; that
-    // "Ignore Attack" may say to count no longer once the action is over (in 0x005E2D70); and that creatures take turns (0x0015D4F0). @ 0x005E19D4
+    // "Ignore Attack" may say to count no longer once the action is over (in 0x005E2D70). Creatures take turns (attack_turns.h). @ 0x005E19D4
     virtual bool may_be_chosen(const AttackAsked& asked, int32_t preset) const;
     virtual void event_148() {}                                      // vtable +0x28, its action set that off
     virtual void event_142() {}                                      // vtable +0x2C
