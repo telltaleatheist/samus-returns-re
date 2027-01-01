@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What shakes the camera, ours (src/game/camera/camera_fx.h, camera_presets.h) against the original's: presets of each kind with drawn settings, made by their
-own create functions, are started and stopped by name (0x26EFC0, 0x26F3C8) and all at once (0x1C6B10), several at a time, while the camera's part steps
+own create functions, are started and stopped by name (0x26EFC0, 0x26F3C8) and all at once (0x1C6B10, and with the region as a level is left, 0x2EA524), several at a time, while the camera's part steps
 (0x2EB3B0). Everything that camera.py compares is compared, which shake it and in what order, what each preset keeps, and after each command the next
 of the game's random numbers, which shows that as many were drawn. NaN is drawn among the settings, the directions and the seconds.
 Run by the test ledger, which sets MSR_PROGRAM.
@@ -63,6 +63,13 @@ def player(x, y, z, above, there):
     put(word(GAME) + 0xFC, at["held"] if int(there) else 0)
 
 
+def region():
+    """It keeps to one: a handle that others have too."""
+    handle = zeros(12)
+    put(handle + 4, 2, zeros(0x40))
+    put(at["part"] + 0xC80, handle)
+
+
 def show():
     camera.show()
     if "part" not in at:
@@ -71,7 +78,7 @@ def show():
     while node:
         names.append(camera.name_at(word(node) + 8))
         node = word(node + 4)
-    OUT.append(" ".join(names))
+    OUT.append(" ".join(names) + f"; region {int(word(at['part'] + 0xC80) != 0)}")
     for name, (kind, made) in presets.items():
         over = 1 if kind == "still" else byte(made + 0x20)
         OUT.append(f"{name} {over}{hexed(made + 0xC, 3)}{hexed(made + 0x1C, 1) if kind != 'still' else ''}{hexed(made + 0x30, 4) if kind == 'random' else ''}")
@@ -79,7 +86,8 @@ def show():
 
 
 files.COMMANDS.update({
-    "fresh": fresh, "preset": preset, "player": player, "end_shakes": lambda: call(0x1C6B10, at["part"]),
+    "fresh": fresh, "preset": preset, "player": player, "end_shakes": lambda: call(0x1C6B10, at["part"]), "region": region,
+    "forget": lambda: call(0x2EA524, at["part"]),
     "shake": lambda name, *way: call(0x26EFC0, word(GAME), interned(name), vector(way)), "end_shake": lambda name: call(0x26F3C8, word(GAME), interned(name)),
 })
 files.show = show
@@ -103,12 +111,12 @@ def a_run(rng):
     yield "play", controller, "1"
     draws = {
         "step": lambda: (rng.choice((f"{bits(1 / 30):08x}", f"{bits(1 / 60):08x}", number(0, 0.1), "00000000")),),
-        "shake": lambda: (rng.choice((*names, "nobody")), *way()), "end_shake": lambda: (rng.choice((*names, "nobody")),), "end_shakes": tuple,
+        "shake": lambda: (rng.choice((*names, "nobody")), *way()), "end_shake": lambda: (rng.choice((*names, "nobody")),), "end_shakes": tuple, "region": tuple, "forget": tuple,
         "want": lambda: (controller, *(number(-9000, 9000, 0) for _ in range(3)), *way(0.01)),
         "player": lambda: (*(number(-9000, 9000, 0.01) for _ in range(3)), number(0, 90), rng.choice("0111")),
     }
     yield "want", *draws["want"]()
-    kinds = ["step"] * 20 + ["shake"] * 7 + ["end_shake"] * 2 + ["end_shakes"] + ["want"] * 2 + ["player"] * 2
+    kinds = ["step"] * 20 + ["shake"] * 7 + ["end_shake"] * 2 + ["end_shakes", "region", "forget"] + ["want"] * 2 + ["player"] * 2
     for _ in range(90):
         kind = rng.choice(kinds)
         yield kind, *draws[kind]()

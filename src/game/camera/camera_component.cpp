@@ -339,6 +339,21 @@ CCameraCtrl* CCameraComponent::drop_finished() {
     return playing;
 }
 
+void CCameraComponent::drop_all() {
+    while (!m_at_play.empty()) {
+        CCameraCtrl* const one = m_at_play[0];
+        one->end();
+        one->went();
+        m_at_play.remove_at(0);
+    }
+}
+
+// Each controller is told too (its vtable +0x30), and none does anything then.
+void CCameraComponent::forget_level() {
+    stop_shaking();
+    m_region = nullptr;
+}
+
 void CCameraComponent::take_away(const CClass& kind) {
     for (uint32_t i = 0; i < m_at_play.size();) {
         if (m_at_play[i]->get_class() != &kind) {

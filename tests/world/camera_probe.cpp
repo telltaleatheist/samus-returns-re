@@ -19,6 +19,7 @@
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
 #include "game/camera/camera_presets.h"
+#include "game/collision/collider.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/file/pack_manager.h"
@@ -155,7 +156,7 @@ struct Creature {
 void show_shakes(const CCameraComponent& part) {
     std::printf("shakes");
     for (const CCameraFX* const each : part.m_shakes) std::printf(" %s", each->id.c_str());
-    std::puts("");
+    std::printf("; region %d\n", part.m_region.get() != nullptr);
     for (const CCameraFX* const each : g_camera_presets) {
         std::printf("%s %d", each->id.c_str(), each->over());
         say(&each->direction, 3);
@@ -246,6 +247,7 @@ int main() {
     std::unique_ptr<EntityLists> lists;
     std::deque<CLogicCamera> cameras;
     CEntity player;
+    Collider region;
     bool with_shakes = false, with_around = false;
     std::unique_ptr<Creature> creature;
     CEntity* entity = nullptr;
@@ -356,6 +358,12 @@ int main() {
             entity->parts.remove(part);
             delete part;
             part = nullptr;
+        } else if (what == "leave") {
+            part->drop_all();
+        } else if (what == "region") {
+            part->m_region = &region;
+        } else if (what == "forget") {
+            part->forget_level();
         } else if (what == "put") {
             part->put_at(vector());
         } else if (what == "turn") {

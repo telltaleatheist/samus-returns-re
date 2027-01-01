@@ -1,7 +1,7 @@
 // The game itself, without a window, in the first level: START pauses it and lets it go on, by a made-up gamepad. Samus stands still under the menu whatever is pressed, the clock stops, and our whole map is
 // shown; the map of the world shows another area's map, the legend is scrolled, and the map for the pins is opened and closed again. What she has and her Aeion abilities are looked at with the stick, the D-pad and a keyboard, and both pages come for what is new. The options open the page for the controls and the one for how loud the game is, which is heard while that is open, and then each restart is asked for, answered with no and then with yes: from the
 // checkpoint, a save station further on, where she had 40 energy, and from the last save, the start of the game with 99. Neither writes anything: the save's files are the same bytes
-// before and after. At last she leaves the game by the menu. The dump is MSR_DUMP's; saves go into a folder made for this.
+// before and after. At last she leaves the game by the menu. The dump is MSR_DUMP's; saves go into a folder made for this. A shaking and a camera from before the restart are gone after it.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -18,6 +18,8 @@
 #include "app/run_game.h"
 #include "check.h"
 #include "title_as_first.h"
+#include "game/camera/camera_component.h"
+#include "game/camera/camera_presets.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/engine/saving.h"
@@ -92,6 +94,7 @@ const CIngameMenu& menu() { return *static_cast<const CIngameMenu*>(g_game->m_me
 CEntity* samus() { return game_entities().m_player.get(); }
 bool is_in(int32_t state) { return g_game->m_menu_of_play.get() && menu().m_state == state && !menu().m_is_changing; }
 bool plays() { return is_in(CIngameMenu::kPlay) && g_game->m_mode->m_name == "INGAME"; }
+CCameraComponent& camera() { return *game_camera(game_entities()); }
 CPlayerLifeComponent& life() { return *dynamic_cast<CPlayerLifeComponent*>(samus()->way(Way::kLife)); }
 bool is_at(const std::string& start) {
     const CEntity* const point = game_entities().m_scenario ? game_entities().m_scenario->find(StringId(start.c_str())) : nullptr;
@@ -398,10 +401,16 @@ const std::vector<Part>& all_parts() {
              check(!written.empty(), "it is there");
          }},
         {"no", {"start", "left", "a", "down", "a"}, in(CIngameMenu::kRestartAtCheckpoint), [] { check(menu().m_chosen == &menu().m_big_buttons[1], "from the checkpoint: the menu asks, with no chosen"); }},
-        {"it isn't meant", {"a"}, in(CIngameMenu::kOptions), [] { check(menu().m_chosen == &menu().m_big_buttons[1] && life().m_life == 70, "no: back at the options, and nothing happened"); }},
+        {"it isn't meant", {"a"}, in(CIngameMenu::kOptions), [] { check(menu().m_chosen == &menu().m_big_buttons[1] && life().m_life == 70, "no: back at the options, and nothing happened");
+             // As if the Diggernaut threw rocks: that shaking is for 100 seconds. And a camera that ranks above the one that follows her, and is never over.
+             shake_camera(StringId("MANIC_MINER_BOT_ROCK_THROWING"), {0, 0, 0});
+             camera().play(StringId("FREECAMERA"), true);
+             check(camera().m_shakes.size() == 1 && camera().first()->m_name == StringId("FREECAMERA"), "the camera shakes, and another moves it");
+         }},
         {"yes", {"a", "up", "a"}, [] { return is_free() && life().m_life != 70; }, [] {
              check(life().m_life == 40, "yes: she has the energy that she had at the checkpoint");
              check(is_at(kStation), "and is there");
+             check(camera().m_shakes.empty() && camera().first()->m_name == StringId("METROID") && camera().m_at_play.size() == 1, "the camera follows her and is still: nothing is left from before");
              check(!g_game->is_paused() && !g_game->m_scenario_is_loading, "the game goes on");
              stood = samus()->place.place();
              push_stick(-1);
@@ -509,7 +518,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 99;
+    constexpr int kChecks = 101;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

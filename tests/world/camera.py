@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The game's own camera, ours (src/game/camera/camera_component.h) against the original's: the entity with its two parts (0x26C724), the twelve controllers
-as they are made (0x2EAA24), one and another of them played, those at play stepped at drawn speeds, and a level's camera shown. After each command the
+as they are made (0x2EAA24), one and another of them played, those at play stepped at drawn speeds, all of them dropped as a level is left
+(0x148C88), and a level's camera shown. After each command the
 entity, the part's numbers, who is at play, every controller's numbers and how the scene's camera stands and sees are compared bit by bit. Run by the test
 ledger (docs/testing.md), which sets MSR_PROGRAM.
 
@@ -181,7 +182,7 @@ def show():
 
 files.COMMANDS.clear()
 files.COMMANDS.update({
-    "fresh": fresh, "make": make, "play": play, "show": level_camera, "drop": drop,
+    "fresh": fresh, "make": make, "play": play, "show": level_camera, "drop": drop, "leave": lambda: call(0x148C88, at["part"]),
     "put": lambda *to: call(0x2EBDAC, at["part"], vector(to)), "turn": lambda *to: call(0x2EBD70, at["part"], vector(to)),
     "want": lambda name, *to: (files.slot(controller(name), 0x4C, vector(to[:3])), files.slot(controller(name), 0x50, vector(to[3:]))),
     "step": lambda delta: with_float(delta, 0x2EB3B0, at["part"]), "first": lambda: call(0x13455C, at["part"]),
@@ -210,7 +211,7 @@ def a_run(rng):
         "step": lambda: (rng.choice((f"{bits(1 / 30):08x}", f"{bits(1 / 60):08x}", number(0, 0.4), number(0, 3), "00000000")),),
         "play": lambda: (rng.choice((*few, *few, rng.choice(SHARED_ONES), "NOBODY")), rng.choice("01")),
         "want": lambda: (rng.choice(few), *place(), *way()),
-        "put": place, "turn": way, "first": tuple,
+        "put": place, "turn": way, "first": tuple, "leave": tuple,
         "show": lambda: (rng.choice(few), rng.choice("01"), ",".join(place()), ",".join(way()), number(20, 90), rng.choice((number(0.5, 20), "bf800000")), *rng.choices("01", k=3)),
         "enable": lambda: (rng.choice("011"),), "allow": lambda: (rng.choice(few), rng.choice("011")), "flag": lambda: (rng.choice(list(FLAGS)), rng.choice("001")),
         "speed": lambda: (number(0.1, 1.5),), "pace": lambda: (rng.choice(few), rng.choice("012"), number(0, 0.3)),
@@ -218,7 +219,7 @@ def a_run(rng):
     limits = {"default_interp": (0.5, 40), "interp_change": (-2, 20), "other_interp": (0.5, 20), "other_for": (-1, 2), "on_for": (-1, 2), "field": (20, 90), "roll": (-2, 2),
               "depth": (-1, 3000), "farthest": (9000, 60000), "wait": (-1, 0.5)}
     draws["number"] = lambda: (which := rng.choice(list(limits)), number(*limits[which]))
-    kinds = ["step"] * 14 + ["play"] * 5 + ["want"] * 4 + ["show"] * 2 + ["number"] * 3 + ["allow", "put", "turn", "first", "enable", "flag", "speed", "pace"]
+    kinds = ["step"] * 14 + ["play"] * 5 + ["want"] * 4 + ["show"] * 2 + ["number"] * 3 + ["allow", "put", "turn", "first", "enable", "flag", "speed", "pace", "leave"]
     for _ in range(70):
         kind = rng.choice(kinds)
         yield kind, *draws[kind]()

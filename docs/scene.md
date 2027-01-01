@@ -109,6 +109,8 @@ on all the same), and has the pass seen through it. It is asked for its field, p
 - **A step** (0x2EB3B0) ends those that are over, takes the first, and moves it by the speed times the time, as a share of the way (0x24CD5C). The speed is the controller's own, else one set for some seconds,
   else the part's, and goes over to a new one at once or at a rate of its own (`m_fCurrentInterpChangeSpeed`). When all are over, the last still steps once.
 - **A level's camera** (`CLogicCamera`, [scenario.md](scenario.md)) is shown by 0x162564: its controller is told the place, if it is a static one, the part the field and the speed, and the controller is played.
+- **A level is left** (0x132594): each controller at play is told that it has the camera no more and that it goes (0x148C88), so none is at play. Once the level is gone the shaking stops and the region is forgotten (0x2EA524),
+  and a script no longer says where the ear is (+0xC78 and +0xC79, which no script sets). A player would notice the shaking: with a restart from the pause menu while the Diggernaut throws rocks, it would go on for up to 100 seconds.
 - **The loading** (0x116450) turns the part on again and has the camera look back with its first field.
 
 ### What keeps the camera in a region

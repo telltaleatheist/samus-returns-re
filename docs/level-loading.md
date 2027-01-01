@@ -32,7 +32,7 @@ the classes named. Branches that the title never takes are in the sizes unless a
 | 1 | copies the request, sets "loading" (+0x1340) | 0x116450 | ported |
 | 2 | the loading screen: its text is looked up by the scenario's name | 0x183F70, 0x122E90, 0x1362DC | left out: the text goes into a local that nothing reads |
 | 3 | the player leaves the old scenario; sounds and music for loading | 0x157370, 0x1511E0, 0x172CA4 | the first |
-| 4 | **drops the old scenario**, if there is one (section 4) | 0x132594 | only its own things: the shapes and the actors |
+| 4 | **drops the old scenario**, if there is one (section 4) | 0x132594 | its own things, the shapes and the actors, and what the camera had of it ([scene.md](scene.md)) |
 | 5 | **mounts the packs** of the set, each with its `_discardables` twin, and waits | 0x132EF8; 0x151670 waits | ported ([packs.md](packs.md)) |
 | 6 | the camera entity looks back as at first, and its file ends | 0x144CE8, 0x17F5A0, 0x13455C, 0x1344BC | without the file ([scene.md](scene.md)) |
 | | calls put off by scripts are dropped | 0x14E320 | ported |

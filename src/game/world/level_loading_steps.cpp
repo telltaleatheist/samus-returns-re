@@ -259,12 +259,14 @@ void reset_12F4EC() {}   // it only empties what keeps files from one level for 
 
 void leave_scenario() {
     leave_out("leaving the level before, but for its own things (0x00132594)");
+    if (CCameraComponent* const camera = game_camera(game_entities())) camera->drop_all();
     game_entities().delete_those_going();
     game_entities().delete_those_waiting();
     flying_drops().forget();                         // in 0x001329FC, as the next two
     if (level && level->scenario) script::call((std::string(level->scenario->m_name.c_str()) + ".OnExit").c_str());
     if (g_minimap) g_minimap->put_away();
     drop_level();
+    if (CCameraComponent* const camera = game_camera(game_entities())) camera->forget_level();
 }
 
 // Without the loading, as in a test, there are none.

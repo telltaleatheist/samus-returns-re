@@ -1947,7 +1947,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00148994	496	8			engine	weak	related code 0.65, strength 1.8: callers	src/game/tunables/balance_file.cpp find_tunable	balance_file shipped_values	
 00148B84	224				samus	weak	related code 0.75, strength 1.5: callers	src/game/combat/shot_pictures.cpp ShotPictures::start	shot_pictures beams_in_play	
 00148C64	36				graphics-engine	weak	related code 0.60, strength 0.9: callers	src/game/camera/camera_component.cpp CCameraComponent::ease_all	camera_files camera_files_real	
-00148C88	200				unknown	none	no evidence			
+00148C88	200				unknown	none	no evidence	src/game/camera/camera_component.cpp CCameraComponent::drop_all	camera pause_in_play	
 00148D50	252	4			lua	weak	related code 0.75, strength 1.7: callers	src/game/camera/camera_component.cpp CCameraComponent::look_again	landmarks varia_suit_in_play	
 00148E4C	264	4			unknown	none	no evidence			
 00148F54	208	4			unknown	none	no evidence			
@@ -8708,7 +8708,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E9FE4	804	428	fields	35	graphics-engine	high	class 007716BC: fields	src/game/camera/camera_component.cpp CCameraComponent::declare	registrations	
 002EA308	468	24		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0	src/game/camera/camera_component.cpp CCameraComponent::play_file	camera_files camera_files_real camera_around callbacks gamma_grip_in_play diggernaut_vortex_in_play	
 002EA4DC	72	4		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0	src/game/combat/shot_hits.cpp	shot_hits	
-002EA524	204			35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0			
+002EA524	204			35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0	src/game/camera/camera_component.cpp CCameraComponent::forget_level	camera_shakes pause_in_play	
 002EA5F0	104	8		35	graphics-engine	high	class 007716BC: accessor	src/game/camera/camera_component.cpp CCameraComponent::show_by_name		
 002EA658	128	8		35	graphics-engine	high	file 35: between 002EA5F0 and 002EA8A8	src/game/camera/camera_component.cpp CCameraComponent::wait_on	camera	
 002EA6D8	464	8		35	graphics-engine	high	file 35: between 002EA5F0 and 002EA8A8	src/game/camera/camera_component.cpp CCameraComponent::ear	camera_files camera_around camera_around_in_play	
