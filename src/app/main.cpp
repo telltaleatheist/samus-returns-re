@@ -248,13 +248,18 @@ int main(int argc, char** argv) {
     msr::game::g_bloom_wanted = settings.bloom;
     msr::game::g_points_beside = settings.view.one && settings.view.wide ? msr::game::kWideBeside : 0;
     const msr::gfx::ScreenLayout layout = settings.view.one ? msr::gfx::wide_view(msr::game::g_points_beside) : msr::gfx::ScreenLayout{};
+    msr::ViewSettings view = settings.view;   // as the setup menu changes it, most of it for the next start
+    const auto keep_view = [&view, &settings_file, &say] {
+        if (!msr::remember_view(settings_file, view)) say(stderr, {"settings.not_written", {{"file", settings_file}}});
+    };
     std::unique_ptr<msr::gfx::GameWindow> window;
     const auto open_window = [&] {
         if (start_video(arguments.window))
-            window = msr::gfx::GameWindow::open(arguments.window, settings.vsync, strings.text({"app.window_title", {}}).c_str(), &detail, layout);
+            window = msr::gfx::GameWindow::open(arguments.window, settings.vsync, strings.text({"app.window_title", {}}).c_str(), &detail, layout, shows_window && view.full_screen);
         else
             detail = SDL_GetError();
         if (window) window->draw_finer(settings.view.sharpness);
+        if (window && shows_window) window->full_screen()->on_change = [&view, keep_view](bool on) { view.full_screen = on, keep_view(); };
         if (!window) say_at_start({"app.no_picture", {{"detail", detail}}});
         return window != nullptr;
     };
@@ -402,10 +407,6 @@ int main(int argc, char** argv) {
             if (!msr::remember_gifts(settings_file, gifts)) say(stderr, {"settings.not_written", {{"file", settings_file}}});
         };
         msr::g_keep_gifts = [&gifts, keep_gifts](msr::GiftSetting now) { gifts = now, keep_gifts(); };
-        msr::ViewSettings view = settings.view;   // as the setup menu changes it, most of it for the next start
-        const auto keep_view = [&view, &settings_file, &say] {
-            if (!msr::remember_view(settings_file, view)) say(stderr, {"settings.not_written", {{"file", settings_file}}});
-        };
         bool restarts = false;
         msr::SetupMenu menu;
         menu.dump = arguments.dump.empty() ? msr::load_settings(settings_file, &problems, player_texts.added_languages()).dump : dump;
@@ -417,10 +418,11 @@ int main(int argc, char** argv) {
             const msr::Settings fresh = msr::load_settings(settings_file, &told_at_the_start, player_texts.added_languages());
             view = fresh.view, loudness = fresh.sound, gifts = fresh.gifts;
             window->draw_finer(view.sharpness);
+            window->full_screen()->set(view.full_screen);
             if (msr::g_loudness_page) msr::g_loudness_page->take(loudness, gifts);
             return true;
         };
-        menu.display = msr::display_choices(strings, view, keep_view, [&window](int times) { window->draw_finer(times); });
+        menu.display = msr::display_choices(strings, view, keep_view, [&window](bool on) { return window->full_screen()->set(on); }, [&window](int times) { window->draw_finer(times); });
         msr::game::g_damaged_save_text = widened(strings.text({"menu.damaged_save", {}}));
         std::unique_ptr<msr::ControlsPage> controls_page;
         if (arguments.window) {

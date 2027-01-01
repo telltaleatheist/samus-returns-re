@@ -41,6 +41,18 @@ Where the screens lie is `ScreenLayout`, all of it values in one place. Players 
 The touch screen's picture then has as many pixels as it takes in a view that high, and is cleared to nothing in place of black. Its alpha is kept as how much of what is below is hidden (`see_through_touch`), whatever the game's own rule for the alpha says, so `draw_touch` can put any part of it over the view, just as if the game had drawn there.
 The picture has as many pixels as it takes in the window (`fit`), so what is drawn over the screens is sharp in a window of any size (`draw_over`: the map, [map-view.md](map-view.md)). How sharp the two screens themselves are is the next section's.
 
+### The whole screen
+
+`FullScreen` (`src/platform/gfx/full_screen.h`) puts the window over the whole screen and back ([config.md](config.md), `[view] full_screen`). The screen's own mode is never changed: the window gets the desktop's size, without an edge. SDL keeps the size and the place that it had.
+
+- **Nothing waits for it.** On a Mac the change takes about as long as the system's animation, and elsewhere a system may take its time too. What depends on the size (the picture, how sharp, the letters' sheet, the HUD) asks for the window's real size at each picture, and until the game draws again the old picture is stretched.
+- **The setting follows the window,** by SDL's events, so it is right whoever changed it: our key, the setup menu, or the system's own button or menu. A counted run (`--frames`) never opens that way.
+- **On a Mac** it is a space of its own, SDL's default (`SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES`), and not a plain window without an edge. By SDL 3.4.12's source (`SDL_cocoawindow.m`, read and not tried): the plain one lies above all other programs' windows, as its level is that of the
+  system's menu and one more, and with it the window's green button and Cmd + Ctrl + F don't work. In a space all ways do the same, and another program comes to the front as usual. Cmd + Ctrl + F is in the menu that SDL makes; we only keep the F from the game, since doing it as well would turn it back.
+- **The mouse pointer** is hidden there once it wasn't moved for three seconds, and comes back as it moves. In a window it stays.
+
+The test `full_screen` has SDL's driver without a screen. **Not checked:** a real window on any system.
+
 ### How sharp
 
 The game tells its places and sizes in the console's points. Each of them gets n by n pixels (`GameWindow::draw_finer`, `SettingsRenderer::draw_finer`): the pictures are n times as large, and every draw's part of them too. With `[view] sharpness = 0`

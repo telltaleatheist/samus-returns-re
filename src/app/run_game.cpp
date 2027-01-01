@@ -59,8 +59,10 @@ namespace msr {
 
 namespace {
 
-void take_events(PcInput& input, OverGame* over) {
+void take_events(PcInput& input, OverGame* over, gfx::GameWindow* window) {
     for (SDL_Event event; SDL_PollEvent(&event);) {
+        if (window && window->handle_event(event))
+            continue;
         if (event.type == SDL_EVENT_QUIT)
             request_close();
         else if (over)
@@ -210,7 +212,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
             if (made_up)
                 made_up->step(static_cast<uint32_t>(pacer.steps_taken()), input);
             const bool was_held = map_view->is_open() || loudness->is_open() || gift_page->is_open() || lay_over;
-            take_events(input, over);
+            take_events(input, over, window);
             game::PadSample pad;
             input.newest_pad(&pad);
             one_view->see_press(pad);

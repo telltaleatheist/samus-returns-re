@@ -6,11 +6,24 @@
 
 namespace msr {
 
-std::vector<SetupMenu::Choice> display_choices(const Strings& strings, ViewSettings& view, std::function<void()> keep, std::function<void(int times)> draw_finer) {
+std::vector<SetupMenu::Choice> display_choices(const Strings& strings, ViewSettings& view, std::function<void()> keep, std::function<bool(bool on)> fill_screen,
+                                                std::function<void(int times)> draw_finer) {
     static constexpr int kTimes[] = {0, 1, 2, 4, 9};
     const auto text = [&strings](const char* key) { return strings.text({key, {}}); };
     const std::string as_before = text("setup.as_on_3ds"), later = text("setup.next_start");
+#if defined(__APPLE__)
+    constexpr const char* kFullScreenKeys = "Cmd + Ctrl + F";
+#else
+    constexpr const char* kFullScreenKeys = "Alt + Enter";
+#endif
     std::vector<SetupMenu::Choice> all;
+    all.push_back({text("setup.full_screen"), {text("setup.off"), text("setup.on")}, [&view] { return int(view.full_screen); },
+                   [&view, keep, fill_screen = std::move(fill_screen), keys = strings.text({"setup.full_screen_keys", {{"keys", kFullScreenKeys}}})](int which) {
+        if (!fill_screen(which == 1)) return std::string();
+        view.full_screen = which == 1;
+        keep();
+        return keys;
+    }});
     SetupMenu::Choice sharpness{text("setup.sharpness"), {text("setup.automatic"), as_before}, {}, {}};
     for (const int times : kTimes)
         if (times > 1) sharpness.names.push_back(strings.text({"setup.times", {{"count", std::to_string(times)}}}));

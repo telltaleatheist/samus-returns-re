@@ -67,6 +67,8 @@ constexpr const char* kViewSection =
     "\n"
     "# The game in one view. What was on the 3DS's lower screen lies over it: what Samus has in the upper left corner, and the menus.\n"
     "[view]\n"
+    "# true: the game fills the whole screen. false: it is in a window. Alt + Enter changes it while you play (on a Mac Cmd + Ctrl + F too), and it is kept here.\n"
+    "full_screen = false\n"
     "# true: one view. false: the 3DS's two screens, one below the other.\n"
     "one = true\n"
     "# With one view. true: it is as wide as 16 to 9, with a little more of the world at both sides. false: 5 to 3, as on the 3DS.\n"
@@ -629,7 +631,7 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems, 
             const bool small = table == kMapTable && read.name == kSmall;
             const SoundSetting* const sound = sound_named(table, read.name);
             const ViewSetting* const view = view_named(table, read.name);
-            bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "wide" ? &settings.view.wide : read.name == "hud" ? &settings.view.hud : read.name == "new_hud" ? &settings.view.new_hud : read.name == "own_programs" ? &settings.view.own_programs : read.name == "sharp_letters" ? &settings.view.sharp_letters : nullptr;
+            bool* const view_switch = table != kViewTable ? nullptr : read.name == "full_screen" ? &settings.view.full_screen : read.name == "one" ? &settings.view.one : read.name == "wide" ? &settings.view.wide : read.name == "hud" ? &settings.view.hud : read.name == "new_hud" ? &settings.view.new_hud : read.name == "own_programs" ? &settings.view.own_programs : read.name == "sharp_letters" ? &settings.view.sharp_letters : nullptr;
             bool* const hud_moves = table == kNewHudTable && read.name == "motion" ? &settings.new_hud.motion : nullptr;
             const auto* const hud_number = std::ranges::find_if(kNewHudNumbers, [&](const auto& each) { return table == kNewHudTable && read.name == each.name; });
             const auto* const hud_color = std::ranges::find_if(kNewHudColors, [&](const auto& each) { return table == kNewHudTable && read.name == each.name; });
@@ -755,7 +757,7 @@ bool remember_view(const std::string& path, const ViewSettings& view) {
     bool changes = had.sharpness != view.sharpness;
     if (changes)
         change_value(&lines, kViewTable, "sharpness", std::to_string(view.sharpness));
-    for (const auto& [name, value] : {std::pair{"new_hud", &ViewSettings::new_hud}, {"sharp_letters", &ViewSettings::sharp_letters}, {"wide", &ViewSettings::wide}})
+    for (const auto& [name, value] : {std::pair{"full_screen", &ViewSettings::full_screen}, {"new_hud", &ViewSettings::new_hud}, {"sharp_letters", &ViewSettings::sharp_letters}, {"wide", &ViewSettings::wide}})
         if (had.*value != view.*value) {
             change_value(&lines, kViewTable, name, view.*value ? "true" : "false");
             changes = true;

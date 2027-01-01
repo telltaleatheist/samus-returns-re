@@ -514,15 +514,21 @@ void the_settings(const std::string& folder, const Strings& strings) {
     put(file, "[game]\ndump = 'C:\\games\\mine.3ds'\nlanguage = 'dutch'\n[view]\nhud_size = 100\nsharpness = 3  # mine\n[keyboard]\na = ['P']\n");
     ViewSettings view = read().view;
     std::vector<int> drawn;
+    std::vector<bool> filled;
+    bool may_fill = false;
     SetupMenu menu;
-    menu.display = display_choices(strings, view, [&] { CHECK(remember_view(file, view)); }, [&](int times) { drawn.push_back(times); });
-    CHECK(menu.display.size() == 4 && menu.display[0].names.size() == 5 && menu.display[0].current() == -1);
-    CHECK(menu.display[0].choose(4).empty() && drawn == std::vector<int>{9} && menu.display[0].current() == 4);
-    for (size_t i = 1; i < 4; ++i) {
+    menu.display = display_choices(strings, view, [&] { CHECK(remember_view(file, view)); }, [&](bool on) { filled.push_back(on); return may_fill; }, [&](int times) { drawn.push_back(times); });
+    CHECK(menu.display.size() == 5 && menu.display[1].names.size() == 5 && menu.display[1].current() == -1);
+    const std::string as_it_was = text_of(file);
+    CHECK(menu.display[0].current() == 0 && menu.display[0].choose(1).empty() && menu.display[0].current() == 0 && text_of(file) == as_it_was);   // the system refuses
+    may_fill = true;
+    CHECK(!menu.display[0].choose(1).empty() && menu.display[0].current() == 1 && filled == (std::vector<bool>{true, true}));
+    CHECK(menu.display[1].choose(4).empty() && drawn == std::vector<int>{9} && menu.display[1].current() == 4);
+    for (size_t i = 2; i < 5; ++i) {
         const int had = menu.display[i].current();
-        CHECK(had == (i == 3) && !menu.display[i].choose(!had).empty() && menu.display[i].current() == !had);
+        CHECK(had == (i == 4) && !menu.display[i].choose(!had).empty() && menu.display[i].current() == !had);
     }
-    CHECK(text_of(file) == "[game]\ndump = 'C:\\games\\mine.3ds'\nlanguage = 'dutch'\n[view]\nwide = false\nsharp_letters = true\nnew_hud = true\nhud_size = 100\nsharpness = 9  # mine\n[keyboard]\na = ['P']\n");
+    CHECK(text_of(file) == "[game]\ndump = 'C:\\games\\mine.3ds'\nlanguage = 'dutch'\n[view]\nwide = false\nsharp_letters = true\nnew_hud = true\nfull_screen = true\nhud_size = 100\nsharpness = 9  # mine\n[keyboard]\na = ['P']\n");
 
     menu.reset = [&] {
         if (!reset_settings(file)) return false;
@@ -539,7 +545,7 @@ void the_settings(const std::string& folder, const Strings& strings) {
     CHECK(read().view.hud_size == 100);                            // it asks first
     program.tap(SDL_SCANCODE_UP), program.tap(SDL_SCANCODE_RETURN);
     const Settings fresh = read();
-    CHECK(fresh.dump == "C:\\games\\mine.3ds" && fresh.language == 8 && fresh.view.hud_size == ViewSettings{}.hud_size && fresh.view.sharpness == 0 && fresh.view.wide && !fresh.view.new_hud);
+    CHECK(fresh.dump == "C:\\games\\mine.3ds" && fresh.language == 8 && fresh.view.hud_size == ViewSettings{}.hud_size && fresh.view.sharpness == 0 && fresh.view.wide && !fresh.view.new_hud && !fresh.view.full_screen);
     CHECK(program.page->took_new_controls() && program.input.in_use().keys[kA] == Names{"L"});
     program.open_or_close();
     program.page->open();

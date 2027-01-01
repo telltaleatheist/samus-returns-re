@@ -660,6 +660,7 @@ add_library(msr_platform STATIC
   src/platform/fs/whole_file.cpp
   src/platform/gfx/built_shaders.cpp
   src/platform/gfx/draw_rules.cpp
+  src/platform/gfx/full_screen.cpp
   src/platform/gfx/game_window.cpp
   src/platform/gfx/graphics_card.cpp
   src/platform/gfx/own_programs.cpp
@@ -1713,6 +1714,8 @@ add_executable(texture_decoder_test EXCLUDE_FROM_ALL tests/graphics/texture_deco
 target_link_libraries(texture_decoder_test PRIVATE msr_platform)
 add_executable(ways_ready_probe EXCLUDE_FROM_ALL tests/graphics/ways_ready_probe.cpp)
 target_link_libraries(ways_ready_probe PRIVATE msr_data msr_platform)
+add_executable(full_screen_test EXCLUDE_FROM_ALL tests/graphics/full_screen_test.cpp)
+target_link_libraries(full_screen_test PRIVATE msr_platform)
 add_executable(draw_rules_test EXCLUDE_FROM_ALL tests/graphics/draw_rules_test.cpp)
 target_link_libraries(draw_rules_test PRIVATE msr_platform)
 add_executable(same_place_test EXCLUDE_FROM_ALL tests/graphics/same_place_test.cpp)

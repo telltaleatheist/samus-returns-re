@@ -307,6 +307,7 @@ bool ask_for_copy(FirstStart& page, gfx::GameWindow& window, PcInput& input) {
         if (shown_done) break;
         SDL_Event event;
         for (bool more = SDL_WaitEventTimeout(&event, 30); more; more = SDL_PollEvent(&event)) {
+            if (window.handle_event(event)) continue;
             if (event.type == SDL_EVENT_QUIT) request_close();
             input.handle_event(event);   // which opens the gamepads
             page.handle_event(event);

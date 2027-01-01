@@ -3,8 +3,10 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 
+#include "platform/gfx/full_screen.h"
 #include "platform/gfx/graphics_card.h"
 #include "platform/gfx/settings_renderer.h"
 #include "platform/gfx/slow_card.h"
@@ -40,8 +42,8 @@ struct FinerTexture {
 
 class GameWindow {
 public:
-    // `shown` false: no window, only the picture. Null when the graphics card or the window can't be had, and `why` says so.
-    static std::unique_ptr<GameWindow> open(bool shown, bool vsync, const char* title, std::string* why, const ScreenLayout& layout = {});
+    // `shown` false: no window, only the picture. `full_screen`: it opens over the whole screen. Null when the graphics card or the window can't be had, and `why` says so.
+    static std::unique_ptr<GameWindow> open(bool shown, bool vsync, const char* title, std::string* why, const ScreenLayout& layout = {}, bool full_screen = false);
     ~GameWindow();
     GameWindow(const GameWindow&) = delete;
     GameWindow& operator=(const GameWindow&) = delete;
@@ -64,6 +66,8 @@ public:
     // How fine such a texture is to be for the window: so many pixels for each of the console's points, 1 to kMostTimes.
     int letter_times() const;
     SDL_Window* window() const { return window_; }   // null when none is shown
+    FullScreen* full_screen() { return full_screen_ ? &*full_screen_ : nullptr; }   // the same
+    bool handle_event(const SDL_Event& event) { return full_screen_ && full_screen_->handle_event(event); }   // each one, before anything else has it. True: nothing else is to
     void show();   // what the game drew last. With `vsync` it may wait for the screen's refresh
     // Of the screen the window is on. 0 without `vsync` or a window.
     double refreshes_a_second() const;
@@ -95,6 +99,7 @@ private:
     ScreenLayout first_;    // as it was asked for
     ScreenLayout layout_;   // and in the picture's pixels now
     SDL_Window* window_ = nullptr;
+    std::optional<FullScreen> full_screen_;
     bool vsync_ = false;
     int wanted_times_ = 1, times_ = 1, most_times_ = kMostAtFirst;
     bool wants_own_programs_ = false;

@@ -23,7 +23,8 @@ struct SetupMenu {
     std::vector<Choice> display;          // 5 at most, of 8 names each
 };
 
-// `view` is read and changed by them; `keep` is called after each change, and `draw_finer` for the sharpness, which counts at once.
-std::vector<SetupMenu::Choice> display_choices(const Strings& strings, ViewSettings& view, std::function<void()> keep, std::function<void(int times)> draw_finer);
+// `view` is read and changed by them; `keep` is called after each change, `fill_screen` for the whole screen (false: the system refuses) and `draw_finer` for the sharpness; these two count at once.
+std::vector<SetupMenu::Choice> display_choices(const Strings& strings, ViewSettings& view, std::function<void()> keep, std::function<bool(bool on)> fill_screen,
+                                                std::function<void(int times)> draw_finer);
 
 }  // namespace msr

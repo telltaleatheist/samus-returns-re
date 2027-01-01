@@ -41,6 +41,7 @@ fails instead of writing among a player's files.
 | `[map] zoom_most` | 240 | how large the whole map's squares get as you zoom in, in percent of those on the 3DS, 25 to 400 |
 | `[map] list_height` | 6 | how high a row of the list of pins is, in percent of the view's height, 3 to 12 |
 | `[view] one` | `true` | the game's view fills the window and what was on the 3DS's lower screen lies over it ([one-view.md](one-view.md)). `false`: both screens, one below the other |
+| `[view] full_screen` | `false` | `true`: the game fills the whole screen. `false`: it is in a window. Alt + Enter changes it at any moment, and on a Mac Cmd + Ctrl + F and the window's green button too; so does DISPLAY in the setup menu. The way it is left is kept here ([renderer.md](renderer.md), "The whole screen") |
 | `[view] wide` | `true` | with one view: it is as wide as 16 to 9, with a little more of the world at both sides ([wide-view.md](wide-view.md)). `false`: 5 to 3, as on the 3DS |
 | `[view] hud` | `true` | energy, missiles, Aeion, and the counters of DNA and Metroids are seen while you play |
 | `[view] new_hud` | `false` | `false`: these as the 3DS draws them. `true`: the new ones, drawn by this program in two corners ([new-hud.md](new-hud.md)); `hud_size`, `hud_across` and `hud_down` then count for nothing |
@@ -131,10 +132,10 @@ The setup kit's menu (`extern/re-kit`, its DESIGN.md, "The menu inside a game") 
 | page | what |
 |---|---|
 | GAME FILES | the dump in use. CHANGE closes the program and starts it again with `--choose-dump`, which shows the page of the first start; the remembered dump stays until another is found right |
-| DISPLAY | `[view] sharpness`, which counts at once, and `new_hud`, `sharp_letters` and `wide`, which count from the next start, as the page says (`src/app/setup_menu.h`). A sharpness that isn't among the choices lights none |
+| DISPLAY | `[view] full_screen` and `sharpness`, which count at once, and `new_hud`, `sharp_letters` and `wide`, which count from the next start, as the page says (`src/app/setup_menu.h`). A sharpness that isn't among the choices lights none |
 | CONTROLLERS | a controller or the keyboard, set up by asking for each button in turn: below. "Controls" in the pause menu's options opens this page |
 | REPORT A PROBLEM | opens the page for reports in the browser. The program keeps no log in a file |
-| RESET SETTINGS | `settings.toml` as a new player has it, but for the dump and the texts' language. The old one is copied to `Backups` first. Controls, loudness, gift bags and sharpness count at once, the rest from the next start |
+| RESET SETTINGS | `settings.toml` as a new player has it, but for the dump and the texts' language. The old one is copied to `Backups` first. Controls, loudness, gift bags, sharpness and full screen count at once, the rest from the next start |
 | OPEN MY DATA FOLDER | the folder of `settings.toml` and the saves |
 
 UPDATES and CHECK MY FILES are left out: there is no source for updates, and the dump is checked at every start.

@@ -26,6 +26,7 @@ program("shared_effects", target="shared_effects_probe", script="tests/graphics/
 program("particle_corners", target="particle_corners_probe", script="tests/graphics/particle_corners.py", x86_64=True, needs=["MSR_CODE_BIN"],
         files=["tests/graphics/particle_files.py", "tests/harness/original.py", "tests/resource/model_files.py"])
 program("texture_decoder", target="texture_decoder_test")
+program("full_screen", target="full_screen_test")
 program("draw_rules", target="draw_rules_test", arguments=["shared/strings.csv"], files=["shared/strings.csv"])
 program("ways_ready", target="ways_ready_probe", script="tests/graphics/ways_ready.py", needs=["MSR_DUMP"], files=["tools/packs.py"])
 program("same_place", target="same_place_test")

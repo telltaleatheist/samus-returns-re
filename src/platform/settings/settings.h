@@ -36,6 +36,7 @@ struct MapSettings {
 
 // One view in place of the 3DS's two screens, ours. In whole percents of the view's height, if nothing else is said.
 struct ViewSettings {
+    bool full_screen = false;              // the window is over the whole screen
     bool one = true;                       // false: the two screens, one below the other
     bool wide = true;                      // with one view: 16 to 9, with more of the world at the sides; false: the 3DS's 5 to 3
     bool hud = true;                       // energy, missiles and Aeion are seen
@@ -110,7 +111,7 @@ bool remember_loudness(const std::string& path, const SoundSettings& sound);
 // The same for [gifts] bags.
 bool remember_gifts(const std::string& path, GiftSetting gifts);
 
-// The same for [view] sharpness, new_hud, sharp_letters and wide.
+// The same for [view] full_screen, sharpness, new_hud, sharp_letters and wide.
 bool remember_view(const std::string& path, const ViewSettings& view);
 
 // The file as a new player has it, but for [game] dump and language, which stay. False when it can't be read or written; it is then as it was.

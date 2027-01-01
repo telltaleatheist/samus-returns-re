@@ -62,7 +62,7 @@ DrawSettings stood_up(const void* texels, int across, int length, const Rect& to
 
 }  // namespace
 
-std::unique_ptr<GameWindow> GameWindow::open(bool shown, bool vsync, const char* title, std::string* why, const ScreenLayout& layout) {
+std::unique_ptr<GameWindow> GameWindow::open(bool shown, bool vsync, const char* title, std::string* why, const ScreenLayout& layout, bool full_screen) {
     std::unique_ptr<GameWindow> made(new GameWindow);
     made->first_ = made->layout_ = layout;
     made->vsync_ = vsync;
@@ -94,11 +94,12 @@ std::unique_ptr<GameWindow> GameWindow::open(bool shown, bool vsync, const char*
     made->together_->read_as_picture(&made->top_, made->top_);
     made->together_->read_as_picture(&made->touch_, made->touch_);
     if (shown) {
-        made->window_ = SDL_CreateWindow(title, layout.width * kFirstSize, layout.height * kFirstSize, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+        made->window_ = SDL_CreateWindow(title, layout.width * kFirstSize, layout.height * kFirstSize, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (full_screen ? SDL_WINDOW_FULLSCREEN : 0));
         if (!made->window_) {
             *why = SDL_GetError();
             return nullptr;
         }
+        made->full_screen_.emplace(made->window_);
         if (!card.show_in(made->window_, vsync)) {
             *why = card.problem();
             return nullptr;
@@ -262,6 +263,7 @@ void GameWindow::fit(int width, int height) {
 
 void GameWindow::show() {
     if (!window_) return;
+    full_screen_->step(SDL_GetTicksNS());
     if (SDL_GetWindowFlags(window_) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED)) slow_card_.begin_anew(), spare_time_.begin_anew();
     else spare_slow_card(), use_fast_card();
     int width = 0, height = 0;
