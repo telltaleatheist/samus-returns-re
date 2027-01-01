@@ -34,8 +34,6 @@ namespace {
 
 using Text = char[MemoryStream::kText + 1];
 
-void left_out(const char* call) { log_once(std::string("A call to Samus's gun part that does nothing yet: ") + call); }
-
 }  // namespace
 
 constinit CClass CGunComponent::s_class = a_class<CGunComponent, CComponent>("CGunComponent");
@@ -447,7 +445,7 @@ void CGunComponent::set_boost(MemoryStream& given) {
     if (CGun* const gun = gun_of(StringId(name))) gun->m_bursts = bursts, gun->m_burst_rate = rate;
 }
 
-void CGunComponent::set_billboards(MemoryStream&) { left_out("SetBillBoardGroupParams"); }
+void CGunComponent::set_billboards(MemoryStream&) {}   // the pictures of her shots: ours has them in game/combat/shot_pictures.h, as the file says
 
 // Her script makes the sound of it, unless it comes by itself. FIX (A): the original reads through null at a group without a gun.
 bool CGunComponent::select(StringId name, bool keeps) {

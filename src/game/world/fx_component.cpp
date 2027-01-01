@@ -88,8 +88,8 @@ void read_three(MemoryStream& from, Vector3& to) {
     for (float* const each : {&to.x, &to.y, &to.z}) from.read(each, sizeof *each);
 }
 
-// The other is 5, a Gamma Metroid's lightning.
-bool is_ported(int32_t kind) {
+// Of any other kind nothing is made, as in the original: a Gamma's file asks for one, 5. docs/effects.md. In 0x002657FC
+bool is_made(int32_t kind) {
     const EffectKind which = EffectKind(uint8_t(kind));
     return which == EffectKind::kParticles || which == EffectKind::kModel || which == EffectKind::kCover;
 }
@@ -474,7 +474,7 @@ void CFXComponent::create_and_link(FunctionCall& given) {
     read_three(from, where.at), read_three(from, where.angles);
     const bool on = !from.has_more() || read_flag(from, true), active = !from.has_more() || read_flag(from, true);
     read_three(from, scale);
-    if (!is_ported(kind)) return isnt_ported("effect that is lightning");
+    if (!is_made(kind)) return;
     const bool lasts = given.from && given.from->lasts;
     HeldEffect* const held = make(path, !lasts, kind);
     if (!held) return;
@@ -692,7 +692,7 @@ void CFXComponent::show_once(NamedValues& with) {
     const auto take = [&with](const StringId (&names)[3], Vector3& to) { with.get_number(names[0], &to.x), with.get_number(names[1], &to.y), with.get_number(names[2], &to.z); };
     take(kAt, where.at), take(kTurned, where.angles), take(kScale, scale);
     where.link = Link(uint8_t(link)), where.joint = names_joint ? joint.c_str() : nullptr;
-    if (!is_ported(kind)) return isnt_ported("action that sets off lightning");
+    if (!is_made(kind)) return;
     HeldEffect* const held = make(StringId(path.c_str()), true, kind);
     if (!held) return;
     on_floor ? put_on_floor(*held, where) : put(*held, where, whose.c_str());

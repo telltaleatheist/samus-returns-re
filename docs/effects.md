@@ -276,7 +276,9 @@ Without that joint it goes by 0, 0, 0. It ends as the effect is given back, or w
 
 **The flash of what was struck** (0x26694C) is a third material that all share, `immune.bcmdl`. It lies on all of a creature's model for so many seconds, at once or only after some. Struck again it goes on, and begins anew when more than half of the time had passed. One that is dead, out of play or going to pieces doesn't flash. Who does: [life.md](life.md).
 
-**Left out** of the part, each named in the log once when it comes up: the lightning of a Gamma Metroid (kind 5 of 0x2657FC, 3 calls). The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool` and `InitVulnerableFX`, and those that no file has.
+**Of other kinds than these nothing is made** (0x2657FC), in ours as in the original. One file asks for one: a Gamma's has three bolts of lightning at its fangs, of kind 5 (`lightning_c2l`, `lightning_c2r`, `lightning_r2l`). The game has no code for them, so nobody sees them. Nor does it know the call `InitVulnerableFX`, which Ridley's file has.
+
+**Left out** of the part, each but `FXForcePool` named in the log once when it comes up: the kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The call `FXForcePool`, which has the blast of the Queen's Power Bomb made ahead, and those that no file has.
 The other materials that all share (0x1A3BEC): what lies on what is selected (`selected_hi.bcmdl`, `selected_lo.bcmdl`, 0x267A40).
 What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4) and as she changes (0x267434). Apart from the missile and the bomb, whoever switches an effect by its name in code (0x26A488, 0x1C5C40, 0x17FF4C) doesn't do so yet.
 

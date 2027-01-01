@@ -576,7 +576,7 @@ def shown_once(rng, how):
     link = rng.choice((0, 1, 2, 3, 3, *(range(4, 11) if on_floor else (4, 5, 6, 6, 6, 7, 8, 9))))
     if link in (8, 9) and (how & (MODEL | HAS_JOINT)) != MODEL | HAS_JOINT:
         link = 4
-    rows = [("Type", "i", rng.choice((0, 0, 256, 3, 259))), ("LinkType", "i", link + rng.choice((0, 0, 512))), ("DropToFloor", "b", on_floor), ("Path", "s", rng.choice((b"one", b"two")))]
+    rows = [("Type", "i", rng.choice((0, 0, 256, 3, 259, 0, 0, 256, 3, 259, 5, 2))), ("LinkType", "i", link + rng.choice((0, 0, 512))), ("DropToFloor", "b", on_floor), ("Path", "s", rng.choice((b"one", b"two")))]
     maybe = [(f"Position Offset {each}", rng.choice("fi"), rng.choice((0, 5, -40, 130))) for each in "XYZ"] + [(f"Angle Offset {each}", "f", rng.choice((0, 1.5, -0.7))) for each in "XYZ"]
     maybe += [(f"Scale {each}", "f", rng.choice((1, 1.0005, 0.5, 3))) for each in "XYZ"] + [("Name", "s", b"")]
     maybe += [("Target", "s", rng.choice((b"", b"", HER, OTHER, b"nobody" if link not in (4, 7, 8, 9) else OTHER))), ("Additional", "s", rng.choice((JOINT, JOINT, JOINT, b"", b"none")))]
@@ -623,7 +623,7 @@ def asked(rng):
     how = 0
     if asks == "make":
         function, how = "FXCreateAndLink", rng.choice((0, 1, 3, 3))
-        given = [("s", name), ("s", rng.choice((b"one", b"two"))), ("s", rng.choice((b"", b"", OTHER))), ("s", rng.choice((JOINT, JOINT, b"none"))), ("i", rng.choice((0, 0, 3, 259, 4, 260))), ("i", rng.randrange(10)),
+        given = [("s", name), ("s", rng.choice((b"one", b"two"))), ("s", rng.choice((b"", b"", OTHER))), ("s", rng.choice((JOINT, JOINT, b"none"))), ("i", rng.choice((0, 0, 3, 259, 4, 260, 5, 1, 261))), ("i", rng.randrange(10)),
                  *three((0, 5, -40)), *three((0, 1.5)), ("b", flag()), ("b", flag()), *three((1, 1.0005, 3))]
         given = given[:rng.choice((6, 9, 12, 13, 14, 17, 17))]
     elif asks == "link":
