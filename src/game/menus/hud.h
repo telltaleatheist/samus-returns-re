@@ -63,11 +63,11 @@ class CHUD : public CDisplayObjectContainer {
     std::array<PartRef<CSprite>, 4> m_cancel_signs;           // +0x368, the red cross between them that grows while the button is held to end them all
     LoopedMenuSound m_cancel_hum;                             // +0x388
     void step_cancel_cross();                                  // @ 0x004F7CE0
+    void show_abilities();                                // of the one who plays; and the cross and the bar of Aeion only once she has one. @ 0x004F8930
     std::array<PartRef<CDisplayObject>, 4> m_corners;     // +0x378, above at the left and the right, then below
 
  private:
     void find_ability_signs();                            // @ 0x004FA808
-    void show_abilities();                                // of the one who plays; and the cross and the bar of Aeion only once she has one. @ 0x004F8930
     void step_ability_signs();                            // @ 0x004FA3D0
     void show_energy(bool always);                        // of the one who plays
     void show_energy(float energy, float most, bool always);   // unless it is what is shown, or `always`. @ 0x004F9994

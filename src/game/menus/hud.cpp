@@ -5,9 +5,11 @@
 #include <string>
 
 #include "game/engine/game_steps.h"
+#include "game/math/ease.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
+#include "game/menus/placement.h"
 #include "game/menus/widget_call.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_sounds.h"
@@ -57,6 +59,8 @@ constexpr Color kHasNone{0.062f, 0.219f, 0.298f, 1}, kHasIt{0.298f, 0.407f, 0.52
 constexpr uint32_t kGlowFrames = 21, kBurstFrames = 15, kBurstPictures = 13;
 constexpr float kGlowAlpha[kGlowFrames] = {0.1f, 0.1f, 0.15f, 0.15f, 0.15f, 0.25f, 0.25f, 0.3f, 0.35f, 0.4f, 0.4f, 0.4f, 0.4f, 0.5f, 0.45f, 0.4f, 0.3f, 0.25f, 0.2f, 0.15f, 0.15f};   // @ 0x006C8420
 constexpr float kFxAlpha = 0.8f;
+constexpr Color kTaken{0.6f, 0.254901f, 0.341176f, 1};        // @ 0x0079C66C
+constexpr float kTakenRate = 2.4f;                           // there, and as long back, in a second
 
 // Of one that is on. The burst's last frames have the same picture, and go out. @ 0x006C8474, 0x0079C600
 void glow(const CHUD::AbilitySign& sign, const AbilityLook& look, const CAbility& its) {
@@ -209,6 +213,8 @@ void CHUD::step(float seconds) {
         step_harm(seconds);
         step_cancel_cross();
         step_ability_signs();
+        const CAbilityComponent* const part = abilities_of_player();
+        if (part && part->m_disabled_for > 0) show_abilities();
     }
     CDisplayObjectContainer::step(seconds);
 }
@@ -237,7 +243,7 @@ void CHUD::find_ability_signs() {
     }
 }
 
-// One that isn't ported is one that she lacks. Left out: how it blinks while a tutorial locks the abilities.
+// One that isn't ported is one that she lacks.
 void CHUD::show_abilities() {
     const CAbilityComponent* const part = abilities_of_player();
     if (!part) return;
@@ -251,17 +257,22 @@ void CHUD::show_abilities() {
         if (i == 1) paint(m_corners[0].get(), has ? kHasIt : kHasNone);
         if (i == 2) paint(m_corners[1].get(), has ? kHasIt : kHasNone);
         if (i == 3) paint(m_corners[2].get(), has ? kHasIt : kHasNone), paint(m_corners[3].get(), has ? kHasIt : kHasNone);
-        const bool chosen = has && its == part->m_chosen;
+        const bool chosen = has && its == part->m_chosen, blinks = its && !its->is_on() && part->m_disabled_for > 0;
         if (auto* const frame = part_of<CSprite>(sign.m_parts.get(), "Frame")) {
             frame->set_color(chosen ? Color{1, 1, 1, 1} : has ? kHasIt : kHasNone);
             frame->set_picture(String(chosen ? "ButtonSpecialHabilities_Selected" : "ButtonSpecialHabilities_Normal"));
         }
         if (auto* const icon = part_of<CDisplayObject>(sign.m_parts.get(), "Icon")) {
-            icon->set_enabled(has);
+            if (!blinks) icon->set_enabled(has);
             const Color& color = look.m_colors[!has || its->state() < CAbility::kReady ? 0 : its->is_on() ? 2 : 1];
-            if (has && icon->is_fading()) icon->fade_to(color);
+            if (blinks) {
+                const Color &dark = kAbilityLooks[0].m_colors[0], its_own = between(dark, kTaken, ease(there_and_back(crt::canonical(part->m_disabled_for * kTakenRate))));
+                if (icon->is_fading()) icon->fade_to(its_own);
+                else icon->set_color(its_own);
+            } else if (has && icon->is_fading()) icon->fade_to(color);
             else if (has) icon->set_color(color);
         }
+        if (blinks) continue;                            // the glow of one that the blow ended stays as it was
         if (has && its->is_on()) {
             glow(sign, look, *its);
             continue;

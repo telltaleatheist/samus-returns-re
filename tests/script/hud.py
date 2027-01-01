@@ -366,6 +366,36 @@ def cancels(seconds, owned):
     look(*(f"UpperComposition.SpecialAbilitiesIconsComposition.AbilitiesSelector.Cancel{each}" for each in ("TL", "TR", "BL", "BR")))
 
 
+ABILITIES = ("ScanningPulse", "EnergyShield", "EnergyWave", "PhaseDisplacement")
+
+
+def blinks(seconds, *states):
+    """The signs of her abilities in those states (0x4F8930), with so many seconds left for which a blow has taken them from her; the first is chosen."""
+    part, its = HUM - 0x20, HUM + 0x200
+    put(part + 0x30, HUM + 0x100, 4), put(part + 0x48, its), put(part + 0x9C, bits(seconds))
+    for i, name in enumerate(ABILITIES):
+        at = its + 0x80 * i
+        put(HUM + 0x100 + 4 * i, at), put(at + 0x3C, states[i]), put(at + 0x50, 0), put(at + 0x5C, 0)
+        put(at + 0x48, at + 0x70), put(at + 0x70, word(ms.name_id(name)))
+    at = hud()
+    if 0x4FA808 in hooks:                            # which finds the signs
+        uc.hook_del(hooks.pop(0x4FA808))
+        call(0x4FA808, at)
+    kept = sc.CALLED.pop(0x4F8930)
+    uc.hook_del(hooks.pop(0x4F8930))
+    does = {0x270C60: lambda: part, 0x5E33DC: lambda: int(word(arg(0) + 0x3C) in (5, 6))}
+    new = [uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=each, end=each) for each in does]
+    sc.CALLED.update(does)
+    call(0x4F8930, at, 0)
+    for each in new:
+        uc.hook_del(each)
+    for each in does:
+        del sc.CALLED[each]
+    sc.CALLED[0x4F8930] = kept
+    hooks[0x4F8930] = uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=0x4F8930, end=0x4F8930)
+    look(*(f"UpperComposition.SpecialAbilitiesIconsComposition.AbilitiesSelector.{name}.{each}" for name in ABILITIES for each in ("Frame", "Icon", "FX_Static", "FX_Dynamic")))
+
+
 def dna_comes(on):
     """She takes DNA out of a Metroid, or has it."""
     uc.mem_write(menu() + 0x2568, bytes([on]))
@@ -390,7 +420,7 @@ def steps(count):
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_refuses": refuses, "hud_cancels": cancels, "hud_dna_comes": dna_comes, "hud_taken": taken, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_husk": husk, "hud_pauses": pauses, "hud_harm": harm, "hud_blinks": blinks, "hud_refuses": refuses, "hud_cancels": cancels, "hud_dna_comes": dna_comes, "hud_taken": taken, "hud_seal": lambda: void(call(0x478138, menu(), 0)), "hud_metroids": metroids, "hud_cutscene": cutscene, "hud_steps": steps, "hud_lock": locks, "hud_play": lambda: void(call(0x470424, menu()))})
 
 
 def script(number, line):
@@ -620,6 +650,15 @@ def commands():
         yield "hud_cancels", seconds, 2
     for owned in 1, 2, 4, 0:
         yield "hud_cancels", 0.8, owned
+    for states in (4, 5, 3, 1), (4, 4, 5, 2), (2, 2, 2, 2):        # as they are, and then taken from her, all through the time that it lasts
+        yield "hud_blinks", -1, *states
+        for i in range(13):
+            yield "hud_blinks", 2.5 - 0.1875 * i, 2, 2, 2 if states[2] != 1 else 1, states[3]
+    yield "hud_blinks", 0, 4, 4, 4, 4
+    yield "hud_blinks", 1.1, 2, 1, 2, 2                            # one that she had is gone meanwhile, and then the other way round
+    yield "hud_blinks", 0, 4, 1, 4, 4
+    yield "hud_blinks", 1.1, 2, 2, 2, 2
+    yield "hud_blinks", 0, 4, 4, 4, 4
     # She takes DNA, and has it: the light beside her count comes and goes, beginning at both ends of its way.
     for on, steps in (1, 6), (1, 7), (0, 3), (1, 25), (0, 30), (1, 2), (0, 9):
         yield "hud_dna_comes", on

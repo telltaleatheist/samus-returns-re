@@ -1577,6 +1577,24 @@ int main() {
             hud_of(ingame_menu(ingame)).step_cancel_cross();
             parts.remove(&hers);
             for (const char* const each : {"TL", "TR", "BL", "BR"}) show_ingame_part(std::string("UpperComposition.SpecialAbilitiesIconsComposition.AbilitiesSelector.Cancel") + each);
+        } else if (what == "hud_blinks") {
+            static CCharClassComponent settings;
+            static const char* const kNames[] = {"ScanningPulse", "EnergyShield", "EnergyWave", "PhaseDisplacement"};
+            static const AbilityKind kinds[] = {{StringId(kNames[0]), StringId("any")}, {StringId(kNames[1]), StringId("any")}, {StringId(kNames[2]), StringId("any")}, {StringId(kNames[3]), StringId("any")}};
+            struct Hers : CAbility {
+                Hers(const AbilityKind& kind, uint32_t state) : CAbility(kind) { m_states.add({state, nullptr, nullptr, nullptr}), ask(State(state)); }
+            };
+            CAbilityComponent hers;
+            settings.name = StringId("ABILITY"), hers.settings = &settings, hers.entity = game_entities().m_player.get();
+            for (int i = 0; i < 4; ++i) hers.m_abilities.push_back(std::make_unique<Hers>(kinds[i], std::stoi(part[2 + i])));
+            hers.m_chosen = hers.m_abilities[0].get();
+            hers.m_disabled_for = std::stof(part[1]);
+            auto& parts = hers.entity->parts;
+            parts.append(&hers);
+            hud_of(ingame_menu(ingame)).show_abilities();
+            parts.remove(&hers);
+            for (const char* const name : kNames)
+                for (const char* const each : {".Frame", ".Icon", ".FX_Static", ".FX_Dynamic"}) show_ingame_part(std::string("UpperComposition.SpecialAbilitiesIconsComposition.AbilitiesSelector.") + name + each);
         } else if (what == "hud_taken") {
             CIngameMenu& menu = ingame_menu(ingame);
             CHUD& hud = hud_of(menu);
