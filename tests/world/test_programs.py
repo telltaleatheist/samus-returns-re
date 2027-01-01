@@ -568,6 +568,7 @@ program("ridley_tail", target="ridley_tail_probe", script="tests/world/ridley_ta
         files=["tests/world/ridley_strikes.py", "tests/world/ridley_ai.py", "tests/world/queen_combos.py", "tests/harness/original.py", "tests/script/script_calls.py"])
 program("ridley_grab", target="ridley_grab_probe", script="tests/world/ridley_grab.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/ridley_strikes.py", "tests/world/ridley_ai.py", "tests/world/queen_combos.py", "tests/harness/original.py", "tests/script/script_calls.py"])
+program("menu_animation", target="menu_animation_probe", script="tests/world/menu_animation.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/script/script_calls.py"])
 program("ridley_storm", target="ridley_storm_probe", script="tests/world/ridley_storm.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/script/script_calls.py"])
 program("queen_attacks", target="queen_attacks_probe", script="tests/world/queen_attacks.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py", "tests/world/queen_combos.py"])

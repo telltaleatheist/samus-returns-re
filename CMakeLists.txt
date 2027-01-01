@@ -403,6 +403,7 @@ add_library(msr_game STATIC
   src/game/world/level_music.cpp
   src/game/world/surrounding_sounds.cpp
   src/game/world/level_shapes.cpp
+  src/game/world/menu_animation.cpp
   src/game/world/model_component.cpp
   src/game/world/loose_actors.cpp
   src/game/world/movement.cpp
@@ -1524,6 +1525,8 @@ add_executable(ridley_fire_probe EXCLUDE_FROM_ALL tests/world/ridley_fire_probe.
 target_link_libraries(ridley_fire_probe PRIVATE msr_game)
 add_executable(ridley_tail_probe EXCLUDE_FROM_ALL tests/world/ridley_tail_probe.cpp)
 target_link_libraries(ridley_tail_probe PRIVATE msr_game)
+add_executable(menu_animation_probe EXCLUDE_FROM_ALL tests/world/menu_animation_probe.cpp)
+target_link_libraries(menu_animation_probe PRIVATE msr_game)
 add_executable(ridley_storm_probe EXCLUDE_FROM_ALL tests/world/ridley_storm_probe.cpp)
 target_link_libraries(ridley_storm_probe PRIVATE msr_game)
 add_executable(queen_balls_probe EXCLUDE_FROM_ALL tests/world/queen_balls_probe.cpp)

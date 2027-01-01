@@ -7861,7 +7861,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002ABBB4	60	48		691	samus	high	file 691: between 002ABAAC and 002ABC2C			
 002ABBF0	56	44		691	samus	high	file 691: between 002ABAAC and 002ABC2C			
 002ABC28	4			691	samus	high	file 691: between 002ABAAC and 002ABC2C	src/game/world/gun_component.cpp CGunComponent::step_waiting_gun		
-002ABC2C	452	16		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.h CGunComponent::set_billboards		
+002ABC2C	452	16		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.cpp CGunComponent::set_billboards		
 002ABDF0	188	24		691	samus	high	file 691: between 002ABC2C and 002AC270			
 002ABEAC	376	16		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::fire_charge	guns samus_shoots_as_ball	
 002AC024	508			691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::use_strongest	guns beams_in_play	
@@ -13773,13 +13773,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00420C60	208	20		486	bosses	high	file 486: reads its variable 00733898	src/game/world/diggernaut_ai.cpp CManicMinerBotAttackComponent::turns_to	diggernaut_ai	
 00420D30	84	8		486	bosses	high	file 486: reads its variable 00733894	src/game/world/diggernaut_ai.cpp CManicMinerBotAttackComponent::hurt	diggernaut_ai	
 00420D84	16			486	bosses	high	class 00787D50: vtable	src/game/world/diggernaut_ai.h	diggernaut_in_play	
-00420D94	100	8	create	721	graphics-engine	high	class 00791234: create			
-00420DF8	348	52		721	graphics-engine	high	file 721: between 00420D94 and 00420F54			
-00420F54	4		fields	721	graphics-engine	high	class 00791234: fields			
-00420F58	28			721	graphics-engine	high	file 721: between 00420F54 and 00420F74			
-00420F74	4			721	graphics-engine	high	class 00791234: vtable			
-00420F78	368	8		721	graphics-engine	high	class 00791234: vtable			
-004210E8	116	8		721	graphics-engine	high	class 00791234: vtable			
+00420D94	100	8	create	721	graphics-engine	high	class 00791234: create	src/game/world/menu_animation.h CMenuAnimationChangeComponent	registrations	
+00420DF8	348	52		721	graphics-engine	high	file 721: between 00420D94 and 00420F54	src/game/world/menu_animation.cpp CMenuAnimationChangeComponent::action_ended	menu_animation ending_in_play	
+00420F54	4		fields	721	graphics-engine	high	class 00791234: fields	src/game/world/menu_animation.h CMenuAnimationChangeComponent::declare	registrations	
+00420F58	28			721	graphics-engine	high	file 721: between 00420F54 and 00420F74	src/game/world/menu_animation.cpp CMenuAnimationChangeComponent::action_ended	menu_animation ending_in_play	
+00420F74	4			721	graphics-engine	high	class 00791234: vtable	src/game/world/menu_animation.h CMenuAnimationChangeComponent::step	ending_in_play	
+00420F78	368	8		721	graphics-engine	high	class 00791234: vtable	src/game/world/menu_animation.cpp CMenuAnimationChangeComponent::begin_play	menu_animation ending_in_play	
+004210E8	116	8		721	graphics-engine	high	class 00791234: vtable	src/game/world/menu_animation.h CMenuAnimationChangeComponent		
 0042115C	24			737	bosses	high	class 00791BB4: vtable	src/game/camera/ridley_camera.h CRidleyPresetChangeCameraCtrl::is_over	ridley_camera ridley_beaten_in_play	
 00421174	4			737	bosses	high	class 00791BB4: vtable	src/game/camera/ridley_camera.h CRidleyPresetChangeCameraCtrl	ridley_beaten_in_play	
 00421178	136	8		737	bosses	high	class 00791BB4: vtable	src/game/camera/ridley_camera.cpp CRidleyPresetChangeCameraCtrl::start_over	ridley_camera ridley_beaten_in_play	
@@ -22143,7 +22143,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00685E80	652	148	initializer	412	bosses	high	initializer of file 412	src/game/world/gamma_attacks.cpp s_class		
 0068610C	652	148	initializer	419	bosses	high	initializer of file 419	src/game/behavior/gamma_behaviors.cpp s_class		
 00686398	740	188	initializer	486	bosses	high	initializer of file 486	src/game/world/diggernaut_ai.h CManicMinerBotAttackComponent		
-0068667C	468	132	initializer	721	graphics-engine	high	initializer of file 721			
+0068667C	468	132	initializer	721	graphics-engine	high	initializer of file 721	src/game/world/menu_animation.cpp s_class		
 00686850	648	144	initializer	737	bosses	high	initializer of file 737	src/game/camera/ridley_camera.h CRidleyPresetChangeCameraCtrl		
 00686AD8	536	96	initializer	741	graphics-engine	high	initializer of file 741	src/game/world/scene_model_animation.h CSceneModelAnimationComponent		
 00686CF0	720	168	initializer	604	enemies	high	initializer of file 604	src/game/world/wallfire_ai.cpp s_class		

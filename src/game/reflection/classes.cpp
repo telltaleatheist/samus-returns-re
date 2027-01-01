@@ -130,6 +130,7 @@
 #include "game/world/faction_component.h"
 #include "game/world/fx_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/menu_animation.h"
 #include "game/world/model_component.h"
 #include "game/world/phase_drift.h"
 #include "game/world/pickable_component.h"
@@ -819,6 +820,7 @@ std::span<CClass* const> all_classes() {
         &game::CManicMinerBotStunCameraCtrl::s_class,
         &game::CMeleeCameraCtrl::s_class,
         &game::CCharClassMenuAnimationChangeComponent::s_class,
+        &game::CMenuAnimationChangeComponent::s_class,
         &game::CMetroidCameraCtrl::s_class,
         &game::CMultiModelUpdaterComponent::s_class,
         &game::CSamusModelUpdaterComponent::s_class,

@@ -792,6 +792,8 @@ The room `s010_cockpit` is loaded like any level ([level-loading.md](level-loadi
   `enter.bccam` as a file is accepted, whose end calls the script for the view inside, and `zoom.bccam`. The room's script plays `exterior.bccam` too, a little before.
 - **Actions** (0x1E1FF8) of the baby at the title, as the file screen is left and as a file is accepted; and every 16 to 20 seconds one of four for Samus and her ship, never the same twice in a row.
 - **The baby is there** (0x1B9B64) from the moment a file is accepted, if that game was completed.
+- **What it does then** it chooses itself (`CMenuAnimationChangeComponent`, 0x420D94; `src/game/world/menu_animation.h`). Each time an action of its ends it begins one of "relax1", "relax2", "relax3" and "exit", by chance, and the same may come again. While "exit" plays it begins none: what follows that is in its file.
+  `menu_animation` compares it with the original's over 4,000 drawn ends, and `ending_in_play` watches it for a while behind the file of a finished game.
 
 ### What the title still misses
 

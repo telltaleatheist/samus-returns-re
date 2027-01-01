@@ -5,11 +5,13 @@
 #include "game/engine/credits_scenes.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
+#include "game/graphics/animation_nodes.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/label.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/sprite.h"
 #include "game/text/texts.h"
+#include "game/world/animation_component.h"
 #include "game/world/cutscene.h"
 #include "game/world/sub_areas.h"
 #include "upgrades/one_view.h"
@@ -205,6 +207,23 @@ const Part kParts[] = {
          save_both("files");
          return true;
      }},
+    {"the hatchling", 1500,
+     [](uint32_t since) {
+         push(kAccepts, since < 2);
+         static std::vector<std::string> played;
+         static const Action* last = nullptr;
+         const CEntity* const baby = game_entities().find(StringId("LE_Baby"));
+         const CAnimationComponent* const its = baby && baby->on ? animation_of(*baby) : nullptr;
+         if (const Action* const now = its ? its->action_in("FullBody") : nullptr; now && now != last) played.push_back((last = now)->name.c_str());
+         if (titles_menu()->m_state == 18 && (since == 120 || since == 400)) save_both(since == 120 ? "hatchling" : "hatchling-later");
+         if (since < 1400) return false;
+         std::string all;
+         for (const std::string& each : played) all += " " + each;
+         std::printf("  the hatchling:%s\n", all.c_str());
+         const auto floats = std::ranges::count_if(played, [](const std::string& each) { return each.starts_with("relax") && each != "relaxout"; });
+         check(titles_menu()->m_state == 18 && floats + std::ranges::count(played, "exit") > 2, "in her ship the hatchling goes from one action to another");
+         return true;
+     }},
     {"on with the file", 900,
      [](uint32_t since) {
          push(kAccepts, since % 60 < 2);
@@ -267,7 +286,7 @@ void at_step(uint32_t frame) {
 int main() {
     void(&alpha), void(&fight_is_on), void(&press);  // of the first Metroid's
     saves = new Saves;
-    const int failed = play(20000, 16);
+    const int failed = play(20000, 17);
     std::filesystem::remove_all(saves->folder);
     return failed;
 }
