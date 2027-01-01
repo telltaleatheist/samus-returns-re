@@ -57,11 +57,11 @@ struct Help {
     const char* key;
     const char16_t* buttons[3];   // what is said of its button, by the player
 };
-constexpr Help kHelp[] = {
-    {"ITEM_WEAPON_SUPER_MISSILE_MAX", "GUI_STATUS_SUPERMISSILE", {u"ZR", u"[O]", u"RS"}},
-    {"ITEM_MORPH_BALL", "GUI_STATUS_MORPHBALL_V2", {u"ZL", u"[U]", u"LC"}},
+constexpr Help kHelp[] = {   // the made-up gamepad has an Xbox one's letters, and so the names of its other buttons
+    {"ITEM_WEAPON_SUPER_MISSILE_MAX", "GUI_STATUS_SUPERMISSILE", {u"RT", u"[O]", u"RS"}},
+    {"ITEM_MORPH_BALL", "GUI_STATUS_MORPHBALL_V2", {u"LT", u"[U]", u"LC"}},
     {"ITEM_WEAPON_ICE_BEAM", "GUI_STATUS_ICEBEAM", {u"R3", u"[F]", u"Page Down"}},
-    {"ITEM_WEAPON_GRAPPLE_BEAM", "GUI_STATUS_GRAPPLEBEAM", {u"☮", u"[Q]", u"Home"}},
+    {"ITEM_WEAPON_GRAPPLE_BEAM", "GUI_STATUS_GRAPPLEBEAM", {u"LB", u"[Q]", u"Home"}},
 };
 struct Tongue {
     int number;
