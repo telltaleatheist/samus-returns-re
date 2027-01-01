@@ -1,10 +1,13 @@
 // The game itself, without a window, with the end of the Diggernaut of Area 7. Samus loses to it once, and finds it whole. Then it is beaten: two pairs of the ring's contacts are gone, her last bomb takes the third, and its last scene plays.
 // She breaks the sphere that it leaves, takes the Power Bomb and lays one: the wreck falls apart, the wall comes down, and she walks on through the door behind it.
 // The argument is what the random numbers begin with, moves when she comes and when she lays a bomb, and says which arm goes first. With 2 the game is saved and gone on with from its files once the way is open, with the others while the wreck
-// still hangs in the wall.
+// still hangs in the wall. Meanwhile it is written down which music plays.
+#include "../audio/open_music.h"
 #include "diggernaut_after_in_play.h"
 
 namespace {
+
+constexpr const char *kFightMusic = "m_boss_manic_miner_bot99", *kHallMusic = "t_matad_area01_damage", *kAfterMusic = "boss_go", *kOpenMusic = "t_matad_ambi06", *kHerEnd = "samusdeathstream";
 
 bool goes_on_with_wreck() { return first_number != 2; }
 
@@ -22,7 +25,7 @@ const Part kParts[] = {
     {"she loses", 900, [](uint32_t since) {
         static uint32_t died = 0;
         press(kNone);
-        if (since == 0) life_of(her())->set_life(1, false);
+        if (since == 0) life_of(her())->set_life(1, false), check(music_now() == kFightMusic, "the music is that of the fight alone");
         if (since == 30) {
             hits(machine(), kMissile, "head");
             Hit hit;
@@ -30,6 +33,7 @@ const Part kParts[] = {
             life_of(her())->hit(hit);
         }
         if (!died && life_of(her())->is_dead()) died = since;
+        if (died && since == died + 20) check(music_now() == kHerEnd, "that of her end alone is heard then");
         if (menu().m_state == CIngameMenu::kAfterDeath && !menu().m_is_changing) {
             WidgetEvent yes;
             menu().on_activated(yes);
@@ -37,6 +41,7 @@ const Part kParts[] = {
         if (!died || life_of(her())->is_dead() || since < died + 170) return false;
         std::printf("  she dies after %u steps, and goes on at %.0f %.0f\n", died, double(here().x), double(here().y));
         check(here().x > -17900 && !machine() && deaths() == 0 && !is_kept("manicMinerDead"), "it can beat her, and she goes on before its door");
+        check(is_heard(kHallMusic), "to the music of that hall");
         return true;
     }},
     kToItsDoor,
@@ -47,6 +52,7 @@ const Part kParts[] = {
         it.ai->m_no_attacks = true;
         if (!it.ai->m_fights || !fight_camera()) return false;
         check(it.life->life() == it.life->most() && it.ai->m_preset == 0 && !it.ai->m_lost_left && !it.ai->m_lost_right && it.ai->m_ring.m_big.m_there[0], "it is whole");
+        check(music_now() == kFightMusic, "with the music of the fight");
         check(wall_plays() == "relax" && !is_on(kSphere) && !is_on(kDoor), "the wall stands, and neither the Power Bomb nor the door behind it is there");
         return true;
     }},
@@ -72,6 +78,7 @@ const Part kParts[] = {
         return false;
     }},
     kItsLastScene,
+    {"what is heard after it", 10, [](uint32_t) { return check(music_now() == kAfterMusic, "the room has another music now that it is beaten"), true; }},
     kTakesPowerBomb,
     {"goes on with the wreck there", 400, [](uint32_t since) {
         if (!goes_on_with_wreck()) return true;
@@ -98,9 +105,14 @@ const Part kParts[] = {
         if (here().x > -21300) return false;
         return press(kNone), check(true, "and she can walk through it"), true;
     }},
+    {"what is heard with the way open", 10, [](uint32_t) { return check(music_now() == kOpenMusic, "and another one with the way open"), true; }},
 };
-const std::span<const Part> parts = kParts;
+// Each part, with the music written down.
+template <size_t kWhich> bool with_music(uint32_t since) { return tell_music(), kParts[kWhich].step(since); }
+template <size_t... kEach> constexpr auto all_with_music(std::index_sequence<kEach...>) { return std::array{Part{kParts[kEach].name, kParts[kEach].most, with_music<kEach>}...}; }
+const auto kAll = all_with_music(std::make_index_sequence<std::size(kParts)>());
+const std::span<const Part> parts = kAll;
 const uint32_t kSteps = 14000;
-const int kChecks = 31;
+const int kChecks = 37;
 
 }  // namespace

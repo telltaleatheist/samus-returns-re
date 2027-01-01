@@ -1,7 +1,8 @@
 // The game itself, without a window, in Area 4, where the Diggernaut chases Samus. The scene comes and the machine goes after her; she stands still, is caught and dies, and goes on where the chase begins, with the
 // machine behind her again. Then she gets away three times, by being put ahead of it: at the two safe points it leaves her and the music calms down, and where the next stage begins it comes back, the other way
 // round and faster the farther she is. On both ways moheeks walk along what they stand on. The end's scene shows it get stuck and lose a sphere; the level is that of after the chase then, with two tanks elsewhere. She breaks the sphere, takes the Space Jump and jumps
-// again in the air. The test keeps her energy while she isn't to be caught. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
+// again in the air. Meanwhile it is written down which music plays. The test keeps her energy while she isn't to be caught. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
+#include "../audio/open_music.h"
 #include "new_item_page.h"
 #include "used_in_play.h"
 
@@ -21,6 +22,7 @@ namespace {
 using Machine = CManicMinerBotHiddenMovement;
 constexpr uint32_t kWalked = 430;                    // until then the moheeks on the way are looked at
 constexpr const char *kLevel = "s050_area5", *kSphere = "LE_PowerUp_SpaceJump";
+constexpr const char *kChaseMusic = "m_boss_manic_miner_chase99", *kAreaMusic = "m_area4_5_basic01", *kHerEnd = "samusdeathstream";   // what fades to nothing is in brackets
 
 const CEntity* machine() {
     for (const CEntity* const each : game_entities().m_stepped.m_entities)
@@ -94,6 +96,7 @@ const std::vector<Part> kParts = {
         if (since % 60 == 30 && taken) save("scene_" + std::to_string(since));
         if (taken < 60 || !is_free()) return false;
         check(is_chased(0) && kept_start() == "ST_ManicMinerBot_Stage1", "a scene shows it come, and then it chases her, to other music; the game keeps the place");
+        check(music_now() == kChaseMusic, "the music is that of the chase alone");
         from_x = machine()->place.place().x;
         return true;
     }},
@@ -109,11 +112,24 @@ const std::vector<Part> kParts = {
             check(it->m_player_is_dead && drill().most.x > at().x - 300 && drill().least.x < at().x, "it catches her as she stands, and that is her end, with all of her energy");
             check(machine()->place.place().x > from_x + 300 && in_picture && digs, "until then it went after her through the rock, and the camera kept both in view");
         }
+        if (dead && since == dead + 20) check(music_now() == kHerEnd, "that of her end alone is heard then");
         press_a(menu().m_state == CIngameMenu::kAfterDeath && since % 8 < 4);
         if (!dead || since < dead + 100 || life().is_dead() || !is_free()) return false;
         press_a(false);
         check(is_chased(0) && std::fabs(at().x + 1877) < 200 && machine()->place.place().x < from_x + 600, "she goes on at the beginning of the chase, and is chased again");
         save("again");
+        return true;
+    }},
+    {"away and back", 900, [](uint32_t since) {
+        static uint32_t away = 0, back = 0;
+        const auto is_in = [](const char* level) { return !g_game->m_scenario_is_loading && std::string(level) == g_game->m_scenario.c_str() && game_entities().m_player.get(); };
+        const auto go_to = [](const char* level, const char* place) { g_game->ask_for_scenario(String("c10_samus"), String(level), String(place), StringId("samus"), 0, String(""), String("")); };
+        if (since == 40) check(music_now() == kChaseMusic, "with that music alone"), go_to("s040_area4", "StartPoint0");
+        if (!away && since > 45 && is_in("s040_area4")) away = since;
+        if (away && since == away + 60) check(music_now() == "t_m2_ancient_chozo_ruins_arr2_lp" && !is_music_of(sound::MusicState::kCombat), "in another level the music is that one's own"), go_to(kLevel, "ST_ManicMinerBot_Stage1");
+        if (!back && away && since > away + 65 && is_in(kLevel)) back = since;
+        if (!back || since < back + 20) return false;
+        check(is_chased(0) && is_heard(kChaseMusic), "and as she comes back it chases her again, to its music");
         return true;
     }},
     {"the first safe point", 1500, [](uint32_t since) {
@@ -129,9 +145,10 @@ const std::vector<Part> kParts = {
         if (since == 90 || since == 140) save("walks_" + std::to_string(since));
         if (since == kWalked) check(walks.least < 8400 && walks.most > 8700 && walks.back > 50, "a moheek on the way goes to and fro on its ledge");
         if (since == kWalked) put_down(10008, -5700);
-        if (since == kWalked + 15) check(chase()->m_player_is_safe && !chase()->m_chases && !is_music_of(sound::MusicState::kCombat) && !is_in_picture(), "at the safe point camera and music are the usual ones again");
+        if (since == kWalked + 15) check(chase()->m_player_is_safe && !chase()->m_chases && !is_music_of(sound::MusicState::kCombat) && !is_in_picture(), "at the safe point camera and music are the usual ones again"), check(is_heard(kAreaMusic) && is_heard(std::string("(") + kChaseMusic + ")"), "the area's music comes back while that of the chase fades");
         if (since < kWalked + 30 || chase()->m_stage >= 0) return false;
         check(!life().is_dead() && machine()->place.place().x > 11000, "it goes to its way's end without her");
+        check(music_now() == kAreaMusic, "and the area's music is alone");
         save("safe");
         return true;
     }},
@@ -157,7 +174,7 @@ const std::vector<Part> kParts = {
     {"the third stage", 1500, [](uint32_t since) {
         is_well();
         if (since == 0) put_down(-2743, -8650);
-        if (since == 20) check(is_chased(2) && kept_start() == "ST_ManicMinerBot_Stage3", "and it comes a third time"), save("third");
+        if (since == 20) check(is_chased(2) && kept_start() == "ST_ManicMinerBot_Stage3", "and it comes a third time"), save("third"), check(is_heard(kChaseMusic), "with its music");
         if (since == 40) put_down(12800, -8500);
         if (since == 100) put_down(14150, -7850);
         if (since > 100 && since % 60 == 0) save("end_" + std::to_string(since));
@@ -171,6 +188,7 @@ const std::vector<Part> kParts = {
         bool over = false;
         g_game->kept(GameObject::Kept::kNow).get(section_of_level(), StringId("ChaseFinished"), &over);
         check(over && !machine() && !is_music_of(sound::MusicState::kCombat), "the level knows that it is over");
+        check(music_now() == kAreaMusic, "and the area's music is back");
         const auto stands_at = [](const char* tank, const char* point) {
             const CEntity* const its = one_called(tank);
             const LevelPoint* const there = point_of_level(point);
@@ -223,8 +241,8 @@ const std::vector<Part> kParts = {
     }},
 };
 const std::vector<Part>& parts() { return kParts; }
-void each_step() {}
+void each_step() { tell_music(); }
 
 }  // namespace
 
-int main() { return play("diggernaut-chase", 7300, 20); }
+int main() { return play("diggernaut-chase", 7600, 29); }

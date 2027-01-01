@@ -14,6 +14,8 @@ As Samus comes through `DoorManicMinerBot`, which takes a charged shot, the leve
 
 It stays where it is, in the background. The fight's camera has more room around it than around a Metroid: 500 to the sides and below and 700 above, and while it is stunned 2,000 to the sides, so that both arms can be seen (0x5CAAC0). What it otherwise shows above and below Samus, 200 and 100, is none here (0x3DC9CC).
 
+**The music of the fight** begins while that scene still plays, by an action in it (232, [audio.md](audio.md), "What goes on"). When Samus dies only the tune of her end is heard, and before its door the hall's own music is back. As the machine dies its music ends. The room has another piece from the last scene on, and a third once the way behind the wall is open: both belong to the setups that the room gets ("Its end"). Tests: `diggernaut_death_in_play`.
+
 ## The head
 
 **Its head has a life of its own for each of three stages** (0x3D92B8, 0x5CAA18), and the machine's own life is never touched by a hit (0x3DD86C). Once that is used up the machine is stunned, and the head has less than at first (0x5CAA68), until the next stage begins with a whole one.
