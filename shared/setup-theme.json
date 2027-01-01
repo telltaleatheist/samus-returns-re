@@ -1,0 +1,27 @@
+{
+  "_read_me": "The look of the setup pages, built into the program: the new HUD's colors (docs/new-hud.md) and the setup kit's own letters. docs/config.md, \"The setup page's look\".",
+  "theme": 1,
+  "colours": {
+    "bg": "#12081a",
+    "band": "#1e0f2b",
+    "rule": "#a89fb0",
+    "panel": "#12081af2",
+    "text": "#ffffff",
+    "dim": "#cfc6d8",
+    "accent": "#ffd34d",
+    "plate": "#25143a",
+    "plate_off": "#1a0e25",
+    "plate_edge": "#a89fb0",
+    "plate_text": "#ffffff",
+    "on_accent": "#12081a",
+    "good": "#8dff9a",
+    "bad": "#ff8fa0",
+    "ready": "#8dff9a",
+    "scrim": "#12081ab8",
+    "nav_on": "#2f1a45",
+    "well": "#3a2a4a"
+  },
+  "font": "../extern/re-kit/assets/SairaCondensed-Bold.ttf",
+  "font_body": "../extern/re-kit/assets/SairaCondensed-Medium.ttf",
+  "notices": ["../extern/re-kit/assets/OFL.txt"]
+}

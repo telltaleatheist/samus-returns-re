@@ -1,7 +1,9 @@
 #include "app/first_start.h"
 
 #include <algorithm>
+#include <cmath>
 #include <mutex>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -34,7 +36,22 @@ struct FirstStart::Drawing {
         renderer = surface ? SDL_CreateSoftwareRenderer(surface) : nullptr;
         return renderer;
     }
-    const rekit::sdl::Theme theme;
+    // A plate without its lower right corner, as the new HUD's frames (src/upgrades/hud/visor.cpp).
+    void plate(const SDL_FRect& at, float cut, SDL_Color color) {
+        const SDL_FColor c = {float(color.r) / 255, float(color.g) / 255, float(color.b) / 255, 1};
+        const float right = at.x + at.w, bottom = at.y + at.h;
+        const SDL_FPoint corners[] = {{at.x, at.y}, {right, at.y}, {right, bottom - cut}, {right - cut, bottom}, {at.x, bottom}};
+        SDL_Vertex vertices[5];
+        for (int i = 0; i < 5; ++i) vertices[i] = {corners[i], c, {}};
+        constexpr int kTriangles[] = {0, 1, 2, 0, 2, 3, 0, 3, 4};
+        SDL_RenderGeometry(renderer, nullptr, vertices, 5, kTriangles, 9);
+    }
+    // The same with a line of that width around it.
+    void lined_plate(const SDL_FRect& at, float cut, float line, SDL_Color edge, SDL_Color color) {
+        plate(at, cut, edge);
+        plate({at.x + line, at.y + line, at.w - 2 * line, at.h - 2 * line}, cut - line * 0.586f, color);   // 2 - sqrt(2): the slanted line is as wide
+    }
+    const rekit::sdl::Theme theme = rekit::sdl::family_theme();   // shared/setup-theme.json
     rekit::sdl::detail::Text bold, plain;
     SDL_Surface* surface = nullptr;
     SDL_Renderer* renderer = nullptr;
@@ -214,6 +231,20 @@ void FirstStart::draw() {
     SDL_SetRenderDrawColor(to, theme.bg.r, theme.bg.g, theme.bg.b, 255);
     SDL_RenderClear(to);
 
+    // The frame, in whole pixels. Its upper right corner is thick.
+    {
+        const float line = std::max(std::round(scale * 1.1f), 1.0f), thick = std::round(scale * 2.9f), inset = std::round(scale * 6);
+        const float wide = std::min(std::round(scale * float(column + 72)), float(seen.width) - 2 * inset), left = std::floor((float(seen.width) - wide) / 2);
+        const SDL_FRect at = {left, inset, wide, float(seen.height) - 2 * inset};
+        SDL_SetRenderScale(to, 1, 1);
+        m_drawing->lined_plate(at, std::round(scale * 18), line, theme.rule, theme.bg);
+        const float long_part = std::round(scale * 80), down = std::round(scale * 42);
+        const SDL_FRect corner[] = {{at.x + at.w - long_part, at.y, long_part, thick}, {at.x + at.w - thick, at.y, thick, down}};
+        SDL_SetRenderDrawColor(to, theme.text.r, theme.text.g, theme.text.b, 255);
+        SDL_RenderFillRects(to, corner, 2);
+        SDL_SetRenderScale(to, scale, scale);
+    }
+
     const Words words = this->words();
     constexpr int kMargin = 14, kGap = 18, kButtonHigh = 48, kButtonSize = 20, kBelow = 17, kLeast = 9;
     const int buttons_at = high * 5 / 8;   // the same with a refusal and without
@@ -250,14 +281,12 @@ void FirstStart::draw() {
         const bool lit = m_lit == i;
         const float wide = float(bold.width(*labels[i], kButtonSize) + 56);
         const SDL_FRect plate = {float(middle) - wide / 2, float(y), wide, float(kButtonHigh)};
-        const SDL_Color color = lit ? theme.accent : theme.plate_colour;
-        SDL_SetRenderDrawColor(to, color.r, color.g, color.b, 255);
-        SDL_RenderFillRect(to, &plate);
+        m_drawing->lined_plate(plate, 12, std::max(std::round(scale * 1.1f), 1.0f) / scale, lit ? theme.accent : theme.plate_edge, lit ? theme.accent : theme.plate_colour);
         bold.draw(to, *labels[i], kButtonSize, lit ? theme.on_accent : theme.plate_text, middle, y + kButtonHigh / 2);
         m_buttons[i] = {float(seen.x) + plate.x * scale, float(seen.y) + plate.y * scale, plate.w * scale, plate.h * scale};
         y += kButtonHigh + 10;
     }
-    y += 16;
+    y += words.try_again.empty() ? 16 : 8;   // the frame is below
     for (const std::string* const each : {&words.drop, &words.pad})
         if (!each->empty()) plain.draw(to, *each, kBelow, theme.dim, middle, y), y += plain.line_skip(kBelow);
     SDL_RenderPresent(to);

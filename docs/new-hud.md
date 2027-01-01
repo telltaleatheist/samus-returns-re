@@ -73,6 +73,6 @@ A corner goes down to 35 percent (`behind`) while something is behind it, and co
 
 - **Lengths are the design's units:** 1080 are the view's height at a size of 100 percent.
 - **Edges are smooth** because each shape has a ribbon around it, one pixel wide, in which it fades. It is made in the window's own pixels each time, so this is so at any size. Bars and lines that lie flat begin and end on whole pixels.
-- **Letters** are Saira Condensed, which the setup kit has in the program for its own pages (SIL Open Font License 1.1; the kit's `THIRD-PARTY.md`). Each is made at the size in pixels that it is drawn at, as a text first asks for it, and kept on one sheet. One that the font lacks is its empty box. Digits all take the same room, so a number doesn't jump as it counts.
+- **Letters** are Saira Condensed, which the setup kit has in the program for its own pages (SIL Open Font License 1.1; the kit's `THIRD-PARTY.md`). `shared/setup-theme.json` names them, so another font there changes the HUD too. Each is made at the size in pixels that it is drawn at, as a text first asks for it, and kept on one sheet. One that the font lacks is its empty box. Digits all take the same room, so a number doesn't jump as it counts.
 - **All of it is one draw** over the finished picture, by the program that the game's own HUD is drawn with ([renderer.md](renderer.md)). The sheet goes to the card only as a letter is new.
 - Without the letters it can't be shown: the log says so, and the original's parts are used.

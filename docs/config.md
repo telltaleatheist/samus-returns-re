@@ -149,6 +149,14 @@ game stands still under it.
 Keys are written by their place on a US keyboard, as this file reads them, whatever is printed on them. The page's own words are the kit's and only in English; the names of the controls are rows
 of our table, `controls.…`. The menus keep Metroid's: the right button is yes and the bottom one goes back.
 
+### The setup page's look
+
+`shared/setup-theme.json` gives it and the page of the first start the new HUD's colors (`NewHudSettings` in `src/platform/settings/settings.h`), the kit's own letters, Saira Condensed, and no sounds. It is built into the program, so a change needs a build.
+
+- **Its format is the kit's** (`extern/re-kit/src/sdl/theme.cpp`, `theme_from_json`; `colours` is the kit's spelling). `CMakeLists.txt` names it before the kit is added. Fonts and `notices`, the licenses that a package has to carry, are found from the file's own folder.
+- **The HUD takes its letters from there too** ([new-hud.md](new-hud.md)), so another font in the file would change the HUD.
+- **Cut corners and the frame** are on the first start's page alone, which draws them itself. The kit's page has rectangles only.
+
 ## The first start
 
 Started without an option, the program needs a dump. With none remembered, or one that is gone or wrong, its window opens with a page (`src/app/first_start.cpp`) that says what is needed. Its button opens the system's own file

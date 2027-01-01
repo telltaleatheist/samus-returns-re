@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>   // on Windows, main's arguments as UTF-8
 
+#include <cstdint>
 #include <cstdio>
 #include <functional>
 #include <string>
@@ -12,7 +13,9 @@
 #include "app/first_start.h"
 #include "platform/fs/game_code.h"
 #include "platform/gfx/graphics_card.h"
+#include "platform/settings/settings.h"
 #include "rekit/sdl/pickers.h"
+#include "rekit/sdl/theme.h"
 
 using namespace msr;
 
@@ -174,6 +177,22 @@ void by_controller(const Strings& strings) {
     answer("");
 }
 
+// The new HUD's colors, a cut corner, and no sounds (shared/setup-theme.json).
+void its_look(const Strings& strings) {
+    FirstStart page(strings, 426, 240, nullptr, [](const std::string&, Message*) { return false; });
+    page.step(kWide, kHigh, 1);
+    const gfx::WindowPicture& p = page.picture();
+    const auto color = [&](float x, float y) {
+        const uint8_t* const at = p.pixels + int(y) * p.pitch + int(x) * 4;
+        return uint32_t(at[0]) << 16 | uint32_t(at[1]) << 8 | at[2];
+    };
+    const NewHudSettings hud;
+    const SDL_FRect at = page.button();
+    CHECK(color(1, 1) == hud.ground && color(at.x + 4, at.y + 4) == hud.chosen);
+    CHECK(color(at.x + at.w - 4, at.y + 4) == hud.chosen && color(at.x + at.w - 4, at.y + at.h - 4) == hud.ground);
+    CHECK(rekit::sdl::theme_sound({}, false).empty() && rekit::sdl::theme_sound({}, true).empty());
+}
+
 // The page is gone while the file window is still there.
 void answered_too_late(const Strings& strings) {
     {
@@ -203,6 +222,7 @@ int main(int count, char** arguments) {
     its_button(strings);
     gone(strings);
     by_controller(strings);
+    its_look(strings);
     answered_too_late(strings);
     any_window(strings);
 

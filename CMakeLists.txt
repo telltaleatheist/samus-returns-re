@@ -33,6 +33,8 @@ find_package(SDL3 CONFIG REQUIRED)
 if(NOT EXISTS "${CMAKE_SOURCE_DIR}/extern/re-kit/CMakeLists.txt")
   message(FATAL_ERROR "extern/re-kit is empty: run git submodule update --init")
 endif()
+# Its pages look as this file says. FORCE: a build folder made before has the kit's own there.
+set(REKIT_FAMILY_THEME "${CMAKE_SOURCE_DIR}/shared/setup-theme.json" CACHE FILEPATH "the look of the setup kit's pages" FORCE)
 add_subdirectory(extern/re-kit EXCLUDE_FROM_ALL)
 
 # The shared 3DS modules belong here: a submodule in extern/, added like the kit, before our own targets.
