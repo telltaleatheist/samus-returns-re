@@ -475,7 +475,7 @@ program("queen_inside_in_play_2", target="queen_inside_in_play_probe", needs=["M
 program("queen_inside_in_play_3", target="queen_inside_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("queen_beaten_in_play", target="queen_beaten_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("queen_beaten_in_play_2", target="queen_beaten_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
-program("queen_beaten_by_missiles", target="queen_beaten_in_play_probe", needs=["MSR_DUMP"], arguments=["12", "missiles"])
+program("queen_beaten_by_missiles", target="queen_beaten_in_play_probe", needs=["MSR_DUMP"], arguments=["13", "missiles"])
 program("ball_in_queen", target="queen_mouth_in_play_probe", script="tests/world/ball_in_queen.py", needs=["MSR_CODE_BIN", "MSR_DUMP"],
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tools/packs.py"])
 program("baby_eats_in_play", target="baby_eats_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
