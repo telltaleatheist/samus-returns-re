@@ -1,7 +1,7 @@
 // The game itself, without a window, with the whole fight against the Diggernaut of Area 7 played by key presses alone: from its door through its three stages, its death, the Power Bomb and its wreck to the door behind it.
 // Before that Samus gets what a player has who comes there; from the door on nothing is set, neither her place, nor her energy, nor anything of the machine's.
-// The argument is what the random numbers begin with, moves when she comes, and says which arm goes first. With 4 and 5 she stands still once for each of five and of the other four attacks, until it hits her,
-// when she has the energy for it; otherwise she keeps out of the way of each.
+// The argument is what the random numbers begin with, moves when she comes, and says which arm goes first. Its tens say which attacks she stands still for, once for each until it hits her:
+// with 1 to 5 those of `kLetHit`, with none she keeps out of the way of each. No more of them than she can bear with the energy she comes with: what a rock drops is luck, and in the last stage nothing drops any.
 #include "diggernaut_player.h"
 #include "diggernaut_after_in_play.h"
 
@@ -15,12 +15,9 @@ constexpr size_t kAttacks = 9;
 struct Tale { int often = 0, hit = 0, missed = 0; float took = 0; };
 std::map<std::string, Tale> tale;                    // by attack
 // The attacks that hit her once because she stands still for them.
-std::span<const char* const> let_hit() {
-    static constexpr const char *kOfOne[] = {"ROTATINGDRILLS", "ROCKTHROWING", "ROCK+LASER", "ABSORPTIONVORTEX", "CRUSHINGDRILLS"}, *kOfOther[] = {"WHIPPINGDRILLS", "ROTATINGLASER1", "ROTATINGLASER2", "MULTIPLEPIERCINGLASER"};
-    if (first_number == 4) return kOfOne;
-    if (first_number == 5) return kOfOther;
-    return {};
-}
+const std::vector<const char*> kLetHit[] = {{}, {"WHIPPINGDRILLS", "ROTATINGLASER1"}, {"ROTATINGDRILLS", "ROCKTHROWING", "ROCK+LASER"}, {"ROTATINGLASER2", "MULTIPLEPIERCINGLASER"}, {"ABSORPTIONVORTEX"}, {"CRUSHINGDRILLS"}};
+size_t lets = 0;                                     // which of them
+const std::vector<const char*>& let_hit() { return kLetHit[lets]; }
 bool lets_it_hit(const std::string& name) { return std::ranges::any_of(let_hit(), [&](const char* each) { return name == each; }); }
 // Its head is left alone until those that come only in this stage did.
 bool spares_head() {
@@ -56,7 +53,8 @@ bool counts() {
     }
     had = energy();
     if (is_attack && tale[name].often == 1 && pictures < 12 && eyes.since % 25 == 0) save("at_" + name + "_" + std::to_string(100 + pictures++));
-    return waits;
+    // Of the three turning beams not before their last round: thrown out of step with them she would be hit by the next ones too.
+    return waits && (name != "ROTATINGLASER2" || (laser_turns(eyes.it) && eyes.t > 340));
 }
 void tells() {
     for (const auto& [name, its] : tale) std::printf("  %s: %d times, missed her %d times, hit her %d times and took %.0f\n", name.c_str(), its.often, its.missed, its.hit, double(its.took));
@@ -64,6 +62,7 @@ void tells() {
 
 const Part kGetsItsThings = {"what she has with her", 60, [](uint32_t since) {
     if (since > 0) return since > 30;
+    lets = std::min<size_t>(first_number / 10, std::size(kLetHit) - 1), first_number %= 10;
     for (const char* item : {"ITEM_SPIDER_BALL", "ITEM_SPACE_JUMP", "ITEM_HIGH_JUMP_BOOTS", "ITEM_SCREW_ATTACK"}) script::call("Game.SetItemAmount", {"Samus", item, 1.0f});
     for (const char* item : {"ITEM_WEAPON_MISSILE_MAX", "ITEM_WEAPON_MISSILE_CURRENT"}) script::call("Game.SetItemAmount", {"Samus", item, kMissilesHeld});
     script::call("Game.OnPrimaryGunsPropertiesChanged");   // as an item's script does: the Plasma Beam is in her hand

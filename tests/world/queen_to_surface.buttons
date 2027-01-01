@@ -158,12 +158,12 @@ l+right 8
 l+right 10
 up* stands 40
 none 10
-none eaten<700 600
 
-# Through the wall there
-none 90
-right+b 16
-none 1
+# Through the wall there. What flies about would push her down the hole that the Baby eats, so she strikes it first
+charges900 60
+none eaten<700 600
+right x>-6870 80
+none ground 40
 down 2
 none 2
 down 2
