@@ -43,6 +43,7 @@
 #include "game/world/model_component.h"
 #include "game/world/nav_mesh.h"
 #include "game/world/player_movement.h"
+#include "game/world/polygon_path.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/script_component.h"
@@ -485,7 +486,7 @@ void CAIComponent::find_path_along_ground() {
     if (m_keeps_path || action_has(*entity, "Ignore Generate Navigable Path")) return;
     m_path.clear();
     auto* const movement = dynamic_cast<CEnemyMovement*>(entity->way(Way::kEnemyMovement));
-    if (!m_own || m_own->m_follows == Follows::kNothing || m_uses_polygons || !g_nav_mesh) return;
+    if (!m_own || m_own->m_follows == Follows::kNothing || (m_uses_polygons && m_own->m_follows != Follows::kWalls) || !g_nav_mesh) return;
     const Touch* const under = ground_touch();
     if (!movement || !movement->its || !under || !under->m_collider) return;
     const Contact& ground = under->m_contact;
@@ -501,7 +502,18 @@ void CAIComponent::find_path_along_ground() {
     if (!movement->collider()) movement->find_collider();
     asked.radius = movement->half_side();
     PathEnd after, before;
-    if (!find_ground_path(*g_nav_mesh, asked, m_path, after, before)) return;
+    if (m_uses_polygons) {
+        const auto* const shape = dynamic_cast<const PolygonsShape*>(under->m_collider->m_shape.get());
+        PolygonAsked along;
+        along.outline = shape ? polygon_of(*shape, under->m_edge) : nullptr, along.edge = under->m_edge & 0xFFFF;
+        along.stands_at = {ground.m_at.x, ground.m_at.y};
+        along.half_side = asked.radius;
+        along.most_after = m_most_after, along.most_before = m_most_before;
+        along.within = point ? point->m_within.get() : nullptr;
+        if (!follow_polygon(along, m_path)) return;
+    } else if (!find_ground_path(*g_nav_mesh, asked, m_path, after, before)) {
+        return;
+    }
     m_path_is_old = false;
     m1B8 = 0;
     if (auto* const colliders = m_own->m_electric_area ? dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision)) : nullptr) {

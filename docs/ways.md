@@ -49,15 +49,24 @@ hornoads and the moheeks ask in play.
 
 The limit is 0.7 for creatures that go left and right, and -1, none, for those that go along walls and ceilings (0x2590FC).
 
+## Along a polygon
+
+A script can ask for paths of another kind (`SetNavPathPolyGenerationType`, 0x259D98): along the outline of the level's collision that the creature stands on, without the polygons of its air (`follow_polygon`, `polygon_path.h`;
+0x25A344). Only the level of Area 4 where the Diggernaut chases Samus does, for the four moheeks on her way: three go round and round a block, and one goes to and fro on a ledge.
+
+1. Without a limit it is the whole outline, closed where that is. If the spawn point has an edge of its own, which the creature doesn't leave, the path goes from where the outline meets that on the one side to where it
+   does on the other. It doesn't keep off the edge. The edge under the creature is looked at only on both sides of where it stands. An outline that meets it on one side alone ends at 0, 0; the game has none.
+2. With a limit to both sides it ends that far from where the creature stands, around corners too (0x6BEA98, 0x6BEC00). Where it meets the spawn point's edge it ends half the creature's side earlier (0x59BB60). No creature of the
+   game has both kinds: the limits of those four are -1, none.
+
 ## Not ported yet
 
 - The list of landing places at the file's end.
-- The other way to make a path along the ground, from the edges of the level's collision (0x259DC0, 0x25A344). One script of the cartridge asks for that
-  (`SetNavPathPolyGenerationType`), the fifth area's.
+- A path along the edges of the level's collision for a creature that keeps to the ground (0x259DC0), which none asks for.
 - That a creature hears when a polygon closes or opens (0x191BBC tells those who are listed by 0x5414F4 and 0x5415B0; for a creature it is 0x2BB3F8).
 - The generator.
 
 ## Tests
 
 `ways`: made-up files read, blocks broken and mended, points looked up, whole ways between drawn places, and paths along the ground from drawn places
-on walls and beside them, all through the original's own functions. `ways_real`: the same with the cartridge's 17 files, and the paths of all spawn points there whose creatures stand on the ground. `ai`: a creature that goes such a way to its path. `spawns_in_play`: a gullugg of the first level goes around a wall. `blocks`: when a block opens and closes its polygon.
+on walls and beside them, all through the original's own functions. `ways_real`: the same with the cartridge's 17 files, and the paths of all spawn points there whose creatures stand on the ground. `polygon_path`: paths along drawn outlines, with and without limits and edges, against the original's. `diggernaut_chase_in_play`: three of the four moheeks walk such paths. `ai`: a creature that goes such a way to its path. `spawns_in_play`: a gullugg of the first level goes around a wall. `blocks`: when a block opens and closes its polygon.

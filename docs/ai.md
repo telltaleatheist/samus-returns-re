@@ -371,8 +371,6 @@ The events of an action that are for the AI (41 kinds, [animation-trees.md](anim
 
 - **Of the tree:** that all choose their attacks when a tree begins (in 0x371E48, with the settings' +0x11D), what nodes hear of events, but for an action's 24 (0x371DB8). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4, and that it chooses another when it waits too long for the one it chose (0x256930, 0x259B00). Who chooses first: [attacks.md](attacks.md), "Taking turns".
-- **Paths:** a path
-  along the ground, for those who walk (0x25A344).
 - **Of its navigation:** what the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and those that are ported do nothing with it.
 - **What scripts call it for**, its next way to attack after a hit (0x257F68; those ported that attack have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
 - **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).

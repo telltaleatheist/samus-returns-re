@@ -601,6 +601,7 @@ add_library(msr_game STATIC
   src/game/world/nav_mesh.cpp
   src/game/world/nav_search.cpp
   src/game/world/ground_path.cpp
+  src/game/world/polygon_path.cpp
   src/game/world/ground_walk.cpp
   src/game/world/action_asked.cpp
   src/game/world/enemy_movement_settings.cpp
@@ -1579,6 +1580,8 @@ add_executable(gunzoo_probe EXCLUDE_FROM_ALL tests/world/gunzoo_probe.cpp)
 target_link_libraries(gunzoo_probe PRIVATE msr_game)
 add_executable(ways_probe EXCLUDE_FROM_ALL tests/world/ways_probe.cpp)
 target_link_libraries(ways_probe PRIVATE msr_game)
+add_executable(polygon_path_probe EXCLUDE_FROM_ALL tests/world/polygon_path_probe.cpp)
+target_link_libraries(polygon_path_probe PRIVATE msr_game)
 add_executable(spin_attack_probe EXCLUDE_FROM_ALL tests/world/spin_attack_probe.cpp)
 target_link_libraries(spin_attack_probe PRIVATE msr_game)
 add_executable(grapple_beam_probe EXCLUDE_FROM_ALL tests/world/grapple_beam_probe.cpp)

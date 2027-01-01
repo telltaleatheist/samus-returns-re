@@ -179,8 +179,7 @@ class CAIComponent : public CComponent {
     // Its movement stands on the ground. vtable +0x14C. @ 0x0025BC54
     virtual void on_ground_again() { m49 = m_path_is_old = true; }
     // The path along the ground where it stands, and its movement onto that. Without one the path stays old. vtable +0x10C.
-    // Left out: paths along the edges of polygons: along walls (0x0025A344), which four of the Diggernaut's chase ask for and stand still without, and on
-    // the ground (0x00259DC0), which none asks for. @ 0x002590FC
+    // Left out: along the edges of polygons for one that keeps to the ground (0x00259DC0), which none asks for. @ 0x002590FC
     virtual void find_path_along_ground();
 
     // What it stands on: its movement's, or null without one. vtable +0x114. @ 0x005A303C

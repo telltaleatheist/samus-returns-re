@@ -263,6 +263,7 @@ program("movements", **MOVEMENTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], f
 program("stands", **MOVEMENTS, arguments=["stands"], needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
 program("damage", target="damage_probe", script="tests/world/damage.py", needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("spin_attack", target="spin_attack_probe", script="tests/world/spin_attack.py", needs=["MSR_CODE_BIN"], files=["tests/world/damage.py", *MOVEMENT_FILES])
+program("polygon_path", target="polygon_path_probe", script="tests/world/polygon_path.py", needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("enemy_contacts", target="enemy_movement_probe", script="tests/world/enemy_contacts.py", needs=["MSR_CODE_BIN"], files=["tests/world/enemy_movement.py", *MOVEMENT_FILES])
 program("ground_steps", target="enemy_movement_probe", script="tests/world/ground_steps.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/enemy_movement.py", *MOVEMENT_FILES, "tests/world/enemy_contacts.py"])

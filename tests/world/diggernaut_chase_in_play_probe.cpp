@@ -1,6 +1,6 @@
 // The game itself, without a window, in Area 4, where the Diggernaut chases Samus. The scene comes and the machine goes after her; she stands still, is caught and dies, and goes on where the chase begins, with the
 // machine behind her again. Then she gets away three times, by being put ahead of it: at the two safe points it leaves her and the music calms down, and where the next stage begins it comes back, the other way
-// round and faster the farther she is. The end's scene shows it get stuck and lose a sphere; the level is that of after the chase then, with two tanks elsewhere. She breaks the sphere, takes the Space Jump and jumps
+// round and faster the farther she is. On both ways moheeks walk along what they stand on. The end's scene shows it get stuck and lose a sphere; the level is that of after the chase then, with two tanks elsewhere. She breaks the sphere, takes the Space Jump and jumps
 // again in the air. The test keeps her energy while she isn't to be caught. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "new_item_page.h"
 #include "used_in_play.h"
@@ -13,10 +13,13 @@
 #include "game/world/cutscene.h"
 #include "game/world/diggernaut_chase.h"
 #include "game/world/level_music.h"
+#include "game/world/moheek_ai.h"
+#include "game/world/spawn_point.h"
 
 namespace {
 
 using Machine = CManicMinerBotHiddenMovement;
+constexpr uint32_t kWalked = 430;                    // until then the moheeks on the way are looked at
 constexpr const char *kLevel = "s050_area5", *kSphere = "LE_PowerUp_SpaceJump";
 
 const CEntity* machine() {
@@ -57,6 +60,27 @@ void fire(bool held) {
     SDL_PushEvent(&key);
 }
 float from_x = 0;                                    // where the machine was
+
+// A moheek of the way, whose path goes along what it stands on.
+struct Walker {
+    const char* name;
+    float turned = 0, last = 0, least = 20000, most = -20000;
+    uint32_t steps = 0, back = 0;
+
+    void step() {
+        for (const CEntity* const each : game_entities().m_stepped.m_entities) {
+            const CSpawnPointComponent* const point = each && !each->is_going && dynamic_cast<const CMoheekAIComponent*>(each->way(Way::kAI)) ? point_of(*each) : nullptr;
+            if (!point || point->entity->name != StringId(name)) continue;
+            const GroundPath& path = static_cast<const CMoheekAIComponent*>(each->way(Way::kAI))->m_path;
+            if (path.lines() == 0) return;
+            const Vector2 a = path.line(0).from, b = path.line(path.lines() / 2).from;
+            const Vector3 its = each->place.place();
+            const float now = path.m_closed ? std::atan2(its.y - (a.y + b.y) / 2, its.x - (a.x + b.x) / 2) : its.x;
+            if (steps++) turned += path.m_closed ? std::remainder(now - last, 6.2831853f) : 0, back += now < last;
+            last = now, least = std::min(least, its.x), most = std::max(most, its.x);
+        }
+    }
+};
 
 const std::vector<Part> kParts = {
     {"the level", 900, [](uint32_t since) {
@@ -99,9 +123,14 @@ const std::vector<Part> kParts = {
         if (since == 5) near = machine()->place.place().x;
         if (since == 15) near = machine()->place.place().x - near, put_down(9000, -5000), far = machine()->place.place().x;
         if (since == 25) far = machine()->place.place().x - far, check(far > near * 1.5f, "it goes the faster the farther she is");
-        if (since == 30) put_down(10008, -5700);
-        if (since == 45) check(chase()->m_player_is_safe && !chase()->m_chases && !is_music_of(sound::MusicState::kCombat) && !is_in_picture(), "at the safe point camera and music are the usual ones again");
-        if (since < 60 || chase()->m_stage >= 0) return false;
+        static Walker walks{"SP_Moheek_004"};
+        if (since == 30) put_down(8620, -4980);
+        if (since > 30 && since < kWalked) walks.step();
+        if (since == 90 || since == 140) save("walks_" + std::to_string(since));
+        if (since == kWalked) check(walks.least < 8400 && walks.most > 8700 && walks.back > 50, "a moheek on the way goes to and fro on its ledge");
+        if (since == kWalked) put_down(10008, -5700);
+        if (since == kWalked + 15) check(chase()->m_player_is_safe && !chase()->m_chases && !is_music_of(sound::MusicState::kCombat) && !is_in_picture(), "at the safe point camera and music are the usual ones again");
+        if (since < kWalked + 30 || chase()->m_stage >= 0) return false;
         check(!life().is_dead() && machine()->place.place().x > 11000, "it goes to its way's end without her");
         save("safe");
         return true;
@@ -115,8 +144,13 @@ const std::vector<Part> kParts = {
             put_down(9000, -7300);
         }
         if (since == 26) check(machine()->place.place().x < from_x - 200 && drill().most.x > at().x, "to the left"), save("second");
-        if (since == 30) put_down(-2992, -7400);
-        if (since < 60 || chase()->m_stage >= 0) return false;
+        static Walker walks[] = {{"SP_Moheek_002"}, {"SP_Moheek_003"}};
+        if (since == 30) put_down(-900, -6300);
+        if (since > 30 && since < kWalked)
+            for (Walker& each : walks) each.step();
+        if (since == 80 || since == 130) save("round_" + std::to_string(since));
+        if (since == kWalked) check(std::fabs(walks[0].turned) > 6.2f && std::fabs(walks[1].turned) > 6.2f, "two moheeks on the way go round their blocks"), put_down(-2992, -7400);
+        if (since < kWalked + 30 || chase()->m_stage >= 0) return false;
         check(!life().is_dead() && machine()->place.place().x < -2000, "there it leaves her, too");
         return true;
     }},
@@ -193,4 +227,4 @@ void each_step() {}
 
 }  // namespace
 
-int main() { return play("diggernaut-chase", 6500, 18); }
+int main() { return play("diggernaut-chase", 7300, 20); }
