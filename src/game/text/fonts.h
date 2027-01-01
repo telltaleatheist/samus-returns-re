@@ -41,9 +41,11 @@ class Fonts {
         std::unique_ptr<Font> font;
     };
     const Font* load(int stage, const std::string& file);        // 0x44C8F0
+    const SheetWithShapes* with_shapes(const resource::FontFile& font);
 
     resource::ResourceManager* resources_;
     std::unordered_map<std::string, Named> names_;                           // +0x164
+    std::unordered_map<const game::Texture*, std::unique_ptr<SheetWithShapes>> sheets_;   // ours alone, by the texture that each is a copy of
     std::array<std::unordered_map<std::string, Loaded>, kStages> loaded_;    // +0x88, by file
 };
 

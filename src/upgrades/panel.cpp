@@ -97,7 +97,7 @@ void Panel::add_text(const text::Font& font, std::u16string_view text, float mid
         const auto* const its = font.glyph(font.glyph_of(each));
         if (!its) continue;
         const SpriteFrame part{its->u, its->v, its->width / float(font.texture_width()), its->height / float(font.texture_height())};
-        const bool is_picture = each >= 0x2600 && each < 0x2700;
+        const bool is_picture = (each >= 0x2600 && each < 0x2700) || (each >= text::kShapes && each < text::kShapes + text::kShapeCount);
         if (is_picture) std::swap(indices_, of_pictures_);
         add(pen + its->x * scale, top + (font.base() - its->y) * scale, its->width * scale, its->height * scale, part, color);
         if (is_picture) std::swap(indices_, of_pictures_);

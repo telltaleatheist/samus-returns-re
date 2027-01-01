@@ -15,6 +15,7 @@
 #include "game/engine/game_object.h"
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
+#include "game/text/button_shapes.h"
 #include "game/text/button_signs.h"
 #include "platform/input/button_names.h"
 #include "platform/input/pc_input.h"
@@ -759,6 +760,29 @@ void buttons_have_names(const char* table) {
             CHECK(sign(kInputA, plays).empty() && sign(kInputB, plays).empty() && sign(kInputX, plays).empty() && sign(kInputY, plays).empty() && sign(kInputR, plays).empty());   // as on the console
             CHECK(button_sign(kBall, settings, plays, strings) == "ZL" && button_sign(kSuperMissile, settings, plays, strings) == "ZR");
             CHECK(button_name(kMapToSamus, settings, plays, strings) == "Left Stick Click");
+        }
+        SDL_DetachVirtualJoystick(id);
+    }
+    for (SDL_Event event; SDL_PollEvent(&event);) input.handle_event(event);
+    {   // a PS5 gamepad's numbers: words until the menus' font has the four shapes, then a character of ours for each
+        SDL_VirtualJoystickDesc what;
+        SDL_INIT_INTERFACE(&what);
+        what.type = SDL_JOYSTICK_TYPE_GAMEPAD, what.vendor_id = 0x054C, what.product_id = 0x0CE6, what.naxes = SDL_GAMEPAD_AXIS_COUNT, what.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+        const SDL_JoystickID id = SDL_AttachVirtualJoystick(&what);
+        for (SDL_Event event; SDL_PollEvent(&event);) input.handle_event(event);
+        SDL_Gamepad* const plays = input.playing();
+        CHECK(plays && SDL_GetGamepadType(plays) == SDL_GAMEPAD_TYPE_PS5);
+        if (plays) {
+            const struct { uint64_t input; const char *shape, *sign, *name; } four[] = {{kInputA, "\uE041", "Cir", "Circle"}, {kInputB, "\uE040", "Crs", "Cross"}, {kInputX, "\uE043", "Tri", "Triangle"}, {kInputY, "\uE042", "Sq", "Square"}};
+            for (const auto& each : four) {
+                CHECK(sign(each.input, plays) == each.sign && name(each.input, plays) == each.name);
+                text::g_has_shapes = true;
+                CHECK(sign(each.input, plays) == each.shape && name(each.input, plays) == each.shape);
+                text::g_has_shapes = false;
+            }
+            text::g_has_shapes = true;
+            CHECK(sign(kInputL, plays) == "L1" && name(kInputL, plays) == "Left Shoulder" && sign(kInputA, nullptr) == "[L]");
+            text::g_has_shapes = false;
         }
         SDL_DetachVirtualJoystick(id);
     }

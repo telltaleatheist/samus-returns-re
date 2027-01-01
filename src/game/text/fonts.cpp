@@ -3,11 +3,14 @@
 #include <algorithm>
 #include <utility>
 
+#include "game/text/button_signs.h"
+
 namespace msr::text {
 
 Fonts* g_fonts = nullptr;
 
 Fonts::~Fonts() {
+    g_has_shapes = false;
     for (auto& stage : loaded_)
         for (auto& [file, loaded] : stage) {
             loaded.font.reset();
@@ -19,6 +22,10 @@ void Fonts::name(const std::string& name, const Named& font) {
     names_.insert_or_assign(name, font);
     for (int stage = 0; stage < kStages; ++stage)
         load(stage, font.file);
+    if (name == "digital_medium") {
+        const Font* const its = get(0, name);
+        g_has_shapes = its && its->has_shapes();
+    }
 }
 
 const Fonts::Named* Fonts::named(const std::string& name) const {
@@ -45,8 +52,15 @@ const Font* Fonts::load(int stage, const std::string& file) {
     if (!resource)   // FIX (A): the original goes on to hand the scene a font at null
         return nullptr;
     const auto* const graphics = dynamic_cast<const resource::GraphicsResource*>(resource);
-    auto font = std::make_unique<Font>(graphics ? graphics->font_file() : nullptr);
+    const resource::FontFile* const its = graphics ? graphics->font_file() : nullptr;
+    auto font = std::make_unique<Font>(its, its && g_button_sign ? with_shapes(*its) : nullptr);   // FIX (A)
     return here.emplace(file, Loaded{resource, std::move(font)}).first->second.font.get();
+}
+
+const SheetWithShapes* Fonts::with_shapes(const resource::FontFile& font) {
+    std::unique_ptr<SheetWithShapes>& sheet = sheets_[font.texture()];
+    if (!sheet) sheet = std::make_unique<SheetWithShapes>(font);
+    return sheet.get();
 }
 
 }  // namespace msr::text

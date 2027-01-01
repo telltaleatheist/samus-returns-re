@@ -120,7 +120,7 @@ number and left out of the list. How they become the console's input: docs/input
 - **Back with the top button or START** is the setup page's or ends the program (below), so don't use them for a control. Nor is back good as the second button: alone it reaches the game only when it is let go, so it can't be held.
 
 **In the game's messages** a button of the 3DS is named as the player's own (`src/platform/input/button_names.h`): the first in its list, of the gamepad if one is connected, or else the key. A face button has the
-name that is printed on it where SDL knows it, and otherwise its place. The short names of the shoulders and triggers go by the gamepad's maker, LB and LT or L1 and L2; with another maker they are an Xbox gamepad's if its lowest face button is A, and else L and ZL. Two buttons together are named as "X + Y". The names are rows of the table of texts, `button.…`; a key has SDL's name. Where a menu has a picture of a button, a shorter sign stands: [menus.md](menus.md), "Buttons". Both change when a controller is connected or taken away.
+name that is printed on it where SDL knows it, and otherwise its place. On a PlayStation gamepad it is the sign itself, drawn by us. The short names of the shoulders and triggers go by the gamepad's maker, LB and LT or L1 and L2; with another maker they are an Xbox gamepad's if its lowest face button is A, and else L and ZL. Two buttons together are named as "X + Y". The names are rows of the table of texts, `button.…`; a key has SDL's name. Where a menu has a picture of a button, a shorter sign stands: [menus.md](menus.md), "Buttons". Both change when a controller is connected or taken away.
 
 ## The setup page
 

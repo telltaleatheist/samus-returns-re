@@ -51,6 +51,15 @@ A button of the 3DS is one character in a text, and the font `mlsix14` (which is
 
 The other three fonts of that family stop before these. Ours puts the name of the player's own button in their place (`src/game/text/button_signs.h`) as a label lays its text out: 23 of the English texts have such signs, among them those that say what an ability does. A sign stays when the player's button has that letter. Two texts have a picture of a button instead, `@[A_ALT]` in the title's line and `@[START]` in the one about skipping a cutscene, and get the name in the same way. Pictures of buttons: [menus.md](menus.md), "Buttons".
 
+### The four shapes
+
+The font has no cross, circle, square or triangle. Ours draws them (`src/game/text/button_shapes.h`), once the program has told the buttons' signs (`text::g_button_sign`); without that, as in the comparisons, every font is the original's.
+
+- The four fonts share one texture, whose lower right corner is empty. A copy of it, made as the game runs, gets the four there: the light disc of the font's own A and B, as large as those, with the shape in gray. They are worked out from lines and a circle, and come from no picture or font.
+- Each is one character, 0xE040 to 0xE043, after those of our own texts' buttons. The game's texts have none of these, and every font of the menus knows them.
+- `button_sign` and `button_name` give that character for a button that SDL knows by one of the four signs, so they are in the menus, messages, lessons and the whole map's lines alike. Should the corner not be empty, no font has them, and the words of `button.short.…` and `button.…` stay, such as Crs and Cross.
+- The page that sets up the controls has the letters and the button names of the setup kit, not of the game's font, and shows none of these signs.
+
 ## Texts of ours
 
 Five of the game's texts are about the touch screen in every language. Four of them say how to use what Samus has just got: the Super Missiles, the Morph Ball, the Ice Beam and the Grapple Beam. For these ours has lines of its own, with the buttons that the player uses for it (one-view.md has the list of what each touch did). The help for the pins isn't replaced, as ours doesn't show it. Two more speak of amiibo, and have words about the gift bags in ours ([gift-bags.md](gift-bags.md), "In place of amiibo").

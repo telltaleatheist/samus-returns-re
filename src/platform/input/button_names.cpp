@@ -3,6 +3,7 @@
 #include <string_view>
 
 #include "game/input/inputs.h"
+#include "game/text/button_shapes.h"
 #include "platform/input/pc_input.h"
 
 namespace msr {
@@ -32,6 +33,22 @@ const char* label_of(SDL_Gamepad* gamepad, int source) {
     }
 }
 
+// The sign itself, as a character that the menus' font has. Empty: no such sign, or no such font.
+std::string shape_of(SDL_Gamepad* gamepad, int source) {
+    if (!text::g_has_shapes || source >= SDL_GAMEPAD_BUTTON_COUNT) return {};
+    const auto of = [](text::Shape shape) {
+        char utf8[4];
+        return std::string(utf8, SDL_UCS4ToUTF8(text::kShapes + shape, utf8));
+    };
+    switch (SDL_GetGamepadButtonLabel(gamepad, static_cast<SDL_GamepadButton>(source))) {
+        case SDL_GAMEPAD_BUTTON_LABEL_CROSS: return of(text::kCross);
+        case SDL_GAMEPAD_BUTTON_LABEL_CIRCLE: return of(text::kCircle);
+        case SDL_GAMEPAD_BUTTON_LABEL_SQUARE: return of(text::kSquare);
+        case SDL_GAMEPAD_BUTTON_LABEL_TRIANGLE: return of(text::kTriangle);
+        default: return {};
+    }
+}
+
 // The row's text, or nothing when there is no such row.
 std::string row(const Strings& strings, const std::string& key, const std::string& name = {}) {
     std::string text = strings.text({key, {{"key", name}}});
@@ -42,6 +59,7 @@ std::string name_on(SDL_Gamepad* gamepad, const std::string& button, const Strin
     if (GamepadInput two; read_gamepad_input(button, &two) && !two.held.empty())
         return strings.text({"button.two", {{"held", name_on(gamepad, two.held, strings)}, {"pressed", name_on(gamepad, two.pressed, strings)}}});
     const int source = gamepad_source(button);
+    if (std::string shape = shape_of(gamepad, source); !shape.empty()) return shape;
     if (const char* const label = label_of(gamepad, source)) return strings.text({label, {}});
     for (const char* const place : {"south", "east", "west", "north"})
         if (gamepad_source(place) == source) return strings.text({std::string("button.") + place, {}});
@@ -67,6 +85,7 @@ std::string short_name_on(SDL_Gamepad* gamepad, const std::string& button, const
     if (GamepadInput two; read_gamepad_input(button, &two) && !two.held.empty())
         return strings.text({two_are, {{"held", short_name_on(gamepad, two.held, strings, two_are)}, {"pressed", short_name_on(gamepad, two.pressed, strings, two_are)}}});
     const int source = gamepad_source(button);
+    if (std::string shape = shape_of(gamepad, source); !shape.empty()) return shape;
     if (const char* const label = label_of(gamepad, source)) {
         const std::string found = row(strings, std::string(label).replace(0, 6, "button.short"));
         return found.empty() ? strings.text({label, {}}) : found;

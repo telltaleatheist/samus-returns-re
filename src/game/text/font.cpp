@@ -4,7 +4,7 @@
 
 namespace msr::text {
 
-Font::Font(const resource::FontFile* file) : file_(file) {
+Font::Font(const resource::FontFile* file, const SheetWithShapes* shapes) : file_(file) {
     if (!file)
         return;
     const float width = static_cast<float>(file->texture_width()), height = static_cast<float>(file->texture_height());
@@ -22,6 +22,12 @@ Font::Font(const resource::FontFile* file) : file_(file) {
     }
     if (file->line_height() > 0)
         line_height_ = static_cast<uint16_t>(file->line_height());
+    if (!shapes || !shapes->texture())
+        return;
+    shapes_ = shapes, first_shape_ = static_cast<uint32_t>(glyphs_.size());
+    for (const resource::FontFile::Glyph& from : shapes->glyphs())
+        glyphs_.push_back({static_cast<float>(from.width), static_cast<float>(from.height), static_cast<float>(from.u) / width,
+                           static_cast<float>(from.v) / height, static_cast<float>(from.x), static_cast<float>(from.y), static_cast<float>(from.advance)});
 }
 
 uint32_t Font::width_of(char16_t character) const {

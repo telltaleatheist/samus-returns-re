@@ -69,7 +69,7 @@ std::vector<text::Texts::CreditsLine> the_names;
 
 // --- the fonts' measures, made up ---
 namespace msr::text {
-Font::Font(const resource::FontFile* file) : file_(file) { line_height_ = 13; }
+Font::Font(const resource::FontFile* file, const SheetWithShapes*) : file_(file) { line_height_ = 13; }
 uint32_t Font::width_of(char16_t c) const { return 3 + c % 9; }
 uint32_t Font::bottom_of(char16_t c) const { return 11 + c % 3; }
 Fonts* g_fonts;

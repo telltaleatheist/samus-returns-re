@@ -2,6 +2,8 @@
 // Then the damaged one is opened and erased, by a made-up gamepad and touches. The second is opened, and damaged while its screen is on: Continue
 // leads back to the files, which show it so. The third is opened, and another save takes its place: the same, with that one's energy. Then it is copied onto
 // the first, at first in a folder that can't be written to, and onto the second. The dump is MSR_DUMP's.
+#include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -9,7 +11,9 @@
 #include <iterator>
 #include <map>
 #include <random>
+#include <set>
 #include <string>
+#include <vector>
 
 #include "app/run_game.h"
 #include "game/engine/blackboard.h"
@@ -24,8 +28,11 @@
 #include "game/menus/sprite.h"
 #include "game/reflection/class.h"
 #include "game/tunables/balance_file.h"
+#include "game/text/button_shapes.h"
 #include "game/text/button_signs.h"
+#include "game/text/fonts.h"
 #include "platform/fs/storages.h"
+#include "platform/gfx/texture_decoder.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -253,8 +260,36 @@ std::u16string sign_of(uint64_t input, bool with_pad) {
     return input == kInputA ? u"B" : input == kInputB ? u"A" : input == kInputX ? u"Y" : input == kInputY ? u"X" : u"";
 }
 
+// The four shapes of a PlayStation gamepad: in every font, each its own picture, and nothing else of the texture is changed.
+void look_at_shapes() {
+    const auto pixels = [](const Texture& of) { return gfx::decode_texture(chip_texture_format(of.m_format), of.m_width, of.m_height, of.m_texels); };
+    bool in_all = text::g_has_shapes;
+    for (const char* const name : {"digital_small", "digital_medium", "digital_hefty", "digital_big"}) in_all &= text::g_fonts->get(0, name) && text::g_fonts->get(0, name)->has_shapes();
+    check(in_all, "every font of the menus has the four shapes");
+    const text::Font* const font = text::g_fonts->get(0, "digital_medium");
+    if (!in_all) return;
+    const Texture &ours = *font->texture(), &its = *font->file()->texture();
+    const std::vector<uint8_t> now = pixels(ours), before = pixels(its);
+    std::set<std::vector<uint8_t>> pictures;
+    std::vector<bool> is_shape(size_t(ours.m_width) * ours.m_height);
+    for (int each = 0; each < text::kShapeCount; ++each) {
+        const auto& at = *font->glyph(font->glyph_of(char16_t(text::kShapes + each)));
+        std::vector<uint8_t> picture;
+        for (int y = 0; y < int(at.height); ++y)
+            for (int x = 0; x < int(at.width); ++x) {
+                const size_t pixel = size_t(std::lround(at.v * float(ours.m_height)) + y) * ours.m_width + size_t(std::lround(at.u * float(ours.m_width)) + x);
+                is_shape[pixel] = true, picture.insert(picture.end(), &now[pixel * 4], &now[pixel * 4] + 4);
+            }
+        pictures.insert(picture);
+    }
+    bool same = now.size() == before.size();
+    for (size_t i = 0; same && i < now.size(); ++i) same = is_shape[i / 4] || now[i] == before[i];
+    check(pictures.size() == text::kShapeCount && same, "they are four pictures, and the font's other pixels are as they were");
+}
+
 // What stands in the place of the pictures of buttons, before the gamepad goes and after.
 void look_at_signs(uint32_t frame) {
+    if (frame == kSteps - 6) look_at_shapes();
     if (frame != kSteps - 6 && frame != kSteps - 3) return;
     auto* const mode = static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")));
     const auto* const menu = mode ? static_cast<const CLowerScreenMenu*>(mode->m_menu.get()) : nullptr;
@@ -318,7 +353,7 @@ int main() {
         text::g_button_sign = {};
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 27;
+    constexpr int kChecks = 29;
     std::printf("%d right, %d wrong\n", right, wrong);
     return right == kChecks && !wrong ? 0 : 1;
 }

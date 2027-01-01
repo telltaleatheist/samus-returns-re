@@ -196,7 +196,7 @@ button.short.south,"The button.short.* and button.key.* rows stand in the place 
 button.short.east,"The one on the right of the same four.",Rgt
 button.short.west,"The one on the left of the same four.",Lft
 button.short.north,"The highest of the same four.",Top
-button.short.cross,"The button with this sign on it, on a PlayStation gamepad. So are the next three.",Crs
+button.short.cross,"The button with this sign on it, on a PlayStation gamepad. So are the next three. Shown only if the sign itself can't be.",Crs
 button.short.circle,,Cir
 button.short.square,,Sq
 button.short.triangle,,Tri
