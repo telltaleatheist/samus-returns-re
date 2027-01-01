@@ -53,6 +53,7 @@ program("alpha_dies_enough", target="alpha_dies_probe", arguments=["enough"], ne
 program("gamma_in_play", target="gamma_in_play_probe", needs=["MSR_DUMP"])
 program("gamma_in_play_other", target="gamma_in_play_probe", arguments=["2"], needs=["MSR_DUMP"])
 program("gamma_in_play_third", target="gamma_in_play_probe", arguments=["3"], needs=["MSR_DUMP"])
+program("gamma_in_play_frozen_in_lightning", target="gamma_in_play_probe", arguments=["0", "lightning"], needs=["MSR_DUMP"])
 program("gamma_attacks_in_play", target="gamma_attacks_in_play_probe", needs=["MSR_DUMP"])
 program("gamma_lightning_in_play", target="gamma_lightning_in_play_probe", needs=["MSR_DUMP"])
 program("arachnus_in_play", target="arachnus_in_play_probe", needs=["MSR_DUMP"])

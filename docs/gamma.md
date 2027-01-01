@@ -62,7 +62,7 @@ One that hits it in the air throws it (in 0x3141A8), as [an Alpha](alpha.md): wi
 
 ## Ice
 
-A charged ice beam at its core, not in the Screw Attack, freezes it (0x3107FC). It falls to the ground if it flew, is colored, and has other actions for walking. The time of 20 seconds starts anew with each such shot. It thaws (0x310578):
+A charged ice beam at its core, not in the Screw Attack, freezes it (0x3107FC). It falls to the ground if it flew, is colored, and has other actions for walking. An attack that it has begun on the ground goes on under the ice, unless its action names another for that ("Gamma Tweak Frozen Action", 0x310A08): so the electric floor still hurts Samus. If that kills her, its ice stands still with everything else, half a second later ([checkpoints.md](checkpoints.md), "After her death"). The time of 20 seconds starts anew with each such shot. It thaws (0x310578):
 
 - when that time is over, or at once after Samus has hung from the Grapple Beam for longer than 5 seconds: 1 second later;
 - in one of four cases where it would flee (0x3135B0): 0.1 seconds later. In the others it flees and thaws where that ends, 3 seconds later. It would after 500 of damage in ice, when Samus is near by with no floor of the level's list under her for 2 seconds, when both have been over the same floor for 2 seconds and it couldn't get to her, or after 3 to 5 seconds and an attack.

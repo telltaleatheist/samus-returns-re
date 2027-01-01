@@ -8,6 +8,7 @@
 
 #include "crt/random.h"
 #include "game/camera/animated_camera.h"
+#include "game/engine/game_modes.h"
 #include "game/menus/ingame_menu.h"
 #include "game/world/action_tags.h"
 #include "game/world/blocks.h"
@@ -58,6 +59,7 @@ void a_block_breaks(const Gamma& it) {
 }
 
 int drawn_before = 0;                                // so many random numbers are drawn before the fight, which makes it another one
+bool in_lightning = false;                           // it is frozen as it begins to make the floor electric, which goes on under the ice
 
 const Part kParts[] = {
     {"the fight begins", 400, [](uint32_t since) {
@@ -119,6 +121,7 @@ const Part kParts[] = {
         check(true, "it comes near her on the ground");
         return true;
     }},
+    {"its lightning", 2400, [](uint32_t) { return !in_lightning || plays_action(*gamma().own, "attackdischargeinit"); }},
     {"it is frozen", 100, [](uint32_t since) {
         const Gamma it = gamma();
         if (since == 0) {
@@ -133,8 +136,11 @@ const Part kParts[] = {
     {"it thaws", 1200, [](uint32_t since) {
         const Gamma it = gamma();
         if (since == 0) stands_at(her(), it.at().x + (it.at().x < -4800 ? 450.0f : -450.0f), -4600);   // out of its way: it doesn't thaw while it touches her
-        life_of(her())->m_cannot_be_hurt = false;    // so that its touch throws her out of its way, as it doesn't thaw meanwhile
+        // Its touch may hurt her and so throws her out of its way, as it doesn't thaw meanwhile. Its attacks may not: one on the floor takes all that she has here, and after her death everything stands still, its ice too.
+        const Action* const plays = animation_of(*it.own)->action_in("FullBody");
+        life_of(her())->m_cannot_be_hurt = plays && std::strncmp(plays->name.c_str(), "attack", 6) == 0;
         life_of(her())->set_life(life_of(her())->most(), false);
+        if (static_cast<const IngameMode*>(g_game->m_mode)->m_end) return check(false, "she lives until it thaws"), true;
         if (it.ai->m_is_frozen) return false;
         check(it.ai->m_core_is_protected && (it.moves->is_flying() ? it.ai->m_protects_core || it.ai->m_core_protected_for > 0 : it.ai->m_core_protected_for > 0), "it thaws, and its core is protected for a moment");
         return true;
@@ -196,6 +202,7 @@ const std::span<const Part> parts = kParts;
 
 int main(int count, char** arguments) {
     drawn_before = count > 1 ? std::atoi(arguments[1]) : 0;
+    in_lightning = count > 2 && std::strcmp(arguments[2], "lightning") == 0;
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
     return play(5400, 30);
 }
