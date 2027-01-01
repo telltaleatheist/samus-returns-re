@@ -32,6 +32,7 @@
 #include "game/world/boss_checkpoints.h"
 #include "game/world/door_life.h"
 #include "game/world/enemy_movement.h"
+#include "game/world/dna_taking.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/grab_component.h"
@@ -207,6 +208,8 @@ int main() {
         Moves moves, hers;
         CEnemyLifeComponent her_life;
         CInputComponent input;
+        CCharClassComponent takes_settings;
+        CADNScannerUserComponent takes;
         Seen seen;
         CGrabComponent holds;                        // nothing holds it
         Door doors[3];
@@ -234,6 +237,9 @@ int main() {
             now->entity.ways[size_t(Way::kModelUpdater)] = &now->seen, now->entity.ways[size_t(Way::kAnimation)] = &now->animation;
             now->entity.ways[size_t(Way::kAudio)] = &sounds;
             now->holds.entity = &now->entity, now->entity.ways[size_t(Way::kGrab)] = &now->holds;
+            now->takes_settings.name = StringId("ADNSCANNERUSER"), now->takes.settings = &now->takes_settings;
+            now->takes.m_state = CADNScannerUserComponent::State::kIdle;
+            player.parts.clear(), player.parts.append(&now->takes);
             now->hers.entity = &player, player.ways[size_t(Way::kMovement)] = &now->hers;
             now->her_life.entity = now->input.entity = &player, now->her_life.m_state = CLifeComponent::State::kNew, now->her_life.m_life = 99;
             player.ways[size_t(Way::kLife)] = &now->her_life, player.ways[size_t(Way::kInput)] = &now->input;
@@ -266,6 +272,8 @@ int main() {
             put(now->entity, now->moves, own, {x, y, words.real()});
             put(player, now->hers, there, {0, 0, 0});
             game_entities().m_player = target ? EntityHandle(&player) : EntityHandle();
+        } else if (what == "takes") {
+            now->takes.m_state = CADNScannerUserComponent::State(words.next());
         } else if (what == "sizes") {
             now->entity.mCC.x = words.real(), now->entity.mCC.y = words.real(), now->entity.mCC.z = words.real(), now->entity.mD8 = words.real();
             now->settings.m_fight_box.x = words.real(), now->settings.m_fight_box.y = words.real(), now->settings.m_fight_box.z = words.real();

@@ -25,6 +25,7 @@
 #include "game/world/ball_movement.h"
 #include "game/world/boss_checkpoints.h"
 #include "game/world/component.h"
+#include "game/world/dna_taking.h"
 #include "game/world/door_life.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -296,7 +297,13 @@ void CBossAIComponent::unlock_doors() {
         if (CDoorLifeComponent* const door = door_of(each.m_door); door && (dead || !each.m_until_death)) door->unlock();
 }
 
-// Left out: that nothing is recovered while Samus scans for DNA (in 0x002E8EAC).
+// She takes DNA from another one: then this one's music and what it recovers wait. In 0x002E8EAC
+static bool she_takes_dna() {
+    const CEntity* const she = game_entities().m_player.get();
+    const CADNScannerUserComponent* const takes = she ? dna_taking_of(*she) : nullptr;
+    return takes && takes->m_state != CADNScannerUserComponent::State::kIdle;
+}
+
 void CBossAIComponent::look_for_player(float delta) {
     const CEntity* const target = target_of(*entity);
     m_target_inside = target && is_inside_spawn_shape(*target, false) && is_inside_spawn_shape(*entity, false);
@@ -305,7 +312,7 @@ void CBossAIComponent::look_for_player(float delta) {
         m_target_outside_for = 0;
         m_target_inside_ever = canonical(m_target_inside_ever + delta);
         m_target_inside_for = canonical(before + delta);
-        if (before == 0) recover();
+        if (before == 0 && !she_takes_dna()) recover();
         return;
     }
     m_target_outside_for = canonical(m_target_outside_for + delta);

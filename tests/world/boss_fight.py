@@ -140,6 +140,12 @@ class Original(alpha_ai.Original):
                     "out of view": 0, "inside": {entity: 1, self.hers: 1}, "life board": {}, "target": 0, "sections": {}, "parts": {}})
         now["first"] = now["other camera"]
         self.doors, now["doors"], now["is"] = [], {}, dict(now["is"])
+        self.takes = room(0x250)
+        guest.new_name(0x707D78, b"ADNSCANNERUSER")
+        now["parts"][self.hers, "ADNSCANNERUSER"] = self.takes
+        now["is"][self.takes] = (0x77B56C,)
+        guest.put(self.takes + 0x38, state := room(0x10))
+        guest.put(state + 8, 1)
         guest.call(0x120474)
         door_class = uc.reg_read(guest.R[0])
         for name in DOORS:
@@ -216,6 +222,7 @@ class Original(alpha_ai.Original):
         if what == "around":
             target, there, own, out_of_view, tags, state, told, time, recovers, in_view, group, x, y, z = given
             now.update({"target": self.hers if target else 0, "inside": {entity: own, self.hers: there}, "out of view": out_of_view})
+            guest.put(guest.GAME + 0xF0, self.handle(self.hers) if target else 0)
             now["tags"][0].clear()
             now["tags"][0].update(each for i, each in enumerate(("Ignore Boss Camera", "Force Boss Camera", "Alpha Allow Missile Stagger", "Flying")) if tags >> i & 1)
             uc.mem_write(life + 0x51, bytes([state]))
@@ -226,6 +233,9 @@ class Original(alpha_ai.Original):
             guest.put(self.point + 0x38, self.handle(self.group) if group else 0)
             for offset, value in ((0x70, x), (0x80, y), (0x90, z)):
                 guest.put(entity + offset, value)
+        elif what == "takes":                        # what her part for taking DNA does
+            guest.put(self.takes + 0x38, state := room(0x10))
+            guest.put(state + 8, given[0])
         elif what == "sizes":
             guest.put(entity + 0xCC, *given[:4])
             guest.put(self.settings + 0x1E0, *given[4:])
@@ -347,7 +357,7 @@ def requests(rng):
     yield "cries", bits(a((0.6, 0.6, 1, 0))), bits(a((1, 1, 0.1, 0))), a((3, 3, 3, 1, 2))
     yield "camera", a(("CAM", "CAM", "CAM", "CAM", "OTHER", "-"))
     for _ in range(14):
-        what = a(("around", "step", "step", "step", "step", "step", "doors", "doors", "life", "sizes", "ask", "away", "preset", "preset", "hurt", "hurt", "board", "died", "died", "her", "file"))
+        what = a(("around", "step", "step", "step", "step", "step", "doors", "doors", "life", "sizes", "ask", "away", "preset", "preset", "hurt", "hurt", "board", "died", "died", "her", "file", "takes"))
         if what == "around":
             yield around(rng.random() < 0.6)
         elif what == "step":
@@ -362,6 +372,8 @@ def requests(rng):
             yield what, a((0, 1))
         elif what == "her":
             yield what, a((1, 1, 1, 2)), bits(a((99, 99, 0))), a((0, 1)), a((0, 1)), a((0, 1))
+        elif what == "takes":
+            yield what, a((1, 1, 2, 4, 6))
         elif what == "file":
             yield what, a(("cameras/death.bccam", "death", "cameras/other.bccam"))
             yield ("away",)

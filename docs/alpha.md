@@ -57,7 +57,7 @@ At each step (0x2E941C) the AI looks whether both, Samus and itself, are within 
 - **It is given up** when one of the two leaves the place, when it is put away (0x2E7B58), or while its action has the tag "Ignore Boss Camera". The doors are unlocked (0x32C0A4) and the level's own camera comes back.
 - `AddBossDoor` and `AddBossDoorUnlockedOnDeath` name a door (0x2E6C5C; the list +0x8D8), `AddBossCamera` the camera (+0x94C), and two more landmarks its floor and ceiling (+0x960, +0x964). A door of the second kind stays locked when the fight is given up, and opens only when the boss is dead.
 - **It recovers while she is away**, by `m_fRecoverLifeSpeed` in a second, 10 for a newborn, if that is above 0. When she leaves, its life, at least 0.15 of the most, and the time are written on the blackboard that is forgotten with the level, in the section "LIFE" (0x2E88C4). When she is back it gets that and what it has gained, by the time
-  played, and begins with the preset for it (0x2E89BC).
+  played, and begins with the preset for it (0x2E89BC). Not when she takes DNA from another one as she comes back (in 0x2E8EAC): then it keeps the life it has, and its music doesn't begin. That counts for every boss; of them only the Alphas, Gammas and Zetas recover, each by 10 a second.
 - **Its presets:** the second begins at 0.66 of its life and the third at 0.33 (0x3E5654). A creature goes on by one at a hit and at a step of its AI, never back (0x257F68); its turn to attack is given up then. Which paths it flies goes by them.
 - **It begins again** when Samus dies in it: she comes back in front of it, and it has all its life ([checkpoints.md](checkpoints.md), "Before a boss").
 
@@ -200,7 +200,6 @@ Of every boss, `src/game/world/boss_colors.cpp`. Its file says whether it shows 
 ## Not ported
 
 - **Of its death:** a newborn's message (0x496658, 0x492430); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the number 55.
-- **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC).
 - **Of a boss:** where its arena ends (0x5A0384).
 - **Of the hold:** that the camera METROID is told of it (0x337338).
 
