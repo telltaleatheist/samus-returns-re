@@ -78,7 +78,7 @@ void CHazarousPoolComponent::drain() {
     m_seconds_left = m_lasts;
     m_speed = 0;
     keep(false);
-    if (g_minimap) g_minimap->find_poison(&m_kept_as);
+    if (g_minimap) g_minimap->pool_begins_to_drain(m_kept_as);
     lock_panels({.upper = true, .map = true});
     begin_sound({.file = StringId(m_drain_sound.c_str())});
 }
@@ -113,11 +113,13 @@ void CHazarousPoolComponent::drains_on(float delta) {
     entity->place.put_at(at);
     entity->was_placed = true;
     if (m_seconds_left < 0) is_empty();
+    else if (g_minimap) g_minimap->pool_drains(m_seconds_left, m_lasts);
 }
 
 void CHazarousPoolComponent::is_empty() {
     static const StringId kGame("GAME"), kSeal("CurrentDNAMechID"), kSealLevel("CurrentDNAMechScenario"), kSealWants("CurrentDNAMechMax");
     m_is_drained = true, m_drains = false, m_seconds_left = 0;
+    if (g_minimap) g_minimap->pool_is_drained();
     script::call("CurrentScenario.OnHazarousPoolDrain", {entity->name.c_str()});
     set_there(false, true);
     g_game->m_board.set(kGame.hash(), kSeal, String(""));

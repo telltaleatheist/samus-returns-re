@@ -4,8 +4,10 @@
 #include <cstdint>
 #include <cstdio>
 #include <limits>
+#include <map>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "crt/arm_float.h"
 #include "game/engine/blackboard.h"
@@ -569,6 +571,52 @@ void Minimap::find_poison(const StringId* drained) {
     }
     if (!m_first_poison && !knows_first) m_first_poison = true;
     if (!m_first_poison && !m_second_poison && !knows_second) m_second_poison = true;
+}
+
+void Minimap::pool_begins_to_drain(const StringId& pool) {
+    const auto are_poisoned = [this] {
+        std::vector<bool> out;
+        for (const MinimapSquare& each : m_shown->m_data.m_squares) out.push_back(is_poisoned(each));
+        return out;
+    };
+    pool_is_drained();
+    if (!m_shown) return find_poison(&pool);
+    const std::vector<bool> before = are_poisoned();
+    find_poison(&pool);
+    const std::vector<bool> after = are_poisoned();
+    std::map<int32_t, std::vector<const MinimapSquare*>> going, coming;
+    for (size_t i = 0; i < before.size(); ++i)
+        if (const MinimapSquare& its = m_shown->m_data.m_squares[i]; before[i] != after[i]) (before[i] ? going : coming)[before[i] ? -its.m_row : its.m_row].push_back(&its);
+    m_pool_rows.resize(std::max(going.size(), coming.size()));
+    for (const auto& rows : {going, coming}) {
+        size_t at = 0;
+        for (const auto& [row, squares] : rows) m_pool_rows[at].insert(m_pool_rows[at].end(), squares.begin(), squares.end()), ++at;
+    }
+}
+
+// Each row has the same share of the time but for the first half second, in which nothing happens, and the last. One that she doesn't know of is passed over.
+void Minimap::pool_drains(float left, float lasts) {
+    if (!m_shown || m_pool_step >= m_pool_rows.size()) return;
+    constexpr int32_t kParts = 1000000;              // the original has 1 / rows with six digits after the point
+    const auto rows = static_cast<int32_t>(m_pool_rows.size());
+    const float each = canonical(canonical(lasts - 1) * (static_cast<float>(kParts / rows) / static_cast<float>(kParts)));
+    if (!(canonical(0.5f + canonical(each * static_cast<float>(rows - static_cast<int32_t>(m_pool_step)))) > left)) return;
+    for (const MinimapSquare* const square : m_pool_rows[m_pool_step++]) {
+        MinimapCell* const cell = m_shown->cell(square->m_column, square->m_row);
+        if (!cell || cell->m_state == 0 || cell->m_state == 4 || cell->m_state == 8) continue;
+        m_shown->update(*cell);
+        m_shown->light(*cell, 0, true);              // @ 0x004E7D78
+    }
+}
+
+void Minimap::pool_is_drained() { m_pool_rows.clear(), m_pool_step = 0; }
+
+bool Minimap::is_poisoned(const MinimapSquare& square) const {
+    const uint8_t looks = square.m_looks;
+    const bool its = !(looks & 3) && ((looks & 4 && m_first_poison) || (looks & 8 && m_second_poison));
+    for (size_t i = m_pool_step; i < m_pool_rows.size(); ++i)
+        if (std::ranges::find(m_pool_rows[i], &square) != m_pool_rows[i].end()) return !its;
+    return its;
 }
 
 // The square on the side of the hit is asked first, and if she has been there, that is all. In 0x003C6E08, and for its first half 0x00413FD4

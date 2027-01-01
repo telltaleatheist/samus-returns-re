@@ -53,8 +53,10 @@ void Minimap::show(const String& group, const StringId& level, const OpenFile& o
 }
 
 void Minimap::put_away() {
+    if (!m_wave_is_on) m_shows_pulse = false;
     if (m_shown) m_shown->end_lights(), m_wave_is_on = false, keep(g_game->m_board);
     m_shown = nullptr;
+    pool_is_drained();
     m_flashes_for = -1, m_flashing = nullptr, m_flash_ends = false;
     m_mark_flashes_for = -1, m_marked = nullptr, m_marked_in = nullptr, m_mark_ends = false;
     m_mark_column = m_mark_row = kNowhere;
@@ -75,20 +77,23 @@ MinimapScenario* Minimap::find(const StringId& level) {
     return found;
 }
 
-// --- the Scan Pulse. Left out: the faint ring that goes out from her mark (0x00508A5C, 0x0018F3F0) ---
+// --- the Scan Pulse ---
 
 void Minimap::begin_wave() {
     if (!m_shown) return;
     const auto is_inside = [](int32_t at, int32_t of) { return at > 3 && at < of - 4; };
     if (!is_inside(m_last_column, m_shown->m_data.m_columns) || !is_inside(m_last_row, m_shown->m_data.m_rows)) return;
+    m_pulse_stays = false, m_shows_pulse = true, m_pulse_seconds = 0;   // @ 0x00508A5C
     m_wave_is_on = true;
     m_shown->m_wave_clock = 1;
+    m_pulse_column = m_last_column, m_pulse_row = m_last_row;
     m_shown->send_wave(m_last_column, m_last_row);
 }
 
 void Minimap::move_wave(int32_t column, int32_t row) {
     if (!m_wave_is_on) return;
     m_shown->take_wave_back();
+    m_pulse_column = column, m_pulse_row = row;
     m_shown->send_wave(column, row);
     m_shown->settle_lit();
 }
@@ -96,19 +101,31 @@ void Minimap::move_wave(int32_t column, int32_t row) {
 void Minimap::wave_is_done() {
     if (!m_shown) return;
     m_wave_is_on = false;
+    m_pulse_stays = true;
     m_shown->keep_wave();
 }
 
 void Minimap::end_wave(bool all_lights) {
     if (!m_shown) return;
-    m_wave_is_on = false;
+    m_wave_is_on = m_shows_pulse = false;
     m_shown->m_wave_clock = -1;
     if (all_lights) m_shown->end_lights();
     else m_shown->take_wave_back();
 }
 
 void Minimap::stop_wave_clock() {
+    m_shows_pulse = false;
     if (m_shown) m_shown->m_wave_clock = -1;
+}
+
+float Minimap::pulse_alpha() const {
+    constexpr float kFull = 0.085f, kFaint = 0.025f, kTurns = 0.3f, kRate = 3.333333f, kEnds = 11.1f;
+    const float at = m_pulse_seconds;
+    const auto mix = [](float from, float to, float share) { return share >= 1 ? to : crt::canonical(crt::canonical(crt::canonical(1 - share) * from) + crt::canonical(to * share)); };
+    if (!m_shows_pulse || !(at > 0)) return 0;
+    if (at < kTurns) return mix(0, kFull, crt::canonical(at * kRate));
+    if (at > kEnds) return mix(kFull, 0, crt::canonical(crt::canonical(at - kEnds) * kRate));
+    return mix(kFull, kFaint, ease(crt::canonical(1 - there_and_back(crt::canonical(crt::canonical(at - kTurns) * kRate)))));
 }
 
 void Minimap::follow_camera(float seconds) {
@@ -163,6 +180,7 @@ void Minimap::step_flashes(float seconds) {
 // What flashes goes on in time, whether it is locked or not.
 void Minimap::step(float seconds, uint32_t level) {
     step_flashes(seconds);
+    if (m_shows_pulse) m_pulse_seconds = crt::canonical(m_pulse_seconds + seconds);
     if ((m_is_locked && !m_instead.get()) || !g_game || g_game->m_request.m_asked) return;
     if (const CEntity* const player = game_entities().m_player.get()) look_around(*player, seconds, level);
     m_instead = EntityHandle();

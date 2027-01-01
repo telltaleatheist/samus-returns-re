@@ -336,6 +336,8 @@ def read_colors():
     signs.begin()
     for initializer in (0x5FE600, 0x5ECD60):
         guest.call(initializer)
+    guest.call(0x62829C)
+    seen["from sign"] = words(signs.LIGHT_FROM_SIGN, 2)
     colors.update({at: words(at, count) for at, count in ((0x7C418C, 12), (0x797E70, 16), (0x797ED0, 8))})
 
 
@@ -344,6 +346,7 @@ def main():
     ours = Ours()
     signs.there["elsewhere"] = signs.there["map"] = guest.MEMORY + 0xF00000
     read_colors()
+    same("where the light over an ability lies", [" ".join(f"{each:x}" for each in seen["from sign"])], ours.send("light_from_sign"))
     if sys.argv[1:] == ["real"]:
         import packs
         dump = packs.RomFs(os.environ["MSR_DUMP"])

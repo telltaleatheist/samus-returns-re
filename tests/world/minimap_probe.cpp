@@ -426,6 +426,8 @@ int main() {
                 }
                 std::puts("");
             }
+        } else if (what == "light_from_sign") {
+            std::printf("%x %x\n", std::bit_cast<uint32_t>(kGlowFromSign.x), std::bit_cast<uint32_t>(kGlowFromSign.y));
         } else if (what == "mark") {
             const Color color = her_mark_color(words.real());
             const int32_t column = static_cast<int32_t>(words.next()), row = static_cast<int32_t>(words.next());
@@ -436,8 +438,9 @@ int main() {
             MinimapScenario& its = *map.m_shown;
             set_states(its, bytes_of(words.text()));
             its.m_lit.clear(), its.m_wave_clock = -1, its.m_cells_changed = false;
-            map.m_wave_is_on = false;
+            map.m_wave_is_on = map.m_shows_pulse = false;
             map.m_last_column = static_cast<int32_t>(words.next()), map.m_last_row = static_cast<int32_t>(words.next());
+            map.m_pool_step = words.next();
         } else if (what == "wave") {
             const std::string which = words.text();
             MinimapScenario& its = *map.m_shown;
@@ -445,15 +448,38 @@ int main() {
             if (which == "done") map.wave_is_done();
             if (which == "ends") map.end_wave(words.next());
             if (which == "stops") map.stop_wave_clock();
-            if (which == "steps") map.step_lights(words.real());
-            if (which == "moves") {
+            if (which == "steps") {
+                const float seconds = words.real();
+                map.step_lights(seconds);
+                map.lock(true), map.step(seconds, 0), map.lock(false);
+            }
+            if (which == "moves" || which == "walks") {       // walks: as no wave is under way
                 const int32_t column = static_cast<int32_t>(words.next()), row = static_cast<int32_t>(words.next());
-                map.move_wave(column, row);
+                if (which == "moves") map.move_wave(column, row);
                 map.m_last_column = column, map.m_last_row = row;
             }
             std::printf("wave %d %x %d %s\n", map.m_wave_is_on, std::bit_cast<uint32_t>(its.m_wave_clock), its.m_cells_changed, hex_of(states_of(its)).c_str());
+            std::printf("pulse %d", map.m_shows_pulse);
+            if (map.m_shows_pulse) {
+                const Vector2 at = pulse_place(map);
+                for (const float each : {map.m_pulse_seconds, map.pulse_alpha(), at.x, at.y}) std::printf(" %x", std::bit_cast<uint32_t>(each));
+            }
+            std::puts("");
             for (const LitSquare& each : its.m_lit)
                 std::printf("lit %d %x %d %x\n", static_cast<int>(each.m_cell - its.m_cells.data()), std::bit_cast<uint32_t>(each.m_seconds), each.m_is_steady, std::bit_cast<uint32_t>(each.m_progress));
+        } else if (what == "states") {
+            set_states(*map.m_shown, bytes_of(words.text()));
+            map.m_shown->m_lit.clear(), map.m_shown->m_wave_clock = -1;
+        } else if (what == "pool") {                         // it begins to go down, or goes on by a step, in which what is lit goes on too
+            const std::string pool = words.text();
+            if (pool != "-") map.pool_begins_to_drain(StringId(pool.c_str()));
+            const float left = words.real(), lasts = words.real(), seconds = words.real();
+            if (pool == "-") left < 0 ? map.pool_is_drained() : map.pool_drains(left, lasts), map.step_lights(seconds);
+            std::printf("step %zu of %zu, poisoned", map.m_pool_step, map.m_pool_rows.size());
+            for (size_t i = 0; i < map.m_shown->m_data.m_squares.size(); ++i)
+                if (map.is_poisoned(map.m_shown->m_data.m_squares[i])) std::printf(" %zu", i);
+            std::puts("");
+            dump_signs(map, {});
         } else if (what == "do") {
             const std::string which = words.text();
             MinimapScenario& its = *map.m_shown;

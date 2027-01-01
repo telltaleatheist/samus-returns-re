@@ -179,9 +179,9 @@ void MinimapScenario::know_scanned(MinimapCell& cell) {
     m_cells_changed = true;
 }
 
-// Left out: while a pool goes down (CMinimap +0x2B8) a square is done sooner.
+// While a pool goes down a square is done a little sooner.
 bool MinimapScenario::step_one(LitSquare& one, float seconds) {
-    constexpr float kRate = 0x1.d1745ep+0f, kFades = 0x1.19999ap-1f;   // 1 / 0.55, 0.55
+    constexpr float kRate = 0x1.d1745ep+0f, kPoolRate = 2, kFades = 0x1.19999ap-1f;   // 1 / 0.55, 2, 0.55
     MinimapCell& cell = *one.m_cell;
     const uint8_t state = cell.m_state;
     if (state >= 8) {
@@ -204,7 +204,7 @@ bool MinimapScenario::step_one(LitSquare& one, float seconds) {
     }
     one.m_seconds = crt::canonical(one.m_seconds - seconds);
     if (one.m_seconds < 0) return true;
-    one.m_progress = crt::canonical(1.0f - std::min(crt::canonical(one.m_seconds * kRate), 1.0f));
+    one.m_progress = crt::canonical(1.0f - std::min(crt::canonical(one.m_seconds * (g_minimap && g_minimap->m_pool_step > 0 ? kPoolRate : kRate)), 1.0f));
     return false;
 }
 

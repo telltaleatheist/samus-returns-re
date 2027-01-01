@@ -232,15 +232,16 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
 
     const bool hers = is_hers(*g_minimap);
     draw_ground(renderer, at, float(solid) / 100 * stays, height);
-    Panel map(at), glow(at);
+    Panel map(at), plain(at), glow(at);
     for (const MapPicture& each : map_pictures(*g_minimap, seconds_)) {
         if (each.m_is_her && !hers) continue;
         Color color = each.m_color;
         color.a *= light;
         if (!each.m_is_her) color.a *= stays;
-        (each.m_is_light ? glow : map).add(left + each.m_place.x / kMapSquare.x * square, top + each.m_place.y / kMapSquare.y * square, each.m_size.x / kMapSquare.x * square, each.m_size.y / kMapSquare.y * square, each.m_part, color);
+        (each.m_is_light ? glow : each.m_is_plain ? plain : map).add(left + each.m_place.x / kMapSquare.x * square, top + each.m_place.y / kMapSquare.y * square, each.m_size.x / kMapSquare.x * square, each.m_size.y / kMapSquare.y * square, each.m_part, color);
     }
     map.draw(renderer, texture, height);
+    plain.draw(renderer, nullptr, height);
     glow.draw(renderer, texture, height, true);
     if (choice_.is_open() && !choice_.stations().empty()) {
         const StationChoice::Station& its = choice_.chosen();

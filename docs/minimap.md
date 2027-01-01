@@ -160,6 +160,11 @@ as what is in it changes, or as a script says so. In a square that was only scan
 The two looks of an item have two more each, `...heat` and `...poison`, for a square in the heat (looks 2) and one in a pool's poison (4, and 8 for a level's second pool). Which pool is there is found
 as the map is shown and as one goes down (0x16BF5C). One that isn't shown yet for want of a player stays as it was.
 
+**A pool that goes down** (0x509054, 0x4E7D78) loses its color row by row, from the top down. In Area 4 and Area 7 the second pool takes the first one's place, and its squares get the color from the bottom up at the same time. Nothing happens in
+the first half second; the rows have the same share each of the rest but for the last half second. A square changes at the map's next step, with its items, and doesn't flash. One that she doesn't know of is passed over. The original has the squares of each
+row written out, for each of the ten pools. Ours takes them from the map: they are those whose poison differs before and after. Both come to the same squares in the same order, but for ten places that the original names and where the map has none.
+In ours this isn't seen in play so far: each pool that was looked at (Areas 1, 7 and 9) goes down in the seal's scene, in which our map is away. With the map open it was seen only as a pool was made to go down.
+
 **Who says that something changed:** a door that opens (0x32C99C, 100 to each side of its middle and 100 above), a cover that breaks (0x3C6E08; first the side of the hit, and if she has been there only that;
 0x413FD4 only that), an item that is taken (0x3AC77C) or uncovered (0x1ABD74), a seal that begins or ends (0x47813C).
 
@@ -226,10 +231,10 @@ A list has the squares that light up (+0x154), each with its seconds and whether
 
 - **As the pulse charges** (0x4E802C) the 81 squares around her are put into it, up to four away to each side, with 0.15 seconds for each square of distance, and their state goes up by 8. Nothing happens if she is within four squares of the map's edge.
 - **If she comes to another square meanwhile** (0x4E9B5C) they are taken back (0x4EB870) and sent out from there. In the original that writes past the map near its edge; ours passes over what lies outside.
-- **As the pulse goes off** (0x4E7EA8) the state goes down by 4, and now the seconds count: a square whose time is over is known as shown (bit 1), and lights up for 0.55 seconds less what it was late (0x4EF484). So the light runs outward.
+- **As the pulse goes off** (0x4E7EA8) the state goes down by 4, and now the seconds count: a square whose time is over is known as shown (bit 1), and lights up for 0.55 seconds less what it was late (0x4EF484). So the light runs outward. While a pool goes down it runs a little faster, 0.5 seconds in place of 0.55.
+- **A pale square lies over those 81** (0x508A5C, 0x508C7C, 0x18F3F0). It goes with her while the pulse charges, and stays about the square where that ended until the blocks are hidden again. It is white and very faint: within 0.3 seconds it comes to 0.085 of full, goes back and forth
+  between that and 0.025, and is gone 11.4 seconds after it began.
 - **Broken off** (0x4EB7FC) they are what they were.
-
-Left out: that squares are done sooner while a pool goes down.
 
 ## What is left
 
@@ -239,8 +244,6 @@ About 107 KB in all, by the functions' sizes; about half of them are what is des
 |---|---|---|
 | **How it moves** on the lower screen, but for the way to a square and back: its edges, and the touch | 11 | the rest of 0x506F30, 0x16B774, 0x18EFFC |
 | **The map in the pause menu** | 21 | 0x49D7E4, 0x5089BC |
-| **A faint ring** that goes out from her mark with the Scan Pulse | not measured | 0x508A5C, 0x508C7C, 0x18F3F0 |
-| **A pool that goes down:** the squares lose its color one after another, and their items its look | 28 | 0x509054, 0x4E7D78 |
 
 Also left out: the scripts' calls
 `minimap.SetScenarioSelected` and `SaveCurrentScenarioGameWithAllPreviousMapsCellsVisited` (0x245B90).
@@ -254,8 +257,10 @@ The sign of the ball that Arachnus leaves is chosen when the camera of his death
 - **`minimap_real`:** the same with the nine maps of the player's dump.
 - **`minimap_signs`:** about 180 made-up maps with a made-up blackboard and inventory, shown by both, and then all that can happen to their signs: squares seen and updated, doors, covers, items, blocks, seals, pools and the scripts. After each
   every sign, every way and the blackboard are compared. **`minimap_signs_real`:** the same with the nine maps of the player's dump.
+- **`minimap_pool`:** each of the ten pools goes down twice on the maps of the player's dump, step by step, in 2 to 12 seconds, with what she knows of the map made up: which squares have its color after each step, and with each row what every sign shows.
+- **`minimap_wave`:** the Scan Pulse on made-up maps, step by step: what every square's state is, how it lights up, and the pale square's place, size and alpha.
 - **`minimap_drawing`**, **`minimap_drawing_real`:** the color and the picture of every square, the color of every way and sign, and where all of them are, on made-up maps and on the nine of the player's dump, in all states; and her mark's color and place
-  as time goes. Then the map goes to a seal or after the camera and back, step by step, while she goes on: where it looks, her mark, and the flash with its size, its color and its place, and whether there is one, until it ends; and the same for a husk, with its picture. The pictures' sizes are made up; with them the original works out the places itself.
+  as time goes. Then the map goes to a seal or after the camera and back, step by step, while she goes on: where it looks, her mark, and the flash with its size, its color and its place, and whether there is one, until it ends; and the same for a husk, with its picture. Where the light over an ability lies is the original's own number. The pictures' sizes are made up; with them the original works out the places itself.
 - **`metroid_finder`:** some 800 made-up maps with their Metroids, arenas and blackboard: which one is found from where she is, what is written, where the mark is and how it flashes step by step, and that it goes with that Metroid and with no other. **`metroid_finder_real`:** the same with the nine maps of the player's dump.
 - **`metroid_finder_in_play`:** in Area 3 a Gamma Metroid is marked, on the small map, the whole one and the pause menu's; the mark stays through a save, goes as the Metroid flees, and a second one goes as it dies. `larvae_in_play` has the same for the first larva.
 - **`doors`** has what a door for a charged shot keeps for the map.

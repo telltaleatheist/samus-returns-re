@@ -50,13 +50,7 @@ Shade shade_of(const Minimap& map, const MinimapSquare& square) {
     const uint8_t looks = square.m_looks;
     if (looks & 1) return Shade::kUsual;
     if (looks & 2) return Shade::kHot;
-    return (looks & 4 && map.m_first_poison) || (looks & 8 && map.m_second_poison) ? Shade::kPoisoned : Shade::kUsual;
-}
-
-// To 1 and back, over and over.
-float there_and_back(float at) {
-    const float whole = std::floor(at);
-    return static_cast<int32_t>(whole) & 1 ? canonical(at - whole) : canonical(canonical(1 - at) + whole);
+    return map.is_poisoned(square) ? Shade::kPoisoned : Shade::kUsual;
 }
 
 std::string_view text_of(const String& of) { return of.c_str() ? of.c_str() : ""; }
@@ -155,6 +149,11 @@ Color her_mark_color(float seconds) {
 
 Vector2 her_mark_place(const MinimapData& map, int32_t column, int32_t row) {
     return {canonical(kMapSquare.x * static_cast<float>(column) - kMapSquare.x), canonical(kMapSquare.y * static_cast<float>(map.m_rows - row - 1) - kMapSquare.y)};
+}
+
+Vector2 pulse_place(const Minimap& map) {
+    const int32_t column = map.m_pulse_stays ? map.m_pulse_column : map.her_column(), row = map.m_pulse_stays ? map.m_pulse_row : map.her_row();
+    return {canonical(canonical(kMapSquare.x * static_cast<float>(column)) - 0.125f), canonical(canonical(kMapSquare.y * static_cast<float>(map.m_shown->m_data.m_rows - row - 1)) - 0.166666f)};   // @ 0x00755E70
 }
 
 float flash_share(float seconds) {
@@ -269,6 +268,7 @@ std::vector<MapPicture> map_pictures(const Minimap& map, float seconds) {
     };
     if (flashing) flash(about, map.m_flashes_for, map.m_flash_is_seal ? Flash::kSeal : Flash::kHusk);
     if (marked) flash(at_mark, map.m_mark_flashes_for, Flash::kMetroid);
+    if (const float alpha = map.pulse_alpha(); alpha > 0) layers[3].push_back({.m_place = pulse_place(map), .m_size = kPulseSize, .m_color = {1, 1, 1, alpha}, .m_is_plain = true});
     std::vector<MapPicture> all;
     for (const auto& layer : layers) all.insert(all.end(), layer.begin(), layer.end());
     return all;

@@ -1,5 +1,8 @@
 // The menus' curve from 0 to 1: slow at both ends.
 #pragma once
+#include <cmath>
+#include <cstdint>
+
 #include "crt/arm_float.h"
 
 namespace msr {
@@ -12,6 +15,12 @@ inline float ease(float t) {
     }
     const float rest = (1.0f - t) * 2.0f;
     return crt::canonical(1.0f - rest * rest * 0.5f);
+}
+
+// To 1 and back, over and over, as `at` grows.
+inline float there_and_back(float at) {
+    const float whole = std::floor(at);
+    return static_cast<int32_t>(whole) & 1 ? crt::canonical(at - whole) : crt::canonical(crt::canonical(1 - at) + whole);
 }
 
 }  // namespace msr

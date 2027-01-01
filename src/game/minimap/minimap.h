@@ -145,6 +145,7 @@ class Minimap {
     void wave_is_done();                                       // @ 0x004E7EA8
     void end_wave(bool all_lights);                            // @ 0x004EB7FC
     void stop_wave_clock();                                    // @ 0x004ED9F0
+    float pulse_alpha() const;                                 // of the square that shows how far it reaches, 9 by 9 of the map's. @ 0x00508C7C
     void step_lights(float seconds) { if (m_shown) m_shown->step_lit(seconds); }
 
     void lock(bool locked) { m_is_locked = locked; }           // it stays where it is. @ 0x00508660, 0x0050885C
@@ -180,6 +181,11 @@ class Minimap {
     static void know_doors(const MinimapCell& cell);           // @ 0x0051030C
     MinimapCell* cell_at(Vector2 place);                       // where that is in the level, or null. @ 0x001CEE98
     void find_poison(const StringId* drained);                 // in which squares the pool's poison is; `drained`: it goes down just now. @ 0x0016BF5C
+    // That pool goes down: its squares lose their color row by row from the top, and another's that takes its place fills up from below. docs/minimap.md, "A pool that goes down"
+    void pool_begins_to_drain(const StringId& pool);
+    void pool_drains(float left, float lasts);                 // each step, in seconds: a row is next, or not yet. @ 0x00509054
+    void pool_is_drained();                                    // at once for what is left. In 0x00509054
+    bool is_poisoned(const MinimapSquare& square) const;       // as it looks: not yet otherwise in a row whose turn hasn't come
     // What happens in play.
     void door_opens(const Vector3& middle, bool for_charge, bool stays_open);
     void cover_breaks(const Vector3& place, float hit_at, bool both_sides);
@@ -219,7 +225,14 @@ class Minimap {
     bool m_stays_there = false;                                // +0x28C, with the camera
     bool m_first_poison = false;                               // +0x2B4, squares that look 4 are poisoned
     bool m_second_poison = false;                              // +0x2B5, and those that look 8
+    std::vector<std::vector<const MinimapSquare*>> m_pool_rows;   // ours alone: what changes at each step. The original has the squares of each level's pools written out
+    size_t m_pool_step = 0;                                    // +0x2B8, how many of those are done
     bool m_wave_is_on = false;                                 // +0x2BC
+    bool m_shows_pulse = false;                                // +0x1F4, how far the Scan Pulse reaches
+    bool m_pulse_stays = false;                                // +0x1F6, there, and not about her
+    int32_t m_pulse_column = 0;                                // +0x1F8, where the last wave went out from
+    int32_t m_pulse_row = 0;                                   // +0x1FC
+    float m_pulse_seconds = 0;                                 // +0x200
 
  private:
     void look_around(const CEntity& player, float seconds, uint32_t level);

@@ -20,6 +20,7 @@ struct MapPicture {
     Color m_color{1, 1, 1, 1};
     bool m_is_her = false;      // ours alone: the mark of where she is
     bool m_is_light = false;    // it is added to what is below
+    bool m_is_plain = false;    // only its color, without the texture
 };
 
 inline constexpr const char* kMapTexture = "gui/textures/texturehud.bctex";
@@ -41,10 +42,13 @@ Color sign_color(const MinimapSquare& square, const MinimapSign& sign, const Col
 // Her own mark's, which comes and goes. In 0x00511B24
 Color her_mark_color(float seconds);
 Vector2 her_mark_place(const MinimapData& map, int32_t column, int32_t row);   // in 0x00506F30
+// How far the Scan Pulse reaches: nine squares each way, about her, or where the last wave went out from. In 0x00508C7C
+Vector2 pulse_place(const Minimap& map);
+inline constexpr Vector2 kPulseSize{0.28125f, 0.375f};
 Vector2 size_of_sign(const StringId& picture);    // a square's without that picture
 // The signs of abilities that lie there yet, each with a light over it: four at most, as the original has four. @ 0x001CEFCC, 0x001CF27C
 std::vector<std::pair<const MinimapSquare*, const MinimapSign*>> glowing_signs(const MinimapScenario& map);
-inline constexpr Vector2 kGlowFromSign{-0.025f, -0x1.7776c4p-5f};   // 0x00756254
+inline constexpr Vector2 kGlowFromSign{-0.034375f, -0x1.7776c4p-5f};   // 0x00756254
 // What flashes about a seal, a husk or a marked Metroid: larger and fainter, and then from the start, by its seconds. In 0x0018F484, 0x0018F6FC
 enum class Flash { kHusk, kSeal, kMetroid };
 float flash_share(float seconds);                 // how far it is, from 0 to 1
