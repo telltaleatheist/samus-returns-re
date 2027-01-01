@@ -72,7 +72,7 @@ puts anyone there. Nothing found sets +0x188 either, nor +0x18B, for an AI that 
 An AI has a list of attacks (+0x818), and each attack its settings, with a list of presets. Settings and presets are written in code, one function per creature, not in a file. A script chooses which preset counts, by its number (the
 AI's +0x1C0). The attack is asked with how far off the target is, from middle to middle. It may begin only if all of this holds:
 
-- **The AI:** it is not told to do without attacks, not after its target (+0x8C8), and its action has no tag "Ignore Attack". If a script names one attack (`m_sForcedAttack`), only that one may, with the preset that goes with it.
+- **The AI:** it says that it may (its vtable +0x88; 0x2560C8, and a Gamma's own, 0x311020, says no while its core is protected), it is not told to do without attacks, not after its target (+0x8C8), and its action has no tag "Ignore Attack". If a script names one attack (`m_sForcedAttack`), only that one may, with the preset that goes with it.
 - **Time:** the pause after the last attack is over (+0x50), the creature was on the screen for a while (+0x29, 0.4 seconds), and it lived for some seconds before its first attack (+0x48). Three more times (+0x54, +0x5C, +0x60) count
   from something that nothing ported tells yet. A target near enough (+0x58) makes up for the first two.
 - **The creature:** in the air or not (+0x28), and able to reach its target, if that is asked (+0x51).
@@ -104,7 +104,7 @@ When several attacks may begin, chance decides (`CAIComponent::choose_attack`). 
 creature "abuses" an attack, which is when it waits too long to make the one it chose (`m_fAbuseTime`, 0x256930). The distance isn't the one now, but the one that was last taken by the object at `*0x76F228`
 (`AttackTurns`), where all who may attack are (0x274AB8, 0x180B24); for one that isn't there it is the most there is.
 
-**One that varies** (0x5A1DA8) is asked instead by a Gamma (0x312BE8). With fewer than two that may begin nothing changes. Else one is drawn as above, then the attack made last is taken out for good, and the first in the list that wasn't among
+**One that varies** (0x5A1DA8) is asked instead by a Gamma (0x312BE8) and by every Alpha (0x30B7FC). With fewer than two that may begin nothing changes. Else one is drawn as above, then the attack made last is taken out for good (an Alpha's only once it was made twice in a row), and the first in the list that wasn't among
 the last 4 goes to the front; an attack's settings may have another number than 4 (+0x6C), and those with the same name at +0x70 count as one. So the one that was drawn comes only when it hasn't been made lately, or when they all have.
 
 Three bosses put their attacks in an order of their own ([omega.md](omega.md), [diggernaut.md](diggernaut.md), [queen.md](queen.md)).
@@ -506,9 +506,6 @@ While a Metroid drains her she strikes nobody ([larva.md](larva.md)).
 `spin_attack` compares all of it on drawn creatures: how it begins and ends, whom she strikes, with which damage and kinds for each of her nine guns, what the creature's attack does then, and the effect's colors; and with the Screw Attack the sound, step by step, whom she strikes again and when, how she is thrown back and what ends it. `spin_attack_in_play` jumps from her ship with a full charge and lands with it, strikes a hornoad that lives on and one that dies, and a swarm in Area 2; then the same with the Screw Attack.
 
 ## Not ported yet
-
-- In 0x5E19D4, at 0x5E2530, the AI is asked too (its vtable +0x88). For all but one that is its +0x1A0 again (0x2560C8), which is checked already; one boss has its own answer (0x311020, in the vtable at 0x6D0468, with its +0xD8C and
-  +0xD88).
 
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it. Who is told how much life it took (+0x94) is ported: the AI, and the Queen's balls of plasma (`HearsLifeTaken`).
 - That a wall ends the charge of a moto, or a stronger one, that doesn't keep to its path (in 0x5A9018).

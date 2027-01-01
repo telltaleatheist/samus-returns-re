@@ -24,6 +24,7 @@
 #include "game/world/flying_drops.h"
 #include "game/world/input_component.h"
 #include "game/world/level_loading_steps.h"
+#include "game/world/life_component.h"
 #include "game/world/phase_drift.h"
 #include "game/world/player_info.h"
 #include "game/world/sound_there.h"
@@ -80,7 +81,9 @@ void draw_pause_text() {}
 void step_menus(float delta) { if (g_menus && g_menus->m_root) g_menus->step(delta); }
 // Only while the player lives, which the life part would say (its +0x51 isn't 2).
 void step_blocks(float delta) {
-    if (g_level_blocks && game_entities().m_player.get()) g_level_blocks->step(delta);
+    const CEntity* const player = game_entities().m_player.get();
+    const auto* const life = player ? life_of(*player) : nullptr;
+    if (g_level_blocks && player && !(life && life->is_dead())) g_level_blocks->step(delta);   // FIX (A): without a life the original reads through null
 }
 void step_1255F8(float delta) { flying_drops().step(delta); }
 void step_1211E8(float) {}

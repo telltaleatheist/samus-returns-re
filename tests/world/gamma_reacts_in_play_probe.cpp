@@ -126,7 +126,7 @@ const Part kParts[] = {
         const Gamma it = gamma();
         is_well();
         if (since == 0) has("ITEM_WEAPON_MISSILE_MAX", 99), has("ITEM_WEAPON_MISSILE_CURRENT", 99), it.life->set_life(it.life->most(), false), hit = 0;
-        it.ai->m_core_protected_for = 1;             // as when it has just thawed
+        if (since % 180 < 90) it.ai->m_core_protected_for = 1;   // as when it has just thawed; for good it wouldn't attack any more, and flee
         if (hit) {
             press({});
             if ((since - hit) % 3 == 0) save("gamma_kept_off_" + std::to_string(since - hit));

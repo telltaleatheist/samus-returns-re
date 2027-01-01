@@ -215,6 +215,7 @@ class CAIComponent : public CComponent,        // +0x00
     // What its action sets off, of which its state hears. But at 7 its attack goes on with another action, "Action" from "Frame" on, if it may follow (may_follow);
     // and at 25 a script's "CallbackName" is called while its state is of the class "AIState". vtable +0x74. @ 0x00258084
     virtual void happened(int16_t kind, NamedValues* arguments);
+    virtual bool may_attack() const { return m1A0; }                 // vtable +0x88. @ 0x002560C8
     virtual void attack_begun(const CAttack& /*attack*/) {}          // vtable +0xAC. @ 0x00255EA8
     virtual void attack_ended(const CAttack* /*attack*/) { m810 = 0; }   // vtable +0xB0. @ 0x00255AB8
     virtual void movement_changed() {}                               // its movement is in another state. vtable +0x154. @ 0x002594E8

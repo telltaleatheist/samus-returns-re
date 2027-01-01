@@ -208,6 +208,7 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     // Ice makes it slower. It may dodge, by a chance. A missile throws it back, where its action lets it, and so does the shot that freezes it. @ 0x0030C4D0
     void was_hurt(const Hit& hit) override;
     float speed_factor() const override;                             // by its ice, and faster after a hit. @ 0x005AD888
+    void order_attacks(AttackAsked& asked, int32_t preset, bool) const override { order_varied(asked, preset, 2, 4); }   // @ 0x0030B7FC
     bool can_be_blocked() const override { return true; }            // @ 0x005AD79C
     const Touch* ground_touch() const override { return &m_ground; }   // @ 0x005AD914
     const List<String>& paths_of_preset() const override;            // its layer's, where it has some, and so the next two. @ 0x005AD7E0

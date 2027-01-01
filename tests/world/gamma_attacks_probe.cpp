@@ -209,6 +209,9 @@ int main() {
                 auto& preset = dynamic_cast<CAttackPreset_Default&>(*each.its->m_presets.begin()[0]);
                 preset.m_near = preset.m_medium = preset.m_far = in.real();
             }
+        } else if (what == "left") {
+            const uint32_t which = in.next();
+            pairs(*now)[which].its->m_left_out = in.next();
         } else if (what == "made") {
             now->ai.remember(*pairs(*now)[in.next()].attack);
         } else if (what == "order") {
@@ -219,13 +222,18 @@ int main() {
             const std::vector<Pair> all = pairs(*now);
             for (uint32_t i = 0; i < all.size(); ++i)
                 if (mask >> i & 1) asked.m_may.append(all[i].attack);
-            static const CArachnusAIComponent arachnus;                      // these two order theirs in the same way, with other numbers
+            static const CArachnusAIComponent arachnus;                      // these three order theirs in the same way, with other numbers
             static const CArachnusBallAIComponent ball;
-            const CAIComponent* const whose[] = {&now->ai, &arachnus, &ball};
-            whose[in.next()]->order_attacks(asked, 0, false);
+            static const CAlphaAIComponent alpha;
+            const CAIComponent* const whose[] = {&now->ai, &arachnus, &ball, &alpha};
+            const CAIComponent* const its = whose[in.next()];
+            its->order_attacks(asked, int32_t(in.next()), false);
             std::string order;
             for (const CAttack* const each : asked.m_may) order += "0123456789abcdef"[std::ranges::find(all, each, &Pair::attack) - all.begin()];
             std::printf("order %s of %u drawn %zu\n", order.empty() ? "-" : order.c_str(), asked.m_may.size(), 1 - drawn.size());
+        } else if (what == "allowed") {
+            now->ai.m1A0 = in.next(), now->ai.m_protects_core = in.next(), now->ai.m_core_protected_for = in.real();
+            std::printf("allowed %d\n", now->ai.may_attack());
         } else if (what == "begun") {
             const uint32_t which = in.next();
             now->ai.m_last_sting = StringId(in.text().c_str());

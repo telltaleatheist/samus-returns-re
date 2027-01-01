@@ -71,7 +71,7 @@ static bool action_keeps_from_attack(const CEntity& own) {
 bool CAttack::ai_lets(const AttackAsked& asked) const {
     const CAIComponent& ai = *ai_of(*asked.m_own);
     if (!ai.m_forced_attack.empty() && !(ai.m_forced_attack == m_its->m_name)) return false;
-    if (!ai.m1A0 || action_keeps_from_attack(*asked.m_own) || ai.m_no_attacks || ai.m8C4 > 0 || ai.m8C8) return false;
+    if (!ai.may_attack() || action_keeps_from_attack(*asked.m_own) || ai.m_no_attacks || ai.m8C4 > 0 || ai.m8C8) return false;
     if ((m_its->m_reaches_target && !ai.m_reached) || (m_its->m_after_pause && !(ai.m1A4 <= 0))) return false;
 
     const CEntity* const target = target_of(*asked.m_own);

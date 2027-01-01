@@ -32,17 +32,14 @@ Whole functions, and parts of ported ones, the most noticeable first.
 
 | Where | Bytes | What | Who would notice |
 |---|---:|---|---|
-| 0x30B7FC | 24 | an Alpha orders its attacks by a rule of its own: none a third time in a row, first one that isn't among the last four | in every fight with an Alpha |
-| 0x311020 | 72 | a Gamma's own answer whether it may attack | as it comes out of the ice |
 | 0x14CC6C, 0x14CD70 | 756 | the loading screen | left out on purpose: ours loads too fast for one |
 | 0x2B9584 | 428 | the ground tells who stands on it that it changed; ours falls a step later at most | hardly anyone |
-| in 0x2E9274 | | a boss that dies gives back its turn to attack | nobody, unless another creature fights beside it |
 
 ## How misses are found by machine
 
 Each of these compares the original's code with ours without running either. None proves that a function is right. They name what to read.
 
-1. **Tables:** each function in a class's table that differs from its base's, against what our class overrides. 4,877 pairs, 355 to look at. It found the first two above.
+1. **Tables:** each function in a class's table that differs from its base's, against what our class overrides. 4,877 pairs, 355 to look at. It found the order of an Alpha's attacks and a Gamma's own answer, which are ported now.
 2. **Deeds:** each call that is seen, heard or told to a script, against what our function reaches in three steps. 1,016 pairs, 57 to look at.
 3. **Addresses:** ported functions whose address stands at none of our definitions. 1,780, 95 of which do something that is seen or heard.
 4. **Names:** the texts that a function asks by, against those of ours.

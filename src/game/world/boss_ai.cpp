@@ -439,8 +439,8 @@ void CBossAIComponent::fight_changed() {
     look_for_metroids(true);
 }
 
-// Left out: who else waits for its turn to attack (the turns' +0x90, which nothing ported sets).
 void CBossAIComponent::died(const Hit& hit) {
+    if (!settings().m_leaves_turns_itself) game_entities().m_boss = {};
     CBehaviorTreeAIComponent::died(hit);
     ask_for_music(sound::MusicState::kDeath);
     keep_music(true);

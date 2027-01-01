@@ -295,7 +295,9 @@ class Original(alpha_ai.Original):
             guest.new_name(now["animated camera"] + 0x15C, given[0].encode())
             now["first"] = now["animated camera"]
         elif what == "died":
-            stops, guards, impulse, says, x, y = given
+            stops, guards, impulse, says, x, y, stays = given
+            uc.mem_write(self.settings + 0x179, bytes([stays]))
+            guest.put(word(0x76F228) + 0x90, self.handle(entity))
             uc.mem_write(self.settings + 0x180, bytes([stops, guards]))
             guest.put(self.settings + 0x1C8, impulse)
             hit = room(0x80)
@@ -304,7 +306,7 @@ class Original(alpha_ai.Original):
             guest.put(self.its_moves + 0x128, 0, 0, 0)
             uc.mem_write(self.its_moves + 0x81, b"\1")
             guest.call(0x30BE64, a, hit)
-            out.append("speed " + " ".join(f"{each:x}" for each in guest.words(self.its_moves + 0x128, 3)))
+            out.append("speed " + " ".join(f"{each:x}" for each in guest.words(self.its_moves + 0x128, 3)) + f" the boss {int(word(word(0x76F228) + 0x90) != 0)}")
         elif what == "hurt":
             hit = room(0x80)
             guest.put(hit + 0x34, *given[1:])
@@ -378,7 +380,7 @@ def requests(rng):
             yield what, a(("cameras/death.bccam", "death", "cameras/other.bccam"))
             yield ("away",)
         elif what == "died":
-            yield what, a((1, 1, 0)), a((1, 1, 0)), bits(a((500, 800, 0))), a((0x20, 0x28, 8, 0)) if now["target"] else 0x20, bits(rng.uniform(-1, 1)), bits(rng.uniform(-1, 1))
+            yield what, a((1, 1, 0)), a((1, 1, 0)), bits(a((500, 800, 0))), a((0x20, 0x28, 8, 0)) if now["target"] else 0x20, bits(rng.uniform(-1, 1)), bits(rng.uniform(-1, 1)), a((0, 0, 1))
             if rng.random() < 0.5:
                 yield ("away",)
         elif what == "hurt":

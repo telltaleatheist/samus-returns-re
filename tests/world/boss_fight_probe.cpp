@@ -331,9 +331,11 @@ int main() {
             Hit hit;
             hit.m_contact.m_says = words.next();
             hit.m_contact.m_toward.x = words.real(), hit.m_contact.m_toward.y = words.real();
+            now->settings.m_leaves_turns_itself = words.next();
+            game_entities().m_boss = EntityHandle(ai.entity);
             now->moves.speed = {0, 0, 0};
             ai.died(hit);
-            std::printf("speed %x %x %x\n", bits(now->moves.speed.x), bits(now->moves.speed.y), bits(now->moves.speed.z));
+            std::printf("speed %x %x %x the boss %d\n", bits(now->moves.speed.x), bits(now->moves.speed.y), bits(now->moves.speed.z), game_entities().m_boss.get() != nullptr);
         } else if (what == "hurt") {
             Hit hit;
             hit.m_kinds = words.next();

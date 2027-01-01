@@ -425,6 +425,43 @@ void break_block() {
 }
 bool is_broken() { return block_for_good() && block_for_good()->m_state == BlockState::kBroken; }
 
+// One made to come back: how long until then goes down as she lives, and stands still once she is dead. The blocks are read anew for her next life.
+class Countdown {
+ public:
+    void begin() {
+        for (const auto& group : g_level_blocks->m_groups)
+            for (Block& block : group->m_blocks)
+                if (group->m_on && &block != block_for_good() && block.m_state != BlockState::kBroken && !its()) {
+                    block.m_back_after = kAfter;
+                    g_level_blocks->set_state(block, BlockState::kBroken, true);
+                }
+        check(its(), "a group of blocks is on");
+    }
+    void watch(const CEntity& samus) {
+        const bool dead = life_of(samus)->is_dead();
+        const Block* const block = its();
+        const float left = block ? block->m_back_in : 0;
+        if (dead == was_dead_ && left > 0 && left <= left_) ++(left < left_ ? went_ : stood_)[dead];
+        was_dead_ = dead, left_ = left;
+    }
+    void end() const {
+        std::printf("a broken block's time went on in %u steps of her life and %u of her death, and stood still in %u and %u\n", went_[0], went_[1], stood_[0], stood_[1]);
+        check(went_[0] > 10 && !went_[1] && stood_[1] > 30, "a broken block waits with coming back while she is dead");
+    }
+
+ private:
+    static constexpr float kAfter = 101.5f;          // as no block of the level has it
+    static const Block* its() {
+        for (const auto& group : g_level_blocks->m_groups)
+            for (const Block& block : group->m_blocks)
+                if (block.m_back_after == kAfter) return &block;
+        return nullptr;
+    }
+    float left_ = 0;
+    bool was_dead_ = false;
+    uint32_t went_[2]{}, stood_[2]{};
+} countdown;
+
 bool done = false;                                   // the first two deaths
 
 void at_step(uint32_t frame) {
@@ -453,11 +490,14 @@ void at_step(uint32_t frame) {
         game.m_board.set(section_of_level(), kMark, true);
         break_block();
         check(is_broken(), "a block is broken for good");
+        countdown.begin();
         start_action(*samus, "relax", kOnlyAfter);     // at this start the level's script has her wait as one who uses the ship, turned to the camera
     }
     if (!next && !first.died) frame < kPut + kTurns ? push_stick(*samus, -1) : fall_into_spikes(*samus, frame - kPut - kTurns);   // she falls to the side only as she looks there
+    if (!next) countdown.watch(*samus);
     if (!next && first.watch(frame, *samus, 99, false, "StartPoint0")) {
         next = frame;
+        countdown.end();
         bool mark = false;
         check(!game.m_board.get(section_of_level(), kMark, &mark), "what the level's section got after the checkpoint is gone");
         check(!is_broken(), "the block that she broke after the checkpoint is whole");
@@ -527,7 +567,7 @@ int main(int count, char** given) {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 76;
+    constexpr int kChecks = 78;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

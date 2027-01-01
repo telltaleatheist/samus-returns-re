@@ -142,6 +142,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent,           // +0x000
     void block_was_uncovered(const Block& block) override;           // the one that hides its lair. @ 0x00311068
     void was_hurt(const Hit& hit) override;                          // an ice beam may freeze it, and enough of all has it stagger on the ground. @ 0x00314004
     void hold_ends() override;                                       // it flies off, or flees and thaws. @ 0x00315800
+    bool may_attack() const override { return m1A0 && !m_protects_core && m_core_protected_for <= 0; }   // @ 0x00311020
     void attack_begun(const CAttack& attack) override;               // @ 0x00310C78
     void attack_ended(const CAttack* attack) override;               // @ 0x0030FC30
     void movement_changed() override;                                // @ 0x003130E8

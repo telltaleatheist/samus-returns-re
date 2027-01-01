@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The attacks of a Gamma Metroid, ours (src/game/world/gamma_attacks.h, gamma_ai.h) against the original's: the settings of all that are ported, and their presets (0x3E90C4), which one comes first of those
-that may begin (0x312BE8 with 0x5A1DA8, and with it the order of the attacks of Arachnus, 0x37DA10, 0x3C33C0, after 0x25794C has kept the last ones), whether its ram, its two stings, its electric floor, its discharges, its pulses, its mines and its giant mine may begin (0x5C0934, 0x5AEA8C,
+that may begin (0x312BE8 with 0x5A1DA8, and with it the order of the attacks of Arachnus, 0x37DA10, 0x3C33C0, and of an Alpha, 0x30B7FC, after 0x25794C has kept the last ones), whether it may attack at all while its core is protected (0x311020), whether its ram, its two stings, its electric floor, its discharges, its pulses, its mines and its giant mine may begin (0x5C0934, 0x5AEA8C,
 0x5A48A0, 0x5BB040, 0x5C8F78, 0x5CAE74, 0x5C60B4, 0x5C0B18, 0x5C09D4, 0x5C6110), with which action a
 sting begins (0x5C2074) and what is kept of it (0x310C78), and what the electric floor does in a step (0x3970E0, 0x396FDC). States, numbers and places are drawn.
 
@@ -124,6 +124,8 @@ class Original(gamma_ai.Original):
                 guest.new_name(its + at + 0x70, given[i].strip("-").encode())
                 preset = word(word(its + at + 8))
                 guest.put(preset + 0x28, *[given[len(ATTACKS) + i]] * 3)
+        elif what == "left":
+            guest.put(its + ATTACKS[given[0]][1] + 0x6C, given[1])
         elif what == "made":
             guest.call(0x25794C, a, a + ATTACKS[given[0]][0], 1)
         elif what == "order":
@@ -134,12 +136,18 @@ class Original(gamma_ai.Original):
             for i, (node, which) in enumerate(zip(at, nodes)):
                 guest.put(node, a + ATTACKS[which][0], at[i + 1] if i + 1 < len(at) else 0)
             guest.put(asked + 0x1C, len(at), at[0] if at else 0, at[-1] if at else 0)
-            guest.call((0x312BE8, 0x37DA10, 0x3C33C0)[given[2]], a, asked, 0)
+            guest.call((0x312BE8, 0x37DA10, 0x3C33C0, 0x30B7FC)[given[2]], a, asked, given[3])
             node, order, places = word(asked + 0x20), "", [a + attack for attack, _ in ATTACKS]
             while node:
                 order += f"{places.index(word(node)):x}"
                 node = word(node + 4)
             out.append(f"order {order or '-'} of {word(asked + 0x1C)} drawn {1 - len(now['random'])}")
+        elif what == "allowed":
+            uc.mem_write(a + 0x1A0, bytes([given[0]]))
+            uc.mem_write(a + 0xD8C, bytes([given[1]]))
+            guest.put(a + 0xD88, given[2])
+            guest.call(0x311020, a)
+            out.append(f"allowed {uc.reg_read(guest.R[0])}")
         elif what == "begun":
             guest.new_name(a + 0xE18, given[1].strip("-").encode())
             guest.new_name(self.plays, given[2].encode())
@@ -251,10 +259,14 @@ def requests(rng):
     is_so = lambda bit, chance: int(rng.random() < chance) << bit                                    # noqa: E731
     for _ in range(12):
         yield "chances", *(a(("-", "-", "-", "one", "two")) for _ in ATTACKS), *(bits(a((1, 1, 1, 2, 0.5, 0, -1))) for _ in ATTACKS)
+        for _ in range(12):
+            yield "allowed", a((0, 1, 1, 1)), a((0, 0, 1)), a((0, 0, 0x80000000, 1, bits(1), bits(-1), bits(rng.uniform(-2, 2)), 0x7FC00000, 0xFFC00000))
+        for _ in range(a((0, 2, 4))):
+            yield "left", rng.randrange(len(ATTACKS)), a((0, 1, 2, 3, 7))
         for _ in range(8):
             if rng.random() < 0.6:
                 yield from [("made", rng.randrange(len(ATTACKS)))] * a((1, 1, 2, 3))
-            yield "order", rng.randrange(1 << len(ATTACKS)) & a((0x7FFF, 0x4FFF, 0xFFF, 0xFBB, 0x4FBB)), rng.randrange(1 << 31), a((0, 0, 1, 2))
+            yield "order", rng.randrange(1 << len(ATTACKS)) & a((0x7FFF, 0x4FFF, 0xFFF, 0xFBB, 0x4FBB)), rng.randrange(1 << 31), a((0, 0, 1, 2, 3, 3)), a((0, 0, 1, 2))
         for _ in range(8):
             yield "begun", a((STING, STING, STING, UNBLOCKABLE, RAM)), a(STINGS), a(STINGS[1:])
             yield "sting", a(STINGS), a((STINGS[2], STINGS[2], STINGS[2], "-")), a((STINGS[3], STINGS[3], STINGS[3], "-")), rng.randrange(1 << 31)

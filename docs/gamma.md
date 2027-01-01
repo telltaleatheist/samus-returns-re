@@ -73,7 +73,7 @@ A charged ice beam at its core, not in the Screw Attack, freezes it (0x3107FC). 
 
 **It flees** (0x27D4F8) away from her until it has climbed one wall and is far from any end, is 2500 from where it began and sees her, or can go no farther.
 
-When it has thawed it flies off or stays on the ground, one as often as the other, but always stays where it was to thaw at once. For a moment its core is protected: 1 second on the ground, in the air 1.5 from when it is on its path (0x312470).
+When it has thawed it flies off or stays on the ground, one as often as the other, but always stays where it was to thaw at once. For a moment its core is protected: 1 second on the ground, in the air 1.5 from when it is on its path (0x312470). **It begins no attack while its core is protected** (0x311020).
 
 **The floors** are a list at the end of the level's `.bmsnav`, by the name of the group that a creature is of.
 

@@ -141,6 +141,8 @@ Its settings make five (0x3E6AD0) and its AI takes them in this order (0x30D780)
 A newborn's ram has six times the weight of either kind of
 mines, and both kinds rest for a time after its last attack (`m_fTimeSinceLastAttackToForceMinesAttacks`).
 
+**It varies them** (0x30B7FC): never the same a third time in a row, and first one that isn't among its last four ([attacks.md](attacks.md), "One that varies").
+
 ## The ram
 
 `CAerialRammingAttack` ([aerial_ramming.h](../src/game/world/aerial_ramming.h)) is a machine of six states, for Alphas and Gammas. The settings are an Alpha's (0x3E5E04). It rests 0.5 to 0.7 seconds after it.
@@ -199,7 +201,7 @@ Of every boss, `src/game/world/boss_colors.cpp`. Its file says whether it shows 
 
 ## Not ported
 
-- **Of its death:** a newborn's message (0x496658, 0x492430); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the number 55.
+- **Of its death:** a newborn's message (0x496658, 0x492430); what its action sets off with the number 55.
 - **Of a boss:** where its arena ends (0x5A0384).
 - **Of the hold:** that the camera METROID is told of it (0x337338).
 

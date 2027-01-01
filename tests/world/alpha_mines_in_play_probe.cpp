@@ -51,8 +51,7 @@ void look_for_mines() {
         each.at = mine->place.place();
     }
     const CAlphaAIComponent& ai = *alpha().ai;
-    for (uint32_t i = 0; i < ai.m_mines_left; ++i) {
-        const EntityHandle& handle = ai.m_mines[i];
+    for (const EntityHandle& handle : ai.m_mines) {   // all: the count is 0 again in the step in which the last one falls
         CEntity* const one = handle.get();
         if (!one || one->is_going) continue;
         if (std::ranges::any_of(mines, [&](const Seen& each) { return each.mine.get() == one; })) continue;
