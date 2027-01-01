@@ -25,6 +25,7 @@ struct MapFrame {
     float cut = 0;                                            // of its lower right corner, in parts of the view's height
     std::function<void(ViewRect& at, const ViewRect& view)> move;   // the small one, from its place, in pixels, and not out of the view
     std::function<void(gfx::Renderer& renderer, const ViewRect& at, int view_height, int height, float stays)> draw;
+    OtherLetters letters;                                     // the whole one's words
 };
 
 // Ours among the buttons that the whole one answers to: held or not.
@@ -71,7 +72,7 @@ private:
     void light_next();
     std::u16string lit_words() const;
 
-    void draw_names(gfx::Renderer& renderer, const ViewRect& at, int height, float cut) const;   // which station is chosen, and what the buttons do
+    void draw_names(gfx::Renderer& renderer, const ViewRect& at, int height, float cut, const OtherLetters* letters) const;   // which station is chosen, and what the buttons do
 
     MapSettings settings_;
     MapFrame frame_;

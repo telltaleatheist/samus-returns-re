@@ -244,6 +244,24 @@ void Canvas::pane(float x, float y, float width, float height, const Tint& color
     }
 }
 
+void Canvas::stamp(const Letter& its, Point at, const Tint& color) {
+    const auto first = uint16_t(corners_.size());
+    for (int k = 0; k < 4; ++k) {
+        const float right = float(k & 1), down = float(k >> 1);
+        const Point pixel = at + Point{right * float(its.width), down * float(its.height)};
+        corner(pixel, color);
+        corners_.back().uv[0] = float(its.x) + right * float(its.width), corners_.back().uv[1] = float(its.y) + down * float(its.height);
+        grow(pixel, 0);
+    }
+    triangle(first, uint16_t(first + 2), uint16_t(first + 1)), triangle(uint16_t(first + 1), uint16_t(first + 2), uint16_t(first + 3));
+}
+
+void Canvas::letter(Point middle, float capital, char32_t which, const Tint& color) {
+    const Letter& its = letters_.letter(Weight::kBold, letters_.size_for(Weight::kBold, capital * scale_), which);
+    const Point at = to_pixels(middle) - Point{float(its.width), float(its.height)} * 0.5f;
+    if (its.width > 0) stamp(its, {std::round(at.x), std::round(at.y)}, color);
+}
+
 float Canvas::write(float x, float y, float capital, std::u32string_view text, const Tint& color, Weight weight, bool measure) {
     const int size = letters_.size_for(weight, capital * scale_);
     const auto is_digit = [](char32_t c) { return c >= U'0' && c <= U'9'; };
@@ -258,15 +276,7 @@ float Canvas::write(float x, float y, float capital, std::u32string_view text, c
         const float wider = is_digit(text[i]) ? room - its.advance : 0;
         if (!measure && its.width > 0) {
             const Point at{i == 0 ? start : std::round(pen + wider / 2) + float(its.left), line + float(its.top)};
-            const auto first = uint16_t(corners_.size());
-            for (int k = 0; k < 4; ++k) {
-                const float right = float(k & 1), down = float(k >> 1);
-                const Point pixel = at + Point{right * float(its.width), down * float(its.height)};
-                corner(pixel, color);
-                corners_.back().uv[0] = float(its.x) + right * float(its.width), corners_.back().uv[1] = float(its.y) + down * float(its.height);
-                grow(pixel, 0);
-            }
-            triangle(first, uint16_t(first + 2), uint16_t(first + 1)), triangle(uint16_t(first + 1), uint16_t(first + 2), uint16_t(first + 3));
+            stamp(its, at, color);
         }
         pen += its.advance + wider;
     }

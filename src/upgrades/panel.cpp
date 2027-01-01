@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -103,6 +104,18 @@ void Panel::add_text(const text::Font& font, std::u16string_view text, float mid
         if (is_picture) std::swap(indices_, of_pictures_);
         pen += its->advance * scale;
     }
+}
+
+float Words::width_of(std::u16string_view text, float size) const { return is_other(text) ? others_->width_of(text, size, height_) : Panel::width_of(font_, text, size); }
+
+void Words::add(std::u16string_view text, float left, float top, float size, const Color& color) {
+    if (is_other(text)) in_others_.push_back({std::u16string(text), left, top, size, color});
+    else in_games_.add_text(font_, text, left + Panel::width_of(font_, text, size) / 2, top, size, color);
+}
+
+void Words::draw(gfx::Renderer& renderer) {
+    in_games_.draw_text(renderer, font_, height_);
+    if (!in_others_.empty()) others_->draw(renderer, at_, height_, in_others_);
 }
 
 void draw_ground(gfx::Renderer& renderer, const ViewRect& at, float hides, int height, const Color& color, float cut) {

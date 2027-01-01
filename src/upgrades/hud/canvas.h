@@ -58,6 +58,7 @@ public:
     // `capital`: how high its capitals are. Where its left end is and its line. Each digit takes the same room, so that a number doesn't jump as it changes. Answers where it ends.
     float text(float x, float y, float capital, std::u32string_view text, const Tint& color, Weight weight = Weight::kBold);
     float width_of(float capital, std::u32string_view text, Weight weight = Weight::kBold);
+    void letter(Point middle, float capital, char32_t which, const Tint& color);   // one alone, what is seen of it about that place
     float number(float x, float y, float capital, int value, int digits, const Tint& color);
 
     // What is drawn from here on is this part, for those who ask how large it came out; what only shines or darkens counts for none.
@@ -81,6 +82,7 @@ private:
     void triangle(uint16_t a, uint16_t b, uint16_t c) { indices_.insert(indices_.end(), {a, b, c}); }
     void fill_pixels(Line outline, const Paint& paint);
     void grow(Point pixel, float by);
+    void stamp(const Letter& its, Point at, const Tint& color);
     float write(float x, float y, float capital, std::u32string_view text, const Tint& color, Weight weight, bool measure);
 
     Letters& letters_;

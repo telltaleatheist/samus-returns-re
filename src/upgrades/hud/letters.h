@@ -30,7 +30,7 @@ public:
     Letters& operator=(const Letters&) = delete;
 
     bool is_ready() const;                                   // both files are fonts
-    bool has(char32_t which) const;                          // the font has it
+    bool has(char32_t which) const;                          // both fonts have it
     int size_for(Weight weight, float capital) const;        // at which a capital letter is that high, in pixels
     // One that the font lacks is its empty box.
     const Letter& letter(Weight weight, int size, char32_t which);

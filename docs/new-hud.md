@@ -57,6 +57,15 @@ With the new HUD the map in the upper right corner ([map-view.md](map-view.md)) 
 - **The whole map** has the same frame and ground, but for the one over the pause menu. Its place and its ground's darkness stay those of `[map]`.
 - **The squares' size:** 67 percent of the 3DS's 10 points is 20 pixels at 720 lines and 40 at 1440. Smaller ones, 50 percent, show more, but signs of 15 pixels at 720; larger ones, 85 percent, show only 8 by 4 squares.
 
+## The whole map's words
+
+With the new HUD the words on the whole map are in its letters too: what lies under the cursor, the lines that name the buttons, the list of the pins, and the names while a Teleport Station is chosen. So they are smooth at any size, where the game's font was made for the 3DS's small screen.
+
+- **The buttons' signs** are shapes of ours (`src/upgrades/hud/words.cpp`): a disc with A, B, X, Y or one of PlayStation's four, a longer one with L or R, the D-pad's cross, and a disc with four arrows for the stick, whose plain disc in the game's font would look like the circle's here. Any other button is named by letters, as ever.
+- **A line with a letter that our font lacks** stays in the game's font, the whole of it, as every line in Japanese.
+- **The map's own squares and signs,** and the pins' pictures, are the game's.
+- A line is as high as in the game's font and mostly shorter. Without the new HUD, and over the pause menu, all is in the game's font.
+
 ## When something is behind it
 
 A corner goes down to 35 percent (`behind`) while something is behind it, and comes back after, by the same rule as the small map ([map-view.md](map-view.md), "When a creature is behind it"), each for itself:
@@ -69,7 +78,7 @@ A corner goes down to 35 percent (`behind`) while something is behind it, and co
 
 ## How it is drawn
 
-`src/upgrades/hud/`: `values` reads the game, `visor` says where everything is, `signs` has the small signs, `motion` what moves, `canvas` makes triangles of it, `letters` has the letters, `new_hud` puts them together. Only `values` and `new_hud` know the game or the program.
+`src/upgrades/hud/`: `values` reads the game, `visor` says where everything is, `signs` has the small signs, `motion` what moves, `canvas` makes triangles of it, `letters` has the letters, `words` the lines with buttons in them, `new_hud` puts them together. Only `values` and `new_hud` know the game or the program.
 
 - **Lengths are the design's units:** 1080 are the view's height at a size of 100 percent.
 - **Edges are smooth** because each shape has a ribbon around it, one pixel wide, in which it fades. It is made in the window's own pixels each time, so this is so at any size. Bars and lines that lie flat begin and end on whole pixels.

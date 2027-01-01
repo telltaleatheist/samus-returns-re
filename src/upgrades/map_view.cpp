@@ -290,7 +290,7 @@ MapView::Whole MapView::whole_in(const ViewRect& view) const {
     return its;
 }
 
-void MapView::draw_names(gfx::Renderer& renderer, const ViewRect& at, int height, float cut) const {
+void MapView::draw_names(gfx::Renderer& renderer, const ViewRect& at, int height, float cut, const OtherLetters* letters) const {
     const text::Font* const font = text::g_fonts ? text::g_fonts->get(0, "digital_medium") : nullptr;
     if (!font || !text::g_texts) return;
     const auto in_one_line = [](std::u16string text) {
@@ -302,11 +302,11 @@ void MapView::draw_names(gfx::Renderer& renderer, const ViewRect& at, int height
     Panel ground(at, cut);                           // an elevator's shaft may reach there
     for (const float top : {0.0f, float(at.height) - strip}) ground.add(0, top, float(at.width), strip, {}, {kDarkGround.r, kDarkGround.g, kDarkGround.b, 0.9f});
     ground.draw(renderer, nullptr, height);
-    Panel names(at);
-    names.add_text(*font, text::g_texts->with_keys(std::u16string(key.begin(), key.end())), middle, strip * 0.12f, strip * 0.5f, {1, 1, 1, 1});
-    names.add_text(*font, in_one_line(text::g_texts->find(StringId("GUI_TELEPORT_SELECT_TELEPORT_HELP"))), middle, strip * 0.62f, strip * 0.3f, {0.7f, 0.85f, 0.95f, 1});
-    if (g_station_choice_help) names.add_text(*font, g_station_choice_help(), middle, float(at.height) - strip * 0.65f, strip * 0.35f, {1, 1, 1, 1});
-    names.draw_text(renderer, *font, height);
+    Words names(at, height, *font, letters);
+    names.add_about(text::g_texts->with_keys(std::u16string(key.begin(), key.end())), middle, strip * 0.12f, strip * 0.5f, {1, 1, 1, 1});
+    names.add_about(in_one_line(text::g_texts->find(StringId("GUI_TELEPORT_SELECT_TELEPORT_HELP"))), middle, strip * 0.62f, strip * 0.3f, {0.7f, 0.85f, 0.95f, 1});
+    if (g_station_choice_help) names.add_about(g_station_choice_help(), middle, float(at.height) - strip * 0.65f, strip * 0.35f, {1, 1, 1, 1});
+    names.draw(renderer);
 }
 
 void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) const {
@@ -349,6 +349,7 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
     }
     if (at.width < 1 || at.height < 1) return;
     if (is_framed && !is_open()) frame_.move(at, view);
+    const OtherLetters* const letters = is_framed ? &frame_.letters : nullptr;
     const float cut = is_framed ? std::round(frame_.cut * float(view.height)) : 0;
     square = std::max(1.0f, std::floor(square));                     // whole pixels, so that the squares' lines are all as wide
     const float left = std::round(float(at.width) / 2 - middle.x * square), top = std::round(float(at.height) / 2 - middle.y * square);
@@ -385,12 +386,12 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
         frame.add(x, y, side, line, {}, color), frame.add(x, y + side - line, side, line, {}, color);
         frame.add(x, y + line, line, side - 2 * line, {}, color), frame.add(x + side - line, y + line, line, side - 2 * line, {}, color);
         frame.draw(renderer, nullptr, height);
-        draw_names(renderer, at, height, cut);
+        draw_names(renderer, at, height, cut, letters);
     }
     if (is_open_) {
-        cursor_.draw_words(renderer, at, float(part_of(at.height, kWordsHeight)), height, lit_words(), cut);
+        cursor_.draw_words(renderer, at, float(part_of(at.height, kWordsHeight)), height, lit_words(), cut, letters);
         const float light = 0.6f + 0.4f * std::fabs(std::fmod(seconds_, 1.0f) * 2 - 1);
-        cursor_.draw(renderer, at, left + float(cursor_.column()) * square, top + float(data.m_rows - cursor_.row() - 1) * square, square, float(at.height - part_of(at.height, kWordsHeight)), float(part_of(view.height, settings_.list_height)), light, *texture, height);
+        cursor_.draw(renderer, at, left + float(cursor_.column()) * square, top + float(data.m_rows - cursor_.row() - 1) * square, square, float(at.height - part_of(at.height, kWordsHeight)), float(part_of(view.height, settings_.list_height)), light, *texture, height, letters);
     }
     is_framed ? frame_.draw(renderer, at, view.height, height, stays) : draw_edge(renderer, at, view.height, height, stays);
 }

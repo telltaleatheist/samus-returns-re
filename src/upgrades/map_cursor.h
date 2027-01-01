@@ -41,10 +41,10 @@ public:
     std::u16string signs() const;                            // what the legend calls the signs in its square. One that isn't in the legend, an elevator's for one, isn't named
 
     // The frame around the square, whose upper left corner is there, and the list beside it, above `bottom` if it is low enough. `row_height`: of the list, in pixels.
-    void draw(gfx::Renderer& renderer, const ViewRect& at, float x, float y, float square, float bottom, float row_height, float light, const game::Texture& map_texture, int height) const;
+    void draw(gfx::Renderer& renderer, const ViewRect& at, float x, float y, float square, float bottom, float row_height, float light, const game::Texture& map_texture, int height, const OtherLetters* letters) const;
     // What lies under it by the legend's words, and what the buttons do.
-    // `lit`: at the left, what else is said there. `cut`: of the lower right corner, in pixels.
-    void draw_words(gfx::Renderer& renderer, const ViewRect& at, float strip, int height, const std::u16string& lit, float cut) const;
+    // `letters`: others than the game's for all of these words, or null. `lit`: at the left, what else is said there. `cut`: of the lower right corner, in pixels.
+    void draw_words(gfx::Renderer& renderer, const ViewRect& at, float strip, int height, const std::u16string& lit, float cut, const OtherLetters* letters) const;
 
 private:
     std::vector<Row> rows() const;

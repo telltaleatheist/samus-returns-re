@@ -58,7 +58,7 @@ Letters::~Letters() = default;
 
 bool Letters::is_ready() const { return fonts_[0]->is_ready && fonts_[1]->is_ready; }
 
-bool Letters::has(char32_t which) const { return stbtt_FindGlyphIndex(&fonts_[0]->info, int(which)) > 0; }
+bool Letters::has(char32_t which) const { return stbtt_FindGlyphIndex(&fonts_[0]->info, int(which)) > 0 && stbtt_FindGlyphIndex(&fonts_[1]->info, int(which)) > 0; }
 
 void Letters::clear(int side) {
     made_.clear();

@@ -167,7 +167,7 @@ void MapCursor::choose(const Row& row) {
     list_.clear();
 }
 
-void MapCursor::draw(gfx::Renderer& renderer, const ViewRect& at, float x, float y, float square, float bottom, float row_height, float light, const Texture& map_texture, int height) const {
+void MapCursor::draw(gfx::Renderer& renderer, const ViewRect& at, float x, float y, float square, float bottom, float row_height, float light, const Texture& map_texture, int height, const OtherLetters* letters) const {
     const float line = std::max(2.0f, std::round(square / 8)), side = square + 4 * line;
     Color color = has_choice() ? kGold : kGrey;
     color.a = light;
@@ -180,6 +180,7 @@ void MapCursor::draw(gfx::Renderer& renderer, const ViewRect& at, float x, float
     const text::Font* const font = !list_.empty() && text::g_fonts && text::g_texts ? text::g_fonts->get(0, "digital_medium") : nullptr;
     if (!font || !map()) return frame.draw(renderer, nullptr, height);
 
+    Words words(at, height, *font, letters);
     const float size = row_height * 0.6f, room = row_height * 0.4f, icon = row_height * 0.8f;
     std::u16string head = of_game(asks_ ? u"#GUI_MARKERS_EDITOR_REMOVE_ALL" : u"#GUI_MARKERS_EDITOR_TITLE");
     if (!asks_) {
@@ -187,14 +188,14 @@ void MapCursor::draw(gfx::Renderer& renderer, const ViewRect& at, float x, float
         head += u"  x" + std::u16string(left.begin(), left.end());
     }
     std::vector<std::u16string> texts;
-    float wide = Panel::width_of(*font, head, size);
+    float wide = words.width_of(head, size);
     for (const Row& each : list_) {
         const auto number = std::ranges::find(MinimapScenario::kPinKinds, each.kind) - MinimapScenario::kPinKinds.begin() + 1;
         texts.push_back(each.does == Does::kPin         ? of_ours("pin." + std::to_string(number))
                         : each.does == Does::kRemove    ? of_ours("remove")
                         : each.does == Does::kRemoveAll ? of_game(u"#GUI_MARKERS_EDITOR_REMOVE_ALL_TITLE")
                                                         : of_game(each.does == Does::kYes ? u"#GUI_YES" : u"#GUI_NO"));
-        wide = std::max(wide, Panel::width_of(*font, texts.back(), size) + icon + room);
+        wide = std::max(wide, words.width_of(texts.back(), size) + icon + room);
     }
     wide = std::round(wide + 2 * room);
     const float high = std::round(row_height * (float(list_.size()) + 1.2f));
@@ -209,8 +210,8 @@ void MapCursor::draw(gfx::Renderer& renderer, const ViewRect& at, float x, float
     add_frame(left, top, wide, high, std::max(1.0f, std::round(line / 2)), {0.35f, 0.62f, 0.78f, 1});
     frame.draw(renderer, nullptr, height);
 
-    Panel pins(at), words(at);
-    words.add_text(*font, head, left + wide / 2, top + row_height * 0.25f, size, kPale);
+    Panel pins(at);
+    words.add_about(head, left + wide / 2, top + row_height * 0.25f, size, kPale);
     static const String kPin(kPinPicture);
     const SpriteItem* const picture = sprite_sheets().item(kPin);
     for (size_t i = 0; i < list_.size(); ++i) {
@@ -218,27 +219,26 @@ void MapCursor::draw(gfx::Renderer& renderer, const ViewRect& at, float x, float
         Color its = pin_color(list_[i].kind);
         its.a = shown;
         if (picture && list_[i].does == Does::kPin) pins.add(left + room, top_of(i) + (row_height - icon) / 2, icon, icon, *picture->m_frames.begin(), its);
-        const float from = asks_ ? left : left + room + icon;
-        words.add_text(*font, texts[i], asks_ ? left + wide / 2 : from + room / 2 + Panel::width_of(*font, texts[i], size) / 2, top_of(i) + row_height * 0.2f, size, {1, 1, 1, shown});
+        words.add(texts[i], asks_ ? left + (wide - words.width_of(texts[i], size)) / 2 : left + 1.5f * room + icon, top_of(i) + row_height * 0.2f, size, {1, 1, 1, shown});
     }
     pins.draw(renderer, &map_texture, height);
-    words.draw_text(renderer, *font, height);
+    words.draw(renderer);
 }
 
-void MapCursor::draw_words(gfx::Renderer& renderer, const ViewRect& at, float strip, int height, const std::u16string& lit, float cut) const {
+void MapCursor::draw_words(gfx::Renderer& renderer, const ViewRect& at, float strip, int height, const std::u16string& lit, float cut, const OtherLetters* letters) const {
     const text::Font* const font = text::g_fonts && text::g_texts ? text::g_fonts->get(0, "digital_medium") : nullptr;
     if (!font || !map()) return;
     const float top = float(at.height) - strip, middle = float(at.width) / 2;
     Panel ground(at, cut);                           // an elevator's shaft may reach there
     ground.add(0, top, float(at.width), strip, {}, {kDarkGround.r, kDarkGround.g, kDarkGround.b, 0.9f});
     ground.draw(renderer, nullptr, height);
-    Panel words(at);
+    Words words(at, height, *font, letters);
     const float size = strip * 0.28f;
-    words.add_text(*font, signs(), middle, top + strip * 0.07f, size, {1, 1, 1, 1});
-    words.add_text(*font, lit, strip * 0.2f + Panel::width_of(*font, lit, size) / 2, top + strip * 0.07f, size, kGold);
-    words.add_text(*font, of_ours("help"), middle, top + strip * 0.42f, strip * 0.22f, kPale);
-    words.add_text(*font, of_ours("help_more"), middle, top + strip * 0.7f, strip * 0.22f, kPale);
-    words.draw_text(renderer, *font, height);
+    words.add_about(signs(), middle, top + strip * 0.07f, size, {1, 1, 1, 1});
+    words.add(lit, strip * 0.2f, top + strip * 0.07f, size, kGold);
+    words.add_about(of_ours("help"), middle, top + strip * 0.42f, strip * 0.22f, kPale);
+    words.add_about(of_ours("help_more"), middle, top + strip * 0.7f, strip * 0.22f, kPale);
+    words.draw(renderer);
 }
 
 }  // namespace msr

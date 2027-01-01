@@ -66,7 +66,7 @@ They are Metroid Dread's. Each is one of our controls by its name ([config.md](c
 - **A button that is also held for a combination** acts when it is let go, and a zoom by it can't be held; `super_missile` acts at once. A combination's second button does nothing here by itself. So with `lefttrigger+dpright`, the left trigger held and right don't move the cursor.
 - While the list of pins is open only the list answers.
 
-With the new HUD the whole map has its frame and ground too ([new-hud.md](new-hud.md)); over the pause menu it stays as it was.
+With the new HUD the whole map has its frame, ground and letters too ([new-hud.md](new-hud.md), "The whole map's words"); over the pause menu it stays as it was.
 
 ## When a creature is behind it
 

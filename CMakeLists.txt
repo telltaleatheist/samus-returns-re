@@ -95,7 +95,8 @@ add_library(msr_hud STATIC
   src/upgrades/hud/letters.cpp
   src/upgrades/hud/motion.cpp
   src/upgrades/hud/signs.cpp
-  src/upgrades/hud/visor.cpp)
+  src/upgrades/hud/visor.cpp
+  src/upgrades/hud/words.cpp)
 target_include_directories(msr_hud PUBLIC src PRIVATE extern/re-kit/third_party)
 
 # What the game's own code is built with besides: clang's flag for its float mode, and the PC's sin, pow and the like as

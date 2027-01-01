@@ -6,17 +6,22 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "game/engine/game_object.h"
 #include "game/graphics/beside_view.h"
 #include "upgrades/hud/values.h"
+#include "upgrades/hud/words.h"
+#include "upgrades/panel.h"
 
 namespace msr::hud {
 
 namespace {
 
 constexpr float kTopHeight = 240;      // of the 3DS's upper screen
+constexpr float kCapital = 0.58f, kLine = 0.94f;   // of a line of the game's menu font: how high its capitals are, and how far down they stand
 constexpr int kCutAt = 1080;           // any height: it is asked for as a part of it
 
 }  // namespace
@@ -64,6 +69,20 @@ MapFrame NewHud::map_frame(std::function<const void*(const Letters& sheet)> keep
         const float unit = unit_of(settings_, view.height);
         at.x = std::clamp(at.x + int(std::round(motion_.moves().both.x * unit)), view.x, std::max(view.x, view.x + view.width - at.width));
         at.y = std::clamp(at.y + int(std::round(motion_.moves().both.y * unit)), view.y, std::max(view.y, view.y + view.height - at.height));
+    };
+    frame.letters.has = [this](std::u16string_view text) { return can_write(letters_, text); };
+    frame.letters.width_of = [this](std::u16string_view text, float size, int height) {
+        canvas_.begin(height);
+        return width_of_line(canvas_, kCapital * size, text);
+    };
+    frame.letters.draw = [this, keep](gfx::Renderer& renderer, const ViewRect& at, int height, const std::vector<TextLine>& lines) {
+        canvas_.begin(height);
+        canvas_.put(float(at.x), float(at.y), 1, 1);
+        for (const TextLine& each : lines) {
+            const game::Color& color = each.color;
+            write_line(canvas_, each.left, each.top + kLine * each.size, kCapital * each.size, each.text, {color.r, color.g, color.b, color.a}, {kDarkGround.r, kDarkGround.g, kDarkGround.b, color.a});
+        }
+        canvas_.draw(renderer, keep(letters_), at.x, at.y, at.width, at.height);
     };
     frame.draw = [this, keep = std::move(keep)](gfx::Renderer& renderer, const ViewRect& at, int view_height, int height, float left) {
         canvas_.begin(height);

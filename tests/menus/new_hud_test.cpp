@@ -13,6 +13,7 @@
 
 #include "rekit/sdl/theme.h"
 #include "upgrades/hud/visor.h"
+#include "upgrades/hud/words.h"
 
 using namespace msr;
 using namespace msr::hud;
@@ -167,6 +168,37 @@ double covered(Canvas& canvas, const auto& draw) {
     return covers.all;
 }
 
+// A line with every sign and with letters of other languages, at two sizes: it is as long as it says, and each sign takes its room and stands on the line.
+void words_in_line(const Letters& letters, Canvas& canvas) {
+    check(can_write(letters, u"\u262F: pins, \u00C9t\u00E9 \u017C\u00F3\u0142w \uE043") && can_write(letters, u""), "signs, and letters of other languages that the font has, are written");
+    check(!can_write(letters, u"Samus \u30B5") && !can_write(letters, u"\u0416") && !can_write(letters, u"\uE044"), "a line with one letter that it lacks isn't");
+    std::u16string signs(1, u'\u26AD');
+    for (char16_t c = 0x262E; c <= 0x2637; ++c) signs += c;
+    for (char16_t c = 0xE040; c <= 0xE043; ++c) signs += c;
+    for (const float capital : {12.0f, 24.0f}) {
+        const auto box_of = [&](std::u16string_view line, float* ends) {
+            canvas.begin(1440);
+            canvas.part("line");
+            *ends = write_line(canvas, 100, 200, capital, line, Tint{}, Tint{0, 0, 0, 1});
+            return canvas.parts().back().box;
+        };
+        for (const char16_t each : signs) {
+            float ends = 0;
+            const Box its = box_of({&each, 1}, &ends);
+            const std::string which = "the sign " + std::to_string(each) + " at " + std::to_string(capital);
+            check(its.left >= 100 && its.right <= ends && its.right - its.left > capital, which + " keeps to its room");
+            check(std::fabs((its.top + its.bottom) / 2 - (200 - capital / 2)) < 1 && its.bottom - its.top < 2 * capital, which + " is in the middle of the line");
+        }
+        float ends = 0;
+        const std::u16string line = u"\u262F: pins   " + signs + u" L2 R2: zoom";
+        const Box all = box_of(line, &ends);
+        check(std::fabs(ends - 100 - width_of_line(canvas, capital, line)) < 1 && all.left >= 100 && all.right <= ends + 1, "a line is as long as it says");
+    }
+    const auto seen = [&](char16_t sign) { return covered(canvas, [&] { write_line(canvas, 100, 200, 100, {&sign, 1}, Tint{}, Tint{1, 1, 1, 0.5f}); }); };
+const double disc = 3.14159 * 72 * 72;
+    for (const char16_t each : {u'\u2637', u'\uE040', u'\uE041', u'\uE042', u'\uE043'}) check(seen(each) > disc * 1.02 && seen(each) < disc * 1.2, "what is on the sign " + std::to_string(each) + " is drawn over its disc: " + std::to_string(seen(each) / disc));
+}
+
 }  // namespace
 
 int main() {
@@ -202,6 +234,8 @@ int main() {
     near(covered(canvas, [&] { canvas.stroke({{10, 10}, {110, 10}}, 0.5f, Tint{}); }), 50, "a thin line");
     near(covered(canvas, [&] { canvas.disc({200, 200}, 50, Tint{}); }), 7854, "a disc");
     near(covered(canvas, [&] { canvas.fill({{100, 100}, {200, 100}, {150, 130}, {200, 200}, {100, 200}}, Tint{}); }), 7500, "a shape with a notch");
+
+    words_in_line(letters, canvas);
 
     // A letter that the font lacks is seen all the same, and a full sheet begins anew with the next picture.
     const Letter unknown = letters.letter(Weight::kBold, 40, U'\u3042');

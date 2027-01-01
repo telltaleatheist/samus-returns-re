@@ -9,6 +9,8 @@
 #include <functional>
 #include <random>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include "app/run_game.h"
@@ -34,6 +36,7 @@
 #include "platform/system/close_request.h"
 #include "upgrades/map_view.h"
 #include "upgrades/one_view.h"
+#include "upgrades/panel.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -124,6 +127,33 @@ std::vector<uint8_t> now_there() {
     return all;
 }
 
+// The map's words with other letters that lack one: a line with that one is in the game's font, the others in these, none in both.
+struct Drawn : gfx::Renderer {
+    size_t corners = 0;
+    void clear(const gfx::ScreenClear&) override {}
+    bool copy_picture(const gfx::PictureCopy&) override { return false; }
+    void draw(const gfx::DrawSettings& s, const gfx::Draw& what) override { corners += s.textures[0].texels ? what.count : 0; }
+};
+void other_letters() {
+    std::vector<std::u16string> lines;
+    OtherLetters others;
+    others.has = [](std::u16string_view text) { return text.find(u'q') == text.npos; };
+    others.width_of = [](std::u16string_view text, float size, int) { return float(text.size()) * size; };
+    others.draw = [&](gfx::Renderer&, const ViewRect&, int, const std::vector<TextLine>& drawn) { for (const TextLine& each : drawn) lines.push_back(each.text); };
+    const auto before = std::exchange(g_map_words, [](const std::string& which) { return which == "help" ? std::u16string(u"ab") : std::u16string(u"qqq"); });
+    const auto corners_with = [&](const OtherLetters* letters) {
+        Drawn drawn;
+        cursor().draw_words(drawn, {0, 0, 1280, 720}, 100, 720, u"cd", 0, letters);
+        return drawn.corners;
+    };
+    const size_t all = corners_with(nullptr);
+    check(all > 7 * 6 && lines.empty(), "without other letters the map's words are in the game's");
+    const size_t few = corners_with(&others);
+    check(few == 3 * 6 && std::ranges::count(lines, u"ab") == 1 && std::ranges::count(lines, u"cd") == 1 && std::ranges::count(lines, u"qqq") == 0,
+          "with them only a line that they lack a letter for, and the whole of it: " + std::to_string(few));
+    g_map_words = before;
+}
+
 constexpr Does kPin = Does::kPin, kRemove = Does::kRemove, kRemoveAll = Does::kRemoveAll;
 
 const std::vector<Part>& all_parts() {
@@ -139,6 +169,7 @@ const std::vector<Part>& all_parts() {
          }},
         {"the map", {"map"}, for_steps(5), [] {
              check(cursor_is_at(0, 0) && cursor().list().empty() && placed() == 0, "the map's button: the whole map, with the cursor where she is, and no pin");
+             other_letters();
              check(cursor().signs() == text::g_texts->with_keys(u"#GUI_LEGEND_SAMUS") + u", " + text::g_texts->with_keys(u"#GUI_LEGEND_SAMUS_STARSHIP"), "she and her ship are named, by the legend's words");
              const StringId legend("Legend");
              g_game->m_board.set(legend.hash(), StringId("doorchargeright"), int32_t{2}), g_game->m_board.set(legend.hash(), StringId("itemenabled"), int32_t{1});
@@ -331,7 +362,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 55;
+    constexpr int kChecks = 57;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;
