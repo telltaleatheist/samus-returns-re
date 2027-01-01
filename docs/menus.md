@@ -965,8 +965,13 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 | The picture at the credits' end | by the mode and the time | one for the mode | yes |
 | What the file shows in the menu | its name | its name | yes |
 | Her suit, which flies off in pieces as she dies ([checkpoints.md](checkpoints.md)) | | the Fusion suit's | yes |
+| Her model in the scenes of the Gravity Suit and of the Baby's hatching ([cutscenes.md](cutscenes.md)) | | the Fusion Gravity Suit's | yes |
 
 Nothing else changes. The enemies' life, what they drop, where things are and how the creatures behave are the same in all three.
+
+- **The two scenes** bring a model of their own. Their files call `LoadModelByFusion` (0x3A839C) with two names, and it takes the second in Fusion Mode. Both were seen in play ([whole-game.md](whole-game.md), "In Hard Mode and in Fusion Mode").
+- **The scene of the broken Chozo statue** names three Fusion models too, in fields that nothing in the code asks for. Samus's own part takes the right ones there by itself (0x404068; read, not seen).
+- **A key `HardMode`** is there beside `HardModeButtonSeen` (0x7084C4, 0x7084C8), and nothing in the code asks for it. In the file the mode is `Difficulty` alone.
 
 ### Erasing a file
 

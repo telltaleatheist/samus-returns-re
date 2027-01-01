@@ -143,6 +143,23 @@ Area 4 is the two levels `s040_area4` and `s050_area5`.
 - **The Queen** was lost to a few times while the way was looked for, partly because of a badly built program. With that put right she died at the first try, with the rules of `tests/world/queen_player.h`, a little changed: the Ice Beam is in hand from the start, and she hangs elsewhere for the slow arc along the floor. Samus had 299 energy before and after.
 - **Ridley** died at the first try with the rules of `tests/world/ridley_player.h`, which did without the Lightning Armor then. He hit her nine times for 50 each, and she had 249 of 299 energy and all her 39 missiles left.
 
+## In Hard Mode and in Fusion Mode
+
+Both were begun in the title's own menu, with the buttons, over a file whose game was finished, on 5e109c94. Nobody gave her anything. `FusionMode` was put into that file first, as the amiibo does on the cartridge. The late fights began from saves of the normal game, whose mode was then set, and which the game itself saved.
+
+| mode | what | steps | energy at the end |
+|---|---|---|---|
+| Hard | from the start through the first seal to Area 2, five Metroids | 58,494 | 65 of 199 |
+| Hard | Ridley, the credits and the title after | 21,095 | 299 of 299 as he died |
+| Fusion | from the start through the first seal to Area 2, five Metroids | 60,382 | 89 of 199 |
+| Fusion | the Queen, the egg and the Baby, to the save station | 10,033 | 299 of 299 |
+| Fusion | from Area 6 to the Gravity Suit, a Gamma and a stronger one | 18,578 | 140 of 299 |
+
+- **They play the same way as the normal game.** Nothing stopped or crashed, and no creature did anything else. She begins with 99 energy and 24 missiles in all three.
+- **In Fusion Mode the Queen's blows are deadly.** With both suits her touch and her balls of plasma take 400, her crushing 600, an arc 800, her lunge 1,000 and her bite 1,200; all ten Energy Tanks make 1,099. The original's `hit` (0x384C94) and ours gave the same on seven blows in the three modes, with 299 and with 1,099 energy. Samus had two tanks here. With the rules of the normal game two searches found no way. Each loss that was noted came from the slow arc along the floor. With the Lightning Armor worn while the Queen attacks it was won at the first search, in 4,360 commands, and Samus lost no energy.
+- **How hard it is for a person** isn't known by this: a program looked for the way, with many tries at each spot.
+- **Seen in stills, with the HUD and the touch layer:** the title's three ways to play and their questions, her Fusion suits standing, as the ball, in the save stations and in the scenes of the Gravity Suit and of the Baby, and the picture of her on the status page; the files' slots, which say HARD and FUSION; and the end in Hard Mode, which shows her with green hair (4:37, so without the helmet). The end in Fusion Mode wasn't played.
+
 ## After the credits
 
 The file at the title is one whose game was finished, with no Metroid left. Its time is that of the last save and not that of the credits, as the end itself isn't saved ([saves.md](saves.md)). "Continue" puts her at the last save station.
@@ -157,4 +174,4 @@ They were won by playing (`play`), one for every half hour: nine in the whole ga
 - One game from the start to the end without a break: each piece begins from the save of the first time and not from the one that the piece before it made.
 - What came after dfec129b, as the attacks that an Omega, a Zeta and Ridley choose anew.
 - A hundred percent, and the corners that this way leaves out.
-- Hard Mode and Fusion Mode.
+- Hard Mode and Fusion Mode but for the pieces above.
