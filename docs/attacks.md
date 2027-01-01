@@ -150,6 +150,20 @@ Of the Zeta's four only the bite and "CLOSEFIRE" have a chance at all once it ha
 
 **How often it comes** (ours, in the tests' fights): four times in each of three fights with the first Omega; eight times in one with Ridley; once in four short ones with a Zeta. Of these 21 times another attack was taken 12 times, the same twice, and none 7 times.
 
+**The Omegas of the whole game can be won so.** A program that plays by what is seen ([whole-game.md](whole-game.md)) looks ahead in many tries, each a few steps long, and goes on with the best. It won all four:
+
+| piece | now: tries | energy left of 299 | missiles left | how often the waiting came | before: tries | energy left | missiles left |
+|---|---|---|---|---|---|---|---|
+| 41 | 30,353 | 149 | 1 | 1 | 33,871 | 274 | 8 |
+| 45 | 22,271 | 149 | 4 | 2 | 28,540 | 299 | 21 |
+| 46 | 35,001 | 99 | 14 | 3 | not noted | 149 | 4 |
+| 47 | 22,128 | 209 | 17 | 1 | 17,478 | 299 | 20 |
+
+- The tries are those of the search that won. Others were lost. Piece 41: now two fights that a clock cut short (88,749 tries), before one of 25,875 and one of 45,088. Piece 47: now three (135,150 tries), all with the Ice Beam in hand, with which the Beam Burst doesn't fire. With the Plasma Beam and the burst, as it was won before, the first search won.
+- Pieces 41 and 47 were played with the same weapons before and now, and so was 45. In 46 she had the Ice Beam now and the Plasma Beam before.
+- 45, 46 and 47 were won before on an older version, where luck was another one.
+- **What this says:** each of these fights can be won. It doesn't say how hard they are for a person, nor whether they are harder than before. One won fight each is too few for that, and the program sees more than a person does.
+
 ## The gullugg's dive (0x7864E4)
 
 A gullugg has one attack, `GULLUGG_DIVE_ATTACK`, with one preset (0x412364). It may dive while it flies, when it has been on the screen for 0.4 seconds, Samus is between 50 and 550 units away, and its last attack was 1.5 to 2 seconds ago.
