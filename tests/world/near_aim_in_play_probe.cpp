@@ -27,6 +27,7 @@
 #include "game/graphics/held_model.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/actor_class.h"
 #include "game/world/action_tags.h"
@@ -188,6 +189,10 @@ void aims_beside(uint32_t frame, CEntity& samus) {
         check(laser_of(samus) && aim.m_laser_finds == now.turns, now.turns ? "her laser says that the shot will turn to it" : "her laser says that it won't");
     }
     if (step == fired + 3) check(!laser_of(samus), "it goes with the shot");
+    static bool hums = false;
+    if (step == fired + 1) hums = false;
+    hums |= step > fired + 3 && sounds_heard_of(StringId("actors/samus/apuntado_laser.wav")) > 0;
+    if (step == fired + 25) check(hums, "it is heard as it comes back");
     if (step == fired + 25) check(laser_of(samus), "and is back later"), save(std::string(now.name) + "_after");
     turned |= aim.m_near.who.get() == it && aim.m_near.off < -0.02f;
     if (step == fired + 3) save(now.name);
@@ -271,6 +276,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 14 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 14 && !wrong ? 0 : 1;
+    if (right != 16 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 16 && !wrong ? 0 : 1;
 }

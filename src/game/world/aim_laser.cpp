@@ -21,6 +21,7 @@
 #include "game/world/held_player.h"
 #include "game/world/level_shapes.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/script_component.h"
 
 namespace msr::game {
 
@@ -93,7 +94,7 @@ void CAimComponent::change_laser(const StringId& to) {
 
 // It starts at her muzzle, or at what is close behind that, where her gun reaches into a wall. Its model is one long and is drawn out to where it ends.
 // Where it ends at what the Grapple Beam takes hold of from here, it calls that gun, and shows it in that gun's colors.
-// Its gun may hold it back after a shot, as the Grapple Beam does while its beam is out. Left out: the script "OnAnalogAimingLaserCreated" as it comes.
+// Its gun may hold it back after a shot, as the Grapple Beam does while its beam is out. Its sound as it comes is played by her script.
 void CAimComponent::step_laser(float delta) {
     static const StringId kMuzzle("DC_Shot");
     constexpr float kFar = 3000, kBehind = 120, kWaitsMore = 0x1.47ae14p-7f, kSame = 0x1.333334p-2f;
@@ -113,7 +114,10 @@ void CAimComponent::step_laser(float delta) {
             m_laser_waits = 0;
             if (effects && m_laser.empty())
                 if (HeldEffect* const its = effects->effect(m_laser_effect); its && its->m_object.is_model()) m_laser = m_laser_effect;
-            if (HeldEffect* const its = laser(); its && !its->m_object.m_on) effects->switch_on(*its, true, false);
+            if (HeldEffect* const its = laser(); its && !its->m_object.m_on) {
+                effects->switch_on(*its, true, false);
+                if (auto* const script = dynamic_cast<CScriptComponent*>(entity->way(Way::kScript))) script->call_own("OnAnalogAimingLaserCreated");
+            }
         }
     }
     if (!g_level_shapes) return;

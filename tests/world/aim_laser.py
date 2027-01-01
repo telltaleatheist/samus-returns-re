@@ -5,7 +5,7 @@ waits, whether it is on and goes to one, and what its effects are told: the leng
 
 Stood in for in the original: the part for effects (0x26A488, 0x1E0858, 0x17FF4C, 0x1C5C40) and what an effect does with what it is told (0x5801C4, 0x585F5C, 0x57D8D0, 0x57D384), which
 fx_component.py and model_effect_in_pass.py have; the joint of her muzzle (0x19DFBC) and where on the screen a place is (0x1D9BD0), which are drawn; what a class is (0x1EB828), and the
-script that is told (0x20F0F0). The gun that fires (0x2A8AFC) is one that doesn't hold the laser back.
+script that is told (0x20F0F0): how often, and whether there is one. The gun that fires (0x2A8AFC) is one that doesn't hold the laser back.
 With it what the Grapple Beam makes of it: drawn points of each kind (0x3982C0, 0x5BBDAC, 0x5BBED4), how far the beam reaches (0x398430), its colors, and that it asks for its gun or no more (0x2A8A58,
 0x2A89AC). She charges, so that the gun only waits; guns.py has the change itself. Stood in for there: whether the gun is hers (0x5CC004), the point of an entity (0x1E9878), and the joint that the reach
 counts from (0x1BD000): there is none, so it counts from where she is.
@@ -138,7 +138,11 @@ class Original(near.Original):
         with_them = word(self.entity + 0x1A8) == aim
         self.aims_with(True)
         before_guns = self.before_guns
+        self.scripts, its_script = 0, word(self.entity + 0x140)
+        guest.put(self.entity + 0x140, 0 if self.owns & 32 else self.room("script", 0x70))
         guest.call(0x29F608, aim)
+        guest.put(self.entity + 0x140, its_script)
+        found["her script hears that it comes"] += self.scripts
         for at, more_of_it in {1: ((0x29EB80, ()),), 2: ((0x2A0AB4, (2,)),), 3: ((0x2A0830, (2,)),)}.get(then, ()):
             guest.call(at, aim, *more_of_it)
         for hook in hooks:
@@ -160,7 +164,7 @@ class Original(near.Original):
         guest.put(self.real_gun + 0xCC, 0)
         guest.uc.mem_write(aim + 0x251, b"\0")
         said = "laser" + movements.bits(word(aim + 0x120), word(aim + 0x24C), movements.byte(aim + 0x250), self.held.index(laser) + 1 if laser else 0,
-                                        *(each for its in self.held for each in (movements.byte(its + 0xE5), *self.told[its][0], *self.told[its][1], *self.told[its][2])), word(aim + 0x264), word(aim + 0x268)) + guns + "".join(f" {each}" for each in heard)
+                                        *(each for its in self.held for each in (movements.byte(its + 0xE5), *self.told[its][0], *self.told[its][1], *self.told[its][2])), word(aim + 0x264), word(aim + 0x268), self.scripts) + guns + "".join(f" {each}" for each in heard)
         self.gone(put)
         return [*self.lines(), said]
 
@@ -198,6 +202,12 @@ def muzzle():
     return int(has_muzzle[0])
 
 
+def script_told():
+    name = guest.uc.mem_read(guest.arg(1), 27)
+    movements.current.scripts += name == b"OnAnalogAimingLaserCreated\0" and guest.arg(0) == word(movements.current.entity + 0x140)
+    return 0
+
+
 def on_screen():
     for i in range(2):
         value = struct.unpack("<f", struct.pack("<f", real(guest.arg(1) + 4 * i) - movements.current.corner[i]))[0]
@@ -213,7 +223,7 @@ def is_a():
 STOOD_IN = {0x5CC004: lambda: movements.current.owns >> 1 & 1, 0x1E9878: lambda: movements.current.points.get(guest.arg(0), 0) if guest.said(guest.arg(1)) == "GRAPPLEPOINT" else 0, 0x1BD000: lambda: 0,
             0x1D28A0: lambda: int(guest.arg(0) in movements.current.parts), WHAT_IT_IS: lambda: guest.arg(0),
             0x26A488: at_name, 0x1E0858: lambda: switched(guest.arg(1), guest.arg(2)), 0x17FF4C: lambda: switched(at_name(), 1) if guest.arg(2) else 0, 0x1C5C40: lambda: switched(at_name(), guest.arg(2)),
-            0x57D384: lambda: switched(guest.arg(0), guest.arg(1)), 0x5801C4: kept(None), 0x585F5C: kept(0), 0x57D8D0: kept(0), 0x19DFBC: muzzle, 0x1D9BD0: on_screen, 0x20F0F0: lambda: 0, 0x593378: sounds_noted.STANDS[0x593378]}
+            0x57D384: lambda: switched(guest.arg(0), guest.arg(1)), 0x5801C4: kept(None), 0x585F5C: kept(0), 0x57D8D0: kept(0), 0x19DFBC: muzzle, 0x1D9BD0: on_screen, 0x20F0F0: script_told, 0x593378: sounds_noted.STANDS[0x593378]}
 
 
 def ask(rng, both):
@@ -265,7 +275,7 @@ def ask(rng, both):
     asked = struct.pack("<4I", has, rng.choice((0, 0, 0, 1, 2, 3)), rng.choice((0, 1, 2, 2, 2, 3, 4, 5)), rng.randrange(2)) + floats(waits, delta, *joint, *colors, *(rng.choice((0.5, 1, 0.2, 2, -1, math.nan)) for _ in range(2)),
              rng.uniform(1, 9), rng.uniform(1, 9), *corner, rng.uniform(10, 200), rng.uniform(10, 200), rng.uniform(-20, 90)) + struct.pack("<I", int(rng.random() < 0.85)) + floats(rng.choice((0, 0.2)), rng.choice((0, 0.2, 0.42, 0.433, 0.5, 3, math.nan)))
     kind = rng.choice((0, 1, 2, 3, 3, 4, 5))
-    guns = sum(bit for bit, chance in ((1, 0.92), (2, 0.93), (4, 0.5), (8, 0.4), (16, 0.4)) if rng.random() < chance)
+    guns = sum(bit for bit, chance in ((1, 0.92), (2, 0.93), (4, 0.5), (8, 0.4), (16, 0.4), (32, 0.1)) if rng.random() < chance)
     asked += struct.pack("<3I", guns, kind, rng.choice(FITS[kind]) if at_point and rng.random() < 0.8 else rng.randrange(5)) + floats(rng.choice((1100, 1100, 300, 2500)), rng.choice((0, 0, math.pi / 2, math.pi, -math.pi, rng.uniform(-3, 3))), *(rng.uniform(0, 1) for _ in range(12)))
     if rng.random() < 0.3:
         both.do("f", more=floats(0, rng.choice((1, -1)) * math.pi / 2, 0))
@@ -312,7 +322,7 @@ def main(rng):
     walks.shoots = lambda rng, both, *rest, **more: questions(rng, both) or (lambda *_: None)
     walks.walked = lambda *_, **__: None
     walks.drawn(rng, aimed=True, freely=True, fires=True)
-    for each in (*WAYS.values(), "she hears that it finds one", "a gun is in use that shows it takes hold", "it ends at something", "it ends nowhere"):
+    for each in (*WAYS.values(), "she hears that it finds one", "her script hears that it comes", "a gun is in use that shows it takes hold", "it ends at something", "it ends nowhere"):
         if found[each] < 40:
             raise SystemExit(f"hardly any time {each}: {movements.summary()}")
     return movements.summary()

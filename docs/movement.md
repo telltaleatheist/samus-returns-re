@@ -332,7 +332,7 @@ on: [effects.md](effects.md). Its length along itself is all that is set, and it
 - **At what the Grapple Beam takes hold of** it calls that gun and takes its colors: [grapple-beam.md](grapple-beam.md).
 - **"lockon"** (0x70F380) is switched on with it while it goes to a creature. It is one of particles in her file, and takes the first color.
 
-A gun may hold it back after a shot (its vtable +0x20): the Grapple Beam's does while the beam is out. Left out: the script "OnAnalogAimingLaserCreated".
+A gun may hold it back after a shot (its vtable +0x20): the Grapple Beam's does while the beam is out. Each time it comes, her script plays a sound softly ("OnAnalogAimingLaserCreated").
 
 Checked by `aim_laser` against the original over drawn aims, and in the first level by `near_aim_in_play`.
 

@@ -64,6 +64,9 @@
 #include "game/world/player_life.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
+#include "game/world/script_component.h"
+#include "game/lua/lua_state.h"
+#include "game/lua/script_garbage.h"
 #include "game/world/ball_movement.h"
 #include "game/world/input_component.h"
 #include "game/world/scenario_entities.h"
@@ -330,7 +333,20 @@ void step_laser(CAimComponent& aim, Acting& acting, const LaserAsked& asked) {
     CComponent* const own_sounds = std::exchange(aim.entity->ways[static_cast<size_t>(Way::kAudio)], &sounds);
     CGunComponent& part = *dynamic_cast<CGunComponent*>(aim.entity->way(Way::kGun));
     auto guns = std::make_unique<GunsForLaser>(part, *aim.entity, asked);
+    static uint32_t told = 0;
+    static CScriptComponent script;
+    if (!lua::g_state) {
+        lua_State* const L = lua::g_state = luaL_newstate();
+        lua_createtable(L, 0, 0);
+        lua_pushcclosure(L, [](lua_State*) { return (++told, 0); }, 0);
+        lua_setfield(L, -2, "OnAnalogAimingLaserCreated");
+        lua_setfield(L, LUA_GLOBALSINDEX, "Her");
+        script.m_name = String("Her");
+    }
+    told = 0, script.entity = aim.entity;
+    CComponent* const own_script = std::exchange(aim.entity->ways[static_cast<size_t>(Way::kScript)], asked.guns & 32 ? nullptr : &script);
     aim.step_laser(asked.delta);
+    aim.entity->ways[static_cast<size_t>(Way::kScript)] = own_script;
     aim.entity->ways[static_cast<size_t>(Way::kAudio)] = own_sounds;
     if (asked.then == 1) aim.hide_laser();
     if (asked.then == 2) aim.begin_locked(AimState::kFree);
@@ -348,7 +364,7 @@ void step_laser(CAimComponent& aim, Acting& acting, const LaserAsked& asked) {
         say(uint32_t(its.m_on), its.size.x, its.size.y, its.size.z);
         for (const int which : {0, 2}) say(its.colors[which][0], its.colors[which][1], its.colors[which][2], its.colors[which][3]);
     }
-    say(aim.m_found_for, aim.m_since_found);
+    say(aim.m_found_for, aim.m_since_found, told);
     said += its_guns, aim.m_takes_hold = false;
     if (!sounds_asked.empty()) sounds_asked.pop_back(), said += " " + sounds_asked, sounds_asked.clear();
 }
