@@ -40,7 +40,7 @@ class CCameraBoundaryCtrl : public CCameraCtrl {
 
     virtual void be_there() { m_followed = m_wants_to_follow, m_distance = m_wants_distance; }   // at once. vtable +0x84. @ 0x0035C23C
 
-    // +0xB0 of the vtable not ported: whether a push grows slowly, 0x0035C230: never
+    // +0xB0 of the vtable not ported: whether a push grows slowly. 0x0035C230: never; an animated camera's does (0x003509B8)
 
     // What it sees where the followed place is.
     enum Corner { kRightTop, kLeftTop, kRightBottom, kLeftBottom };

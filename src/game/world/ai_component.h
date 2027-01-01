@@ -141,7 +141,7 @@ class CCharClassBehaviorTreeAIComponent : public CCharClassAIComponent {
     void after_reading() override;                                             // @ 0x00438520
 
     bool m_chooses_ahead = false;                    // +0x11C, its state chooses the next attack before the tree asks; no name in the file
-    // +0x11D not kept, 1 byte: that all choose when the state begins, which no class seen asks for
+    // +0x11D not kept, 1 byte: that all choose when the state begins. An Omega asks for it (0x003EBF84)
     StringId m_tree;                                 // +0x120, the file's path
 };
 

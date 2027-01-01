@@ -15,7 +15,7 @@ Its actor (`hazarouspool_surface` in the first level, one of its own in most are
 - **Filling** (0x3A72A4) turns a pool on, puts it as far down as it rises in those four seconds, and lets it come up at an even speed. A seal can have such a second pool; the first level's hasn't.
 - **Scripts** call `Activate` of the part (0x3A79AC), and `Game.IsPoolActivated` (0x22D938). For what isn't a pool the original's gives back the name that it was given, and so does ours.
 
-While the camera shows it, [the map](minimap.md) follows the camera (0x51053C, 0x510704). **Left out:** that the lower screen's map loses the pool's color square by square while it goes down (0x509054, with 27 KB of the map's squares). The lower screen's panels are locked meanwhile ([menus.md](menus.md), "The lock of the panels"). Its settings name its sound, and a second one, `m_sFanfareSound`, that nothing plays.
+While the camera shows it, [the map](minimap.md) follows the camera (0x51053C, 0x510704). How the map loses the pool's color as it goes down is in [minimap.md](minimap.md). The lower screen's panels are locked meanwhile ([menus.md](menus.md), "The lock of the panels"). Its settings name its sound, and a second one, `m_sFanfareSound`, that nothing plays.
 
 ## The seal
 

@@ -1061,7 +1061,9 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
   - 1, her energy is low: a light, `UpperScreenHighlight`, pulses in red, 0.35 seconds each time (0x4F8740). That needs the flag +0x1F4, and a value at +0x1EC that isn't below her energy. The constructor (0x4FD444) sets the second to -1
     and leaves the first out. **Nothing was found that sets either.** Searched: all stores to these offsets in the menus' code, the HUD's code for sums that give them, the registered fields (it has none), and the three places that take a widget as
     a `CHUD` (0x109E74, 0x251C84, 0x45648C). Not searched: a store by an address worked out elsewhere. With -1 there the HUD is in state 2 as soon as it has her energy.
-  - 3, a hit, for a time (`StartImpactDamageAnimation`): it keeps the time and does nothing with it. No script of the game calls it; the abilities' listener asks for the same state (0x4F7808, not ported), and lights the same part in red by itself.
+  - 3, a hit, for a time (`StartImpactDamageAnimation`): it keeps the time and does nothing with it. No script of the game calls it. The HUD itself asks for the same state as she is hit.
+- **Left out: what a hit does to the HUD** (0x4F7808, told of each hit that takes energy from her: [life.md](life.md)). The number of her energy and the row of her tanks turn red at once (3, 0.25, 0.25) and fade back to white in half a second. Unless the hit is one that she doesn't react to, both shake too, by 0.01 for half a second, and
+  `UpperScreenHighlight` lights up in red (1, 0.4, 0.4) and goes dark in half a second. Read, not seen in a picture.
 
   Ours has it all, preserved. What calls `OnContinuousDamageStart` in the end is a tsumuri's trail ([attacks.md](attacks.md)).
 

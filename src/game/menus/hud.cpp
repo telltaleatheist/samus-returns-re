@@ -95,7 +95,7 @@ const CAbilityComponent* abilities_of_player() {
 
 }  // namespace
 
-// Left out: that it hears of the beams and the abilities (three more listeners).
+// Left out: that it hears of each hit on her, and turns red for a moment (0x004F7808). docs/menus.md, "The HUD".
 void CHUD::on_start() {
     CDisplayObjectContainer::on_start();
     m_locked = false;

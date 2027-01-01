@@ -117,7 +117,8 @@ hazard, nor where it is hot unless she has the Varia Suit ([gift-bags.md](gift-b
 
 - Of her death: an action that the hit names for it (its +0x5C; nothing ported
   sets it), the level's `OnPlayerDeadControl` while the game's +0x154 is set (nothing sets it: [checkpoints.md](checkpoints.md), "What isn't ported"), and two lists for other bosses that are emptied (0x3A3984, [checkpoints.md](checkpoints.md), "Before a boss").
-- Who else is told of her life (the game's +0x16B0). Of hits nobody is: I found no code that puts itself on that list (+0x174C).
+- Who else is told of her life (the game's +0x16B0).
+- **The HUD on a hit.** Each hit that takes energy from her is told (0x385158, the list at the game's +0x174C), with whether she reacts to it, and the HUD is on that list (0x4F7808, put there in its start at 0x4FBDC4). What it shows is in [menus.md](menus.md), "The HUD".
 
 ## What isn't ported
 
