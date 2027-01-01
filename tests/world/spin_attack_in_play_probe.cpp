@@ -113,6 +113,13 @@ int left() {
     return all;
 }
 
+bool comes_to_swarm(uint32_t since) {
+    if (!since) press("b", false), g_game->ask_for_scenario(String("c10_samus"), String("s028_area2c"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
+    if (since < 60 || !is_in("s028_area2c")) return false;
+    if (since < 90) push(1, 0);
+    return since > 130;
+}
+
 bool meets_swarm(uint32_t since, bool screw) {
     static uint32_t met = 0;
     static int before = 0;
@@ -197,20 +204,16 @@ const std::vector<Part> kParts = {
     {"the Screw Attack at one that survives", 400, [](uint32_t since) { return meets_hornoad(since, 5000, true); }},
     {"one that dies", 400, [](uint32_t since) { return meets_hornoad(since, 200); }},
     {"the Screw Attack at one that dies", 400, [](uint32_t since) { return meets_hornoad(since, 50, true, true); }},
-    {"Area 2", 900, [](uint32_t since) {
-        if (!since) g_game->ask_for_scenario(String("c10_samus"), String("s028_area2c"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
-        if (since < 60 || !is_in("s028_area2c")) return false;
-        if (since < 90) push(1, 0);
-        return since > 130;
-    }},
+    {"Area 2", 900, comes_to_swarm},
     {"the swarm", 700, [](uint32_t since) { return meets_swarm(since, false); }},
-    {"the Screw Attack at the swarm", 700, [](uint32_t since) { return meets_swarm(since, true); }},
     {"another part of Area 2", 900, [](uint32_t since) {
         if (!since) press("b", false), g_game->ask_for_scenario(String("c10_samus"), String("s025_area2b"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
         return since > 60 && is_in("s025_area2b") && since > 130;
     }},
     {"a full charge at blocks", 400, [](uint32_t since) { return meets_blocks(since, false); }},
     {"the Screw Attack at blocks", 1200, [](uint32_t since) { return meets_blocks(since, true); }},
+    {"Area 2 again", 900, comes_to_swarm},               // her first spin may have taken the whole swarm
+    {"the Screw Attack at the swarm", 700, [](uint32_t since) { return meets_swarm(since, true); }},
 };
 
 void each_step() { if (wrong && !std::getenv("MSR_TRACE")) request_close(); }
