@@ -131,6 +131,9 @@ void moves_and_rests() {
     now.tanks = 1;
     steps(1);
     check(motion.moves().low == 0, "with a tank they don't");
+    const GiveWayTo as_ever = give_way_to(Moves{}), nearly_dead = give_way_to(Moves{.low = 0.4f});
+    check(as_ever.upper.samus && !as_ever.upper.fighters && as_ever.lower.samus && as_ever.lower.fighters, "the upper corner gives way to Samus alone, the lower one to creatures too");
+    check(!nearly_dead.upper.samus && !nearly_dead.upper.fighters && nearly_dead.lower.samus && nearly_dead.lower.fighters, "as she is nearly dead the upper corner stays");
 
     // A beam that she finds in a scene, and one of another game.
     HudValues unseen = now;

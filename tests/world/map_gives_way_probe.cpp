@@ -64,6 +64,10 @@ void at_step(uint32_t frame) {
     if (!it || !off) return;
     const float now = g_map_view->gives_way();
     const bool is_there = is_fighter_at(g_map_view->small_place());
+    static GivesWay for_her, for_no_one;
+    static float others = 0;
+    for_her.step(g_map_view->small_place(), {.samus = true, .fighters = false}), for_no_one.step(g_map_view->small_place(), {.samus = false, .fighters = false});
+    others = std::max({others, for_her.share(), for_no_one.share()});
     off->step(false), off_share = std::max(off_share, off->gives_way());
     shows_it &= step < 20 || g_map_view->shows_small();
     behind = is_there ? behind + 1 : 0, away = is_there ? 0 : away + 1;
@@ -112,6 +116,7 @@ void at_step(uint32_t frame) {
         off->draw(cut, {0, 0, 852, 480}, 480);
         check(cut.has_frame && std::fabs(cut.farthest + 20) < 0.1f, "with a frame of its own the map is moved, and nothing is drawn in the corner that the frame cuts off: " + std::to_string(cut.farthest));
         check(now == 0, "with the Metroid on the other side the map is there again");
+        check(others == 0, "what gives way to Samus alone, or to no one, stays with the Metroid behind it");
         check(off_share == 0, "with 100 in the settings it never gives way");
         const MapView* const own = g_map_view;
         off.reset(), g_map_view = own;
@@ -120,4 +125,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(kPut + kAway + 150, 11); }
+int main() { return play(kPut + kAway + 150, 12); }

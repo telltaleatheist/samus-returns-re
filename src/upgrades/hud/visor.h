@@ -3,6 +3,7 @@
 #include <string>
 
 #include "platform/settings/settings.h"
+#include "upgrades/behind_map.h"
 #include "upgrades/hud/canvas.h"
 #include "upgrades/hud/motion.h"
 #include "upgrades/hud/values.h"
@@ -28,6 +29,11 @@ void draw_visor(Canvas& canvas, const HudValues& values, const Moves& moves, con
 struct Corners {
     Box upper, lower;
 };
+// Who has each of them give way. The energy has to be readable in a fight, so the upper one only does for Samus, and not as she is nearly dead.
+struct GiveWayTo {
+    Behind upper, lower;
+};
+GiveWayTo give_way_to(const Moves& moves);
 Corners corners_of(const HudValues& values, const Moves& moves, const NewHudSettings& settings, float aspect);
 
 // The frame of the small map in the upper right corner, in the same style.

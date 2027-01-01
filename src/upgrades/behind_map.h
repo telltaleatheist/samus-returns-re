@@ -11,12 +11,15 @@ struct ViewPart {
 bool is_fighter_at(const ViewPart& part);
 bool is_samus_at(const ViewPart& part);
 
-enum class Behind { kFighters, kFightersAndSamus };
+// Who counts behind it. No one: it comes back without waiting.
+struct Behind {
+    bool samus = false, fighters = true;
+};
 
 // From 0, all as ever, to 1, as see-through as the settings have it.
 class GivesWay {
 public:
-    void step(const ViewPart& place, Behind who = Behind::kFighters);   // once a step
+    void step(const ViewPart& place, const Behind& who = {});   // once a step
     void forget() { far_ = 0, is_behind_ = false, share_ = 0; }
     bool is_behind() const { return is_behind_; }
     float share() const { return share_; }

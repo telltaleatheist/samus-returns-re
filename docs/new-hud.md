@@ -58,7 +58,13 @@ With the new HUD the map in the upper right corner ([map-view.md](map-view.md)) 
 
 ## When something is behind it
 
-A corner goes down to 35 percent (`behind`) while Samus or a creature that fights her is behind it, and comes back after: by the same rule as the small map ([map-view.md](map-view.md), "When a creature is behind it"), each corner for itself. The map only does so for a creature, as ever. Counted over five pieces of the game, a corner did so about 1 to 8 times a minute, and was dimmed for 3 to 29 percent of the time, the most in a part with many creatures.
+A corner goes down to 35 percent (`behind`) while something is behind it, and comes back after, by the same rule as the small map ([map-view.md](map-view.md), "When a creature is behind it"), each for itself:
+
+| corner | for |
+|---|---|
+| upper left | Samus alone, so that the energy can be read in a fight; and not at all while she is nearly dead (`low_energy`) |
+| lower left | Samus, and a creature that fights her |
+| the small map | such a creature, as ever |
 
 ## How it is drawn
 

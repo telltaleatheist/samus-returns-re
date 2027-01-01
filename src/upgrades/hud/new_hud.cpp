@@ -44,8 +44,9 @@ void NewHud::give_way(const HudValues& now, bool goes) {
     if (!goes || settings_.behind >= 100) return;
     const Corners at = corners_of(now, motion_.moves(), settings_, float(game::kTopLength) / kTopHeight * game::beside_factor());
     const auto part = [](const Box& box) { return ViewPart{box.left, box.top, box.right, box.bottom}; };
-    upper_gives_way_.step(part(at.upper), Behind::kFightersAndSamus);
-    lower_gives_way_.step(part(at.lower), Behind::kFightersAndSamus);
+    const GiveWayTo who = give_way_to(motion_.moves());
+    upper_gives_way_.step(part(at.upper), who.upper);
+    lower_gives_way_.step(part(at.lower), who.lower);
 }
 
 MapSettings NewHud::map_settings(MapSettings map) const {

@@ -205,7 +205,7 @@ constexpr struct {
     {"size", "How large it is, in percent.", &NewHudSettings::size, 40, 150},
     {"across", "How far it is from the view's left edge, in percent of its width.", &NewHudSettings::across, 0, 50},
     {"down", "How far it is from the view's upper edge, and from its lower one, in percent of its height.", &NewHudSettings::down, 0, 30},
-    {"behind", "How much of a corner is left while you or a creature that fights you is behind it, in percent; of the small map only for a creature. 100: it never gives way.", &NewHudSettings::behind, 0, 100},
+    {"behind", "How much of a corner is left while you are behind it, in percent: the upper left one not as the digits pulse, the lower left one also for a creature that fights you, the small map only for a creature. 100: it never gives way.", &NewHudSettings::behind, 0, 100},
     {"low_energy", "Without a full Energy Tank and with less energy than this, the two digits pulse in red. 0: they never do.", &NewHudSettings::low_energy, 0, 99},
     {"map_width", "The small map beside it, in the upper right corner: these stand in place of [map]'s small_width and the like. How wide it is, in percent of the view's width.", &NewHudSettings::map_width, 5, 100},
     {"map_height", "How high it is, in percent of the view's height.", &NewHudSettings::map_height, 5, 100},

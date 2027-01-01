@@ -262,6 +262,8 @@ void draw_visor(Canvas& canvas, const HudValues& values, const Moves& moves, con
     visor.lower(values.lower_seen * left.lower, values.upper_seen * left.lower, [&](float seen) { canvas.put(aside, at.bottom + below, at.scale, seen); });
 }
 
+GiveWayTo give_way_to(const Moves& moves) { return {{.samus = moves.low <= 0, .fighters = false}, {.samus = true, .fighters = true}}; }
+
 Corners corners_of(const HudValues& values, const Moves& moves, const NewHudSettings& settings, float aspect) {
     const View view{0, 0, int(std::lround(kDesignHeight * aspect)), int(kDesignHeight)};
     const Places at = places_of(moves, settings, view);

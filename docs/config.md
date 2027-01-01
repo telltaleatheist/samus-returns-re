@@ -55,7 +55,7 @@ fails instead of writing among a player's files.
 | `[new_hud] motion` | `true` | parts of the new HUD move ([new-hud.md](new-hud.md), "What moves"). `false`: it stands still, and only the red of a hit comes and goes |
 | `[new_hud] size` | 80 | how large the new HUD is, in percent of its design, 40 to 150 |
 | `[new_hud] across`, `down` | 2, 3 | how far it is from the view's left edge, and from its upper and its lower one, in percent, 0 to 50 and 0 to 30 |
-| `[new_hud] behind` | 35 | how much of a corner is left while Samus or a creature that fights her is behind it, in percent, 0 to 100; of the small map only for a creature. 100: it never gives way |
+| `[new_hud] behind` | 35 | how much of a corner is left while something is behind it, in percent, 0 to 100: for the upper left one Samus, but not as the digits pulse; for the lower left one Samus or a creature that fights her; for the small map such a creature. 100: it never gives way |
 | `[new_hud] low_energy` | 30 | without a full Energy Tank and with less energy than this the two digits pulse in red, 0 to 99. 0: they never do |
 | `[new_hud] map_width`, `map_height` | 16, 15 | how large the small map is with the new HUD, in place of `[map] small_width` and `small_height`, in percent, 5 to 100 |
 | `[new_hud] map_zoom`, `map_ground` | 67, 50 | the same for `small_zoom` and `small_ground` |

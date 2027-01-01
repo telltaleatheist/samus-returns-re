@@ -83,10 +83,11 @@ bool is_samus_at(const ViewPart& part) {
     return her && her->on && is_at(*her, part);
 }
 
-void GivesWay::step(const ViewPart& place, Behind who) {
+void GivesWay::step(const ViewPart& place, const Behind& who) {
+    if (!who.samus && !who.fighters) is_behind_ = false;
     const float around = is_behind_ ? kFar : kNear;
     const ViewPart near{place.left - around, place.top - around, place.right + around, place.bottom + around};
-    if (is_fighter_at(near) || (who == Behind::kFightersAndSamus && is_samus_at(near)))
+    if ((who.fighters && is_fighter_at(near)) || (who.samus && is_samus_at(near)))
         is_behind_ = true, far_ = 0;
     else if (is_behind_ && ++far_ > kWaits)
         is_behind_ = false;
