@@ -271,7 +271,6 @@ void CPlayerLifeComponent::throw_back(const Hit& hit) {
     if (hit.m_strength == 2 || hit.m_strength == 3) shake_camera(StringId("DAMAGE_STRENGTH_HARD"), one_long(way));
 }
 
-// Left out: what the gun does after a hit with an action of its own (0x002A89AC).
 void CPlayerLifeComponent::react(Hit& hit) {
     if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnBeforeDamage", {hit.m_strength == 2 || hit.m_strength == 3});
     if (CGrabComponent* const holds = grab_of(*entity); holds && holds->is_in_grab()) holds->let_go();
@@ -284,7 +283,12 @@ void CPlayerLifeComponent::react(Hit& hit) {
     }
     const CAnimationComponent* const animation = animation_of(*entity);
     if (!animation) return;
-    if (!hit.m_action.empty()) return play(hit.m_action, -1, kOnlyAfter);
+    if (!hit.m_action.empty()) {
+        static const StringId kGrapple("grapplebeam");
+        play(hit.m_action, -1, kOnlyAfter);
+        if (auto* const guns = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) guns->choose_no_more(kGrapple);
+        return;
+    }
     throw_back(hit);
     const bool is_hard = hit.m_strength == 2 || hit.m_strength == 3;
     if (is_hard && !m_hard_effect.empty()) shared_effects().fire(m_hard_effect, hit.m_contact.m_at, {0, 0, 0}, entity->drift_factor, {1, 1, 1});

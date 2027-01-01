@@ -28,7 +28,7 @@ import sounds_noted  # noqa: E402
 import tanks_noted  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
-NAMES = {0x708578: b"Ignore Impact", 0x7085A4: b"Ignore Reaction", 0x7085A8: b"Ignore Rotate To Damage", 0x708010: b"Climbing", 0x75E984: b"Convert To Mb On Damage",
+NAMES = {0x708428: b"grapplebeam", 0x708578: b"Ignore Impact", 0x7085A4: b"Ignore Reaction", 0x7085A8: b"Ignore Rotate To Damage", 0x708010: b"Climbing", 0x75E984: b"Convert To Mb On Damage",
          0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708708: b"ITEM_VARIA_SUIT", 0x708120: b"CurrentTanks", 0x70889C: b"Melee Damage", 0x708894: b"Melee", 0x708494: b"Hang", 0x707E58: b"Attack",
          0x707F98: b"Cant Be Blocked With Melee", 0x70824C: b"EnergyShield", 0x7049F8: b"", 0x708230: b"", 0x75E790: b"levels/spikes_pain_01.wav", 0x75E794: b"levels/spikes_pain_02.wav"}
 ITEMS = {guest.hash_of(name.encode()): name for name in ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE")}
@@ -86,12 +86,12 @@ def draws():
 
 
 colors, scene = {}, {"keeps": 0, "ingame": 0, "melee": 0}
-NOTHING = (0x5A99A4, 0x5ACD34, 0x1C84BC, 0x2711DC, 0x1BECA4, 0x26EFC0, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, 0x2A7CE4, 0x24F68C, 0x3A3984)
+NOTHING = (0x5A99A4, 0x5ACD34, 0x1C84BC, 0x2711DC, 0x1BECA4, 0x26EFC0, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, 0x2A7CE4, 0x24F68C, 0x3A3984)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
     0x19E888: lambda: int(guest.arg(1) == 0x7080F8 and "crouch2mb" in base.tags), 0x1F2074: becomes_ball,
     0x1A9FE0: keeps, 0x18406C: tells, 0x1A5608: lambda: scene["ingame"], ALIVE: lambda: base.say("lives again"), DEAD: lambda: base.say("is dead"), HEARS: lambda: base.say(f"hears {guest.arg(0)}", 1),
     STRUCK: lambda: struck(), 0x1A4D30: lambda: scene["menu"], 0x145164: ignores, 0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
-    0x270C60: lambda: scene["melee"], 0x308D14: lambda: base.say("strikes back"),
+    0x2A89AC: lambda: scene.update(gun=f" no more {guest.said(guest.arg(1))}") or 0, 0x270C60: lambda: scene["melee"], 0x308D14: lambda: base.say("strikes back"),
     0x2AB1A0: lambda: 0, KEEPS: lambda: scene["keeps"], 0x103580: draws,
     STOPS: lambda: base.say(f"stops {guest.arg(1)}"), GROUND: lambda: base.say("ground"), AIR: lambda: base.say("air")}
 for at, its in STANDS.items():
@@ -236,7 +236,8 @@ class Original:
             guest.put(self.other + 0x15C, self.animation)
             guest.put(self.other + 0x1B4, self.ice if how & 512 else 0)
             uc.mem_write(self.ice + 0x44, bytes([how >> 9 & 2]))
-            answer = f"{self.slot(0x8C, hit)} {word(hit + 4):x} {byte(hit + 0x11)}"
+            scene["gun"] = ""
+            answer = f"{self.slot(0x8C, hit)} {word(hit + 4):x} {byte(hit + 0x11)}" + scene["gun"]
             guest.put(self.other + 0x15C, 0)
             guest.put(self.other + 0x1B4, 0)
         elif what == "trigger":
@@ -374,6 +375,7 @@ def main():
             count += 1
             if line[0] == "hers":
                 heat, before = line[1] >> 9 & 3 and not line[1] >> 7 & 3 and line[1] & 3 == 3, tanks_noted.found["energy"]
+            found["no more grapplebeam"] += any(each.endswith("no more grapplebeam") for each in wanted)
             if any(each.startswith("lost") for each in wanted) and heat:
                 found["helps in the heat" if tanks_noted.found["energy"] > before else "doesn't in the heat"] += 1
                 heat = False
@@ -391,9 +393,11 @@ def main():
         raise SystemExit(f"hardly any case of spikes that are hit back: {found}")
     if min(found["helps in the heat"], found["doesn't in the heat"]) < 10 or tanks_noted.found["energy"] < 100 or found["lost"] < tanks_noted.found["energy"] + 200:
         raise SystemExit(f"hardly any case with a tank or without: {tanks_noted.found}, {found}")
+    if found["no more grapplebeam"] < 30:
+        raise SystemExit("hardly any hit with an action of its own")
     if panels_noted.found[0, 0, 0, 0] < 30:
         raise SystemExit(f"hardly any case of the panels being locked: {panels_noted.found}")
-    print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['struck']} that a ball in its boost gave back, {found['died']} deaths, {found['plays']} actions of being hurt")
+    print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['struck']} that a ball in its boost gave back, {found['died']} deaths, {found['plays']} actions of being hurt, {found['no more grapplebeam']} after which the Grapple Beam's gun goes")
 
 
 if __name__ == "__main__":

@@ -176,6 +176,7 @@ int main() {
     static CAimComponent aim;
     aim.entity = &entity;
     static CGunComponent gun;
+    static CPowerBeamGun beam;
     Collider box;
     box.m_bounds_are_old = false;
     other_life.who = &entity, other_life.box = &box;
@@ -259,13 +260,18 @@ int main() {
             CFrozenComponent ice;
             ice.m_state = how & 1024 ? CFrozenComponent::State::kFrozen : CFrozenComponent::State::kNot;
             other.ways[size_t(Way::kFrozen)] = how & 512 ? &ice : nullptr;
+            gun.m_gun_waits = StringId("grapplebeam");   // which is how the original's name for it is seen
+            gun.m_gun = &beam, gun.entity = &entity;
             const HitResult result = part->hit(hit);
+            gun.m_gun = nullptr, gun.entity = nullptr;
+            const std::string gun_ends = "ends  3e800000\n";   // its sounds as she dies, which aren't compared
+            for (size_t at; (at = sounds_asked.find(gun_ends)) != std::string::npos;) sounds_asked.erase(at, gun_ends.size());
             if (!melee.m_begun) std::puts("strikes back");
             other.ways[size_t(Way::kAnimation)] = other.ways[size_t(Way::kFrozen)] = nullptr;
             say_draws();
             say_effects();
             say_sounds();
-            std::printf("answers %d %x %d\n", int(result), bits(hit.m_damage), hit.m_turned);
+            std::printf("answers %d %x %d%s\n", int(result), bits(hit.m_damage), hit.m_turned, gun.m_gun_waits.empty() ? " no more grapplebeam" : "");
         } else if (what == "trigger") {
             g_game->m_game_time = words.real();
             const uint32_t how = words.next();
