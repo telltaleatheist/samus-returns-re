@@ -327,12 +327,13 @@ void blended() {
     }
 }
 
+// Every pixel is looked at, over more than one of the blocks a graphics card draws in.
+constexpr int kSide = 80;
+
 // A draw over a green picture whose depth is a half: whether it shows, by what is tested.
 void shown_or_not() {
-    // Every pixel is looked at, over more than one of the blocks a graphics card draws in.
-    constexpr int kSize = 80;
-    const GraphicsCard::Picture picture = card->make_picture(kSize, kSize);
-    const auto shows = [&](const char* what, int number, bool wanted, const std::function<void(DrawSettings&, Draw&)>& change, int rows = kSize) {
+    const GraphicsCard::Picture picture = card->make_picture(kSide, kSide);
+    const auto shows = [&](const char* what, int number, bool wanted, const std::function<void(DrawSettings&, Draw&)>& change, int rows = kSide) {
         SettingsRenderer renderer(card);
         renderer.draw_in(picture);
         Clear clear;
@@ -340,7 +341,7 @@ void shown_or_not() {
         clear.rgba[1] = clear.rgba[3] = 1;
         clear.to_depth = 0.5f;
         card->clear(picture, clear);
-        DrawSettings s = plain_settings(kSize, kSize);
+        DrawSettings s = plain_settings(kSide, kSide);
         s.blend.color_target = s.blend.alpha_target = 0;
         const Quad quad({1, 0, 0, 100 / 255.0f});
         Draw d = quad.draw(s);
@@ -349,8 +350,8 @@ void shown_or_not() {
         same("drawing: failed", (long long)renderer.failed(), 0);
         const Image got = read(picture);
         const int earlier = failures;
-        for (int i = 0; i < rows * kSize && failures == earlier; ++i)
-            expect(what, number, got, i % kSize, i / kSize, wanted ? Color{255, 0, 0, 100} : Color{0, 255, 0, 255}, 0);
+        for (int i = 0; i < rows * kSide && failures == earlier; ++i)
+            expect(what, number, got, i % kSide, i / kSide, wanted ? Color{255, 0, 0, 100} : Color{0, 255, 0, 255}, 0);
     };
     const auto holds = [](int compare, double value, double with) {
         const bool all[8] = {false, true, value == with, value != with, value < with, value <= with, value > with, value >= with};
@@ -370,15 +371,15 @@ void shown_or_not() {
         shows("culling, turned the other way", cull, cull != 2, [&](DrawSettings& s, Draw& d) { s.cull = cull, d.indices = other_way; });
     }
     shows("the target's colors shut", 0, false, [](DrawSettings& s, Draw&) { s.target_writes.color = false; });
-    shows("a viewport beside it", 0, false, [](DrawSettings& s, Draw&) { s.viewport = {0, 0, kSize, 30}; }, 50);   // rows count up: the lower part
-    shows("a viewport on it", 0, true, [](DrawSettings& s, Draw&) { s.viewport = {0, 30, kSize, 50}; }, 50);
+    shows("a viewport beside it", 0, false, [](DrawSettings& s, Draw&) { s.viewport = {0, 0, kSide, 30}; }, 50);   // rows count up: the lower part
+    shows("a viewport on it", 0, true, [](DrawSettings& s, Draw&) { s.viewport = {0, 30, kSide, 50}; }, 50);
     shows("moved off by the eye's shift", 0, false, [](DrawSettings& s, Draw&) { s.numbers.rows[27][3] = 4, s.numbers.rows[29][0] = 0.5f; });
     SettingsRenderer renderer(card);
     renderer.draw_in(picture);
     Clear black;
     black.color = true;
     card->clear(picture, black);
-    DrawSettings half = plain_settings(kSize, kSize);
+    DrawSettings half = plain_settings(kSide, kSide);
     half.numbers.rows[27][3] = 2, half.numbers.rows[29][0] = 0.5f;
     renderer.draw(half, Quad({1, 0, 0, 1}).draw(half));
     expect("moved half off, what is left", 0, read(picture), 38, 40, {255, 0, 0, 255}, 0);
@@ -388,7 +389,7 @@ void shown_or_not() {
         Clear clear;
         clear.color = clear.depth = true;
         card->clear(picture, clear);
-        DrawSettings s = plain_settings(kSize, kSize);
+        DrawSettings s = plain_settings(kSide, kSide);
         s.depth = {true, writes, 4, 15};
         s.depth_range.offset = 0.25f;
         renderer.draw(s, Quad({1, 0, 0, 1}).draw(s));
@@ -447,10 +448,24 @@ void copies_of_the_picture() {
     const GraphicsCard::Picture drawn = card->make_picture(SettingsRenderer::kAcross, kLength);
     std::vector<uint8_t> texels(64);
     for (uint8_t& each : texels) each = uint8_t(any(256));
+    SettingsRenderer renderer(card);
+    renderer.draw_in(drawn);
+    DrawSettings s = plain_settings(SettingsRenderer::kAcross, kLength);
+    s.textures[0] = flat_texture(texels, kGray8, 0);
+    s.stages[0].color_sources[0] = 3;
+    const Quad quad({1, 1, 1, 1});
+    renderer.draw(s, quad.draw(s));
+
+    // Read back, not worked out: the middle of row 106 lies just between two texels, and a graphics card may take either.
+    const Image first = read(drawn);
     const std::vector<uint8_t> plain = decode_texture(kGray8, 8, 8, texels.data());
+    for (int i = 0; i < 64; ++i) {
+        const uint8_t* const texel = &plain[size_t(i * 4)];
+        expect("a picture to be copied", i, first, i % 8 * 30 + 15, int((i / 8 + 0.5) * kLength / 8), {texel[0], texel[1], texel[2], 255}, 0);
+    }
     std::vector<double> full(size_t(kWidths * kHeights));
     for (int y = 0; y < kLength; ++y)
-        for (int x = 0; x < SettingsRenderer::kAcross; ++x) full[size_t(y * kWidths + x)] = plain[size_t((((2 * y + 1) * 4 / kLength) * 8 + (2 * x + 1) * 4 / SettingsRenderer::kAcross) * 4)];
+        for (int x = 0; x < SettingsRenderer::kAcross; ++x) full[size_t(y * kWidths + x)] = first.rgba[size_t((y * first.width + x) * 4)];
     std::vector<double> small = full;   // the averages, each kept as a whole number as a picture does
     int width = kWidths, height = kHeights;
     for (int half = 0; half < 3; ++half) {
@@ -463,13 +478,6 @@ void copies_of_the_picture() {
             }
         small = next, width /= 2, height /= 2;
     }
-    SettingsRenderer renderer(card);
-    renderer.draw_in(drawn);
-    DrawSettings s = plain_settings(SettingsRenderer::kAcross, kLength);
-    s.textures[0] = flat_texture(texels, kGray8, 0);
-    s.stages[0].color_sources[0] = 3;
-    const Quad quad({1, 1, 1, 1});
-    renderer.draw(s, quad.draw(s));
 
     static const char names[4] = {};
     CHECK(!renderer.copy_picture({&names[0], &names[1], 128, 256}));   // of a copy that there isn't

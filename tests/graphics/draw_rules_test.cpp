@@ -86,7 +86,7 @@ void left_out() {
     s.stages[0].color_sources[2] = 1;
     s.stages[5].color_sources[1] = 5;
     same("inputs that aren't used", missing_of(s), 0);
-    for (const uint8_t minify : {1, 2, 4, 5}) {
+    for (const uint8_t minify : std::array<uint8_t, 4>{1, 2, 4, 5}) {
         s.textures[0].minify = minify;
         same("smaller sizes of a texture that has none", missing_of(s), 0);
     }
@@ -123,7 +123,7 @@ void lights_left_out() {
         const Draw d = kQuad.draw(s);
         same("lights that nothing takes", find_missing(s, d, Program::kTrial), 0);
         s.stages[3].alpha_sources[0] = 2;
-        same("what the lights ask for", find_missing(s, d, Program::kTrial), 1u << unsigned(c.what));
+        same("what the lights ask for", find_missing(s, d, Program::kTrial), 1ll << unsigned(c.what));
     }
     DrawSettings s = menu_settings();
     s.stages[3].color_sources[0] = 1;

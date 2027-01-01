@@ -343,7 +343,7 @@ program and not in the other, and the last bit differs: the model would be speck
 The test `same_place` reads the Vulkan and the Metal form in `built_shaders.cpp`: the marks, and that 19 of the materials' programs take the very same steps, as do the three that can take the depth farther away. `tools/build_shaders.py`
 looks at Direct3D's form as it builds, and stops at a step that is `fast` or a dot product. The pixel programs are as they were.
 
-**Seen:** the dissolving in `effect_in_level` on an M1 Ultra (Metal). Against the programs before the marks, at most 24 of a picture's 96,000 points changed there, each by 1 of 255. **Not looked at:** any picture on Windows or Linux, so whether each driver keeps to the marks.
+**Seen:** the dissolving in `effect_in_level` on an M1 Ultra (Metal). Against the programs before the marks, at most 24 of a picture's 96,000 points changed there, each by 1 of 255. **Not looked at:** the dissolving on Windows or Linux, so whether each driver there keeps to the marks.
 
 ### Limits
 
@@ -363,3 +363,22 @@ of three sizes. Why isn't known.
   Saved as it was, the file was see-through there. That is why Arachnus' back and veins looked white in a viewer with a white ground (MSR-101); the drawing was right. Other pictures saved before that can be wrong in the same way.
 - `settings_renderer` draws made-up settings on the computer's own card, without a window, and compares with values worked out from the rules above. It runs only with
   `MSR_GPU_TESTS=1`; without it the ledger says it can't run, which isn't a pass.
+
+### On other graphics cards
+
+`settings_renderer` on 2027-01-01, with SDL 3.4.12's own release files. It reads 366 pictures back.
+
+| System | Through | Card and driver | Checks that fail |
+|---|---|---|---|
+| Windows 11 | Direct3D 12, which SDL takes there by itself | NVIDIA RTX 3090 Ti, 610.88 | none |
+| Windows 11 | Vulkan | the same | none |
+| Linux (Ubuntu 24.04 in WSL) | Vulkan | llvmpipe, Mesa 25.2.8: the processor draws, no card | 40, all of one kind |
+
+- **Direct3D and Vulkan on that card give the same pictures:** 365 to the byte, and in the other one two numbers are apart by 1 of 255.
+- **The 40 are llvmpipe's.** Two of the cases blend between a texture's sizes where the share is log2(1.6), 0.678. It gives 0.64, half of a log2(2.56) taken as a straight line between 2 and 4, and the color is off by 10 of 255.
+  The cases whose share is a round number are right there.
+- **Vulkan's validation layer says nothing** about it. It was on under Linux alone, and it does speak up when a wrong viewport is put in. Direct3D's debug layer was on and silent too, but two mistakes put in on purpose didn't
+  make it speak, so its silence says nothing.
+- **The middle of a row may lie just between two texels**, and then each card takes the one it likes: llvmpipe another than the NVIDIA card in a quarter of one row. The test reads what it got there instead of working it out.
+
+**Not checked:** an AMD or an Intel card, a real card under Linux, the game itself on any of these, and the window's own pictures (the swapchain).

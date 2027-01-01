@@ -40,7 +40,9 @@ void SettingsRenderer::read_as_texture(const void* texels, GraphicsCard::Texture
 }
 
 void SettingsRenderer::texture_changed(const void* texels) {
-    for (auto at = textures_.lower_bound(Key{texels, 0, 0, 0, 0}); at != textures_.end() && std::get<0>(at->first) == texels; at = textures_.erase(at))
+    Key first = {};
+    std::get<0>(first) = texels;
+    for (auto at = textures_.lower_bound(first); at != textures_.end() && std::get<0>(at->first) == texels; at = textures_.erase(at))
         card_->forget_texture(at->second);
 }
 

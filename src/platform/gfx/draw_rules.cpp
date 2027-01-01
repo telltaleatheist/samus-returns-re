@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
-#include <initializer_list>
 #include <iterator>
 #include <string_view>
 
@@ -75,7 +74,7 @@ static_assert(std::size(kPrograms) == size_t(Program::kCount));
 // The programs of one line's names are the same, instruction for instruction. How many materials use each: docs/renderer.md.
 constexpr struct {
     Program program;
-    std::initializer_list<const char*> names;
+    const char* names[14];   // the rest null. Not an initializer_list: with MSVC its names are gone before the first draw
 } kNames[] = {
     {Program::kFlat, {"shader_hud"}},
     {Program::kMixing, {"pp_mixer"}},
@@ -308,8 +307,8 @@ Program find_program(const char* name) {
     if (!whole.ends_with(end))
         return Program::kNone;
     for (const auto& one : kNames)
-        for (const std::string_view known : one.names)
-            if (whole.substr(0, whole.size() - end.size()) == known)
+        for (const char* const known : one.names)
+            if (known && whole.substr(0, whole.size() - end.size()) == known)
                 return one.program;
     return Program::kNone;
 }
