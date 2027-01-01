@@ -81,6 +81,7 @@ enum class GiftSetting { kNone, kPlay, kAll };   // as the original without a fi
 struct Settings {
     std::string dump;   // [game] dump: the player's dump, "" when none is chosen
     int language = 1;   // [game] language, by the number the 3DS has for it: 1 is English
+    std::string added_language;   // or a column of the player's own texts; what that lacks is in English
     ControlSettings controls;   // [keyboard] and [gamepad]
     bool vsync = true;          // [video] vsync: each picture waits for the screen's refresh
     bool bloom = true;          // [video] bloom: bright things glow, as in the original
@@ -93,8 +94,9 @@ struct Settings {
 };
 
 // Reads the file, writing the commented default one first when there is none. What is wrong in it goes to `problems`,
-// and each setting it doesn't give, or gives wrongly, keeps its default. `path` is UTF-8.
-Settings load_settings(const std::string& path, std::vector<Message>* problems);
+// and each setting it doesn't give, or gives wrongly, keeps its default. `path` is UTF-8. `more_languages`: names that
+// [game] language may have besides the game's.
+Settings load_settings(const std::string& path, std::vector<Message>* problems, const std::vector<std::string>& more_languages = {});
 
 // As the setup page is closed, so that it doesn't ask again: [keyboard] with these keys, if the file has no such table, and one with its name for each of
 // these gamepads (by SDL's GUID) that has none. Every other line stays as it is. False when the file can't be read or written.

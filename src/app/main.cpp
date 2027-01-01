@@ -2,6 +2,7 @@
 // code is the release this program was made from, starts the game's file devices on it, and says so. Started without
 // arguments, or with --window, it then runs the game in a window, where a page asks for the dump if there is no right one.
 // With --check, or --dump alone, it ends there. With --file it opens one of the game's files by name and says how long it is;
+// with --write-texts it writes the game's texts into a table in the player's folder (docs/translating.md);
 // with --frames it runs the game's loop that many times; --picture draws without a window and saves the last picture.
 // docs/build.md says how to run it.
 // Exit codes: 0 the dump is right, 1 it isn't or something failed, 2 the arguments make no sense.
@@ -20,6 +21,7 @@
 #include "app/controls_page.h"
 #include "app/first_start.h"
 #include "app/own_texts.h"
+#include "app/player_texts.h"
 #include "app/run_game.h"
 #include "app/script_log.h"
 #include "app/told_in_box.h"
@@ -63,6 +65,7 @@ struct Arguments {
     std::vector<msr::MadeUpPress> presses;
     bool window = false;
     bool check = false;
+    bool write_texts = false;
     uint32_t frame_count = 0;   // 0: the loop isn't run
     bool help = false;
 };
@@ -80,6 +83,10 @@ bool read_arguments(int argc, char** argv, Arguments* out, msr::Message* why) {
         }
         if (name == "--check") {
             out->check = true;
+            continue;
+        }
+        if (name == "--write-texts") {
+            out->write_texts = true;
             continue;
         }
         std::string* value = name == "--dump" ? &out->dump : name == "--write-dir" ? &out->write_dir : name == "--file" ? &out->file
@@ -114,7 +121,7 @@ bool read_arguments(int argc, char** argv, Arguments* out, msr::Message* why) {
         *why = {"app.bad_press", {{"value", wrong}}};
         return false;
     }
-    if (!out->check && out->dump.empty() && out->file.empty() && out->frames.empty()) out->window = true;   // as by a double click
+    if (!out->check && !out->write_texts && out->dump.empty() && out->file.empty() && out->frames.empty()) out->window = true;   // as by a double click
     return true;
 }
 
@@ -182,7 +189,10 @@ int main(int argc, char** argv) {
     }
     const std::string settings_name = "settings.toml", settings_file = folder + settings_name;
     std::vector<msr::Message> problems;
-    const msr::Settings settings = msr::load_settings(settings_file, &problems);
+    msr::PlayerTexts player_texts;
+    if (!arguments.write_texts) player_texts.read(folder + msr::kPlayerTexts, &problems);
+    const msr::Settings settings = msr::load_settings(settings_file, &problems, player_texts.added_languages());
+    player_texts.use_added(settings.added_language);
     for (const msr::Message& problem : problems)
         say(stderr, problem);
 
@@ -262,6 +272,12 @@ int main(int argc, char** argv) {
         if (!dump.empty()) page.refuse(why);
         if (!msr::ask_for_copy(page, *window, input)) return 0;
     }
+    if (arguments.write_texts) {
+        const std::string to = folder + msr::kPlayerTexts;
+        const bool is_written = msr::write_texts(files->devices, strings, table, to, &why);
+        say(is_written ? stdout : stderr, is_written ? msr::Message{"texts.written", {{"file", to}}} : why);
+        return is_written ? 0 : 1;
+    }
     if (!arguments.file.empty()) {
         msr::file::FilePtr file;
         if (!files->devices.open_file(arguments.file, &file)) {
@@ -320,7 +336,8 @@ int main(int argc, char** argv) {
         };
         msr::text::g_button_name = [&](uint64_t button) { return widened(msr::button_name(button, input.in_use(), input.playing(), strings)); };
         msr::text::g_button_sign = [&](uint64_t button) { return widened(msr::button_sign(button, input.in_use(), input.playing(), strings)); };
-        msr::use_own_texts(table, strings, [&input] { return msr::OwnTextsPlayer{&input.in_use(), input.playing()}; });
+        msr::use_own_texts(table, strings, [&input] { return msr::OwnTextsPlayer{&input.in_use(), input.playing()}; }, &player_texts);
+        for (const msr::Message& problem : player_texts.check(msr::text::language_of_console(settings.language), msr::keys_of_texts(files->devices, strings))) say(stderr, problem);
         const auto with_signs = [&](const std::string& key) {      // a line below the map, with the buttons as the menus show them
             const auto sign = [](uint64_t button) {
                 std::string utf8;

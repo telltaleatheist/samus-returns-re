@@ -666,6 +666,9 @@ void the_settings_file(const std::string& folder) {
     CHECK(load_settings(path, &problems).language == 8 && problems.empty());
     std::ofstream(path) << "[game]\nlanguage = 'latin'\n";
     CHECK(load_settings(path, &problems).language == 1 && problems.size() == 1 && problems[0].key == "settings.bad_language");
+    problems.clear();
+    const Settings added = load_settings(path, &problems, {"polish", "latin"});   // a column of the player's own texts
+    CHECK(added.language == 1 && added.added_language == "latin" && problems.empty());
     // [gifts] bags: won by playing where nothing says otherwise.
     CHECK(read.gifts == GiftSetting::kPlay);
     for (const auto& [name, way] : {std::pair{"none", GiftSetting::kNone}, {"play", GiftSetting::kPlay}, {"all", GiftSetting::kAll}}) {

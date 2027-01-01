@@ -19,7 +19,7 @@ fails instead of writing among a player's files.
 | Setting | Default | What |
 |---|---|---|
 | `[game] dump` | `''` | the player's dump, as a full path. `--dump` and the page of the first start change it once the dump is found to be right |
-| `[game] language` | `'english'` | the language of the game's texts: `'english'`, `'french'`, `'german'`, `'italian'`, `'spanish'`, `'dutch'` or `'japanese'`. Your copy of the game must have the letters for it; if it hasn't, the game says so in its log and goes on in English, or in the first language that it can show. The US cartridge has all of them but Japanese's |
+| `[game] language` | `'english'` | the language of the game's texts: `'english'`, `'french'`, `'german'`, `'italian'`, `'spanish'`, `'dutch'` or `'japanese'`. Your copy of the game must have the letters for it; if it hasn't, the game says so in its log and goes on in English, or in the first language that it can show. The US cartridge has all of them but Japanese's. Or the name of a column that the player has added to `texts.csv` ([translating.md](translating.md)) |
 | `[video] vsync` | `true` | each picture waits for the screen's refresh. Nothing reads it until the program has a window |
 | `[video] bloom` | `true` | bright things glow, as on the 3DS ([graphics.md](graphics.md), "The finished picture") |
 | `[sound] ahead` | 70 | how much of the sound is ready before it is heard, in milliseconds, 45 to 500 ([audio.md](audio.md), "Mixing in the step"). More helps if it crackles; with less it comes sooner |
@@ -189,3 +189,4 @@ empty cell shows the English. The one line outside the table is the one that say
 short technical reason for an unreadable file is shown as the kit words it.
 
 A row whose key begins with `game.` is one of the game's own texts in our words: [texts.md](texts.md), "Texts of ours".
+The player can change any of the game's texts in a table in the folder: [translating.md](translating.md).

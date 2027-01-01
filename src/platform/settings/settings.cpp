@@ -38,6 +38,7 @@ constexpr const char* kGameSection =
     "# Starting the program with --dump changes it.\n"
     "dump = ''\n"
     "# The language of the game's texts: 'english', 'french', 'german', 'italian', 'spanish', 'dutch' or 'japanese'.\n"
+    "# Or the name of a column that you have added to texts.csv in this folder (--write-texts makes that file).\n"
     "language = 'english'\n";
 constexpr const char* kVideoSection =
     "\n"
@@ -516,12 +517,13 @@ void read_control(const std::string& line, const Line& read, const std::string& 
     }
 }
 
-void read_language(const Line& read, const std::string& at, const std::string& key, int* out, std::vector<Message>* problems) {
+void read_language(const Line& read, const std::string& at, const std::string& key, const std::vector<std::string>& more, Settings* out, std::vector<Message>* problems) {
     for (const Language& language : kLanguages)
         if (read.text && *read.text == language.name) {
-            *out = language.console;
+            out->language = language.console;
             return;
         }
+    if (read.text && std::ranges::find(more, *read.text) != more.end()) return void(out->added_language = *read.text);
     problems->push_back({"settings.bad_language", {{"line", at}, {"key", key}}});
 }
 
@@ -586,7 +588,7 @@ std::string joined(const std::vector<std::string>& lines) {
 
 }  // namespace
 
-Settings load_settings(const std::string& path, std::vector<Message>* problems) {
+Settings load_settings(const std::string& path, std::vector<Message>* problems, const std::vector<std::string>& more_languages) {
     Settings settings;
     if (!SDL_GetPathInfo(path.c_str(), nullptr)) {
         if (!write_file(path, default_file()))
@@ -655,7 +657,7 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             else if (bloom)
                 read_switch(line, read, at, key, &settings.bloom, problems);
             else if (language)
-                read_language(read, at, key, &settings.language, problems);
+                read_language(read, at, key, more_languages, &settings, problems);
             else if (gifts)
                 read_gift_way(read, at, key, &settings.gifts, problems);
             else if (!dump)

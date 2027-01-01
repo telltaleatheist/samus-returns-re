@@ -656,6 +656,7 @@ add_library(msr_platform STATIC
   src/platform/input/controls.cpp
   src/platform/input/pc_input.cpp
   src/platform/settings/settings.cpp
+  src/platform/text/csv.cpp
   src/platform/text/strings.cpp)
 target_include_directories(msr_platform PUBLIC src)
 target_link_libraries(msr_platform PUBLIC msr_audio SDL3::SDL3 PRIVATE rekit_3ds rekit_core)
@@ -741,7 +742,7 @@ target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game msr_audio)
 msr_game_code(msr_data)
 
-add_executable(msr_native src/app/main.cpp src/app/controls_page.cpp src/app/first_start.cpp src/app/made_up_input.cpp src/app/own_texts.cpp src/app/run_game.cpp src/app/script_log.cpp src/app/told_in_box.cpp)
+add_executable(msr_native src/app/main.cpp src/app/controls_page.cpp src/app/first_start.cpp src/app/made_up_input.cpp src/app/own_texts.cpp src/app/player_texts.cpp src/app/run_game.cpp src/app/script_log.cpp src/app/told_in_box.cpp)
 target_link_libraries(msr_native PRIVATE msr_data msr_platform rekit_sdl_core)
 target_include_directories(msr_native PRIVATE extern/re-kit/src/sdl)   # the kit's letters, for the page of the first start
 
@@ -967,7 +968,10 @@ target_include_directories(items_in_play_probe PRIVATE tests/graphics)
 add_executable(language_in_play_probe EXCLUDE_FROM_ALL tests/world/language_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(language_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(language_in_play_probe PRIVATE tests/graphics)
-add_executable(help_texts_in_play_probe EXCLUDE_FROM_ALL tests/world/help_texts_in_play_probe.cpp src/app/own_texts.cpp src/app/run_game.cpp)
+add_executable(player_texts_in_play_probe EXCLUDE_FROM_ALL tests/world/player_texts_in_play_probe.cpp src/app/own_texts.cpp src/app/player_texts.cpp src/app/run_game.cpp)
+target_link_libraries(player_texts_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(player_texts_in_play_probe PRIVATE tests/graphics)
+add_executable(help_texts_in_play_probe EXCLUDE_FROM_ALL tests/world/help_texts_in_play_probe.cpp src/app/own_texts.cpp src/app/player_texts.cpp src/app/run_game.cpp)
 target_link_libraries(help_texts_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(help_texts_in_play_probe PRIVATE tests/graphics)
 add_executable(seal_in_play_probe EXCLUDE_FROM_ALL tests/world/seal_in_play_probe.cpp src/app/run_game.cpp)
@@ -1661,6 +1665,8 @@ target_link_libraries(animations_probe PRIVATE msr_data)
 target_include_directories(animations_probe PRIVATE tests/file)
 add_executable(texts_test EXCLUDE_FROM_ALL tests/text/texts_test.cpp)
 target_link_libraries(texts_test PRIVATE msr_data)
+add_executable(player_texts_test EXCLUDE_FROM_ALL tests/text/player_texts_test.cpp src/app/own_texts.cpp src/app/player_texts.cpp)
+target_link_libraries(player_texts_test PRIVATE msr_data msr_platform)
 add_executable(text_requests_probe EXCLUDE_FROM_ALL tests/text/text_requests_probe.cpp)
 target_link_libraries(text_requests_probe PRIVATE msr_data)
 add_executable(label_requests_probe EXCLUDE_FROM_ALL tests/text/label_requests_probe.cpp)

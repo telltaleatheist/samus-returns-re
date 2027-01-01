@@ -5,6 +5,7 @@ app.usage,"Printed by --help and after a wrong argument. The words after -- are 
   --write-dir <folder>   Keep settings in this folder instead of your user folder.
   --file <name>          Open one of the game's files by its name and say how long it is.
   --window               Run the game in a window, until you close it. It is the same as no option at all.
+  --write-texts          Write the game's texts from your copy into texts.csv in the settings' folder, to change or translate them.
   --check                Say whether the dump is right, and stop. --dump alone does the same.
   --frames <count>       For developers: run the game's loop this many times, then stop. Without --window it opens none.
   --picture <file>       For developers, with --frames: draw as well, and save the last picture as a PNG file.
@@ -41,7 +42,7 @@ settings.not_two_buttons,"The same. A direction of a stick can't be a combinatio
 settings.bad_number,"{line} is a line number in settings.toml, {key} a setting's name, {least} and {most} whole numbers.","settings.toml, line {line}: {key} needs a whole number from {least} to {most}. The default is used."
 settings.bad_switch,"{line} is a line number in settings.toml, {key} a setting's name. true and false are typed as they are.","settings.toml, line {line}: {key} needs true or false. The default is used."
 settings.bad_side,"{line} is a line number in settings.toml, {key} a setting's name. The words in quotes are typed as they are.","settings.toml, line {line}: {key} needs 'left' or 'right'. The default is used."
-settings.bad_language,"{line} is a line number in settings.toml, {key} a setting's name. The words in quotes are typed as they are.","settings.toml, line {line}: {key} needs 'english', 'french', 'german', 'italian', 'spanish', 'dutch' or 'japanese'. The default is used."
+settings.bad_language,"{line} is a line number in settings.toml, {key} a setting's name. The words in quotes are typed as they are.","settings.toml, line {line}: {key} needs 'english', 'french', 'german', 'italian', 'spanish', 'dutch', 'japanese' or the name of a column that you have added to texts.csv. The default is used."
 settings.bad_color,"{line} is a line number in settings.toml, {key} a setting's name. The color in quotes is typed as it is.","settings.toml, line {line}: {key} needs a color like '#ff8800'. The default is used."
 settings.bad_gifts,"{line} is a line number in settings.toml, {key} a setting's name. The words in quotes are typed as they are.","settings.toml, line {line}: {key} needs 'none', 'play' or 'all'. The default is used."
 settings.repeated_key,"{line} is a line number in settings.toml, {key} a setting's name.","settings.toml, line {line}: {key} is set twice. The first one is used."
@@ -265,6 +266,33 @@ controls.super_missile,"Held, she fires Super Missiles.",SUPER MISSILES
 controls.switch_beam,"From the main beam to the Ice Beam and back.",SWITCH BEAM
 controls.grapple_beam,"Chooses the Grapple Beam.",GRAPPLE BEAM
 controls.map_to_samus,"On the whole map: the cursor goes back to where Samus is.",MAP BACK TO SAMUS
+texts.written,"After --write-texts. {file} is the new file.","The game's texts are in {file} now. Open it with a spreadsheet, change what you like, and save it as CSV in UTF-8. The game shows what is in it from its next start."
+texts.there_already,"After --write-texts. {file} is the player's own table, which may hold their work.","{file} is there already, and isn't written over. Move or rename it first if you want a new one."
+texts.not_written,"After --write-texts.","{file} couldn't be written."
+texts.unreadable,"In the log. {file} is the player's own table of the game's texts.","{file} couldn't be read. The game's own texts are used."
+texts.not_utf8,"In the log. ""CSV UTF-8"" is what Excel calls it.","{file} isn't in UTF-8, so its letters can't be told. Save it again as ""CSV UTF-8"". The game's own texts are used."
+texts.open_quotes,"In the log. {row} is the number of the row in a spreadsheet.","{file}: the quotes that begin a text in row {row} never end. The game's own texts are used."
+texts.no_key,"In the log. key is the name of a column, typed as it is.","{file} has no column ""key"" in its first row. The game's own texts are used."
+texts.no_such_key,"In the log. {row} is the number of the row in a spreadsheet, {key} what stands in its first column.","texts.csv, row {row}: the game has no text with the key {key}."
+texts.repeated_key,"In the log. As above.","texts.csv, row {row}: {key} was there before. Only the first counts."
+texts.wrong.at,"In the log. {column} is the language. The signs are typed as they are.","texts.csv, row {row}, {column}: after an @ there has to be |, [ or another @. {key} keeps the game's own text."
+texts.wrong.picture,"In the log. {name} is what stands between the brackets.","texts.csv, row {row}, {column}: there is no button @[{name}], only @[A_ALT] and @[START]. {key} keeps the game's own text."
+texts.wrong.place,"In the log. {name} is what stands between the braces; the other names are typed as they are.","texts.csv, row {row}, {column}: {name} isn't one of fire, move, aim, ball, super_missile and switch_beam. {key} keeps the game's own text."
+texts.wrong.character,"In the log.","texts.csv, row {row}, {column}: it has a character that the game can't hold. {key} keeps the game's own text."
+texts.wrong.error,"In the log. {what} is a spreadsheet's word for a sum that went wrong, like #NAME?.","texts.csv, row {row}, {column}: the spreadsheet took the text for a sum and made {what} of it. {key} keeps the game's own text."
+texts.context.longest,"In the file that --write-texts makes, as a note for who translates. So are the next ones, one after another.","The longest line has {count} letters in the game's languages."
+texts.context.line,"The sign is typed as it is.","| ends a line."
+texts.context.page,"The sign is typed as it is.","@| ends a page."
+texts.context.button,"{sign} is how a button stands in the text, {button} its name.","{sign} is the button {button}."
+texts.context.place,,"A name in braces is the button that the player uses for it."
+texts.sign.a,"The 3DS's buttons. So are the next seven.",A
+texts.sign.b,,B
+texts.sign.x,,X
+texts.sign.y,,Y
+texts.sign.l,,L
+texts.sign.r,,R
+texts.sign.start,,START
+texts.sign.circle_pad,,Circle Pad
 language.not_in_copy,"In the log, once, when the player's copy of the game hasn't the letters or the texts of the language in the settings. {asked} is that language and {taken} the one that is used, both as settings.toml names them.","This copy of the game has no letters for '{asked}', so its texts are in '{taken}'."
 game.GUI_STATUS_SUPERMISSILE,"In place of the game's text about the Super Missiles. {super_missile} is the button that readies them while it is held, {fire} the one that fires. A | ends a line of at most 32 letters, and the page shows two lines at a time; the line with a button is shorter, as its name may be long. The languages after English are my own translation, not yet checked by a speaker.","Super Missiles hit harder than|Missiles, and open Green Doors.|Hold {super_missile} to ready them,|then fire with {fire}.","Le super missile, plus fort,|ouvre aussi les portes vertes.|Maintenez {super_missile} pour le|préparer et tirez avec {fire}.",Super Missiles richten mehr aus|und öffnen auch grüne Türen.|Halte {super_missile} gedrückt|und feuere mit {fire}.,I Super Missili fanno più danni|e aprono anche le porte verdi.|Tieni premuto {super_missile}|e spara con {fire}.,Los supermisiles dañan más|y abren las puertas verdes.|Mantén oprimido {super_missile}|y dispara con {fire}.,Superraketten doen meer schade|en openen ook groene deuren.|Houd {super_missile} ingedrukt|en vuur met {fire}.,スーパーミサイルはミサイルより強く、グリーンゲートも開けられます。| {super_missile} をホールドして構え、 {fire} で発射します。
 game.GUI_STATUS_MORPHBALL_V2,"In place of the game's text about the Morph Ball. {ball} is the button that makes Samus the ball and back, {move} the stick or the keys that she walks with. A | ends a line of at most 32 letters, and the page shows two lines at a time; the line with a button is shorter, as its name may be long. The languages after English are my own translation, not yet checked by a speaker.","As the Morph Ball you fit|through narrow passages.|{ball} rolls you up,|and lets you stand again.|Or crouch, then push|{move} down.","En Morphosphère, vous passez|là où c'est trop étroit.|{ball} vous transforme,|puis vous redresse.|Ou accroupissez-vous, puis|poussez {move} vers le bas.",Als Morph Ball passt du|durch enge Stellen.|{ball} macht dich zum Ball|und wieder zurück.|Oder geh in die Hocke und|drücke {move} nach unten.,Da Morfosfera passi anche|nei punti più stretti.|{ball} ti trasforma|e ti fa tornare in piedi.|Oppure accucciati|e spingi {move} in basso.,Como Morfosfera cabes|por los lugares estrechos.|{ball} te transforma|y te vuelve a levantar.|O agáchate y mueve|{move} hacia abajo.,Als morfbal pas je|door smalle openingen.|Met {ball} word je een bal|en sta je weer op.|Of hurk en duw|{move} omlaag.,モーフボールになると、狭い場所を通り抜けられます。| {ball} で変形し、もう一度押すと元に戻ります。しゃがんで {move} を下に押しても変形できます。

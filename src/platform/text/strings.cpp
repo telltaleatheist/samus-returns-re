@@ -5,51 +5,9 @@
 #include <algorithm>
 #include <vector>
 
+#include "platform/text/csv.h"
+
 namespace msr {
-namespace {
-
-using Row = std::vector<std::string>;
-
-// CSV as spreadsheets write it: a quoted cell may hold commas, line breaks and "" for a quote.
-std::vector<Row> parse_csv(const std::string& csv) {
-    std::vector<Row> rows;
-    Row row;
-    std::string cell;
-    bool quoted = false;
-    const auto end_row = [&] {
-        row.push_back(std::move(cell));
-        cell.clear();
-        if (row.size() > 1 || !row[0].empty())
-            rows.push_back(std::move(row));
-        row.clear();
-    };
-    size_t i = csv.rfind("\xEF\xBB\xBF", 0) == 0 ? 3 : 0;   // the byte-order mark Excel wants
-    for (; i < csv.size(); ++i) {
-        const char c = csv[i];
-        if (quoted) {
-            if (c != '"')
-                cell += c;
-            else if (i + 1 < csv.size() && csv[i + 1] == '"')
-                cell += csv[++i];
-            else
-                quoted = false;
-        } else if (c == '"') {
-            quoted = true;
-        } else if (c == ',') {
-            row.push_back(std::move(cell));
-            cell.clear();
-        } else if (c == '\n') {
-            end_row();
-        } else if (c != '\r') {
-            cell += c;
-        }
-    }
-    end_row();
-    return rows;
-}
-
-}  // namespace
-
 bool Strings::load(const std::string& path, const std::string& language) { return load(path, language, true); }
 bool Strings::load_only(const std::string& path, const std::string& language) { return load(path, language, false); }
 
@@ -59,24 +17,30 @@ bool Strings::load(const std::string& path, const std::string& language, bool or
     void* data = SDL_LoadFile(path.c_str(), &size);
     if (!data)
         return false;
-    const std::vector<Row> rows = parse_csv(std::string(static_cast<const char*>(data), size));
+    const std::vector<CsvRow> rows = parse_csv(std::string(static_cast<const char*>(data), size)).rows;
     SDL_free(data);
     if (rows.empty())
         return false;
 
-    const Row& header = rows[0];
+    const std::vector<std::string>& header = rows[0].cells;
     const auto column = [&header](const std::string& name) {
         return static_cast<size_t>(std::find(header.begin(), header.end(), name) - header.begin());
     };
     const size_t key = column("key"), english = column("en"), wanted = column(language);
     if (key == header.size() || english == header.size())
         return false;
-    const auto cell = [](const Row& row, size_t at) { return at < row.size() ? row[at] : std::string(); };
+    const auto cell = [](const CsvRow& row, size_t at) { return at < row.cells.size() ? row.cells[at] : std::string(); };
     for (size_t r = 1; r < rows.size(); ++r) {
         const std::string translated = cell(rows[r], wanted);
         if (!translated.empty() || or_english) rows_[cell(rows[r], key)] = translated.empty() ? cell(rows[r], english) : translated;
     }
     return true;
+}
+
+std::vector<std::string> Strings::keys_with(const std::string& start) const {
+    std::vector<std::string> keys;
+    for (auto row = rows_.lower_bound(start); row != rows_.end() && row->first.rfind(start, 0) == 0; ++row) keys.push_back(row->first);
+    return keys;
 }
 
 std::string Strings::text(const Message& message) const {

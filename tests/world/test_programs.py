@@ -215,6 +215,7 @@ program("lower_screen_in_play", target="lower_screen_in_play_probe", needs=["MSR
 program("ball_in_play", target="ball_in_play_probe", needs=["MSR_DUMP"])
 program("items_in_play", target="items_in_play_probe", needs=["MSR_DUMP"])
 program("language_in_play", target="language_in_play_probe", needs=["MSR_DUMP"])
+program("player_texts_in_play", target="player_texts_in_play_probe", arguments=["shared/strings.csv"], files=["shared/strings.csv"], needs=["MSR_DUMP"])
 program("help_texts_in_play", target="help_texts_in_play_probe", arguments=["shared/strings.csv"], files=["shared/strings.csv"], needs=["MSR_DUMP"])
 program("seal_in_play", target="seal_in_play_probe", needs=["MSR_DUMP"])
 program("elevator_in_play", target="elevator_in_play_probe", needs=["MSR_DUMP"])

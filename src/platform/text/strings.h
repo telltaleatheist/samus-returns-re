@@ -3,6 +3,7 @@
 #pragma once
 #include <map>
 #include <string>
+#include <vector>
 
 namespace msr {
 
@@ -20,6 +21,7 @@ public:
     // The same, but a row whose cell is empty is as if it weren't there.
     bool load_only(const std::string& path, const std::string& language);
     bool has(const std::string& key) const { return rows_.contains(key); }
+    std::vector<std::string> keys_with(const std::string& start) const;   // those that begin with it, in the alphabet's order
 
     // The message's text with its places filled in; the key itself when the table has no such row, and a place nobody
     // filled as it is written, so that a gap shows.

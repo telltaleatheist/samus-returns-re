@@ -70,6 +70,10 @@ Five of the game's texts are about the touch screen in every language. Four of t
 - What Samus has is told in two lines at a time, of about 32 letters each. A line with a button is written shorter, as a key's name may be long.
 - The six translations are ours, made with the words that the game uses for its things, and not yet checked by a speaker.
 
+### Texts of the player's own
+
+A table of the player's own, `texts.csv`, goes before both ours and the game's: [translating.md](translating.md).
+
 ### A language without its fonts
 
 **The fonts for Japanese aren't on the US cartridge**: the menus' script names two others for it (`contm10`, `contm12`), and neither file is there. In that language a label would have no font and show nothing, the game's texts as well as ours. How our Japanese lines look was therefore not seen.

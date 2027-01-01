@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 #include <optional>
+#include <unordered_set>
 
 namespace msr::text {
 
@@ -59,6 +60,22 @@ std::string number_in(int language, std::string_view number) {
         else written += c;
     }
     return written;
+}
+
+std::vector<std::pair<std::string, std::u16string>> texts_in_file(const file::Registry& devices, int language) {
+    std::vector<std::pair<std::string, std::u16string>> all;
+    std::unordered_set<uint32_t> known;
+    file::FilePtr file;
+    devices.open_file(language_file(language), &file);
+    if (!file) return all;
+    const file::Bytes bytes = file->bytes();
+    for (size_t at = 8; at < bytes.size();) {
+        auto name = read_text<char>(bytes, &at);
+        auto text = name ? read_text<char16_t>(bytes, &at) : std::nullopt;
+        if (!text) break;
+        if (!name->empty() && !text->empty() && !std::strstr(name->c_str(), "CREDIT_") && known.insert(StringId(name->c_str()).hash()).second) all.emplace_back(std::move(*name), std::move(*text));
+    }
+    return all;
 }
 
 std::u16string widen(std::string_view text) {

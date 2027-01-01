@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "game/base/string_id.h"
@@ -22,6 +23,9 @@ const char* language_name(int language);   // 0x2F3EAC, as scripts know it; empt
 // A number written with a point, as that language writes it: with a comma, and a space before the percent sign. In the
 // original of Texts, for its own language. 0x2F3BC4
 std::string number_in(int language, std::string_view number);
+
+// Each key of a language's file with its text, in the file's order, without the credits. Ours alone.
+std::vector<std::pair<std::string, std::u16string>> texts_in_file(const file::Registry& devices, int language);
 
 std::u16string widen(std::string_view text);     // 0x19157C, at most 256 characters
 
