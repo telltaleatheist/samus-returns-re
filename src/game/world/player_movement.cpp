@@ -111,7 +111,7 @@ void CPlayerMovement::stand_on(const Collider* which) {
     static_cast<CSmartObjectComponent*>(part)->stood_on(*which);
 }
 
-// Left out: the rest of the original's (0x00344918).
+// The original knows seven more (5, 9, 10, 40, 118, 137 and 154, 0x00344918), and no action of the actor files has one.
 void CPlayerMovement::happened(int16_t kind) {
     static const StringId kSmartObject("SMARTOBJECT");
     if (kind != 33 && kind != 37 && kind != 89) return;

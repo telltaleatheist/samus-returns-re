@@ -30,7 +30,8 @@ class CFinishInLimitsAttack : public CAttack {
     void take_settings(const CCharClassAttack* its) override;                  // @ 0x00396E14
     void step(float delta) override;                                           // it goes on to where it looks. @ 0x00396CD4
     bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // @ 0x005BAD7C
-    // How far its action carries the creature. vtable +0x44. Left out: by the action's own motion, for those whose settings don't say it (0x005BAF10); that is -1 here.
+    // How far its action carries the creature. vtable +0x44. The original's goes by the action's own motion (0x005BAF10), and is never asked: only the
+    // hornoad's jump is such an attack, which has its own, and the actions of its three jumps are all that it knows.
     virtual float carries() const { return -1.0f; }
 
     const CCharClassFinishInLimitsAttack* m_its_limits = nullptr;   // +0x10, its settings, if they are such

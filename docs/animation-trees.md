@@ -155,7 +155,7 @@ different actor files there are 2,584 actions with 12,017 events and 817 notes, 
 | 224 | 198 | 25 | whether the model can be out of view | yes |
 | 77, 78 | 173, 125 | 23, 13 | hides or shows a part of the model | yes |
 
-Kind 20 has it play another action (0x352508): "Action", from "Frame", with "Force" over one that would not give way, by its attack part with "Is Attack", and with a "Probability" below 1 only by chance. So a Gamma that leaves its lair goes on from one to the next. The kinds 204 to 217 that ask for something first, such as whether it is in the air, are left out.
+Kind 20 has it play another action (0x352508): "Action", from "Frame", with "Force" over one that would not give way, by its attack part with "Is Attack", and with a "Probability" below 1 only by chance. So a Gamma that leaves its lair goes on from one to the next. The kinds 204 to 217 ask for something first, such as whether it is in the air. Of those the actor files have 214 alone, a Gamma's camera by where it holds her (0x358F44).
 
 Kind 153 shakes the camera by one of its presets, "Preset", from "DirX", "DirY" and "DirZ" ([game-object.md](game-object.md), "The camera's presets"). Without a preset, or with one that isn't there, nothing happens; the game's own script has all 46 that the files name.
 

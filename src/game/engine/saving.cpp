@@ -87,7 +87,7 @@ void Saving::finish() {
     if (waits_) write();
 }
 
-// Left out: what is done with the devices after an error, and what follows a load. FIX (A): whoever asked is told of an error too; the original says
+// What the original does with the 3DS's devices after an error and after a load has no use here. FIX (A): whoever asked is told of an error too; the original says
 // nothing to them, and they wait for good.
 void Saving::tell() {
     if (!is_done_) return;

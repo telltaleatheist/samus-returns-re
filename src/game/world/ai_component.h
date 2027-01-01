@@ -179,7 +179,8 @@ class CAIComponent : public CComponent {
     // Its movement stands on the ground. vtable +0x14C. @ 0x0025BC54
     virtual void on_ground_again() { m49 = m_path_is_old = true; }
     // The path along the ground where it stands, and its movement onto that. Without one the path stays old. vtable +0x10C.
-    // Left out: paths along the edges of polygons (0x00259DC0, 0x0025A344). @ 0x002590FC
+    // Left out: paths along the edges of polygons: along walls (0x0025A344), which four of the Diggernaut's chase ask for and stand still without, and on
+    // the ground (0x00259DC0), which none asks for. @ 0x002590FC
     virtual void find_path_along_ground();
 
     // What it stands on: its movement's, or null without one. vtable +0x114. @ 0x005A303C
@@ -295,11 +296,11 @@ class CAIComponent : public CComponent {
     // The seconds it stays electrified from now on, 0 for none. @ 0x002592F8
     void electrify(float seconds);
 
-    // The next preset, once it has as little life left as that asks for. Whether it did. Left out: a preset that has it
-    // forget its last attacks (its +0x10), which none that is ported does. @ 0x00257F68, inline at 0x0025B630, 0x002570F0
+    // The next preset, once it has as little life left as that asks for. Whether it did. A preset could have it
+    // forget its last attacks (its +0x10, 0x005A4110), and none does. @ 0x00257F68, inline at 0x0025B630, 0x002570F0
     bool next_preset();
 
-    void begin_preset(int32_t which);                // that one, if there is one, whatever life is left. Left out as there. @ 0x00256C50
+    void begin_preset(int32_t which);                // that one, if there is one, whatever life is left. @ 0x00256C50
 
     // The values that its behavior tree works with are in this section.
     static uint32_t section();                                       // 0x00718D20

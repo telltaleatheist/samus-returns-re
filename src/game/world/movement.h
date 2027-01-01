@@ -75,8 +75,9 @@ class CMovementComponent : public CComponent {
     // turn, and the side to which it looks after it. One whose AI says so goes the way asked for, too. @ 0x00344EFC
     void go_by_action(float delta, ObjectPlace& to, Vector3& raw, Vector3& carried, Matrix& turn, Vector3& new_look);
 
-    // Left out, as what they need isn't ported: taking over from another entity's (+0x3C, 0x0032A1B0), events (+0x74, 0x00344918), the ground's
-    // height (+0x98; a character's is ported), a place corrected by the model's height (+0x9C), and starting an action for a way (+0xC8, 0x003446C8).
+    // Not in this class: what only a player's or a character's is asked for, which those have: taking over from another entity's (+0x3C, 0x0032A1B0), events
+    // (+0x74, 0x00344918), the ground's height (+0x98) and a place corrected by the model's height (+0x9C). Nor to be
+    // asked to go a way (+0xC8, 0x003446C8): the navigations ask it (0x003A1F44, 0x003A203C, 0x0043081C, 0x00430BEC), of enemies, which have their own.
 
     bool was_asked = false;                          // +0x2D, to go some way, once; of an enemy alone here
     Vector3 way{1, 0, 0};                            // +0x30, the way asked for

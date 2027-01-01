@@ -332,7 +332,7 @@ void CIngameMenu::write_energy(float energy, bool without_alarm) {
     if (!without_alarm) choose_alarm(all);
 }
 
-// One sound below 50, two below 25. Left out: that a script can have it in any state (0x0047BD2C).
+// One sound below 50, two below 25.
 void CIngameMenu::choose_alarm(int32_t energy) {
     if (m_is_locked || m_state != kPlay || energy < 1 || energy >= 50) return stop_alarm();
     m_alarm.play(kAlarm, energy < 25 ? 0.3f : 0.2f);

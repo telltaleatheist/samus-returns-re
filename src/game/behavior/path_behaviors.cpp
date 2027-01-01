@@ -306,7 +306,7 @@ bool CDistanceInPathCondition::holds() const {
     return far < m_within;
 }
 // The lines after the first are counted onward in any case, all round, also for one that goes back: that one's way ends only once the count is at the path's beginning, where it is in fact all round. In 0x005A07C0
-// Left out: one that doesn't keep to its path, for which its place counts and not its foot. FIX (A): without a line the original reads what isn't there.
+// The original has another way for one that doesn't keep to its path, by its place and not its foot; the one that asks, a Tsumuri, does. FIX (A): without a line the original reads what isn't there.
 bool CHasSpaceInPathCondition::holds() const {
     const CEnemyMovement* const moves = enemy_movement_of(m_entity);
     const CAIComponent* const ai = ai_of(m_entity);

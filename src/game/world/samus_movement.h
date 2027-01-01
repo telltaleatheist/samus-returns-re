@@ -116,7 +116,7 @@ struct SamusGrapple : SamusWay {                     // @ 0x003F8710
     // The third, she hangs, vtable 0x006DF3C0.
     GrappleHang m_hang = GrappleHang::kNone;         // +0x1D0, there a pointer to one of its three states
     Vector3 m_hangs_at{0, 0, 0};                     // +0x270
-    // The fourth, she pulls, vtable 0x006DF404: her feet are on the ground and she does. Left out there: that she came to it in the air, which ends at once.
+    // The fourth, she pulls, vtable 0x006DF404: her feet are on the ground and she does. In the air she doesn't, and nothing pulls.
     bool m_pulls = false;                            // +0x290, there a pointer to one of its three states
     bool m_has_finished = false;                     // +0x2C4, it came off
     int32_t m_stage = 0;                             // +0x2C8, what the action's "PullStage" said last
@@ -128,7 +128,7 @@ struct SamusGrapple : SamusWay {                     // @ 0x003F8710
     // +0x398 not kept, 4 bytes: the step's frame, which is handed on
 };
 
-// vtable 0x006CDC74. Left out by name in docs/movement.md: the stick and buttons, what actions decide, creatures.
+// vtable 0x006CDC74. What is left out of it is named in docs/movement.md.
 class CSamusMovement : public CPlayerMovement {
  public:
     static constexpr uint32_t k3dsSize = 0xBE4;

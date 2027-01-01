@@ -115,15 +115,14 @@ void CGunComponent::hear_input() {
     if (!m_charge_stays) hold_charge(may_charge && answer == 0);
 }
 
-// Left out: the second player's gun while one that she controls can't fire
-// ("Gun Unpossess Check Cant Fire"), and that a creature she is locked on may forbid the kept shot ("Buffer Input Action Forbidden").
+// Never so in the game: the ball's gun asked in place of hers by a melee's tag "Gun Unpossess Check Cant Fire" (0x002AC304 to 0x002AC370), as that is looked
+// for among the names of the actions. Left out: that a creature she is locked on may forbid the kept shot ("Buffer Input Action Forbidden").
 void CGunComponent::shoot(bool first) {
     static const StringId kCantFire("Cant Fire"), kBuffer("Buffer Input"), kBufferAction("Buffer Input Action");
     CGun* const gun = first ? static_cast<CGun*>(m_gun) : m_second;
     CAnimationComponent* const its = animation_of(*entity);
     if (!gun || !its || !its->m_tree) return;        // FIX (A): the original reads through null without an animation
     if (const ActionCall::Span* const cant = its->m_tree->tag(kCantFire)) {
-        if (its->m_tree->plays("Gun Unpossess Check Cant Fire", false)) return;
         bool keeps = false;
         String then;
         if (cant->arguments) cant->arguments->get(kBuffer.hash(), &keeps);

@@ -245,7 +245,6 @@ bool CBeamGun::fire_three(Beam beam, const FireKind& how, const BeamNumbers& num
     return true;
 }
 
-// Left out, of all beams: what the displays are told.
 bool CPowerBeamGun::fire(const FireKind& how) {
     if (!can_fire()) return false;
     const CTunablePowerBeam& its = CTunablePowerBeam::s_tunable;

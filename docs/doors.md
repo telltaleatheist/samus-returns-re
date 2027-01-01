@@ -80,7 +80,7 @@ file (`AddDamageSource`, [life.md](life.md)).
 
 ## What isn't ported
 
-**The game object's byte +0xC61**, with which no door opens (0x5A9960). Nothing ported sets it.
+**The game object's byte +0xC61**, with which no door opens (0x5A9960). It is set as a cutscene is asked for (0x162B08) and goes as that begins (0x182768), a step or so later. Left out.
 
 ## How it is checked
 

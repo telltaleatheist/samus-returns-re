@@ -55,8 +55,7 @@ class CCharClassGrabComponent : public CCharClassComponent {
     StringId m_camera_effect{""};                    // +0x48, as it fires at what it holds
 };
 
-// Left out of a hold on a creature: the Metroid's camera (0x00337338),
-// the list of all these parts (0x002BEBC4), and "GrabbedCharClass" (0x002C0954).
+// Left out of a hold on a creature: the list of all these parts (0x002BEBC4), and "GrabbedCharClass" (0x002C0954).
 // vtable 0x006CDA80
 class CGrabComponent : public CComponent {
  public:

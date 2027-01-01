@@ -409,7 +409,6 @@ class CMissileBaseGun : public CSecondaryGun {
     bool can_fire() const override;                  // one is left, the last one is long enough ago, and not all of the store's fly. @ 0x005AA9A8
     float left() const override;                     // of who plays. @ 0x002DB8A8
     float most() const override;                     // @ 0x002DB884
-    // Left out: the Grapple Beam as in added_speed().
     bool fire(const FireKind& how) override;         // @ 0x002DC420
 
     virtual void count_one() = 0;                    // vtable +0xA8, she has one less

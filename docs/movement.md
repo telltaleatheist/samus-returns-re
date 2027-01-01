@@ -39,7 +39,7 @@ An action that carries her is asked how far for the whole time (0x344EFC with 0x
 
 **Ported** are the first four, in `src/game/world/movement.h`, `character_movement.h`, `player_movement.h` and `samus_movement.h`. The first three can't be made alone, there or here. What they leave out, since what it needs isn't there:
 
-- what the ball's movement alone has as Samus takes over from it (+0x4D0, in 0x2C7140), most events (0x344918), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
+- what the ball's movement alone has as Samus takes over from it (+0x4D0, in 0x2C7140), seven events that no action of the actor files has (0x344918), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
 
 **A step** goes through them in this order: what she met and was asked for in the last one is put away and the times count (0x345E24); gravity is added (0x344184); where she would be (`StepFrame`, 0x32A6BC);
 the mover, with 0x32B3FC and 0x32B740 as its listener; the entity is put there; the speed she really had (0x2CA688); on the ground or in the air; the end of a fall (0x32A204). The parts are the base

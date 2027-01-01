@@ -78,7 +78,8 @@ class CIsTargetInFront : public CBaseCondition {
     static CClass s_class;   // @ 0x007803F4
     static void declare(Declare<CIsTargetInFront>& d);               // @ 0x0027E15C
     const CClass* get_class() const override { return &s_class; }
-    // Left out: one that doesn't keep to a path, by the edge that it stands on; no is the answer here. @ 0x0027E248, with 0x002B7460
+    // For one that doesn't keep to a path the original goes by the edge that it stands on, and here the answer is no: of those that ask only the
+    // stronger Drivel is such, and it flies. @ 0x0027E248, with 0x002B7460
     bool holds() const override;
 
     bool m_by_distance = false;                      // +0x1B, the way to it along the path is shorter ahead than behind

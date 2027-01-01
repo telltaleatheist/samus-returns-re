@@ -52,7 +52,8 @@ bool has_room(CEntity& own, float ahead, float above) {
     return !g_level_shapes->m_space.test_way(kStopping, *its->m_shape, place_and_scale(here, {1, 1, 1}), way, nullptr);
 }
 
-// Its movement, if it is near the end of its path that it looks to, with a wall in front of its collider "bump"; else null. Left out: one that doesn't keep to its path (in 0x005A9018).
+// Its movement, if it is near the end of its path that it looks to, with a wall in front of its collider "bump"; else null. Both that charge, the two Motos, keep to their paths;
+// for others the original has another way (in 0x005A9018).
 CEnemyMovement* before_wall(const CEntity& own) {
     static const StringId kBump("bump");
     constexpr float kNear = 16525.0f;                // of 128.5 units, squared; from 0x00710EB0

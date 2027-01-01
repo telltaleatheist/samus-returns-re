@@ -184,7 +184,7 @@ void Take::cast_begins(TakeActor& actor) {
     }
 }
 
-// Left out: a list of frames at which it stands (0x001D7C70), and what the sub-areas are told of the next take as it ends (0x001C715C).
+// No take has a list of frames at which it stands (event 166, 0x001D7C70). Left out: what the sub-areas are told of the next take as it ends (0x001C715C).
 void Take::step(float delta) {
     TakeActor* const first = main();
     if (!m_is_under_way || !first) return;
