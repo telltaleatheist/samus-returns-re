@@ -101,7 +101,7 @@ and those where the card's driver first made a pipeline, which are gone since (b
 | 1278 by 720 | Direct3D 12 | 2.4 | 5.8 | 0.014 |
 | 1278 by 720 | Vulkan | 2.8 | 4.6 | 0.007 |
 
-Of the first numbers, 0.7 ms (Direct3D) and 1.1 (Vulkan) are what it takes to hand the draws over. That card is a fast one.
+Of the first numbers, 0.7 ms (Direct3D) and 1.1 (Vulkan) are what it takes to hand the draws over. That card is a fast one, but the program was built without optimization (`Debug`), so handing over should take less in a build for players (not measured).
 **Not measured:** the game in play on Windows or Linux, a larger window in play, and a computer that is slower.
 
 ### The game's own work

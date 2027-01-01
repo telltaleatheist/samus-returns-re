@@ -6,6 +6,9 @@
 -ffp-contract=off
 # No reordering, and NaN and infinity mean what they are.
 -fno-fast-math
+# A square root is the processor's own instruction, as on the 3DS. Else a negative number goes to the PC's C library, and
+# Windows' gives a NaN for a denormal one, which is a zero in the game's mode.
+-fno-math-errno
 # Signed overflow wraps, as the 3DS's adds do. A safety net only: the code never counts on it (docs/build.md).
 -fwrapv
 #

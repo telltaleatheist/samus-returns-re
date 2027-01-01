@@ -153,7 +153,8 @@ tools/pc_tests.py run samus_gaps 'label_*'                # one batch
 - **Through Rosetta** the other half runs with the ledger's own `run` when `MSR_X86_64_PYTHON` names a Python 3.9 or later that runs as x86-64
   (macOS's `/usr/bin/python3` will do). `tests/harness/x86_64.py` has that. Without a name the ledger ends with `x86-64 left out`.
 
-**What a pass proves:** that our code, as GCC builds it for a PC under Linux, gives the original's answers there. It isn't Windows, nor MSVC.
+**What a pass proves:** that our code, as GCC builds it for a PC under Linux, gives the original's answers there. It isn't Windows: there `arithmetic_probe` compares the
+arithmetic, without the game ([arm-arithmetic.md](arm-arithmetic.md), "On every computer").
 
 ## Adding a differential test
 

@@ -1,4 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
+if(NOT CMAKE_BUILD_TYPE)   # before project(), which takes Debug by itself on Windows
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Release, Debug or RelWithDebInfo" FORCE)
+endif()
 project(msr_native LANGUAGES C CXX)
 # docs/build.md says how to build and run this.
 
@@ -6,20 +9,22 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-  set(CMAKE_BUILD_TYPE Release)
-endif()
 
 # The flags that decide what arithmetic computes, in every target below, the submodules' included.
-if(MSVC)
-  add_compile_options(/fp:precise /utf-8)
-else()
-  file(STRINGS shared/game_flags.txt game_flags REGEX "^-")
-  add_compile_options(${game_flags})
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS shared/game_flags.txt)
-  # No program holds the folder that it was built in: the same code gives the same bytes in every checkout, and the test ledger knows it again (docs/testing.md).
-  add_compile_options("-ffile-prefix-map=${CMAKE_SOURCE_DIR}/=")
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+  message(FATAL_ERROR "Microsoft's compiler can't be told how the 3DS counts (docs/build.md, \"Arithmetic\"), so the game might play differently. "
+                      "Build with clang-cl: -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl")
 endif()
+if(MSVC)   # clang-cl, which takes clang's own flags behind this
+  set(clang "/clang:")
+  add_compile_options(/utf-8)
+endif()
+file(STRINGS shared/game_flags.txt game_flags REGEX "^-")
+list(TRANSFORM game_flags PREPEND "${clang}")
+add_compile_options(${game_flags})
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS shared/game_flags.txt)
+# No program holds the folder that it was built in: the same code gives the same bytes in every checkout, and the test ledger knows it again (docs/testing.md).
+add_compile_options("${clang}-ffile-prefix-map=${CMAKE_SOURCE_DIR}/=")
 
 # --- What we build on ---
 find_package(SDL3 CONFIG REQUIRED)
@@ -50,19 +55,21 @@ set(lua_config "${CMAKE_SOURCE_DIR}/src/game/lua/lua_config.h")
 if(MSVC)
   target_compile_options(msr_lua PRIVATE "/FI${lua_config}")
 else()
-  target_compile_options(msr_lua PRIVATE -include "${lua_config}" -Wno-deprecated -Wno-empty-body)
+  target_compile_options(msr_lua PRIVATE -include "${lua_config}")
 endif()
+target_compile_options(msr_lua PRIVATE -Wno-deprecated -Wno-empty-body)
 
 # --- Our own code: stricter than what the submodules are held to ---
 # Errors: a float turned into an integer or a double into a float without saying so (the 3DS's conversions differ from
 # the PC's), and a pointer cast to an integer too small for it.
 if(MSVC)
-  add_compile_options(/W4 /we4244 /we4305 /we4302 /we4311)
+  add_compile_options(/W4 -Werror=void-pointer-to-int-cast -Werror=pointer-to-int-cast)   # what Microsoft's C++ lets pass
 else()
-  add_compile_options(-Wall -Wextra -Werror=float-conversion)   # C++ itself refuses the pointer cast here
-  if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    add_compile_options(-Werror=implicit-float-conversion)       # clang's name for a double into a float
-  endif()
+  add_compile_options(-Wall -Wextra)   # C++ itself refuses the pointer cast here
+endif()
+add_compile_options(-Werror=float-conversion)
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Werror=implicit-float-conversion)       # clang's name for a double into a float
 endif()
 
 # What the game's code asks of the PC's side, and the pacing of its steps: no SDL in here.
@@ -83,9 +90,9 @@ target_include_directories(msr_audio PUBLIC src)
 # What the game's own code is built with besides: clang's flag for its float mode, and the PC's sin, pow and the like as
 # errors, because they aren't the 3DS's to the last digit.
 function(msr_game_code target)
-  if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT MSVC)
+  if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     file(STRINGS shared/game_flags.txt clang_flags REGEX "^clang: ")
-    list(TRANSFORM clang_flags REPLACE "^clang: " "")
+    list(TRANSFORM clang_flags REPLACE "^clang: " "${clang}")
     target_compile_options(${target} PRIVATE ${clang_flags})
   endif()
   set(guard "${CMAKE_SOURCE_DIR}/src/crt/no_pc_math.h")
@@ -1673,6 +1680,9 @@ target_link_libraries(own_light_test PRIVATE msr_data msr_platform)
 
 add_executable(float_math_probe EXCLUDE_FROM_ALL tests/crt/float_math_probe.cpp)
 target_link_libraries(float_math_probe PRIVATE msr_float_math)
+add_executable(arithmetic_probe EXCLUDE_FROM_ALL tests/crt/arithmetic_probe.cpp src/crt/random.cpp)
+target_link_libraries(arithmetic_probe PRIVATE msr_float_math)
+msr_game_code(arithmetic_probe)
 add_executable(script_calls_probe EXCLUDE_FROM_ALL tests/script/script_calls_probe.cpp)
 target_link_libraries(script_calls_probe PRIVATE msr_game)
 add_executable(music_functions_probe EXCLUDE_FROM_ALL tests/script/script_calls_probe.cpp tests/script/music_functions_look.cpp)

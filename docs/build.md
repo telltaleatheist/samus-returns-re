@@ -3,7 +3,7 @@
 The first program, `msr_native`, opens the player's own dump of the game, checks that its code is the release this
 project is made from, and says so (docs/game-code.md). With `--window` or `--frames` it then runs the game's main loop.
 
-You need CMake 3.21 or later, Ninja, a C++20 compiler and SDL3. The setup kit is a submodule:
+You need CMake 3.21 or later, Ninja, a C++20 compiler (clang or GCC; on Windows clang-cl) and SDL3. The setup kit is a submodule:
 
 ```sh
 git submodule update --init
@@ -23,13 +23,15 @@ cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$HOME/sdl3
 ninja -C build msr_native
 ```
 
-**Windows**, in the Visual Studio x64 command prompt, with SDL3's VC development package. `SDL3.dll` is copied beside the
-program.
+**Windows**, in the Visual Studio x64 command prompt, with SDL3's VC development package and LLVM's clang-cl (it was built with 23.1.4). Visual Studio's own headers and libraries are used, but not its compiler:
+CMake stops if it is asked for ("Arithmetic", below). `SDL3.dll` is copied beside the program.
 
 ```bat
-cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=C:\path\to\SDL3
+cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl -DCMAKE_PREFIX_PATH=C:\path\to\SDL3
 ninja -C build msr_native
 ```
+
+Every build is optimized (`Release`) unless `-DCMAKE_BUILD_TYPE` names another, on Windows too, where CMake by itself takes `Debug`.
 
 ## Running
 
@@ -56,14 +58,15 @@ What to write for each of the original's instructions is in docs/arm-arithmetic.
 
 The original's numbers have to come out the same on every machine, so the build fixes how arithmetic is compiled:
 
-- **`shared/game_flags.txt`** holds the flags that decide what is computed: no fused multiply-add, no fast math. Every
-  target gets them, the submodules' too, and the differential tests build with the same file. A line for clang alone goes to
-  the game's own code. MSVC gets `/fp:precise`.
+- **`shared/game_flags.txt`** holds the flags that decide what is computed: no fused multiply-add, no fast math, integers that
+  wrap, square roots by the processor. Every target gets them, the submodules' too, and the differential tests build with the same file. A line for clang alone goes to
+  the game's own code. clang-cl gets the same ones, each behind `/clang:`.
+- **Microsoft's compiler is refused.** It has no flag for integers that wrap and none for the 3DS's denormals, so the game might play differently with it and nobody would be told.
+- **`arithmetic_probe` shows that a build counts right**, without the game: `arithmetic_probe tests/crt/arithmetic.txt` ([arm-arithmetic.md](arm-arithmetic.md), "On every computer").
 - **Conversions are errors in our code.** A float turned into an integer, or a double into a float, without a cast doesn't
   compile: the 3DS converts out-of-range numbers and NaN differently from a PC, so each one has to be a decision.
 - **Wrap-around is written out.** Where the original's integers wrap, the code says so with unsigned arithmetic.
-  `-fwrapv` is in the flags as a safety net, for a place somebody missed. Nothing may count on it: MSVC has no such flag,
-  so on Windows a signed overflow is still undefined.
+  `-fwrapv` is in the flags as a safety net, for a place somebody missed. Nothing may count on it.
 
 A pointer cast to an integer too small to hold it doesn't compile either: nothing here depends on the size of a pointer.
 

@@ -26,3 +26,4 @@ _function("cosh", 0x005E8D28)
 _function("tanh", 0x005E9574)
 program("math_tables", target="float_math_probe", script="tools/math_tables.py", arguments=["--check"],
         files=["src/crt/float_math_tables.h"], needs=["MSR_CODE_BIN"])
+program("arithmetic", target="arithmetic_probe", arguments=["tests/crt/arithmetic.txt"], files=["tests/crt/arithmetic.txt"])

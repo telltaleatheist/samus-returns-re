@@ -3,7 +3,7 @@
 The game's floats are single precision on the ARM11's VFP. A PC computes most of it the same way once its thread is in the
 right mode; `src/crt/arm_float.h` has the rest. Every line below is tested against the original's own instruction
 (`tests/crt/test_arm_float.py`), special values, NaN and denormals included, as ARM64 and as x86-64. The x86-64 half runs
-through Rosetta on a Mac, not on a real PC (docs/testing.md, "Both processors").
+on a real PC under Linux or through Rosetta on a Mac (docs/testing.md, "Both processors"). Windows has a test of its own: "On every computer", below.
 
 ## The mode
 
@@ -46,7 +46,7 @@ by hand).
 - **Checked as ARM64 and as x86-64**, the same million draws on both, the second through Rosetta. A new NaN has the other sign there, which an ARM64 machine never shows: hence each `canonical()` in the file.
 - **The PC's don't compile in the game's code.** The build puts `src/crt/no_pc_math.h` before every file of it, and a call
   to one of them, or to another inexact one such as `hypotf` or `log2f`, stops with the name to call instead.
-- `floorf`, `ceilf`, `fmodf`, `sqrtf`, `fabsf`, `frexpf`, `ldexpf` and `modf` are exact, so the PC's are right.
+- `floorf`, `ceilf`, `fmodf`, `sqrtf`, `fabsf`, `frexpf`, `ldexpf` and `modf` are exact, so the PC's are right. But for a denormal, which `fmodf` and `frexpf` take in another way on each system ("On every computer").
 - The original's work in the caller's float mode and set `errno`. Ours need the game's float mode and set nothing: the only
   code found that reads `errno` outside the C library is Lua's message for a file it can't open (0x1A34A8).
 - `powf` of a denormal answers as if it were 2^-154, not zero: a leftover of its scaling, which the game's mode defeats.
@@ -58,6 +58,24 @@ constants are the game's, but not all. Ours are written from the game's instruct
 
 **Their tables** are worked out by `tools/math_tables.py` from what they hold (powers of 2, logarithms, 2/pi), and a test
 compares each with `code.bin`'s.
+
+## On every computer
+
+`tests/crt/arithmetic_probe.cpp` works out a million made-up cases of each of 55 kinds of sum, without the game: the 14 functions above, what the processor does, conversions, compares, denormals, integers that wrap, `rand`, and
+numbers written and read as text. It gives a digest for each, and `tests/crt/arithmetic.txt` has the Mac's.
+
+```sh
+arithmetic_probe tests/crt/arithmetic.txt      # says which kinds are other here; the exit code is 1 then
+arithmetic_probe --all pow > pow.txt           # every case of one: a diff with the Mac's names the first number that is other
+```
+
+**All 55 are the same** (2027-01-01) on a Mac (ARM64, Apple clang), on Windows 11 (x86-64, clang-cl 23.1.4) and under Linux (x86-64, GCC 13.3, WSL). What it found first, and what is left out of it:
+
+- **The square root of a negative denormal** was a NaN on Windows and is -0 on the 3DS: the compiler asked Windows' C library about every number below zero. `-fno-math-errno` in `shared/game_flags.txt` keeps it to the processor's own instruction.
+- **`fmodf` and `frexpf` of a denormal**, and `fmodf` by a number below 2^-100, are left out. Each system's answer is its own: `fmodf(x, 2^-127)` is 0 on the Mac, a NaN on Windows and a denormal under Linux. No arithmetic in the game's mode makes a
+  denormal, so one could only come out of a file. Whether any file or script of the game has one there, and what the 3DS would answer: not checked.
+- **`printf`'s `%g`** is left out: macOS leaves a zero at the end of some numbers that the C standard drops (8388605 as 8.38860e+06). The game writes it in its log alone, and the scripts' numbers go another way (`src/game/lua/lua_config.h`).
+- **The product between** ("One difference we accept", below) is left out.
 
 ## Compares
 
