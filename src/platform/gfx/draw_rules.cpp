@@ -371,6 +371,55 @@ uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) 
     return found;
 }
 
+void keep_what_is_hidden(SDL_GPUColorTargetBlendState& blend) {
+    const SDL_GPUBlendFactor below = blend.dst_color_blendfactor;
+    if (below == SDL_GPU_BLENDFACTOR_ZERO) return;   // all of it: the drawn one's own
+    const bool hides = below == SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+    blend.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+    blend.src_alpha_blendfactor = hides ? SDL_GPU_BLENDFACTOR_ONE : SDL_GPU_BLENDFACTOR_ZERO;   // light that is added hides nothing
+    blend.dst_alpha_blendfactor = hides ? SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA : SDL_GPU_BLENDFACTOR_ONE;
+}
+
+std::vector<Way> ways_at_start() {
+    const auto mixed = [](uint8_t from, uint8_t below, int alpha_from = -1, int alpha_below = -1) {
+        DrawSettings s = {};
+        s.blend.color_source = from, s.blend.color_target = below;
+        s.blend.alpha_source = alpha_from < 0 ? from : uint8_t(alpha_from), s.blend.alpha_target = alpha_below < 0 ? below : uint8_t(alpha_below);
+        s.depth.color_mask = 15, s.target_writes.color = true;
+        return make_rules(s);
+    };
+    std::vector<Way> out;
+    const auto ready = [&out](const Way& way) {
+        if (!is_ready(out, way)) out.push_back(way);
+    };
+    for (size_t i = 0; i < size_t(Program::kCount); ++i)
+        if (const ProgramFacts& facts = facts_of(Program(i)); facts.entry) ready({Program(i), facts.is_material, mixed(1, 0)});
+    // By the console's numbers (kFactors): over what is there, added to it, and both with colors that have their alpha in them already.
+    const PixelRules over = mixed(6, 7), added = mixed(6, 1), over_whole = mixed(1, 7), added_whole = mixed(1, 1);
+    for (const PixelRules& each : {over, added, over_whole, added_whole}) ready({Program::kStandard, true, each});
+    for (const PixelRules& each : {over, added}) {
+        ready({Program::kFlat, false, each});
+        PixelRules seen_through = each;   // the touch screen's, when it lies over the game's picture
+        keep_what_is_hidden(seen_through.blend);
+        ready({Program::kFlat, false, seen_through});
+    }
+    ready({Program::kFlat, false, over_whole});           // GameWindow::draw_touch
+    ready({Program::kFlat, false, mixed(6, 7, 0, 1)});    // GameWindow::draw_picture
+    return out;
+}
+
+bool is_ready(const std::vector<Way>& made, const Way& asked) {
+    bool has_program = false, has_mixing = false;
+    PixelRules mixing = {}, other = {};
+    mixing.blend = asked.rules.blend;
+    for (const Way& each : made) {
+        other.blend = each.rules.blend;
+        has_program = has_program || each.program == asked.program;
+        has_mixing = has_mixing || (each.by_distance == asked.by_distance && other == mixing);
+    }
+    return has_program && has_mixing;
+}
+
 ShaderDraw make_shader_draw(const DrawSettings& s, const Draw& draw, Program program, uint32_t height) {
     ShaderDraw out = {};
     out.program = program;

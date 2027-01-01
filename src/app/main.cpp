@@ -227,6 +227,14 @@ int main(int argc, char** argv) {
                 say(stderr, {texture.is_known_format ? "not_drawn.texture_size" : "not_drawn.unknown_format",
                              {{"width", std::to_string(texture.width)}, {"height", std::to_string(texture.height)}, {"format", std::to_string(texture.format)}}});
             });
+            window->on_late_way([&](const msr::gfx::Way& way) {
+                const SDL_GPUColorTargetBlendState& mixing = way.rules.blend;
+                std::string numbers;
+                for (const int each : {int(mixing.src_color_blendfactor), int(mixing.dst_color_blendfactor), int(mixing.color_blend_op), int(mixing.src_alpha_blendfactor), int(mixing.dst_alpha_blendfactor),
+                                       int(mixing.alpha_blend_op), int(mixing.color_write_mask)})
+                    numbers += (numbers.empty() ? "" : " ") + std::to_string(each);
+                say(stderr, {"app.late_way", {{"program", std::to_string(int(way.program))}, {"distance", way.by_distance ? "1" : "0"}, {"mixing", numbers}}});
+            });
         }
         msr::text::g_console_language = settings.language;
         msr::text::g_language_changed = [&say](int asked, int taken) {

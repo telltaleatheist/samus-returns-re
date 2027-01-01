@@ -42,6 +42,8 @@ public:
     SettingsRenderer& renderer() { return *renderer_; }   // what the game draws with
     // For the game's draws and for those that put the screens together. SettingsRenderer::on_refused_texture
     void on_refused_texture(const std::function<void(const RefusedTexture& texture)>& told) { renderer_->on_refused_texture = together_->on_refused_texture = told; }
+    // GraphicsCard::on_late_way
+    void on_late_way(const std::function<void(const Way& way)>& told) { card_->on_late_way = told; }
     // Asked each time the screens have been put together: draws over them. Where the top one lies, and the picture's height, in pixels.
     std::function<void(Renderer& renderer, const Rect& top, int height)> draw_over;
     // For `draw_over`: that part of the touch screen, in the console's points, over what is there, at `to` in the picture's pixels, and how much of it is seen, 0 to 1.

@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -91,7 +92,9 @@ public:
     static constexpr uint32_t kMostVertexBytes = 32u << 20;
     static constexpr size_t kMostAtWork = 2;
     uint32_t waiting() const { return commands_ ? waiting_ : 0; }
-    size_t pipelines() const { return pipelines_.size(); }   // one for each program and set of rules drawn with
+    size_t pipelines() const { return pipelines_.size(); }   // one for each program and set of rules drawn with, and those of ways_at_start()
+    // Told of a way of drawing that the card's driver had to be given in the midst of it all, which can hold up the picture: once for each.
+    std::function<void(const Way& way)> on_late_way;
 
 private:
     struct PictureParts {
@@ -100,12 +103,6 @@ private:
     };
     bool make_parts(int width, int height, PictureParts* out);
     bool blacken(Picture picture);
-    struct PipelineKept {
-        Program program;
-        bool by_distance;
-        PixelRules rules;
-        SDL_GPUGraphicsPipeline* pipe;
-    };
     struct LookKept {
         Look look;
         SDL_GPUSampler* sampler;
@@ -129,7 +126,7 @@ private:
     bool finish();                 // submit(), and wait until all is done
     SDL_GPUShader* make_shader(const char* name, bool vertex, uint32_t samplers);
     SDL_GPUTexture* make(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, int width, int height, int sizes = 1);
-    SDL_GPUGraphicsPipeline* pipeline(Program program, bool by_distance, const PixelRules& rules);
+    SDL_GPUGraphicsPipeline* pipeline(const Way& way);
     SDL_GPUSampler* sampler(const Look& look);
     bool upload(const std::vector<ShaderVertex>& vertices, uint32_t* start);   // where they lie in `vertices_`
 
@@ -151,7 +148,8 @@ private:
     uint32_t vertices_size_ = 0, vertices_used_ = 0;   // in bytes. The draws lie one after another in both buffers
     std::vector<PictureParts> pictures_;
     std::vector<SDL_GPUTexture*> textures_;   // null: let go
-    std::vector<PipelineKept> pipelines_;
+    std::vector<Way> ways_;                          // that it has pipelines for
+    std::vector<SDL_GPUGraphicsPipeline*> pipelines_;   // by their places there
     std::vector<LookKept> looks_;
     Texture unread_ = -1;   // 0, 0, 0, 0: bound where a draw reads nothing, or a texture that is off
     std::string problem_;

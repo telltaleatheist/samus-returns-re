@@ -305,6 +305,30 @@ void fits() {
     }
 }
 
+// What a card is asked to make before the first picture: every program, and every mixing that the game's flat drawing and our own window ask for.
+void ready_at_start() {
+    const std::vector<Way> made = ways_at_start();
+    const auto asked = [](Program program, std::array<uint8_t, 4> factors, bool seen_through = false) {
+        DrawSettings s = plain_settings(8, 8);
+        s.blend.color_source = factors[0], s.blend.color_target = factors[1], s.blend.alpha_source = factors[2], s.blend.alpha_target = factors[3];
+        s.depth = {true, true, 6, 15}, s.cull = 2, s.depth_range.by_w = true;
+        Way way = {program, false, {}};
+        const ShaderDraw draw = make_shader_draw(s, {}, program, 8);
+        way.by_distance = draw.by_distance, way.rules = draw.rules;
+        if (seen_through) keep_what_is_hidden(way.rules.blend);
+        return way;
+    };
+    for (int i = 1; i < int(Program::kCount); ++i)
+        if (!is_ready(made, asked(Program(i), {1, 0, 1, 0}))) std::printf("program %d isn't ready\n", i), ++failures;
+    for (const auto& factors : {std::array<uint8_t, 4>{1, 0, 1, 0}, {6, 7, 6, 7}, {6, 1, 6, 1}})
+        for (const bool seen_through : {false, true}) CHECK(is_ready(made, asked(Program::kFlat, factors, seen_through)));
+    CHECK(is_ready(made, asked(Program::kFlat, {1, 7, 1, 7})) && is_ready(made, asked(Program::kFlat, {6, 7, 0, 1})));   // GameWindow's
+    CHECK(!is_ready(made, asked(Program::kFlat, {1, 1, 1, 1})) && is_ready(made, asked(Program::kProp, {1, 1, 1, 1})));   // each pixel program has its own
+    CHECK(!is_ready({asked(Program::kFlat, {1, 0, 1, 0})}, asked(Program::kMixing, {1, 0, 1, 0})));
+    for (size_t i = 0; i < made.size(); ++i)
+        CHECK(!is_ready({made.begin(), made.begin() + ptrdiff_t(i)}, made[i]));   // none in vain
+}
+
 int main(int, char** arguments) {
     left_out();
     lights_left_out();
@@ -315,5 +339,6 @@ int main(int, char** arguments) {
     rules_compared();
     stood_up();
     fits();
+    ready_at_start();
     return finish("what is left out, and what is handed on");
 }

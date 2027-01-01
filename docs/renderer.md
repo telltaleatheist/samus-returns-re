@@ -88,8 +88,25 @@ the mean of a step, the mean in the worst second and how much of it was the card
 | Ridley and the credits | 17, 41 (37), 190 of 24,420 | 8, 10 (7), 2 of 21,840 |
 
 The game's own step is 0.2 ms in the worst of those seconds, and getting the draws ready about 2. What is still too long are single steps: the first one of a level, about 40 ms of the game's step,
-and those where the card's driver first makes a pipeline, up to 25 ms for each. The pictures before and after are the same to the byte, compared every 50 steps.
+and those where the card's driver first made a pipeline, which are gone since (below). The pictures before and after are the same to the byte, compared every 50 steps.
 **Not measured:** Vulkan and Direct3D, a larger window in play, and a computer that is slower.
+
+## Ready before the first picture
+
+The card's driver makes a program of its own, a pipeline, for each way of drawing: a vertex program, a pixel program, how its colors mix with what is there, and the rules for depth and for the sides left out. It keeps them
+from one run to the next, so only the first run on a computer shows the cost. On a Mac (Metal), with nothing kept:
+
+- **Each vertex program costs about 16 ms** the first time, and **each pixel program with a new way of mixing about 75.** The rules for depth and for the sides cost nothing.
+- Made when first drawn with, they held up ten steps of a new game's first 6,000, by 15 to 75 ms each. Once kept by the driver, each takes under 0.4 ms.
+
+So 36 are made as the card is opened (`ways_at_start`): one for each of the 26 vertex programs, and one for each other mixing, five in all for the materials' pixel program and seven for the flat one. They take 1.3 s with nothing
+kept and 30 ms after that, and no pipeline made later in those 6,000 steps took more than 0.1 ms. The whole game, played from save to save, draws in 68 ways, and all of them are ready by these 36. The pictures are the same to the byte.
+
+**What the player sees:** the window opens only after this, so on the first run it comes about two seconds after the start and not about one, and there is never one that doesn't answer. Later runs are as before.
+
+**If one is missing** the program says so once in its log (`app.late_way`) and draws it all the same. The test `ways_ready` looks through every material of the player's copy, and `draw_rules` through what the flat drawing and our window ask for.
+
+**Not checked:** Windows and Linux. A driver there may make each whole pipeline anew, and then 36 are not enough.
 
 ## Memory
 
@@ -325,7 +342,7 @@ of three sizes. Why isn't known.
 
 ## Tests
 
-- `texture_decoder` and `draw_rules` need no graphics card.
+- `texture_decoder`, `draw_rules` and `ways_ready` need no graphics card. `ways_ready` reads the player's copy (`MSR_DUMP`).
 - `model_at_rest` draws a model of the player's by the game's own code, without a window (`MSR_GPU_TESTS=1` and `MSR_DUMP`). It runs the original's program, from the player's shader file,
   on the same corners (`original_program.h`), works out from that what each pixel should be, and compares: depth, texture places, color, normal and view; for the model as it is, with its
   joints moved, with the program's other switches, and with depth by distance, alone and in fog. Something flat drawn after it shows which depth it left. `MSR_PICTURES`, a folder, keeps the pictures.

@@ -59,6 +59,13 @@ struct PixelRules {
     bool operator==(const PixelRules& other) const;   // field by field: the bytes between fields say nothing
 };
 
+// What a graphics card makes one pipeline for.
+struct Way {
+    Program program;
+    bool by_distance;
+    PixelRules rules;
+};
+
 // How a texture is looked up.
 struct Look {
     SDL_GPUFilter up, down;

@@ -4,20 +4,6 @@
 
 namespace msr::gfx {
 
-namespace {
-
-// The game's rule for colors stays; the alpha becomes how much of what is below is hidden, in place of whatever the console kept there.
-void keep_what_is_hidden(SDL_GPUColorTargetBlendState& blend) {
-    const SDL_GPUBlendFactor below = blend.dst_color_blendfactor;
-    if (below == SDL_GPU_BLENDFACTOR_ZERO) return;   // all of it: the drawn one's own
-    const bool hides = below == SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
-    blend.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
-    blend.src_alpha_blendfactor = hides ? SDL_GPU_BLENDFACTOR_ONE : SDL_GPU_BLENDFACTOR_ZERO;   // light that is added hides nothing
-    blend.dst_alpha_blendfactor = hides ? SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA : SDL_GPU_BLENDFACTOR_ONE;
-}
-
-}  // namespace
-
 SettingsRenderer::~SettingsRenderer() {
     for (const auto& [key, texture] : textures_)
         card_->forget_texture(texture);

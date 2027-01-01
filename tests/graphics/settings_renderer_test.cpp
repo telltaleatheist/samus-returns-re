@@ -603,6 +603,8 @@ void pipelines_kept() {
     const Draw d = quad.draw(s);
     ShaderDraw what = make_shader_draw(s, d, Program::kFlat, 8);
     const size_t before = card->pipelines();
+    int late = 0;   // its mixing leaves colors out, which no way made at the start does
+    card->on_late_way = [&late](const Way&) { ++late; };
     for (int bytes : {0, 0xA5, 0x5A}) {
         fill_padding(what.rules, bytes);
         CHECK(card->draw(picture, what, {}));
@@ -611,6 +613,8 @@ void pipelines_kept() {
     what.rules.cull = SDL_GPU_CULLMODE_BACK;
     CHECK(card->draw(picture, what, {}));
     same("pipelines made for two", (long long)(card->pipelines() - before), 2);
+    same("ways told of as late", late, 1);   // other rules for the sides take no time
+    card->on_late_way = nullptr;
 }
 
 // Both screens at the console's sizes, one part copied from the other's buffer; saved when a folder is given.

@@ -27,6 +27,7 @@ program("particle_corners", target="particle_corners_probe", script="tests/graph
         files=["tests/graphics/particle_files.py", "tests/harness/original.py", "tests/resource/model_files.py"])
 program("texture_decoder", target="texture_decoder_test")
 program("draw_rules", target="draw_rules_test", arguments=["shared/strings.csv"], files=["shared/strings.csv"])
+program("ways_ready", target="ways_ready_probe", script="tests/graphics/ways_ready.py", needs=["MSR_DUMP"], files=["tools/packs.py"])
 program("same_place", target="same_place_test")
 program("settings_renderer", target="settings_renderer_test", needs=["MSR_GPU_TESTS"])
 program("pictures_on_stages", target="pictures_on_stages_test", needs=["MSR_GPU_TESTS", "MSR_DUMP"])

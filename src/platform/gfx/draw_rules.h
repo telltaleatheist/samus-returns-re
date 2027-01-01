@@ -1,6 +1,7 @@
 // From the game's settings to a draw of ours, with no graphics card in it. docs/renderer.md.
 #pragma once
 #include <cstdint>
+#include <vector>
 
 #include "platform/gfx/shader_draw.h"
 
@@ -39,6 +40,14 @@ bool takes_light(const DrawSettings& settings);
 
 // Which of the three textures the mixing reads: a bit each. One that is off isn't read: it gives 0.
 uint32_t textures_read(const DrawSettings& settings);
+
+// Those to make before anything is drawn: each program, and each of the two pixel programs with every way of mixing with what is there. docs/renderer.md, "Ready before the first picture".
+std::vector<Way> ways_at_start();
+// Whether `made` has all of it that takes a driver long: its program, and its pixel program with that mixing. The depth's rules and the sides left out take no time.
+bool is_ready(const std::vector<Way>& made, const Way& asked);
+
+// The game's rule for colors stays; the alpha becomes how much of what is below is hidden, in place of whatever the console kept there.
+void keep_what_is_hidden(SDL_GPUColorTargetBlendState& blend);
 
 // The draw in a picture `height` high. Only for one that find_missing has nothing to say of.
 ShaderDraw make_shader_draw(const DrawSettings& settings, const Draw& draw, Program program, uint32_t height);

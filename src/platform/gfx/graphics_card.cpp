@@ -98,6 +98,9 @@ bool GraphicsCard::start() {
             return false;
     if (!(color_ = make_shader("mixed_color", false, 3)) || !(color_by_distance_ = make_shader("mixed_color_by_distance", false, 3)))
         return false;
+    for (const Way& each : ways_at_start())
+        if (!pipeline(each))
+            return false;
     const uint8_t nothing[4] = {};
     unread_ = make_texture(1, 1, nothing);
     return unread_ >= 0;
@@ -107,8 +110,8 @@ GraphicsCard::~GraphicsCard() {
     if (!device_)
         return;
     finish();
-    for (const PipelineKept& p : pipelines_)
-        SDL_ReleaseGPUGraphicsPipeline(device_, p.pipe);
+    for (SDL_GPUGraphicsPipeline* const p : pipelines_)
+        SDL_ReleaseGPUGraphicsPipeline(device_, p);
     for (const LookKept& l : looks_)
         SDL_ReleaseGPUSampler(device_, l.sampler);
     for (SDL_GPUShader* const s : programs_)
@@ -363,26 +366,26 @@ bool PixelRules::operator==(const PixelRules& other) const {
            stencil_fields(depth_stencil.back_stencil_state) == stencil_fields(other.depth_stencil.back_stencil_state);
 }
 
-SDL_GPUGraphicsPipeline* GraphicsCard::pipeline(Program program, bool by_distance, const PixelRules& rules) {
-    for (const PipelineKept& p : pipelines_)
-        if (p.program == program && p.by_distance == by_distance && p.rules == rules)
-            return p.pipe;
+SDL_GPUGraphicsPipeline* GraphicsCard::pipeline(const Way& way) {
+    for (size_t i = 0; i < ways_.size(); ++i)
+        if (ways_[i].program == way.program && ways_[i].by_distance == way.by_distance && ways_[i].rules == way.rules)
+            return pipelines_[i];
     const SDL_GPUVertexBufferDescription buffer = {0, sizeof(ShaderVertex), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0};
     SDL_GPUVertexAttribute inputs[kProgramInputs];
     for (uint32_t i = 0; i < kProgramInputs; ++i)
         inputs[i] = {i, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, i * uint32_t(sizeof ShaderVertex::inputs[0])};
     SDL_GPUColorTargetDescription target = {};
     target.format = kColorFormat;
-    target.blend_state = rules.blend;
+    target.blend_state = way.rules.blend;
     SDL_GPUGraphicsPipelineCreateInfo p = {};
-    p.vertex_shader = programs_[size_t(program)];
-    p.fragment_shader = by_distance ? color_by_distance_ : color_;
+    p.vertex_shader = programs_[size_t(way.program)];
+    p.fragment_shader = way.by_distance ? color_by_distance_ : color_;
     p.vertex_input_state = {&buffer, 1, inputs, kProgramInputs};
     p.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     p.rasterizer_state.enable_depth_clip = true;
-    p.rasterizer_state.cull_mode = rules.cull;
+    p.rasterizer_state.cull_mode = way.rules.cull;
     p.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
-    p.depth_stencil_state = rules.depth_stencil;
+    p.depth_stencil_state = way.rules.depth_stencil;
     p.target_info.color_target_descriptions = &target;
     p.target_info.num_color_targets = 1;
     p.target_info.has_depth_stencil_target = true;
@@ -392,7 +395,10 @@ SDL_GPUGraphicsPipeline* GraphicsCard::pipeline(Program program, bool by_distanc
         fail("a way of drawing could not be made");
         return nullptr;
     }
-    pipelines_.push_back({program, by_distance, rules, pipe});
+    if (on_late_way && !is_ready(ways_, way))
+        on_late_way(way);
+    ways_.push_back(way);
+    pipelines_.push_back(pipe);
     return pipe;
 }
 
@@ -469,7 +475,7 @@ bool GraphicsCard::draw(Picture in, const ShaderDraw& what, const Source (&sourc
             return fail("nothing could be drawn");
         }
     }
-    SDL_GPUGraphicsPipeline* const pipe = pipeline(what.program, what.by_distance, what.rules);
+    SDL_GPUGraphicsPipeline* const pipe = pipeline({what.program, what.by_distance, what.rules});
     uint32_t start = 0;
     if (!pipe || !commands() || !upload(what.vertices, &start))
         return false;
