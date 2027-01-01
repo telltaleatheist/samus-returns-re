@@ -153,7 +153,7 @@ With an earlier sub-area it is a crossing instead, spread over many steps: smoot
 
 ## 4. Leaving
 
-0x132594 (1,128 bytes) calls the script's `OnExit`, ends sounds, drops the waiting entities, then 0x1329FC (1,276 bytes) ends the scenario and what the bits ask for
+0x132594 (1,128 bytes) ends sounds, drops the waiting entities, then 0x1329FC (1,276 bytes) calls the level script's `OnExit` and ends the scenario and what the bits ask for
 (docs/game-object.md, section 3). The end of an entity and its lists is 17.2 KB (0x13313C, 0x14428C, 0x116338, 0x593450), the end of the scenario and the rest 43.7 KB (`CScenario`'s own is
 0x59E5BC, 3,252 bytes). At the title nothing is left until a game is started or the intro plays, so it can come later than the first picture.
 

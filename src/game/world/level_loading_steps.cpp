@@ -261,7 +261,8 @@ void leave_scenario() {
     leave_out("leaving the level before, but for its own things (0x00132594)");
     game_entities().delete_those_going();
     game_entities().delete_those_waiting();
-    flying_drops().forget();                         // in 0x001329FC, as the next
+    flying_drops().forget();                         // in 0x001329FC, as the next two
+    if (level && level->scenario) script::call((std::string(level->scenario->m_name.c_str()) + ".OnExit").c_str());
     if (g_minimap) g_minimap->put_away();
     drop_level();
 }
@@ -269,7 +270,7 @@ void leave_scenario() {
 // Without the loading, as in a test, there are none.
 void mount_player_pack() { mount_player_packs(*g_game, *files->manager, true, false); }
 
-// Left out: whether the level goes with them (0x001329FC), and more of 0x0010D144.
+// The original's level goes with them (0x001329FC), ours before the next is loaded or as the program ends. Left out: more of 0x0010D144.
 void unload_players() {
     if (!classes) return;
     GameObject& game = *g_game;

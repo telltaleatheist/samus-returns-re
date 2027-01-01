@@ -6,10 +6,14 @@
 #include <random>
 #include <string>
 
+#include "lauxlib.h"
+#include "lua.h"
+
 #include "app/run_game.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
+#include "game/lua/script_garbage.h"
 #include "game/reflection/class.h"
 #include "game/script/report.h"
 #include "game/script/script_host.h"
@@ -56,11 +60,16 @@ void at_step(uint32_t frame) {
     if (frame == kNext) {
         failed.clear();
         check(is_in(kArea4) && lava_is_on(), "she is in Area 4, by the lava");
+        luaL_dostring(lua::g_state, "s040_area4.OnExit = function() told_of_exit = (told_of_exit or 0) + (Game.GetEntity('TG_Lava_001') and 1 or 100) end");
         go("s050_area5", "ST_SaveStation_001");
     }
     if (frame == kStation) {
         check(is_in("s050_area5"), "she goes to the level below");
         no_script_failed("as she leaves the lava's level");
+        lua_getglobal(lua::g_state, "told_of_exit");
+        const char* const told = lua_tostring(lua::g_state, -1);
+        check(told && told == std::string("1"), "the level's script was told once that she leaves, while its things were there");
+        lua_pop(lua::g_state, 1);
         go(kArea4, "ST_Teleporter_04_01");
     }
     static uint32_t came = 0, free = 0;
@@ -106,6 +115,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 8 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 8 && !wrong ? 0 : 1;
+    if (right != 9 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 9 && !wrong ? 0 : 1;
 }
