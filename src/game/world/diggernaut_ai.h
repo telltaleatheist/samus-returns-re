@@ -94,6 +94,7 @@ class CManicMinerBotAIComponent : public CBossAIComponent {
     const CClass* get_class() const override { return &s_class; }
 
     void take_settings(CCharClassComponent* its, bool its_own) override;   // @ 0x003DEBC0
+    bool camera_shows_more() const override { return false; }        // @ 0x003DC9CC
     void pre_begin_play() override;                                  // @ 0x003D9404
     void renew() override;                                           // @ 0x003DA038
     void begin_play() override;                                      // @ 0x003DE640

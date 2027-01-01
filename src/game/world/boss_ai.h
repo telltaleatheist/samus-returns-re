@@ -104,6 +104,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void set_camera(MemoryStream& given);                            // whether at once. @ 0x002E71E4
     virtual void block_was_uncovered(const Block& /*block*/) {}       // or broken, of the last boss that came out. vtable +0x198. @ 0x002E7280
     virtual void bomb_laid(CEntity& /*bomb*/) {}                     // by the ball, of the last boss that came out. vtable +0x16C. @ 0x002E6DCC
+    virtual bool camera_shows_more() const { return true; }          // than Samus, above and below her, in its fight. vtable +0x170. @ 0x002E9030
     virtual std::optional<float> camera_floor() const;        // vtable +0x178. @ 0x005ABC8C
     // The Grapple Beam holds its point and she begins to pull; she is at another stage of that; she ended it, or it did. vtable +0x188, +0x18C, +0x190. @ 0x002E8D18, 0x002E86D0, 0x002E8E30
     virtual void pull_begins(CEntity& /*her*/) {}

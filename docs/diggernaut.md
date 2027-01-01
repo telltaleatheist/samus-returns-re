@@ -12,7 +12,7 @@ As Samus comes through `DoorManicMinerBot`, which takes a charged shot, the leve
 
 **The bright magenta in its mouth is the game's own.** It is the part `C01_Mouth_Ch` in the material `MP_ManicMtl00_20`, whose first color in the model's file is 1, 0, 1. The shader adds that color where the texture `manicminer_a` is bright, without any light on it, as it does with the machine's blue and red lights. (Tried: with that color black the patch is gone. No picture of the original was beside it.)
 
-It stays where it is, in the background. The fight's camera has more room around it than around a Metroid: 500 to the sides and below and 700 above, and while it is stunned 2,000 to the sides, so that both arms can be seen (0x5CAAC0).
+It stays where it is, in the background. The fight's camera has more room around it than around a Metroid: 500 to the sides and below and 700 above, and while it is stunned 2,000 to the sides, so that both arms can be seen (0x5CAAC0). What it otherwise shows above and below Samus, 200 and 100, is none here (0x3DC9CC).
 
 ## The head
 

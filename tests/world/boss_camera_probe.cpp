@@ -81,6 +81,10 @@ int main() {
     CSamusMovement no_boss;                            // any part that isn't a boss's AI
     CCharClassAlphaAIComponent settings;
     ai.entity = &boss, ai.m_own = &settings;
+    struct : CAlphaAIComponent {                       // with the Diggernaut's answer
+        bool camera_shows_more() const override { return false; }
+    } no_more;
+    no_more.entity = &boss, no_more.m_own = &settings;
     CGammaAIComponent gamma;
     CCharClassGammaAIComponent gamma_settings;
     gamma.entity = &boss, gamma.m_own = &gamma_settings;
@@ -155,14 +159,14 @@ int main() {
         player.ways[size_t(Way::kMovement)] = !moves ? nullptr : ball ? static_cast<CComponent*>(&rolls) : &walks;
         life.m_state = static_cast<CLifeComponent::State>(whole());
         const int kind = whole();
-        boss.ways[size_t(Way::kAI)] = kind == 2 ? nullptr : kind == 3 ? static_cast<CComponent*>(&gamma) : kind == 1 ? static_cast<CComponent*>(&ai) : &no_boss;
+        boss.ways[size_t(Way::kAI)] = kind == 2 ? nullptr : kind == 3 ? static_cast<CComponent*>(&gamma) : kind == 4 ? static_cast<CComponent*>(&no_more) : kind == 1 ? static_cast<CComponent*>(&ai) : &no_boss;
         const bool watched = whole();
         has_tag = whole();
         one->m_level_camera = whole() ? ObjectRef(&shown) : ObjectRef();
         one->m_enabled = whole();
         const bool jumps = whole();
         ai.m_floor = whole() ? &ends[0] : nullptr, ai.m_ceiling = whole() ? &ends[1] : nullptr;
-        gamma.m_floor = ai.m_floor, gamma.m_ceiling = ai.m_ceiling;
+        gamma.m_floor = no_more.m_floor = ai.m_floor, gamma.m_ceiling = no_more.m_ceiling = ai.m_ceiling;
         asked.clear();
         one->watch(watched ? &boss : nullptr);
         const int what_now = whole();

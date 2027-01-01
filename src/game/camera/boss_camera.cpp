@@ -133,7 +133,7 @@ void CBossCameraCtrl::find_boss(const CEntity& its) {
     m_boss_at = {middle(box.least.x, box.most.x), middle(box.least.y, box.most.y), middle(box.least.z, box.most.z)};
 }
 
-// Beside Samus as much as 250, or as far as a line goes until it meets one of the camera's regions. A boss with a floor or a ceiling (its AI's vtable +0x178, +0x17C) has these in view too. Left out: one with other room above and below her (+0x170).
+// Beside Samus as much as 250, or as far as a line goes until it meets one of the camera's regions. A boss with a floor or a ceiling (its AI's vtable +0x178, +0x17C) has these in view too.
 CBossCameraCtrl::Room CBossCameraCtrl::find_space() {
     const float half = m_samus_size.x * 0.5f;
     const auto room = [&](float to) {
@@ -145,13 +145,15 @@ CBossCameraCtrl::Room CBossCameraCtrl::find_space() {
         if (!g_level_shapes || !g_level_shapes->m_camera_space.test_shape(kCameraRed, way, place_and_scale({0, 0, 0}, {1, 1, 1}), &met)) return kBeside;   // FIX (A): without a level the original reads through null
         return std::fabs(canonical(side - met.m_touch.m_contact.m_at.x));
     };
-    const Room its{room(-1.0f), room(1.0f), kBelow, kAbove};
+    const CBossAIComponent* const ai = boss_ai(boss());
+    const bool has_more = !ai || ai->camera_shows_more();
+    const Room its{room(-1.0f), room(1.0f), has_more ? kBelow : 0.0f, has_more ? kAbove : 0.0f};
     const float across = m_boss_size.x * 0.5f, up = m_boss_size.y * 0.5f, half_up = m_samus_size.y * 0.5f;
     m_most.x = std::max(canonical(m_samus_at.x + canonical(its.right + half)), canonical(m_boss_at.x + across));
     m_most.y = std::max(canonical(m_samus_at.y + canonical(its.above + half_up)), canonical(m_boss_at.y + up));
     m_least.x = std::min(canonical(canonical(m_samus_at.x - half) - its.left), canonical(m_boss_at.x - across));
     m_least.y = std::min(canonical(canonical(m_samus_at.y - half_up) - its.below), canonical(m_boss_at.y - up));
-    if (const CBossAIComponent* const ai = boss_ai(boss())) {
+    if (ai) {
         if (const auto floor = ai->camera_floor()) m_least.y = std::min(m_least.y, *floor);
         if (ai->m_ceiling) m_most.y = std::max(m_most.y, ai->m_ceiling->at.y);
     }

@@ -25,6 +25,7 @@ S = [getattr(guest.arm, f"UC_ARM_REG_S{i}") for i in range(3)]
 STATICS = {0x78E388: (0.5, 0.25, 1), 0x78E3D0: (-1, 0, 0), 0x78E3C4: (1, 0, 0), 0x78E394: (0, 0, 0), 0x78E3E8: (0, 0, -1), 0x78E3DC: (0, 0, 1), 0x78E438: (0, 1, 0)}
 FLOATS = ("x", "y", "z", "vy", "wide", "tall", "lifted", "bx", "by", "bz", "bwide", "btall", "blifted", "boxx", "boxy", "delta", "nearest", "farthest", "cx", "cy", "cz", "ax", "ay", "floor", "ceiling")
 WHOLE = ("ball", "moves", "state", "ai", "watched", "tag", "level camera", "enabled", "jumps", "has floor", "has ceiling", "what", "kind", "music")
+NO_MORE = 4                                            # with the Diggernaut's own answer to how much is seen above and below her (0x3DC9CC)
 GAMMA = 3                                              # of "ai", beside none of a boss, one and none at all: a Gamma's
 KINDS = (b"queen", b"gammaevolved", b"zeta", b"omega")
 now, asked = {}, []
@@ -68,6 +69,9 @@ class Original(boundary.Original):
         at.update(movement=zeros(0x400), shown=zeros(0x5C), boss=zeros(0x1D0), life=zeros(0xF4), ai=zeros(0x14B4), settings=zeros(0x5B8), animation=zeros(0x180), floor=zeros(0x24), ceiling=zeros(0x24), sounds=zeros(0x4F0))
         guest.put(at["animation"] + 0x30, zeros(0x14C))
         guest.put(at["ai"], 0x6D0000)
+        guest.put(table := zeros(0x1B0), *words(0x6D0000, 0x1B0 // 4))
+        guest.put(table + 0x170, word(0x6DA848 + 0x170))
+        self.tables = {NO_MORE: table}
         guest.put(at["settings"], 0x6DB100)
         for where in (0x814, 0xA80, 0xCD0):
             guest.put(at["ai"] + where, at["settings"])
@@ -111,6 +115,7 @@ class Original(boundary.Original):
             guest.put(at[name] + 0x18, given[name])
             guest.put(at["ai"] + where, at[name] if given["has " + name] else 0)
         uc.mem_write(at["life"] + 0x51, bytes([given["state"]]))
+        guest.put(at["ai"], self.tables.get(given["ai"], 0x6D0000))
         guest.put(at["settings"], 0x6DB1EC if given["ai"] == GAMMA else 0x6DB100)
         for where in (0x1E0, 0x2C8):                   # an Alpha's and a Gamma's
             guest.put(at["settings"] + where, given["boxx"], given["boxy"], 0)
@@ -176,7 +181,7 @@ def walk(rng, file, regions, steps, seen):
     ends = {"floor": place[1] + rng.uniform(-900, 0), "ceiling": place[1] + rng.uniform(0, 900)}
     has_ends = {"has " + name: rng.random() < 0.4 for name in ends}
     kind = rng.randrange(len(KINDS))
-    ball, ai, shown, watched = 0, rng.choice((1, 1, GAMMA, 0, 2)), 1, 1
+    ball, ai, shown, watched = 0, rng.choice((1, 1, GAMMA, NO_MORE, NO_MORE, 0, 2)), 1, 1
     for i in range(steps):
         left -= 1
         if left < 0:
