@@ -196,11 +196,18 @@ void GameWindow::fit(int width, int height) {
     if (layout_.touch_lies_over) fit_touch();   // empty until the game draws again
 }
 
-bool GameWindow::show() {
-    if (!window_) return false;
+void GameWindow::show() {
+    if (!window_) return;
     int width = 0, height = 0;
     if (SDL_GetWindowSizeInPixels(window_, &width, &height)) fit(width, height);
-    return put_together() && card_->show(whole_) && vsync_;
+    if (put_together()) card_->show(whole_);
+}
+
+double GameWindow::refreshes_a_second() const {
+    if (!window_ || !vsync_) return 0;
+    constexpr double kUsual = 60;   // where the system doesn't say
+    const SDL_DisplayMode* const mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window_));
+    return mode && mode->refresh_rate > 0 ? double(mode->refresh_rate) : kUsual;
 }
 
 bool GameWindow::read(Image* out) { return put_together() && card_->read(whole_, out); }

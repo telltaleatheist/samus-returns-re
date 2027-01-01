@@ -137,28 +137,45 @@ const char* GraphicsCard::api() const { return SDL_GetGPUDeviceDriver(device_); 
 
 // SDL sees that work is done only as more is submitted, and by its fence. So a fence is let go after that, not at once: SDL would give it to
 // the new work, take the old for unfinished from then on, and never get its buffers back (3.4.12, Metal).
-bool GraphicsCard::submit() {
+// SDL's own wait for a fence keeps a processor core busy on Metal (3.4.12), so ours comes first. SDL is asked after it all the same.
+void GraphicsCard::rest_until_done(const Work& work) {
+    constexpr uint64_t kRest = 500'000, kLongest = 1'000'000'000;   // in ns
+    for (const uint64_t since = SDL_GetTicksNS(); !SDL_QueryGPUFence(device_, work.fence) && SDL_GetTicksNS() - since < kLongest;)
+        SDL_DelayNS(kRest);
+}
+
+// SDL has two pictures on their way to a window at most, and waits for the older one when it is asked for a third.
+void GraphicsCard::rest_until_window_is_free() {
+    size_t shown = 0;
+    for (size_t i = at_work_.size(); i-- > 0;)
+        if (at_work_[i].is_shown && ++shown == 2)
+            return rest_until_done(at_work_[i]);
+}
+
+bool GraphicsCard::submit(bool is_shown) {
     if (!commands_)
         return true;
     size_t done = 0;
-    for (; at_work_.size() - done >= kMostAtWork; ++done)
-        if (!SDL_WaitForGPUFences(device_, true, &at_work_[done], 1))
+    for (; at_work_.size() - done >= kMostAtWork; ++done) {
+        rest_until_done(at_work_[done]);
+        if (!SDL_WaitForGPUFences(device_, true, &at_work_[done].fence, 1))
             fail("the graphics card did not finish its work");
+    }
     SDL_GPUFence* const fence = SDL_SubmitGPUCommandBufferAndAcquireFence(std::exchange(commands_, nullptr));
     for (; done; --done) {
-        SDL_ReleaseGPUFence(device_, at_work_.front());
+        SDL_ReleaseGPUFence(device_, at_work_.front().fence);
         at_work_.pop_front();
     }
     if (!fence)
         return fail("the graphics card did not take its work");
-    at_work_.push_back(fence);
+    at_work_.push_back({fence, is_shown});
     return true;
 }
 
 bool GraphicsCard::finish() {
     const bool taken = submit(), idle = SDL_WaitForGPUIdle(device_);
     for (; !at_work_.empty(); at_work_.pop_front())
-        SDL_ReleaseGPUFence(device_, at_work_.front());
+        SDL_ReleaseGPUFence(device_, at_work_.front().fence);
     return taken && (idle || fail("the graphics card did not finish its work"));
 }
 
@@ -516,6 +533,7 @@ bool GraphicsCard::show(Picture picture) {
         return false;
     SDL_GPUTexture* shown = nullptr;
     uint32_t width = 0, height = 0;
+    rest_until_window_is_free();
     const bool there = SDL_WaitAndAcquireGPUSwapchainTexture(commands_, window_, &shown, &width, &height);
     if (!there)
         fail("the window has no picture");
@@ -530,7 +548,7 @@ bool GraphicsCard::show(Picture picture) {
         blit.filter = SDL_GPU_FILTER_LINEAR;
         SDL_BlitGPUTexture(commands_, &blit);
     }
-    return submit() && shown != nullptr;
+    return submit(shown != nullptr) && shown != nullptr;
 }
 
 }  // namespace msr::gfx

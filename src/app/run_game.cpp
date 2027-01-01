@@ -170,7 +170,11 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
 
     LowerScreenButtons lower_screen_buttons;
     StepPacer pacer;
-    const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = [window] { return window && window->show(); }};
+    StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show = {}, .refresh_hz = {}};
+    if (window) {
+        host.show = [window] { window->show(); };
+        host.refresh_hz = [window] { return window->refreshes_a_second(); };
+    }
     SDL_JoystickID playing = SDL_GetGamepadID(input.playing());   // 0: none
     const auto held = [&] { return map_view->is_open() || loudness->is_open() || gift_page->is_open() || (over && over->holds_game()); };
     if (over) game::g_open_controls_page = [over] { over->open(); };

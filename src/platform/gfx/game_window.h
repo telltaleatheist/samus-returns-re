@@ -49,8 +49,9 @@ public:
     // For `draw_over`: the part of it that lies over the game's picture, which is in the window's middle.
     void draw_picture(const WindowPicture& picture);
     SDL_Window* window() const { return window_; }   // null when none is shown
-    // Shows what the game drew last. True when it waited for the screen's refresh; false without `vsync`, or when nothing was shown.
-    bool show();
+    void show();   // what the game drew last. With `vsync` it may wait for the screen's refresh
+    // Of the screen the window is on. 0 without `vsync` or a window.
+    double refreshes_a_second() const;
     // The picture gets as many pixels as it takes in a window of that size. `show` asks for its own.
     void fit(int width, int height);
     // The same picture, read back.

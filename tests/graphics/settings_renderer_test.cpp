@@ -646,7 +646,8 @@ void one_above_the_other() {
     if (!window)
         return;
     window->on_refused_texture(no_texture_is_refused);
-    CHECK(!window->show());   // there is no window to show it in
+    window->show();   // there is no window to show it in
+    CHECK(window->refreshes_a_second() == 0);
     SettingsRenderer& game = window->renderer();
     game.clear({false, true, true, {0, 0, 1, 1}, 1});
     game.clear({true, true, true, {0, 1, 0, 1}, 1});

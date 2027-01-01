@@ -111,11 +111,18 @@ private:
         SDL_GPUSampler* sampler;
     };
 
+    struct Work {
+        SDL_GPUFence* fence;
+        bool is_shown;   // in the window
+    };
+
     GraphicsCard() = default;
     bool start();
     bool fail(const char* what);   // problem() from SDL's error; false
     SDL_GPUCommandBuffer* commands();
-    bool submit();                 // what waits, once the card is at no more than kMostAtWork
+    bool submit(bool is_shown = false);   // what waits, once the card is at no more than kMostAtWork
+    void rest_until_done(const Work& work);
+    void rest_until_window_is_free();     // for its next picture
     bool finish();                 // submit(), and wait until all is done
     SDL_GPUShader* make_shader(const char* name, bool vertex, uint32_t samplers);
     SDL_GPUTexture* make(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, int width, int height, int sizes = 1);
@@ -128,7 +135,7 @@ private:
     SDL_GPUCommandBuffer* commands_ = nullptr;
     uint32_t waiting_ = 0;
     uint32_t vertex_bytes_ = 0;               // of what waits
-    std::deque<SDL_GPUFence*> at_work_;       // of what the card was given, the oldest first
+    std::deque<Work> at_work_;                // what the card was given, the oldest first
     SDL_GPUTextureFormat depth_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
     SDL_GPUShader* programs_[size_t(Program::kCount)] = {};
     SDL_GPUShader *color_ = nullptr, *color_by_distance_ = nullptr;

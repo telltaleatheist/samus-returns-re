@@ -43,7 +43,7 @@ The picture has as many pixels as it takes in the window (`fit`), so what is dra
 
 The setup kit's page ([config.md](config.md), "The setup page") comes as a picture of the whole window. `draw_picture` puts the part of it that lies over ours there, and makes a texture of it only when it is another.
 
-The game draws 30 times a second. The picture is shown again at each of the screen's refreshes with `video.vsync`, else once for each step.
+The game draws 30 times a second. The picture is shown again at each of the screen's refreshes with `video.vsync`, and never more often than that, else once for each step.
 On a computer too slow for that, every third step's picture is shown (docs/main-loop.md, "Pacing").
 
 `open(false, ...)` makes no window; `read` gives the same picture either way, as large as the layout says. `msr_native --frames 60 --picture last.png` saves it. **Not checked:** the window itself. No test opens one.
@@ -51,6 +51,23 @@ On a computer too slow for that, every third step's picture is shown (docs/main-
 The card is given its work when a picture is shown or read, and at the latest when 256 pieces of it wait (`GraphicsCard::kMostWaiting`). Without a window nothing is shown, and a game that is
 behind shows only some of its steps. Before that limit all frames of `--picture` waited for the end as one: from the title's 535th frame (26,772 draws, Metal) the card did none of them, both screens
 were black, and SDL reported no error.
+
+## Waiting for the card
+
+SDL waits for the card in two places: when it is given work while two pieces are out, and when a window is asked for a third picture. On Metal that wait keeps a processor core busy
+until the card is done (`METAL_WaitForFences` in SDL 3.4.12; SDL's main branch waits without that). So `GraphicsCard` asks whether the work is done and rests half a millisecond between
+(`rest_until_done`), and only then calls SDL. Processor time on a Mac (M-series, 60 Hz screen, window hidden), in percent of one core, over 15 seconds each:
+
+| where | before | after |
+|---|---|---|
+| the setup page | 7 | 3 |
+| the title | 15 | 11 |
+| the first level, Samus standing on her ship | 50 | 18 |
+| the surface before Ridley | 80 | 22 |
+| the Queen's cave, after her first scene | 66 | 21 |
+
+Before Ridley, resting alone brought 80 down to 24; the rest is from showing less often ([main-loop.md](main-loop.md), "Pacing"). The last pictures of the runs before and after are the same to the byte.
+**Not checked:** a window that is seen. One was read at about 125 before the change, on the setup page.
 
 ## Memory
 

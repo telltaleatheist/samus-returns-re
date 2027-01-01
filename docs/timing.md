@@ -7,7 +7,7 @@ read in the code, and some of it was then watched in an emulator (docs/emulator.
 
 1. **Logic runs in fixed steps of 1/30 s, and the game is handed exactly 1/30 as its `dt`.** Steps are owed from the
    display's clock, as in A Link Between Worlds (ALBW).
-2. **On faster screens the finished picture is shown again.** The game's draw pass is not run a second time.
+2. **On faster screens the finished picture is shown again**, at most once for each refresh (main-loop.md, "Pacing"). The game's draw pass is not run a second time.
 3. **In-between drawing is a later upgrade, off by default.** It needs the work listed under "In-between drawing".
 4. **Mark it FIX (A)**: a measured step becomes a fixed one, because the 3DS's timer and sleep are gone.
 

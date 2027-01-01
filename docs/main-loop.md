@@ -79,6 +79,10 @@ to the clock's 1 ms.
   slow for the game, every third is shown all the same: the wait shows it before it takes the next step, though that one is due already.
 - **A screen faster than 30 Hz shows the last picture again** until a step is due: twice each at 60 Hz, four times at 120, four or five times at
   144. Showing again never runs the game or its draw.
+- **It is never shown more often than the screen refreshes in a step** (`most_shows`, by the refresh rate that the system names), then the wait rests until the
+  step is due. So the loop doesn't depend on showing to wait: a hidden or covered window doesn't (120 times a second on a Mac with a 60 Hz screen).
+  Without `vsync`, or without a window, it is once. Once would not do with `vsync`: the step would begin when the clock says, not at a refresh, and with a few ms of
+  work a picture would come now before a refresh, now after it. In the made-up screens of `step_pacer` up to half the pictures then stay for one refresh or three at 60 Hz.
 - **The first step comes 4 ms early.** Otherwise steps would be due at the very moment of a refresh, and at 60 Hz pictures would stay for one refresh or
   three by chance. With the head start a refresh may be up to 4 ms off. A 59.94 Hz screen still slips past a step every 17 seconds or so: one
   picture in about 500 stays for one refresh.
@@ -89,7 +93,7 @@ The loading screen's thread (0x0015660C) steps the same clock and waits 60 ms by
 
 - `loop_order`: every call the loop, the frame, the draw and the closing make, with its arguments and the loop's state at that moment, ours against the
   original's, over every combination of answers in a frame and 2,000 drawn runs of the loop.
-- `step_pacer`: the pacing on 30, 60, 75, 120 and 144 Hz, uneven refreshes, no screen, stalls, a slow machine.
+- `step_pacer`: the pacing on 30, 60, 75, 120 and 144 Hz, screens a little off 60 Hz with rests that end late, showing that never waits, uneven refreshes, no screen, stalls, a slow machine.
 - `open_dump_real`: `msr_native --frames 45` runs, takes 1.5 s of game time and ends.
 - `tests/engine/test_game_clock.py`: the clock's functions and the frame counter, one by one, against the original's. The step is compared both ways:
   measured, and ours at 1/30 s against the original with a step that its 1/30 s cap cuts.
