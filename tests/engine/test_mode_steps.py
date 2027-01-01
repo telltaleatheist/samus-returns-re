@@ -69,7 +69,8 @@ void make_main_camera() {}
 void let_camera_go() {}
 void make_menu_of_play(ObjectRef&) {}
 void tell_of_metroids() {}
-void take_away_menu_of_play(ObjectRef&) {}                       // its enter and leave alone do these five
+void take_away_menu_of_play(ObjectRef&) {}
+void unload_all(unsigned) {}                                     // its enter and leave alone do these six
 bool cutscene_is_playing() { return false; }
 bool cutscene_counts_as_played() { return false; }
 void step_played_cutscene(float) {}

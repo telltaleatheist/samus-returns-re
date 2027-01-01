@@ -5,7 +5,7 @@
 // On the way of her first end: the picture gets darker, the camera goes in front of her, the level is hidden and she flashes, then the third player lies in her place in a fog that turns white,
 // and it bursts from the third player in the color of the suit that the argument names (kDresses; none: the first).
 // It prints what is so on the way. With MSR_PICTURES, a folder, pictures of that end are saved there, which asks the graphics card: dies_1 to dies_11 the level gets dark, dies_30 and dies_46 she
-// flashes alone, dies_63 to dies_118 the third player and the fog. The dump is MSR_DUMP's; saves go into a folder made for this.
+// flashes alone, dies_63 to dies_118 the third player and the fog, and dies_1000 the title after the third. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -19,6 +19,7 @@
 
 #include "app/run_game.h"
 #include "check.h"
+#include "title_as_first.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/death_camera.h"
 #include "game/collision/collider.h"
@@ -343,6 +344,8 @@ struct Death {
     }
 } first{"first death"}, second{"second death"};
 
+std::string first_title;                             // before the game began
+
 // The third: to the question whether to go on, no, and to the next, yes. Told by the menu's state, a button at a time.
 struct Leaving {
     uint32_t died = 0, last = 0;
@@ -351,7 +354,7 @@ struct Leaving {
     void watch(uint32_t frame, const CEntity* samus) {
         const CIngameMenu* const menu = play_menu();
         if (!died) {
-            if (samus && dynamic_cast<const CPlayerLifeComponent*>(samus->way(Way::kLife))->is_dead()) died = frame, std::printf("%u: third death, she dies\n", frame);
+            if (samus && dynamic_cast<const CPlayerLifeComponent*>(samus->way(Way::kLife))->is_dead()) died = frame, std::printf("%u: third death, she dies\n", frame), g_game->m_volatile_board.set(kMark.hash(), StringId("LEFT"), true);
             return;
         }
         for (const char* const button : {"a", "up", "down"}) press(button, false);
@@ -363,8 +366,12 @@ struct Leaving {
                 check(!menu && !g_tutorial_window, "third death: the level's menu is gone");
             }
             if (frame != left + 60) return;
+            save(1000);
             const auto* const title = static_cast<const CLowerScreenMenu*>(static_cast<const MainMenuMode*>(g_game->m_mode)->m_menu.get());
             check(title && title->m_came_from == CLowerScreenMenu::kFromAMode && title->m_own.m_enabled, "third death: the title's menu is there");
+            check(title_now() == first_title, "third death: behind it is what was there at first, and no Samus: " + title_now() + "; at first " + first_title);
+            bool left_there = false;
+            check(!g_game->m_volatile_board.get(kMark.hash(), StringId("LEFT"), &left_there), "third death: what is kept of a fight until the level is left is forgotten");
             return;
         }
         if (!menu || menu->m_is_changing || frame < last + 10) return;
@@ -423,6 +430,7 @@ void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     // As Init.CreateNewGameData does, less the profile. That the level is asked for here, and not by the title's menu, is this test's own way.
     if (frame == kAsk) {
+        first_title = title_now();
         check(script::call("Init.InitGameBlackboard") && script::call("Game.SaveNewGame"), "the game's scripts begin a new game");
         game.m_fusion_is_forced = dress->fusion;
         String start("");
@@ -518,7 +526,7 @@ int main(int count, char** given) {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 72;
+    constexpr int kChecks = 74;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

@@ -445,8 +445,7 @@ void CreditsMode::enter(const String& previous) {
     }
     stop_music(sound::kAllMusic, sound::kStopClears | sound::kNorWaiting, 0.3f);
     drop_all_players();
-    // The title's goes with its mode in the original, in ours only as the next one is loaded.
-    const bool has_level = level_is_there() && !(previous == "MAINMENU");
+    const bool has_level = level_is_there();
     m_level_before = has_level ? g_game->m_level : StringId();
     m_scenario_before = has_level ? g_game->m_scenario : StringId();
     // Left out: that nothing of the level is drawn until the first step (0x005916C8). No level of ours takes a step to load.

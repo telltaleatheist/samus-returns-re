@@ -270,7 +270,16 @@ void leave_scenario() {
 // Without the loading, as in a test, there are none.
 void mount_player_pack() { mount_player_packs(*g_game, *files->manager, true, false); }
 
-// The original's level goes with them (0x001329FC), ours before the next is loaded or as the program ends. Left out: more of 0x0010D144.
+void unload_scenario() {
+    take_players_out_of_scenario();
+    if (level) leave_scenario();                     // before the players, whom the scripts of its triggers ask for
+    game_entities().delete_all_but_players();
+    if (!store) return;
+    store.reset();
+    store = std::make_unique<EntityStore>(game_entities(), *classes);
+}
+
+// Left out: more of 0x0010D144.
 void unload_players() {
     if (!classes) return;
     GameObject& game = *g_game;

@@ -17,6 +17,7 @@
 
 #include "app/run_game.h"
 #include "check.h"
+#include "title_as_first.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/engine/saving.h"
@@ -138,6 +139,7 @@ bool is_loud(int all, int music, int effects) {
 }
 bool page_holds() { return page().is_open() && is_in(CIngameMenu::kOptions) && menu().m_chosen == &menu().m_big_buttons[0]; }
 std::map<std::string, std::string> written;
+std::string first_title;                             // before the game began
 const std::string kStation = "ST_SaveStation_004";
 bool is_free() { return plays() && samus()->on && !dynamic_cast<const CInputComponent*>(samus()->way(Way::kInput))->is_input_ignored(); }
 
@@ -420,7 +422,10 @@ const std::vector<Part>& all_parts() {
         {"to leave", {"start", "left", "a", "up", "a"}, in(CIngameMenu::kSureToLeave), [] { check(menu().m_chosen == &menu().m_big_buttons[1], "to leave: the menu asks, with no chosen"); }},
         {"no again", {"b"}, in(CIngameMenu::kOptions), [] { check(menu().m_chosen == &menu().m_big_buttons[3], "B: back at the options"); }},
         {"yes at last", {"a", "up", "a"}, [] { return g_game->m_mode->m_name == "MAINMENU"; }, [] { check(!g_game->is_paused(), "yes: back at the title"); }},
-        {"the title", {}, for_steps(60), [] { check(g_game->m_mode->m_name == "MAINMENU" && saves() == written, "which stays, and nothing was written"); }},
+        {"the title", {}, for_steps(60), [] {
+             check(g_game->m_mode->m_name == "MAINMENU" && saves() == written, "which stays, and nothing was written");
+             check(title_now() == first_title, "behind it is what was there at first, and no Samus: " + title_now() + "; at first " + first_title);
+         }},
     };
     return parts;
 }
@@ -428,6 +433,7 @@ const std::vector<Part>& all_parts() {
 void at_step(uint32_t frame) {
     // As Init.CreateNewGameData does. That the level is asked for here, and not by the title's menu, is this test's own way.
     if (frame == kAsk) {
+        first_title = title_now();
         g_game->begin_profile(String("profile0"));
         check(script::call("Init.InitGameBlackboard") && script::call("Game.SaveNewGame"), "the game's scripts begin a new game");
         g_game->ask_for_mode(String("INGAME"));
@@ -503,7 +509,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 98;
+    constexpr int kChecks = 99;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

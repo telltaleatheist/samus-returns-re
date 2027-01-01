@@ -157,6 +157,8 @@ With an earlier sub-area it is a crossing instead, spread over many steps: smoot
 (docs/game-object.md, section 3). The end of an entity and its lists is 17.2 KB (0x13313C, 0x14428C, 0x116338, 0x593450), the end of the scenario and the rest 43.7 KB (`CScenario`'s own is
 0x59E5BC, 3,252 bytes). At the title nothing is left until a game is started or the intro plays, so it can come later than the first picture.
 
+On the way from play to the title, and from the title to play, the level goes at once with everything else (docs/game-object.md, section 3), not as the next one is loaded.
+
 The entities leave the scenario (0x158234, 0x158518, in 0x1329FC) while its sub-areas and scenery are still there. So the script of a trigger that a player is taken out of then, such as the pool's in `s000_surface`, can still change a sub-area's setup.
 
 ## 5. The title's room

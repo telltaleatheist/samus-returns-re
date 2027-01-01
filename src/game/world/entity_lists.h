@@ -53,6 +53,7 @@ class EntityLists {
     void settle();                                       // once a step. @ 0x00116338
     void delete_those_going();                           // the part of it that deletes, or puts back in the store. @ 0x0014428C
     void delete_those_waiting();                         // the same, as a level is left, but for the camera. @ 0x001447DC
+    void delete_all_but_players();                       // at once, the camera too, as the title or play is left. @ 0x0013313C
 
     // change_player: another may play from there on (player_change.h). place_ear: where the level is heard from, unless a cutscene plays.
     // Everyone's step: the player's, the camera's, the others', the enemies'. Without a player only the main menu has the last two.

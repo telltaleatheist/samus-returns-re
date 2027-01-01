@@ -180,6 +180,17 @@ void EntityLists::delete_those_waiting() {
     }
 }
 
+// FIX (A): the original forgets those that wait without deleting them, and keeps the one that plays in the list though it goes next.
+void EntityLists::delete_all_but_players() {
+    std::vector<EntityHandle> all;                       // one may delete another: a handle knows
+    for (const List<CEntity*>* const list : {&m_stepped.m_entities, &m_idle.m_entities})
+        for (CEntity* const entity : *list) all.emplace_back(entity);
+    for (CEntity* const entity : m_waiting) all.emplace_back(entity);
+    for (const EntityHandle& handle : all)
+        if (CEntity* const entity = handle.get(); entity && !is_a_player(*entity)) delete_later(*entity);
+    delete_those_going();
+}
+
 void EntityLists::take_out(CEntity& entity) {
     if (is_enemy(entity)) drop_enemy(entity);
     m_stepped.remove(entity.name);

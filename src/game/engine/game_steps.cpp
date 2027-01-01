@@ -42,9 +42,11 @@ void read_language_texts() {
 void read_item_drops() {}
 void load_item_drop_models() { flying_drops().make_pictures(), flying_drops().read_amounts(); }
 void give_renderer_its_callbacks() {}
-void unload_all(unsigned) {
-    flying_drops().forget();                         // in 0x001329FC, as the next
+void unload_all(unsigned what) {
+    flying_drops().forget();                         // in 0x001329FC, as the next two
     if (g_minimap) g_minimap->put_away();
+    unload_scenario();
+    if (what & 2) g_game->m_volatile_board.clear();
     unload_players();
 }
 void end_cutscenes() { g_cutscenes.end(); }

@@ -302,12 +302,13 @@ one, else the entities (0x26DBD4), then the [shots](shots.md) (0x273E94) and the
 her death, and from its second part on the entities and shots stand still ([checkpoints.md](checkpoints.md), "After her death").
 Enter: gives back the speed; from the menus and the credits it goes on where it was; from the main menu and the like it makes the camera "MainCamera" (0x26C724, ported: [scene.md](scene.md)) and
 the HUD (0x251C84); from a cutscene it sets +0x139E. Leave: keeps the speed; to INGAME_MENU and MAP_MENU it unloads nothing; to CREDITS it drops the HUD; to
-LOADING it unloads the scenario only (0x132594); to anything else it unloads all.
+LOADING it unloads the scenario only (0x132594); to anything else it unloads all. So nobody of the level is left at the title, and the title's enter makes a new camera. One that was kept stood by her death's
+controller for as long as she was dead, and the title was black (`samus_dies` and `pause_in_play` compare what is behind the title with what was there at first).
 
 **MAINMENU.** Step: timers, cutscene, entities. Enter: music, asks for the scenario behind the menu, reads the profile the first time (0x26E958) and the slots' summary
 (0x26FAA8), builds the screen (0x2AE68C, 1,968). It holds a record for each of the three files. The enter is ported (`main_menu_mode.cpp`), without the music, the camera, the profile and the
 summaries (docs/menus.md, "What the title still misses"). Leave takes the menu away with its scripts, tells the script's messages that the title is over (`msemessage.SetTextVersionEnabled`), puts the stage "Scene" off, a name that none of the five stages has, and unloads all. It is ported too; of the
-unloading (0x10D144) ours has the players' part, and the level goes as the next one is loaded; as the program ends, before the players, whom its scripts look for. To CREDITS nothing of it happens unless CREDITS' byte is on: the menu stays, for the way back. From the credits it makes no new menu unless a byte of CREDITS (+0xDD) is on, as after the credits at the game's end.
+unloading (0x10D144) ours has the level, all entities with the camera (0x13313C), the store, the board that is emptied with a scenario, and then the players, whom the level's scripts look for. To CREDITS nothing of it happens unless CREDITS' byte is on: the menu stays, for the way back. From the credits it makes no new menu unless a byte of CREDITS (+0xDD) is on, as after the credits at the game's end.
 
 **INGAME_MENU, MAP_MENU.** Step: the blur behind the menu ("BLUR_LEVEL"); INGAME_MENU also runs the timers. Enter from INGAME: the sound fades within 0.14 s
 (0x270AB0), the music goes to the volume that `CTunableMusicVolume` has for menus, and the world's objects stop stepping, but are still drawn. INGAME_MENU also takes the look of

@@ -32,8 +32,12 @@ void IngameMode::enter(const String& previous) {                    // only what
     if (!comes_back) make_menu_of_play(m_menu);
     if (comes_back || is_after_credits) tell_of_metroids();
 }
-void IngameMode::leave(const String& next) {                        // only what it does to the menu
-    if (!(next == "LOADING" || next == "INGAME_MENU" || next == "MAP_MENU")) take_away_menu_of_play(m_menu);
+void IngameMode::leave(const String& next) {                        // only what it does to the menu, and the unloading
+    if (next == "LOADING" || next == "INGAME_MENU" || next == "MAP_MENU") return;
+    take_away_menu_of_play(m_menu);
+    if (next == "CREDITS") return;
+    g_game->m_unload = 0xB;
+    unload_all(g_game->m_unload);
 }
 
 void MainMenuMode::step(float delta) {
