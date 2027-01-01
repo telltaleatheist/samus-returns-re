@@ -197,7 +197,7 @@ std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
         keep_inside(to, 0);
         all.push_back({kSkip, to});
     }
-    if (shown_ == Shown::kNothing) return all;
+    if (shown_ == Shown::kNothing || (shown_ == Shown::kHud && settings_.new_hud)) return all;
     if (shown_ == Shown::kHud) {
         ViewRect to = sized(kHud, settings_.hud_size);
         to.x += part_of(view.width, settings_.hud_across), to.y += part_of(view.height, settings_.hud_down);

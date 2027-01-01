@@ -71,7 +71,14 @@ constexpr const char* kViewSection =
     "# With one view. true: it is as wide as 16 to 9, with a little more of the world at both sides. false: 5 to 3, as on the 3DS.\n"
     "wide = true\n"
     "# true: energy, missiles, Aeion, and the counters of DNA and Metroids are seen while you play. false: they aren't.\n"
-    "hud = true\n";
+    "hud = true\n"
+    "# false: these as the 3DS draws them, all in the upper left corner. true: the new ones, drawn by this program; [new_hud] says how they look.\n"
+    "new_hud = false\n";
+constexpr const char* kNewHudTable = "new_hud";
+constexpr const char* kNewHudSection =
+    "\n"
+    "# The new display of what Samus has, with new_hud = true above: energy, weapons and Aeion in the upper left corner, abilities, Metroids and DNA in the lower left one.\n"
+    "[new_hud]\n";
 constexpr const char* kGiftsSection =
     "\n"
     "# The gifts that the original gives for amiibo figures. They can be won by playing: every half hour of play brings a gift bag, which waits in the pause menu.\n"
@@ -187,6 +194,47 @@ constexpr ViewSetting kViewNumbers[] = {
     {"ride_ground", "How much its background hides of the view, in percent.", &ViewSettings::ride_ground, 0, 100},
 };
 
+constexpr struct {
+    const char* name;
+    const char* comment;
+    int NewHudSettings::* value;
+    int least, most;
+} kNewHudNumbers[] = {
+    {"size", "How large it is, in percent.", &NewHudSettings::size, 40, 150},
+    {"across", "How far it is from the view's left edge, in percent of its width.", &NewHudSettings::across, 0, 50},
+    {"down", "How far it is from the view's upper edge, and from its lower one, in percent of its height.", &NewHudSettings::down, 0, 30},
+};
+constexpr struct {
+    const char* name;
+    const char* comment;
+    uint32_t NewHudSettings::* value;
+} kNewHudColors[] = {
+    {"text", "Its colors: red, green and blue as two hexadecimal digits each. This one is for numbers and lines.", &NewHudSettings::text},
+    {"ground", "The dark behind it.", &NewHudSettings::ground},
+    {"tank", "A full Energy Tank.", &NewHudSettings::tank},
+    {"aeion", "The bar of Aeion, at its beginning and at its end.", &NewHudSettings::aeion},
+    {"aeion_end", "", &NewHudSettings::aeion_end},
+    {"spent", "What was just used up of it.", &NewHudSettings::spent},
+    {"full", "The number of missiles or Power Bombs when she has all that she can carry.", &NewHudSettings::full},
+    {"chosen", "The ability that the button starts.", &NewHudSettings::chosen},
+    {"missiles", "The signs of what she fires, and of what is counted below.", &NewHudSettings::missiles},
+    {"super_missiles", "", &NewHudSettings::super_missiles},
+    {"power_bombs", "", &NewHudSettings::power_bombs},
+    {"metroids", "The Metroid's sign while none is near.", &NewHudSettings::metroids},
+    {"dna", "", &NewHudSettings::dna},
+    {"power_beam", "The beams.", &NewHudSettings::power_beam},
+    {"ice_beam", "", &NewHudSettings::ice_beam},
+    {"wave_beam", "", &NewHudSettings::wave_beam},
+    {"spazer_beam", "", &NewHudSettings::spazer_beam},
+    {"plasma_beam", "", &NewHudSettings::plasma_beam},
+    {"grapple_beam", "", &NewHudSettings::grapple_beam},
+};
+std::string color_text(uint32_t color) {
+    char out[16];
+    std::snprintf(out, sizeof out, "'#%06x'", unsigned(color));
+    return out;
+}
+
 bool read_file(const std::string& path, std::string* text) {
     std::vector<uint8_t> data;
     if (!read_whole_file(path, &data))
@@ -267,6 +315,11 @@ std::string default_file() {
     text += kViewSection;
     for (const ViewSetting& v : kViewNumbers)
         text += std::string("# ") + v.comment + "\n" + v.name + " = " + std::to_string(ViewSettings{}.*v.value) + "\n";
+    text += kNewHudSection;
+    for (const auto& n : kNewHudNumbers)
+        text += std::string("# ") + n.comment + "\n" + n.name + " = " + std::to_string(NewHudSettings{}.*n.value) + "\n";
+    for (const auto& c : kNewHudColors)
+        text += (*c.comment ? std::string("# ") + c.comment + "\n" : "") + c.name + " = " + color_text(NewHudSettings{}.*c.value) + "\n";
     text += kGiftsSection;
     text += kKeyboardSection;
     for (const ControlDefault& c : kControls)
@@ -466,6 +519,15 @@ void read_gift_way(const Line& read, const std::string& at, const std::string& k
     problems->push_back({"settings.bad_gifts", {{"line", at}, {"key", key}}});
 }
 
+// '#' and six hexadecimal digits.
+void read_color(const Line& read, const std::string& at, const std::string& key, uint32_t* out, std::vector<Message>* problems) {
+    const bool is_color = read.text && read.text->size() == 7 && (*read.text)[0] == '#' && read.text->find_first_not_of("0123456789abcdefABCDEF", 1) == std::string::npos;
+    if (is_color)
+        *out = static_cast<uint32_t>(std::stoul(read.text->substr(1), nullptr, 16));
+    else
+        problems->push_back({"settings.bad_color", {{"line", at}, {"key", key}}});
+}
+
 void read_switch(const std::string& line, const Line& read, const std::string& at, const std::string& key, bool* out, std::vector<Message>* problems) {
     const std::string value = trim(line.substr(read.value, line.find('#', read.value) - read.value));
     if (value == "true" || value == "false")
@@ -549,8 +611,11 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             const bool small = table == kMapTable && read.name == kSmall;
             const SoundSetting* const sound = sound_named(table, read.name);
             const ViewSetting* const view = view_named(table, read.name);
-            bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "wide" ? &settings.view.wide : read.name == "hud" ? &settings.view.hud : nullptr;
-            if (!dump && !vsync && !bloom && !language && !gifts && !place && !map && !small && !sound && !view && !view_switch && !is_control_setting(table, read.name))
+            bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "wide" ? &settings.view.wide : read.name == "hud" ? &settings.view.hud : read.name == "new_hud" ? &settings.view.new_hud : nullptr;
+            const auto* const hud_number = std::ranges::find_if(kNewHudNumbers, [&](const auto& each) { return table == kNewHudTable && read.name == each.name; });
+            const auto* const hud_color = std::ranges::find_if(kNewHudColors, [&](const auto& each) { return table == kNewHudTable && read.name == each.name; });
+            const bool is_hud_number = hud_number != std::end(kNewHudNumbers), is_hud_color = hud_color != std::end(kNewHudColors);
+            if (!dump && !vsync && !bloom && !language && !gifts && !place && !map && !small && !sound && !view && !view_switch && !is_hud_number && !is_hud_color && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
             else if (!seen.insert(key).second)
                 problems->push_back({"settings.repeated_key", {{"line", at}, {"key", key}}});
@@ -562,6 +627,10 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
                 read_whole_number(line, read, at, key, view->least, view->most, &(settings.view.*view->value), problems);
             else if (view_switch)
                 read_switch(line, read, at, key, view_switch, problems);
+            else if (is_hud_number)
+                read_whole_number(line, read, at, key, hud_number->least, hud_number->most, &(settings.new_hud.*hud_number->value), problems);
+            else if (is_hud_color)
+                read_color(read, at, key, &(settings.new_hud.*hud_color->value), problems);
             else if (small)
                 read_switch(line, read, at, key, &settings.map.small, problems);
             else if (sound)

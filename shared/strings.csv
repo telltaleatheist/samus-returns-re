@@ -41,6 +41,7 @@ settings.bad_number,"{line} is a line number in settings.toml, {key} a setting's
 settings.bad_switch,"{line} is a line number in settings.toml, {key} a setting's name. true and false are typed as they are.","settings.toml, line {line}: {key} needs true or false. The default is used."
 settings.bad_side,"{line} is a line number in settings.toml, {key} a setting's name. The words in quotes are typed as they are.","settings.toml, line {line}: {key} needs 'left' or 'right'. The default is used."
 settings.bad_language,"{line} is a line number in settings.toml, {key} a setting's name. The words in quotes are typed as they are.","settings.toml, line {line}: {key} needs 'english', 'french', 'german', 'italian', 'spanish', 'dutch' or 'japanese'. The default is used."
+settings.bad_color,"{line} is a line number in settings.toml, {key} a setting's name. The color in quotes is typed as it is.","settings.toml, line {line}: {key} needs a color like '#ff8800'. The default is used."
 settings.bad_gifts,"{line} is a line number in settings.toml, {key} a setting's name. The words in quotes are typed as they are.","settings.toml, line {line}: {key} needs 'none', 'play' or 'all'. The default is used."
 settings.repeated_key,"{line} is a line number in settings.toml, {key} a setting's name.","settings.toml, line {line}: {key} is set twice. The first one is used."
 settings.unknown_key,"{line} is a line number in settings.toml, {key} a setting's name.","settings.toml, line {line}: there is no setting called {key}, so it was skipped."
@@ -138,6 +139,7 @@ map.pin.3,,Yellow pin
 map.pin.4,,Light blue pin
 map.pin.5,,Blue pin
 map.remove,"In the same list: takes the pin away that is under the cursor.",Remove this pin
+hud.no_letters,"In the log, when the letters that are built into the program can't be read.","The new display of what Samus has can't be shown without its letters. The original's is used."
 sound.open,"A line under the buttons of the pause menu's options, and of a file's options at the title. {open} is what is pressed, a small picture of the button or a few letters. It opens the page of the next rows, where the player sets how loud the game is.",{open}: sound and gift bags
 sound.title,"Above that page.",Sound and gift bags
 sound.all,"On that page: how loud all of the game is, before a bar and a number from 0 to 100. There is room for about 16 letters; so in the next two.",Everything

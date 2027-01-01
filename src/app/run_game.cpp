@@ -73,8 +73,8 @@ void take_events(PcInput& input, OverGame* over) {
 
 }  // namespace
 
-RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, gfx::GameWindow* window, MadeUpInput* made_up, const MapSettings& map, const ViewSettings& view_settings,
-                   OverGame* over, audio::SoundDevice* sound_device, const SoundSettings& sound_settings, GiftSetting gift_setting) {
+RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, gfx::GameWindow* window, MadeUpInput* made_up, const MapSettings& map, const ViewSettings& view_wanted,
+                   OverGame* over, audio::SoundDevice* sound_device, const SoundSettings& sound_settings, GiftSetting gift_setting, hud::NewHud* new_hud) {
     crt::set_game_float_mode();
     file::Registry& files = packed_files.devices;
 
@@ -146,13 +146,15 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::set_before_sleep(game::wait_for_save);
 
     auto map_view = std::make_unique<MapView>(map);
+    ViewSettings view_settings = view_wanted;
+    view_settings.new_hud = view_settings.new_hud && new_hud;
     auto one_view = std::make_unique<OneView>(view_settings);
     auto gift_bags = std::make_unique<GiftBags>(gift_setting);
     auto loudness = std::make_unique<LoudnessPage>(sound_settings, *gift_bags);
     auto gift_page = std::make_unique<GiftPage>(*gift_bags);
     auto gift_button = std::make_unique<GiftButton>(*gift_bags);
     if (window)
-        window->draw_over = [&map_view, &one_view, &loudness, &gift_page, window, over](gfx::Renderer& renderer, const gfx::Rect& view, int height) {
+        window->draw_over = [&map_view, &one_view, &loudness, &gift_page, window, over, new_hud, &view_settings](gfx::Renderer& renderer, const gfx::Rect& view, int height) {
             const ViewRect at{view.x, view.y, view.width, view.height};
             const auto draw_parts = [window](const std::vector<TouchPart>& parts) {
                 for (const TouchPart& each : parts)
@@ -160,6 +162,10 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
             };
             one_view->draw(renderer, at, height);
             draw_parts(one_view->parts(at));
+            if (view_settings.new_hud && one_view->shown() == OneView::Shown::kHud)
+                new_hud->draw(renderer, {view.x, view.y, view.width, view.height}, height, [window](const hud::Letters& sheet) {
+                    return window->keep_texture({sheet.pixels(), sheet.width(), sheet.height(), sheet.width() * 4, sheet.serial()});
+                });
             map_view->draw(renderer, at, height);
             draw_parts(one_view->over_map(at));
             loudness->draw(renderer, at, height);

@@ -36,6 +36,7 @@ struct ViewSettings {
     bool one = true;                       // false: the two screens, one below the other
     bool wide = true;                      // with one view: 16 to 9, with more of the world at the sides; false: the 3DS's 5 to 3
     bool hud = true;                       // energy, missiles and Aeion are seen
+    bool new_hud = false;                  // by ours, [new_hud], in place of the 3DS's
     int hud_size = 75;                     // of the size that they have on the 3DS
     int hud_across = 1, hud_down = 2;      // from the view's upper left corner, in percent of its width and height
     int menu_size = 100;                   // how high the lower screen's menus are
@@ -46,6 +47,16 @@ struct ViewSettings {
     int ride_size = 45;                    // how high the map of the world is as an elevator rides
     int ride_across = 2, ride_down = 3;    // from the view's right and upper edges
     int ride_ground = 55;                  // how much its background hides
+};
+
+// What Samus has, drawn by us (docs/new-hud.md).
+struct NewHudSettings {
+    int size = 80;                         // of the design's
+    int across = 2, down = 3;              // from the view's left edge, and from its upper and lower one, in percent of its width and height
+    // Red, green and blue, two hexadecimal digits each.
+    uint32_t text = 0xffffff, ground = 0x12081a, tank = 0xff6bd6, aeion = 0xffb52e, aeion_end = 0xfff07a, spent = 0xff4b63, full = 0xffe98a, chosen = 0xffd34d;
+    uint32_t missiles = 0xff8fa0, super_missiles = 0x8dff9a, power_bombs = 0xffd34d, metroids = 0x9fe0ff, dna = 0xc6f24e;
+    uint32_t power_beam = 0xffd34d, ice_beam = 0x7fe3ff, wave_beam = 0xc58bff, spazer_beam = 0xff9d4d, plasma_beam = 0x7dff6a, grapple_beam = 0x5ab4ff;
 };
 
 // How the game's sound comes out.
@@ -66,6 +77,7 @@ struct Settings {
     MessagePlace messages;      // [messages]
     MapSettings map;            // [map]
     ViewSettings view;          // [view]
+    NewHudSettings new_hud;     // [new_hud]
     SoundSettings sound;        // [sound]
     GiftSetting gifts = GiftSetting::kPlay;   // [gifts] bags
 };

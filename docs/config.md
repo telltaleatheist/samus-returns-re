@@ -41,6 +41,7 @@ fails instead of writing among a player's files.
 | `[view] one` | `true` | the game's view fills the window and what was on the 3DS's lower screen lies over it ([one-view.md](one-view.md)). `false`: both screens, one below the other |
 | `[view] wide` | `true` | with one view: it is as wide as 16 to 9, with a little more of the world at both sides ([wide-view.md](wide-view.md)). `false`: 5 to 3, as on the 3DS |
 | `[view] hud` | `true` | energy, missiles, Aeion, and the counters of DNA and Metroids are seen while you play |
+| `[view] new_hud` | `false` | `false`: these as the 3DS draws them. `true`: the new ones, drawn by this program in two corners ([new-hud.md](new-hud.md)); `hud_size`, `hud_across` and `hud_down` then count for nothing |
 | `[view] hud_size` | 75 | how large they are, in percent of their size on the 3DS beside a view as high, 25 to 200 |
 | `[view] hud_across`, `hud_down` | 1, 2 | how far they are from the view's left and upper edges, in percent, 0 to 95 |
 | `[view] menu_size` | 100 | how high a menu is, in percent of the view's height, 25 to 100 |
@@ -51,6 +52,9 @@ fails instead of writing among a player's files.
 | `[view] ride_size` | 45 | how high the map of the world is as an elevator rides, in percent of the view's height, 10 to 100 |
 | `[view] ride_across`, `ride_down` | 2, 3 | how far that map is from the view's right and upper edges, in percent, 0 to 95 |
 | `[view] ride_ground` | 55 | how much its background hides of the view, in percent, 0 to 100 |
+| `[new_hud] size` | 80 | how large the new HUD is, in percent of its design, 40 to 150 |
+| `[new_hud] across`, `down` | 2, 3 | how far it is from the view's left edge, and from its upper and its lower one, in percent, 0 to 50 and 0 to 30 |
+| `[new_hud]` colors: `text`, `ground`, `tank`, `aeion`, `aeion_end`, `spent`, `full`, `chosen`, `missiles`, `super_missiles`, `power_bombs`, `metroids`, `dna`, `power_beam`, `ice_beam`, `wave_beam`, `spazer_beam`, `plasma_beam`, `grapple_beam` | as in a new file | each as `'#rrggbb'`. The colors of a hit, of the Metroid's sign while one is near and of the abilities' signs are the game's |
 | `[gifts] bags` | `'play'` | how the gifts that the original has for amiibo are had ([gift-bags.md](gift-bags.md)): `'play'`, a bag for every half hour of play; `'all'`, all lasting ones open at once; `'none'`, as the original without a figure. The page that Y opens in the pause menu's options, and in those of a file at the title, changes it too |
 | `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on, `map`, `ball`, `super_missile`, `switch_beam`, `grapple_beam` | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none. On a gamepad also two buttons together: "Two buttons together" |
 | `[gamepad] circle_pad` | `'left'` | the stick that is the Circle Pad, `'left'` or `'right'`. The other is the second stick |

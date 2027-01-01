@@ -87,6 +87,14 @@ add_library(msr_audio STATIC
   src/platform/audio/step_sound.cpp)
 target_include_directories(msr_audio PUBLIC src)
 
+# The new HUD's shapes, letters and looks, which know nothing of the game (docs/new-hud.md).
+add_library(msr_hud STATIC
+  src/upgrades/hud/canvas.cpp
+  src/upgrades/hud/letters.cpp
+  src/upgrades/hud/signs.cpp
+  src/upgrades/hud/visor.cpp)
+target_include_directories(msr_hud PUBLIC src PRIVATE extern/re-kit/third_party)
+
 # What the game's own code is built with besides: clang's flag for its float mode, and the PC's sin, pow and the like as
 # errors, because they aren't the 3DS's to the last digit.
 function(msr_game_code target)
@@ -393,6 +401,8 @@ add_library(msr_game STATIC
   src/game/minimap/minimap_signs.cpp
   src/game/script/minimap_functions.cpp
   src/upgrades/behind_map.cpp
+  src/upgrades/hud/new_hud.cpp
+  src/upgrades/hud/values.cpp
   src/upgrades/gift_bags.cpp
   src/upgrades/gift_button.cpp
   src/upgrades/gift_order.cpp
@@ -623,7 +633,7 @@ add_library(msr_game STATIC
   src/game/world/sub_area_parts.cpp
   src/game/world/sub_areas.cpp)
 target_include_directories(msr_game PUBLIC src)
-target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math msr_data)   # each needs the other
+target_link_libraries(msr_game PUBLIC msr_hud msr_lua msr_clock msr_float_math msr_data)   # each needs the other
 msr_game_code(msr_game)
 
 add_library(msr_platform STATIC
@@ -828,6 +838,8 @@ add_executable(pc_input_test EXCLUDE_FROM_ALL tests/input/pc_input_test.cpp)
 target_link_libraries(pc_input_test PRIVATE msr_game msr_platform)
 add_executable(controls_page_test EXCLUDE_FROM_ALL tests/app/controls_page_test.cpp src/app/controls_page.cpp)
 target_link_libraries(controls_page_test PRIVATE msr_game msr_platform rekit_sdl_core)
+add_executable(new_hud_test EXCLUDE_FROM_ALL tests/menus/new_hud_test.cpp)
+target_link_libraries(new_hud_test PRIVATE msr_hud rekit_sdl_core)
 add_executable(told_in_box_test EXCLUDE_FROM_ALL tests/app/told_in_box_test.cpp src/app/told_in_box.cpp)
 target_link_libraries(told_in_box_test PRIVATE SDL3::SDL3)
 target_include_directories(told_in_box_test PRIVATE src)

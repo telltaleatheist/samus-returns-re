@@ -617,6 +617,12 @@ void the_settings_file(const std::string& folder) {
     CHECK(read.map.cursor_zoom == 60 && read.map.cursor_speed == 12 && read.map.list_height == 6);
     CHECK(read.view.one && read.view.wide && read.view.hud && read.view.hud_size == 75 && read.view.hud_across == 1 && read.view.hud_down == 2 && read.view.menu_size == 100 && read.view.menu_ground == 70 && read.view.ride_size == 45);
     CHECK(read.view.title_down == 82 && read.view.skip_down == 88 && read.view.image_bar == 25 && read.view.ride_across == 2 && read.view.ride_down == 3 && read.view.ride_ground == 55);
+    CHECK(!read.view.new_hud && read.new_hud.size == 80 && read.new_hud.across == 2 && read.new_hud.down == 3 && read.new_hud.tank == 0xff6bd6);
+    std::ofstream(path) << "[view]\nnew_hud = true\n[new_hud]\nsize = 100\ntank = '#00Ff0a'\ndna = '#12345'\ntext = 5\n";
+    const Settings with_hud = load_settings(path, &problems);
+    CHECK(with_hud.view.new_hud && with_hud.new_hud.size == 100 && with_hud.new_hud.tank == 0x00ff0a && with_hud.new_hud.dna == NewHudSettings{}.dna && with_hud.new_hud.text == 0xffffff);
+    CHECK(problems.size() == 2 && problems[0].key == "settings.bad_color" && problems[1].key == "settings.bad_color");
+    problems.clear();
     CHECK(read.sound.ahead == 70);
     std::ofstream(path) << "[sound]\nahead = 120\n";
     CHECK(load_settings(path, &problems).sound.ahead == 120 && problems.empty());

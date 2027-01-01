@@ -44,7 +44,9 @@
 #include "platform/input/button_names.h"
 #include "platform/settings/settings.h"
 #include "platform/text/strings.h"
+#include "rekit/sdl/theme.h"
 #include "upgrades/gift_page.h"
+#include "upgrades/hud/new_hud.h"
 #include "upgrades/loudness_page.h"
 #include "upgrades/map_cursor.h"
 #include "upgrades/station_choice.h"
@@ -355,7 +357,16 @@ int main(int argc, char** argv) {
             if (!sound_device)
                 say(stderr, {"app.no_sound", {{"detail", detail}}});
         }
-        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get(), settings.map, settings.view, controls_page.get(), sound_device.get(), settings.sound, settings.gifts);
+        std::unique_ptr<msr::hud::NewHud> new_hud;
+        if (window && settings.view.one && settings.view.new_hud) {
+            const auto font = [](bool body) { return rekit::sdl::theme_font(rekit::sdl::Theme{}, body); };   // the setup kit's letters
+            new_hud = std::make_unique<msr::hud::NewHud>(msr::hud::FontFiles{font(false), font(true)}, settings.new_hud);
+            if (!new_hud->is_ready()) {
+                say(stderr, {"hud.no_letters", {}});
+                new_hud.reset();
+            }
+        }
+        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get(), settings.map, settings.view, controls_page.get(), sound_device.get(), settings.sound, settings.gifts, new_hud.get());
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
         say(stdout, {"app.frames_done", {{"frames", std::to_string(ran.frames)}, {"seconds", seconds}}});
