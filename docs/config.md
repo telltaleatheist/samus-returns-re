@@ -96,7 +96,7 @@ A page sets up a controller or the keyboard by asking for each button in turn. I
 game stands still under it.
 
 - **It opens** with Cmd + Shift + F1 on a Mac and Shift + Alt + F1 elsewhere, with the gamepad's guide button held and its top button pressed, and by itself: at the start when no gamepad that SDL knows is
-  there and the file has no keys, and once for each gamepad that SDL doesn't know. A gamepad without a guide button has back in its place, which still opens the map when it is let go. Only a run with `--window` has the page.
+  there and the file has no keys, and once for each gamepad that SDL doesn't know. A gamepad without a guide button has back in its place, and on a Mac back does it as well, since macOS 26 opens its own games app at the guide button. Back alone still opens the map, when it is let go. A button that the player set up for it is the only one. Only a run with `--window` has the page.
 - **Opened for want of a gamepad,** it closes as soon as one that SDL knows is plugged in, also while it asks for the keys, and the game goes on with that one.
 - **That button and START held for a second** end the program.
 - **It asks** for movement (a stick, or four keys), B, Y, X, A, L, R, the D-pad, START and the map, then for the Morph Ball, the Super Missiles, the change of beam, the Grapple Beam and SELECT, and on the keyboard for the four keys that move the map. These five and
