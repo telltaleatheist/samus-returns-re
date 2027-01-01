@@ -339,7 +339,7 @@ int main(int argc, char** argv) {
                 return utf8;
             };
             return widened(strings.text({key, {{"accept", sign(msr::game::kInputA)}, {"back", sign(msr::game::kInputB)}, {"move", sign(msr::game::kInputStickX)}, {"open", sign(msr::game::kInputY)},
-                                               {"light", sign(msr::game::kInputY)}, {"planet", sign(msr::game::kInputX)}, {"equipment", sign(msr::game::kInputR)}, {"samus", sign_of_ours(msr::kMapToSamus)},
+                                               {"light", sign(msr::game::kInputY)}, {"planet", sign(msr::game::kInputX)}, {"equipment", sign(msr::game::kInputR)}, {"samus", input.playing() ? msr::button_name(msr::kMapToSamus, input.in_use(), input.playing(), strings) : sign_of_ours(msr::kMapToSamus)},
                                                {"smaller", sign_of_ours(msr::kBall)}, {"larger", sign_of_ours(msr::kSuperMissile)}}}));
         };
         msr::g_station_choice_help = [with_signs] { return with_signs("map.station_choice"); };

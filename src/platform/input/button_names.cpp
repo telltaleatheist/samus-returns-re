@@ -56,8 +56,10 @@ const char* maker_of(SDL_Gamepad* gamepad) {
         case SDL_GAMEPAD_TYPE_PS3:
         case SDL_GAMEPAD_TYPE_PS4:
         case SDL_GAMEPAD_TYPE_PS5: return ".playstation";
-        default: return "";
+        default: break;
     }
+    // One that SDL has no maker for, but with the A below as on an Xbox gamepad, has the rest as there too. On a Nintendo one the B is below.
+    return SDL_GetGamepadButtonLabel(gamepad, SDL_GAMEPAD_BUTTON_SOUTH) == SDL_GAMEPAD_BUTTON_LABEL_A ? ".xbox" : "";
 }
 
 // `two_are`: the row for two buttons together.
@@ -99,8 +101,7 @@ std::string button_name(uint64_t input, const ControlSettings& settings, SDL_Gam
     }
     for (const InputControl& each : kButtons) {
         if (each.input != input) continue;
-        if (gamepad && !settings.buttons[each.control].empty()) return name_on(gamepad, settings.buttons[each.control].front(), strings);
-        if (!settings.keys[each.control].empty()) return settings.keys[each.control].front();
+        return button_name(each.control, settings, gamepad, strings);
     }
     return strings.text({"button.none", {}});
 }
@@ -127,6 +128,10 @@ std::string button_sign(uint64_t input, const ControlSettings& settings, SDL_Gam
     return strings.text({"button.short.none", {}});
 }
 
+std::string button_name(Control control, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings) {
+    if (gamepad && !settings.buttons[control].empty()) return name_on(gamepad, settings.buttons[control].front(), strings);
+    return settings.keys[control].empty() ? strings.text({"button.none", {}}) : settings.keys[control].front();
+}
 std::string button_sign(Control control, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings) { return sign_of(control, "", settings, gamepad, strings); }
 
 }  // namespace msr

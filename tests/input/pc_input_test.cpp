@@ -730,7 +730,7 @@ void buttons_have_names(const char* table) {
         CHECK(name(kInputY, plays) == (label == SDL_GAMEPAD_BUTTON_LABEL_X ? "X" : "Left Button"));
         CHECK(name(kInputL, plays) == "Left Shoulder" && name(kInputStickX, plays) == "Left Stick");
         CHECK(sign(kInputY, plays) == (label == SDL_GAMEPAD_BUTTON_LABEL_X ? "X" : "Lft") && sign(kInputLeft, plays).empty() && sign(kInputStickX, plays).empty());
-        CHECK(sign(kInputL, plays) == (SDL_GetGamepadType(plays) == SDL_GAMEPAD_TYPE_XBOX360 ? "LB" : ""));
+        CHECK(sign(kInputL, plays) == (label == SDL_GAMEPAD_BUTTON_LABEL_X ? "LB" : ""));
         settings.circle_pad = "right";
         settings.buttons[kY] = {"leftstick", "west"};
         settings.buttons[kX].clear();
@@ -744,6 +744,23 @@ void buttons_have_names(const char* table) {
         CHECK(button_sign(kGrapple, settings, plays, strings) == "R3+Rgt");
         settings.buttons[kX] = {"rightstick+dpright"}, settings.buttons[kLeft] = {"leftstick+dpleft"};
         CHECK(name(kInputX, plays) == "Right Stick Click + D-Pad Right" && sign(kInputX, plays) == "+Rgt" && sign(kInputLeft, plays) == "+Lft");
+    }
+    for (SDL_Event event; SDL_PollEvent(&event);) input.handle_event(event);
+    settings = {};
+    {   // one with Nintendo's numbers, so that SDL takes it for a Switch Pro Controller
+        SDL_VirtualJoystickDesc what;
+        SDL_INIT_INTERFACE(&what);
+        what.type = SDL_JOYSTICK_TYPE_GAMEPAD, what.vendor_id = 0x057E, what.product_id = 0x2009, what.naxes = SDL_GAMEPAD_AXIS_COUNT, what.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+        const SDL_JoystickID id = SDL_AttachVirtualJoystick(&what);
+        for (SDL_Event event; SDL_PollEvent(&event);) input.handle_event(event);
+        SDL_Gamepad* const plays = input.playing();
+        CHECK(plays && SDL_GetGamepadType(plays) == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO);
+        if (plays) {
+            CHECK(sign(kInputA, plays).empty() && sign(kInputB, plays).empty() && sign(kInputX, plays).empty() && sign(kInputY, plays).empty() && sign(kInputR, plays).empty());   // as on the console
+            CHECK(button_sign(kBall, settings, plays, strings) == "ZL" && button_sign(kSuperMissile, settings, plays, strings) == "ZR");
+            CHECK(button_name(kMapToSamus, settings, plays, strings) == "Left Stick Click");
+        }
+        SDL_DetachVirtualJoystick(id);
     }
     for (SDL_Event event; SDL_PollEvent(&event);) input.handle_event(event);
     CHECK(!input.playing() && name(kInputL, nullptr) == "Q");

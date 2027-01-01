@@ -13,6 +13,7 @@ namespace msr {
 // For an input of game/input/inputs.h: a button, a side of the D-pad, or kInputStickX for the whole Circle Pad. The first that the settings give it.
 // `gamepad`: null when none plays. A gamepad that has nothing for it leaves it to the keyboard.
 std::string button_name(uint64_t input, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings);
+std::string button_name(Control control, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings);
 
 // The same as short as can be, to stand where the game has a small picture of the button: LB, LShift, Esc. Empty: the console's own picture says it right.
 std::string button_sign(uint64_t input, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings);
