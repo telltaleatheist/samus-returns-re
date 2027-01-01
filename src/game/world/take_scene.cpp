@@ -407,7 +407,7 @@ void Take::show_actor(const String& like, bool seen, bool animates_again) {
     if (animates_again) animate_materials_again(*meant->m_plays->m_entity);
 }
 
-// Left out: the ear of a take that has one of its own.
+// Left out: the ear goes to 0, 0, 0 after a take with "cutscenes/cs" in its name (+0x1D4, 0x0017621C), which no take of the cartridge has.
 void Take::end() {
     m_is_over = true;
     m_is_under_way = false;

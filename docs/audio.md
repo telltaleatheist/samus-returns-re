@@ -339,7 +339,7 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 
 ## Not here yet
 
-- **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). What it does to the samples is the DSP's.
+- **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). It is turned off (0x1CFED0) by them too, and in the end after Samus's death, as all but her goes (0x250170). What it does to the samples is the DSP's.
 - That the music hears of the fights with the Diggernaut, whose code asks by itself (0x4187F4, 0x4188DC, 0x418A48).
 - The rumble, and the voice with its text, that a cutscene ends with.
 

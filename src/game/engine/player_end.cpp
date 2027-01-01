@@ -72,7 +72,7 @@ void draw_anyway(const CEntity* who) {
 }
 
 // Only she is still seen, white and as usual by turns, and the camera goes back to where it sees all of her.
-// Left out: the music.
+// Left out: that the reverb ends (0x001CFED0). Ours has none (docs/audio.md).
 void leave_her_alone(CEntity& player) {
     const Vector3 at = player.place.place();
     CCameraComponent* const camera = game_camera(game_entities());

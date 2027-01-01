@@ -124,6 +124,10 @@ From citro3d's `source/fog.c` and `include/c3d/fog.h`: the two numbers of a step
 - **Fog before or after the alpha test** makes no difference, as it leaves the alpha alone.
 - **Rounding**, and what happens when a value and its step lead past 0 or 1: ours stops there.
 
+**What shines through the haze.** A model's material has no say in the fog: the game turns it on for each model that it draws (0x58D8A4) and asks nothing of the material (0x58A35C with 0). Only the particles are drawn without it (0x58DB8C).
+So a bright part shows through a haze that hides a dark one. In Area 7's scene where the Diggernaut steals the sphere, the blue lamps on its arm seem to have no haze, but they are a part of the arm's own mesh, in one material with its steel (`MP_ManicMtl00_05`).
+Measured in our picture, without the glow and the particles, by drawing that material with the fog and without: both keep about 0.71 of their own color. The steel's is nearly black, so what is seen of it is the haze's orange; the lamps' is a full blue, and then it also glows. Not compared with the emulator.
+
 ## Lights
 
 A pixel gets two colors from the lights, which a stage can mix as sources 1 and 2. The settings are `Lighting` in `draw_settings.h`; every rule is in `shaders/lights.hlsli`.
