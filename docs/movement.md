@@ -496,7 +496,7 @@ In Area 1 it climbs the shaft to the last save station: up the left wall, along 
 - **Dust** (in 0x33AE60) lies where it touches while it goes along a surface at half its rolling speed or more. **Drops of oil** (0x33F2DC, in 0x3432AC) do the same on oil, another kind of them as it slides back.
 - **A puff** as it takes hold after the air, half as large, of dust or of oil (in 0x341EC8), and **a splash** in each step in which it lies under oil that it can't hold on to (0x33D224, 0x34034C).
 
-**Left out:** that a bomb does nothing on a part named as the Diggernaut's stunned head (0x5B23C0). While a Metroid drains her it can't hold on ([larva.md](larva.md)).
+**On the Diggernaut's stunned head** a bomb doesn't throw it off (0x5B23C0). While a Metroid drains her it can't hold on ([larva.md](larva.md)).
 
 ### The Spider Boost
 

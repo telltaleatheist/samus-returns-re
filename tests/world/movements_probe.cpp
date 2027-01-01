@@ -737,7 +737,12 @@ int main() {
                 const Vector3 off = read_one<Vector3>(), toward = read_one<Vector3>(), at = entity->place.place();
                 if (step.a && movement->kept_touch.m_collider) movement->kept_touch.m_contact.m_toward = toward;
                 if (g_game) player_info().m_free_for = 1.0f;       // as the original's has it here
+                Collider* const held = step.b && dynamic_cast<CMorphBallMovement&>(*movement).moves_as == BallWay::kHolds ? movement->kept_touch.m_collider.get() : nullptr;   // b: it is the Diggernaut's stunned head
+                CCollisionComponent digger;
+                CCollisionComponent* const whose = held ? std::exchange(held->m_part, &digger) : nullptr;
+                if (held) digger.m_rows.emplace_back().m_collider.reset(held), digger.m_rows.back().m_kind = StringId("manicminerbotstunnedhead");
                 dynamic_cast<CMorphBallMovement&>(*movement).thrown_by_bomb({crt::canonical(at.x + off.x), crt::canonical(at.y + off.y), crt::canonical(at.z + off.z)});
+                if (held) held->m_part = whose, static_cast<void>(digger.m_rows.back().m_collider.release()), digger.m_rows.clear();
                 break;
             }
             case '0': dynamic_cast<CMorphBallMovement&>(*movement).begin_boost(); break;

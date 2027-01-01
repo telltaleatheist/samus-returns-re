@@ -45,6 +45,7 @@ found = collections.Counter()
 landed = 0
 TURNS = 238                                                     # of the Spider Ball
 wet = None                                                      # chance, for runs in which what is on the move is slowed now and then
+heads = set()                                                   # the colliders of a Diggernaut
 current = None                                                  # the original's level that is asked
 
 
@@ -398,7 +399,18 @@ class Original(moves.Original):
             put_floats(self.vector, *(real(self.entity + 0x70 + 0x10 * i) + numbers[i] for i in range(3)))
             guest.put(word(0x76F314) + 0x134, 0x3F800000)
             up_before = real(self.moving + 0x12C)
+            held = behind(word(self.moving + 0xA0)) if b and byte(self.moving + 0x284) == 2 else 0
+            if held:                     # b: what holds it is the Diggernaut's stunned head
+                digger, row, whose = self.room("its colliders", 0x40), self.room("one of them", 0x1C), word(held + 8)
+                guest.put(digger + 0x30, row, 1)
+                guest.put(row + 4, word(guest.new_name(0x74D55C, b"manicminerbotstunnedhead")))
+                guest.put(row + 0x18, held)
+                guest.put(held + 8, digger)
+                heads.add(digger)
+                found["bombs on the stunned head"] += 1
             guest.call(0x33C760, self.moving, self.vector)
+            if held:
+                guest.put(held + 8, whose)
             now = [real(self.moving + 0x128 + 4 * i) for i in range(2)]
             found["bombs that throw it " + ("up" if now[1] > up_before + 700 else "down" if now[1] < up_before - 700 else "not upward")] += 1
             found["bombs that throw it aside"] += abs(now[0]) >= 600
@@ -1149,7 +1161,7 @@ def roll_about(both, rng, steps, through, spider=False, often=1):
             both.do(rng.choice("67"))
         if rng.random() < 0.05 * often:
             turn = rng.choice((0, math.pi / 4, math.pi / 2, math.pi, -math.pi / 2, rng.uniform(-4, 4)))   # how what holds it lies, now and then
-            both.do("8", rng.random() < 0.5, more=floats(rng.choice((0, 0, 20, -20, 21, -30, 60, -90)), rng.choice((-13, -13, -13, -90, 30, 0)), rng.choice((0, 50)), -math.sin(turn), -math.cos(turn), 0))
+            both.do("8", rng.random() < 0.5, found["bombs"] % 5 == 4, more=floats(rng.choice((0, 0, 20, -20, 21, -30, 60, -90)), rng.choice((-13, -13, -13, -90, 30, 0)), rng.choice((0, 50)), -math.sin(turn), -math.cos(turn), 0))
             found["bombs"] += 1
         for action in (move, look):
             if now[action] and rng.random() < 0.15:
@@ -1733,7 +1745,7 @@ def is_hit():
 
 def is_of_class():
     """0x1EB828: only a creature's part is asked for here."""
-    return int(guest.arg(1) == 0x787C74 or guest.arg(0) in current.creatures and guest.arg(1) == word(0x1A9708))
+    return int(guest.arg(1) == 0x787C74 or (guest.arg(0) in current.creatures or guest.arg(0) in heads) and guest.arg(1) == word(0x1A9708))
 
 
 def takes_sound():

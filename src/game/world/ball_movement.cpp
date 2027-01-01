@@ -561,11 +561,13 @@ void CMorphBallMovement::end_rolling_sound() {
 }
 
 // Away from the ground that it lies on, straight up without any, and to the side when the bomb isn't under its middle.
-// Left out: one part of a boss,
-// on which a bomb does nothing to the Spider Ball (0x005B4BCC).
+// The Spider Ball holds on to the Diggernaut's stunned head all the same.
 void CMorphBallMovement::thrown_by_bomb(const Vector3& from) {
+    static const StringId kStunnedHead("manicminerbotstunnedhead");
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS");
     if (moves_as == BallWay::kRidesAlong || !may_bomb_throw_ball() || is_inside_queen()) return;
+    const Collider* const held = moves_as == BallWay::kHolds ? kept_touch.m_collider.get() : nullptr;
+    if (held && held->m_part && held->m_part->kind_of(*held) == kStunnedHead) return;
     ++throws_since_ground;
     constexpr float kAside = 600, kFastestFall = 880, kNoStick = 0.2f;
     const Vector3& toward = kept_touch.m_contact.m_toward;
