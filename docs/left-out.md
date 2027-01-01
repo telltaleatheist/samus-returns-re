@@ -3,7 +3,7 @@
 What the original has in its code and the game never shows. All of it was looked for on 2027-01-01: in the code by who calls it, in the cartridge's files and scripts by its name. Each is kept here for who wants to port it for preservation. What is
 missing and could be noticed isn't here, but under "Left out" in the page of its subject.
 
-Left out on purpose, and heard or seen: the reverb ([audio.md](audio.md)) and the loading screen at an elevator ([menus.md](menus.md)).
+Left out on purpose, and seen: the loading screen at an elevator ([menus.md](menus.md)).
 
 ## The rumble
 
@@ -22,6 +22,8 @@ end they ask the pad's object, and there the four functions that should do it on
 ## Sound
 
 `OverrideSoundListener` (0x23ACBC) and `ResetOverrideSoundListener` (0x240184) put the ear elsewhere. Only scripts for developers call them.
+
+**The reverb** has four presets, and nothing on the cartridge asks for one but a menu for developers: [audio.md](audio.md), "Not here yet", which also says what about it isn't checked.
 
 **A voice with its text:** an object of its own (`*0x76F290`, 0x38 bytes, 0x12132C) plays a long file, shows its text and makes the music softer meanwhile. It is stepped (0x1211E8), ended (0x37FEE8) and asked for by scripts (`PlayCaptionSound` 0x22FD18,
 `PlayCaptionSoundPositional` 0x24003C, `HideSubtitles` 0x22BBB0) and by an action's event of the kind 175. No script of the cartridge calls one of them, and no action has the event.

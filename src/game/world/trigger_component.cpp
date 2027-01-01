@@ -308,7 +308,7 @@ void CTriggerComponent::stays(CEntity& who) {
 
 void CTriggerComponent::sound(bool so) {
     if (!m_changes_sound || m_sounds_so == so) return;
-    g_sound_there = so ? SoundThere{m_reverb, m_low_pass_filter} : SoundThere{};
+    let_it_sound(so ? SoundThere{m_reverb, m_low_pass_filter} : SoundThere{});
     m_sounds_so = so;
 }
 

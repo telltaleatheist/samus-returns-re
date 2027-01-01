@@ -1,4 +1,4 @@
-// How it is to sound where the player is, as the level's triggers and areas ask for. No room is heard yet. docs/triggers.md, "Areas with music or a sound"
+// How it is to sound where the player is, as the level's triggers and areas ask for. docs/triggers.md, "How it sounds" and "Areas with music or a sound"
 #pragma once
 #include <cstdint>
 #include <deque>
@@ -14,13 +14,14 @@ namespace msr::sound { struct Piece; }
 
 namespace msr::game {
 
-// The room and the filter that a trigger asks for. -1: as elsewhere.
+// The room and the filter that a trigger asks for. -1: as elsewhere. No trigger on the cartridge asks for a room, and none is heard.
 struct SoundThere {
     int32_t m_reverb = -1;
-    int32_t m_low_pass_filter = -1;                  // reached in 0.2 seconds
+    int32_t m_low_pass_filter = -1;                  // hertz
     bool operator==(const SoundThere&) const = default;
 };
-extern SoundThere g_sound_there;                     // ours alone
+extern SoundThere g_sound_there;                     // ours alone: what was asked for last
+void let_it_sound(const SoundThere& so);             // within 0.2 seconds. Asks 0x0051D560
 
 // The music of an area. The level's own is below it, and is back with its end.
 enum class MusicChange : int32_t { kNone = 0, kDefault = 1, kCrossFade = 2 };

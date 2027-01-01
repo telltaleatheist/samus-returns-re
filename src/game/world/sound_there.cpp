@@ -46,6 +46,11 @@ std::vector<AreaSound> g_area_loops;
 std::deque<AreaSoundAsked> g_area_sounds;
 Vector3 g_ear{0, 0, 0};
 
+void let_it_sound(const SoundThere& so) {
+    g_sound_there = so;
+    if (g_sounds) g_sounds->muffle(so.m_low_pass_filter, 0.2f);
+}
+
 void begin_area_music(const String& preset, MusicChange change) {
     if (!*preset.c_str()) return;
     g_area_music = {preset, change};

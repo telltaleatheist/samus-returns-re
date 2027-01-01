@@ -98,12 +98,13 @@ Lava is "water" here too: both flags are set for each, and only the sound differ
 - **Out of it** (0x15C97C): by the last, the actions are the usual ones again, and it splashes ("waterexit"), its size by a speed from 200 to 900. When the scenario is left there is none.
 - **What slows** (+0x175) counts at +0x128, for a player without the Gravity Suit. While that is above 0 the player is slowed ([movement.md](movement.md), "Slowed"). As the player is reset with the suit it is 0 (0x15CB78).
 - **How deep:** as long as the player stays, the trigger asks whether it touches the collider "Chest Collider" (+0x12C), and if so "Listener", the ears (+0x12D). Neither is set back as the player goes out: who is put elsewhere at once, and doesn't walk out, keeps it until the next water.
-- **How it sounds** (0x3217C8): while the ears are under, and always as the ball, the trigger asks for its reverb and its low-pass filter, reached in 0.2 seconds; else for the usual ones. Ours notes what is asked for (`g_sound_there`), and nothing plays it yet.
+- **How it sounds** (0x3217C8): while the ears are under, and always as the ball, the trigger asks for its reverb and its low-pass filter, reached in 0.2 seconds; else for the usual ones. All 97 waters on the cartridge ask for 1,550 hertz and all 20 lavas for 1,900, by one word in the level's list,
+  and none for a reverb. What is behind the filter: [audio.md](audio.md), "Under water". It goes by the last who asked: who leaves one of two waters that overlap hears all as on land, though they are still in the other.
 
 ## Areas with music or a sound
 
 Two more kinds of trigger notice the player in the same way, and do nothing else: no condition, no water, no harm. No actor file and no script makes one; a level's `.bmsnd` does ([placed-sounds.md](placed-sounds.md)), which gives each a name, a place, a shape and the numbers below.
-What they ask for is kept in `src/game/world/sound_there.h`, beside the reverb and the filter. The music plays ([audio.md](audio.md)).
+What they ask for is kept in `src/game/world/sound_there.h`, as is the filter. The music plays ([audio.md](audio.md)).
 
 - **Music** (`CAreaMusicComponent`, record 0x78D93C, table 0x6D2E30, 0x1F0 bytes). On the way in (0x3557F4) it asks for its preset (+0x1DC) with priority 4 and with its kind of change (+0x1D4: 1 the default, 2 a cross-fade); nothing without a preset. On the way out (0x355780)
   all music of priority 4 is taken off the list of those that wait (0x1B5B3C), and if one of that priority plays, the last of the list takes its place (0x172A80): the level's own, as long as nothing else was asked for. So who leaves one of two areas that overlap hears the level's, though they are still in the other. The fades' four lengths (+0x1C4 to +0x1D0) and the change on the

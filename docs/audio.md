@@ -180,6 +180,14 @@ A group's volume moves to another over time (0x597A60); so that music can hold b
 under it. A group can be paused, made silent, or put behind a low-pass (0x51D388, 0x19BC80, 0x51D560). The master volume is at most
 0.95 (0x59ACA8, 0x51D37C).
 
+### Under water
+
+The low-pass (0x51D560) is over the effects and a level's surroundings, groups 0 and 5 (+0x1EF4, set in 0x51CE14); not over the music, the menus or a caption's voice. It is one filter of one pole, the same for each of their voices, and has one frequency: 16,000 hertz and above is none.
+
+- **Water and lava** ask for it ([triggers.md](triggers.md), "How it sounds"): down to 1,550 and 1,900 hertz, and up again, in even steps within 0.2 seconds, which are six of the game's.
+- **It ends** as Samus comes out, also by going to another level, whose end has her leave every trigger; and at once as all but her goes in her death (0x250164). A pause leaves it as it is.
+- **Nothing else asks.** The scripts' `SetLowPassFilterCutOff` (0x23D0BC) is called only by a menu for developers.
+
 ### How loud the player wants it
 
 **The original has no such option.** Neither of its options screens has one: the pause menu's has four buttons, and a file's at the title two to four others ([menus.md](menus.md)), and none of the game's texts has the word. There is a rest of one: 0x27179C takes a volume from 1 to 10 out of the settings
@@ -346,7 +354,8 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 
 ## Not here yet
 
-- **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). It is turned off (0x1CFED0) by them too, and in the end after Samus's death, as all but her goes (0x250170). What it does to the samples is the DSP's.
+- **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which triggers, a level's surroundings and scripts can choose (0x1B1A58, 0x1E9D1C), each for the effects alone. But no trigger and none of the surroundings on the cartridge asks for one: each that changes them turns it off (0x1CFED0),
+  as does the end after Samus's death (0x250170). Of the scripts only a menu for developers chooses one. The sound's start may turn on the first preset (0x5994D8), which would hold until the first level's surroundings: whether it does, and whether an effect is heard by then, isn't checked. What a reverb does to the samples is the DSP's.
 - That the music hears of the fights with the Diggernaut, whose code asks by itself (0x4187F4, 0x4188DC, 0x418A48).
 - The voice with its text that a cutscene ends with. Nothing begins one.
 
@@ -360,6 +369,7 @@ tables aren't followed, and what all of the game shares is in it where nobody po
   many steps, too: `heard_in_play_probe 40:a,70:a 120`.
 - `samus_heard_in_play`: the first level, without a device: Samus's shot and the door that keeps it off, a missile that bursts, her jump, the ball as it rolls and jumps, and a bomb. The music and the surroundings are turned off for it. With `MSR_WAV=<file>` a minute of it is written there, and with `MSR_MUSIC=<piece>` that one plays meanwhile.
 - `missiles_heard_in_play`: her missiles readied and put away, also with none left, the ball's Power Bombs, a scene with R held and another level loaded: each sound's name, loudness and step, and that none is asked for twice.
+- `under_water_in_play`: the first two levels, without a device: Samus in a pool, the ball in shallow water, lava, the pause menu, another level and her end, and which voices have the low-pass in each. With `MSR_TRACE=1` each step is told.
 - `music`: 14,000 drawn calls to the original's streams and keeper and to ours: drawn files and a drawn `.bmdefs`; begun, faded, paused, held, ended, frames and steps. After each, all that either keeps is
   compared, and of each buffer its samples and what the decoder begins with. So is what goes on: modes, states, drawn bosses, groups and levels, and loading. Left out: the threads, which are woken by hand.
 - `level_music`: 7,000 more on both with a drawn `.bmsem`: chosen, held, begun again, ended on the dark way, fights, levels loaded. In between the surroundings, from a drawn `.bmses`: chosen, one after another, held, begun again, ended, off and on.
