@@ -239,6 +239,12 @@ A level's `.bmsem` (0x164B60) has it by kind, setup and sub-area; only the kind 
 - **Begun again** (0x365CF4): at the end of an elevator's ride and of a save station's use after Continue, and by the action 236. That ends a stream that something else began.
 - **Held** (0x365BCC): what is chosen then waits until it is let go. An action (233) and a script (`SetSubAreaEnvironmentLocked`) do that. Both have a switch each for the look and the sounds of the surroundings too; that for the look ours doesn't have.
 
+### The tune of her arrival
+
+After "Continue" at the title a tune plays as Samus comes out of the save station or the ship (`OnLevelChangeUse` in the scripts of both, by `PlayMusicStream`). As long as it does, all effects are silent (`Game.SetSFXMuted`, 0x2283CC). At its end, or
+after ten seconds at most, `OnLevelChangeUseEnd` lets them be heard again. The pause menu can't be opened meanwhile. The loading of a level has all groups heard again as well, so nothing stays silent when the save is loaded in the middle of the tune or the
+game is left for the title and gone on with. After a death or a loaded checkpoint there is no tune. Tests: `music_functions` against the original, `arrival_tune_in_play` in the game itself.
+
 ### The surroundings
 
 Wind, water, bugs, machines: one long file for each place, over and over, in group 5. A level's `.bmses` (0x1657E0) has a list of them. Each has a name, a file or none, how long it takes to come and to go, a wait before it, how loud it is, and
@@ -341,7 +347,7 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 
 - **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). It is turned off (0x1CFED0) by them too, and in the end after Samus's death, as all but her goes (0x250170). What it does to the samples is the DSP's.
 - That the music hears of the fights with the Diggernaut, whose code asks by itself (0x4187F4, 0x4188DC, 0x418A48).
-- The rumble, and the voice with its text, that a cutscene ends with.
+- The voice with its text that a cutscene ends with. Nothing begins one.
 
 ## Tests
 

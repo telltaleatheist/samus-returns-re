@@ -1,0 +1,40 @@
+# Left out, as nobody can notice it
+
+What the original has in its code and the game never shows. All of it was looked for on 2027-01-01: in the code by who calls it, in the cartridge's files and scripts by its name. Each is kept here for who wants to port it for preservation. What is
+missing and could be noticed isn't here, but under "Left out" in the page of its subject.
+
+Left out on purpose, and heard or seen: the reverb ([audio.md](audio.md)) and the loading screen at an elevator ([menus.md](menus.md)).
+
+## The rumble
+
+**The original never rumbles.** Scripts, blows, the camera's shakes and cutscenes all ask for it, by a name and a strength (0x523120 ends it; the scripts' functions are 0x2348D0, 0x23051C, 0x232B80, 0x236088, 0x23D194 and 0x244580, and no script calls one). In the
+end they ask the pad's object, and there the four functions that should do it only return (0x5233A0, 0x523398, 0x523390, 0x523394, of the table 0x6E6B88 +0x38 to +0x44). The 3DS has no motor. So ours doesn't rumble either, on any gamepad.
+
+## Pictures
+
+| Where | What | Why it isn't seen |
+|---|---|---|
+| 0x51B384, 0x51B79C | strips that trail behind shots | nothing fills their list. What trails behind the High Jump and the waves is another thing, and ours has it |
+| 0x365BCC, its first switch (+0x1E4, +0x1E8) | the look of the surroundings is held | every script passes false for it |
+| 0x1D58C0 | a table of the materials' animations with a name | only the free camera for developers (0x19A0A0) writes into it |
+| 0x23E74C, 0x23E6F0, 0x23E728 | scripts ask where a cutscene's camera is, which way it looks and how wide it sees | no script does |
+
+## Sound
+
+`OverrideSoundListener` (0x23ACBC) and `ResetOverrideSoundListener` (0x240184) put the ear elsewhere. Only scripts for developers call them.
+
+## Classes that no file asks for
+
+The game can make these by their names. No actor file, behavior tree or script of the cartridge has one of the names. The three attacks marked * aren't named in files at all; for them only their own code was found to refer to them.
+
+- **Attacks:** `CRandAttack`* (made at 0x254D1C, its settings 0x380364), `CFinishInPathAttack`* (0x36604C, 0x4116B8), `CAnimSelectByPlayerStateAttack`* (0x42C0D8).
+- **What behavior trees do:** `CSetStickySideWalkAnim` (0x28D400), `CCopyBlcValueAction` (0x283A34), `CSetClockwiseDirBlcValueAction` (0x299D88), `CStoreFloatInBlcAction` (0x28D6D0), `CStoreSamusDirectionAction` (0x296A10), `CSetEnemyMovementStateAction`
+  (0x2980AC), `CStopWatchAction` (0x27E8A0), `CInverter` (0x29D534).
+- **What behavior trees ask:** `CPositionEqualsCondition` (0x2912D0), `CHasLanded` (0x279844), `CHasTarget` (0x27990C), `CIsTargetDead` (0x27B83C), `CIsTargetInSamePoly` (0x28755C), `CIsTargetInsideLimitsCondition` (0x29947C), `CIsTargetOnRelativeLeftCondition`
+  (0x29AE1C).
+- **Nodes of animation trees:** `CAnimationPlayerNode` (0x37CE38), `CBlendNode` (0x248DE8), `CBoneFilterNode` (0x2D28A4), `CLookAtEntityControl` (0x3828A8), `CPoseNode` (0x59D1C4), `CSwitchNode` (0x254F30).
+- **Cameras:** `CFreeCameraCtrl` (0x2D4EA0), for developers, and `CPureFollowCameraCtrl` (0x39C45C).
+- **Parts of actors:** 13, in [actor-files.md](actor-files.md).
+- **The making of the navigation meshes:** `CNavMeshGenerator` (0x53C26C), with its functions for scripts. The cartridge has the meshes ready.
+
+The debug menu and its functions for scripts are left out as well. In `src/game/script/natives_game.cpp` and its like every function that scripts could call stands with its address; one without a function of ours isn't ported.

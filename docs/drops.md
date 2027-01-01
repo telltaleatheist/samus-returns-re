@@ -42,7 +42,7 @@ A creature that the Energy Shield killed (`ENERGY_SHIELD`, 0x200) drops nothing 
 
 Killed by the Beam Burst (0x80) as it charged, a creature gives other numbers of Aeion (`m_iCrazyWeaponBoost...`), or without those all of it as big ones.
 
-**Missiles before the first statue:** while `FirstTimeDNAStatuePlayed` of the first level's section isn't set, none fall for a player who has more than nine. It is read (0x2B67E4) as she goes back to a checkpoint and as a save is loaded.
+**Missiles before the first statue:** while `FirstTimeDNAStatuePlayed` of the first level's section isn't set, none fall for a player who has more than nine. It is read (0x2B67E4) as she goes back to a checkpoint and as a save is loaded. The script of the statue's own scene says it at once too (`Game.ActivateTotalMissileDrop`, 0x23DFB0).
 
 ## Where to (0x2B3B84)
 

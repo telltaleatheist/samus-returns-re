@@ -3,7 +3,9 @@
 #include <cstdio>
 
 #include "game/sound/game_music.h"
+#include "game/sound/game_sounds.h"
 #include "game/sound/sound_player.h"
+#include "game/world/drop_component.h"
 #include "game/world/level_music.h"
 #include "game/world/surrounding_sounds.h"
 
@@ -25,7 +27,7 @@ void MusicKeeper::load(bool loads) { std::printf("loads %d\n", loads); }
 bool MusicKeeper::plays(const StringId&, uint32_t) const { return false; }
 void MusicKeeper::read(data::Bytes) {}
 void MusicKeeper::set_volume(float volume) { std::printf("volume %x\n", bits(volume)); }
-void MusicKeeper::enable(bool on) { std::printf("enable %d\n", on); }
+void MusicKeeper::enable(bool on) { std::printf("enable %d silent %d statue %d\n", on, game::g_sounds->is_silent(kEffects), game::drop_limits().m_first_statue_played); }
 
 }  // namespace msr::sound
 
@@ -35,6 +37,7 @@ static audio::Mixer mixer;
 static sound::SoundPlayer player(mixer);
 static sound::MusicKeeper keeper(player);
 sound::MusicKeeper* g_music = &keeper;
+[[maybe_unused]] static const bool is_there = (g_sounds = &player);
 
 void play_music(const char* name, uint32_t importance, uint32_t way, float fade_out, float fade_in, uint32_t change, int32_t from) {
     std::printf("play %s importance %u way %x fades %x %x change %u from %d\n", name, importance, way, bits(fade_out), bits(fade_in), change, from);

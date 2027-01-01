@@ -5267,7 +5267,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00228304	16				lua	high	in the script function table 006C6BE8			
 00228314	92	4			lua	high	in the script function table 006C6BE8	src/game/engine/checkpoint.cpp GameObject::keep_new_game	samus_dies	
 00228370	92	8			lua	high	in the script function table 006C6BE8			
-002283CC	80	8			lua	high	in the script function table 006C6BE8			
+002283CC	80	8			lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp set_effects_silent	music_functions arrival_tune_in_play	
 0022841C	84	12			lua	high	in the script function table 006C6BE8			
 00228470	136	12			lua	high	in the script function table 006C6BE8	src/game/script/credits_functions.cpp	credits_names	
 002284F8	240	24			lua	high	in the script function table 006C6BE8			
@@ -5711,7 +5711,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023DE3C	180	12			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp exists_prop	script_calls	
 0023DEF0	56	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/script/game_functions.cpp play_music_stream_on_save_station		
 0023DF28	136	12			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp launch_message_item	message_window_of_the_dump	
-0023DFB0	48	4			lua	high	in the script function table 006C6BE8			
+0023DFB0	48	4			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_first_statue_played	music_functions	
 0023DFE0	212	12			lua	high	in the script function table 006C6BE8			
 0023E0B4	120	8			lua	high	in the script function table 006C6BE8			
 0023E12C	224	20			lua	high	in the script function table 006C6BE8			
@@ -7995,7 +7995,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B5AFC	1092	292	fields	677	world	high	class 0078F0C0: fields	src/game/tunables/world_tunables.cpp CTunableDropComponent::declare	registrations	
 002B5F40	16			677	world	high	class 0078F0C0: vtable			
 002B5F50	4			677	world	high	class 0078F0C0: vtable			
-002B5F54	16	4		677	world	high	file 677: between 002B5F50 and 002B5F64			
+002B5F54	16	4		677	world	high	file 677: between 002B5F50 and 002B5F64	src/game/script/game_functions.cpp set_first_statue_played	music_functions	
 002B5F64	32			677	world	high	class 0078F048: vtable	src/game/world/drop_component.cpp CDropComponent::renew	drops	002B5F84
 002B5F84	492	40			world	likely	related code 1.00, strength 11.8: shared data, callers, neighbors	src/game/world/drop_component.cpp CDropComponent::start	drops	
 002B6170	8				world	likely	related code 1.00, strength 2.0: neighbors	src/game/world/drop_component.cpp which_falls	drops	002B6178
@@ -11090,7 +11090,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00383114	176	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::renew	player_life	
 003831C4	288	20		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::begins_to_play	player_life	
 003832E4	20			917	samus	high	file 917: between 003831C4 and 003832F8	src/game/world/player_life.cpp CPlayerLifeComponent::lets_through	player_life	
-003832F8	16	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.h CPlayerLifeComponent::input_ends	player_life	
+003832F8	16	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.h CPlayerLifeComponent::input_ends	player_life cutscenes_in_play	
 00383308	276	180	fields	917	samus	high	class 0079B154: fields	src/game/world/player_life.cpp CPlayerLifeComponent::declare	registrations	
 0038341C	4			917	samus	high	class 0079B154: vtable			
 00383420	4			917	samus	high	class 0079B154: vtable			

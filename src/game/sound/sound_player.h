@@ -79,6 +79,7 @@ class SoundPlayer {
     void set_place(SoundId sound, const Vector3& at);   // 0x0019BC04
     void set_reach(SoundId sound, float near, float far);   // 0x001E9B58
 
+    bool is_silent(Group group) const { return m_silent >> group & 1; }
     float group_volume(Group group) const { return m_groups[group].now; }   // +0x1D70
     void set_group_volume(Group group, float volume, float seconds);   // 0x0013AF84
     void hold_groups(uint32_t groups, bool held);     // a bit for each: they stand still. 0x001274E8

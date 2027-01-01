@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """What scripts ask of the music, ours (src/game/script/music_functions.cpp and play_music_stream) against the original's: scripts call the functions with drawn arguments, now and then with a
-wrong one, and what the keeper of the music and the streams are told is compared (tests/audio/music.py has what those do with it). The names are made up.
+wrong one, and what the keeper of the music and the streams are told is compared (tests/audio/music.py has what those do with it). What is said as the music is
+turned on or off: whether the effects are silent, and whether the first statue has taken DNA, which two more of the functions tell. The names are made up.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
@@ -38,6 +39,14 @@ def piece():
             f" change {word(at + 0x34)} follows {uc.mem_read(at + 0x48, 1)[0]} way {way:x} then {int(word(at + 0xC) != 0)}")
 
 
+def silences():
+    """The effects, which are the group 0, until it is told the other thing."""
+    assert word(arg(2)) == 1
+    silent[0] = arg(1)
+    return 0
+
+
+silent, STATUE = [0], 0x74858C
 kept = lambda: uc.mem_read(KEEPER + 0x44, 1)[0]  # noqa: E731
 stack = lambda i: word(uc.reg_read(SP) + 4 * i)  # noqa: E731
 for address, answer in {
@@ -49,7 +58,7 @@ for address, answer in {
         0x1CFFDC: tells("fade streams", lambda: f"{arg(1):x} {real(0)} {real(1)}"),
         0x57A988: tells("ask", lambda: f"{arg(1)} in {real(1)} always {arg(2)} kept {kept()}"), 0x26DAE0: tells("fights", lambda: f"{text_at(word(word(arg(1))))} kept {kept()}"),
         0x365BCC: tells("holds", lambda: f"sounds {arg(2)} music {arg(3)}"), 0x365CF4: tells("again", lambda: ""), 0x1362DC: tells("loads", lambda: arg(1)), 0x449BE8: lambda: 0,
-        0x13CF08: tells("volume", lambda: real(0)), 0x57B8E0: tells("enable", lambda: arg(1)), 0x57ADB4: lambda: uc.reg_write(S0, 0x3F400000) or 0}.items():
+        0x13CF08: tells("volume", lambda: real(0)), 0x57B8E0: tells("enable", lambda: f"{arg(1)} silent {silent[0]} statue {uc.mem_read(STATUE, 1)[0]}"), 0x1510D8: silences, 0x57ADB4: lambda: uc.reg_write(S0, 0x3F400000) or 0}.items():
     host.CALLED[address] = answer
     uc.hook_add(UC_HOOK_CODE, host.at_call, begin=address, end=address)
 
@@ -59,7 +68,8 @@ IMPORTANCES = ("'NONE'", "'LOWEST'", "'ENVIRONMENT'", "'TRIGGER'", "'NORMAL'", "
 FUNCTIONS = {"PlayMusic": "n|bbbi", "PlayMusicFromLoopStart": "n|bbbi", "PlayMusicFromSecond": "nf|bbbi", "PlayLoadingMusic": "n", "PlayCustomMusic": "nffi", "PlayMusicStream": "ipiiiffi",
              "PlayStream": "pbff", "PlayLoadingStream": "pif", "StopStream": "", "StopStreamSound": "", "FadeOutStream": "f", "FadeOutStreamSound": "f", "StopMusic": "b|w", "StopMusicWithFade": "f|bw",
              "PlayMusicStreamOnSaveStation": "ipiiiffi", "SetInGameMusicState": "s|b", "SetCameraEnemy": "k", "PlayCurrentEnvironmentMusic": "", "PlayCurrentEnvironmentSound": "", "StopEnvironmentSound": "", "EnableEnvironmentSounds": "b", "PauseEnvironment": "b", "SetEnvironmentVolume": "f", "SetSubAreaEnvironmentLocked": "bbb", "SetLoadingScreen": "b",
-             "SetMusicVolume": "f", "EnableMusic": "b"}
+             "SetMusicVolume": "f", "EnableMusic": "b", "SetSFXMuted": "b",
+             "ActivateTotalMissileDrop": "b"}
 
 
 def a_value(rng, letter):
@@ -76,13 +86,15 @@ def a_script(rng):
         if given and rng.random() < 0.05:
             given[rng.randrange(len(given))] = rng.choice(("nil", "{}"))
         calls.append(f"Game.{name}({', '.join(given)})")
+        if name in ("SetSFXMuted", "ActivateTotalMissileDrop"):
+            calls.append("Game.EnableMusic(true)")
     return " ".join(calls)
 
 
 def main():
     rng, theirs, lines = random.Random("music_functions"), [], ["new"]
     host.new()
-    put(0x76F2C8, KEEPER), put(KEEPER + 0x44, 0)
+    put(0x76F2C8, KEEPER), put(KEEPER + 0x44, 0), put(STATUE, 0)
     out.clear()
     for run in range(700):
         script = a_script(rng)

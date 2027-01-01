@@ -7,6 +7,9 @@
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
 #include "game/sound/game_music.h"
+#include "game/sound/game_sounds.h"
+#include "game/sound/sound_group.h"
+#include "game/sound/sound_player.h"
 #include "game/world/level_music.h"
 #include "game/world/sound_there.h"
 #include "game/world/surrounding_sounds.h"
@@ -208,6 +211,12 @@ int set_environment_volume(lua_State* L) {
 int set_loading_screen(lua_State* L) {
     bool shown = false;
     if (read_arguments(L, "b", &shown)) game::show_loading_screen(shown);
+    return 0;
+}
+
+int set_effects_silent(lua_State* L) {
+    bool silent = true;
+    if (read_arguments(L, "b", &silent) && game::g_sounds) game::g_sounds->silence_groups(1u << sound::kEffects, silent);
     return 0;
 }
 

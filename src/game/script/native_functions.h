@@ -69,6 +69,7 @@ int is_environment_sound_enabled(lua_State* L);      // @ 0x0023F3C0
 int pause_environment(lua_State* L);                 // @ 0x0022FCC0
 int set_environment_volume(lua_State* L);            // @ 0x0023784C
 int set_loading_screen(lua_State* L);                // @ 0x0023036C
+int set_effects_silent(lua_State* L);                // @ 0x002283CC
 int play_camera_animation(lua_State* L);             // @ 0x00235E30
 int play_relative_camera_animation(lua_State* L);    // @ 0x00240E04
 int set_current_environment_preset(lua_State* L);             // @ 0x002424AC
@@ -86,6 +87,7 @@ int drops_attraction_radius(lua_State* L);           // @ 0x0024445C
 int set_boss_checkpoints(lua_State* L);              // @ 0x0023CF5C
 int open_boss_doors(lua_State*);                     // @ 0x0024565C
 int set_drops_attraction_radius(lua_State* L);       // @ 0x00244768
+int set_first_statue_played(lua_State* L);           // @ 0x0023DFB0
 int drops_attraction_acceleration(lua_State* L);     // @ 0x002453F0
 int set_drops_attraction_acceleration(lua_State* L); // @ 0x0024557C
 int take_all_drops(lua_State* L);                    // @ 0x0023AD78

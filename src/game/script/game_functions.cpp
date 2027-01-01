@@ -14,6 +14,7 @@
 #include "game/world/boss_checkpoints.h"
 #include "game/world/component.h"
 #include "game/world/cutscene.h"
+#include "game/world/drop_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/flying_drops.h"
 #include "game/world/husks.h"
@@ -298,6 +299,12 @@ int drops_attraction_acceleration(lua_State* L) { return push_values(L, {crt::to
 int set_drops_attraction_acceleration(lua_State* L) {
     int32_t faster = 0;
     if (read_arguments(L, "i", &faster)) game::flying_drops().m_attraction_acceleration = static_cast<float>(faster);
+    return 0;
+}
+
+int set_first_statue_played(lua_State* L) {
+    bool played = false;
+    if (read_arguments(L, "b", &played)) game::drop_limits().m_first_statue_played = played;   // 0x002B5F54
     return 0;
 }
 
