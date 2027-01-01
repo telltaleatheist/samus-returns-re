@@ -26,6 +26,8 @@ class SaveKeeper {
     // `sets_aside`: what was there is another game's, and is set aside with its .before, for good.
     // `is_copy`: of another save, so when it can't take its place nothing of it is left to be read.
     bool write(const std::string& folder, const Files& files, bool sets_aside = false, bool is_copy = false);
+    // Whether the save in `folder` has no file of ours, so that only `reads` can tell if it is whole.
+    bool must_be_read(const std::string& folder) { return storage_.has_folder(folder) && !is_there(folder + "/" + kProof); }
     // Sets aside all that is there of a save, for good. False: something couldn't be moved, and it is as it was.
     bool erase(const std::string& folder);
     // All files of the newest save that is whole and has `names`, which share an ending. Changes nothing in the storage. `damaged`: a newer one was passed over.

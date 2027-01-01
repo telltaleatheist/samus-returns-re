@@ -644,7 +644,8 @@ add_library(msr_game STATIC
   src/game/world/sub_area_parts.cpp
   src/game/world/sub_areas.cpp)
 target_include_directories(msr_game PUBLIC src)
-target_link_libraries(msr_game PUBLIC msr_hud msr_lua msr_clock msr_float_math msr_data)   # each needs the other
+find_package(Threads REQUIRED)
+target_link_libraries(msr_game PUBLIC msr_hud msr_lua msr_clock msr_float_math msr_data Threads::Threads)   # each needs the other
 msr_game_code(msr_game)
 
 add_library(msr_platform STATIC
@@ -675,6 +676,7 @@ add_library(msr_data STATIC
   src/game/file/devices.cpp
   src/game/file/pack_manager.cpp
   src/game/file/save_keeper.cpp
+  src/game/file/save_writer.cpp
   src/game/resource/font_file.cpp
   src/game/resource/graphics_resource.cpp
   src/game/resource/model.cpp

@@ -233,6 +233,8 @@ int main(int argc, char** argv) {
     };
     msr::build_classes();   // 0x0011E3E0
     msr::game::saving().keep_in(saves.get());
+    const std::unique_ptr<msr::game::Saving, void (*)(msr::game::Saving*)> no_longer(&msr::game::saving(), [](msr::game::Saving* its) { its->keep_in(nullptr); });   // before the folder goes
+    msr::game::saving().write_beside_game(arguments.window && !arguments.frame_count);   // a counted run writes at once, so that it goes the same way each time
 
     msr::game::g_bloom_wanted = settings.bloom;
     msr::game::g_points_beside = settings.view.one && settings.view.wide ? msr::game::kWideBeside : 0;

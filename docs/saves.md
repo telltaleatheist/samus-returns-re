@@ -53,11 +53,33 @@ tell which is which. `profile0` is the first file on the title, `profile1` the s
 **Reading.** The first of these that is whole is taken: the last, one that was written but not yet put in its place, the one before. Whole means that all files fit `check.txt`, those that weren't asked for too. Without a `check.txt`, as with a save of the console's, it is enough that the
 game can read each `.bmssv` file. If it isn't the last that is taken, the log says so. Reading changes nothing.
 
-**When.** Ours has no second thread. The save is written in the step after the one it was asked in, and in that step whoever asked is told. Until then the game counts as saving (0x1348F0), as in the original. Before the program ends, or the PC
-sleeps, a save that is waiting is written.
+**When.** The bytes of the save are gathered in the step after the one it was asked in. From then on a thread of ours writes them while the game goes on, as the original's does, and the step that finds it done tells whoever asked. Until then
+the game counts as saving (0x1348F0): menus hear no buttons unless they pause the game, the station or the ship holds her, and its sign and sound go on. A second save waits until the first is written, and so does whatever reads, erases or copies
+a save, goes back to a checkpoint, ends the program or lets the PC sleep.
 
-**How long it takes.** 25 to 70 ms on a Mac's own disk, for three files of up to 36 KB in all. Much of it is waiting until the disk has each file for good, and the game waits with it: the picture stays for a step or two longer. In the one save looked at, that was just as
-a flash of light began. A slower disk takes longer (not measured). The original's game goes on meanwhile. A thread of ours could not read a save back as it is now, as that makes string ids, which are for one thread ([string-ids.md](string-ids.md)).
+### The thread
+
+`src/game/file/save_writer.h`, made with the first save and kept until the program ends. It is on only in the program with its window: tests, recordings and runs of a counted number of frames write at once, in one step, so that they go the same way each time.
+
+- **What it is given** is its own copy: the folder's name, each file's name and bytes, and whether what is there is set aside for good. What changes in the game afterward isn't in the save.
+- **What it does** is the same writing as above, in the same order, so a crash or a power cut leaves what it left before.
+- **What it reaches:** `SaveKeeper::write` with `look`, `proven_by`, `set_aside`, `set_all_aside`, `clear` and `move_back`; `name_hash`, which is only a sum over the bytes; and the folder of the saves (`SaveFiles` in `src/platform/fs/storages.cpp`, whose one member is the
+  folder's name and never changes) with `write_whole_file` and `read_whole_file`. Those call SDL's functions for files, which its headers allow from any thread. It makes no string id, writes nothing to the log and sees no board, script or other part of the game.
+- **Whether the game can read a file** it can't look at, as that makes string ids, which are for one thread ([string-ids.md](string-ids.md)). So the game looks at the bytes before it hands them over, and the thread, as it reads them back, at their sums in `check.txt`.
+- **Still written at once, by the game:** a save over one that has no `check.txt`, which is one of the console's, since only the game can tell whether that is whole. It happens once for each. And the profile's file alone (the options, the gallery, new ways to play, gifts), as the rest of
+  the last save is read first for it. If the system gives no thread, all of them.
+- **If something fails there,** or is thrown, as for want of memory, the save has failed, and that is told like any other.
+- **A disk that never answers:** the game goes on and counts as saving for good, so a station or the ship doesn't let her go. Whatever waits for the save, quitting too, waits with it, as it did before there was a thread. There is no time limit, as none could tell a slow disk from a dead one, and
+  giving up would leave a save half written.
+
+**How long it takes.** On a Mac's own disk about 20 to 40 ms from the request on, for three files of up to 36 KB in all. Much of it is waiting until the disk has each file for good. Measured in `new_game_in_play`, five saves each, the longest that saving held up one step:
+
+| | at once | by the thread |
+|---|---|---|
+| the Mac's own disk | 34 ms | 0.13 ms |
+| made slow: 100 ms more for each file written, moved or folder removed | 757 ms | 0.12 ms |
+
+On the slow one the game went on for 31 to 42 steps while it saved. No really slow disk was measured.
 
 **At the title** each file shows the save that going on with it would take, by the same reading. The original reads the profile's file and `common` of each folder (0x3FA2D4, 0x3F9C1C), and what can't be read is shown as empty, so a new game
 begins over it. In ours a file with a save of which none is whole says "Damaged save". A opens it, and there it can only be erased, which sets it aside like any other. Then a new game can begin in it. Another file can be copied over it, after the same two questions as over a good one; it can't be copied itself.
@@ -106,5 +128,5 @@ Not checked: how long the original takes for a save on the console, and so how l
 ## Tests
 
 `save_0026F074` compares the request with the original's: all boards, and the order of what is called. `saves` is ours alone: a write is stopped after each of its steps, each byte of a save is changed and each length cut, and the same runs once on
-the disk. A new game over another is stopped after each step, and has each move fail alone; so is erasing. `summarize_003F8B98` compares what the title takes from a save with the original's. `files_at_title` has a damaged save, one whose last is damaged and one without `check.txt` shown at the title. The damaged one is opened and erased: by touch in a folder in which nothing can be moved, then by buttons alone, with No once before. It also damages one save and replaces another while their screens are on, and presses Continue. `go_on_with_save_00271264` compares what becomes of a save that was read. `new_game_in_play` has a new game saved, saved again at the ship, and a third time far
+the disk. All of that is done at once and by the thread. Then a disk that gives no answer until it is let shows that the game goes on, and that a second save, reading, copying, erasing and the end wait. A new game over another is stopped after each step, and has each move fail alone; so is erasing. `summarize_003F8B98` compares what the title takes from a save with the original's. `files_at_title` has a damaged save, one whose last is damaged and one without `check.txt` shown at the title. The damaged one is opened and erased: by touch in a folder in which nothing can be moved, then by buttons alone, with No once before. It also damages one save and replaces another while their screens are on, and presses Continue. `go_on_with_save_00271264` compares what becomes of a save that was read. `new_game_in_play` has a new game saved, saved again at the ship, and a third time far
 away with energy and items of its own. Then the program is started afresh, and by A alone she stands at that place with all of it. At a third start a new game is begun over that one, and the old one is found set aside.

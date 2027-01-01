@@ -84,6 +84,8 @@ bool Saving::ask(const String& profile, std::span<Blackboard* const> boards, Fin
 }
 }
 
+namespace msr::file { SaveWriter::~SaveWriter() = default; }   // none is made here
+
 namespace msr::script {
 // The start of a profile and a save call others: tests/script/menu_scripts.py, tests/world/new_game_in_play_probe.cpp.
 bool call(const char* name, std::initializer_list<ScriptValue>) {

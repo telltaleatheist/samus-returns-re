@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <utility>
 
 #include "game/base/small_letters.h"
 #include "game/data/file_reader.h"
@@ -33,8 +34,11 @@ Saving& saving() {
 }
 
 void Saving::keep_in(file::Storage* storage) {
-    waits_ = is_done_ = false;
+    writer_.reset();                                 // after what it is writing, as the storage may go now
+    waits_ = is_done_ = is_written_ = false;
+    given_.clear();
     finished_ = {};
+    storage_ = storage;
     keeper_ = storage ? std::make_unique<SaveKeeper>(*storage, can_be_read) : nullptr;
 }
 
@@ -56,35 +60,62 @@ bool Saving::ask(const String& profile, std::span<Blackboard* const> boards, Fin
 }
 
 // The original writes only the packages that changed, over the files that are there. Ours writes them all, as the save before stays as it is.
-void Saving::write() {
-    waits_ = false;
-    SaveKeeper::Files files;
-    if (rest_stays_ && find(String(profile_.c_str()), {kSettings, kCommon}, &files) != Found::kWhole) {
-        good_ = false, is_done_ = true;
-        return;
-    }
+bool Saving::gather(SaveKeeper::Files* files) {
+    if (rest_stays_ && find(String(profile_.c_str()), {kSettings, kCommon}, files) != Found::kWhole) return false;
     for (Blackboard* const board : boards_)
         for (const auto& [name, package] : board->files()) {
             MemoryStream bytes;
             board->write(package, bytes);
             SaveKeeper::Bytes held(bytes.data(), bytes.data() + bytes.place());
-            const auto same = std::find_if(files.begin(), files.end(), [&](const auto& each) { return each.first == name; });
-            if (same != files.end()) same->second = std::move(held);
-            else files.emplace_back(name, std::move(held));
+            const auto same = std::find_if(files->begin(), files->end(), [&](const auto& each) { return each.first == name; });
+            if (same != files->end()) same->second = std::move(held);
+            else files->emplace_back(name, std::move(held));
         }
-    const bool sets_aside = !set_aside_.empty() && set_aside_ == profile_;
-    good_ = keeper_->write(profile_, files, sets_aside);
-    if (good_ && sets_aside) set_aside_.clear();
-    is_done_ = true;
+    return true;
+}
+
+// The thread can't look whether the game can read a file, as that makes string ids: it is looked at here, before.
+void Saving::write(bool may_be_beside) {
+    waits_ = false;
+    SaveKeeper::Files files;
+    if (!gather(&files)) return is_done(false);
+    if (!may_be_beside || !beside_game_ || rest_stays_) return write_at_once(files);
+    if (!std::ranges::all_of(files, [](const auto& each) { return can_be_read(each.second); })) return is_done(false);
+    if (!writer_) writer_ = std::make_unique<file::SaveWriter>(*storage_);
+    if (!writer_->begin({profile_, files, !set_aside_.empty() && set_aside_ == profile_})) return write_at_once(files);
+    given_ = std::move(files);
+    is_written_ = true;
+}
+
+void Saving::write_at_once(const SaveKeeper::Files& files) { is_done(keeper_->write(profile_, files, !set_aside_.empty() && set_aside_ == profile_)); }
+
+// A save of the console's that is in the way is looked at by the game, once: the next one has our file.
+void Saving::take(file::SaveWriter::Result result) {
+    is_written_ = false;
+    const SaveKeeper::Files files = std::exchange(given_, {});
+    if (result == file::SaveWriter::Result::kMustBeRead) write_at_once(files);
+    else is_done(result == file::SaveWriter::Result::kGood);
+}
+
+void Saving::is_done(bool good) {
+    good_ = good, is_done_ = true;
+    if (good && set_aside_ == profile_) set_aside_.clear();
 }
 
 void Saving::step() {
-    if (waits_ && !is_new_) write();
+    if (is_written_)
+        if (const auto result = writer_->result()) take(*result);
+    if (waits_ && !is_new_) write(true);
     is_new_ = false;
 }
 
+void Saving::wait_for_thread() {
+    if (is_written_) take(writer_->wait());
+}
+
 void Saving::finish() {
-    if (waits_) write();
+    wait_for_thread();
+    if (waits_) write(false);
 }
 
 // What the original does with the 3DS's devices after an error and after a load has no use here. FIX (A): whoever asked is told of an error too; the original says
@@ -111,6 +142,7 @@ Saving::Found Saving::find(const String& profile, const std::vector<std::string>
 }
 
 Saving::Found Saving::look_into(const String& profile, Blackboard& settings, Blackboard& common) {
+    wait_for_thread();
     SaveKeeper::Files files;
     const Found found = find(profile, {kSettings, kCommon}, &files);
     for (const auto& [name, bytes] : files) {
@@ -122,6 +154,7 @@ Saving::Found Saving::look_into(const String& profile, Blackboard& settings, Bla
 }
 
 bool Saving::erase(const String& profile) {
+    wait_for_thread();
     if (!keeper_ || !*profile.c_str()) return false;
     if (!keeper_->erase(profile.c_str())) {
         say("The save \"%s\" could not be erased: its folder can't be moved. It is as it was.\n", profile.c_str());
@@ -133,6 +166,7 @@ bool Saving::erase(const String& profile) {
 
 // It is read back like any save before it takes its place. @ 0x002F73BC
 bool Saving::copy(const String& from, const String& to) {
+    wait_for_thread();
     if (!keeper_ || !*to.c_str() || from == to.c_str()) return false;
     SaveKeeper::Files files;
     if (find(from, {kSettings, kCommon}, &files) != Found::kWhole || !keeper_->write(to.c_str(), files, true, true)) {
@@ -144,6 +178,7 @@ bool Saving::copy(const String& from, const String& to) {
 }
 
 bool Saving::read(const String& profile, std::span<Blackboard* const> boards) {
+    wait_for_thread();
     set_aside_.clear();
     for (Blackboard* const board : boards) board->clear();
     std::vector<std::string> names;
