@@ -306,6 +306,8 @@ int main(int argc, char** argv) {
                     numbers += (numbers.empty() ? "" : " ") + std::to_string(each);
                 say(stderr, {"app.late_way", {{"program", std::to_string(int(way.program))}, {"distance", way.by_distance ? "1" : "0"}, {"mixing", numbers}}});
             });
+            window->on_no_own_program([&](const std::string& why_not) { say(stderr, {"app.no_own_program", {{"detail", why_not}}}); });
+            window->draw_with_own_programs(settings.view.own_programs && !arguments.frame_count);   // a counted run draws the same picture each time
         }
         msr::text::g_console_language = settings.language;
         msr::text::g_language_changed = [&say](int asked, int taken) {

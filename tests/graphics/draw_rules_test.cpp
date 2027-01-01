@@ -329,6 +329,15 @@ void slow_cards() {
     for (uint64_t i = 1; i <= 125; ++i) told += card.see((1000 + i) * 40 * kMs, true);
     same("nothing counts while the window settles", told, 0);
     same("but after that", card.see(1126 * 40 * kMs, true), true);
+    card.begin_anew();
+    told = 0;
+    for (uint64_t i = 1; i <= 500; ++i) told += card.see((2000 + i) * 40 * kMs, true, true);
+    same("nothing counts while programs of their own are made", told, 0);
+    for (uint64_t i = 1; i <= 125; ++i) told += card.see((2500 + i) * 40 * kMs, true);
+    same("and then the time to settle comes first", told, 0);
+    for (uint64_t i = 126; i <= 150; ++i) told += card.see((2500 + i) * 40 * kMs, true, true);
+    same("nor while more are made later", told, 0);
+    same("what was late before still counts after that", card.see(2651 * 40 * kMs, true), true);
 }
 
 // How many stages are worked out, and which textures are read: what comes after only hands on the color.

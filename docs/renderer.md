@@ -52,9 +52,10 @@ The touch screen that lies over the view has as many pixels as it takes in the w
   the picture is never made smaller than half at once (`copy_smaller`), as a pixel of SDL's blit is made of four at most, and what lies between them would be passed over and flicker.
 - **If the card is too slow** (`slow_card.h`): a picture is late when the card is still at it after a step. Once that has gone on for two seconds or so, n is one less, for the rest of the run, and a line in the log says which size it is now (`app.less_sharp`). Not with a number of the player's own.
   Only the card counts. It is asked whether it has done a piece of work that it was given more than a step ago: if the computer was busy with other things and our program came late, the card is done by then, and nothing was late.
-  A standstill counts as a tenth of a second at most. Nothing counts for three seconds after the window was opened, got another size or was out of sight. Another program that keeps the card busy can't be told from a slow card.
+  A standstill counts as a tenth of a second at most. Nothing counts for three seconds after the window was opened, got another size or was out of sight, nor while programs of their own are still being made ("Programs of their own"): the picture gets
+  faster with each of them, and the slower one for all says nothing about the card. Another program that keeps the card busy can't be told from a slow card.
 
-What it costs, on an M1 Ultra (Metal): a whole step with its drawing until the card is done, in ms, the middle one, the 99th of 100 and the longest. The sizes took turns in the same stretch of play, in a window just as large.
+What it costs with one program for all, on an M1 Ultra (Metal), which is now only `own_programs = false`; the next section has the times with programs of their own. A whole step with its drawing until the card is done, in ms, the middle one, the 99th of 100 and the longest. The sizes took turns in the same stretch of play, in a window just as large.
 
 | n | the Queen | Area 7 |
 |---|---|---|
@@ -64,7 +65,7 @@ What it costs, on an M1 Ultra (Metal): a whole step with its drawing until the c
 | 4 | 11.3, 19.2, 20.0 | 10.2, 14.0, 14.6 |
 | 9, a 4K screen | 30.6, 35.8, 42.6 | not measured |
 
-So 9 doesn't keep up with 30 steps a second there. At 4 the game's own work is 0.5 ms of a step and getting the draws ready 1.4; the rest is the card's, and nearly all that grows is the mixing stages of each pixel.
+So 9 doesn't keep up with 30 steps a second there that way. At 4 the game's own work is 0.5 ms of a step and getting the draws ready 1.4; the rest is the card's, and nearly all that grows is the mixing stages of each pixel.
 The pixel program therefore works out only the stages that do something, and reads only the textures that are used. The program took 207 to 254 MB at every size; the card's own memory wasn't measured.
 
 The setup kit's page ([config.md](config.md), "The setup page") comes as a picture of the whole window. `draw_picture` puts the part of it that lies over ours there, and makes a texture of it only when it is another.
@@ -394,9 +395,53 @@ joints work: number 0 for all, one for each corner, or three weighed against eac
 mirrored, with corners and texture places as the game makes them for a sprite (0x554BA0: two triangles, 0 2 1 and 1 2 3, of corners that go left to right, then down). Triangles that turn the other
 way aren't drawn, as asked. Not compared with a picture of the original yet.
 
+## Programs of their own
+
+The pixel program of "Mixing colors" can do every kind of surface, and asks for each pixel what this one wants: where each stage's inputs come from, which textures, lights and fog there are. Most of the card's time went into that. A program in which the answers stand fixed asks nothing, and
+its compiler leaves out what isn't used. So each kind of surface gets one of its own (`own_programs.h`), made on the player's computer while the game goes on, where the game is drawn finer than on the 3DS. At the 3DS's own size, in tests and in runs of a counted number of frames
+the one for all draws, so that their pictures are the same each time.
+
+- **A kind** is everything that the program chooses by and nothing else (`kind_of`): colors, textures and lights may be others. Over 7,241 pictures from all over the game there were 57, 10 in a picture on average and 19 at most. No list of them is kept: each is found as it is first drawn.
+- **Until one is ready the one for all draws**, and nothing is missing from any picture. They are made one after another, in the order in which they were first drawn.
+- **On a thread of their own.** It makes shaders and pipelines, lets go of its shaders, and calls the system's compiler: nothing else, no work for the card, no texture, no log, nothing of the game. It is given each job as a copy, and hands back the pipeline, which the thread that draws takes
+  with its next draw. It ends before the card is let go of, after the one it is at.
+- **What they are made from:** `tools/build_shaders.py` builds the same source a second time with 133 numbers in place of the questions (`choices.hlsli`). For Vulkan they are constants in the finished program, which are set in memory before SDL gets it. For Metal it is a text, and they are written before it. For Direct3D
+  it is the source itself, and Windows' own compiler makes it (`d3dcompiler_47.dll`, from Windows' system folder alone).
+- **Direct3D takes a pixel program of that compiler only beside a vertex program of the same**, so the vertex programs are made by it as well. They give the very same depths as the built ones: `own_pictures` looks at all 26.
+- **If one can't be made**, the kind stays with the one for all, and the log says so once (`app.no_own_program`). Without that library there are none.
+- `[view] own_programs = false` turns all of it off: no thread, nothing made.
+
+**The pictures are the same but for single pixels.** Where a stage's color lies just on the edge between two whole 255ths, two compilers' sums may fall on either side, and it is cut down to the one or the other. A later stage's scale can make more of that 1. In play at 4 times: of 119 pictures of the Queen's fight, Area 7 and the surface 110 were the same to the byte, and in the others 27 pixels of 15 million were apart, each by 1 of 255.
+
+What the card takes for a picture, M1 Ultra (Metal), in ms, the middle one and the 99th of 100. The sizes took turns in the same stretch of play:
+
+| n | the Queen: one for all | their own | Area 7: one for all | their own | the surface: one for all | their own |
+|---|---|---|---|---|---|---|
+| 4 | 6.5, 9.6 | 1.6, 4.2 | 5.0, 7.8 | 1.3, 2.6 | 6.4, 7.9 | 1.7, 2.8 |
+| 6 | 13.1, 19.1 | 2.6, 5.4 | 9.7, 17.4 | 2.0, 3.4 | 12.5, 15.1 | 2.7, 3.7 |
+| 9, a 4K screen | 24.3, 34.6 | 4.6, 13.3 | 20.0, 31.0 | 3.6, 6.1 | 25.8, 32.7 | 4.9, 6.5 |
+
+On an RTX 3090 Ti (Windows 11, driver 610.88), ten made-up draws over a whole 4K picture, for twelve kinds together: Direct3D 12 105.7 before and 14.4 after, Vulkan 83.4 and 8.5. The game itself wasn't timed there.
+
+**How long one takes to make**, the middle one and the longest, with nothing kept by the driver: Metal 94 and 166 ms, Vulkan 34 and 57, Direct3D 12 37 and 140, of which all but 8 and 31 are the compiler. The drivers keep what they made, and the next run has each in a few ms; only Windows' compiler begins anew.
+Forty made while the other thread drew a small picture every 12 ms or so: its longest took 5.7 ms on Metal, against 4.3 with nothing being made; 1.1 against 1.8 with Direct3D; 0.6 against 1.1 with Vulkan.
+
+**SDL doesn't say whether another thread may make shaders and pipelines**, so this rests on its source, version 3.4.12. **To be looked at again with each new SDL:**
+
+| | what is shared | where |
+|---|---|---|
+| all | nothing but the device's fixed fields | `SDL_CreateGPUShader`, `SDL_CreateGPUGraphicsPipeline` (`SDL_gpu.c`) |
+| Vulkan | the tables of layouts, each behind a lock; what is let go of, behind `disposeLock`; the counts in a shader are atomic | `VULKAN_INTERNAL_FetchDescriptorSetLayout`, `VULKAN_INTERNAL_FetchGraphicsPipelineResourceLayout`, `VULKAN_ReleaseShader` (`SDL_gpu_vulkan.c`) |
+| Direct3D 12 | nothing: each pipeline has a root signature of its own; a shader is only memory | `D3D12_CreateGraphicsPipeline`, `D3D12_INTERNAL_CreateGraphicsRootSignature`, `D3D12_ReleaseShader` (`SDL_gpu_d3d12.c`) |
+| Metal | nothing: both only ask the `MTLDevice`, which any thread may | `METAL_CreateShader`, `METAL_INTERNAL_CompileShader`, `METAL_CreateGraphicsPipeline` (`SDL_gpu_metal.m`) |
+
+Two more things rest on SDL there: that it has no way to give a program constants, and that Direct3D 12 looks no further into a program's bytes than their first four.
+
+**Not checked:** cards of AMD and Intel, Linux, and the game itself on Windows with them.
+
 ## The shaders
 
-Built ahead for all three systems and kept in the repository as `built_shaders.cpp`, so a build needs no shader tools. **To change one:** edit the source, then
+Built ahead for all three systems and kept in the repository as `built_shaders.cpp`, and `built_own_shaders.cpp` with what the programs of their own are made from, so a build needs no shader tools. **To change one:** edit the source, then
 `MSR_SHADER_TOOLS=<folder> python3 tools/build_shaders.py`. `trial_vertex` is none of the game's: the lights' test uses it to hand on normals. The folder holds `bin/dxc`, `bin/spirv-val` and `bin/spirv-cross`. `--check` says whether the file is as old as its sources.
 
 ### The same place in every program
@@ -430,6 +475,8 @@ of three sizes. Why isn't known.
 - `model_at_rest` draws a model of the player's by the game's own code, without a window (`MSR_GPU_TESTS=1` and `MSR_DUMP`). It runs the original's program, from the player's shader file,
   on the same corners (`original_program.h`), works out from that what each pixel should be, and compares: depth, texture places, color, normal and view; for the model as it is, with its
   joints moved, with the program's other switches, and with depth by distance, alone and in fog. Something flat drawn after it shows which depth it left. `MSR_PICTURES`, a folder, keeps the pictures.
+- `own_programs` needs no card: which draws are of one kind, and the thread with a made-up maker. `own_pictures` (`MSR_GPU_TESTS=1`) draws made-up kinds and shapes by every vertex program with the one for all and with their own: the same but for single pixels, and at the very same depth; whole pictures
+  while they are made; and the card let go of in the midst of it. Both ran under ThreadSanitizer on a Mac (Metal) without a word, which sees our side alone.
 - **A saved picture has no alpha** (`Image::save_png`). The draws leave one in the picture, which no screen looks at: a solid material writes whatever its last mixing stage gives, often a texture's alpha that means something else, like how much a place shines.
   Saved as it was, the file was see-through there. That is why Arachnus' back and veins looked white in a viewer with a white ground (MSR-101); the drawing was right. Other pictures saved before that can be wrong in the same way.
 - `settings_renderer` draws made-up settings on the computer's own card, without a window, and compares with values worked out from the rules above. It runs only with

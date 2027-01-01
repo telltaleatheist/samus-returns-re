@@ -12,8 +12,10 @@ public:
 
     static constexpr uint64_t kSettles = 3'000'000'000;      // after the window was opened, resized or out of sight, nothing counts
 
-    // Each time a picture is shown. True once it has been late for long enough, and then it begins anew.
-    bool see(uint64_t now_ns, bool late) {
+    // Each time a picture is shown. True once it has been late for long enough, and then it begins anew. While faster programs are still being made for what is
+    // drawn (own_programs.h), nothing counts.
+    bool see(uint64_t now_ns, bool late, bool gets_faster = false) {
+        if (gets_faster) return false;
         if (!counts_from_) counts_from_ = now_ns + kSettles;
         if (now_ns < counts_from_) return false;
         const uint64_t passed = last_ns_ && now_ns > last_ns_ ? std::min<uint64_t>(now_ns - last_ns_, 3 * kLate) : 0;   // a longer stop says nothing

@@ -1,4 +1,4 @@
-// Written by tools/build_shaders.py from shaders/ (344e5bccecad6aefd9066c7c37657f38). Don't edit it.
+// Written by tools/build_shaders.py from shaders/ (47af4bfc8e31c114cdc0866433d9e552). Don't edit it.
 #include "platform/gfx/built_shaders.h"
 
 namespace msr::gfx {

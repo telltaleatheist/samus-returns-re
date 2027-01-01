@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "platform/gfx/built_shaders.h"
+#include "platform/gfx/own_programs.h"
 #include "platform/gfx/shader_draw.h"
 
 namespace msr::gfx {
@@ -99,6 +100,12 @@ public:
     size_t pipelines() const { return pipelines_.size(); }   // one for each program and set of rules drawn with, and those of ways_at_start()
     // Told of a way of drawing that the card's driver had to be given in the midst of it all, which can hold up the picture: once for each.
     std::function<void(const Way& way)> on_late_way;
+    // From here on each kind of surface gets a pixel program of its own, made on a thread of its own; none is asked for or used after `false`. A picture drawn with
+    // one may be another by 1 of 255 in single pixels. docs/renderer.md, "Programs of their own".
+    void draw_with_own_programs(bool on);
+    bool is_making_programs() const { return uses_own_ && own_->is_making(); }
+    size_t own_programs() const { return own_ ? own_->made() : 0; }   // pipelines: one for each kind and Way
+    std::function<void(const std::string& why)> on_no_own_program;   // once for each kind that can't have one, or once for all
 
 private:
     struct PictureParts {
@@ -159,6 +166,8 @@ private:
     std::vector<SDL_GPUGraphicsPipeline*> pipelines_;   // by their places there
     std::vector<LookKept> looks_;
     Texture unread_ = -1;   // 0, 0, 0, 0: bound where a draw reads nothing, or a texture that is off
+    std::unique_ptr<OwnPrograms> own_;                  // from when it was first asked for
+    bool uses_own_ = false;
     std::string problem_;
 };
 

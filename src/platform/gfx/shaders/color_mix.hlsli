@@ -1,5 +1,6 @@
 // How a pixel's color is mixed: six stages, each with three inputs for color and three for alpha. It is OpenGL's texture combiner
 // (ARB_texture_env_combine) with two operations and a kept color more. docs/renderer.md, "Mixing colors", says what is certain.
+#include "choices.hlsli"
 #include "lights.hlsli"
 
 struct Between {
@@ -46,6 +47,8 @@ float inside(float at, float size, bool smooth) {
 
 // `sampled` was read with its edge repeated outward, which is the texture's own share of it.
 float4 with_border(float4 sampled, float2 uv, int unit) {
+    if (!HAS_BORDER(unit))
+        return sampled;
     const float2 across = ddx(uv) * looks[unit].xy, along = ddy(uv) * looks[unit].xy;
     const bool smaller = max(dot(across, across), dot(along, along)) > 1;   // as the sampler decides it
     const bool smooth = (linear_looks[unit] & (smaller ? 2 : 1)) != 0;
@@ -112,30 +115,30 @@ float4 mix_color(Between b) {
     Sources s;
     s.vertex = s.previous = saturate(b.color);
     s.first_light = s.second_light = s.texture0 = s.texture1 = s.texture2 = 0;
-    if (light_uses.x != 0) {
+    if (IS_LIT) {
         const LightOnPixel light = light_on(b.turn, b.view);
         s.first_light = light.first;
         s.second_light = light.second;
     }
-    if (linear_looks.w & 1)
+    if (READS & 1)
         s.texture0 = with_border(texture0.SampleBias(sampler0, uv0, size_biases[0]), uv0, 0);
-    if (linear_looks.w & 2)
+    if (READS & 2)
         s.texture1 = with_border(texture1.SampleBias(sampler1, uv1, size_biases[1]), uv1, 1);
-    if (linear_looks.w & 4)
+    if (READS & 4)
         s.texture2 = with_border(texture2.SampleBias(sampler2, uv2, size_biases[2]), uv2, 2);
     s.kept = kept_at_first;
     float4 kept = kept_at_first;
-    for (int i = 0; i < alpha_test.w; ++i) {
+    EACH_STAGE(i) {
         s.constant = constants[i];
-        const int4 cf = color_from[i], cp = color_part[i], af = alpha_from[i], ap = alpha_part[i];
+        const int4 cf = COLOR_FROM[i], cp = COLOR_PART[i], af = ALPHA_FROM[i], ap = ALPHA_PART[i];
         const float3 color = combine(cf.w, color_input(pick(s, cf.x), cp.x), color_input(pick(s, cf.y), cp.y), color_input(pick(s, cf.z), cp.z), cp.w);
         const float alpha = combine(af.w, alpha_input(pick(s, af.x), ap.x).xxx, alpha_input(pick(s, af.y), ap.y).xxx, alpha_input(pick(s, af.z), ap.z).xxx, ap.w).x;
         s.previous = float4(color, alpha);
         s.kept = kept;   // so what a stage keeps is there for the stage after the next
         if (i < 4) {
-            if (keeps_color[i])
+            if (KEEPS_COLOR[i])
                 kept.rgb = color;
-            if (keeps_alpha[i])
+            if (KEEPS_ALPHA[i])
                 kept.a = alpha;
         }
     }
@@ -144,7 +147,7 @@ float4 mix_color(Between b) {
 
 // The share of its own color that a pixel keeps at that depth.
 float fog_keeps(float depth) {
-    const float at = saturate(fog_color.w == 2 ? 1 - depth : depth) * 128;
+    const float at = saturate(FOG == 2 ? 1 - depth : depth) * 128;
     const int step = min(int(at), 127);
     const float4 two = fog_table[step >> 1];
     const float2 one = step & 1 ? two.zw : two.xy;

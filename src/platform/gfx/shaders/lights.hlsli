@@ -36,9 +36,9 @@ float looked_up(int table, float by) {
 
 // What a table gives for a light. One that is off changes nothing.
 float table_gives(int table, float normal_half, float normal_view, float light_normal) {
-    if (table_uses[table].x == 0)
+    if (TABLE_OFF(table))
         return 1;
-    const float by = table_uses[table].y == 0 ? normal_half : table_uses[table].y == 2 ? normal_view : light_normal;
+    const float by = TABLE_BY(table) == 0 ? normal_half : TABLE_BY(table) == 2 ? normal_view : light_normal;
     return looked_up(table, abs(by)) * table_uses[table].z;
 }
 
@@ -48,17 +48,17 @@ LightOnPixel light_on(float4 turn, float3 view) {
     LightOnPixel sum;
     sum.first = float4(overall_light.rgb, 1);
     sum.second = float4(0, 0, 0, 1);
-    for (int i = 0; i < int(overall_light.w); ++i) {
-        const float3 way = light_places[i].xyz + view * light_places[i].w, to_light = unit(way);
+    EACH_LIGHT(i) {
+        const float3 way = light_places[i].xyz + view * IS_POINT(i), to_light = unit(way);
         const float light_normal = dot(to_light, normal), normal_half = dot(normal, unit(to_light + to_eye)), normal_view = dot(normal, to_eye);
-        const float strength = light_diffuse[i].w != 0 ? looked_up(3, length(way) * light_second[i].w + light_first[i].w) : 1;
+        const float strength = FALLS_OFF(i) ? looked_up(3, length(way) * light_second[i].w + light_first[i].w) : 1;
         sum.first.rgb += strength * light_diffuse[i].rgb * max(light_normal, 0);
         sum.second.rgb += strength * (light_first[i].rgb * table_gives(0, normal_half, normal_view, light_normal) +
                                       light_second[i].rgb * table_gives(1, normal_half, normal_view, light_normal));
         const float fresnel = table_gives(2, normal_half, normal_view, light_normal);
-        if (light_uses.y != 0)
+        if (FRESNEL_FIRST)
             sum.first.a = fresnel;
-        if (light_uses.z != 0)
+        if (FRESNEL_SECOND)
             sum.second.a = fresnel;
     }
     sum.first = saturate(sum.first);

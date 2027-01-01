@@ -660,6 +660,8 @@ add_library(msr_platform STATIC
   src/platform/gfx/draw_rules.cpp
   src/platform/gfx/game_window.cpp
   src/platform/gfx/graphics_card.cpp
+  src/platform/gfx/own_programs.cpp
+  src/platform/gfx/built_own_shaders.cpp
   src/platform/gfx/settings_renderer.cpp
   src/platform/gfx/texture_decoder.cpp
   src/platform/input/button_names.cpp
@@ -1707,6 +1709,10 @@ add_executable(same_place_test EXCLUDE_FROM_ALL tests/graphics/same_place_test.c
 target_link_libraries(same_place_test PRIVATE msr_platform)
 add_executable(settings_renderer_test EXCLUDE_FROM_ALL tests/graphics/settings_renderer_test.cpp)
 target_link_libraries(settings_renderer_test PRIVATE msr_platform)
+add_executable(own_programs_test EXCLUDE_FROM_ALL tests/graphics/own_programs_test.cpp)
+target_link_libraries(own_programs_test PRIVATE msr_platform)
+add_executable(own_pictures_test EXCLUDE_FROM_ALL tests/graphics/own_pictures_test.cpp)
+target_link_libraries(own_pictures_test PRIVATE msr_platform)
 add_executable(pictures_on_stages_test EXCLUDE_FROM_ALL tests/graphics/pictures_on_stages_test.cpp)
 target_link_libraries(pictures_on_stages_test PRIVATE msr_data msr_platform)
 add_executable(model_at_rest_test EXCLUDE_FROM_ALL tests/graphics/model_at_rest_test.cpp)

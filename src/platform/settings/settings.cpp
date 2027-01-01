@@ -74,7 +74,9 @@ constexpr const char* kViewSection =
     "# true: energy, missiles, Aeion, and the counters of DNA and Metroids are seen while you play. false: they aren't.\n"
     "hud = true\n"
     "# false: these as the 3DS draws them, all in the upper left corner. true: the new ones, drawn by this program; [new_hud] says how they look.\n"
-    "new_hud = false\n";
+    "new_hud = false\n"
+    "# true: drawn sharper than on the 3DS, each kind of surface gets a small program of its own on the graphics card, which is much faster. They are made while you play. false: one program draws them all.\n"
+    "own_programs = true\n";
 constexpr const char* kNewHudTable = "new_hud";
 constexpr const char* kNewHudSection =
     "\n"
@@ -625,7 +627,7 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems, 
             const bool small = table == kMapTable && read.name == kSmall;
             const SoundSetting* const sound = sound_named(table, read.name);
             const ViewSetting* const view = view_named(table, read.name);
-            bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "wide" ? &settings.view.wide : read.name == "hud" ? &settings.view.hud : read.name == "new_hud" ? &settings.view.new_hud : nullptr;
+            bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "wide" ? &settings.view.wide : read.name == "hud" ? &settings.view.hud : read.name == "new_hud" ? &settings.view.new_hud : read.name == "own_programs" ? &settings.view.own_programs : nullptr;
             bool* const hud_moves = table == kNewHudTable && read.name == "motion" ? &settings.new_hud.motion : nullptr;
             const auto* const hud_number = std::ranges::find_if(kNewHudNumbers, [&](const auto& each) { return table == kNewHudTable && read.name == each.name; });
             const auto* const hud_color = std::ranges::find_if(kNewHudColors, [&](const auto& each) { return table == kNewHudTable && read.name == each.name; });

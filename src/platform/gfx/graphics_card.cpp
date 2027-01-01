@@ -50,7 +50,11 @@ Image Image::upright() const {
 
 std::unique_ptr<GraphicsCard> GraphicsCard::open(Failure* failure, bool debug) {
     std::unique_ptr<GraphicsCard> card(new GraphicsCard);
-    card->device_ = SDL_CreateGPUDevice(kShaderFormats, debug, nullptr);
+    card->device_ = SDL_CreateGPUDevice(kShaderFormats | SDL_GPU_SHADERFORMAT_DXBC, debug, nullptr);   // the last for own_programs.h alone
+    if (card->device_ && !(SDL_GetGPUShaderFormats(card->device_) & kShaderFormats)) {   // a Direct3D 12 too old for ours
+        SDL_DestroyGPUDevice(card->device_);
+        card->device_ = SDL_CreateGPUDevice(kShaderFormats, debug, nullptr);
+    }
     if (!card->device_)
         card->fail("no graphics device");
     else if (card->start())
@@ -109,7 +113,11 @@ bool GraphicsCard::start() {
 GraphicsCard::~GraphicsCard() {
     if (!device_)
         return;
+    if (own_)
+        own_->end();
     finish();
+    for (SDL_GPUGraphicsPipeline* const p : own_ ? own_->all() : std::vector<SDL_GPUGraphicsPipeline*>())
+        SDL_ReleaseGPUGraphicsPipeline(device_, p);
     for (SDL_GPUGraphicsPipeline* const p : pipelines_)
         SDL_ReleaseGPUGraphicsPipeline(device_, p);
     for (const LookKept& l : looks_)
@@ -381,27 +389,7 @@ SDL_GPUGraphicsPipeline* GraphicsCard::pipeline(const Way& way) {
     for (size_t i = 0; i < ways_.size(); ++i)
         if (ways_[i].program == way.program && ways_[i].by_distance == way.by_distance && ways_[i].rules == way.rules)
             return pipelines_[i];
-    const SDL_GPUVertexBufferDescription buffer = {0, sizeof(ShaderVertex), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0};
-    SDL_GPUVertexAttribute inputs[kProgramInputs];
-    for (uint32_t i = 0; i < kProgramInputs; ++i)
-        inputs[i] = {i, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, i * uint32_t(sizeof ShaderVertex::inputs[0])};
-    SDL_GPUColorTargetDescription target = {};
-    target.format = kColorFormat;
-    target.blend_state = way.rules.blend;
-    SDL_GPUGraphicsPipelineCreateInfo p = {};
-    p.vertex_shader = programs_[size_t(way.program)];
-    p.fragment_shader = way.by_distance ? color_by_distance_ : color_;
-    p.vertex_input_state = {&buffer, 1, inputs, kProgramInputs};
-    p.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
-    p.rasterizer_state.enable_depth_clip = true;
-    p.rasterizer_state.cull_mode = way.rules.cull;
-    p.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
-    p.depth_stencil_state = way.rules.depth_stencil;
-    p.target_info.color_target_descriptions = &target;
-    p.target_info.num_color_targets = 1;
-    p.target_info.has_depth_stencil_target = true;
-    p.target_info.depth_stencil_format = depth_format_;
-    SDL_GPUGraphicsPipeline* const pipe = SDL_CreateGPUGraphicsPipeline(device_, &p);
+    SDL_GPUGraphicsPipeline* const pipe = make_pipeline(device_, way, {programs_[size_t(way.program)], way.by_distance ? color_by_distance_ : color_, kColorFormat, depth_format_});
     if (!pipe) {
         fail("a way of drawing could not be made");
         return nullptr;
@@ -411,6 +399,22 @@ SDL_GPUGraphicsPipeline* GraphicsCard::pipeline(const Way& way) {
     ways_.push_back(way);
     pipelines_.push_back(pipe);
     return pipe;
+}
+
+void GraphicsCard::draw_with_own_programs(bool on) {
+    uses_own_ = on;
+    if (!on || own_)
+        return;
+    std::string why_not;
+    std::unique_ptr<ProgramMaker> maker = program_maker(device_, programs_, kColorFormat, depth_format_, &why_not);
+    const bool is_there = maker != nullptr;
+    own_ = std::make_unique<OwnPrograms>(std::move(maker));
+    own_->on_failure = [this](const std::string& why) {
+        if (on_no_own_program)
+            on_no_own_program(why);
+    };
+    if (!is_there)
+        own_->on_failure(why_not);
 }
 
 SDL_GPUSampler* GraphicsCard::sampler(const Look& look) {
@@ -486,7 +490,10 @@ bool GraphicsCard::draw(Picture in, const ShaderDraw& what, const Source (&sourc
             return fail("nothing could be drawn");
         }
     }
-    SDL_GPUGraphicsPipeline* const pipe = pipeline({what.program, what.by_distance, what.rules});
+    const Way way = {what.program, what.by_distance, what.rules};
+    SDL_GPUGraphicsPipeline* pipe = uses_own_ ? own_->find(way, kind_of(what)) : nullptr;
+    if (!pipe)
+        pipe = pipeline(way);
     uint32_t start = 0;
     if (!pipe || !commands() || !upload(what.vertices, &start))
         return false;

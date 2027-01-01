@@ -106,9 +106,9 @@ Between trial_vertex(VertexIn v) {
 
 float4 color_at(Between b, float depth) {
     float4 color = mix_color(b);
-    if (alpha_test.x && !passes(int(round(color.a * 255)), alpha_test.y, alpha_test.z))
+    if (ALPHA_TESTED && !passes(int(round(color.a * 255)), ALPHA_COMPARE, alpha_test.z))
         discard;
-    if (fog_color.w != 0)
+    if (FOG != 0)
         color.rgb = lerp(fog_color.rgb, color.rgb, fog_keeps(depth));
     return color;
 }

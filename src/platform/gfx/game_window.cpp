@@ -202,10 +202,16 @@ void GameWindow::fit_screens() {
     }
     times_ = times;
     renderer_->draw_finer(times);
+    draw_with_own_programs(wants_own_programs_);
+}
+
+void GameWindow::draw_with_own_programs(bool on) {
+    wants_own_programs_ = on;
+    card_->draw_with_own_programs(on && times_ > 1);
 }
 
 void GameWindow::spare_slow_card() {
-    if (wanted_times_ > 0 || times_ == 1 || !slow_card_.see(SDL_GetTicksNS(), card_->is_behind(SlowCard::kLate))) return;
+    if (wanted_times_ > 0 || times_ == 1 || !slow_card_.see(SDL_GetTicksNS(), card_->is_behind(SlowCard::kLate), card_->is_making_programs())) return;
     most_times_ = times_ - 1;
     fit_screens();
     if (on_less_fine) on_less_fine(times_);
