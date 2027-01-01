@@ -117,12 +117,15 @@ void ControlsPage::open_by_itself() {
     bool known = false, fresh = false;
     for (const auto& [guid, name] : unknown_gamepads(&known))
         fresh |= !m_asked.count(guid);
-    if (fresh || (!known && !m_keyboard_asked))
+    if (fresh || (!known && !m_keyboard_asked)) {
+        m_waits_for_gamepad = !fresh;
         m_kit->menu.show();
+    }
 }
 
 // The kit writes the file as it had it, so what is written here goes with its next save, and comes back as the page closes again.
 void ControlsPage::closed() {
+    m_waits_for_gamepad = false;
     bool known = false;
     const auto unknown = unknown_gamepads(&known);
     m_asked.insert(unknown.begin(), unknown.end());
@@ -136,6 +139,8 @@ void ControlsPage::step() {
         m_looked = true;
         open_by_itself();
     }
+    if (m_waits_for_gamepad && SDL_HasGamepad())   // while it asks for keys it hears no gamepad
+        m_kit->menu.hide();
     m_picture = {};
     m_kit->menu.frame();
 }

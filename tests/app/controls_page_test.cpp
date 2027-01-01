@@ -217,6 +217,32 @@ void closed_as_it_is(const std::string& folder, const Strings& strings) {
     CHECK(read_whole_file(folder + "settings.toml", &written) && std::string(written.begin(), written.end()).starts_with(mine + "\n[keyboard]\n"));
 }
 
+// Opened for want of a gamepad it gives way to one that is plugged in, also while it asks for the keys, and that one plays at once. Opened by the player it stays.
+void plugged_in_later(const std::string& folder, const Strings& strings) {
+    for (const bool asking : {false, true}) {
+        std::filesystem::remove(folder + "settings.toml");
+        Program program(folder, strings);
+        program.step();
+        CHECK(program.page->holds_game());
+        if (asking) program.tap(SDL_SCANCODE_RIGHT), program.tap(SDL_SCANCODE_RETURN), program.tap(SDL_SCANCODE_UP);
+        CHECK(program.page->holds_game());
+        MadeUpGamepad pad;
+        program.step();
+        program.step();
+        CHECK(!program.page->holds_game() && program.settings().keys == ControlSettings{}.keys && program.settings().keyboard_in_file);
+        pad.button(program, SDL_GAMEPAD_BUTTON_SOUTH, true);
+        CHECK(program.pad().held == kButtonB);
+        pad.button(program, SDL_GAMEPAD_BUTTON_SOUTH, false);
+    }
+    Program program(folder, strings);
+    program.step();
+    program.open_or_close();
+    const MadeUpGamepad pad;
+    program.step();
+    program.step();
+    CHECK(program.page->holds_game());
+}
+
 // How loud the player wants it: changed in the file while the page is there, which writes the file as it was at its start.
 void loudness_stays(const std::string& folder, const Strings& strings) {
     const std::string file = folder + "settings.toml";
@@ -355,6 +381,7 @@ int main(int count, char** arguments) {
     SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "dummy", SDL_HINT_OVERRIDE);
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0");   // only the made-up gamepads: none of the ones on the desk
     SDL_SetHint(SDL_HINT_JOYSTICK_MFI, "0");
+    SDL_SetHint(SDL_HINT_JOYSTICK_IOKIT, "0");   // the Mac's own, which takes what the two leave
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "RE_KIT_TEST");   // it keeps the page shut
     Strings strings;
@@ -367,6 +394,8 @@ int main(int count, char** arguments) {
     std::filesystem::create_directories(folder);
     const std::string at = folder.string() + "/";
     closed_as_it_is(at, strings);
+    std::filesystem::remove(folder / "settings.toml");
+    plugged_in_later(at, strings);
     std::filesystem::remove(folder / "settings.toml");
     loudness_stays(at, strings);
     std::filesystem::remove(folder / "settings.toml");

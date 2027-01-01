@@ -39,7 +39,7 @@ build/msr_native --dump "/path/to/your dump.3ds"
 
 `--file <name>` also opens one of the game's files by its name and says how long it is.
 
-`--window` runs the game in a window until you close it. Most of what a frame calls isn't ported, so the window stays black for now.
+`--window` runs the game in a window until you close it.
 
 `--frames <count>` runs the main loop that many times, at the game's speed, and ends (docs/main-loop.md). Without `--window` it opens none and draws nothing, unless `--picture <file>` asks for the last
 picture as a PNG file. After drawing, the program says how many pieces it drew and which it left out, and why.
