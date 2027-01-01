@@ -50,6 +50,8 @@ public:
     void draw_touch(const Rect& part, const Rect& to, float seen = 1);
     // For `draw_over`: the part of it that lies over the game's picture, which is in the window's middle.
     void draw_picture(const WindowPicture& picture);
+    // For `draw_over`: the picture as a texture for the draws there, its rows from the top, sent to the card only as its serial changes. What their TextureUnit has as `texels`; null: it can't be had.
+    const void* keep_texture(const WindowPicture& picture);
     SDL_Window* window() const { return window_; }   // null when none is shown
     void show();   // what the game drew last. With `vsync` it may wait for the screen's refresh
     // Of the screen the window is on. 0 without `vsync` or a window.
@@ -72,8 +74,12 @@ private:
     std::unique_ptr<GraphicsCard> card_;
     std::unique_ptr<SettingsRenderer> renderer_, together_;
     GraphicsCard::Picture top_ = -1, touch_ = -1, whole_ = -1;
-    GraphicsCard::Texture over_ = -1;   // draw_picture's
-    uint64_t over_serial_ = 0;
+    struct Kept {
+        GraphicsCard::Texture texture = -1;
+        uint64_t serial = 0;
+    };
+    bool keep(const WindowPicture& picture, Kept* in);
+    Kept over_, lent_;   // draw_picture's, keep_texture's
 };
 
 }  // namespace msr::gfx

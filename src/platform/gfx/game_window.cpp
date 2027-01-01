@@ -145,23 +145,27 @@ void GameWindow::draw_touch(const Rect& part, const Rect& to, float seen) {
     together_->draw(s, {kIndices, 6, false});
 }
 
+bool GameWindow::keep(const WindowPicture& picture, Kept* in) {
+    if (in->texture >= 0 && in->serial == picture.serial) return true;
+    const size_t row = size_t(picture.width) * 4;
+    std::vector<uint8_t> rgba;
+    rgba.reserve(row * size_t(picture.height));
+    for (int y = 0; y < picture.height; ++y) {
+        const uint8_t* const from = picture.pixels + ptrdiff_t(y) * picture.pitch;
+        rgba.insert(rgba.end(), from, from + row);
+    }
+    if (in->texture >= 0) card_->forget_texture(in->texture);
+    in->texture = card_->make_texture(picture.width, picture.height, rgba.data());
+    in->serial = picture.serial;
+    together_->read_as_texture(in, in->texture);
+    return in->texture >= 0;
+}
+
+const void* GameWindow::keep_texture(const WindowPicture& picture) { return keep(picture, &lent_) ? &lent_ : nullptr; }
+
 void GameWindow::draw_picture(const WindowPicture& picture) {
     const Rect seen = fitted(first_.width, first_.height, picture.width, picture.height);
-    if (seen.width < 1 || seen.height < 1) return;
-    if (over_ < 0 || over_serial_ != picture.serial) {
-        const size_t row = size_t(picture.width) * 4;
-        std::vector<uint8_t> rgba;
-        rgba.reserve(row * size_t(picture.height));
-        for (int y = 0; y < picture.height; ++y) {
-            const uint8_t* const from = picture.pixels + ptrdiff_t(y) * picture.pitch;
-            rgba.insert(rgba.end(), from, from + row);
-        }
-        if (over_ >= 0) card_->forget_texture(over_);
-        over_ = card_->make_texture(picture.width, picture.height, rgba.data());
-        over_serial_ = picture.serial;
-        together_->read_as_texture(&over_, over_);
-        if (over_ < 0) return;
-    }
+    if (seen.width < 1 || seen.height < 1 || !keep(picture, &over_)) return;
     const float left = float(seen.x) / float(picture.width), right = float(seen.x + seen.width) / float(picture.width);
     const float top = float(seen.y) / float(picture.height), bottom = float(seen.y + seen.height) / float(picture.height);   // its first row is the uppermost
     const Corner upright[4] = {{{-1, 1}, {left, top}}, {{-1, -1}, {left, bottom}}, {{1, 1}, {right, top}}, {{1, -1}, {right, bottom}}};
