@@ -13,7 +13,7 @@ From "New game" at the title to the credits and back to the title, by a gamepad'
 
 ## On one version
 
-Played again on 2027-01-01, each piece from the save it began with then, all on one state of the program (8d81d1df).
+Played again on 2027-01-01, each piece from the save it began with then, and every one won. The known buttons were tried on 8d81d1df. So were the 13 pieces won first: 1, 13, 23, 25, 26, 29, 38, 41, 43, 48 and 53 to 55. The other 41 were won on dfec129b, and the 13 were played there once more with the buttons that had won them: each ended in the same step and with the same time. So the whole game was won on dfec129b.
 
 **With the known buttons alone** no piece ends exactly as noted, and that is no fault. The buttons were found step by step, so the first creature that walks elsewhere spoils them. All 54 ran to their last button: none stopped or crashed, nobody fell out of a level, and memory stayed at 0.12 GB. On the older states the same buttons still end as noted, in 52 of 54 pieces. What makes the difference:
 
@@ -22,29 +22,70 @@ Played again on 2027-01-01, each piece from the save it began with then, all on 
 - **The platform of a save station** is down at once after "Continue", 14 units, as the original has it ([smart-objects.md](smart-objects.md)).
 - **The Queen's mouth:** once Samus has struck back a bite, the Grapple Beam is in her hand at once, as in the original ([grapple-beam.md](grapple-beam.md)). So the pull begins 17 steps earlier. With only that taken back, the fight goes on as noted for 892 steps more.
 
-**By what she sees** the start and every turning point were won again. A program goes the known way from one quiet moment to the next. Where a creature stands elsewhere it waits, shoots it, or looks for the way anew. It fights the Metroids by where they are and not by the step.
+**By what she sees** 52 of the 54 pieces were won again, the other two with the known buttons and the rules for the last fights. A program goes the known way from one quiet moment to the next. Where a creature stands elsewhere it waits, shoots it, or looks for the way anew. It fights the Metroids by where they are and not by the step. Each piece ends at the same save station as before, with the same things found and as many Metroids left. What differs by chance is her energy, her missiles and when a gift bag comes.
 
 | piece | what | first step that differs | won by | energy at the end |
 |---|---|---|---|---|
 | 1 | the surface, the first Alpha, Area 1 and its seal | 1,859 | sight | 179 of 199 |
+| 2 | a stronger Alpha, the Lightning Armor | 3,516 | sight | 26 of 199 |
+| 3 | an Alpha | 1,575 | sight | 199 of 199 |
+| 4 | a stronger Alpha | 3,638 | sight | 199 of 199 |
+| 5 | an Alpha | 1,908 | sight | 170 of 199 |
+| 6 | a Gamma, the Wave Beam, the High Jump Boots, the Varia Suit | 3,561 | sight | 37 of 199 |
+| 7 | back up through Area 2 | 1,896 | sight | 70 of 199 |
+| 8 | the Spring Ball | 1,583 | sight | 46 of 199 |
+| 9 | on through Area 2 | 2,212 | sight | 199 of 199 |
+| 10 | an Alpha | 1,571 | sight | 199 of 199 |
+| 11 | an Alpha and a stronger one | 1,571 | sight | 92 of 199 |
+| 12 | down to the seal of Area 2 | 1,787 | sight | 123 of 199 |
 | 13 | the seal of Area 2 | 1,541 | sight | 146 of 199 |
+| 14 | a stronger Alpha and a Gamma, the Beam Burst, the Grapple Beam | 1,913 | sight | 199 of 199 |
+| 15 | a stronger Alpha, a missile tank | 2,701 | sight | 143 of 199 |
+| 16 | a stronger Gamma | 2,275 | sight | 199 of 199 |
+| 17 | on through Area 3 | 1,708 | sight | 32 of 199 |
+| 18 | a stronger Gamma | 2,055 | sight | 199 of 199 |
+| 19 | a Gamma | 2,418 | sight | 132 of 199 |
+| 20 | on through Area 3 | 2,085 | sight | 152 of 199 |
+| 21 | three Metroids, Alpha and Gamma | 1,878 | sight | 160 of 199 |
+| 22 | a Gamma | 1,528 | sight | 120 of 199 |
 | 23 | the seal of Area 3 | 3,589 | sight | 110 of 199 |
+| 24 | a Gamma, the Spazer Beam | 1,519 | sight | 199 of 199 |
 | 25 | the first seal of Area 4, an energy tank | 1,878 | sight | 112 of 299 |
 | 26 | the Diggernaut's chase, the Space Jump | 3,780 | sight | 48 of 299 |
-| 29 | a Gamma, the second seal of Area 4 | 2,205 | sight | 95 of 299 |
+| 27 | a stronger Gamma, the Super Missile | 1,541 | sight | 224 of 299 |
+| 28 | a Zeta | 1,874 | sight | 85 of 299 |
+| 29 | a stronger Alpha, the second seal of Area 4 | 2,205 | sight | 95 of 299 |
+| 30 | a stronger Alpha, the Phase Drift | 2,039 | sight | 211 of 299 |
+| 31 | the Plasma Beam | 2,440 | sight | 184 of 299 |
+| 32 | a stronger Gamma | 1,447 | sight | 299 of 299 |
+| 33 | a Gamma and a stronger one, the Gravity Suit | 1,568 | sight | 299 of 299 |
+| 34 | a Zeta, the Screw Attack | 2,133 | sight | 299 of 299 |
+| 35 | a stronger Zeta | 1,910 | sight | 299 of 299 |
+| 36 | a missile tank | 2,113 | sight | 172 of 299 |
+| 37 | a stronger Gamma | 1,961 | sight | 299 of 299 |
 | 38 | the seal of Area 6 | 3,429 | sight | 54 of 299 |
+| 39 | on through Area 7 | 1,507 | sight | 144 of 299 |
+| 40 | a Zeta | 1,463 | sight | 299 of 299 |
 | 41 | the first Omega, both seals of Area 7 | 1,402 | sight | 299 of 299 |
+| 42 | on through Area 7 | 1,831 | sight | 279 of 299 |
 | 43 | the Diggernaut, the Power Bomb | 2,027 | sight | 299 of 299 |
+| 44 | into Area 9 | 1,685 | sight | 198 of 299 |
+| 45 | an Omega | 1,920 | sight | 222 of 299 |
+| 46 | an Omega | 1,630 | sight | 254 of 299 |
+| 47 | a stronger Omega | 1,910 | sight | 206 of 299 |
 | 48 | the seal of Area 9, down to Area 10 | 1,593 | sight | 296 of 299 |
+| 50 | down through Area 10 | 1,899 | sight | 299 of 299 |
+| 51 | up through Area 10 | 2,646 | sight | 159 of 299 |
+| 52 | the ten larvae | 4,248 | sight | 299 of 299 |
 | 53 | the Queen, the Baby | 3,907 | the known buttons and rules | 299 of 299 |
 | 54 | the way to the surface | 2,651 | sight | 299 of 299 |
 | 55 | Ridley, the credits, the title | 2,621 | the known buttons and rules | 249 of 299 |
 
-Piece 26 is the one with the four moheeks on the way. A still picture of every thousandth step of these pieces was looked through: no black part, no creature missing, no camera left behind. The few dark ones are doors and cuts between scenes.
+Piece 26 is the one with the four moheeks on the way. There is no piece 49.
 
-Two sounds are asked for that the cartridge doesn't have, the third cry of a hurt Ramulken and the third voice of a Glowfly (`ramulken_pain_03`, `glowfly_voice_03`). The creatures' own scripts name them, and the first two of each are there.
+A still picture of every thousandth step of all 54 was looked through: no part missing from a room, no creature missing, no camera left behind. The dark ones are doors, rides and cuts between scenes. The stills have the world and the upper screen, not what ours shows of the touch screen. In these runs every tenth step was drawn, and no way of drawing came late.
 
-The other 41 pieces were not won again on this version.
+Two sounds are asked for that the cartridge doesn't have, the third cry of a hurt Ramulken and the third voice of a Glowfly (`ramulken_pain_03`, `glowfly_voice_03`). The creatures' own scripts (`ramulken.lc`, `glowfly.lc`) draw a number from 1 to 3 and put it into the name, but the cartridge holds only the first two of each, and the creatures' own files list only those. So one time in three nothing is heard, as in the original.
 
 ## What she had, and when
 
@@ -113,6 +154,7 @@ They were won by playing (`play`), one for every half hour: nine in the whole ga
 ## Not checked
 
 - A person's hands on a real controller, and how hard it is.
-- The whole game with one and the same state of the program: 13 of the 54 pieces were won again on one.
+- One game from the start to the end without a break: each piece begins from the save of the first time and not from the one that the piece before it made.
+- What came after dfec129b, as the attacks that an Omega, a Zeta and Ridley choose anew.
 - A hundred percent, and the corners that this way leaves out.
 - Hard Mode and Fusion Mode.
