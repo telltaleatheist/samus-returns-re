@@ -9514,8 +9514,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030FCD0	572	76		422	bosses	high	file 422: reads its variable 0072C6E0	src/game/world/gamma_ai.cpp CGammaAIComponent::thaw		
 0030FF0C	1576	104		422	bosses	high	file 422: between 0030FCD0 and 00310534	src/game/world/gamma_valve.cpp CGammaAIComponent::went_in	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 00310534	68	4	create	422	bosses	high	class 00785828: create	src/game/world/gamma_ai.cpp CGammaAIComponent::s_class	registrations	
-00310578	644	24		422	bosses	high	file 422: reads its variable 0072C6D0	src/game/world/gamma_ai.cpp CGammaAIComponent::step_ice		
-003107FC	1148	84		422	bosses	high	file 422: reads its variable 00785848	src/game/world/gamma_ai.cpp CGammaAIComponent::freeze		
+00310578	644	24		422	bosses	high	file 422: reads its variable 0072C6D0	src/game/world/gamma_ai.cpp CGammaAIComponent::step_ice	gamma_ai gamma_in_play	
+003107FC	1148	84		422	bosses	high	file 422: reads its variable 00785848	src/game/world/gamma_ai.cpp CGammaAIComponent::freeze	gamma_ai gamma_in_play	
 00310C78	84	4		422	bosses	high	file 422: between 003107FC and 00310CCC	src/game/world/gamma_ai.cpp CGammaAIComponent::attack_begun	gamma_attacks gamma_attacks_in_play	
 00310CCC	852	16		422	bosses	high	file 422: reads its variable 0072C694	src/game/world/gamma_valve.cpp CGammaAIComponent::choose_valve	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 00311020	72	4		422	bosses	high	file 422: between 00310CCC and 00311130			
@@ -10069,7 +10069,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00336DF4	684	68		722	bosses	high	file 722: between 00336DBC and 003370B4	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::come_nearer	metroid_camera metroid_camera_real samus_in_play	
 003370A0	8			722	bosses	high	file 722: between 00336DBC and 003370B4	src/game/camera/metroid_camera.h lift	metroid_camera metroid_camera_real samus_in_play	
 003370A8	12			722	bosses	high	file 722: between 00336DBC and 003370B4	src/game/camera/metroid_camera.h take_lift	metroid_camera metroid_camera_real samus_in_play	
-003370B4	104	8		722	bosses	high	file 722: reads its variable 007912B4			
+003370B4	104	8		722	bosses	high	file 722: reads its variable 007912B4	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::changes_region_fast	metroid_camera metroid_camera_real	
 0033711C	12	4		722	bosses	high	file 722: between 003370B4 and 00337158	src/game/camera/metroid_camera.h most_lift	metroid_camera metroid_camera_real samus_in_play	
 00337128	48			722	bosses	high	file 722: between 003370B4 and 00337158	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::be_there	metroid_camera metroid_camera_real samus_in_play	
 00337158	4			722	bosses	high	class 007912B4: vtable			

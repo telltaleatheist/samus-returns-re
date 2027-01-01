@@ -71,7 +71,7 @@ of its creatures died. As the level begins it reads them (0x388D04, 0x387FE0): i
 - One with an AI part that isn't ported tells its point of its death as if it had none ([ai.md](ai.md)).
 - What a Metroid's point notes on the blackboard (in 0x38A35C). The groups of fights that go from cave to cave have a page of their own, [arenas.md](arenas.md). The scenario's list of points that
   have something to make (its +0x2BC).
-- That a point counts as having made none, not one less, when a creature is taken away while the byte +0x154 of the game object is set (in 0x387E98).
+- That a point counts as having made none, not one less, when a creature is taken away while the byte +0x154 of the game object is set (in 0x387E98). Nothing sets it ([checkpoints.md](checkpoints.md), "What isn't ported").
 - Nothing on the cartridge's lists uses these: a function that is asked before a creature is made (0x20F41C, 0x216E68), and nine functions that a group can call (0x203D84), which
   `OnEnable` and eight more names give it. Who else hears of a group (0x213FA4, 0x272C50, `AddTriggeredAction`): not looked into.
 

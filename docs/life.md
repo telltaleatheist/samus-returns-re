@@ -116,7 +116,7 @@ hazard, nor where it is hot unless she has the Varia Suit ([gift-bags.md](gift-b
 **Not ported of her part**, by what it does:
 
 - Of her death: an action that the hit names for it (its +0x5C; nothing ported
-  sets it), the level's `OnPlayerDeadControl` while the game's +0x154 is set (what sets it: not checked), and two lists for other bosses that are emptied (0x3A3984, [checkpoints.md](checkpoints.md), "Before a boss").
+  sets it), the level's `OnPlayerDeadControl` while the game's +0x154 is set (nothing sets it: [checkpoints.md](checkpoints.md), "What isn't ported"), and two lists for other bosses that are emptied (0x3A3984, [checkpoints.md](checkpoints.md), "Before a boss").
 - Who else is told of her life (the game's +0x16B0). Of hits nobody is: I found no code that puts itself on that list (+0x174C).
 
 ## What isn't ported

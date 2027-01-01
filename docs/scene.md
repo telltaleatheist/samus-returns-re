@@ -146,7 +146,9 @@ In play METROID has the camera (`metroid_camera.cpp`, class 0x7912B4). The game'
 - **At once** (0x33715C): in its first step, when the region changes in its first two, and in the three steps after a level's start (0x14B090).
 - **An action can say** that all this stays out ("Ignore Metroid Camera Offsets"), or that she counts as standing at depth 0 ("Force Camera Detph Entity Position Zero", 0x2E9D80).
 
-**Not ported:** following the ball (0x336A3C to 0x336B04, 0x336C08, 0x3362B4), with the region that changes fast behind it (0x3370B4).
+- **The ball** (0x336A3C to 0x336C54): the followed place is its own, not 28 lower. It looks ahead by the ball's speed alone: across half as far as with a running Samus, up to 225; down while it falls, half as far as with her; never up.
+- **The ball by the Spider Boost:** it looks ahead to all sides, 270 at a speed of 4,000, at once in the first step, and after that it goes there at 50 where it else goes at 3 across and 20 up; as the flight ends that is 0 at once. Meanwhile another region is there fast too (0x3370B4).
+- **From Samus to the ball and back** the followed height goes slowly at first: a tenth of its speed after she became the ball, a twentieth after she stood up again.
 **How far up or down she aims** is asked of her upper half's node, whose choice of an animation says it ([movement.md](movement.md), "Where she aims").
 
 **Not ported:** what the other controllers do of their own, so all but METROID, BOSS, ADN, ANIMATED, SYNCRONIZEDBLOCK, MELEE, MANICMINERBOTSTUN ([diggernaut.md](diggernaut.md), "The ring's camera") and death move as the class they share does (0x6CBC30), and the log says so when one is

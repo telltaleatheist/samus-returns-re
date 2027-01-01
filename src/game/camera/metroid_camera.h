@@ -1,4 +1,4 @@
-// The controller METROID, which has the camera in play: it follows Samus, looks ahead of her where she faces and goes, and keeps to the level's regions.
+// The controller METROID, which has the camera in play: it follows Samus or the ball, looks ahead where she faces and goes, and keeps to the level's regions.
 // docs/scene.md, "How it follows Samus".
 #pragma once
 #include <cfloat>
@@ -9,9 +9,9 @@
 namespace msr::game {
 
 class CEntity;
+class CMorphBallMovement;
 
-// vtable 0x006D1FD4. Left out, as what they ask isn't ported: following the ball (0x00336A3C to 0x00336B04, 0x00336C08), of which it is asked too whether
-// the region changes fast (0x003370B4).
+// vtable 0x006D1FD4
 class CMetroidCameraCtrl : public CCameraBoundaryCtrl {
  public:
     static constexpr uint32_t k3dsSize = 0x1C4;
@@ -34,6 +34,7 @@ class CMetroidCameraCtrl : public CCameraBoundaryCtrl {
     float lift() const override { return m_ahead.lift; }                   // @ 0x003370A0
     void take_lift(float to, float now) override { m_lift_room = to, m_ahead.lift = now; }          // @ 0x003370A8
     float most_lift() const override { return kMostLift; }           // @ 0x0033711C
+    bool changes_region_fast() const override;                       // while the ball flies by the Spider Boost. @ 0x003370B4
 
     void jump_next() override { m_jumps_next = true; }               // @ 0x00337338
 
@@ -68,7 +69,8 @@ class CMetroidCameraCtrl : public CCameraBoundaryCtrl {
     float m_wants_up_speed = 20.0f;          // +0x1A4
     float m_height_speed = 1.0f;             // +0x1A8, of the followed place
     float m_wants_height_speed = 1.0f;       // +0x1AC
-    // +0x1B0 not kept, 2 bytes: whether it followed the ball, and that one rolled fast
+    bool m_followed_flight = false;          // +0x1B0, the last time it looked: of the ball by the Spider Boost
+    bool m_followed_ball = false;            // +0x1B1, the last time it looked
     int32_t m_steps_to_jump = 0;             // +0x1B4, in which it is at once where it wants to be if the region changes
     bool m_jumps_next = true;                // +0x1B8; so it does in the first step, and as a hold begins
     int32_t m_steps_at_once = 0;             // +0x1BC
@@ -76,6 +78,7 @@ class CMetroidCameraCtrl : public CCameraBoundaryCtrl {
 
  private:
     float ahead_of(CEntity& samus, float faces, bool hangs) const;   // where she faces, across
+    void look_ahead_of(const CMorphBallMovement& ball, float across, float up);   // in 0x00336430, from 0x00336A3C on
     void jump_there();
 };
 

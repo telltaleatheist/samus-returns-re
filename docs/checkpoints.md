@@ -89,9 +89,8 @@ The object also keeps **the doors of a room that are shut until all in it are de
 - **What a checkpoint doesn't keep yet:** the line of text that a save is shown with (0x1A4F4C).
 - **Triggers** that were turned off by going off are on again. Whether the original's board keeps any of that: not checked.
 - That a level's `GetOnDeathOverrides` can lead to the main menu. All 17 levels' scripts say no to that.
-- **Back on the spot**, without a level loaded: the game does that while its +0x154 is set.
+- **Back on the spot**, without a level loaded: the game does that while its +0x154 is set, and no code sets it. It is the +0x54 of the player's info, which only its constructor writes (0x115BE4), and off; the names that scripts have for that object (0x2532A0) don't lead to it. Searched: every store at +0x154, and at +0x54 of what is made from the game object.
 
 ## Open
 
-- What sets the game's +0x154. Not checked.
 - What 0x4714E0 asks for, which looks like a question too. Not checked.

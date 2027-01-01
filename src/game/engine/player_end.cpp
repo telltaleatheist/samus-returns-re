@@ -197,7 +197,7 @@ void IngameMode::step_end(float delta) {
     if (CEntity* const third = lists.m_third_player.get()) third->step(lists, delta);
 }
 
-// Left out: a room that brings her back on the spot (the game's +0x154), and that a level's "GetOnDeathOverrides" may lead to the main menu: none of the cartridge's says so.
+// Left out: that she comes back on the spot (the game's +0x154, which nothing sets: world/player_info.h), and that a level's "GetOnDeathOverrides" may lead to the main menu: none of the cartridge's says so.
 void IngameMode::go_on() {
     const EntityHandle player = game_entities().m_player;
     tell_renderer_of_menu(false);

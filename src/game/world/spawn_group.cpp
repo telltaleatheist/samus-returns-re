@@ -165,8 +165,8 @@ void CSpawnGroupComponent::player_is(bool inside) {
     if (is_any_time(m_pause)) m_left_at = game_entities().game_time();
 }
 
-// One that lives doesn't count as made any more, so there may be another in its place. Left out: that its point has then made none at all, while the byte +0x154
-// of the game object is set.
+// One that lives doesn't count as made any more, so there may be another in its place. Left out: that its point has then made none at all while the byte +0x154
+// of the game object is set, which nothing does (player_info.h).
 // FIX (A): the original writes through null when what has its point's name isn't a spawn point.
 void CSpawnGroupComponent::take_away(CEntity& creature) {
     const CLifeComponent* const life = life_of(creature);

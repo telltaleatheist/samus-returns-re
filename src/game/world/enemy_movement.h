@@ -23,7 +23,7 @@ class StepListener {
     virtual void stepped(How how) = 0;
 };
 
-// vtable 0x006CD730. Left out: that the ground it stands on knows of it (+0x1F4, 0x002B9584).
+// vtable 0x006CD730. Left out: that the ground it stands on tells it of a change (+0x1F4, 0x002B9584): in each step it looks for it anyway. docs/enemy-movement.md
 class CEnemyMovement : public CCharacterMovement,    // +0x00
                        public ActionEndListener {    // +0x3CC
  public:

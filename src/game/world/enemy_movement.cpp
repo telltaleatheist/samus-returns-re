@@ -147,7 +147,6 @@ void CEnemyMovement::renew() {
     since_turn = seconds_flying = seconds_not_flying = 0;
 }
 
-// Left out: the ground under it no longer tells it anything (its +0xD8, a list in that).
 void CEnemyMovement::put_away() { change_state(State::kIdle); }
 
 void CEnemyMovement::change_state(State to) {

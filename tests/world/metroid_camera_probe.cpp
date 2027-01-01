@@ -23,6 +23,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/actor_actions.h"
 #include "game/world/animation_component.h"
+#include "game/world/ball_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
@@ -65,6 +66,8 @@ int main() {
     CEntity player;
     CSamusMovement movement;
     movement.entity = &player;
+    CMorphBallMovement ball;
+    ball.entity = &player;
     CCharClassComponent aim_settings;
     aim_settings.name = StringId("AIM");
     const AnimationTreeFile file{StringId("made up")};
@@ -137,11 +140,15 @@ int main() {
         aim.m_state = static_cast<AimState>(whole());
         one->m_level_camera = whole() ? ObjectRef(&shown) : ObjectRef();
         set_system_tick(whole());
+        const auto way = whole();
+        ball.real_speed = movement.real_speed, ball.in_air = movement.in_air, ball.moves_as = BallWay(way);
+        player.ways[size_t(Way::kMovement)] = way ? static_cast<CComponent*>(&ball) : &movement;
         switch (whole()) {
             case 1: one->begin(camera); break;
             case 2: one->end(); break;
             case 3: one->follow_at_once(); break;
             case 4: one->m_jumps_next = true; break;   // 0x00337338
+            case 5: one->start_over(); break;
             default: break;
         }
         if (one->m_camera) one->step(delta);
@@ -156,7 +163,7 @@ int main() {
         int region = -1;
         for (size_t i = 0; i < shapes->m_cameras.size(); ++i)
             if (shapes->m_cameras[i].m_collider.get() == part->m_region.get()) region = int(i);
-        std::printf("%s%d %d %d %d %d %d %d %d %d\n", said.c_str(), one->m_was_held, one->m_region_changed, one->m_change_waits, one->m_holds_x, one->m_holds_y, one->m_steps_to_jump,
+        std::printf("%s%d %d %d %d %d %d %d %d %d %d %d\n", said.c_str(), one->m_followed_flight, one->m_followed_ball, one->m_was_held, one->m_region_changed, one->m_change_waits, one->m_holds_x, one->m_holds_y, one->m_steps_to_jump,
                     one->m_jumps_next, one->m_steps_at_once, region);
         std::fflush(stdout);
     }

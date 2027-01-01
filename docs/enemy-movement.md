@@ -111,7 +111,7 @@ Or it hangs on another entity, so far from it (0x2B6E00), and goes where that on
 
 ## Not ported yet
 
-- That the ground knows of who stands on it (0x2B9584).
+- That the ground tells who stands on it that it has changed (0x2B9584, 0x5E3BAC), upon which that one looks for its ground at once (0x2B9820). It does so in each step that it moves too (0x2BC08C), so when a block under it breaks it falls one step sooner at most.
 - With +0x3DC it goes on in another direction once at least. Samus's electric blow sets it as it pushes ([melee.md](melee.md)), and it is over with the step.
 
 ## Tests

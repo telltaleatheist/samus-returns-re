@@ -16,6 +16,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/ball_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/interpolation_component.h"
@@ -40,7 +41,17 @@ uint8_t aims(const CEntity& samus) {
     return node ? node->m_aims : uint8_t(kAimNone);
 }
 
+float within(float x, float least, float most) { return x <= least ? least : !(x >= most) ? x : most; }
+
+const CMorphBallMovement* ball_of(const CEntity* player) { return player ? dynamic_cast<const CMorphBallMovement*>(player->way(Way::kMovement)) : nullptr; }
+
 float side(float angle) { return angle > 0 ? kFaces : angle < 0 ? -kFaces : 0.0f; }
+
+// The ball's own place, and a little under Samus's.
+Vector3 place_to_follow(const CEntity& player) {
+    const Vector3 at = ball_of(&player) ? player.place.place() : seen_place(player);
+    return {at.x, ball_of(&player) ? at.y : canonical(at.y + kMiddle), 0};
+}
 
 }  // namespace
 
@@ -71,11 +82,11 @@ void CMetroidCameraCtrl::start_over() {
     m_across_speed = m_wants_across_speed = 3.0f;
     m_up_speed = m_wants_up_speed = 20.0f;
     m_height_speed = m_wants_height_speed = 1.0f;
+    m_followed_flight = m_followed_ball = false;
     m_steps_to_jump = 0;
     const CEntity* const player = game_entities().m_player.get();
     if (!player) return;
-    const Vector3 at = seen_place(*player);
-    m_followed = m_wants_to_follow = {at.x, canonical(at.y + kMiddle), 0};
+    m_followed = m_wants_to_follow = place_to_follow(*player);
 }
 
 void CMetroidCameraCtrl::follow_at_once() {
@@ -126,8 +137,7 @@ void CMetroidCameraCtrl::look_for() {
     if (player) {
         const auto* const movement = dynamic_cast<const CMovementComponent*>(player->way(game::Way::kMovement));
         const auto* const samus = dynamic_cast<const CSamusMovement*>(movement);
-        const Vector3 at = seen_place(*player);
-        m_wants_to_follow = {at.x, canonical(at.y + kMiddle), 0};
+        m_wants_to_follow = place_to_follow(*player);
         if (action_has(*player, "Ignore Metroid Camera Offsets")) {
             m_wants_ahead = {};
         } else {
@@ -165,9 +175,45 @@ void CMetroidCameraCtrl::look_for() {
             }
             if (!in_air) m_wants_ahead.y = 0;
             m_wants_across_speed = 3.0f;
+            if (const CMorphBallMovement* const ball = ball_of(player)) {
+                look_ahead_of(*ball, across, up);
+            } else {
+                if (m_followed_ball) m_height_speed = 0.05f;
+                m_followed_flight = m_followed_ball = false;
+            }
         }
     }
     m_wanted.depth = wanted_depth();
+}
+
+// By its speed alone: half as far as Samus, and only down. By the Spider Boost far ahead to all sides, from its first step on at once.
+void CMetroidCameraCtrl::look_ahead_of(const CMorphBallMovement& ball, float across, float up) {
+    if (!m_followed_ball) m_height_speed = 0.1f;
+    m_followed_ball = true;
+    m_wants_ahead.lift = kNoLift;
+    if (ball.moves_as == BallWay::kFlies) {
+        constexpr float kFastest = 0x1.098e22p+2f;                   // 4.1493, 4000 of speed
+        const auto ahead = [](float speed) { return canonical(within(speed, -kFastest, kFastest) * 0x1.ed93c4p-3f * 270.5f); };   // 0.241004
+        m_wants_ahead.x = ahead(across), m_wants_ahead.y = ahead(up);
+        if (!m_followed_flight) m_ahead.x = m_wants_ahead.x, m_ahead.y = m_wants_ahead.y;
+        m_followed_flight = true;
+        m_wants_across_speed = m_wants_up_speed = 50.0f;
+        return;
+    }
+    if (m_followed_flight) {
+        m_wants_ahead.x = m_ahead.x = m_wants_ahead.y = m_ahead.y = 0;
+    } else {
+        m_wants_ahead.x = canonical(within(across, -1.0f, 1.0f) * 450.0f * 0.5f);
+        m_wants_ahead.y = canonical(within(up, -1.9f, 0.0f) * 0x1.0d7944p-1f * 180.0f * 0.5f);   // 0.526316
+    }
+    m_followed_flight = false;
+    if (!ball.in_air) m_wants_ahead.y = 0;
+    m_wants_across_speed = 3.0f, m_wants_up_speed = 20.0f;
+}
+
+bool CMetroidCameraCtrl::changes_region_fast() const {
+    const CMorphBallMovement* const ball = ball_of(game_entities().m_player.get());
+    return ball && ball->moves_as == BallWay::kFlies;
 }
 
 void CMetroidCameraCtrl::be_there() {
