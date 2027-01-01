@@ -279,12 +279,12 @@ void CAIComponent::start() {
     m_own->add_states(*m_states, *entity);
 }
 
-// Left out: "PreBeginPlay" and "ConfigureEnemyDef" of its script (0x00203D84).
-// Left out: that its links at +0x800 and +0x808 go into the lists of the object at *0x0076F238.
 void CAIComponent::came_from_point() {
     if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnSpawned");
 }
 
+// Left out: "PreBeginPlay" and "ConfigureEnemyDef" of its script (0x00203D84).
+// Left out: that its links at +0x800 and +0x808 go into the lists of the object at *0x0076F238.
 void CAIComponent::turned_on() {
     if (m_own && !m_own->m_waits_for_turn) return;
     attack_turns().join(*entity);
