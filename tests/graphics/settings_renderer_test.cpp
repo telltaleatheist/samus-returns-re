@@ -541,7 +541,18 @@ void copies_of_the_picture() {
 }
 
 // Drawn so many times as fine it is the same picture: each point's pixels are that point's color at once, and the glow around it is as wide.
+// On a card opened anew: while no window is open, SDL moves pictures in memory at a submit, and draws recorded before it miss them under Vulkan (docs/renderer.md, "On other graphics cards").
 void as_fine_as_asked() {
+    GraphicsCard::Failure failure;
+    const auto own = GraphicsCard::open(&failure, true);
+    CHECK(own != nullptr);
+    if (!own) return;
+    GraphicsCard* const card = own.get();
+    const auto read = [card](GraphicsCard::Picture picture) {
+        Image out;
+        CHECK(card->read(picture, &out));
+        return out;
+    };
     constexpr int kLength = 400, kAcross = SettingsRenderer::kAcross;
     std::vector<uint8_t> texels(64);
     for (uint8_t& each : texels) each = uint8_t(any(8) == 0 ? 160 : any(64));
@@ -593,7 +604,7 @@ void as_fine_as_asked() {
     renderer.draw_in(drawn);
     renderer.draw_finer(kTimes);
     std::vector<uint8_t> stripes(64 * 4);
-    for (int i = 0; i < 64; ++i) stripes[size_t(i * 4)] = 255, stripes[size_t(i * 4 + 3)] = (i & 1 | (i >> 1 & 2) | (i >> 2 & 4)) == 3 ? 240 : 0;
+    for (int i = 0; i < 64; ++i) stripes[size_t(i * 4)] = 255, stripes[size_t(i * 4 + 3)] = ((i & 1) | (i >> 1 & 2) | (i >> 2 & 4)) == 3 ? 240 : 0;
     DrawSettings s = plain_settings(kAcross, kLength);
     s.textures[0] = flat_texture(stripes, kRgba8, 0);
     s.textures[0].wrap_s = s.textures[0].wrap_t = 2;

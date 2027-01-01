@@ -422,7 +422,7 @@ of three sizes. Why isn't known.
 
 ### On other graphics cards
 
-`settings_renderer` on 2027-01-01, with SDL 3.4.12's own release files. It reads 366 pictures back.
+`settings_renderer` on 2027-01-01, with SDL 3.4.12's own release files. It reads 372 pictures back; llvmpipe was last asked when it was 366, without those that are drawn finer.
 
 | System | Through | Card and driver | Checks that fail |
 |---|---|---|---|
@@ -430,11 +430,22 @@ of three sizes. Why isn't known.
 | Windows 11 | Vulkan | the same | none |
 | Linux (Ubuntu 24.04 in WSL) | Vulkan | llvmpipe, Mesa 25.2.8: the processor draws, no card | 40, all of one kind |
 
-- **Direct3D and Vulkan on that card give the same pictures:** 365 to the byte, and in the other one two numbers are apart by 1 of 255.
+- **Direct3D and Vulkan on that card give the same pictures:** 371 to the byte, and in the other one two numbers are apart by 1 of 255.
+- **SDL moves pictures in memory under Vulkan, while no window is open.** When a picture is made, SDL may mark others to be moved, and it moves them as the next work is submitted. What is sent up goes before the draws ("What a step costs"), so
+  the draws are recorded by then and still go to the old place. The picture drawn 8 times as fine came out wrong that way, so that case has a card opened anew, where it is right. With a window open SDL does it only at the end of the work that
+  shows the picture, so the game shouldn't meet it: from reading SDL's source (`VULKAN_Submit`, 3.4.12), not seen with a window.
 - **The 40 are llvmpipe's.** Two of the cases blend between a texture's sizes where the share is log2(1.6), 0.678. It gives 0.64, half of a log2(2.56) taken as a straight line between 2 and 4, and the color is off by 10 of 255.
   The cases whose share is a round number are right there.
 - **Vulkan's validation layer says nothing** about it. It was on under Linux alone, and it does speak up when a wrong viewport is put in. Direct3D's debug layer was on and silent too, but two mistakes put in on purpose didn't
   make it speak, so its silence says nothing.
 - **The middle of a row may lie just between two texels**, and then each card takes the one it likes: llvmpipe another than the NVIDIA card in a quarter of one row. The test reads what it got there instead of working it out.
+
+**How long finer pictures take there.** Made-up draws, each over the whole picture: six with six mixing stages, then the copies and the glow. In ms until the card is done, the middle one of 180 and the 99th of 100:
+
+| n | RTX 3090 Ti, Direct3D 12 | RTX 3090 Ti, Vulkan | M1 Ultra, Metal |
+|---|---|---|---|
+| 1 | 0.6, 0.7 | 0.4, 0.5 | 1.2, 2.0 |
+| 4 | 1.6, 1.8 | 1.4, 1.7 | 6.1, 6.7 |
+| 9 | 6.1, 8.5 | 5.8, 7.1 | 26.1, 28.1 |
 
 **Not checked:** an AMD or an Intel card, a real card under Linux, the game itself on any of these, and the window's own pictures (the swapchain).
