@@ -262,7 +262,7 @@ void Cutscenes::ask_to_skip() {
     tell_of_skip(!m_skips);
 }
 
-// Left out: the rumble that ends (0x00523120), and the voice (0x0037FEE8), as nothing begins one.
+// Left out: that the rumble ends (0x00523120), and the voice (0x0037FEE8): docs/left-out.md.
 void Cutscenes::step_skip(float delta) {
     constexpr float kBlack[3] = {};
     ScreenFade& fade = g_game->m_first_fade;

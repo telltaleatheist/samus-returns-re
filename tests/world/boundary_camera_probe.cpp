@@ -46,6 +46,7 @@ class Given : public CCameraBoundaryCtrl {
     }
     float most_lift() const override { return most; }
     bool changes_region_fast() const override { return fast; }
+    bool eases_push() const override { return eases; }
     bool find_region(const Vector3& place, bool& is_outside) override {
         if (looks) return CCameraBoundaryCtrl::find_region(place, is_outside);
         m_part->m_region = region;
@@ -55,7 +56,7 @@ class Given : public CCameraBoundaryCtrl {
 
     Vector3 target{}, eye{};
     float lift_now = 0, most = 0;
-    bool fast = false, outside = false, changed = false, looks = false;
+    bool fast = false, eases = false, outside = false, changed = false, looks = false;
     Collider* region = nullptr;
     std::string lifts;
 };
@@ -130,6 +131,7 @@ int main() {
         one->m_camera = whole() ? &camera : nullptr;
         whole();                                     // that there is a player
         areas->m_camera_held_in = name(whole());
+        one->eases = whole();
         one->lifts.clear();
         one->aim(delta, jumps);
 
@@ -137,7 +139,7 @@ int main() {
         said.clear();
         say(one->m_seen_field), say(one->m_now.position), say(one->m_now.direction), say(one->m_wanted.position), say(one->m_wanted.direction), say(one->m_interp);
         for (const Vector3& corner : one->m_corners) say(corner);
-        say(one->m_last_wanted), say(one->m_last_push.x, one->m_last_push.y, one->m_push.x, one->m_push.y);
+        say(one->m_last_wanted), say(one->m_last_push.x, one->m_last_push.y, one->m_push.x, one->m_push.y, one->m_last_push_share);
         say(part->m_current_interp, part->m_interp_change, part->m_wait);
         const auto index = [&](const Collider* its) {
             for (size_t i = 0; i < rows.size(); ++i)

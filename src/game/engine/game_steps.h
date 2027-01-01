@@ -42,7 +42,7 @@ void draw_pause_text();                        // 0x0012B860, "PAUSED"
 void step_menus(float delta);                  // 0x00126DE4, once the manager is started (menus/menu_manager.h)
 void step_blocks(float delta);                 // @ 0x001218EC, those of the level that broke: they come back
 void step_1255F8(float delta);                 // the drops
-void step_1211E8(float delta);
+void step_1211E8(float delta);                 // a voice with its text, which nothing begins: docs/left-out.md
 void step_effects();                           // 0x0011483C, those fired once (graphics/shared_effects.h)
 void step_sound_manager(float delta);          // vtable +0x08 of the object at 0x0076F2C8
 void step_sound_player(float delta);           // vtable +0x10 of the object at 0x0076F340

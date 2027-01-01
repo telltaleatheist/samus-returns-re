@@ -35,6 +35,7 @@ class CAnimatedCameraCtrl : public CCameraBoundaryCtrl {
     void look_for() override;                                        // @ 0x00350054
     void look_at_followed(bool jumps) override;                      // @ 0x003509C0
     void step(float delta) override;                                 // @ 0x00350A9C
+    bool eases_push() const override { return true; }                // @ 0x003509B8
     bool is_over() const override { return m_state == kOver; }       // @ 0x0034FFF8
     Ear ear() const override { return m_ear; }                       // @ 0x005B33E4
 

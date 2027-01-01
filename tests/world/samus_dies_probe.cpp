@@ -267,10 +267,11 @@ struct Death {
             if (!hers.is_dead()) return false;
             died = frame;
             std::printf("%u: %s, she dies at %.1f %.1f, \"%s\"\n", frame, name, double(at.x), double(at.y), actions_of(samus).c_str());
-            check(moves.m_moves_as == MovesAs::kDead && hers.m_cannot_be_hurt && hers.m_life == 0, of + "she has no energy, moves as the dead do, and nothing hurts her");
+            check((moves.m_wanted == MovesAs::kDead || moves.m_moves_as == MovesAs::kDead) && hers.m_cannot_be_hurt && hers.m_life == 0, of + "she has no energy, is to move as the dead do, and nothing hurts her");
             check(game.m_board.has_section(section_of_level()), of + "the blackboard has a section for the level");
         }
         const uint32_t since = frame - died;
+        if (since == 1) check(moves.m_moves_as == MovesAs::kDead, of + "from her next step on she moves as the dead do");
         if (since == 2) std::printf("%u: \"%s\"\n", frame, actions_of(samus).c_str()), check(actions_of(samus).find(hers.m_death_action.c_str()) != std::string::npos && !hers.m_death_action.empty(), of + "she plays her end");
         if (!back && this == &watched()) seen.watch(since, samus);
         if (!back) {
@@ -526,7 +527,7 @@ int main(int count, char** given) {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 74;
+    constexpr int kChecks = 76;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

@@ -135,8 +135,7 @@ class Original(beams.Original):
         guest.put(plays + 0x30, self.point_tree)
         guest.put(self.point_entity + 0x194, room(0x40))
         self.states, self.seconds = {}, bits(1 / 30)
-        uc.mem_write(moves + 0x785, b"\0")                          # as at 0x2C83E4, once she has been made
-        guest.put(moves + 0x780, 1)
+        guest.put(moves + 0x780, 1)                                 # as before her first step
         guest.call(0x6A9C94, moves + 0x74C)
         self.classes[self.guns] = GUNS
 

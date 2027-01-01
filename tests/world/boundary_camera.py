@@ -53,7 +53,7 @@ def find_region():
 
 
 OWN = {0x88: number("tx"), 0x8C: number("ty"), 0x90: number("tz"), 0x94: number("ex"), 0x98: number("ey"), 0x9C: number("ez"),
-       0xA0: number("lift"), 0xA4: take_lift, 0xA8: number("most"), 0xAC: lambda: now["fast"], 0xB4: find_region}
+       0xA0: number("lift"), 0xA4: take_lift, 0xA8: number("most"), 0xAC: lambda: now["fast"], 0xB0: lambda: now["eases"], 0xB4: find_region}
 for way, answer in OWN.items():
     guest.CALLED[HOOK + way] = answer
     uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=HOOK + way, end=HOOK + way)
@@ -61,7 +61,7 @@ guest.CALLED[0x2DFA04] = lambda: 0                 # the sub-area that has the r
 uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x2DFA04, end=0x2DFA04)
 # What a step is told: numbers as their bits, and whole numbers.
 FLOATS = ("fx", "fy", "fz", "tx", "ty", "tz", "ex", "ey", "ez", "lift", "most", "py", "tall", "field", "delta")
-WHOLE = ("fast", "region", "outside", "changed", "jumps", "keeps", "stands", "held", "fading", "waits", "camera", "player", "held_in")
+WHOLE = ("fast", "region", "outside", "changed", "jumps", "keeps", "stands", "held", "fading", "waits", "camera", "player", "held_in", "eases")
 
 
 def zeros(size):
@@ -137,7 +137,7 @@ class Original:
         of = lambda way: at["regions"].index(word(word(p + way) + 8)) if word(p + way) and word(word(p + way) + 8) else -1  # noqa: E731
         self.forgot = held != 0 and of(0xC7C) < 0
         waits = word(p + 0xC88)
-        numbers = (*words(c + 0x2C, 1), *words(c + 0x34, 6), *words(c + 0x58, 6), *words(c + 0x98, 1), *words(c + 0x9C, 12), *words(c + 0x12C, 7),
+        numbers = (*words(c + 0x2C, 1), *words(c + 0x34, 6), *words(c + 0x58, 6), *words(c + 0x98, 1), *words(c + 0x9C, 12), *words(c + 0x12C, 7), *words(c + 0x124, 1),
                    *words(p + 0xE8, 1), *words(p + 0xF0, 1), *words(p + 0xC84, 1))
         flags = [*uc.mem_read(c + 0x148, 5), int(waits != 0 and word(waits + 8) == c), at["regions"].index(last) if last else -1, of(0xC7C), of(0xC80)]
         return " ".join([*(f"{x:08x}" for x in numbers), *map(str, flags), *told])
@@ -219,7 +219,8 @@ def walk(rng, file, regions, steps, seen, looks=False):
     place, goal, lift = at_random(regions[region]), at_random(regions[region]), 0
     plain, ez, tall, camera = rng.random() < 0.3, rng.choice((700, 1100, 1500, 2200)), rng.uniform(40, 180), rng.random() < 0.9
     given = dict(fz=0, tx=0, ty=0, tz=0, ex=0, ey=0, ez=ez, lift=0, most=0, py=0, tall=tall, field=45, delta=f32(1 / 30), fast=0, outside=0, changed=0, keeps=1, stands=0, held=0,
-                 fading=0, waits=0, camera=camera, player=1)
+                 fading=0, waits=0, camera=camera, player=1, eases=0)
+    eases = rng.random() < 0.4
     for i in range(steps):
         change = i > 0 and rng.random() < 0.06
         if change:
@@ -233,18 +234,19 @@ def walk(rng, file, regions, steps, seen, looks=False):
             goal = at_random(regions[region])
         if not plain:
             given.update(tx=rng.choice((0, 80, -80)), ex=rng.choice((0, 80, -80)), ty=rng.choice((0, 60)), ey=rng.choice((0, 60)), most=280 * rng.choice((1, 1, 0.1)),
-                         lift=rng.choice((0, rng.uniform(-200, 280), rng.uniform(0, 280), 1e-6)), fast=rng.random() < 0.3)
+                         lift=rng.choice((0, rng.uniform(-200, 280), rng.uniform(0, 280), 1e-6)), fast=rng.random() < 0.3,
+                         eases=rng.random() < (0.9 if eases else 0.1))
         if looks and rng.random() < 0.04:
             held, held_in = not held, a_name()
         result = both.step(**given | dict(fx=place[0], fy=place[1], py=place[1] + rng.choice((0, 0, rng.uniform(-300, 300))), region=region, outside=rng.random() < 0.1, changed=change and rng.random() < 0.7,
                                           jumps=i == 0 or rng.random() < 0.03, keeps=rng.random() < 0.97, stands=rng.random() < 0.02, held=held if looks else rng.random() < 0.1, held_in=held_in,
                                           fading=rng.random() < 0.2, waits=rng.random() < 0.1, field=rng.choice((45, 45, 45, 30)))).split()
-        push, flags = [x != "00000000" for x in result[31:33]], result[36:41]
+        push, flags = [x != "00000000" for x in result[31:33]], result[37:42]
         for name, is_so in (("across", push[0]), ("up or down", push[1]), ("both", all(push)), ("a new region", flags[1] == "1"), ("a wait for it", flags[2] == "1"),
-                            ("x held", flags[3] == "1"), ("y held", flags[4] == "1"), ("lifted", "lift" in result)):
+                            ("x held", flags[3] == "1"), ("y held", flags[4] == "1"), ("lifted", "lift" in result), ("eased", given["eases"] and any(push))):
             seen[name] = seen.get(name, 0) + is_so
         if looks:
-            now_in = int(result[44])
+            now_in = int(result[45])
             for name, is_so in (("into another", now_in != was), ("the one before out of sight", both.original.forgot), ("held", held)):
                 seen[name] = seen.get(name, 0) + is_so
             was = now_in

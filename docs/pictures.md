@@ -2,7 +2,7 @@
 
 What a creature drops is no model but a few small flat pictures that change, move and fade. Their groups are in one object (`*0x76F2A4`, 0x94 bytes, 0x189320), made when it is first asked for. `src/game/graphics/picture_pool.h` has them.
 
-Ported: the groups, their pictures and what these do in a step, the strips and movements by their names, and the first that use them, the [drops](drops.md). Not yet: what else makes a group (0x356964, 0x38F61C).
+Ported: the groups, their pictures and what these do in a step, the strips and movements by their names, and all that make a group: the [drops](drops.md), the billboards of actors (0x356964) and the Scan Pulse (0x38F61C).
 
 ## A group (0x14CFB0)
 

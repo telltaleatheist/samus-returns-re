@@ -40,7 +40,7 @@ class CCameraBoundaryCtrl : public CCameraCtrl {
 
     virtual void be_there() { m_followed = m_wants_to_follow, m_distance = m_wants_distance; }   // at once. vtable +0x84. @ 0x0035C23C
 
-    // +0xB0 of the vtable not ported: whether a push grows slowly. 0x0035C230: never; an animated camera's does (0x003509B8)
+    virtual bool eases_push() const { return false; }                // what brings it into the region comes step by step. vtable +0xB0. @ 0x0035C230
 
     // What it sees where the followed place is.
     enum Corner { kRightTop, kLeftTop, kRightBottom, kLeftBottom };
@@ -52,7 +52,7 @@ class CCameraBoundaryCtrl : public CCameraCtrl {
     float m_distance = 0;                    // +0x118
     float m_wants_distance = 0;              // +0x11C
     float m_distance_speed = 1.0f;           // +0x120, of m_distance, for a class of its own
-    // +0x124 not kept, 4 bytes: a share of the last push, 0.01, that counts only with +0xB0
+    float m_last_push_share = 0.01f;         // +0x124, how much of the last push is in the next, if it eases
     bool m_keeps_to_region = true;           // +0x128
     bool m_stands_still = false;             // +0x129
     Vector3 m_last_wanted{0, 0, 0};          // +0x12C, m_wanted's position the last time

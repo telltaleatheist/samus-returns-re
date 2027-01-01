@@ -8222,7 +8222,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C8230	252	16		739	samus	high	file 739: between 002C7B54 and 002C832C	src/game/world/samus_movement.cpp CSamusMovement::end_spin_by_gun	samus_aims samus_aims_freely	
 002C832C	104	4		739	samus	high	class 00791CE4: accessor	src/game/world/samus_movement.h CSamusMovement::let_go_of_grapple		
 002C8394	68			739	samus	high	file 739: between 002C832C and 002C83D8	src/game/world/samus_movement.h CSamusMovement::let_go_of_grapple	grapple_in_play	
-002C83D8	64			739	samus	high	class 00791CE4: vtable			
+002C83D8	64			739	samus	high	class 00791CE4: vtable	src/game/world/samus_hanging.cpp CSamusMovement::stops_playing	samus_hangs samus_hangs_in_first_level	
 002C8418	544	8		739	samus	high	file 739: between 002C83D8 and 002C86B4	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
 002C8638	124			739	samus	high	file 739: between 002C83D8 and 002C86B4	src/game/world/usable_component.cpp		
 002C86B4	760	48		739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.cpp CSamusMovement::hold_side	samus_walks grapple_in_play	
@@ -10394,7 +10394,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00350924	132	36		889	graphics-engine	high	file 889: between 00350014 and 003509A8	src/game/camera/animated_camera.cpp on_curve	camera_files camera_files_real	
 003509A8	4		fields	889	graphics-engine	high	class 00799FFC: fields	src/game/camera/animated_camera.h declare	camera_files camera_files_real	
 003509AC	12	4		889	graphics-engine	high	file 889: between 003509A8 and 00350A9C			
-003509B8	8			889	graphics-engine	high	file 889: between 003509A8 and 00350A9C			
+003509B8	8			889	graphics-engine	high	file 889: between 003509A8 and 00350A9C	src/game/camera/animated_camera.h CAnimatedCameraCtrl::eases_push	camera_around_in_play	
 003509C0	220			889	graphics-engine	high	file 889: between 003509A8 and 00350A9C	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::look_at_followed	camera_around camera_files	
 00350A9C	708	28		889	graphics-engine	high	class 00799FFC: vtable	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::step	camera_files camera_files_real camera_around	
 00350D60	404	20		889	graphics-engine	high	class 00799FFC: vtable	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::begin	camera_files camera_files_real camera_around	
@@ -10525,7 +10525,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035BF30	8			661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
 0035BF38	748	20		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::forget_region_before	boundary_camera_looked_for	
 0035C224	12	4		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
-0035C230	8			661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
+0035C230	8			661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260	src/game/camera/boundary_camera.h CCameraBoundaryCtrl::eases_push	boundary_camera	
 0035C238	4			661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			0035C23C
 0035C23C	36			661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260	src/game/camera/boundary_camera.h be_there	metroid_camera metroid_camera_real samus_in_play	
 0035C260	1532	44		661	graphics-engine	high	file 661: reads its variable 0078E468	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::seen_from	boundary_camera boundary_camera_real boundary_camera_looked_for boss_camera boss_camera_real	

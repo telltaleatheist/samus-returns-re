@@ -183,8 +183,12 @@ void CSamusMovement::change_state(StepFrame* frame) {
     if (next == MovesAs::kGrapples) begin_grapple(frame);
 }
 
-void CSamusMovement::ask_for(MovesAs next) {
-    m_wanted = next;
+void CSamusMovement::ask_for(MovesAs next) { m_wanted = next; }
+
+// As the ball takes her place she lets go at once.
+void CSamusMovement::stops_playing(CEntity* next) {
+    if (!next) return;
+    m_wanted = MovesAs::kUsual;
     if (!m_steps_as) change_state();
 }
 

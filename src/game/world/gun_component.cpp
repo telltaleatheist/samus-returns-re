@@ -67,7 +67,7 @@ void CGunComponent::pre_begin_play() {
     for (const auto& each : m_seconds) each->pre_begin_play();
 }
 
-// Left out: what all guns do in each step (their +0x54: the strips behind the shots),
+// Left out: what all guns do in each step (their +0x54: the strips behind the shots, which nothing fills, docs/left-out.md),
 // and what +0xDC and +0xDF are for.
 void CGunComponent::step(float delta) {
     CComponent::step(delta);

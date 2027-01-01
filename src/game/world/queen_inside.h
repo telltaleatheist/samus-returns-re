@@ -53,7 +53,7 @@ class CEnergyWaveQueenMovement : public CEnergyWaveMovement {
     void renew() override;                                           // @ 0x003C7840
     void remember_place(float delta) override;                       // near that place it hits her and is gone. @ 0x003C7AC8
     void go_on(float delta, Vector3& to) override;                   // @ 0x003C7864
-    HitResult strike(CEntity& whom) override;                        // Left out: the rumble, and "OnCollision". @ 0x003C7C04
+    HitResult strike(CEntity& whom) override;                        // Left out: "OnCollision". @ 0x003C7C04
     bool is_over(float delta) override;                              // not while the ball is inside and whom it flies after lives. @ 0x003C7B78
     Vector3 target_place() const override;                           // @ 0x005BF628
 

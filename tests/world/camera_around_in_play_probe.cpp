@@ -80,7 +80,7 @@ bool shows_seal(uint32_t since, const char* function, const std::string& when, b
 // She stands on its platform, and gives it one.
 bool gives(uint32_t since) {
     static uint32_t steps = 0, other = 0;
-    static float farthest = 0;
+    static float farthest = 0, push = 0, most_changed = 0;
     CEntity& her = *game_entities().m_player.get();
     auto* const its = dynamic_cast<CMetroidDNAUsableComponent*>(thing(kSeal)->part(StringId("USABLE")));
     const Vector3 to = thing("LE_Platform_ChozoUnlockAreaDNA")->place.place();
@@ -96,14 +96,17 @@ bool gives(uint32_t since) {
         const Vector3 at = her.place.place();
         ++steps, other += beside(stand, at) > 0.8f;
         farthest = std::max(farthest, away(stand.position, at));
+        if (steps > 1) most_changed = std::max(most_changed, std::fabs(file->m_push.y - push));
+        push = file->m_push.y;
         if (steps == 5) std::printf("  camera %u of the file, turned by %.2f, for %.1f s\n", file->m_which, double(file->m_turn.y), double(file->m_animation->m_seconds));
         if (steps % 30 == 0) save("gives_" + std::to_string(steps));
         return false;
     }
     if (!steps || its->state() != CUsableComponent::kIdle) return false;
-    std::printf("  %u steps, she is out of view in %u, at most %.0f away\n", steps, other, double(farthest));
+    std::printf("  %u steps, she is out of view in %u, at most %.0f away; what keeps it in the region changes by %.1f in one step at most\n", steps, other, double(farthest), double(most_changed));
     check(its->m_has_all && steps > 60, "as the seal has what it wants the camera goes around Samus");
     check(farthest < 2500 && other * 4 < steps, "it stays near her and looks at her");
+    check(most_changed > 1 && most_changed < 40, "at the region's edge it doesn't jump");
     return true;
 }
 
@@ -126,4 +129,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(2200, 19); }
+int main() { return play(2200, 20); }

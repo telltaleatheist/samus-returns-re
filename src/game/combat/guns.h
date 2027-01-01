@@ -92,7 +92,7 @@ class CGun : public CTypedObject {
     StringId m_full_effect;                          // +0x48
     StringId m_boost_end_effect;                     // +0x4C, as the Beam Burst's fire ends; of no gun
     StringId m_boost_effect;                         // +0x50, while it lasts
-    // +0x54 not kept, 5428 bytes: the strips behind its shots, and whom it tells of a shot
+    // +0x54 not kept, 5428 bytes: the strips behind its shots, which nothing fills (docs/left-out.md), and whom it tells of a shot
     bool m_bursts = false;                           // +0x1588, the Beam Burst works with it
     bool m_colors_cannon = false;                    // +0x1589, a primary one
     float m_color[4] = {1, 1, 1, 1};                 // +0x158C, that her cannon has, and her spin while such a charge is full

@@ -183,7 +183,17 @@ void CCameraBoundaryCtrl::keep_inside(Vector3& target) {
     if (outside && m_last_wanted.y < target.y) target.y = m_wanted.position.y = m_last_wanted.y;
     Vector3 eye = m_wanted.position;
     std::ranges::copy(seen_from(eye, target.z), m_corners);
-    m_push = push_in(kBoth);
+    Vector2 push = push_in(kBoth);
+    if (eases_push()) {
+        const float share = m_last_push_share, rest = canonical(1.0f - share);
+        const auto part = [&](float last, float now) { return canonical(canonical(now * rest) + canonical(last * share)); };
+        push = share < 1 ? Vector2{part(m_push.x, push.x), part(m_push.y, push.y)} : m_push;
+        const float more = canonical(share * 1.5f);
+        m_last_push_share = !(more > 0) ? 0.0f : more < 0.5f ? more : 0.5f;
+    } else {
+        m_last_push_share = 0.01f;
+    }
+    m_push = push;
     const auto move = [&](float x, float y) {
         eye.x = canonical(eye.x + x), eye.y = canonical(eye.y + y);
         move_corners(x, y);

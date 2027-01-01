@@ -445,6 +445,8 @@ class Original(movements.Original):
             files.call(0x1E1FF8, part, actions.name(more[:-1].decode()), a, 0, 0)
         elif what == "L":
             guest.call(0x1D2730, self.colliders[a], b)
+        elif what == "^":                # the ball takes her place
+            guest.call(0x2C83D8, self.moving, self.entity)
         elif what == "U":
             guest.put(self.colliders[a] + 8, self.colliding)
         elif what == ",":                # the ball that she could be, as far as a climb looks at it: it goes about in one of her own colliders
@@ -1141,6 +1143,9 @@ def at_edges(rng, both, corners, walls):
             both.do("S", more=stick(math.cos(angle) * length, length, math.sin(angle) * length))
         if hangs:
             what = rng.random()
+            if what > 0.98:
+                both.do("^")
+                found["hangs that the ball ends"] += 1
             if what < 0.06:
                 both.do("B", 1)
                 found["presses hanging"] += 1

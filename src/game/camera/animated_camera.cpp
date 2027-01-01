@@ -199,7 +199,7 @@ void CAnimatedCameraCtrl::play_now() {
 }
 
 void CAnimatedCameraCtrl::start() {
-    m_has_exit = m_has_next = false;
+    m_has_exit = m_has_next = false, m_last_push_share = 0.01f;
     forget_ground();
     const SubAreaState* const area = g_sub_areas ? g_sub_areas->now() : nullptr;
     m_sub_area = area ? area->m_area->m_name : StringId();
@@ -235,7 +235,7 @@ void CAnimatedCameraCtrl::stop() {
 
 void CAnimatedCameraCtrl::begin(CameraObject& camera) {
     if (is_over()) {
-        m_has_exit = m_has_next = false;
+        m_has_exit = m_has_next = false, m_last_push_share = 0.01f;
         forget_ground();
     }
     m_camera = &camera;

@@ -141,6 +141,7 @@ class CSamusMovement : public CPlayerMovement {
     void prepare() override;                                         // she hears her input part's actions. @ 0x002C6BBC
     void start() override;                                           // @ 0x002C4294
     void begins_to_play(CEntity* before) override;                   // @ 0x002C7140
+    void stops_playing(CEntity* next) override;                      // the ball doesn't hang. @ 0x002C83D8
     void take_step(float delta) override;                            // @ 0x002C6478
     void stop(bool starts_action) override;                          // @ 0x002C4E7C
     void air_changed() override;                                     // @ 0x002C7110
@@ -240,7 +241,7 @@ class CSamusMovement : public CPlayerMovement {
     // +0x758 not kept, 40 bytes: the one before, and a list of them
     MovesAs m_wanted = MovesAs::kNone;               // +0x780, the next one
     bool m_steps_as = false;                         // +0x784, one of them steps now, so the next one waits
-    // +0x785 not kept, 15 bytes: a flag with which it waits outside of a step too, which nothing ported sets, and the first one
+    // +0x785 not kept, 15 bytes: a flag with which the next one waits outside of a step too, always set but in stops_playing (from 0x002C6F20 on), and the first one
     SamusGrapple m_grapple{this};                    // +0x794
     SamusHanging m_hanging{this};                    // +0xB30
     // +0xB88 not kept, 12 bytes: the last
@@ -398,7 +399,7 @@ class CSamusMovement : public CPlayerMovement {
     void step_usual(StepFrame& frame);                               // @ 0x0036E160
     bool may_step_up() const;                                        // @ 0x005A9B0C, inline in 0x002CAD70
     void step_hanging(StepFrame& frame);                             // @ 0x003BB73C
-    void ask_for(MovesAs next);                                      // at once, or after the step of the one there is. The end of 0x002CC310 and 0x002CC600
+    void ask_for(MovesAs next);                                      // in her next step, or after this one. The end of 0x002CC310 and 0x002CC600
     void change_state(StepFrame* frame = nullptr);                   // @ 0x006A9C94
     void begin_hanging();                                            // @ 0x003BBB80
     void end_hanging();                                              // @ 0x003BB700, 0x003BAEF8

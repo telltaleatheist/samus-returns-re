@@ -119,6 +119,8 @@ on all the same), and has the pass seen through it. It is asked for its field, p
 - **The view** (0x35C260) is the rectangle that the camera sees at the depth of what it looks at, less 40 at each side and 24 above and below (0x746DA8): that much beyond a region may be seen.
 - **The push** (0x35B0F8): along each side of the rectangle a line goes one way and the other, and where it leaves the region says how far that end is outside. Of two ends that are out very differently, by more
   than 0.65 of the height or half the width, the lesser counts; across, the other is looked for again at half height. When only one corner is out, it is pushed one way, not both.
+- **Eased** (0x35CCD4, in 0x35C85C): while a file moves the camera, a share of the last push is in the next: a hundredth at first, half as much again in each step, and a half at most. So the view doesn't jump as it meets
+  the region's edge. No other controller does that.
 - **Higher than that** (0x35C85C): a controller may lift the view past the region's floor or ceiling, but not so far that the player leaves it: 35 under the feet and 20 over the head stay in sight. Then
   the view is pushed once more, up and down only.
 - **Against shaking** (0x35D220): when the push changes by more than 2 and the camera would hardly move, 2 across and 4 up or down, it stays where it was.

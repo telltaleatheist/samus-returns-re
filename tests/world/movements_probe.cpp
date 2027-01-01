@@ -998,6 +998,7 @@ int main() {
             case 'p': entity->put_at(read_one<Vector3>()); break;
             case 'f': entity->face(read_one<Vector3>()); break;
             case 's': movement->stop(true); break;
+            case '^': movement->stops_playing(entity.get()); break;   // the ball takes her place
             case 'j': case 'J': {                                 // at a start point: while the level is loaded, or after it
                 if (!game) game = std::make_unique<GameObject>(), g_game = game.get();
                 CEntity start;

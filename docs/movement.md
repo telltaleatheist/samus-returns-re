@@ -215,6 +215,9 @@ The place where she will stand is kept, and an event of kind 161 puts her there 
 **The jump button** (0x3BB024) goes by where she aims: to the front or up on a slant with the stick over, she jumps off with a spin; with no aim or up, she climbs; else she lets go ("hang2fall"). When she lets go she
 looks to the wall, unless she aims down on a slant.
 
+**As the ball takes her place** she lets go at once (0x2C83D8). That is the only time her state (+0x754: usual, hanging, on the Grapple Beam) changes outside of her own step: what is asked for elsewhere, as when she dies (0x2CC310) or
+lives again (0x2CC600), comes in her next step (+0x785).
+
 **A low edge** (0x2C8EF4) needs no hanging: in the air, when a move has ended without ground under her, she looks at what she touched last. She steps up if
 
 - it is the level's walls or a block's, upright or level to within 0.1, and she looks toward it. With the stick over she also has to go toward it; and if the way to it is nearly straight down (below -0.9), her carried speed and the speed of her way together must not go toward it;

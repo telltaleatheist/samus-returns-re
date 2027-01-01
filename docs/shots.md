@@ -207,7 +207,7 @@ she stands right at.
 - After the last one the same Reserve Tank gives her Super Missiles. What it does to an Alpha and a Gamma beyond the damage is in [alpha.md](alpha.md) and [gamma.md](gamma.md).
 
 Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' and Super Missiles' guns, and how both fly. The log names each other gun of the actor files once, and there is none in
-its place. **Not ported:** those guns, the rumble, that its own script hears of a hit ("OnCollision", 0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), the effects, and what
+its place. **Not ported:** those guns, that its own script hears of a hit ("OnCollision", 0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), the effects, and what
 the displays are told of a change.
 
 ### What a hornoad spits, and the stronger drivel's bomb

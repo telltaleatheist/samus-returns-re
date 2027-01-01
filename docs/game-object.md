@@ -201,7 +201,7 @@ It is called from three places: twice in the step, and at once by the cutscene m
 | | not paused | paused |
 |---|---|---|
 | a | game time +0x1860 | the mode's step, only if its +0x24 says so |
-| b | 0x1218EC (the blocks that break), 0x1255F8 (the [drops](drops.md)), 0x1211E8 (sound, ?) | the camera's step, if it is the free camera; else "PAUSED" in the middle of the screen, if the menus allow (0x126AEC) |
+| b | 0x1218EC (the blocks that break), 0x1255F8 (the [drops](drops.md)), 0x1211E8 (a voice with its text, [left-out.md](left-out.md)) | the camera's step, if it is the free camera; else "PAUSED" in the middle of the screen, if the menus allow (0x126AEC) |
 | c | the speed from the easing, by raw time (0x128654); slow motion's time left, and at its end the ease back to 1 and the script function (0x143A60) | |
 | d | **the mode's step** (vtable +0x08) | |
 | e | the menus (0x126DE4) | the menus |
@@ -466,12 +466,11 @@ Calls of script functions go to the script host (`src/game/script`).
 **When MSR-44 is in:** D. G and H can start with D's interfaces settled.
 **Last:** I, J, L and M. The menus' toolkit (0x126DE4 and the widgets) is what most of them share, so it is worth starting early. C and K can wait for the end.
 
-0x1255F8 is ported ([drops](drops.md)). So are 0x273E94 ([shots](shots.md)) and 0x3A8108 ([pictures](pictures.md)). 0x1211E8 (0.3) goes with sound.
+0x1255F8 is ported ([drops](drops.md)). So are 0x273E94 ([shots](shots.md)) and 0x3A8108 ([pictures](pictures.md)). 0x1211E8 (0.3) steps a voice with its text, which nothing begins ([left-out.md](left-out.md)).
 
 ## Not checked
 
 - Members marked (?), and every byte the rest row only names.
-- What 0x1211E8 steps. It was read, but only its callees would say.
 - What starts the first of the transition's two times (+0x00).
 - What sets CUTSCENE's +0x20, which sends it back to INTROLOGOS, other than INTROLOGOS itself (0x2DA0E4).
 - Which button the "one more" in 0x115EF8 is. It is read from the button object at run time.

@@ -35,7 +35,7 @@ class CEnergyWaveMovement : public CHomingMovement {
     CEnergyWaveMovement() = default;                                 // @ 0x00365AF8, with 0x00365818
     void start() override;                                           // @ 0x00365800
     void remember_place(float delta) override;                       // @ 0x00365928
-    HitResult strike(CEntity& whom) override;                        // Left out: the rumble, and "OnCollision". @ 0x003659C4
+    HitResult strike(CEntity& whom) override;                        // Left out: "OnCollision". @ 0x003659C4
     bool hit_wall(const Touch&) override { return true; }            // @ 0x003659BC
     bool hit_entity(const Touch& touch, CEntity& whom) override;     // @ 0x00365888
 
