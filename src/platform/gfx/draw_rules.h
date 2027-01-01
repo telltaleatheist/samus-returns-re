@@ -41,9 +41,9 @@ bool takes_light(const DrawSettings& settings);
 // Which of the three textures the mixing reads: a bit each. One that is off isn't read: it gives 0.
 uint32_t textures_read(const DrawSettings& settings);
 
-// Those to make before anything is drawn: each program, and each of the two pixel programs with every way of mixing with what is there. docs/renderer.md, "Ready before the first picture".
+// Those to make before anything is drawn: each program, and each of the two pixel programs with every way of mixing with what is there, those of the materials with their depth written too. docs/renderer.md, "Ready before the first picture".
 std::vector<Way> ways_at_start();
-// Whether `made` has all of it that takes a driver long: its program, and its pixel program with that mixing. The depth's rules and the sides left out take no time.
+// Whether `made` has all of it that takes a driver long: its program, and its pixel program with that mixing and with its depth written or not. The depth's other rules and the sides left out take no time.
 bool is_ready(const std::vector<Way>& made, const Way& asked);
 
 // The game's rule for colors stays; the alpha becomes how much of what is below is hidden, in place of whatever the console kept there.

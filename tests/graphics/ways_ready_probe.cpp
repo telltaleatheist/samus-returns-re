@@ -18,7 +18,7 @@ using namespace msr::game;
 namespace {
 
 const std::vector<gfx::Way> made = gfx::ways_at_start();
-std::set<std::array<uint32_t, 4>> told;
+std::set<std::array<uint32_t, 5>> told;   // the last: it writes its depth
 int count = 0;
 
 void look_at(const resource::ModelMaterial& material) {
@@ -26,15 +26,16 @@ void look_at(const resource::ModelMaterial& material) {
     const resource::MaterialState& state = material.state;
     gfx::DrawSettings s = plain_settings(8, 8);
     s.depth_range.by_w = true;
+    s.depth.test = state.depth_test, s.depth.write = state.depth_write, s.depth.compare = uint8_t(state.depth_compare);
     if (state.blend) {
         s.blend.color_equation = s.blend.alpha_equation = uint8_t(state.blending[0]);
         s.blend.color_source = s.blend.alpha_source = uint8_t(state.blending[1]);
         s.blend.color_target = s.blend.alpha_target = uint8_t(state.blending[2]);
     }
     const gfx::Program program = gfx::find_program((std::string(material.shader ? material.shader : "") + "_ctr").c_str());
-    if (program == gfx::Program::kNone || s.blend.color_equation > 2) return void(told.insert({uint32_t(program), s.blend.color_equation, s.blend.color_source, s.blend.color_target}));
+    if (program == gfx::Program::kNone || s.blend.color_equation > 2) return void(told.insert({uint32_t(program), s.blend.color_equation, s.blend.color_source, s.blend.color_target, state.depth_test && state.depth_write}));
     const gfx::ShaderDraw draw = gfx::make_shader_draw(s, {}, program, 8);
-    if (!gfx::is_ready(made, {program, draw.by_distance, draw.rules})) told.insert({uint32_t(program), s.blend.color_equation, s.blend.color_source, s.blend.color_target});
+    if (!gfx::is_ready(made, {program, draw.by_distance, draw.rules})) told.insert({uint32_t(program), s.blend.color_equation, s.blend.color_source, s.blend.color_target, state.depth_test && state.depth_write});
 }
 
 }  // namespace
@@ -53,6 +54,7 @@ int main() {
         }
     }
     std::printf("%d materials\n", count);
-    for (const auto& [program, equation, from, below] : told) std::printf("not ready: program %u, mixing %u %u %u\n", program, equation, from, below);
+    for (const auto& [program, equation, from, below, writes] : told)
+        std::printf("not ready: program %u, mixing %u %u %u%s\n", program, equation, from, below, writes ? ", writing its depth" : "");
     return told.empty() && count ? 0 : 1;
 }

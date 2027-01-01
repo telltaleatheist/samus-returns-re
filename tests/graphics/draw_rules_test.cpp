@@ -315,6 +315,7 @@ void ready_at_start() {
         Way way = {program, false, {}};
         const ShaderDraw draw = make_shader_draw(s, {}, program, 8);
         way.by_distance = draw.by_distance, way.rules = draw.rules;
+        way.rules.depth_stencil.enable_depth_write = draw.by_distance;   // nothing flat does
         if (seen_through) keep_what_is_hidden(way.rules.blend);
         return way;
     };
@@ -323,7 +324,14 @@ void ready_at_start() {
     for (const auto& factors : {std::array<uint8_t, 4>{1, 0, 1, 0}, {6, 7, 6, 7}, {6, 1, 6, 1}})
         for (const bool seen_through : {false, true}) CHECK(is_ready(made, asked(Program::kFlat, factors, seen_through)));
     CHECK(is_ready(made, asked(Program::kFlat, {1, 7, 1, 7})) && is_ready(made, asked(Program::kFlat, {6, 7, 0, 1})));   // GameWindow's
-    CHECK(!is_ready(made, asked(Program::kFlat, {1, 1, 1, 1})) && is_ready(made, asked(Program::kProp, {1, 1, 1, 1})));   // each pixel program has its own
+    Way whole = asked(Program::kProp, {1, 1, 1, 1});
+    whole.rules.depth_stencil.enable_depth_write = false;
+    CHECK(!is_ready(made, asked(Program::kFlat, {1, 1, 1, 1})) && is_ready(made, whole));   // each pixel program has its own
+    CHECK(is_ready(made, asked(Program::kProp, {6, 7, 6, 7})) && is_ready(made, asked(Program::kProp, {6, 1, 6, 1})));
+    Way keeps_depth = asked(Program::kProp, {1, 0, 1, 0}), flat = asked(Program::kFlat, {6, 7, 6, 7});
+    CHECK(keeps_depth.rules.depth_stencil.enable_depth_write && !is_ready({made.begin(), made.begin() + 26}, keeps_depth));   // one for each program alone
+    flat.rules.depth_stencil.enable_depth_write = true;
+    CHECK(!is_ready(made, flat));
     CHECK(!is_ready({asked(Program::kFlat, {1, 0, 1, 0})}, asked(Program::kMixing, {1, 0, 1, 0})));
     for (size_t i = 0; i < made.size(); ++i)
         CHECK(!is_ready({made.begin(), made.begin() + ptrdiff_t(i)}, made[i]));   // none in vain

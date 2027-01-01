@@ -396,6 +396,10 @@ std::vector<Way> ways_at_start() {
     // By the console's numbers (kFactors): over what is there, added to it, and both with colors that have their alpha in them already.
     const PixelRules over = mixed(6, 7), added = mixed(6, 1), over_whole = mixed(1, 7), added_whole = mixed(1, 1);
     for (const PixelRules& each : {over, added, over_whole, added_whole}) ready({Program::kStandard, true, each});
+    for (PixelRules each : {mixed(1, 0), over, added}) {   // a pixel that keeps its depth too is another to NVIDIA's Vulkan driver
+        each.depth_stencil.enable_depth_test = each.depth_stencil.enable_depth_write = true;
+        ready({Program::kStandard, true, each});
+    }
     for (const PixelRules& each : {over, added}) {
         ready({Program::kFlat, false, each});
         PixelRules seen_through = each;   // the touch screen's, when it lies over the game's picture
@@ -410,9 +414,9 @@ std::vector<Way> ways_at_start() {
 bool is_ready(const std::vector<Way>& made, const Way& asked) {
     bool has_program = false, has_mixing = false;
     PixelRules mixing = {}, other = {};
-    mixing.blend = asked.rules.blend;
+    mixing.blend = asked.rules.blend, mixing.depth_stencil.enable_depth_write = asked.rules.depth_stencil.enable_depth_write;
     for (const Way& each : made) {
-        other.blend = each.rules.blend;
+        other.blend = each.rules.blend, other.depth_stencil.enable_depth_write = each.rules.depth_stencil.enable_depth_write;
         has_program = has_program || each.program == asked.program;
         has_mixing = has_mixing || (each.by_distance == asked.by_distance && other == mixing);
     }

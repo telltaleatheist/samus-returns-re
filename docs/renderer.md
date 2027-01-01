@@ -69,6 +69,9 @@ until the card is done (`METAL_WaitForFences` in SDL 3.4.12; SDL's main branch w
 Before Ridley, resting alone brought 80 down to 24; the rest is from showing less often ([main-loop.md](main-loop.md), "Pacing"). The last pictures of the runs before and after are the same to the byte.
 **Not checked:** a window that is seen. One was read at about 125 before the change, on the setup page.
 
+On Windows (RTX 3090 Ti, no window) SDL's own wait is a real one: over waits of 14 to 26 ms it used 2% of a core with Direct3D 12 and 4% with Vulkan. Ours before it uses as much, 3 and 4%, and ends 0.3 to 0.5 ms later, for half a
+millisecond's rest takes 1.1 ms there. So it gains nothing on Windows and costs next to nothing.
+
 ## What a step costs
 
 Beginning to draw in a picture costs the card far more than a draw does: about 0.14 ms each time (Metal), whatever is drawn. Every draw used to begin anew, so the time went with the number of draws and
@@ -89,7 +92,17 @@ the mean of a step, the mean in the worst second and how much of it was the card
 
 The game's own step is 0.2 ms in the worst of those seconds, and getting the draws ready about 2. What is still too long are single steps: those of the game's own work (next),
 and those where the card's driver first made a pipeline, which are gone since (below). The pictures before and after are the same to the byte, compared every 50 steps.
-**Not measured:** Vulkan and Direct3D, a larger window in play, and a computer that is slower.
+**On Windows a pass costs little.** 243 small made-up draws, as many as in the worst step of the chase, on an RTX 3090 Ti, in ms until the card is done (the median of 180 steps):
+
+| picture | through | in one pass | each in a pass of its own | so a pass costs |
+|---|---|---|---|---|
+| 426 by 240 | Direct3D 12 | 1.1 | 3.5 | 0.010 |
+| 426 by 240 | Vulkan | 1.5 | 3.3 | 0.007 |
+| 1278 by 720 | Direct3D 12 | 2.4 | 5.8 | 0.014 |
+| 1278 by 720 | Vulkan | 2.8 | 4.6 | 0.007 |
+
+Of the first numbers, 0.7 ms (Direct3D) and 1.1 (Vulkan) are what it takes to hand the draws over. That card is a fast one.
+**Not measured:** the game in play on Windows or Linux, a larger window in play, and a computer that is slower.
 
 ### The game's own work
 
@@ -112,14 +125,31 @@ from one run to the next, so only the first run on a computer shows the cost. On
 - **Each vertex program costs about 16 ms** the first time, and **each pixel program with a new way of mixing about 75.** The rules for depth and for the sides cost nothing.
 - Made when first drawn with, they held up ten steps of a new game's first 6,000, by 15 to 75 ms each. Once kept by the driver, each takes under 0.4 ms.
 
-So 36 are made as the card is opened (`ways_at_start`): one for each of the 26 vertex programs, and one for each other mixing, five in all for the materials' pixel program and seven for the flat one. They take 1.3 s with nothing
-kept and 30 ms after that, and no pipeline made later in those 6,000 steps took more than 0.1 ms. The whole game, played from save to save, draws in 68 ways, and all of them are ready by these 36. The pictures are the same to the byte.
+So 39 are made as the card is opened (`ways_at_start`): one for each of the 26 vertex programs, one for each other mixing, five in all for the materials' pixel program and seven for the flat one, and three for a material that writes its
+depth, which only Vulkan needs (below). The first 36 take 1.3 s with nothing kept and 30 ms after that, and no pipeline made later in those 6,000 steps took more than 0.1 ms. The whole game, played from save to save, draws in 68 ways,
+and all of them are ready by these. The pictures are the same to the byte.
 
 **What the player sees:** the window opens only after this, so on the first run it comes about two seconds after the start and not about one, and there is never one that doesn't answer. Later runs are as before.
 
 **If one is missing** the program says so once in its log (`app.late_way`) and draws it all the same. The test `ways_ready` looks through every material of the player's copy, and `draw_rules` through what the flat drawing and our window ask for.
 
-**Not checked:** Windows and Linux. A driver there may make each whole pipeline anew, and then 36 are not enough.
+**On Windows**, with an RTX 3090 Ti (driver 610.88). Nothing kept was had by other numbers in every shader, so no driver knew them:
+
+| | Direct3D 12 | Vulkan |
+|---|---|---|
+| all at the start, nothing kept | 0.6 s | 1.8 s |
+| the same, kept by the driver | 8 ms | 6 ms |
+| a vertex program | 16 to 34 ms | 18 to 35 ms |
+| a pixel program | 70 ms, once | 155 ms for each kind of use |
+| 288 more ways, other mixings, depth rules and sides | 6 ms in all, none over 2 | 4 took 155 ms each, the rest nothing |
+
+- **No driver there makes each whole pipeline anew.** Direct3D's makes each program once, whatever it is used with.
+- **Vulkan's makes the pixel program anew by whether the depth is written and by three kinds of mixing:** over nothing, by the color's alpha, and with the alpha in the color already. So a solid material that writes its depth, as most do,
+  would have held up the first level by 155 ms. The three ways for it are in the list since. The four that still cost something are flat drawing that writes its depth and a material with its alpha in its color that does:
+  neither is in the recorded game, nor is such a material in the player's copy.
+- The first draw with a pipeline takes no longer than the second, so nothing is put off until then.
+
+**Not checked:** the drivers of AMD and Intel cards, and any real card under Linux. They may go by something else.
 
 ## Memory
 
