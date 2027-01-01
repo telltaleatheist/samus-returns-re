@@ -3129,7 +3129,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019DC34	448	36			world	likely	called only by 001761BC and what it calls			
 0019DDF4	128				world	weak	related code 0.76, strength 2.9: neighbors, callers	src/game/script/camera_functions.cpp set_entity_action	title_in_play	
 0019DE74	48	4			world	likely	related code 0.91, strength 2.0: callers, neighbors	src/game/world/blocks.cpp Blocks::set_state	blocks blocks_real scripts_in_play tutorials	
-0019DEA4	100				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real	
+0019DEA4	100				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real samus_walks gap_in_play	
 0019DF08	76				unknown	none	no evidence			
 0019DF54	104				unknown	none	no evidence	src/game/world/blocks.cpp Blocks::find	blocks blocks_real	
 0019DFBC	36				unknown	none	no evidence	src/game/world/collision_component.cpp	tree_steps, tree_steps_real samus_walks samus_walks_in_first_level	
@@ -9882,7 +9882,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0032B57C	452	28		727	samus	high	file 727: between 0032B3F8 and 0032BC60	src/game/world/character_movement.cpp CCharacterMovement::fall_end	samus_walks samus_walks_in_first_level	
 0032B740	484	8		727	samus	high	file 727: between 0032B3F8 and 0032BC60	src/game/world/character_movement.cpp	movements movements_real	
 0032B924	828	20		727	samus	high	file 727: between 0032B3F8 and 0032BC60	src/game/world/character_movement.cpp	movements movements_real	
-0032BC60	604	32		727	samus	high	class 007915EC: vtable	src/game/world/character_movement.cpp	movements movements_real	
+0032BC60	604	32		727	samus	high	class 007915EC: vtable	src/game/world/character_movement.cpp	movements movements_real samus_walks samus_walks_in_first_level samus_gaps_in_area1 gap_in_play	
 0032BEBC	12			727	samus	high	class 007915EC: vtable	src/game/world/character_movement.cpp	movements movements_real	
 0032BEC8	192	16		727	samus	high	class 007915EC: sets its vtable			
 0032BF88	148	4		727	samus	high	class 007915EC: vtable			

@@ -109,6 +109,7 @@ class CCharacterMovement : public CMovementComponent,   // +0x00
 
  private:
     void count_crushing(float delta);                // @ 0x0032ABD0
+    void take_collider_of_action();                  // what its tag "Change Character Collider" names. A part of 0x0032BC60
     void finish_fall();                              // inline at 0x0032B4D4 and 0x0032A260
 };
 

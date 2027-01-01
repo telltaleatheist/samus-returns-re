@@ -39,7 +39,6 @@ An action that carries her is asked how far for the whole time (0x344EFC with 0x
 
 **Ported** are the first four, in `src/game/world/movement.h`, `character_movement.h`, `player_movement.h` and `samus_movement.h`. The first three can't be made alone, there or here. What they leave out, since what it needs isn't there:
 
-- the collider that an action may ask for ("Change Character Collider");
 - what the ball's movement alone has as Samus takes over from it (+0x4D0, in 0x2C7140), most events (0x344918), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
 
 **A step** goes through them in this order: what she met and was asked for in the last one is put away and the times count (0x345E24); gravity is added (0x344184); where she would be (`StepFrame`, 0x32A6BC);
@@ -540,6 +539,9 @@ the stick is let go, so the second push of a jump does it, however late. The fir
 - **S on the keyboard:** always full and straight, so a second press always counts, unless A or D is held;
 - **the D-pad** doesn't move or aim her, so it does nothing here.
 
+**The collider that an action asks for** (the end of 0x32BC60, with 0x19DEA4): its tag "Change Character Collider" names one by "Collider", and `collider()` is that one until the action ends. Of all actor files only Samus's has the tag, in the three
+actions that bring her into a narrow gap as the ball, "climb1m2mb", "climb2m2mb" and "hangclimb2mb". It is "To Morph Collider", 84 by 84 where her usual one is 84 by 194, for the last six steps. What asks for her collider then, such as a trigger, no longer meets
+her legs. A creature's touch still does: that is looked for with the colliders that can be hit ([attacks.md](attacks.md)).
 
 ## The mover (0x5432A8)
 
@@ -678,6 +680,7 @@ After these: the grapple, water, being hit, the ball
 - `samus_low_edges_in_first_level`: the same at that level's square corners, with her own files.
 - `samus_gaps`: beside drawn blocks as high as the two climbs go, or not quite, with a ceiling over them that leaves room for the ball, for her, or for nobody, some ending right behind; she runs or stands there, looks either way, and the button is pressed. With and without the item, held, hanging, in the free aim. How often each reason was come to is counted.
 - `samus_gaps_in_area1`: the same at that level's 31 low gaps that have room for her outside, with her own files, so with the two climbs' own motions.
+- `gap_in_play`: the game itself in Area 1. She climbs into two gaps, one tile up and two, and is the ball where she should be, with the low collider for the last six steps. A trigger at her legs doesn't meet her then, and a creature there hurts her.
 - `pushes_down_in_play`: the game itself in the first level, by keys and a gamepad through the settings. In a jump S or the stick held down only aims; pushed down again it makes her the ball, but not to a side, and the D-pad does nothing.
 - `samus_aims_in_first_level`: the same with her own files, without the gun's fields. There "front" and "Default" often name one file; the original keeps an object for each, and passes over from one to the other.
 - `samus_aims_freely`: the same with L held for long stretches and drawn free sticks, standing, crouching, hanging and in the air, and leaving each. Also replaced there: her model brought up to date at once (0x1D42CC). Never come to: the lock's part of 0x5A72A8, what is near her aim (`near_aims` has it),

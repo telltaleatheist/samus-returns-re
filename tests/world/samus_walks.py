@@ -200,7 +200,7 @@ class Original(movements.Original):
                          (0x749E14, b"Gun Unpossess Check Cant Fire"), (0x749E18, b"Buffer Input Action"), (0x749E1C, b"Buffer Input Action Forbidden"),
                          (0x707FA8, b"Cant Charge"), (0x708710, b"ITEM_WEAPON_CHARGE_BEAM"), (0x749C44, b"Gun Check Back Hang Distance"), (0x749C3C, b"Gun Check Back Analog Distance"), (0x749C40, b"Gun Check Back Analog Fall Distance"),
                          (0x708168, b"Default"), (0x74ED8C, b"highjump"), (0x708494, b"Hang"), (0x708574, b"Ignore Hang"),
-                         (0x708E94, b"Time"), (0x74ED90, b"LockViewDirChange")):
+                         (0x74D920, b"Change Character Collider"), (0x708020, b"Collider"), (0x708E94, b"Time"), (0x74ED90, b"LockViewDirChange")):
             guest.new_name(at, text)
 
     def room(self, what, size):
@@ -876,6 +876,7 @@ def does(rng, text, frames):
              "Tweak Air Friction": lambda: [("Friction", "f", rng.uniform(0, 40)), ("NonAffectedSpeed", "f", rng.uniform(0, 300))][rng.random() < 0.2:],
              "Project Displacement On Floor": lambda: [(key, "b", rng.random() < 0.8) for key in "XY"],
              "Turn": lambda: [], "Ignore Turn": lambda: [], "Ignore Rotation": lambda: [], "Ignore ViewDir Change": lambda: [], "Ignore Fall End": lambda: [],
+             "Change Character Collider": lambda: [("Collider", "s", rng.choice(("To Morph Collider", "To Morph Collider", "Character", "nosuch")))][rng.random() < 0.1:],
              "Analog Aim": lambda: [], "Crouch": lambda: [], "Spin Jump": lambda: [], "Jump": lambda: [], "Hang": lambda: [], "Ignore Jump": lambda: [], "Ignore Air Movement": lambda: [], "Climbing": lambda: [], "Ignore SpinJump": lambda: []}
     often = {"Force Default Action": 0.6, "To Run": 0.3, "To Relax": 0.2, "Tweak Turn Action": 0.3, "Project Displacement On Floor": 0.6, "Turn": 0.8 if "turn" in text else 0.1,
              "Tweak Fall End Action": 0.2, "Tweak Fall Action": 0.7 if text == "spinjumpinit" else 0.06, "Crouch": 0.8 if text.startswith("crouch") else 0.02, "Hang": 0.01, "Ignore Fall End": 0.02, "Analog Aim": 0.03,
@@ -1238,7 +1239,7 @@ def drawn(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=Fals
             walls, high = shaft(rng) if walls_too else floors(rng)
         under = sum(rng.choice(places)[:2]) / 2 if places else 0
         both = one_of_her(walls, model, tree, an_actor(rng, halves, walls_too, low, aimed, freely, fires), {each: renamed(actions.with_mover(rng, count), muzzle) for each in actions.PLAYED}, made_up_samus(
-            *(a_box(b"on_" + bone, b"DAMAGE", 20, 20, 5, 9, bone=bone) for bone in (b"joint0", b"joint%d" % (count - 1), b"nowhere")), *([a_box(b"Spin Jump Collider", b"GENERIC", 60, 90, 0, 80)] if walls_too else []), *([a_box(b"Crouch Collider", b"HITTABLE_PLAYER", 60, 90, 0, 45)] if low else [])), rng.choice((1, 1, 1.25)))
+            *(a_box(b"on_" + bone, b"DAMAGE", 20, 20, 5, 9, bone=bone) for bone in (b"joint0", b"joint%d" % (count - 1), b"nowhere")), *([a_box(b"To Morph Collider", b"GENERIC", 84, 84, 0, 42)] if not aimed else []), *([a_box(b"Spin Jump Collider", b"GENERIC", 60, 90, 0, 80)] if walls_too else []), *([a_box(b"Crouch Collider", b"HITTABLE_PLAYER", 60, 90, 0, 45)] if low else [])), rng.choice((1, 1, 1.25)))
         change, presses = at_walls(rng, both, (0, 0, 1, 2, 3)[turn % 5]) if walls_too else crouches(rng, both, turn % 5 == 0 or AS_BALL, places) if low else sticks(rng), buttons(rng, both) if jumps else None
         if aimed:
             ways = change
@@ -1253,6 +1254,7 @@ def drawn(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=Fals
             held = real(both.original.moving + 0x2DC) > 0
             found["steps held to her side"] += held
             found["of them asked to the other"] += held and real(both.original.moving + 0x60) > 0 and real(both.original.moving + 0x30) * real(both.original.moving + 0x48) < 0
+            found["steps with another collider"] += word(both.original.moving + 0x1C0) != 0
             if jumps and not (locking and step % 40 < 30):
                 presses(both, step)
             if step % 16 == 5 and not low:
@@ -1263,8 +1265,8 @@ def drawn(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=Fals
             if rng.random() < (0.005 if locking else 0.02 if low else 0.06) and not walls_too:
                 both.do("P", rng.choice((0, 2)), len(its := rng.choice(ACTIONS).encode() + b"\0"), its)
         walked(both, (under if places else 0 if walls_too else rng.uniform(-300, 200), high + rng.choice((0, 0, 40)), 0), 70, all_of_it, rng.choice((-1, 1)), odd_order=turn % 2 > 0)
-    if not (jumps or walls_too or low or aimed) and not found["of them asked to the other"]:
-        raise SystemExit(f"never held to her side: {movements.summary()}")
+    if not (jumps or walls_too or low or aimed) and not (found["of them asked to the other"] and found["steps with another collider"]):
+        raise SystemExit(f"never held to her side, or never with another collider: {movements.summary()}")
     return movements.summary()
 
 

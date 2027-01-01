@@ -87,9 +87,23 @@ CCollisionComponent* CCharacterMovement::colliders() const { return static_cast<
 void CCharacterMovement::step(float delta) {
     smart_object.m_collider = {}, smart_object.m_contact.m_says = 0;
     CMovementComponent::step(delta);
-    m_by_action = nullptr;
-    // Left out: the collider that the action's "Change Character Collider" names, found with 0x0019DEA4 and kept as m_by_action.
+    take_collider_of_action();
     count_crushing(delta);
+}
+
+// By another name than the one in use. Without such a tag the usual one is back.
+void CCharacterMovement::take_collider_of_action() {
+    static const StringId kChange("Change Character Collider");
+    static const uint32_t kCollider = name_hash("Collider");
+    m_by_action = nullptr;
+    CAnimationComponent* const acts = animation_of(*entity);
+    NamedValues* const says = acts && acts->m_tree ? acts->tag(kChange) : nullptr;
+    CCollisionComponent* const its = colliders();
+    if (!says || !its || !m_usual) return;           // FIX (A): without a collider the original reads through null
+    its->place(*m_usual, false);
+    String name;
+    says->get(kCollider, &name);
+    if (const StringId to(name.c_str()); to != m_usual->m_name) m_by_action = its->find(to);
 }
 
 // The last one takes the place of one that goes, and has its turn there.
