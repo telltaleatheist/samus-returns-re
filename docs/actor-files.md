@@ -95,17 +95,20 @@ loaded. 13 actor files, nearly all of them Metroids, bring 38 animations this wa
 
 The original tells whether it was the last by the uses of the resource: two are the animation's own, so below three it goes.
 
-## Parts whose class isn't ported
+## Parts whose component isn't ported
 
-104 classes derive from `CCharClassComponent`, with 653 settings of their own, about 80 KB. Ported are fourteen of them and the plain one. For a part of another class, ours gets past the settings as the
-original does, keeps their bytes as they are in the file (`UnportedPart`), and names the component in the log, once. Nothing is made up for them.
+All 104 classes of parts are registered: the plain one and those that derive from it. So each setting in the 400 files, 2,784 parts in all, is read into its place. Two of the classes no file has:
+`CCharClassDummyAIComponent` (0x783750) and `CCharClassSpittleComponent` (0x792234). They have nothing of their own, and are kept in `unused_parts.h` for preservation.
 
-Of the 2,784 parts in the 400 files:
+Of the 214 classes of components, 13 aren't ported. No actor file, no script and no text in the code names one of them, and only their own code refers to them:
 
-- **2,394 are read into their class:** 1,270 plain ones and 1,124 of the others.
-- **390 are kept as bytes.** Their name, component, calls and numbers are read like any other's; their settings aren't understood yet.
+- `CDummyAIComponent` (made at 0x30F28C), `CFruitFlyControllerComponent` (0x415950), `CSpittleComponent` (0x320DE8), `CSteeringMovement` (0x3210E4), `CTargetComponent` (0x2F9080), `CTimerComponent` (0x2E025C)
+  and `CUnlockAreaSmartObjectComponent` (0x431DD8);
+- `CDroppableComponent`, only a parent, and its five children for what is dropped: `CDroppableLifeComponent` (0x3B6C18), `CDroppableMissileComponent` (0x3F3330), `CDroppablePowerBombComponent` (0x414484),
+  `CDroppableSpecialEnergyComponent` (0x43347C) and `CDroppableSuperMissileComponent` (0x4304F8).
 
-As few components are ported, the class for the others comes from a list in `actor_class_parts.cpp`. A ported component is looked up as the original does it.
+The class of a part comes from its component's name, or from the next class that the component derives from. For two of the 13 that can't be seen in our table, so `actor_class_parts.cpp` has it in a list:
+the fruit flies have a swarm's settings, and the steering has a movement's.
 
 ## Not ported yet
 
@@ -119,8 +122,7 @@ As few components are ported, the class for the others comes from a list in `act
 
 - `shared_animations`: drawn actions, notes, files that come and go, and parts that bring them, through the addresses under "The animations of the actions". Every note, animation and the uses of
   every resource are compared.
-- `actor_files`: drawn cartridges with files in drawn folders, through 0x18451C. The files opened, their order, and everything read are compared. First each settings class that is ported comes by itself, with every field that a file can set, no two numbers alike. Damaged files are given to ours alone.
-- `actor_files_real`: each of the cartridge's 400 files. Of the 495 parts above, the bytes ours keeps are compared with those the original goes through; that is no proof that their settings are
-  understood.
+- `actor_files`: drawn cartridges with files in drawn folders, through 0x18451C. The files opened, their order, and everything read are compared. First each class of parts comes by itself, with every field that a file can set, no two numbers alike. Components that aren't ported, and a name that the game doesn't know, are among the drawn ones. Damaged files are given to ours alone.
+- `actor_files_real`: each of the cartridge's 400 files, all 2,784 parts field by field. Both tests fail for a class of parts that they don't compare the fields of.
 
 The last two go through the whole file, and leave out the loading of animations and what is named under "Not ported yet".

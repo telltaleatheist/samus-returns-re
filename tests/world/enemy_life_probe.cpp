@@ -24,7 +24,6 @@
 #include "game/tunables/enemy_tunables.h"
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
-#include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/character_movement.h"
@@ -100,10 +99,6 @@ struct Words {
         return line >> its, its == "-" ? "" : its;
     }
 };
-void write_setting(std::vector<uint8_t>& to, const char* name, const char* text) {
-    to.assign({1, 0, 0, 0});
-    for (const char* const each : {name, "string", text}) to.insert(to.end(), each, each + std::string(each).size() + 1);
-}
 
 }  // namespace
 
@@ -137,16 +132,16 @@ int main() {
     CCharClassEnemyLifeComponent settings;
     CCharClassComponent effects_settings;
     effects_settings.name = StringId("FX");
-    UnportedPart ai_settings("");
+    CCharClassAIComponent ai_settings;
     ai_settings.name = StringId("AI");
     Minds minds;
     minds.name = StringId("AI");
-    CComponent animation, unported;
+    CComponent animation, no_mind;
     CFXComponent effects;
     std::unique_ptr<CAIComponent> ai;
     std::unique_ptr<CAINavigationComponent> navigation;
     CFactionComponent side, her_side;
-    effects.entity = &entity, effects.settings = &effects_settings, unported.settings = &ai_settings;
+    effects.entity = &entity, effects.settings = &effects_settings, no_mind.settings = &ai_settings;
     Colliders colliders;
     Ice ice;
     ice.entity = &entity, ice.m_flash_left = -7;
@@ -216,13 +211,13 @@ int main() {
             if (how & 32) entity.parts.append(&effects);
             entity.ways[size_t(Way::kFX)] = how & 32 ? &effects : nullptr, effects.m_struck_left = 0;
             entity.ways[size_t(Way::kAI)] = (how & 320) == 64 ? ai.get() : nullptr;
-            if (how & 64) entity.parts.append(how & 256 ? &unported : ai.get());
+            if (how & 64) entity.parts.append(how & 256 ? &no_mind : ai.get());
             entity.drift_factor = how & 512 ? 0.4f : 1.0f;
             const float x = words.real();
             entity.place.put_at({x, 0, 0});
             entity.place.take_angles({0, words.real(), 0});
             const std::string named = words.text();
-            write_setting(ai_settings.kept, "sLife", named.c_str()), minds.m_life = StringId(named.c_str());
+            ai_settings.m_life = minds.m_life = StringId(named.c_str());
             block_tag.arguments = std::make_unique<NamedValues>();
             const uint32_t block = words.next(), far = words.next();
             if (block & 1) block_tag.arguments->set(name_hash("Launch Block FX"), true);

@@ -184,6 +184,7 @@
 #include "game/world/trail_attack.h"
 #include "game/world/tsumuri_ai.h"
 #include "game/world/tutorial_component.h"
+#include "game/world/unused_parts.h"
 #include "game/world/usable_component.h"
 #include "game/world/wallfire_ai.h"
 #include "game/world/wallfire_ball.h"
@@ -443,6 +444,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAIComponent::s_class,
         &game::CCharClassBehaviorTreeAIComponent::s_class,
         &game::CCharClassBossAIComponent::s_class,
+        &game::CCharClassDummyAIComponent::s_class,
         &game::CCharClassRobotAIComponent::s_class,
         &game::CCharClassChuteLeechAIComponent::s_class,
         &game::CChuteLeechAIComponent::s_class,
@@ -849,6 +851,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
         &game::CWeightActivatedPlatformSmartObjectComponent::s_class,
         &game::CSpecialEnergyComponent::s_class,
+        &game::CCharClassSpittleComponent::s_class,
         &game::CSynchronizedBlockCameraCtrl::s_class,
         &game::CTutorialAimingComponent::s_class,
         &game::CTutorialComponent::s_class,

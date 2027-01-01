@@ -72,25 +72,11 @@ class CCharClassMenuAnimationChangeComponent : public CCharClassComponent {
     const CClass* get_class() const override { return &s_class; }
 };
 
-// Ours: a part whose class isn't ported. It keeps what the file says after its calls as it is, the settings and what follows them.
-class UnportedPart : public CCharClassComponent {
- public:
-    explicit UnportedPart(const char* layout) : layout_(layout) {}
-    void read_settings(data::FileReader& from) override;
-
-    std::string text_setting(const char* name) const;   // the text of the setting of that name, as the file has it; empty for none
-
-    std::vector<uint8_t> kept;   // ours alone: those bytes
-
- private:
-    const char* layout_;         // ours alone: what follows the settings
-};
-
 // The letter of a setting's type, which a file names in words; 0 for a word it doesn't know. Inline at 0x0035DBAC.
 char setting_letter(const char* type);
 
 // An empty part for that component. Its class has the component's name, or that of the next class the component derives from, after
-// "CCharClass". Inline at 0x001C471C.
+// "CCharClass"; for a name that the game doesn't know it is the plain one. Inline at 0x001C471C.
 std::unique_ptr<CCharClassComponent> make_part(const char* component);
 
 }  // namespace msr::game

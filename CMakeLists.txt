@@ -523,6 +523,7 @@ add_library(msr_game STATIC
   src/game/world/player_in_water.cpp
   src/game/world/sound_there.cpp
   src/game/world/tutorial_component.cpp
+  src/game/world/unused_parts.cpp
   src/game/world/usable_component.cpp
   src/game/world/wallfire_ai.cpp
   src/game/world/wallfire_ball.cpp

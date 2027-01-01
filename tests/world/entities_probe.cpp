@@ -22,23 +22,26 @@
 #include "game/tunables/samus_tunables.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
+#include "game/world/bee_swarm.h"
 #include "game/world/billboard_component.h"
 #include "game/world/billboard_parts.h"
 #include "game/world/collision_component.h"
+#include "game/world/diggernaut_ai.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/glowfly_parts.h"
 #include "game/world/grab_component.h"
 #include "game/world/level_shapes.h"
-#include "game/world/players.h"
 #include "game/world/omega_ai.h"
-#include "game/world/diggernaut_ai.h"
+#include "game/world/players.h"
+#include "game/world/queen_plasma_arc.h"
 #include "game/world/scenario.h"
 #include "game/world/scene_model_animation.h"
 #include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
 #include "game/world/swarm_controller.h"
+#include "game/world/tsumuri_trail.h"
 #include "../collision/say_shapes.h"
 #include "no_actions.h"
 
@@ -386,12 +389,14 @@ int main() {
              &CCharClassComponent::s_class, &CCharClassModelUpdaterComponent::s_class, &CCharClassAnimationComponent::s_class, &CCharClassFXComponent::s_class,
              &CCharClassCollisionComponent::s_class, &CCharClassMenuAnimationChangeComponent::s_class,
              &CCharClassGrabComponent::s_class, &CCharClassSceneModelAnimationComponent::s_class,
-             &CCharClassBillboardComponent::s_class, &CCharClassSwarmControllerComponent::s_class, &CCharClassFlockingSwarmControllerComponent::s_class, &CComponent::s_class}) {
+             &CCharClassBillboardComponent::s_class, &CCharClassSwarmControllerComponent::s_class, &CCharClassFlockingSwarmControllerComponent::s_class,
+             &CCharClassBeeSwarmControllerComponent::s_class, &CComponent::s_class}) {
         own->build();
         table.add(own);
         without_doubles.add(own);
     }
-    for (CClass* const own : std::initializer_list<CClass*>{&CBillboardCollisionComponent::s_class, &CBillboardLifeComponent::s_class, &CGlowflyAnimationComponent::s_class, &COmegaAttackComponent::s_class, &CStalactiteMovement::s_class, &CManicMinerBotAttackComponent::s_class}) own->build(), without_doubles.add(own);   // their settings are of a class that isn't named after them
+    for (CClass* const own : std::initializer_list<CClass*>{&CBillboardCollisionComponent::s_class, &CBillboardLifeComponent::s_class, &CGlowflyAnimationComponent::s_class, &COmegaAttackComponent::s_class, &CStalactiteMovement::s_class, &CManicMinerBotAttackComponent::s_class,
+                                                                 &CTsumuriAcidDroolCollision::s_class, &CQueenPlasmaArcCollision::s_class}) own->build(), without_doubles.add(own);   // their settings are of a class that isn't named after them
     lua::g_state = luaL_newstate();
     std::map<std::string, std::unique_ptr<CCharClass>> actors;
     Kept rom, save;

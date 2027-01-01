@@ -50,7 +50,8 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassZetaAIComponent", "CCharClassZetaMovement", "CCharClassZetaFireBallMovement", "CCharClassOmegaAIComponent",
           "CCharClassAutoadBlackAIComponent", "CCharClassManicMinerBotAIComponent", "CCharClassManicMinerWallControllerComponent",
           "CCharClassManicMinerBotLaserComponent", "CCharClassManicMinerBotRockMovement", "CCharClassQueenAIComponent", "CCharClassQueenPlasmaBalls",
-          "CCharClassBabyHatchlingAIComponent", "CCharClassRidleyAIComponent", "CCharClassRidleyFireBallMovement", "CCharClassRidleyFireSweepBallMovement"]
+          "CCharClassBabyHatchlingAIComponent", "CCharClassRidleyAIComponent", "CCharClassDummyAIComponent", "CCharClassSpittleComponent",
+          "CCharClassRidleyFireBallMovement", "CCharClassRidleyFireSweepBallMovement"]
 ZETA_BALLS = ["CCharClassZetaFireBallMovement", *PORTED[-2:]]   # and those that derive from it
 BALL_FIELDS = [*(("f", at) for at in range(0x128, 0x138, 4)), ("t", 0x1E0)]
 AUTOAD_FIELDS = [*(("f", at) for at in range(0x128, 0x13C, 4)), ("t", 0x13C), ("t", 0x150), ("t", 0x164)]
@@ -84,8 +85,8 @@ ARACHNUS_FIELDS += [("f", 0x218), ("s", 0x240), ("v", 0x244), ("f", 0x2D4), ("f"
 BILLBOARD_FIELDS = [("s" if at in (0x44, 0x74, 0x78, 0x80, 0x8C, 0x90, 0x94, 0x9C, 0xA8) else "b" if at == 0x88 else "f", at) for at in range(0x30, 0xB8, 4)]
 FIGHTERS = [0x6DB100, 0x6DB1EC, 0x6DF494, 0x6DD998, 0x6DA244, 0x6DB2A8, 0x6DFA5C, 0x6DB314, 0x6DC3FC]   # the tables of an Alpha's, a Gamma Metroid's, a Zeta's, an Omega's, the Diggernaut's, the Queen's, both Arachnus's and Ridley's AI settings, which are changed after reading: its tree and attacks are left out (0x438520)
 PLAIN = ["CInputComponent", "CGammaElectricPulse"]
-BY_ANCESTOR = ["CTsumuriAcidDroolCollision", "CBossLifeComponent"]
-animations, places, records, components, without_fields, initializers = {}, {}, {}, [], [], []
+BY_ANCESTOR = ["CTsumuriAcidDroolCollision", "CBossLifeComponent", "CSteeringMovement", "CFruitFlyControllerComponent", "CTimerComponent", "CUnlockAreaSmartObjectComponent", "CDroppableLifeComponent", "CNoSuchThing"]
+animations, records, components, without_fields, initializers = {}, {}, [], [], []
 fields, seen = {}, set()   # of each settings class by its name: what a file can set, its parents' too, if a file can have it; and the classes that a run had
 
 
@@ -131,10 +132,6 @@ def register():
     call(0x11E3E0, word(CLASSES))
 
 
-def stream():
-    return uc.reg_read(files.arm.UC_ARM_REG_R11)
-
-
 def animation():
     """Asked for, by an action: which, for which of its names, and whether another actor's file brings it."""
     of, name = uc.reg_read(files.R[0]), word(files.arg(3))
@@ -145,15 +142,8 @@ uc.hook_add(UC_HOOK_CODE, lambda *_: animation(), begin=0x209DBC, end=0x209DBC)
 files.CALLED[0x107824] = lambda: files.arg(0)   # the C++ library, made ready
 
 
-def before_settings(*_):
-    places[uc.reg_read(files.arm.UC_ARM_REG_R7)] = word(stream() + 0xC)
-
-
 def after_settings(*_):
-    part, at = uc.reg_read(files.arm.UC_ARM_REG_R7), stream()
-    start = places[part]
-    places[part] = bytes(uc.mem_read(word(at + 0x14) + start, word(at + 0xC) - start)).hex()
-    if word(part) not in FIGHTERS:
+    if word(uc.reg_read(files.arm.UC_ARM_REG_R7)) not in FIGHTERS:
         uc.reg_write(files.PC, 0x1E2228)       # what the class does after reading: loading
 
 
@@ -161,7 +151,7 @@ def go_on(at):
     return lambda *_: uc.reg_write(files.PC, at)
 
 
-for address, action in ((0x1E2214, before_settings), (0x1E2218, after_settings), 
+for address, action in ((0x1E2218, after_settings),
                         (0x4492DC, go_on(0x449474)), (0x393B08, go_on(0x3953AC))):   # a model's animation, an effect
     uc.hook_add(UC_HOOK_CODE, action, begin=address, end=address)
 # A lock; the scripts' memory; what animations are made into, or asked of.
@@ -202,11 +192,7 @@ def show_part(part):
     kind = records[files.slot(part, 8)]
     seen.add(kind)
     says = f"part {name_at(part + 8)} {name_at(part + 0xC)} {word(part + 0x10):08x} {signed(word(part + 0x14))} "
-    if kind not in PORTED:
-        kind = None
-        says += places[part]
-    else:
-        says += kind
+    says += kind
     if kind == PORTED[1]:
         says += hexed(part + 0x30, 6)
     elif kind == PORTED[2]:
@@ -287,12 +273,12 @@ def show_part(part):
             says += "".join(" " + name_at(part + at) if letter == "s" else hexed(part + at, 1) for letter, at in BEE_FIELDS)
     elif kind == "CCharClassContinuousDroolComponent":
         says += f" {name_at(part + 0x30)} {name_at(part + 0x34)}" + hexed(part + 0x38, 1)
-    elif kind in ("CCharClassGammaValveComponent", "CCharClassManicMinerWallControllerComponent"):
+    elif kind in ("CCharClassGammaValveComponent", "CCharClassManicMinerWallControllerComponent", "CCharClassSpittleComponent"):
         pass                                             # nothing of its own
     elif kind in ("CCharClassManicMinerBotLaserComponent", "CCharClassQueenPlasmaBalls"):
         says += " " + text_at(word(part + 0x30))
     elif kind in PORTED[10:]:
-        for letter, at in MOVE_FIELDS if kind in (PORTED[15], "CCharClassZetaMovement") else BILLBOARD_FIELDS if kind == "CCharClassBillboardComponent" else MOVE_FIELDS + [("s", at) for at in range(0xEC, 0x108, 4)] if kind == "CCharClassGammaMovement" else MOVE_FIELDS + [("s", 0xEC)] if kind == "CCharClassGlowflyMovementComponent" else NAVIGATION_FIELDS if kind == PORTED[16] else FROZEN_FIELDS if kind == PORTED[21] else DROP_FIELDS if kind == PORTED[22] else AI_FIELDS + ([("s", 0x120)] if kind != PORTED[10] else []) + ([("f", 0x124), ("f", 0x128), ("f", 0x12C)] if kind in (PORTED[18], "CCharClassHornoadStrongerAIComponent") else [("f", 0x124)] if kind in (PORTED[32], "CCharClassGravittAdamantAIComponent", "CCharClassMotoAIComponent", "CCharClassMotoStrongerAIComponent", "CCharClassBlockingPlantAIComponent") else [("f", at) for at in range(0x124, 0x144, 4)] if kind == "CCharClassRamulkenAIComponent" else [("s", 0x124), ("f", 0x128), ("f", 0x12C), ("v", 0x130), ("v", 0x13C)] if kind == "CCharClassBlobThrowerAIComponent" else [("f", at) for at in range(0x124, 0x134, 4)] if kind in ("CCharClassHalzynAIComponent", "CCharClassDrivelStrongerAIComponent") else [("f", at) for at in range(0x260, 0x284, 4)] if kind == "CCharClassGawronAIComponent" else AUTOAD_FIELDS if kind.startswith("CCharClassAutoad") else AUTRACK_FIELDS if kind.startswith("CCharClassAutrack") else GUNZOO_FIELDS if kind == "CCharClassGunzooAIComponent" else WALLFIRE_FIELDS if kind.startswith("CCharClassWallfireFlame") else BALL_FIELDS if kind.startswith("CCharClassWallfire") else [("f", at) for at in range(0x124, 0x13C, 4)] if kind == "CCharClassTsumuriAIComponent" else [*(("f", at) for at in range(0x124, 0x140, 4)), ("t", 0x140)] if kind == "CCharClassGlowflyAIComponent" else GAMMA_FIELDS if kind == "CCharClassGammaAIComponent" else ZETA_FIELDS if kind == "CCharClassZetaAIComponent" else OMEGA_FIELDS if kind == "CCharClassOmegaAIComponent" else DIGGERNAUT_FIELDS if kind == "CCharClassManicMinerBotAIComponent" else QUEEN_FIELDS if kind == "CCharClassQueenAIComponent" else RIDLEY_FIELDS if kind == "CCharClassRidleyAIComponent" else BABY_FIELDS if kind == "CCharClassBabyHatchlingAIComponent" else ARACHNUS_BALL_FIELDS if kind == "CCharClassArachnusBallAIComponent" else ARACHNUS_FIELDS if kind == "CCharClassArachnusAIComponent" else []):
+        for letter, at in MOVE_FIELDS if kind in (PORTED[15], "CCharClassZetaMovement") else BILLBOARD_FIELDS if kind == "CCharClassBillboardComponent" else MOVE_FIELDS + [("s", at) for at in range(0xEC, 0x108, 4)] if kind == "CCharClassGammaMovement" else MOVE_FIELDS + [("s", 0xEC)] if kind == "CCharClassGlowflyMovementComponent" else NAVIGATION_FIELDS if kind == PORTED[16] else FROZEN_FIELDS if kind == PORTED[21] else DROP_FIELDS if kind == PORTED[22] else AI_FIELDS + ([("s", 0x120)] if kind not in (PORTED[10], "CCharClassDummyAIComponent") else []) + ([("f", 0x124), ("f", 0x128), ("f", 0x12C)] if kind in (PORTED[18], "CCharClassHornoadStrongerAIComponent") else [("f", 0x124)] if kind in (PORTED[32], "CCharClassGravittAdamantAIComponent", "CCharClassMotoAIComponent", "CCharClassMotoStrongerAIComponent", "CCharClassBlockingPlantAIComponent") else [("f", at) for at in range(0x124, 0x144, 4)] if kind == "CCharClassRamulkenAIComponent" else [("s", 0x124), ("f", 0x128), ("f", 0x12C), ("v", 0x130), ("v", 0x13C)] if kind == "CCharClassBlobThrowerAIComponent" else [("f", at) for at in range(0x124, 0x134, 4)] if kind in ("CCharClassHalzynAIComponent", "CCharClassDrivelStrongerAIComponent") else [("f", at) for at in range(0x260, 0x284, 4)] if kind == "CCharClassGawronAIComponent" else AUTOAD_FIELDS if kind.startswith("CCharClassAutoad") else AUTRACK_FIELDS if kind.startswith("CCharClassAutrack") else GUNZOO_FIELDS if kind == "CCharClassGunzooAIComponent" else WALLFIRE_FIELDS if kind.startswith("CCharClassWallfireFlame") else BALL_FIELDS if kind.startswith("CCharClassWallfire") else [("f", at) for at in range(0x124, 0x13C, 4)] if kind == "CCharClassTsumuriAIComponent" else [*(("f", at) for at in range(0x124, 0x140, 4)), ("t", 0x140)] if kind == "CCharClassGlowflyAIComponent" else GAMMA_FIELDS if kind == "CCharClassGammaAIComponent" else ZETA_FIELDS if kind == "CCharClassZetaAIComponent" else OMEGA_FIELDS if kind == "CCharClassOmegaAIComponent" else DIGGERNAUT_FIELDS if kind == "CCharClassManicMinerBotAIComponent" else QUEEN_FIELDS if kind == "CCharClassQueenAIComponent" else RIDLEY_FIELDS if kind == "CCharClassRidleyAIComponent" else BABY_FIELDS if kind == "CCharClassBabyHatchlingAIComponent" else ARACHNUS_BALL_FIELDS if kind == "CCharClassArachnusBallAIComponent" else ARACHNUS_FIELDS if kind == "CCharClassArachnusAIComponent" else []):
             says += {"s": lambda: " " + name_at(part + at), "b": lambda: f" {byte(part + at)}", "f": lambda: hexed(part + at, 1), "v": lambda: hexed(part + at, 3), "t": lambda: " " + text_at(word(part + at))}[letter]()
     out.append(says)
     for i in range(word(part + 0x1C)):
@@ -445,7 +431,7 @@ class Draw:
             return self.counted(lambda: self.text() + self.number("i") + struct.pack("<i", self.rng.randrange(9)))
         if "Collision" in component:
             return self.rows("sbb")
-        if "SwarmController" in component:
+        if "SwarmController" in component or "FruitFlyController" in component:
             return b"".join(self.counted(self.text) for _ in range(3))
         if component == "CBillboardComponent":
             return self.text() + self.counted(lambda: self.rows("siiibiif")) + self.text() + self.counted(lambda: self.rows("sb") + self.counted(lambda: self.rows("iii")))
@@ -595,12 +581,12 @@ def main():
         raise SystemExit(f"ours says {len(ours)} lines, not {len(wanted_lines)}")
     if not real and not spoiled // 2 < refused < spoiled:
         raise SystemExit(f"{refused} of {spoiled} damaged files refused")
+    parts = [line.split(" ") for line in ours if line.startswith("part ")]
+    if unknown := sorted({part[5] for part in parts} - set(PORTED)):
+        raise SystemExit(f"classes that this test doesn't show the settings of: {unknown}")
     if missing := [kind for kind in PORTED if not real and kind in fields and kind not in seen]:
         raise SystemExit(f"never drawn: {missing}")
-    parts = [line.split(" ") for line in ours if line.startswith("part ")]
-    unported = sum(part[5] not in PORTED for part in parts)
-    print(f"{sum(line.startswith('actor ') for line in ours)} actors shown with {len(parts)} parts and {sum(line.startswith('action ') for line in ours)} actions as the original has them; of {unported} parts the settings are kept as "
-          f"the file has them" + ("" if real else f"; {refused} of {spoiled} damaged files refused"))
+    print(f"{sum(line.startswith('actor ') for line in ours)} actors shown with {len(parts)} parts and {sum(line.startswith('action ') for line in ours)} actions as the original has them" + ("" if real else f"; {refused} of {spoiled} damaged files refused"))
 
 
 if __name__ == "__main__":

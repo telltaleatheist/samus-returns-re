@@ -19,7 +19,6 @@
 #include "game/tunables/enemy_tunables.h"
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
-#include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/attack_turns.h"
@@ -85,11 +84,9 @@ void CEnemyLifeComponent::take_from_ai() {
     const CComponent* const ai = entity->part(kAi);
     const CCharClassComponent* const settings = ai ? ai->settings : nullptr;
     const auto* const its = dynamic_cast<const CCharClassAIComponent*>(settings);
-    const auto* const unported = dynamic_cast<const UnportedPart*>(settings);
-    if (!its && !unported) return;
+    if (!its) return;
     CTunableCharClassAIComponent& lives = CTunableCharClassAIComponent::s_tunable;
-    const std::string name = its ? its->m_life.c_str() : unported->text_setting("sLife");
-    const Field* const named = name.empty() ? nullptr : lives.get_class()->field(StringId(name.c_str()));
+    const Field* const named = its->m_life.empty() ? nullptr : lives.get_class()->field(its->m_life);
     const Value value = named ? named->get(lives) : Value(0.0f);
     const float* const life = std::get_if<float>(&value);
     m_most = m_life = life ? *life : 0.0f;

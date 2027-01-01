@@ -382,7 +382,7 @@ bool can_be_made(const StringId& component) {
     return !type || type->code->create;
 }
 
-// Whether the part at hand as its AI is a CBossAIComponent (0x0078101C): that or one of those that derive from it. None is ported, so their names say it.
+// Whether the part at hand as its AI is a CBossAIComponent (0x0078101C): that or one of those that derive from it, known here by their names.
 bool is_a_boss(const CEntity& entity) {
     static const StringId kAI("AI");
     static const StringId kBosses[] = {StringId("CBossAIComponent"), StringId("CBaseAlphaAIComponent"), StringId("CAlphaAIComponent"), StringId("CGammaAIComponent"),

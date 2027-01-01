@@ -1,130 +1,40 @@
 #include "game/world/actor_class_parts.h"
 
-#include <cstdio>
 #include <cstring>
-#include <set>
+#include <memory>
 #include <string>
 
 #include "game/data/file_reader.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
-#include "game/world/ai_navigation.h"
-#include "game/world/attack_component.h"
-#include "game/world/enemy_life.h"
-#include "game/world/enemy_movement_settings.h"
-#include "game/world/frozen_component.h"
-#include "game/world/item_life.h"
 #include "game/world/movement.h"
-#include "game/world/persistence_component.h"
-#include "game/world/projectile_movement.h"
+#include "game/world/swarm_controller.h"
 
 namespace msr::game {
 namespace {
 
-// Components that aren't ported, so that the class table can't tell what they derive from, but whose part's class is. The table
-// answers first, so a row does nothing once its component is ported.
+// Two components that aren't ported, so that the class table can't tell what they derive from, but whose part's class is. No actor file has one.
 struct Known {
     const char* component;
     const CClass* part;
 };
-constexpr const CClass* kPlain = &CCharClassComponent::s_class;
 constexpr Known kKnown[] = {
-    {"CADNMovementComponent", &CCharClassMovementComponent::s_class},
-    {"CADNScannerUserComponent", kPlain},
-    {"CArachnusBallMovement", &CCharClassEnemyMovement::s_class},
-    {"CArachnusEnergyWaveMovement", &CCharClassProjectileMovement::s_class},
-    {"CBombMovement", &CCharClassWeaponMovement::s_class},
-    {"CCallbacksComponent", kPlain},
-    {"CColliderTriggerComponent", kPlain},
-    {"CDamageComponent", kPlain},
-    {"CFactionComponent", kPlain},
-    {"CFireComponent", kPlain},
-    {"CFloorShockWaveComponent", kPlain},
-    {"CGunComponent", kPlain},
-    {"CHazarousPoolComponent", kPlain},
-    {"CInputComponent", kPlain},
-    {"CInterpolationComponent", kPlain},
-    {"CInventoryComponent", kPlain},
-    {"CMoheekAttackComponent", &CCharClassAttackComponent::s_class},
-    {"CMorphBallMovement", &CCharClassMovementComponent::s_class},
-    {"CMultiModelUpdaterComponent", &CCharClassModelUpdaterComponent::s_class},
-    {"CPersistenceComponent", &CCharClassPersistenceComponent::s_class},
-    {"CPickableItemComponent", kPlain},
-    {"CPlayerLifeComponent", kPlain},
-    {"CPowerBombMovement", &CCharClassWeaponMovement::s_class},
-    {"CPowerUpLifeComponent", &CCharClassItemLifeComponent::s_class},
-    {"CQueenAttackComponent", &CCharClassAttackComponent::s_class},
-    {"CQueenPlasmaArcAttackComponent", &CCharClassAttackComponent::s_class},
-    {"CQueenPlasmaArcCollision", &CCharClassCollisionComponent::s_class},
-    {"CQueenPlasmaArcComponent", kPlain},
-    {"CReturnAreaSmartObjectComponent", kPlain},
-    {"CRidleyAttackComponent", &CCharClassAttackComponent::s_class},
-    {"CRidleyStormComponent", kPlain},
-    {"CRockIcicleMovement", &CCharClassEnemyMovement::s_class},
-    {"CSamusGunComponent", kPlain},
-    {"CSamusModelUpdaterComponent", &CCharClassModelUpdaterComponent::s_class},
-    {"CSamusMovement", &CCharClassMovementComponent::s_class},
-    {"CScriptComponent", kPlain},
-    {"CShockWaveComponent", kPlain},
-    {"CSpawnGroupComponent", kPlain},
-    {"CSpawnPointComponent", kPlain},
-    {"CSpecialEnergyComponent", kPlain},
-    {"CStartPointComponent", kPlain},
-    {"CSuperMissileMovement", &CCharClassProjectileMovement::s_class},
-    {"CTsumuriAcidDroolCollision", &CCharClassCollisionComponent::s_class},
-    {"CTutorialAimingComponent", kPlain},
-    {"CTutorialMissileAimingComponent", kPlain},
-    {"CTutorialMissileComponent", kPlain},
-    {"CWeightActivatedPlatformSmartObjectComponent", kPlain},
+    {"CFruitFlyControllerComponent", &CCharClassSwarmControllerComponent::s_class},
+    {"CSteeringMovement", &CCharClassMovementComponent::s_class},
 };
-
-// What follows the settings of a part whose class isn't ported: letters as in 0x1D1054, and in brackets what comes as often as the
-// number before it says. The parts that aren't here have settings alone.
-struct Layout {
-    const char* component;
-    const char* layout;
-};
-constexpr Layout kLayouts[] = {
-    {"CBeeSwarmControllerComponent", "[s][s][s]"},               // 0x00441B5C
-};
-
-const char* closing_bracket(const char* at) {
-    for (int depth = 0;; ++at) {
-        if (*at == '[') ++depth;
-        if (*at == ']' && --depth == 0) return at;
-    }
-}
-
-void pass(data::FileReader& from, const char* layout, const char* end) {
-    for (; layout < end && from.good(); ++layout) {
-        switch (*layout) {
-            case 's': from.text(); break;
-            case 'b': from.skip(1); break;
-            case 'i': case 'f': from.skip(4); break;
-            case '[': {
-                const char* const last = closing_bracket(layout);
-                const auto count = from.take<int32_t>();
-                for (int32_t i = 0; i < count && from.good(); ++i) pass(from, layout + 1, last);
-                layout = last;
-            }
-        }
-    }
-}
 
 const CClass* part_named_after(const char* component) {
     return class_table().find(String((std::string("CCharClass") + (component[0] ? component + 1 : "")).c_str()));
 }
 
-// Null when it isn't ported.
-const CClass* part_of(const char* component) {
-    if (const CClass* record = class_table().find(String(component))) {
-        for (; record; record = record->parent)
-            if (const CClass* const part = part_named_after(record->name)) return part;
-        return kPlain;
-    }
+const CClass& part_of(const char* component) {
     for (const Known& known : kKnown)
-        if (std::strcmp(component, known.component) == 0) return known.part;
-    return part_named_after(component);
+        if (std::strcmp(component, known.component) == 0) return *known.part;
+    if (const CClass* const part = part_named_after(component)) return *part;
+    const CClass* const record = class_table().find(String(component));
+    for (const CClass* above = record ? record->parent : nullptr; above; above = above->parent)
+        if (const CClass* const part = part_named_after(above->name)) return *part;
+    return CCharClassComponent::s_class;
 }
 
 }  // namespace
@@ -138,50 +48,11 @@ char setting_letter(const char* type) {
     return 0;
 }
 
+// FIX (A): for a class that is only a parent, as an AI's, or none of a part, the original writes through null.
 std::unique_ptr<CCharClassComponent> make_part(const char* component) {
-    const CClass* const part = part_of(component);
-    if (part && part->code->create && part->derives_from(&CCharClassComponent::s_class))
-        return std::unique_ptr<CCharClassComponent>(static_cast<CCharClassComponent*>(part->code->create()));
-    static std::set<std::string> named;
-    if (named.insert(component).second)
-        std::fprintf(stderr, "Settings kept as the file has them, as their class isn't ported: %s\n", component);
-    const char* layout = "";
-    for (const Layout& known : kLayouts)
-        if (std::strcmp(component, known.component) == 0) layout = known.layout;
-    return std::make_unique<UnportedPart>(layout);
-}
-
-void UnportedPart::read_settings(data::FileReader& from) {
-    data::FileReader ahead = from;
-    const auto count = ahead.take<int32_t>();
-    for (int32_t i = 0; i < count && ahead.good(); ++i) {
-        ahead.text();
-        switch (setting_letter(ahead.text())) {
-            case 'f': case 'i': ahead.skip(4); break;
-            case 'b': ahead.skip(1); break;
-            case 'v': ahead.skip(12); break;
-            case 's': ahead.text(); break;
-        }
-    }
-    pass(ahead, layout_, layout_ + std::strlen(layout_));
-    if (!ahead.good()) return from.spoil();
-    const data::Bytes all = from.bytes(ahead.at() - from.at());
-    kept.assign(all.begin(), all.end());
-}
-
-std::string UnportedPart::text_setting(const char* name) const {
-    data::FileReader from(data::Bytes(kept.data(), kept.size()));
-    const auto count = from.take<int32_t>();
-    for (int32_t i = 0; i < count && from.good(); ++i) {
-        const bool found = std::strcmp(from.text(), name) == 0;
-        switch (setting_letter(from.text())) {
-            case 'f': case 'i': from.skip(4); break;
-            case 'b': from.skip(1); break;
-            case 'v': from.skip(12); break;
-            case 's': if (const char* const text = from.text(); found && from.good()) return text;
-        }
-    }
-    return "";
+    const CClass& part = part_of(component);
+    if (!part.code->create || !part.derives_from(&CCharClassComponent::s_class)) return std::make_unique<CCharClassComponent>();
+    return std::unique_ptr<CCharClassComponent>(static_cast<CCharClassComponent*>(part.code->create()));
 }
 
 constinit CClass CCharClassModelUpdaterComponent::s_class =

@@ -105,8 +105,7 @@ void show_one(const T& value) { std::printf(" %08x", std::bit_cast<uint32_t>(val
 
 void show_part(const CCharClassComponent& part) {
     std::printf("part %s %s %08x %d %s", part.name.c_str(), part.component.c_str(), bits(part.interval), part.m14,
-                dynamic_cast<const UnportedPart*>(&part) ? "" : part.get_class()->name);
-    if (const auto* const p = dynamic_cast<const UnportedPart*>(&part)) show_bytes(p->kept.data(), p->kept.size());
+                part.get_class()->name);
     if (const auto* const p = dynamic_cast<const CCharClassModelUpdaterComponent*>(&part))
         for (const Vector3& v : {p->place_offset, p->angle_offset}) std::printf(" %08x %08x %08x", bits(v.x), bits(v.y), bits(v.z));
     if (const auto* const p = dynamic_cast<const CCharClassAnimationComponent*>(&part))
