@@ -191,6 +191,9 @@ class CAIComponent : public CComponent,        // +0x00
     virtual const Touch* ground_touch() const;
     // Within the shape that its spawn point has for it, by its place, and with `whole` by its collider; true when there is no shape. @ 0x0025B0FC
     bool is_inside_spawn_shape(const CEntity& who, bool whole) const;
+    // Of its spawn point: that shape, or null, and the name of the route on which its path along the ground stays.
+    virtual Collider* spawn_shape() const;                           // vtable +0x12C. @ 0x00257B94
+    virtual StringId spawn_route() const;                            // vtable +0x110. @ 0x005A0A68
 
     virtual bool may_hurt() const { return true; }                   // vtable +0x144, who touches it. @ 0x005A3050
 

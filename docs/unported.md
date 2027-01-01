@@ -1,6 +1,6 @@
 # What of the original isn't ported, and why
 
-Of the 5,906 KB of the game's code 1,428 KB aren't counted as ported. On 2027-01-01 each of these 9,338 functions was given one of four kinds, by who asks for it in the end: a function that is ported, a table of a class that ours has, a script of the
+Of the 5,906 KB of the game's code 1,427 KB aren't counted as ported. On 2027-01-01 each of these 9,336 functions was given one of four kinds, by who asks for it in the end: a function that is ported, a table of a class that ours has, a script of the
 cartridge, or nobody. The list of all of them comes from the game's files and isn't in the repo.
 
 | Kind | What | Functions | KB |
@@ -14,7 +14,7 @@ cartridge, or nobody. The list of all of them comes from the game's files and is
 | | Lua: its own source | 56 | 9.2 |
 | | The C library | 29 | 7.4 |
 | | Sound: our mixer | 12 | 6.4 |
-| **2. Folded into who calls it** | Small ones, up to 200 bytes: getters, creators, copies of one function for another type | 5,153 | 170.2 |
+| **2. Folded into who calls it** | Small ones, up to 200 bytes: getters, creators, copies of one function for another type | 5,151 | 170.0 |
 | | Larger ones | 419 | 201.0 |
 | **3. Never reached** | Only for scripts that the cartridge never calls | 506 | 238.2 |
 | | No class that is made and nothing that plays asks for it | 664 | 106.6 |
@@ -34,9 +34,7 @@ Whole functions, and parts of ported ones, the most noticeable first.
 |---|---:|---|---|
 | 0x30B7FC | 24 | an Alpha orders its attacks by a rule of its own: none a third time in a row, first one that isn't among the last four | in every fight with an Alpha |
 | 0x311020 | 72 | a Gamma's own answer whether it may attack | as it comes out of the ice |
-| 0x37D49C, 0x5A0A34 | 144 | Arachnus on his feet asks for the spawn point of his ball, as he has none: whether someone is inside his room, and his path along the ground | at the edge of his room |
 | 0x14CC6C, 0x14CD70 | 756 | the loading screen | left out on purpose: ours loads too fast for one |
-| 0x33C0CC | 144 | the ball counts as landed at once where a scene puts it; ours lands a step later | hardly anyone |
 | 0x2B9584 | 428 | the ground tells who stands on it that it changed; ours falls a step later at most | hardly anyone |
 | in 0x2E9274 | | a boss that dies gives back its turn to attack | nobody, unless another creature fights beside it |
 
@@ -44,7 +42,7 @@ Whole functions, and parts of ported ones, the most noticeable first.
 
 Each of these compares the original's code with ours without running either. None proves that a function is right. They name what to read.
 
-1. **Tables:** each function in a class's table that differs from its base's, against what our class overrides. 4,877 pairs, 355 to look at. It found the first three above.
+1. **Tables:** each function in a class's table that differs from its base's, against what our class overrides. 4,877 pairs, 355 to look at. It found the first two above.
 2. **Deeds:** each call that is seen, heard or told to a script, against what our function reaches in three steps. 1,016 pairs, 57 to look at.
 3. **Addresses:** ported functions whose address stands at none of our definitions. 1,780, 95 of which do something that is seen or heard.
 4. **Names:** the texts that a function asks by, against those of ours.

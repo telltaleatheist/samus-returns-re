@@ -33,6 +33,7 @@
 #include "game/world/model_component.h"
 #include "game/world/model_joint.h"
 #include "game/world/script_component.h"
+#include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
 
 namespace msr::game {
@@ -216,6 +217,18 @@ void CArachnusAIComponent::happened(int16_t kind, NamedValues* arguments) {
     if (kind != kSheTurns) return;
     CEntity* const her = target_of(*entity);
     if (her && her->way(Way::kSamusMovement)) her->face({0, her->place.place().x < entity->place.place().x ? kQuarter : -kQuarter, 0});
+}
+
+Collider* CArachnusAIComponent::spawn_shape() const {
+    const CEntity* const its = m_ball.get();
+    const CSpawnPointComponent* const point = its && its->way(Way::kLife) ? point_of(*its) : nullptr;
+    return point ? point->m_area.get() : nullptr;
+}
+
+StringId CArachnusAIComponent::spawn_route() const {
+    const CEntity* const its = m_ball.get();
+    const auto* const ai = its ? dynamic_cast<const CAIComponent*>(its->way(Way::kAI)) : nullptr;
+    return ai ? ai->spawn_route() : CBossAIComponent::spawn_route();
 }
 
 void CArachnusAIComponent::become_ball() {

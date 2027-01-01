@@ -37,6 +37,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     void stop(bool starts_action) override;                          // @ 0x00338AD4
     void air_changed() override;                                     // @ 0x0033D55C, with 0x00340478
     void ground_changed() override;                                  // @ 0x00340FD0
+    void stand_at(const Vector3& place) override;                    // it has landed then. @ 0x0033C0CC
     void find_collider() override;                                   // @ 0x0033D1DC
     void keep_touch(const Touch& given) override;                    // @ 0x0033F73C
     void let_run(bool) override {}                                   // it writes +0x2E8, which nothing reads. @ 0x0033C15C

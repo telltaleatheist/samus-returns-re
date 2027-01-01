@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Arachnus on his feet, ours (src/game/world/arachnus.h, src/game/behavior/arachnus_behaviors.h) against the original's: his settings (0x41E008, 0x41D88C, 0x41DED4), what is there from the start
-(0x37E908), when he rolls up (0x37E77C, 0x37D278) and how (0x37DA28), what his actions set off (0x37D4F8), his death: where he and Samus are put, and its camera (0x37DE10); what a hit does (0x5C5AB8,
+(0x37E908), when he rolls up (0x37E77C, 0x37D278) and how (0x37DA28), what his actions set off (0x37D4F8), his death: where he and Samus are put, and its camera (0x37DE10); whose spawn point counts (0x37D49C, 0x5A0A34); what a hit does (0x5C5AB8,
 0x37E8E4), the fight that he shares with the ball (0x37D42C), what the camera keeps in view (0x5C5B18), that he is the boss (0x37ECA4), and how he goes after her (0x294504, 0x294250). Places, angles,
 actions and what stands around are drawn. The end of his death's camera (0x37DBAC) is seen in play alone.
 
@@ -122,7 +122,16 @@ def hurts():
     return 0
 
 
+def route():
+    """The name of the route of its own spawn point (0x5A0A68), as every creature has it."""
+    life = word(word(guest.arg(0) + 8) + 0x12C)
+    point = life and word(life + 0x30)
+    return word(point + 8) + 0x84 if point else 0x7049F8
+
+
 STANDS_HERE = {
+    0x5A0A68: route,
+    0x2C1148: lambda: 0,                             # who made it is looked for by its name: there is none
     0x1E1FF8: play, 0x1BBCD4: find_action, 0x5B3938: motion, 0x1ED38C: has_tag, 0x1C5428: section, 0x1D1230: reads, 0x19DFBC: joint, 0x1D1378: writes, 0x103580: lambda: now["random"],
     0x1C5E0C: lambda: now["left"] if its_name() == "LE_PowerUp_Springball" and now["there"] else 0, 0x2666E8: hurts, 0x1E07F0: lambda: guest.put(guest.arg(0) + 0x78, 0) or 0, 0x1802CC: lambda: now["camera"],
     0x18406C: calls, 0x2EA308: plays_file, 0x1DCE6C: option(lambda: f"{its_name()} {uc.reg_read(S0):x}"), 0x218A3C: option(lambda: f"{its_name()} {yes(guest.arg(2))}"),
@@ -299,6 +308,26 @@ class Original:
             guest.put(entity + 0xD8, given[3])
             guest.call(0x5C5B18, self.settings, entity, at := room(0x18))
             out.append(f"box {row(guest.words(at, 6))}")
+        elif what == "spawn":
+            there, *points = given
+            guest.put(ai + 0xAE8, self.handles[0] if there else 0)
+            guest.put(self.other + 0x16C, 0 if there == 2 else self.others)
+            guest.put(self.other + 0x12C, 0 if there == 3 else self.others_life)
+            guest.put(self.others, 0x6D8DA8, 0, self.other)
+            shapes = []
+            for life, name, has, has_shape in ((self.life, b"his", *points[:2]), (self.others_life, b"its", *points[2:])):
+                guest.put(at := room(0xC), 0, 9, point := room(0x90))
+                guest.put(point + 0x78, room(4) if has_shape else 0)
+                guest.put(point + 0x84, guest.name(name))
+                guest.put(life + 0x30, at if has else 0)
+                shapes.append(word(point + 0x78))
+            guest.call(0x37D49C, ai)
+            its = uc.reg_read(guest.R[0])
+            guest.call(0x5A0A34, ai)
+            out.append(f"shape {'none' if not its else 'his' if its == shapes[0] else 'its'}, route '{guest.said(uc.reg_read(guest.R[0]))}'")
+            guest.put(self.other + 0x12C, self.others_life)
+            guest.put(self.others, 0, 0)
+            shows = False
         elif what == "on":
             guest.put(self.turns + 0x90, 0)
             guest.call(0x37ECA4, ai)
@@ -353,6 +382,8 @@ def requests(rng):
             yield what, a((0, 1, 1, 1, 2))
         else:
             yield (what,)
+    for _ in range(300):                             # whose spawn point says where he fights
+        yield "spawn", rng.randrange(4), *(rng.randrange(2) for _ in range(4))
 
 
 def main():
@@ -379,7 +410,7 @@ def main():
                 found[f"event {line[1]}"] += 1
             if sorted(wanted) != sorted(got):
                 raise SystemExit(f"request {count}: {line}\n  original " + "\n           ".join(wanted) + "\n  ours     " + "\n           ".join(got))
-    for case in ("begins: left 0 at", "begins: left 1 at", "step: feet plays 'relax2mb'", "ended: feet plays 'relax2mb'", "event: feet 0 at", "event: ball plays 'relax'", "event: left plays 'drop'", "event 98",
+    for case in ("spawn: shape its, route", "spawn: shape none, route", "begins: left 0 at", "begins: left 1 at", "step: feet plays 'relax2mb'", "ended: feet plays 'relax2mb'", "event: feet 0 at", "event: ball plays 'relax'", "event: left plays 'drop'", "event 98",
                  "dies: plays afar, first", "dies: plays close, first", "dies: the ball dies", "camera: she hears nothing", "hit: ignores 1 answer", "hit: ignores 0 answer", "chase: feet plays 'jumpfront'"):
         if found[case] < 8:
             raise SystemExit(f"hardly any case of {case}: {found[case]}\n{found}")

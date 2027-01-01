@@ -29,6 +29,7 @@
 #include "game/world/held_player.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/model_component.h"
 #include "game/world/player_in_water.h"
 #include "game/world/player_life.h"
 #include "game/world/queen_ai.h"
@@ -260,6 +261,14 @@ void CMorphBallMovement::air_changed() {
     static const StringId kFalls("actors/morphball/mball_fall_01.wav"), kOther("actors/morphball/mball_fall_02.wav");
     no_fall_sound_seconds = 0.35f;
     sound_of(*entity, any_of({&kFalls, &kOther}), {.volume = 0.35f, .near = 500, .far = 50000, .pitch = 1});
+}
+
+void CMorphBallMovement::stand_at(const Vector3& place) {
+    CPlayerMovement::stand_at(place);
+    const auto* const model = dynamic_cast<const CModelUpdaterComponent*>(entity->way(Way::kModelUpdater));
+    if (Vector3 at; !model || !CCharacterMovement::find_ground_below(entity->place.place(), model->m_floor, &at)) return;   // FIX (A): the original reads through null
+    if (in_air) fall_ended();
+    landed();
 }
 
 void CMorphBallMovement::ground_changed() {

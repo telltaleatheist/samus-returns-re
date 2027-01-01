@@ -21,6 +21,8 @@
 #include "game/world/inventory_component.h"
 #include "game/world/model_component.h"
 #include "game/world/model_joint.h"
+#include "game/world/nav_mesh.h"
+#include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
 
 namespace {
@@ -240,6 +242,9 @@ const Part kParts[] = {
         check(it.ai->m_arena_left && it.ai->m_arena_right && it.ai->m_arena_left->x == -3000 && it.ai->m_arena_right->x == -1000, "he knows the ends of the arena");
         check(is_locked(kExit) && feet().ai->m_fights, "the way out is locked, and both know of the fight");
         check(!it.own->on && std::fabs(feet().x() - it.x()) < 5, "he gets on his feet before the intro is over");
+        const CSpawnPointComponent* const point = point_of(*it.own);
+        const auto* const ai = feet().ai;
+        check(point && point->m_area && g_nav_mesh->route(point->m_route) && point_of(*feet().own) == point && ai->spawn_shape() == point->m_area.get() && ai->spawn_route() == point->m_route, "the ball's spawn point, with its shape and its route, is the one on his feet's too");
         return true;
     }},
     {"his wave", 300, [](uint32_t since) { return is_hurt_by(since, "arachnusenergywave", "attackenergywave", "his wave goes along the ground and hurts her"); }},
@@ -499,4 +504,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(12000, 50); }
+int main() { return play(12000, 51); }

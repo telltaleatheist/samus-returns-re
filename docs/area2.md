@@ -205,6 +205,7 @@ About 15 KB: `src/game/world/arachnus_ball.h`, `src/game/behavior/arachnus_behav
 About 23 KB: `src/game/world/arachnus.h`, `arachnus_attacks.h`, `arachnus_shots.h`, `init_selector_attack.h`, `src/game/behavior/arachnus_behaviors.h`.
 
 - **His AI**, `CArachnusAIComponent` 0x7826F0 (7.1; settings 0x78277C, 3.4). What hits his collider "Back" does nothing, but for her spin (0x5C5AB8).
+  The shape and the route of his room are those of his ball's spawn point (0x37D49C, 0x5A0A34). The ball gives him that point's name as it is made (0x3C3ABC), so he would find the same by himself.
 - **When he rolls up**, with "relax2mb": after one attack (0x37D278), or after one that found her out of reach for more than 2 seconds. Once a time of 5 to 15 seconds is over he doesn't, and stomps instead; the
   stomp draws the next time. Also when he has turned round three times without an attack and looks away from her (0x37E77C). Event 92 of the action puts the ball in his place (0x37DA28).
 - **How he goes after her**, 0x782664 (1.2): as every creature that walks. His own part, a jump at her with "jumpfront", only comes when his settings have him keep no distance (0x294250).

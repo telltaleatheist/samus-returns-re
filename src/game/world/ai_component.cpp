@@ -485,10 +485,19 @@ const Touch* CAIComponent::ground_touch() const {
     return movement ? &movement->kept_touch : nullptr;
 }
 
+Collider* CAIComponent::spawn_shape() const {
+    const CSpawnPointComponent* const point = entity->way(Way::kLife) ? point_of(*entity) : nullptr;
+    return point ? point->m_area.get() : nullptr;
+}
+
+StringId CAIComponent::spawn_route() const {
+    const CSpawnPointComponent* const point = entity->way(Way::kLife) ? point_of(*entity) : nullptr;
+    return point ? point->m_route : StringId("");
+}
+
 // Among polygons each closed one counts by itself.
 bool CAIComponent::is_inside_spawn_shape(const CEntity& who, bool whole) const {
-    const CSpawnPointComponent* const point = entity->way(Way::kLife) ? point_of(*entity) : nullptr;
-    Collider* const area = point ? point->m_area.get() : nullptr;
+    Collider* const area = spawn_shape();
     if (!area) return true;
     auto* const moves = dynamic_cast<CCharacterMovement*>(who.way(Way::kMovement));
     Collider* const its = moves ? moves->collider() : nullptr;
@@ -519,7 +528,6 @@ void CAIComponent::find_path_along_ground() {
     const Touch* const under = ground_touch();
     if (!movement || !movement->its || !under || !under->m_collider) return;
     const Contact& ground = under->m_contact;
-    const CSpawnPointComponent* const point = entity->way(Way::kLife) ? point_of(*entity) : nullptr;
     GroundAsked asked;
     asked.stands_at = movement->its->along_ground ? movement->walk.m_at : Vector2{ground.m_at.x, ground.m_at.y};
     const Vector3 middle = entity->place.place();
@@ -527,7 +535,7 @@ void CAIComponent::find_path_along_ground() {
     asked.up = {ground.m_normal.x, ground.m_normal.y};
     asked.least_up = m_own->m_follows == Follows::kGround ? kLeastUp : -1.0f;
     asked.most_after = m_most_after, asked.most_before = m_most_before;
-    asked.route = point ? g_nav_mesh->route(point->m_route) : nullptr;
+    asked.route = g_nav_mesh->route(spawn_route());
     if (!movement->collider()) movement->find_collider();
     asked.radius = movement->half_side();
     PathEnd after, before;
@@ -538,6 +546,7 @@ void CAIComponent::find_path_along_ground() {
         along.stands_at = {ground.m_at.x, ground.m_at.y};
         along.half_side = asked.radius;
         along.most_after = m_most_after, along.most_before = m_most_before;
+        const CSpawnPointComponent* const point = entity->way(Way::kLife) ? point_of(*entity) : nullptr;
         along.within = point ? point->m_within.get() : nullptr;
         if (!follow_polygon(along, m_path)) return;
     } else if (!find_ground_path(*g_nav_mesh, asked, m_path, after, before)) {

@@ -56,6 +56,9 @@ class CArachnusAIComponent : public CBossAIComponent {
     void order_attacks(AttackAsked& asked, int32_t preset, bool) const override { order_varied(asked, preset, 2, 3); }   // @ 0x0037DA10
     bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // @ 0x005B89F0, 0x005B89F8
     void hold_ends() override {}                                     // @ 0x0037EDD4
+    // The ball made him, so he has no spawn point of his own: its counts.
+    Collider* spawn_shape() const override;                          // @ 0x0037D49C
+    StringId spawn_route() const override;                           // @ 0x005A0A34
     void died(const Hit& hit) override;                              // @ 0x0037DE10
 
     bool may_attack_again() const { return m_attacks_made < settings().m_attacks_to_ball; }   // without a stomp. In 0x005BFFC4, 0x005C002C, 0x005B8A0C

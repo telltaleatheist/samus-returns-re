@@ -5,7 +5,7 @@
 movement holds, its place and its colliders are compared after each step.
 
 The original's three classes can't be made alone. Here their table's empty entries are filled: a step is taken apart into the functions above, in the
-order in which Samus's (0x2C6478) calls them. No action has a tag. "drawn": boxes among boxes. "stands": they are put on the ground (0x329F50, 0x2C5660, 0x345F14). "real": characters of the cartridge among the walls of
+order in which Samus's (0x2C6478) calls them. No action has a tag. "drawn": boxes among boxes. "stands": they are put on the ground (0x329F50, 0x2C5660, 0x33C0CC, 0x345F14). "real": characters of the cartridge among the walls of
 five of its levels. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -464,11 +464,12 @@ class Original(moves.Original):
             guest.put(self.entity + 0x160, model := self.room("model", 0x40))
             put_floats(model + 0x38, numbers[3])
             guest.put(self.entity + 0x38, 1)
-            before = byte(self.moving + 0x1B0)
+            before, in_air = byte(self.moving + 0x1B0), byte(self.moving + 0x81)
             self.its(0xA8, self.vector)
             guest.put(self.entity + 0x160, 0)
             found["put on the ground"] += real(self.entity + 0x80) != numbers[1]
             found["stands then"] += byte(self.moving + 0x1B0) > before
+            found["the ball lands"] += self.player == BALL and in_air > byte(self.moving + 0x81)
         elif what == "d":
             put_floats(self.vector, *numbers[:3])
             guest.call(0x1E527C, self.vector + 32)
@@ -856,7 +857,17 @@ def stands(rng):
             both.do("=", more=floats(rng.uniform(-2300, 2300), rng.choice((rng.uniform(100, 800), rng.uniform(150, 230), 200)), rng.choice((0, 0, 12.5)), rng.choice((80, 85, 134, 0, 300))))
             for _ in range(rng.randrange(3)):
                 both.do("k", rng.randrange(2)) if turn % 3 == SAMUS else both.move()       # her own step needs walls with edges
-    for each in ("put on the ground", "stands then"):
+    samus_wanted()
+    answers_nothing(*BALLS_LOOK)
+    for turn in range(25):
+        both = Both(a_file(*walls), False)
+        both.make(a_file(a_circle(b"Character", *rng.choice(((40, 0), (35, 46))))), player=BALL, greatest=rng.choice((60, 90)))
+        start(both, rng, (rng.uniform(-2000, 2000), rng.uniform(300, 900), 0), rng.choice((-1, 1)))
+        for _ in range(12):
+            for _ in range(rng.randrange(4)):
+                both.step(1 / 30)
+            both.do("=", more=floats(rng.uniform(-2300, 2300), rng.choice((rng.uniform(100, 800), rng.uniform(200, 260))), 0, rng.choice((0, 40, 80, 300))))
+    for each in ("put on the ground", "stands then", "the ball lands"):
         if found[each] < 20:
             raise SystemExit(f"hardly any case of {each}: {found}")
     return summary()

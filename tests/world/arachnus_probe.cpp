@@ -40,6 +40,7 @@
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
+#include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
 
 namespace {
@@ -162,6 +163,7 @@ int main() {
     auto* const states = new SubAreaState[2];
     states[0].m_area = &rooms[0], states[1].m_area = &rooms[1];
 
+    const Collider* shapes[2]{};
     std::string doing;
     for (std::string line; std::getline(std::cin, line);) {
         Words in{std::istringstream(line)};
@@ -309,6 +311,31 @@ int main() {
             entity.mCC = in.vector(), entity.mD8 = in.real();
             const Bounds3 box = settings.fight_box(entity);
             std::printf("box"), say(box.least), say(box.most), std::puts("");
+        } else if (what == "spawn") {                // a point of his own or not, and the ball's
+            const uint32_t there = in.next();
+            ai.m_ball = there ? EntityHandle(&other) : EntityHandle();
+            other.ways[size_t(Way::kAI)] = there == 2 ? nullptr : &others;
+            other.ways[size_t(Way::kLife)] = there == 3 ? nullptr : &others_life;
+            for (const uint32_t which : {0, 1}) {
+                static CEntity* const makers[] = {new CEntity, new CEntity};
+                static CSpawnPointComponent* const points[] = {new CSpawnPointComponent, new CSpawnPointComponent};
+                static const char* const kNames[] = {"his", "its"};
+                const bool has = in.next(), has_shape = in.next();
+                CEntity& maker = *makers[which];
+                if (maker.name.empty()) {
+                    maker.name = StringId(kNames[which]), game_entities().m_waiting.push_back(&maker);
+                    auto& called = *new CCharClassComponent;   // it stays to the end
+                    called.name = StringId("SPAWNPOINT"), points[which]->settings = &called;
+                    points[which]->entity = &maker, maker.parts.append(points[which]);
+                }
+                points[which]->m_area = has_shape ? std::make_unique<Collider>() : nullptr, points[which]->m_route = StringId(kNames[which]);
+                (which ? other : entity).made_by = has ? maker.name : StringId();
+                shapes[which] = points[which]->m_area.get();
+            }
+            const Collider* const its = ai.spawn_shape();
+            std::printf("shape %s, route '%s'\n", !its ? "none" : its == shapes[0] ? "his" : "its", ai.spawn_route().c_str());
+            other.ways[size_t(Way::kLife)] = &others_life;
+            shows = false;
         } else if (what == "on") {
             game_entities().m_boss = {};
             ai.turned_on();
