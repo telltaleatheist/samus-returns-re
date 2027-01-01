@@ -11,6 +11,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "game/base/named_values.h"
 #include "game/collision/collider.h"
 #include "game/collision/mover.h"
 #include "game/collision/shape.h"
@@ -31,6 +32,8 @@
 #include "game/world/grab_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/enemy_life.h"
+#include "game/world/samus_movement.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -46,8 +49,10 @@ struct Words {
     std::string text() { std::string its; return line >> its, its; }
 };
 
-constexpr const char* kTags[] = {"Flying", "Gamma Ignore Damage", "Gamma FX Mouth", "Fall", "Fall Init", "Gamma In Lair"};
+constexpr const char* kTags[] = {"Flying", "Gamma Ignore Damage", "Gamma FX Mouth", "Fall", "Fall Init", "Gamma In Lair", "Landing", "Grapple"};
 uint32_t tags = 0;
+bool starts = true;                                  // whether an action starts that is asked for
+const ActionCall::Span* tweak = nullptr;             // what its action names for when it is frozen
 std::vector<int32_t> drawn;                          // what comes next of random numbers, the last first
 
 struct Creature {
@@ -111,12 +116,15 @@ bool msr::game::action_has(const CEntity&, const char* tag) {
         if (std::string(tag) == kTags[i]) return tags >> i & 1;
     return std::string(tag) == "Gamma Ignore Super Missile Reaction";   // what one does is in tests/world/metroid_reacts.py
 }
-const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
-bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t) { return std::printf("plays %s %u\n", name, flags), true; }
+const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) { return std::string(tag) == "Gamma Tweak Frozen Action" ? tweak : nullptr; }
+bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t) { return std::printf("plays %s %u\n", name, flags), starts; }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
-bool msr::game::names_action(NamedValues&, StringId*) { return false; }
+bool msr::game::names_action(NamedValues& arguments, StringId* name) {
+    String its;
+    return arguments.get(name_hash("Action"), &its) && (*name = StringId(its.c_str()), true);
+}
 
 int goes(lua_State*) { return std::puts("calls Lair.goes"), 0; }
 
@@ -250,6 +258,63 @@ int main() {
             Block block;
             block.m_at.x = words.real(), block.m_at.y = words.real();
             now->ai.block_was_uncovered(block);
+        } else if (what == "ice") {
+            auto& ai = now->ai;
+            auto& its = now->settings;
+            ai.m_begins_to_thaw = words.next(), ai.m_is_frozen = words.next();
+            const bool touched = words.next();
+            starts = words.next();
+            ai.m_valve = words.next() ? EntityHandle(&entity) : EntityHandle();
+            CEnemyLifeComponent life;
+            life.entity = &entity;
+            if (words.next()) life.m_state = CLifeComponent::State::kDead;
+            entity.ways[size_t(Way::kLife)] = &life;
+            ai.m_valve_reason = decltype(ai.m_valve_reason)(words.next()), ai.m_thaws_on_ground = words.next();
+            const uint32_t grapples = words.next();
+            const uint32_t before = tags;
+            tags = grapples == 2 ? 1 << 7 : 0;
+            ai.m_frozen_left = words.real(), ai.m_thaws_in = words.real();
+            const float delta = words.real();
+            CSamusMovement hers;
+            hers.grapple_seconds = words.real();
+            player->ways[size_t(Way::kSamusMovement)] = grapples ? &hers : nullptr;
+            its.m_frozen_unreached_for = words.real(), its.m_thaws_for = words.real(), its.m_thaws_on_ground_chance = words.real();
+            drawn = {int32_t(words.next())};
+            ai.m_wants_to_take_off = true, ai.m_protects_core = false;   // which it isn't after its ice
+            now->moves.has_states = true, now->moves.state = CEnemyMovement::State::kWalking;
+            ai.step_ice(delta, touched);
+            if (!ai.m_wants_to_take_off) std::printf("thaws %d\n", now->moves.state == CEnemyMovement::State::kFlying);
+            else std::printf("ice %d %d %d %x %x\n", ai.m_begins_to_thaw, ai.m_is_frozen, ai.m_thaws_on_ground, bits(ai.m_frozen_left), bits(ai.m_thaws_in));
+            std::printf("left %zu\n", drawn.size());
+            drawn.clear();
+            tags = before, starts = true, ai.m_valve = {}, ai.m_valve_reason = {};
+            player->ways[size_t(Way::kSamusMovement)] = entity.ways[size_t(Way::kLife)] = nullptr;
+            now->moves.has_states = false, now->moves.state = CEnemyMovement::State::kUnset;
+            ai.m_begins_to_thaw = ai.m_is_frozen = ai.m_thaws_on_ground = ai.m_wants_to_take_off = ai.m_protects_core = false;
+            ai.m_frozen_left = ai.m_thaws_in = ai.m_core_protected_for = 0;
+        } else if (what == "freezes") {
+            auto& ai = now->ai;
+            ai.m_is_frozen = words.next();
+            const auto state = CEnemyMovement::State(words.next());
+            now->moves.has_states = true, now->moves.state = state;
+            const uint32_t before = tags;
+            tags = words.next() ? 1 << 6 : 0;
+            ActionCall::Span says;
+            says.arguments = std::make_unique<NamedValues>();
+            const uint32_t kind = words.next();      // none, no action, one, and one that goes on from the same frame or doesn't
+            if (kind > 1) says.arguments->set(name_hash("Action"), "frozenrelax");
+            if (kind != 2) says.arguments->set(name_hash("Maintain Frame"), kind != 4);
+            tweak = kind ? &says : nullptr;
+            ai.m_frozen_damage = words.real(), ai.m_stagger_damage = words.real(), ai.m_frozen_left = words.real();
+            now->settings.m_frozen_for = words.real();
+            entity.place.take_angles({0, words.real(), 0});
+            entity.was_turned = false;
+            ai.freeze();
+            if (now->moves.state != state) std::printf("over to %d\n", int(now->moves.state));
+            std::printf("frozen %d %x %x %x turned %x %d\n", ai.m_is_frozen, bits(ai.m_frozen_left), bits(ai.m_frozen_damage), bits(ai.m_stagger_damage), bits(entity.place.angles().y), entity.was_turned);
+            tags = before, tweak = nullptr;
+            now->moves.has_states = false, now->moves.state = CEnemyMovement::State::kUnset;
+            ai.m_is_frozen = false, ai.m_frozen_left = ai.m_frozen_damage = 0;
         } else if (what == "waits") {
             auto& ai = now->ai;
             auto& its = now->settings;

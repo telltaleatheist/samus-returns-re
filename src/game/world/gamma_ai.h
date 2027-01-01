@@ -188,6 +188,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent,           // +0x000
     void step_until_landing(float delta);            // @ 0x00311AC4
     void step_until_takeoff(float delta);            // @ 0x00313794
     void step_until_flight(float delta);             // while it is frozen: whether it flees. @ 0x003135B0
+    void step_ice(float delta, bool was_touched);    // how long it stays so, and its end. @ 0x00310578
     void step_speed(float delta);                    // @ 0x00313468
     void thrown_by_super_missile(const Hit& hit);    // in 0x003141A8
 
@@ -275,7 +276,6 @@ class CGammaAIComponent : public CBaseAlphaAIComponent,           // +0x000
     const char* arena() const;                       // the fight that its spawn group is one cave of, or ""
     bool reaches(const CEntity* valve) const;        // Samus isn't between them. @ 0x005AD9A4
     void thaw(bool takes_off);                       // @ 0x0030FCD0
-    void step_ice(float delta, bool was_touched);    // @ 0x00310578
     void step_sight(float delta);                    // @ 0x00311B98
     void protect_core(float delta);                  // @ 0x00312470
     void color_by_ice(bool on);

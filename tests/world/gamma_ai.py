@@ -3,10 +3,11 @@
 cameras of its death (0x3E8D84), which of them counts (0x5C2008), the action that turns it round (0x5C1DF4), what a hit comes to (0x3141A8 with 0x312728), whether it goes as fast as its action
 moves and which ground is under it (0x5AE75C, 0x5AE7A8), how far under it that is looked for (0x313A94), what it plays when it meets something as it falls (0x2BD204), which contacts of its front count
 (0x2BD4F0), that its lightning goes through the Screw Attack (0x396EC0),
-when it cries in its lair (0x313A94) and which block's going lets it out of there (0x311068), when it wants to land (0x311AC4), to take off (0x313794) and, frozen, to flee or to thaw (0x3135B0), how a hit has it go faster for a time (0x313468), and by which hit it may be held (0x5AE7E4). Hits, numbers, places and what its action says are drawn.
+when it cries in its lair (0x313A94) and which block's going lets it out of there (0x311068), when it wants to land (0x311AC4), to take off (0x313794) and, frozen, to flee or to thaw (0x3135B0), how a hit has it go faster for a time (0x313468), and by which hit it may be held (0x5AE7E4), how its ice goes on and ends (0x310578) and what freezing it does (0x3107FC). Hits, numbers, places and what its action says are drawn.
 
 Stood in for: as in `alpha_ai`, and the inventory (0x186F58), the start of an action (0x1E1FF8) and what every creature's contacts and attacks do (0x2B705C, 0x326564), which `enemy_contacts` and `ai_attack` have, that
-it is found (0x2E7488, which `boss_fight` has) and calling a script (0x18406C).
+it is found (0x2E7488, which `boss_fight` has) and calling a script (0x18406C). Of its ice the end itself (0x30FCD0, only whether it flies off), that its movement goes over to walking (0x2BC838), and its effects (0x1C5C40, 0x17FF4C),
+which aren't compared; it has no script of its own there and no model to color.
 Not run, as ours leaves it out: that it dodges, staggers in the air or falls for a bomb: its action is never open to those here.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
@@ -23,7 +24,8 @@ from alpha_ai import BODY, BOSS, MOVES, attack_choice, bits, byte, found, guest,
 GAMMA, ORDINARY, EVOLVED = 0x785828, 0x785590, 0x785640
 NAMES = {0x72C6C0: b"Gamma Ignore Damage", 0x72C670: b"core", 0x72C674: b"mouth", 0x72C678: b"neck", 0x72C67C: b"chin", 0x72C680: b"back", 0x72C69C: b"Gamma FX Mouth", 0x72C66C: b"Gamma Ignore Super Missile Reaction",
          0x7083B4: b"Gamma Bomb Vulnerable", 0x72C664: b"Gamma In Lair", 0x708010: b"Climbing", 0x7082B8: b"Fall", 0x7082C0: b"Fall Init", 0x72CAA0: b"fallinitfront", 0x72CAA4: b"fallfront", 0x72CA98: b"fallinitdown",
-         0x72CA9C: b"falldown", 0x708230: b"", 0x7086D0: b"ITEM_HIGH_JUMP_BOOTS", 0x708ED8: b"turn180", 0x72C8BC: b"electricdischarge", 0x72C8C0: b"electricdischargetargeted"}
+         0x72CA9C: b"falldown", 0x708230: b"", 0x7086D0: b"ITEM_HIGH_JUMP_BOOTS", 0x708ED8: b"turn180", 0x72C8BC: b"electricdischarge", 0x72C8C0: b"electricdischargetargeted",
+         0x72C6D0: b"unfreezefailini", 0x708F1C: b"unfreezefloor", 0x708F18: b"unfreeze", 0x708794: b"Landing", 0x72C6D4: b"Gamma Tweak Frozen Action", 0x7082D4: b"fallinit", 0x707D40: b"Action", 0x708824: b"Maintain Frame"}
 TAGS = ("Flying", "Gamma Ignore Damage", "Gamma FX Mouth", "Fall", "Fall Init")
 WORDS = (*range(0x1C4, 0x23C, 4), 0x26C, 0x270, 0x274, 0x278, 0x2B8, 0x2BC, 0x2C8, 0x2CC, 0x2D0, *range(0x2E0, 0x2F4, 4), 0x2F8, 0x30C, 0x310, 0x314, 0x318)
 TEXTS = (0x2D4, 0x2D8, 0x2DC, 0x2F4, 0x2FC, 0x300, 0x304, 0x308)
@@ -35,11 +37,13 @@ WAITS = (*range(0x1CC, 0x1F0, 4), 0x20C, 0x2F0)
 
 def start():
     out.append(f"plays {guest.said(guest.arg(1))} {guest.arg(2)}")
-    return 1
+    return now.get("starts", 1)
 
 
 STANDS = {0x186F58: lambda: now["boots"], 0x1E1FF8: start, 0x2B705C: lambda: out.append("met") or now["stops"], 0x326564: lambda: out.append(f"kinds {word(guest.arg(2) + 0x64):x}") or 1,
           0x2E7488: lambda: 0, 0x18406C: lambda: out.append(f"calls {guest.text_at(guest.arg(0)).decode()}") or 1,
+          0x30FCD0: lambda: out.append(f"thaws {guest.arg(1)}") or 0, 0x2BC838: lambda: out.append(f"over to {guest.arg(1)}") or 0, 0x1C5C40: lambda: 0, 0x17FF4C: lambda: 0,
+          0x5B33F8: lambda: now.get("tweak", 0) if guest.said(guest.arg(1)) == "Gamma Tweak Frozen Action" else 0, 0x5A9C58: lambda: now["grapples"],
           **{each: lambda: 0 for each in (0x3E90C4, 0x311EC4, 0x312074, 0x311B98, 0x312E3C, 0x310578)}}
 for each, its in STANDS.items():
     if each in guest.HOOKS:
@@ -71,6 +75,18 @@ class Original(alpha_ai.Original):
         guest.put(self.entity + 0x16C, self.gamma)
         for offset in (0x148, 0x158):
             guest.put(self.entity + offset, self.its_moves)
+        self.its_life, self.its_model, self.her_moves = room(0x60), room(0x40), room(0x400)
+        self.tweaks = [0]                            # what its action names for when it is frozen: none, no action, one, and one that goes on from the same frame or doesn't
+        for name, keeps in ((None, 1), (b"frozenrelax", None), (b"frozenrelax", 1), (b"frozenrelax", 0)):
+            self.tweaks.append(says := room(0x80))
+            guest.call(0x57CA80, says, 0x3D)
+            if name:
+                guest.put(its_id := room(4), guest.hash_of(b"Action"))
+                uc.mem_write(text := room(0x20), name + b"\0")
+                guest.call(0x57C8E8, says, its_id, text)
+            if keeps is not None:
+                guest.put(its_id := room(4), guest.hash_of(b"Maintain Frame"))
+                guest.call(0x6BC7DC, says, its_id, keeps)
         self.target = room(0x200)
         guest.put(self.target + 0x18C, 1)
 
@@ -177,6 +193,56 @@ class Original(alpha_ai.Original):
             guest.put(block := room(0x50), 0)
             guest.put(block + 0x2C, *numbers[2:])
             guest.call(0x311068, a, block)
+        elif what == "ice":
+            begins, frozen, touched, starts, valve, dead, reason, on_ground, grapples, left, thaws, delta, hangs, unreached, thaws_for, chance, random_one = given
+            for at, value in ((0xCEC, begins), (0xCCC, frozen), (0xCD4, on_ground), (0xCF1, reason)):
+                uc.mem_write(a + at, bytes([value]))
+            for at, value in ((a + 0xCC8, left), (a + 0xCD0, thaws), (self.her_moves + 0x2D0, hangs), (its + 0x1C8, unreached), (its + 0x1FC, thaws_for), (its + 0x208, chance)):
+                guest.put(at, value)
+            guest.put(handle := room(0xC), 0, 1, entity)
+            guest.put(a + 0xD34, handle if valve else 0)
+            uc.mem_write(self.its_life + 0x51, bytes([2 if dead else 0]))
+            guest.put(entity + 0x12C, self.its_life)
+            guest.put(self.target + 0x150, self.her_moves if grapples else 0)
+            now.update(starts=starts, grapples=int(grapples == 2), target=self.target, random=[random_one])
+            uc.hook_del(guest.HOOKS.pop(0x310578))   # which its step only calls here
+            uc.reg_write(attack_choice.S0, delta)
+            guest.call(0x310578, a, touched)
+            guest.HOOKS[0x310578] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x310578, end=0x310578)
+            if not any(each.startswith("thaws") for each in out):
+                out.append(f"ice {byte(a + 0xCEC)} {byte(a + 0xCCC)} {byte(a + 0xCD4)} {word(a + 0xCC8):x} {word(a + 0xCD0):x}")
+            out.append(f"left {len(now['random'])}")
+            guest.put(entity + 0x12C, 0)
+            guest.put(self.target + 0x150, 0)
+            guest.put(a + 0xD34, 0)
+            now["starts"] = 1
+            for at in (0xCEC, 0xCCC, 0xCD4, 0xCF1):
+                uc.mem_write(a + at, bytes([0]))
+            guest.put(a + 0xCC8, 0)
+            guest.put(a + 0xCD0, 0)
+        elif what == "freezes":
+            frozen, state, landing, tweak, damage, stagger, left, frozen_for, turned = given
+            uc.mem_write(a + 0xCCC, bytes([frozen]))
+            for at, value in ((a + 0xD10, damage), (a + 0xE0C, stagger), (a + 0xCC8, left), (its + 0x1C4, frozen_for), (entity + 0xA4, 0), (entity + 0xA8, turned), (entity + 0xAC, 0), (entity + 0xBC, 3)):
+                guest.put(at, value)
+            guest.put(its_state := room(0xC), 0, 0, state)
+            guest.put(moves + 0x228, its_state)
+            uc.mem_write(entity + 0x108, bytes([0]))
+            guest.put(entity + 0x160, self.its_model)
+            before = set(now["tags"][0])
+            now["tags"][0].clear()
+            now["tags"][0].update({"Landing"} if landing else ())
+            now["tweak"] = self.tweaks[tweak]
+            guest.call(0x3107FC, a)
+            if state == 2 and "over to 2" in out:    # it does already
+                out.remove("over to 2")
+            out.append(f"frozen {byte(a + 0xCCC)} {word(a + 0xCC8):x} {word(a + 0xD10):x} {word(a + 0xE0C):x} turned {word(entity + 0xA8):x} {byte(entity + 0x108)}")
+            now["tweak"] = 0
+            now["tags"][0].clear()
+            now["tags"][0].update(before)
+            uc.mem_write(a + 0xCCC, bytes([0]))
+            guest.put(a + 0xCC8, 0)
+            guest.put(a + 0xD10, 0)
         elif what == "waits":
             flies, frozen, *flags = given[:6]
             for at, value in zip((0xCCC, *FLAGS, 0xCD4), (frozen, *flags, 0)):
@@ -230,6 +296,12 @@ def requests(rng):
             yield ("waits", a((0, 0, 1)), a((0, 1)), *(a((0, 0, 0, 1)) for _ in range(4)), a((0, 0, 1, 3)), *(time() for _ in range(4)), bits(a((0, 0, 2))), bits(a((0, 60))), bits(a((0, 1.9, 2.1))), bits(a((0, 1.9, 2.1))),
                    bits(a((0, 1.9, 2.1))), bits(a((1, 0.5, 1.8))), bits(a((0, 0.01, rng.uniform(0, 1)))), bits(a((0, 0.3, 1))), *pairs, bits(50), bits(0.5), bits(0.56), a((0, 1)), bits(rng.uniform(-900, 900)), bits(1 / 60),
                    rng.randrange(1 << 31), rng.randrange(1 << 31))
+        for _ in range(8):
+            little = lambda: bits(a((0, 0, rng.uniform(0, 0.05), rng.uniform(0, 20))))               # noqa: E731
+            yield ("ice", a((0, 0, 0, 1)), a((0, 1, 1, 1)), a((0, 0, 1)), a((0, 1, 1)), a((0, 0, 0, 1)), a((0, 0, 0, 1)), a((0, 0, 1, 2)), a((0, 0, 1)), a((0, 1, 2, 2)), little(), little(), bits(a((0, 1 / 60, 1 / 30))),
+                   bits(a((0, 4.9, 5, 5.1, 9))), bits(5), bits(a((3, 0.5))), bits(a((0.33, 0, 1))), rng.randrange(1 << 31))
+        for _ in range(3):
+            yield "freezes", a((0, 1)), a((1, 2, 2, 2, 3)), a((0, 0, 1)), rng.randrange(5), *(bits(rng.uniform(0, 99)) for _ in range(3)), bits(a((20, 10))), bits(a((0, 1.5707964, -1.5707964, 0.3, -0.3)))
         floors = [value for _ in range(a((0, 1, 2))) for value in (rng.uniform(-300, 300), rng.uniform(-2300, -300), rng.uniform(200, 500))]
         circles = [floors[i:i + 3] for i in range(0, len(floors), 3)]
         tops = [at[1] + math.sqrt(at[2] ** 2 - (x - at[0]) ** 2) for at in circles if abs(x - at[0]) < at[2]]
@@ -271,7 +343,8 @@ def main():
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
     for case in ("calls Lair.goes", "hit 0", "hit 1", "hit 7", "turns ''", "turns 'turn180'", "turns 'turn180back'", "turns 'frozenturn180'", "turns 'frozenturn180back'", "in the air 0", "in the air 1", "flies 0", "flies 1", "own ground 1",
-                 "left 1", "left 2", "wants 1 0 0 0 0", "wants 0 1 0 0 0", "wants 0 0 1 0 0", "wants 0 0 0 1 1", "plays falldown 8", "plays fallfront 8", "plays fallinitdown 8", "plays fallinitfront 8", "front 0", "front 1", "path", "no path", "ground 0"):
+                 "left 1", "left 2", "wants 1 0 0 0 0", "wants 0 1 0 0 0", "wants 0 0 1 0 0", "wants 0 0 0 1 1", "plays unfreezefailini 0", "plays unfreeze 0", "plays unfreezefloor 0", "thaws 0", "thaws 1", "plays fallinit 1", "plays frozenrelax 2", "plays frozenrelax 6", "over to 2",
+                 "plays falldown 8", "plays fallfront 8", "plays fallinitdown 8", "plays fallinitfront 8", "front 0", "front 1", "path", "no path", "ground 0"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found[case]}")
     print(f"{count} requests alike, {found['hit 0']} hits that may hurt, {found['hit 7']} that can't, {found['path']} times other ground")
