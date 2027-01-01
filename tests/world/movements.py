@@ -37,7 +37,7 @@ PLAYERS_NUMBERS, BALLS_NUMBERS = 0x799E98, 0x791478
 SAMUS, BALL = 2, 3                                              # which of the four a character is: 0 any, 1 a player's
 # Left out of her step: jumping into a gap, for which she needs an aim (samus_walks.py has it), her aim and gun being told of a jump, turning, running and relaxing (samus_walks.py has them), walls, crouching; the way to a ledge and its hanging; what is under her;
 # creatures that own a collider; her gun; the action she starts; at a start point, the camera that it names and the elevators' message.
-NOT_HERS = (0x2C7B54, 0x2AC8B8, 0x2A1370, 0x2AB1A0, 0x2AD274, 0x2C4AD4, 0x2C89AC, 0x20F0F0, 0x1A3BEC, 0x1A058C, 0x5A9C7C, 0x2C8230, 0x36EAE8, 0x2DD420, 0x2DDD08, 0x2DD7F4, 0x1E1FF8, 0x1BECA4, 0x1EB828,
+NOT_HERS = (0x2C7B54, 0x2AC8B8, 0x2A1370, 0x2AB1A0, 0x2AD274, 0x2C4AD4, 0x2C89AC, 0x20F0F0, 0x1A3BEC, 0x1A058C, 0x5A9C7C, 0x2C8230, 0x36EAE8, 0x2DD420, 0x1E1FF8, 0x1BECA4, 0x1EB828,
             0x5B3750, 0x12091C, 0x1208D4, 0x2A8AFC, 0x1FA944, 0x1663E4)
 ZERO = (0.0, 0.0, 0.0)
 LEVEL = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
@@ -685,7 +685,7 @@ class Original(moves.Original):
                              *(word(at + each) & 0xFFFF for each in (0x1C4, 0x1C6, 0x1C8))),
                  f"uses {name_of(word(at + 0x1BC))} {name_of(word(at + 0x1C0))}"]
         if self.player:
-            lines.append(f"player {name_of(word(at + 0x240))}" + bits(byte(at + 0x214), *words(at + 0x218, 3), landed))
+            lines.append(f"player {name_of(word(at + 0x240))}" + bits(byte(at + 0x214), *words(at + 0x218, 3), landed, byte(at + 0x208), *words(at + 0x20C, 2)))
         if self.player == BALL:
             lines.append("ball" + bits(*words(at + 0x2B0, 4), *words(at + 0x1F4, 2), *words(at + 0x3C0, 4), *words(at + 0x3DC, 2), byte(at + 0x3AC), byte(at + 0x3BD), word(at + 0x2F4), word(at + 0x300),
                                        word(at + 0x444), word(at + 0x448), byte(at + 0x4D0), byte(at + 0x2E9), byte(at + 0x2EA), word(at + 0x4D8), *uc.mem_read(at + 0x306, 3), word(at + 0x84), byte(at + 0x11C), self.wants_samus, *self.ignored, len(self.hearers)))
@@ -1093,7 +1093,7 @@ def changes(rng):
     uc.hook_add(guest.UC_HOOK_CODE, lets_play, begin=0x1E1470, end=0x1E1470)
     answers_nothing(0x1F2A60, 0x15CF18, *BALLS_LOOK)            # whether edges hold her; creatures hear where the player was put
     put_floats(0x791644, 42)                                    # the tunable "BFix position default tolerance"
-    level = a_box(b"floor", b"GENERIC", 9000, 200)
+    level = a_box(b"floor", b"GENERIC|ROTATING", 9000, 200)     # of the layer of what turns (+0x208), though it lies still
     cave = a_floor((-600, -300), (-600, 700), (-500, 700), (-500, 100), (0, 100), (0, 130), (100, 130), (200, 100), (330, 180), (400, 180), (400, 420), (300, 420),
                    (300, 440), (900, 440), (900, 700), (1000, 700), (1000, -300))
     low = [a_box(b"ceiling_%d" % i, b"GENERIC", 300, 200, 300 * i - 1200, 200 + high) for i, high in enumerate((70, 95, 120, 150, 168, 171, 175, 190, 230))]
@@ -1130,6 +1130,9 @@ def changes(rng):
             both.do("z", wanted | (rng.random() < 0.1) << 2, bits_of, floats(*(rng.uniform(20, 200) for _ in range(8))))
             ball_plays = both.original.ball_plays
             both.do("C")
+            if ball_plays:
+                both.step()
+                found["steps of the ball on what turns"] += byte(both.original.moving + 0x208)
             both.do("C")
             for _ in range(0 if ball_plays else rng.choice((0, 0, 3))):
                 both.step()
@@ -1900,10 +1903,56 @@ def spiders(rng):
     return summary()
 
 
+def on_turning_ground(rng):
+    """Samus and the ball on wheels that turn with them, to either side, at any speed and not always alike; on a turning box, which takes nobody along; and on what
+    begins to turn and ends under them (+0x208). By 0x2DDD08 and 0x2DD7F4."""
+    samus_wanted()
+    answers_nothing(*BALLS_LOOK)
+    ground = a_box(b"ground", b"GENERIC", 9000, 200, 0, -900)
+
+    def brought(*_):
+        found["times round ground takes it along"] += 1
+
+    uc.hook_add(guest.UC_HOOK_CODE, brought, begin=0x2DD8B0, end=0x2DD8B0)
+    for turn in range(80):
+        as_ball, wide, off = turn % 2, rng.choice((120, 200, 200, 350, 700)), rng.choice((0, 0, 3, -20))
+        round_ground = turn % 10 < 8
+        wheel = a_wheel(b"wheel", wide, off, -wide, b"GENERIC|ROTATING") if round_ground else a_box(b"wheel", b"GENERIC|ROTATING", 2 * wide, 2 * wide, 0, -wide)
+        both = Both(a_file(wheel, ground), False)
+        both.make(a_file(a_circle(b"Character", 40, 0)) if as_ball else made_up_samus(), player=BALL if as_ball else SAMUS, greatest=60 if as_ball else 90, follows=turn % 7 > 0)
+        start(both, rng if as_ball else None, (rng.uniform(-wide / 4, wide / 4), (40 if as_ball else 0) + rng.choice((1, 5, 60)), 0), rng.choice((-1, 1)))
+        if as_ball:
+            both.do("3", 0, more=floats(0, -1, 0, 0, 0))
+        angle, by, rotates, lies_at = rng.uniform(-3, 3), 0, True, (off if round_ground else 0, -wide)
+        for step in roll_about(both, rng, 50, 0, often=0.3) if as_ball else range(50):
+            if step % 12 == 0:
+                by = rng.choice((0, 0.004, -0.01, 0.02, -0.03, 0.06))
+            angle += by
+            c, s = math.cos(angle), math.sin(angle)
+            x, y = lies_at
+            both.do("%", 0, more=floats(c, -s, 0, x - c * x + s * y, s, c, 0, y - s * x - c * y, 0, 0, 1, 0, 0, 0, 0, 1))
+            if rng.random() < 0.03:
+                rotates = not rotates
+                both.do("L", 0, 0x8001 if rotates else 1)
+            if not as_ball and step % 9 == 5:
+                both.do("S", more=stick(rng.choice((-1, 0, 0, 0.7, 1))))
+                both.do("v", more=floats(rng.choice((0, 0, 200, -300, 600)), rng.choice((0, 0, 0, 900)), 0))
+            before = both.original
+            turns, at = byte(before.moving + 0x208), real(before.entity + 0x70)
+            both.step(rng.choice((1 / 30, 1 / 30, 1 / 60)))
+            who = "the ball" if as_ball else "Samus"
+            found[f"steps of {who} on what turns"] += turns
+            found[f"steps of {who} on what turns, with a way of its own"] += bool(turns and by and abs(real(before.entity + 0x70) - at) > 0.01)
+        found["runs"] += 1
+    if min(found[each] for each in ("times round ground takes it along", *(f"steps of {who} on what turns" for who in ("Samus", "the ball")))) < 200:
+        raise SystemExit(f"not what was meant: {summary()}")
+    return summary()
+
+
 def summary():
     return ", ".join(f"{count} {what}" for what, count in found.items())
 
 
 if __name__ == "__main__":
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "stands": stands, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "breaks": breaks_blocks, "changes": changes, "ball": rolls, "ball_level": rolls_in_level, "water": in_water, "spider": spiders}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "stands": stands, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "breaks": breaks_blocks, "changes": changes, "ball": rolls, "ball_level": rolls_in_level, "water": in_water, "spider": spiders, "turning": on_turning_ground}[sys.argv[1]](random.Random(sys.argv[1])))

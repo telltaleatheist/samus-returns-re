@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "crt/arm_float.h"
+#include "crt/float_math.h"
 #include "crt/random.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
@@ -718,14 +719,15 @@ void CMorphBallMovement::add_its_gravity(const Vector3& along) {
 }
 
 // One turn for each length of its edge, by how wide the entity is; six times as much where it slides back on oil. As it comes from oil to what is
-// none, it doesn't turn. Left out: on ground that turns itself (+0x208), for a ball that only rolls.
+// none, it doesn't turn. On ground that turns it goes round by the stick's way, as far as it went and the ground brought it.
 Vector3 CMorphBallMovement::turned_by_rolling(const Vector3& angles, const Vector3& to, float turned) const {
     constexpr float kTurn = 0x1.921fb6p+2f;          // 6.283185
     const Vector3 goes{canonical(to.x - origin.x), canonical(to.y - origin.y), canonical(to.z - origin.z)};
     const bool oils = in_oil_seconds > 0;
     float far = std::abs(goes.x);
     int way = side(goes.x);
-    if (is_on_surface() && kept_touch.m_collider && (oils || !was_in_air)) {
+    const bool surface = is_on_surface() && kept_touch.m_collider && (oils || !was_in_air);
+    if (surface) {
         const Vector3& toward = kept_touch.m_contact.m_toward;
         far = canonical(std::sqrt(dot(goes, goes)));
         way = oils && m_made_of != 2 ? 0 : -side(canonical(-toward.x * goes.y - -toward.y * goes.x));
@@ -733,6 +735,11 @@ Vector3 CMorphBallMovement::turned_by_rolling(const Vector3& angles, const Vecto
     if (flies()) {
         far = std::abs(canonical(std::sqrt(dot(goes, goes))));
         way = m_boost_up.y > 0 ? -1 : 1;
+    }
+    if (m_ground_turns && !surface && !flies()) {
+        const float brought = canonical(m_ground_radius * canonical(crt::f32_sin(canonical(turned * 0.5f)) * 2.0f));
+        far = std::abs(canonical(far + brought));
+        way = side(m_way.x);
     }
     float turns = canonical(far / canonical(entity->mC0 * kTurn));
     if (slides_back) turns = canonical(turns * 6);
@@ -850,6 +857,7 @@ void CMorphBallMovement::round_done(const MoveRound& round) {
     if (state.m_ground.m_collider) come_to_ground(round);
     else look_below(round.m_options, state);
     if (moves_as == BallWay::kHolds && kept_touch.m_collider && (kept_touch.m_collider->m_layers & kRotating)) move_as(BallWay::kRidesAlong, Looks::kFlashes);
+    if (moves_as != BallWay::kRidesAlong) see_if_ground_turns();
 }
 
 namespace {
@@ -963,10 +971,9 @@ void CMorphBallMovement::dies() {
     hold_inside(nullptr);
 }
 
-// Left out: ground that turns with it (0x002DD7F4).
 void CMorphBallMovement::roll(float delta) {
     if (!is_enabled || !entity->on || !entity->in_play()) return;
-    const float turned = moves_as == BallWay::kRidesAlong ? ride_along() : 0;
+    const float turned = moves_as == BallWay::kRidesAlong ? ride_along() : moves_as == BallWay::kRolls && m_ground_turns ? turn_with_ground(delta) : 0;
     count_through_creatures(delta);
     if (!loses_speed && loses_on_ground && !in_air) lose_speed_again();
     count(delta);

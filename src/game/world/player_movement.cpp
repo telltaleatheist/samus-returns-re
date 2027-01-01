@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "crt/arm_float.h"
+#include "crt/float_math.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
@@ -206,6 +207,37 @@ bool CPlayerMovement::is_over_gap() {
         if (!space.test_shape(stopping_too, *usual->m_shape, level_place(stands), nullptr)) return true;
     }
     return false;
+}
+
+static Matrix whole_place(const Collider& of) { return of.m_shape ? product(of.m_place, of.m_shape->m_place) : of.m_place; }   // @ 0x001FDFD0
+
+float CPlayerMovement::turn_of(const Collider& of) {
+    const Matrix place = whole_place(of);
+    return crt::f32_atan2(place.rows[1][1], place.rows[0][1]);
+}
+
+void CPlayerMovement::see_if_ground_turns() {
+    const Collider* const on = kept_touch.m_collider.get();
+    const bool turns = on && on->m_layers & kRotating;
+    if (turns != m_ground_turns && on) m_ground_angle = turn_of(*on);
+    m_ground_turns = turns;
+}
+
+float CPlayerMovement::turn_with_ground(float seconds) {
+    const Collider* const on = kept_touch.m_collider.get();
+    if (!on) return 0;
+    const float now = turn_of(*on), turned = canonical(now - m_ground_angle);
+    m_ground_angle = now;
+    if (!on->m_shape || on->m_shape->kind() != ShapeKind::kCircle) return 0;   // FIX (A): without a shape the original reads through null
+    const Contact& contact = kept_touch.m_contact;
+    const float radius = m_ground_radius = static_cast<const CircleShape&>(*on->m_shape).m_radius;
+    const float angle = canonical(crt::f32_atan2(contact.m_normal.y, contact.m_normal.x) + turned), each = canonical(1.0f / seconds);
+    const Matrix place = whole_place(*on);
+    const auto speed_to = [&](int row, float away, float from) {      // where it touches has gone there
+        return canonical(canonical(canonical(place.rows[row][3] + canonical(away * radius)) - from) * each);
+    };
+    more_speed = {speed_to(0, crt::f32_cos(angle), contact.m_at.x), speed_to(1, crt::f32_sin(angle), contact.m_at.y), speed_to(2, 0, contact.m_at.z)};
+    return turned;
 }
 
 Collider* CPlayerMovement::hittable_collider() {

@@ -284,7 +284,6 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     void find_oil();                                                 // @ 0x0033D224
     void slide_on_oil();                                             // @ 0x0033DBF4
     static Vector3 one_of_eight(const Vector3& way);                 // up, down, a side, or half way between two of them. @ 0x005B1DF8
-    static float turn_of(const Collider& of);                        // about z
     float ride_along();                                              // what it is on turns, by so much. @ 0x00340FF0
     bool follow_stick(float& much);                                  // to a way along the surface. A part of 0x003395C4
     // Which edge comes next when the stick is pushed straight at the surface or away from it, and how far that one goes along with the stick.

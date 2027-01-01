@@ -59,9 +59,10 @@ class CPlayerMovement : public CCharacterMovement {
 
     float m_stick_x = 0;                             // +0x1F4, in the last step
     float m_stick_y = 0;                             // +0x1F8
-    // +0x1FC not kept, 16 bytes: the other stick's in the last step, -0.3, and whether the ground turns
-    float m_ground_angle = 0;                        // +0x20C, of what the ball rides along with
-    // +0x210 not kept, 4 bytes: how large that is
+    // +0x1FC not kept, 12 bytes: the other stick's in the last step, and -0.3
+    bool m_ground_turns = false;                     // +0x208, what it stands on turns, and it with that
+    float m_ground_angle = 0;                        // +0x20C, how that lay in the last step
+    float m_ground_radius = 0;                       // +0x210
     bool m_stick_is_forced = false;                  // +0x214
     Vector2 m_stick{0, 0};                           // +0x218, in place of the real one's
     float m220 = 0;                                  // +0x220, seconds in which the stick doesn't move her in the air; they run out while there is a level
@@ -81,6 +82,10 @@ class CPlayerMovement : public CCharacterMovement {
     void blown_by_wind(StepFrame& frame, float delta, bool stops);
 
  protected:
+    static float turn_of(const Collider& of);                        // about z
+    void see_if_ground_turns();                                      // once it is known what it stands on. @ 0x002DDD08
+    // Round ground takes it along, by as much as it turned since the last step: that much. @ 0x002DD7F4
+    float turn_with_ground(float seconds);
     void stand_on(const Collider* which);                            // a smart object is told. @ 0x002DD420
     // It is the top of a block that breaks under its weight, so it doesn't hold it. While time is slow it does. @ 0x005AB214
     bool gives_way(const Touch& touch, Block** which = nullptr) const;

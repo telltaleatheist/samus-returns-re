@@ -144,6 +144,7 @@ void become_ball(EntityLists& lists) {
     Touch ground;
     if (ground_under(its, its.collider(), place, nullptr, &ground)) its.keep_touch(ground);
     else its.leave_ground();
+    hers.m_ground_turns = false;
     hand_over_triggers(samus, *ball);
 }
 
@@ -191,6 +192,7 @@ void become_samus(EntityLists& lists, const RoomForSamus* room, StandsUp how, co
         hers.ground_changed();
     }
     if (Touch ground; on_ground && ground_under(hers, hers.collider(), place, nullptr, &ground)) hers.keep_touch(ground);
+    its.m_ground_turns = false;
     if (const auto* const rolled = dynamic_cast<const CMorphBallMovement*>(&its)) rolled->end_change_of_look();
     hand_over_triggers(ball, *samus);
 }

@@ -447,11 +447,6 @@ void CMorphBallMovement::slide_on_oil() {
 
 // --- the step ---
 
-float CMorphBallMovement::turn_of(const Collider& of) {
-    const Matrix place = place_of(of);
-    return crt::f32_atan2(place.rows[1][1], place.rows[0][1]);
-}
-
 float CMorphBallMovement::ride_along() {
     const Collider* const on = kept_touch.m_collider.get();
     if (!on) return 0;

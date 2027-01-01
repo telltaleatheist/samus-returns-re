@@ -47,6 +47,7 @@ It falls (0x3D9CF8) by one of several actions: one for each stage, in the second
 - **With all six gone it dies**, 0.3 seconds later: its life ends as if by a hit, however much of it is left. The last bomb does kill it by itself.
 - **The lightning** on the ring comes and goes by a clock of 23.4 seconds: on after 1.35, 9.15 and 16.95 seconds, each time for 3.9. It flickers for a second before. While it is on, the machine's colliders named `stundamage` hurt her. The part that is lit has the color (0, 0.9, 1), which the code makes as the game starts (0x787D00).
 - **As the Spider Ball Samus holds on to the ring and goes round with it** ([movement.md](movement.md)), and her bombs don't throw her off. Tried so: she takes hold at a contact and lays a bomb just before the ring rests with one of the small ring's behind it.
+- **Samus herself, and the ball without that button, go along too** while they are on top of it ([movement.md](movement.md), "Ground that turns"). Not for long: as she comes some 60 to the side of the middle the machine hurts her and throws her off, and the ball a little later. `diggernaut_head_in_play` puts both there.
 
 **How it can be done.** The order matters: the last pair stands together at only two of the six rests, half a turn apart. Whoever is unlucky has it at the bottom of the ring, or on its lower side, and has to ride there.
 

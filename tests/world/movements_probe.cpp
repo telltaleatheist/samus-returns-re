@@ -481,7 +481,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
     said += "is", say(m.m80, m.in_air, m.was_in_air, m.has_gravity, m.on_ground, m.was_on_ground, m.fall_has_no_end, m.m1B4, m.stopping, m.stopping_too, m.m1C8), said += "\n";
     said += std::string("uses ") + name_of(m.m_usual) + " " + name_of(m.m_by_action), said += "\n";
     if (const auto* p = dynamic_cast<const CPlayerMovement*>(&m))
-        said += std::string("player ") + name_of(p->m_hittable), say(p->m_stick_is_forced, p->m_stick.x, p->m_stick.y, p->m220, times_landed), said += "\n";
+        said += std::string("player ") + name_of(p->m_hittable), say(p->m_stick_is_forced, p->m_stick.x, p->m_stick.y, p->m220, times_landed, p->m_ground_turns, p->m_ground_angle, p->m_ground_radius), said += "\n";
     if (const auto* s = dynamic_cast<const CSamusMovement*>(&m)) {
         said += "samus", say(s->rise, s->other_rise, s->other_rise_seconds, s->to_other_rise, s->to_usual_rise, s->through_creatures_seconds, s->through_creatures, s->m_stick_x, s->m_stick_y, s->m_turns_back), said += "\n";
         said += "jump", say(s->holds_jump, s->since_spin, s->spin_seconds, s->space_jump_seconds, s->grapple_seconds, s->falling_seconds, s->not_rising_seconds, s->spin_held_seconds, s->kept_side);

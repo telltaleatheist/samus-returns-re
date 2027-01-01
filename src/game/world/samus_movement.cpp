@@ -197,6 +197,7 @@ void CSamusMovement::take_step(float delta) {
     origin = frame.from.place();
     origin_angles = frame.from.angles();
     add_her_gravity(along_floor(in_air, kept_touch));
+    if (m_ground_turns) turn_with_ground(delta);
     step_state(frame);
     const bool crouches = action_has(*entity, "Crouch"), moves = crouches || m_moves_as != MovesAs::kHangs;
     if (crouches) stand_up();
@@ -813,7 +814,7 @@ void CSamusMovement::add_her_gravity(const Vector3& along) {
     float pull = gravity_of_action();
     if (!holds_jump && speed.y > 0 && !action_has(*entity, "Grapple")) pull = canonical(rise * pull);
     Vector3 down = times(kDown, pull);
-    if (on_ground) lose(down, along, canonical(dot(along, down)));   // so she doesn't slide down a slope
+    if (on_ground && !m_ground_turns) lose(down, along, canonical(dot(along, down)));   // so she doesn't slide down a slope
     added = plus(added, down);
 }
 
@@ -1021,19 +1022,20 @@ void CSamusMovement::round_done(const MoveRound& round) {
         leave_ground();
         kept_touch.m_collider = {}, kept_touch.m_contact.m_says = 0;
         if (may_step_up() && find_low_edge(state)) state.m_carried_speed = state.m_way_speed = state.m_speed = {0, 0, 0};
+        see_if_ground_turns();
         return;
     }
     const bool last = round.m_options.m_rounds <= state.m_round + 1;
     if ((last || crt::le_or_nan(state.m_seconds_left, 0)) && !state.m_ground.m_collider) touched(found, round);
     keep_touch(found);
     if (!on_ground) on_ground = true, ground_changed();
-    if (wind_blows_for() < 0 && !action_has(*entity, "Ignore Fall End")) {
+    if (wind_blows_for() < 0 && (last || !m_ground_turns) && !action_has(*entity, "Ignore Fall End")) {
         const Vector3 along = along_floor(in_air, kept_touch);
         state.m_way_speed = within(0, state.m_way_speed, along);
         state.m_speed = within(0, state.m_speed, along);
     }
     stand_on(kept_touch.m_collider.get());
-    // Left out: round ground that turns with her (0x002DDD08, 0x002DD7F4).
+    see_if_ground_turns();
 }
 
 void CSamusMovement::done(const MoveOptions&, const Motion& motion, MoveState& state) {

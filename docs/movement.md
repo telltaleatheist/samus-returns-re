@@ -421,7 +421,7 @@ Both ways, the triggers that one stood in have the other in them, without anyone
 
 When she became the ball while she rose off a wall, the ball does so, too (+0x4D0), and nobody steers until the fall has lasted 0.06 seconds. Back to Samus it is handed on.
 
-As she stands up the glow of the ball's change to the Spider Ball ends (0x1F32FC), or the rest of it would be there with the next ball. **Left out:** +0x208 of a movement, which is only set back.
+As she stands up the glow of the ball's change to the Spider Ball ends (0x1F32FC), or the rest of it would be there with the next ball. Whoever goes no longer stands on ground that turns (+0x208).
 
 **Who asks for Samus:**
 
@@ -473,7 +473,18 @@ A stick that a script forces (+0x214) moves the ball only to the right: to the l
 
 **Inside the Metroid Queen** her throat moves the ball, and no bomb throws it: [queen.md](queen.md), "Her mouth".
 
-**Left out:** ground that turns the ball with it (0x2DD7F4, 0x2DDD08), and that its model is told to look like the ball (0x553F20, 0x1437CC).
+**Left out:** that its model is told to look like the ball (0x553F20, 0x1437CC).
+
+### Ground that turns
+
+`CPlayerMovement::see_if_ground_turns` and `turn_with_ground`. A collider of the layer "ROTATING" takes Samus, and the ball without the Spider Ball's button, along with it. **The game's files have one:** the round head of the Diggernaut, while it hangs stunned in its last stage
+([diggernaut.md](diggernaut.md)). I searched all of them for the layer's name, and found no code that sets it.
+
+- After each round of the mover (0x2DDD08) it is looked up whether what one stands on is of that layer (+0x208). When that changes, how the ground lies just then is kept (+0x20C).
+- In the next step (0x2DD7F4) the place that one touches is turned about the middle as far as the ground has turned since. The way there, over the step's time, is added to the speed for that step (+0x134). Only a circle does that, by its own radius (+0x210); anything else takes nobody along.
+- **Gravity isn't taken off along the floor for her there** (in 0x2C4F0C), and her speed isn't turned along it after the first of the mover's two rounds (in 0x2CAD70).
+- **The ball turns** (in 0x340100) by what the ground brought it and what it goes by itself, to the side of the stick; without the stick only as much as the ground.
+- With the button held the ball holds on, and another function carries it: "The Spider Ball", below.
 
 ### The Spider Ball
 
@@ -646,6 +657,7 @@ After these: the grapple, water, being hit, the ball
   where the player was put being told to creatures (0x15CF18). Not come to: the ball put just where she spins or hangs.
 - `ball_rolls`: the ball with its original class on flat floors, on slopes and in the air, with all that its stick can say, a forced stick, its input ending, beginning and deaf, as it rises off a wall, set back, turned off and on, jumping, and thrown by bombs beside it from every side, with what holds it lying any way. Nothing stops it: +0x140 is set. Answered
   with "no": effects and sounds. Skipped: what its model is told (0x343240 to 0x343270).
+- `turning_ground`: Samus and the ball on circles that turn, to either side and not always alike, on a box that turns, and on what begins and ends to be of that layer under them; 80 runs of 50 steps.
 - `ball_in_level`: the same between walls and steps, on a floor of lines with slopes, under ceilings as low as the ball, on shelves, with creatures, over gaps a little wider or narrower than the ball, and over blocks that give way, at any speed of time.
 - `spider_ball`: the ball with the Spider Ball and its button, 238 runs of 90 steps on drawn floors, rocks and caves of polygons, a third of all with oil, on boxes, and on circles, two of which turn; with all that `ball_rolls` does to it, and walls that change their layers. After each step the edges it is on, what it meets and all its waits are compared too, and what is seen: its six effects, whether they are on, where and how they lie, and each puff and splash. Power Bombs shoot it off floors, walls and ceilings, some 330 times, to walls, through creatures that it hurts or doesn't, and onto blocks that give way. Answered with "no": its sounds but the boost's, and the Energy Shield. Skipped: which part of its model is shown. Then the shaft under `LE_GrappleDest_005` of Area 3, a little wider than the ball and closed by a block, 63 times by each way of the stick: held one way it goes up one wall, along under the block and down the other. It goes to and fro there only when the stick turns too, as that of the player that walked through Area 3 did.
 - `spider_ball_in_play`: the game itself in Area 1, by the keys that the settings have. Samus takes the item, rolls up a wall, lets go, and climbs the shaft to the last save station. Its glow and its dust are looked for, and with `MSR_PICTURES` pictures are saved. The gulluggs there are off, as their hits make it let go. Ours alone.
