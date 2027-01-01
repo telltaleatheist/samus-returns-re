@@ -968,6 +968,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunablePlayerLifeComponent::s_class,
         &game::CStartPointComponent::s_class,
         &game::CInterpolationComponent::s_class,
+        &game::CPlayerInterpolation::s_class,
         &game::CModelUpdaterComponent::s_class,
         &game::CAnimationComponent::s_class,
         &game::CAreaSoundComponent::s_class,

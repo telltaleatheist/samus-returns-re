@@ -45,7 +45,9 @@ So for nearly all creatures **it does something only when they turn**, and only 
 
 ## Not ported
 
-- The player's own such part (`CPlayerInterpolation`), and who asks for a place in classes that aren't ported: 0x3828F4, 0x3C93A4, 0x39C3E4, 0x39C4B4, 0x2D4EE0, 0x421178, 0x3324F0.
+- Who asks for a place in classes that aren't ported: a model's control that looks at an entity (`CLookAtEntityControl`, 0x3828F4), and two cameras, `CPureFollowCameraCtrl` (0x39C3E4, 0x39C4B4) and the developers' `CFreeCameraCtrl` (0x2D4EE0).
+
+**A part of the player's own** is there, `CPlayerInterpolation` (class 0x79B3D0), and adds nothing to this one: only its destructor and its class differ in its table (0x6D4F0C). No actor file names it, so none is ever made. Samus has neither; the Morph Ball has the usual one. What brings her to a thing that she uses is another part: [smart-objects.md](smart-objects.md), "Held by a thing".
 
 ## Tests
 

@@ -42,6 +42,7 @@ Vector3 own_angles(const CEntity& entity) { return const_cast<CEntity&>(entity).
 }  // namespace
 
 constinit CClass CInterpolationComponent::s_class = a_class<CInterpolationComponent, CComponent>("CInterpolationComponent");
+constinit CClass CPlayerInterpolation::s_class = a_class<CPlayerInterpolation, CInterpolationComponent>("CPlayerInterpolation");
 
 void CInterpolationComponent::renew() {
     CComponent::renew();

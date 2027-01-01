@@ -58,6 +58,14 @@ class CInterpolationComponent : public CComponent {
     Vector3 around_as_asked(Vector3 to, const Vector3& from, const NamedValues* asked) const;
 };
 
+// Never made; preserved. Samus's, by its name, and the same as the other in all it does. vtable 0x006D4F0C
+class CPlayerInterpolation final : public CInterpolationComponent {
+ public:
+    static CClass s_class;   // @ 0x0079B3D0
+    static void declare(Declare<CPlayerInterpolation>&) {}           // @ 0x00382A00
+    const CClass* get_class() const override { return &s_class; }    // @ 0x005B8FC4; made @ 0x003829C0
+};
+
 CInterpolationComponent* interpolation_of(const CEntity& entity);    // or null
 // Where it is seen, and turned as it is seen, for who looks at it: its own place and angles without the part.
 Vector3 seen_place(const CEntity& entity);                           // ours looks each time, the original only once it was placed again. @ 0x0019B350

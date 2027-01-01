@@ -3335,7 +3335,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AA918	12	4	returns constant	911	samus	high	file 911: reads its variable 0079AD90			
 001AA924	748	12			samus	weak	related code 0.75, strength 4.3: callers, neighbors, shared data	src/game/world/inventory_component.cpp CInventoryComponent	script_items	
 001AAC10	108				samus	likely	related code 0.94, strength 3.4: callers, neighbors	src/game/world/inventory_component.cpp CInventoryComponent	script_items	
-001AAC7C	12	4	returns constant	920	samus	high	file 920: reads its variable 0079B3D0			
+001AAC7C	12	4	returns constant	920	samus	high	file 920: reads its variable 0079B3D0	src/game/world/interpolation_component.h CPlayerInterpolation		
 001AAC88	12	4	returns constant	917	samus	high	file 917: reads its variable 0079B154			
 001AAC94	12	4	returns constant	132	samus	high	file 132: reads its variable 0077B198			
 001AACA0	1340	28		132	samus	high	file 132: reads its variable 0077B1B8	src/game/world/scanning_pulse.cpp blocks_have_turned	pulse_in_first_level	
@@ -11076,9 +11076,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003828F4	164	16		120	graphics-engine	high	file 120: between 003828A8 and 00382998			
 00382998	4		fields	120	graphics-engine	high	class 0077A234: fields			
 0038299C	36	4		120	graphics-engine	high	class 0077A234: vtable			
-003829C0	64	4	create	920	samus	high	class 0079B3D0: create			
-00382A00	4		fields	920	samus	high	class 0079B3D0: fields			
-00382A04	16			920	samus	high	class 0079B3D0: vtable			
+003829C0	64	4	create	920	samus	high	class 0079B3D0: create	src/game/world/interpolation_component.h CPlayerInterpolation	registrations	
+00382A00	4		fields	920	samus	high	class 0079B3D0: fields	src/game/world/interpolation_component.h CPlayerInterpolation	registrations	
+00382A04	16			920	samus	high	class 0079B3D0: vtable	src/game/world/interpolation_component.h CPlayerInterpolation		
 00382A14	4			917	samus	high	class 0079B154: vtable			
 00382A18	108	4		917	samus	high	file 917: between 00382A14 and 00382AFC	src/game/world/player_life.cpp CPlayerLifeComponent::lost_all	player_life reserve_tanks_in_play	
 00382A84	120	4		917	samus	high	file 917: between 00382A14 and 00382AFC	src/game/world/player_life.cpp CPlayerLifeComponent::set_most	player_life	
@@ -19101,7 +19101,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B8F4C	16	4		852	samus	high	file 852: reads its variable 00799030	src/game/world/reserve_tanks.cpp amount_in_tank	player_life reserve_tanks_in_play	
 005B8F5C	92				graphics-engine	weak	related code 0.60, strength 1.9: neighbors, callers	src/game/graphics/picture_pool.cpp PictureCarrier::moved_place	picture_pool	
 005B8FB8	12	4	returns constant	120	graphics-engine	high	class 0077A234: vtable			
-005B8FC4	12	4	returns constant	920	samus	high	class 0079B3D0: vtable			
+005B8FC4	12	4	returns constant	920	samus	high	class 0079B3D0: vtable	src/game/world/interpolation_component.h CPlayerInterpolation		
 005B8FD0	12	4	returns constant	917	samus	high	class 0079B1CC: vtable			
 005B8FDC	12	4	returns constant	917	samus	high	class 0079B154: vtable			
 005B8FE8	244	20		530	bosses	high	class 007897E8: vtable	src/game/world/queen_attacks.cpp CQueenCrushingAttack::may_be_chosen	queen_attacks	
@@ -21741,7 +21741,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0064817C	644	140	initializer	244	enemies	high	initializer of file 244	src/game/behavior/boss_behaviors.cpp s_class		
 00648400	496	68	initializer	1069	unknown	none	no evidence			
 006485F0	592	112	initializer	120	graphics-engine	high	initializer of file 120			
-00648840	592	112	initializer	920	samus	high	initializer of file 920			
+00648840	592	112	initializer	920	samus	high	initializer of file 920	src/game/world/interpolation_component.cpp s_class		
 00648A90	1272	352	initializer	917	samus	high	class 0079B1CC: sets its vtable			
 00648F88	228	24	initializer	976	graphics-engine	high	initializer of file 976			
 0064906C	644	140	initializer	530	bosses	high	initializer of file 530	src/game/world/queen_attacks.cpp s_class		
