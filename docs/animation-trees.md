@@ -122,7 +122,7 @@ A node that plays animations plays an action of an actor file ([actor-files.md](
 
 While the player is slowed, 0x5B3584 multiplies those seconds by the player's own time ([movement.md](movement.md), "Slowed").
 
-**Left out:** what the entity's audio part is told (0x3514F4).
+**Sounds** that are to end with an action ("Stop On Change Anim") end as the next begins (0x2D0488, 0x3514F4, 0x2D10BC), after what hears of its start was told.
 
 ## The animation part (`src/game/world/animation_component.h`, `CAnimationComponent`)
 

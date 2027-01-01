@@ -11,6 +11,8 @@
 #include "game/graphics/animation_tree.h"
 #include "game/world/actor_actions.h"
 #include "game/world/animation_component.h"
+#include "game/world/audio_component.h"
+#include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/player_in_water.h"
 
@@ -118,7 +120,7 @@ void CAnimatedNode::Playing::begun(bool tells) {
     if (const Action* const action = m28) {
         if (tells)
             for (const ActionNote& note : action->notes[0]) m30->tell(ActionMoment::kStarted, note.kind, note.arguments.get());
-        // Left out: the entity's audio part is told (0x003514F4).
+        if (const CEntity* const its = m30->m_tree->m_entity) stop_sounds_of(*its, true, false);   // vtable +0x94. 0x003514F4, 0x002D10BC
     }
     m30->find_mover();
 }

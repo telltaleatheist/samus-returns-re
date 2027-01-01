@@ -25,6 +25,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/actor_classes.h"
 #include "game/world/animation_component.h"
+#include "game/world/audio_component.h"
 #include "game/world/entity.h"
 #include "game/world/shared_animations.h"
 
@@ -63,6 +64,13 @@ struct ModelPart : CComponent {
     DrawnModel thing;
 };
 
+CAudioComponent sounds;   // with one that is to end with the action
+
+void tell_if_quiet() {
+    if (sounds.m_sounds.empty()) sounds.m_sounds.emplace_back().flags = CAudioComponent::kWithAction;
+    if (std::exchange(sounds.m_sounds[0].stopped, false)) std::puts("quiet");
+}
+
 // Writes down what it is told, and does something about it once if it was planned.
 struct Listener : ActionListener {
     CAnimationComponent* part = nullptr;
@@ -72,6 +80,7 @@ struct Listener : ActionListener {
     static constexpr int32_t kNever = 1 << 20;
 
     void happened(int16_t kind, NamedValues* arguments, CAnimatedNode& node) override {
+        tell_if_quiet();
         std::printf("heard %d %s", kind, node.m_part->name.c_str());
         if (!arguments) std::printf(" -");
         else
@@ -109,6 +118,7 @@ struct World {
 };
 
 void show(const World& world) {
+    tell_if_quiet();
     const CAnimationComponent& part = world.part;
     const AnimationTree& tree = *part.m_tree;
     const auto name = [](const Action* action) { return action ? action->name.c_str() : "-"; };
@@ -197,6 +207,7 @@ int main() {
             entity.actor_class = world->actors->use(StringId("creature"), actor.c_str());
             entity.ways[static_cast<size_t>(Way::kModelUpdater)] = &world->model;
             entity.ways[static_cast<size_t>(Way::kAnimation)] = &world->part;
+            entity.ways[static_cast<size_t>(Way::kAudio)] = &sounds;
             world->part.entity = world->model.entity = &entity;
             world->part.start();
             world->part.settings = &world->settings;
@@ -217,6 +228,7 @@ int main() {
             const int32_t frame = whole(), from = whole();
             std::printf("may %d\n", part.may_play(StringId(name.c_str()), flags));
             const bool started = part.play(StringId(name.c_str()), seconds, flags, frame, from < 0 ? nullptr : tree.m_animated[static_cast<size_t>(from)]);
+            tell_if_quiet();
             std::printf("started %d\n", started);
         } else if (what == "advance") {
             part.step(number());
@@ -240,12 +252,15 @@ int main() {
             part.m_first = StringId(name == "-" ? "" : name.c_str());
             part.m_first_default = StringId(more == "-" ? "" : more.c_str());
             part.renew();
+            tell_if_quiet();
             std::printf("renewed %u", part.m_place);
             say(&part.mB4, 4);
             std::puts("");
         } else if (what == "again") {
             const float seconds = number();
-            std::printf("again %d\n", tree.play_again(seconds, static_cast<uint32_t>(whole())));
+            const bool again = tree.play_again(seconds, static_cast<uint32_t>(whole()));
+            tell_if_quiet();
+            std::printf("again %d\n", again);
         } else if (what == "time") {
             const float seconds = number();
             part.set_time(seconds, whole() != 0);

@@ -111,7 +111,7 @@ farther away it ends. The side it is on takes up to 0.6 from the other ear (0x59
 - **One that loops** isn't begun again while it is heard. Refused, or without a voice, it stays in the list and is tried again in each step.
 - **Out of its far distance it ends,** and its voice is free for another. One that loops begins again as the ear comes back, from its start, but with the volume and pitch it had. One that doesn't loop is gone. With a far distance below the near one it is heard everywhere and never ends for that.
 - **Refused:** while the entity is off or waits for its group; the player's while the screen goes dark on the way to another area (0x19DBB0); everyone else's while the player's death goes on (0x5A4244); and when an actor's file says how many of a sound there may be (+0x110) and as many are heard.
-- **The end:** each says whether it ends with its action, or only as its entity goes. Turned off, or no longer the player's: the first kind (0x181B78). Deleted: both. Those with neither are heard to their end.
+- **The end:** each says whether it ends with its action, or only as its entity goes. Another action begins (0x2D10BC), it is turned off, or is no longer the player's: the first kind (0x181B78). Deleted: both. Those with neither are heard to their end.
 - **A stop after some seconds** (0x5933E0) without a fade is a stop at once: the original looks at the seconds only when there is a fade.
 
 ## Samus's sounds

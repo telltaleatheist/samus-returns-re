@@ -8306,7 +8306,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D0AA8	920	16		643	game-sound	high	file 643: between 002D0A8C and 002D0E40	src/game/world/audio_component.cpp near_or_far	audio_component	
 002D0E40	164	8	create	643	game-sound	high	class 0078D9C8: create	src/game/world/audio_component.h CAudioComponent	registrations	
 002D0EE4	472	8		643	game-sound	high	file 643: between 002D0E40 and 002D182C	src/game/world/audio_component.cpp stop_all	audio_component	
-002D10BC	28			643	game-sound	high	file 643: between 002D0E40 and 002D182C			
+002D10BC	28			643	game-sound	high	file 643: between 002D0E40 and 002D182C	src/game/graphics/action_clock.cpp CAnimatedNode::Playing::begun	actions	
 002D10D8	260	4		643	game-sound	high	file 643: between 002D0E40 and 002D182C	src/game/world/audio_component.cpp stop_far	audio_component	
 002D11DC	288	4		643	game-sound	high	file 643: between 002D0E40 and 002D182C	src/game/world/audio_component.cpp begin	audio_component	
 002D12FC	1328	28		643	game-sound	high	file 643: between 002D0E40 and 002D182C	src/game/world/audio_component.cpp play	audio_component	
@@ -10408,7 +10408,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00351394	64		create	922	graphics-engine	high	class 0079B8E8: create	src/game/world/animation_component.h CAnimationComponent		
 003513D4	156	4		922	graphics-engine	high	file 922: between 00351394 and 00351470	src/game/graphics/animation_nodes.cpp CAnimatedNode::action_stopped	actions, actions_real	
 00351470	132	12		922	graphics-engine	high	class 0079B8E8: vtable	src/game/world/animation_component.cpp CAnimationComponent::pre_begin_play		
-003514F4	72			922	graphics-engine	high	file 922: between 00351470 and 0035156C			
+003514F4	72			922	graphics-engine	high	file 922: between 00351470 and 0035156C	src/game/graphics/action_clock.cpp CAnimatedNode::Playing::begun	actions	
 0035153C	48	4		922	graphics-engine	high	file 922: between 00351470 and 0035156C	src/game/world/animation_component.cpp CAnimationComponent::set_default	actions, actions_real	
 0035156C	108	8		922	graphics-engine	high	class 0079B8E8: accessor	src/game/world/animation_component.cpp CAnimationComponent::set_default_loop		
 003515D8	356	8		922	graphics-engine	high	class 0079B8E8: vtable	src/game/world/animation_component.h CAnimationComponent::prepare		
@@ -18009,7 +18009,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005927BC	152	4		839	engine	high	file 839: between 00592708 and 00592854	src/game/world/trigger_component.cpp is_on_side	triggers	
 00592854	244	20		839	engine	high	class 00798904: accessor	src/game/world/entity_for_scripts.cpp CEntity::play_loop	entity_scripts	
 00592948	92	8		839	engine	high	class 00798904: accessor	src/game/world/entity.h CEntity::stop_loop	entity_scripts	
-005929A4	20			839	engine	high	file 839: between 00592948 and 00592AB0			
+005929A4	20			839	engine	high	file 839: between 00592948 and 00592AB0	src/game/graphics/action_clock.cpp CAnimatedNode::Playing::begun	actions	
 005929B8	128			839	engine	high	file 839: between 00592948 and 00592AB0	src/game/world/callbacks_component.cpp ask	callbacks callbacks_real	
 00592A38	120	4		839	engine	high	file 839: between 00592948 and 00592AB0			
 00592AB0	1036	240	fields	839	engine	high	class 00798904: fields	src/game/world/entity_for_scripts.cpp CEntity::declare	registrations entity_scripts	

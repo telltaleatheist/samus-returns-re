@@ -2,7 +2,7 @@
 """A creature's actions, ours (src/game/world/animation_component.h) against the original's: an actor file's actions are started by name on a tree
 (0x1E1FF8), stepped (0x35410C), go on to the next, and are asked for their tags (0x1ED38C) and for how they move the creature (0x5B4078, and to the end of one, 0x353E4C), and whether one goes on (0x19E888). After each
 command the clock of every node, the part and the tree are compared bit by bit, and what the actions told on the way (0x5E3BD8): who hears of it
-sometimes starts another action from inside, or makes the node wait.
+sometimes starts another action from inside, or makes the node wait. So is when the sounds end that are to end with the action (0x181B78).
 
 The original's tree has room here for all the actions that end in a step (its +0x54). Its own list grows by one at a time, and 0x59C15C, which starts what
 follows each, goes on in the old block when it grows on the way, past its end. That happens when a follower ends at once and more end than ever before,
@@ -78,6 +78,17 @@ def heard(*_):
 
 
 uc.hook_add(files.UC_HOOK_CODE, heard, begin=LISTENER, end=LISTENER)
+SOUNDS = files.RETURN + 0x500   # stands for the entity's audio part
+
+
+def quiet(*_):
+    """Its sounds end that are to end with the action; once between two of the lines is enough."""
+    assert [files.arg(i) for i in range(4)] + [word(uc.reg_read(files.arm.UC_ARM_REG_SP))] == [SOUNDS, 1, 0, 1, 1]
+    out.append("quiet")
+    uc.reg_write(files.PC, uc.reg_read(files.LR))
+
+
+uc.hook_add(files.UC_HOOK_CODE, quiet, begin=0x181B78, end=0x181B78)
 AT, SECONDS, stood = files.arm.UC_ARM_REG_S16, files.arm.UC_ARM_REG_S22, [None]
 
 
@@ -122,6 +133,7 @@ def creature(model, tree, actor):
     put(part + 0x30, the["tree"])
     put(entity + 0x5C, actors.actors()["creature"])
     put(entity + 0x15C, part)
+    put(entity + 0x1AC, SOUNDS)
     put(entity + 0x148, part)   # Samus's nodes ask her movement for its class (0x3BA7A8) and then her gun, which is none: "Default"
     call(0x35120C, part)
     put(part + 0x28, settings)
@@ -191,6 +203,7 @@ def half_of(node):
 
 def show():
     out[:] = [line for line in out if not line.startswith("opens ")]
+    out[:] = [line for i, line in enumerate(out) if line != "quiet" or not i or out[i - 1] != "quiet"]
     if "part" not in the:
         return
     part, tree = the["part"], the["tree"]
