@@ -11,6 +11,7 @@
 #include "game/menus/label.h"
 #include "game/text/button_signs.h"
 #include "game/world/cutscene.h"
+#include "game/world/player_life.h"
 #include "game/world/sound_there.h"
 #include "game/world/sub_areas.h"
 #include "game/world/usable_component.h"
@@ -20,6 +21,7 @@ namespace {
 
 constexpr const char *kTake = "cutscenes/introdnastatue/takes/01/introdnastatue01.bmscu", *kSeal = "LE_ChozoUnlockAreaDNA";
 const CUsableComponent& seal() { return *dynamic_cast<const CUsableComponent*>(one_called(kSeal)->part(StringId("USABLE"))); }
+CPlayerLifeComponent& her_life() { return dynamic_cast<CPlayerLifeComponent&>(*who().way(Way::kLife)); }
 const CCameraComponent& camera() { return *game_camera(game_entities()); }
 CEntity* actor() {
     const Take& take = g_cutscenes.take();
@@ -56,11 +58,13 @@ const std::vector<Part> kParts = {
         if (since == 60) check(!seal().was_found(), "the seal isn't found yet");
         before = at(), camera_before = camera().position();
         save("cutscene_seal_before");
+        her_life().m_not_hurt_for = 30, her_life().flash(CPlayerLifeComponent::Flash::kUnhurt, 30);   // as one who was just hit
         push(-1, 0);
         return false;
     }},
     {"it plays", 560, [](uint32_t since) {
         if (!since) {
+            check(!her_life().cannot_be_hurt() && her_life().m_flash_left == 0, "she doesn't flash any more, and can be hurt again");
             check(actor(), "as she comes to the seal the cutscene begins, and has its cast");
             check(!is_seen(who()) && is_seen(*actor()), "the actor is there, and Samus isn't");
             ends = joint_of(*actor(), true);
@@ -245,5 +249,5 @@ void each_step() {}
 int main(int count, char** given) {
     skips = count > 1 && std::string(given[1]) == "skips";
     if (skips) return play("cutscene-skips", 4200, 28);
-    return play("cutscenes-in-play", 1800, 20);
+    return play("cutscenes-in-play", 1800, 21);
 }

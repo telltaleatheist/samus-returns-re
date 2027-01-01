@@ -29,6 +29,7 @@
 #include "game/world/input_component.h"
 #include "game/world/life_component.h"
 #include "game/world/player_change.h"
+#include "game/world/player_life.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario_entities.h"
@@ -201,6 +202,7 @@ bool Cutscenes::launch(const String& name) {
     if (is_first && player) {
         if (auto* const its = dynamic_cast<CSamusMovement*>(player->way(Way::kSamusMovement))) its->let_go_of_grapple(true);
         if (CInputComponent* const its = input_of_player()) its->hear_nothing();
+        if (auto* const its = dynamic_cast<CPlayerLifeComponent*>(player->way(Way::kLife))) its->input_ends();
         if (auto* const its = static_cast<CAimComponent*>(player->way(Way::kAim))) its->forget();
         if (auto* const its = dynamic_cast<CGunComponent*>(player->way(Way::kGun))) its->cutscene_begins();
         if (CAbilityComponent* const its = abilities_of(*player)) its->cutscene_begins();

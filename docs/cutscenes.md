@@ -238,18 +238,18 @@ The one thing that shows it is the second take of `introteleporterarea01`: its c
 
 Of one that is played:
 
-- **The rumble** that its file names is missing.
+- **The rumble** that its file names is missing. The original has none either ([left-out.md](left-out.md)).
 - **Its cast is made as it begins**, not as the sub-area comes.
 - What no take of ours needs is left out, and named at the code: that nothing of the level is seen, layers and lights of the scene, the frames at which time stands, and how whoever an actor stands for is let go before the end (+0x1C). So is that in the mode CUTSCENE the camera never eases.
 - **Around a skip** these are left out: that a script can let the player skip what wasn't seen (+0xC45 of the manager, `SetForceSkipCutscenes` 0x23AF00), what START does while a test of the intro runs (+0x1379 of the game object), the rumble that ends with it (0x523120), and a voice with its text (0x37FEE8), as nothing in the files begins one (175).
-- **Where the scene's camera is**, which way it looks and how wide it sees isn't kept (+0x60 to +0x78 of the manager). In the original only three functions of the scripts ask for it (0x23E74C, 0x23E6F0, 0x23E728), and none of them is ported.
+- **Where the scene's camera is**, which way it looks and how wide it sees isn't kept (+0x60 to +0x78 of the manager). In the original only three functions of the scripts ask for it, and no script calls them.
 
 Of one that is passed over:
 
 - **Takes that can't be skipped are passed over too.** The original would play them. Their skip script isn't called; none of them has one.
 - **A take without its cast**, as its files can't be had, moves nobody: only its scripts are called.
 - **The camera** needs nothing: its values are put back in the original too. Not seen or heard: the fade to black before, the effects, the sounds, and music and long files that end by themselves. Music that repeats is begun, as it is meant for what comes after.
-- **The player's parts** that are told: ours tells the input part (0x2D7FC8, 0x2D8144), the aim (0x2A0B80) and the abilities (0x3054FC, 0x305BB0). Her gun part ends the charge (0x2AA260) and the Screw Attack (0x34C198), and the Grapple Beam is gone at once (0x2C753C). Left out is her life (0x3832F8).
+- **The player's parts** that are told: ours tells the input part (0x2D7FC8, 0x2D8144), the aim (0x2A0B80) and the abilities (0x3054FC, 0x305BB0). Her gun part ends the charge (0x2AA260) and the Screw Attack (0x34C198), and the Grapple Beam is gone at once (0x2C753C). Her life (0x3832F8) ends the flashing after a hit, and with it the time in which nothing hurts her.
 
 ## What is heard
 

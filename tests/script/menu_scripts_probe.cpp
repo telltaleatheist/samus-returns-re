@@ -952,6 +952,7 @@ void take_players_life(float energy, float most, bool there) {
         settings.name = StringId("ADNSCANNERUSER");
         hers_for_dna().settings = &settings;
         players_life = new PlayersLife;
+        players_life->entity = &players_life->player;   // a cutscene ends her flashing
         players_life->player.add(std::unique_ptr<CComponent>(&hers_for_dna()));
     }
     players_life->m_life = energy, players_life->m_most = most;
