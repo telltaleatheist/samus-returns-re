@@ -618,7 +618,7 @@ void the_settings_file(const std::string& folder) {
     CHECK(read.map.cursor_zoom == 60 && read.map.cursor_speed == 12 && read.map.list_height == 6);
     CHECK(read.view.one && read.view.wide && read.view.hud && read.view.hud_size == 75 && read.view.hud_across == 1 && read.view.hud_down == 2 && read.view.menu_size == 100 && read.view.menu_ground == 70 && read.view.ride_size == 45);
     CHECK(read.view.title_down == 82 && read.view.skip_down == 88 && read.view.image_bar == 25 && read.view.ride_across == 2 && read.view.ride_down == 3 && read.view.ride_ground == 55 && read.view.sharpness == 0);
-    CHECK(read.view.own_programs);
+    CHECK(read.view.own_programs && !read.view.sharp_letters);
     CHECK(!read.view.new_hud && read.new_hud.motion && read.new_hud.size == 80 && read.new_hud.across == 2 && read.new_hud.down == 3 && read.new_hud.tank == 0xff6bd6);
     CHECK(read.new_hud.behind == 35 && read.new_hud.low_energy == 30 && read.new_hud.map_width == 16 && read.new_hud.map_height == 15 && read.new_hud.map_zoom == 67 && read.new_hud.map_ground == 50 && read.new_hud.low == 0xff2a3c);
     std::ofstream(path) << "[view]\nnew_hud = true\n[new_hud]\nmotion = false\nsize = 100\nbehind = 100\nlow_energy = 0\nmap_zoom = 90\ntank = '#00Ff0a'\ndna = '#12345'\ntext = 5\n";
@@ -636,6 +636,8 @@ void the_settings_file(const std::string& folder) {
     CHECK(load_settings(path, &problems).view.sharpness == 3 && problems.empty());
     std::ofstream(path) << "[view]\nown_programs = false\n";
     CHECK(!load_settings(path, &problems).view.own_programs && problems.empty());
+    std::ofstream(path) << "[view]\nsharp_letters = true\n";
+    CHECK(load_settings(path, &problems).view.sharp_letters && problems.empty());
     std::ofstream(path) << "[map]\nsmall = false\nsmall_width = 25\nwhole_ground = 0\nsmall_zoom = 401\nsmall_across = 95\nsmall_behind = 100\ncursor_speed = 20\nwide = 3\n[keyboard]\nmap = ['N']\n[gamepad]\nmap = ['start']\n";
     const Settings with_map = load_settings(path, &problems);
     CHECK(!with_map.map.small && with_map.map.small_width == 25 && with_map.map.whole_ground == 0 && with_map.map.small_zoom == 110 && with_map.map.small_across == 95 && with_map.map.small_behind == 100 && with_map.map.cursor_speed == 20);

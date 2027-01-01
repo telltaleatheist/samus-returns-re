@@ -33,6 +33,7 @@ class Fonts {
     // Null for a name that wasn't given, or when its file isn't there.
     const Font* get(int stage, const std::string& name);         // 0x44C79C
 
+    const Font* loaded(const std::string& name) const;           // ours alone: the first stage's, if it has been loaded. Loads nothing
     bool are_there() const;                                      // ours alone: the file of each that has a name
 
  private:

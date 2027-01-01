@@ -44,6 +44,7 @@
 #include "game/world/sound_there.h"
 #include "game/world/surrounding_sounds.h"
 #include "platform/clock/step_wait.h"
+#include "platform/gfx/texture_decoder.h"
 #include "platform/system/close_request.h"
 #include "upgrades/gift_bags.h"
 #include "upgrades/gift_button.h"
@@ -52,6 +53,7 @@
 #include "upgrades/lower_screen_buttons.h"
 #include "upgrades/map_view.h"
 #include "upgrades/one_view.h"
+#include "upgrades/sharp_letters.h"
 
 namespace msr {
 
@@ -157,6 +159,14 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     auto loudness = std::make_unique<LoudnessPage>(sound_settings, *gift_bags);
     auto gift_page = std::make_unique<GiftPage>(*gift_bags);
     auto gift_button = std::make_unique<GiftButton>(*gift_bags);
+    auto sharp_letters = window && view_settings.sharp_letters ? std::make_unique<SharpLetters>(
+        LettersWindow{[window] { return window->letter_times(); },
+                      [](const game::Texture& its) {
+                          const auto format = uint8_t(its.m_format);
+                          return gfx::can_decode(format, its.m_width, its.m_height) ? gfx::decode_texture(format, its.m_width, its.m_height, its.m_texels) : std::vector<uint8_t>();
+                      },
+                      [window](const void* texels, const uint8_t* rgba, int width, int height, int sizes) { return window->lend_letters(texels, {rgba, width, height, sizes}); }},
+        frames != 0) : nullptr;
     if (window)
         window->draw_over = [&map_view, &one_view, &loudness, &gift_page, window, over, new_hud, &view_settings, keep_letters](gfx::Renderer& renderer, const gfx::Rect& view, int height) {
             const ViewRect at{view.x, view.y, view.width, view.height};
@@ -180,7 +190,10 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     StepPacer pacer;
     StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show = {}, .refresh_hz = {}};
     if (window) {
-        host.show = [window] { window->show(); };
+        host.show = [window, &sharp_letters] {
+            if (sharp_letters) sharp_letters->step();
+            window->show();
+        };
         host.refresh_hz = [window] { return window->refreshes_a_second(); };
     }
     SDL_JoystickID playing = SDL_GetGamepadID(input.playing());   // 0: none
@@ -234,6 +247,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::g_open_controls_page = nullptr;
     if (window)
         window->draw_over = nullptr;
+    sharp_letters.reset();
     gift_button.reset();
     gift_page.reset();
     loudness.reset();

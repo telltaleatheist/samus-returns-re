@@ -164,6 +164,17 @@ bool GameWindow::keep(const WindowPicture& picture, Kept* in) {
 
 const void* GameWindow::keep_texture(const WindowPicture& picture) { return keep(picture, &lent_) ? &lent_ : nullptr; }
 
+bool GameWindow::lend_letters(const void* texels, const FinerTexture& finer) {
+    const GraphicsCard::Texture made = finer.rgba ? card_->make_texture(finer.width, finer.height, finer.rgba, finer.sizes) : -1;
+    if (finer.rgba && made < 0) return false;
+    for (SettingsRenderer* const each : {renderer_.get(), together_.get()}) each->read_as_finer(texels, made, finer.sizes);
+    if (letters_ >= 0) card_->forget_texture(letters_);
+    letters_ = made;
+    return true;
+}
+
+int GameWindow::letter_times() const { return std::clamp(filling_times(), 1, kMostTimes); }
+
 void GameWindow::draw_picture(const WindowPicture& picture) {
     const Rect seen = fitted(first_.width, first_.height, picture.width, picture.height);
     if (seen.width < 1 || seen.height < 1 || !keep(picture, &over_)) return;

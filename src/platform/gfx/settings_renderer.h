@@ -48,6 +48,8 @@ public:
     void read_as_picture(const void* texels, GraphicsCard::Picture picture);
     // The same for a texture of the card's, which stays whose it is.
     void read_as_texture(const void* texels, GraphicsCard::Texture texture);
+    // The same for one that is finer than what it stands for: whatever the draw says, it is read smoothly, and in the one of its sizes that fits.
+    void read_as_finer(const void* texels, GraphicsCard::Texture texture, int sizes);
     // The texture's bytes changed, or are gone.
     void texture_changed(const void* texels) override;
 
@@ -81,7 +83,11 @@ private:
     std::map<const void*, GraphicsCard::Picture> pictures_;
     std::map<const void*, Copy> copies_;
     std::vector<Copy> between_;   // on the way from a finer picture to one of its copies
-    std::map<const void*, GraphicsCard::Texture> lent_;
+    struct Lent {
+        GraphicsCard::Texture texture;
+        int finer_sizes = 0;   // 0: it is read as the draw says
+    };
+    std::map<const void*, Lent> lent_;
     std::array<uint64_t, size_t(Missing::kCount)> left_out_ = {};
     std::map<std::string, uint64_t> unknown_programs_;
     std::set<RefusedTexture> refused_textures_;

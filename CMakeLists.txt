@@ -103,6 +103,7 @@ add_library(msr_hud STATIC
   src/upgrades/hud/visor.cpp
   src/upgrades/hud/words.cpp
   src/upgrades/more_letters.cpp
+  src/upgrades/sharp_sheet.cpp
   "${CMAKE_BINARY_DIR}/jura_font.cpp")
 target_include_directories(msr_hud PUBLIC src PRIVATE extern/re-kit/third_party)
 
@@ -414,6 +415,7 @@ add_library(msr_game STATIC
   src/upgrades/behind_map.cpp
   src/upgrades/hud/new_hud.cpp
   src/upgrades/hud/values.cpp
+  src/upgrades/sharp_letters.cpp
   src/upgrades/gift_bags.cpp
   src/upgrades/gift_button.cpp
   src/upgrades/gift_order.cpp
@@ -858,6 +860,8 @@ add_executable(controls_page_test EXCLUDE_FROM_ALL tests/app/controls_page_test.
 target_link_libraries(controls_page_test PRIVATE msr_game msr_platform rekit_sdl_core)
 add_executable(new_hud_test EXCLUDE_FROM_ALL tests/menus/new_hud_test.cpp)
 target_link_libraries(new_hud_test PRIVATE msr_hud rekit_sdl_core)
+add_executable(sharp_sheet_test EXCLUDE_FROM_ALL tests/menus/sharp_sheet_test.cpp)
+target_link_libraries(sharp_sheet_test PRIVATE msr_hud)
 add_executable(told_in_box_test EXCLUDE_FROM_ALL tests/app/told_in_box_test.cpp src/app/told_in_box.cpp)
 target_link_libraries(told_in_box_test PRIVATE SDL3::SDL3)
 target_include_directories(told_in_box_test PRIVATE src)
@@ -981,6 +985,9 @@ target_include_directories(items_in_play_probe PRIVATE tests/graphics)
 add_executable(language_in_play_probe EXCLUDE_FROM_ALL tests/world/language_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(language_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(language_in_play_probe PRIVATE tests/graphics)
+add_executable(sharp_letters_in_play_probe EXCLUDE_FROM_ALL tests/world/sharp_letters_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(sharp_letters_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(sharp_letters_in_play_probe PRIVATE tests/graphics)
 add_executable(player_texts_in_play_probe EXCLUDE_FROM_ALL tests/world/player_texts_in_play_probe.cpp src/app/own_texts.cpp src/app/player_texts.cpp src/app/run_game.cpp)
 target_link_libraries(player_texts_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(player_texts_in_play_probe PRIVATE tests/graphics)

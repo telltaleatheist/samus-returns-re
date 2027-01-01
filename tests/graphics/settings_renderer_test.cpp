@@ -911,6 +911,83 @@ void a_picture_over_all() {
     look({255, 255, 0, 255});
 }
 
+// A finer texture in the place of the letters': read smoothly and in the size that fits, by the game's draws and by those over the view. What else is lent isn't read so, and without it all is as it was, bit by bit.
+void finer_letters() {
+    std::string why;
+    const auto window = GameWindow::open(false, false, "", &why, kOneView);
+    CHECK(window != nullptr);
+    if (!window) return;
+    window->on_refused_texture(no_texture_is_refused);
+    const struct { int height, times; } heights[] = {{100, 1}, {240, 1}, {720, 3}, {721, 4}, {1080, 5}, {2160, 9}, {4000, GameWindow::kMostTimes}};
+    for (const auto& each : heights) {
+        window->fit(each.height * 2, each.height);
+        same("how fine the letters are to be", window->letter_times(), each.times);
+    }
+    window->fit(800, 480);
+    window->draw_finer(2);
+    // All white. The finer one is black up to its 12th pixel of 32 and white from there on. In its half that part is red, in the next one green.
+    const std::vector<uint8_t> coarse(8 * 8 * 4, 255);
+    std::vector<uint8_t> finer;
+    for (const auto& [across, color] : {std::pair{32, Color{255, 255, 255, 255}}, {16, Color{255, 0, 0, 255}}, {8, Color{0, 255, 0, 255}}})
+        for (int i = 0; i < across * across; ++i) {
+            const Color its = i % across < across * 3 / 8 ? Color{0, 0, 0, 255} : color;
+            finer.insert(finer.end(), its.begin(), its.end());
+        }
+    SettingsRenderer& game = window->renderer();
+    DrawSettings s = plain_settings(240, 400);
+    s.textures[0] = flat_texture(coarse, kRgba8, 0);
+    s.textures[0].magnify_linear = false;
+    s.stages[0].color_sources[0] = s.stages[0].alpha_sources[0] = 3;
+    const auto look = [&](int length, Image* top) {   // the same texture over a part of the top screen, and over the view
+        s.viewport = {0, 0, 240, uint32_t(length)};
+        game.clear({false, true, true, {0, 0, 1, 1}, 1});
+        game.draw(s, Quad({1, 1, 1, 1}).draw(s));
+        window->draw_over = [&](Renderer& renderer, const Rect&, int) {
+            DrawSettings over = s;
+            over.viewport = {600, 0, uint32_t(length), 480};
+            renderer.draw(over, Quad({1, 1, 1, 1}).draw(over));
+        };
+        CHECK(window->read(top) && top->width == 800);
+    };
+    Image before, lent, after;
+    look(200, &before);
+    CHECK(window->lend_letters(coarse.data(), {finer.data(), 32, 32, 3}));
+    look(200, &lent);
+    int black = 0, white = 0, between = 0, colored = 0, black_over = 0;
+    const auto count = [&](const Image& of) {
+        black = white = between = colored = black_over = 0;
+        for (int y = 0; y < of.height; ++y)
+            for (int x = 0; x < of.width; ++x) {
+                const uint8_t* const p = &of.rgba[(size_t(y) * size_t(of.width) + size_t(x)) * 4];
+                const bool is_gray = p[0] == p[1] && p[1] == p[2];
+                black += is_gray && !p[0], white += is_gray && p[0] == 255, between += is_gray && p[0] && p[0] != 255, colored += !is_gray && (p[0] || p[1]);
+                black_over += x >= 600 && is_gray && !p[0];
+            }
+    };
+    count(lent);
+    CHECK(black > 0 && white > black && between > 0 && colored == 0);   // smooth where the draw says nearest
+    CHECK(black_over > 0 && black_over < black);                         // both by the game's renderer and by the other
+    look(8, &lent);                                                       // 16 pixels for its 32: the half of it
+    count(lent);
+    CHECK(colored > 0);
+    CHECK(window->lend_letters(coarse.data(), {}));
+    look(200, &after);
+    CHECK(after.rgba == before.rgba);
+
+    // What keep_texture lends is read as its draw says.
+    std::vector<uint8_t> halves(8 * 8 * 4);
+    for (size_t i = 0; i < 64; ++i) std::fill_n(&halves[i * 4], 4, uint8_t(i % 8 < 4 ? 0 : 255));
+    window->draw_over = [&](Renderer& renderer, const Rect&, int) {
+        DrawSettings over = s;
+        over.textures[0].texels = window->keep_texture({halves.data(), 8, 8, 32, 1});
+        over.viewport = {0, 0, 800, 480};
+        renderer.draw(over, Quad({1, 1, 1, 1}).draw(over));
+    };
+    CHECK(window->read(&after));
+    count(after);
+    CHECK(between == 0 && white > 0);
+}
+
 // Many frames that are neither shown nor read: the card gets its work all the same, and what was drawn before and after stays.
 void never_shown() {
     SettingsRenderer renderer(card);
@@ -1179,6 +1256,7 @@ int main(int count, char** arguments) {
     the_wider_view();
     as_fine_as_the_window();
     a_picture_over_all();
+    finer_letters();
     never_shown();
     two_screens(count > 1 ? arguments[1] : nullptr);
     return finish(card->api());

@@ -32,6 +32,12 @@ struct WindowPicture {
     uint64_t serial = 0;
 };
 
+// A finer picture of one of the game's textures, all its sizes one after the other, each half the one before.
+struct FinerTexture {
+    const uint8_t* rgba = nullptr;
+    int width = 0, height = 0, sizes = 1;
+};
+
 class GameWindow {
 public:
     // `shown` false: no window, only the picture. Null when the graphics card or the window can't be had, and `why` says so.
@@ -53,6 +59,10 @@ public:
     void draw_picture(const WindowPicture& picture);
     // For `draw_over`: the picture as a texture for the draws there, its rows from the top, sent to the card only as its serial changes. What their TextureUnit has as `texels`; null: it can't be had.
     const void* keep_texture(const WindowPicture& picture);
+    // Wherever the game or `draw_over` reads the texture at `texels`, that one is read from now on. Without `rgba` its own again. False: the card has no room for it, and the one before stays.
+    bool lend_letters(const void* texels, const FinerTexture& finer);
+    // How fine such a texture is to be for the window: so many pixels for each of the console's points, 1 to kMostTimes.
+    int letter_times() const;
     SDL_Window* window() const { return window_; }   // null when none is shown
     void show();   // what the game drew last. With `vsync` it may wait for the screen's refresh
     // Of the screen the window is on. 0 without `vsync` or a window.
@@ -100,6 +110,7 @@ private:
     };
     bool keep(const WindowPicture& picture, Kept* in);
     Kept over_, lent_;   // draw_picture's, keep_texture's
+    GraphicsCard::Texture letters_ = -1;   // lend_letters'
 };
 
 }  // namespace msr::gfx

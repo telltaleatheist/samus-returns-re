@@ -73,7 +73,14 @@ void SettingsRenderer::read_as_texture(const void* texels, GraphicsCard::Texture
     if (texture < 0)
         lent_.erase(texels);
     else
-        lent_[texels] = texture;
+        lent_[texels] = {texture};
+}
+
+void SettingsRenderer::read_as_finer(const void* texels, GraphicsCard::Texture texture, int sizes) {
+    if (texture < 0)
+        lent_.erase(texels);
+    else
+        lent_[texels] = {texture, sizes};
 }
 
 void SettingsRenderer::texture_changed(const void* texels) {
@@ -93,7 +100,7 @@ bool SettingsRenderer::find_source(const TextureUnit& unit, GraphicsCard::Source
         return true;
     }
     if (const auto lent = lent_.find(unit.texels); lent != lent_.end()) {
-        out->texture = lent->second;
+        out->texture = lent->second.texture;
         return true;
     }
     const auto [at, fresh] = textures_.try_emplace(Key{unit.texels, unit.format, unit.width, unit.height, unit.last_size}, -1);
@@ -153,6 +160,12 @@ void SettingsRenderer::draw(const DrawSettings& settings, const Draw& draw) {
     const int length = over ? kBottomLength : card_->height(target) / times_;
     ShaderDraw made = make_shader_draw(settings, draw, program_, uint32_t(length));
     if (over) keep_what_is_hidden(made.rules.blend);
+    for (int i = 0; i < 3; ++i)
+        if (const auto lent = read >> i & 1 ? lent_.find(settings.textures[i].texels) : lent_.end(); lent != lent_.end() && lent->second.finer_sizes) {
+            Look& look = made.looks[i];
+            look.up = look.down = SDL_GPU_FILTER_LINEAR;
+            look.between_sizes = false, look.first_size = 0, look.last_size = uint8_t(lent->second.finer_sizes - 1);
+        }
     const float larger = over ? float(card_->height(target)) / kBottomLength : float(times_);
     for (float* const each : {&made.viewport.x, &made.viewport.y, &made.viewport.w, &made.viewport.h}) *each *= larger;
     card_->draw(target, made, sources) ? ++drawn_ : (++failed_, ++refused_);

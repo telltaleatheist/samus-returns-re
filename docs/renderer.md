@@ -79,7 +79,7 @@ The pixel program therefore works out only the stages that do something, and rea
 Where a depth takes 8 bytes (cards without 24 bits) it is 321. The window's own pictures are another 32 each, two or three of them, and the game's textures come on top. At 4 it is about 140. As n changes, the old picture and the new are there for a moment together.
 
 **What is coarse at 2160 high.** The world, Samus, the creatures and the new HUD are drawn in full; the world's textures are soft, as they are the 3DS's. What the 3DS has as small pictures stays as it is, each of its pixels a block of 7 to 9: all letters and the signs of the buttons, the old HUD, the menus and their signs, the small
-signs on the map (its rooms and lines are sharp).
+signs on the map (its rooms and lines are sharp). With `[view] sharp_letters` the letters are drawn in full as well ([texts.md](texts.md), "Sharp letters").
 
 The setup kit's page ([config.md](config.md), "The setup page") comes as a picture of the whole window. `draw_picture` puts the part of it that lies over ours there, and makes a texture of it only when it is another.
 

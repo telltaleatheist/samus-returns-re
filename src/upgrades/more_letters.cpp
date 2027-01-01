@@ -1,5 +1,7 @@
 #include "upgrades/more_letters.h"
 
+#include "upgrades/jura.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -64,6 +66,28 @@ float stem_of(const stbtt_fontinfo& from, float scale) {
 }
 
 }  // namespace
+
+JuraBox jura_box(char16_t which) {
+    const stbtt_fontinfo* const from = font();
+    const int glyph = from ? stbtt_FindGlyphIndex(from, which) : 0;
+    int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+    if (!glyph || !stbtt_GetGlyphBox(from, glyph, &x0, &y0, &x1, &y1)) return {};
+    return {x1 - x0, y1 - y0};
+}
+
+JuraPicture draw_jura(char16_t which, float across, float down) {
+    JuraPicture out;
+    const stbtt_fontinfo* const from = font();
+    const int glyph = from ? stbtt_FindGlyphIndex(from, which) : 0;
+    if (!glyph) return out;
+    int left = 0, top = 0, right = 0, bottom = 0;
+    stbtt_GetGlyphBitmapBox(from, glyph, across, down, &left, &top, &right, &bottom);
+    if (right <= left || bottom <= top) return out;
+    out.width = right - left, out.height = bottom - top;
+    out.covered.resize(size_t(out.width) * size_t(out.height));
+    stbtt_MakeGlyphBitmap(from, out.covered.data(), out.width, out.height, out.width, across, down, glyph);
+    return out;
+}
 
 bool draw_more_letter(char16_t which, const text::LetterLike& like, text::DrawnLetter* out) {
     const stbtt_fontinfo* const from = font();

@@ -40,6 +40,12 @@ bool Fonts::are_there() const {
     return std::ranges::all_of(names_, [this](const auto& each) { return loaded_[0].contains(each.second.file); });
 }
 
+const Font* Fonts::loaded(const std::string& name) const {
+    const Named* const known = named(name);
+    const auto found = known ? loaded_[0].find(known->file) : loaded_[0].end();
+    return found == loaded_[0].end() ? nullptr : found->second.font.get();
+}
+
 const Font* Fonts::get(int stage, const std::string& name) {
     const Named* const known = named(name);
     return known ? load(stage, known->file) : nullptr;

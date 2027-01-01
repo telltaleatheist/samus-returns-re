@@ -80,6 +80,27 @@ python3 -m fontTools.subset Jura-Medium.ttf --unicodes="U+0020-A8FF,U+A930-FFFF"
 - **License:** the SIL Open Font License 1.1, by the project's `OFL.txt`, which is `licenses/Jura-OFL.txt` here and has to be with every package. A changed file stays under the same license. Jura has no reserved name since its version 2.5, so the smaller file may keep it.
 - **The FONTLOG of the project** says: "The glyphs in the Kayah Li range (U+A900 - U+A92F) are dual-licensed under the Open Font License and the GNU Public License, version 3, with the Font Exception." That is why they are left out.
 
+### Sharp letters
+
+With `[view] sharp_letters = true` ([config.md](config.md)) the letters in menus, messages, lessons and the credits are as sharp as the window. Off is the default, and then nothing of this runs.
+
+- **Only the picture of the letters is another.** The four fonts share one texture. A finer one with the same layout, n by n pixels for each of its own, is read in its place wherever it is drawn with (`GameWindow::lend_letters`). Where a letter stands, how wide it is, its color, fading, clipping
+  and the lines that come letter by letter are the game's as before, and no line breaks elsewhere. Our own pages that write in the game's font get it too.
+- **The letters are Jura's** (above), each fitted to what is seen of the game's own: in the same place, as wide and as high, with lines as thick as that font's H (`src/upgrades/sharp_sheet.cpp`). In the two thick fonts lines that lie are a fourth thinner, so that an e stays open. Nothing is traced from the game's letters;
+  only their sizes are measured, in the player's own copy, as the program runs.
+- **Ours are:** the accents, the tail of the ç and « », which Jura's would fill in at that thickness; the signs of the buttons; and an A with a flat top and w and W with round feet, as the game has them (`g_letters_like_games`; without it they are Jura's, with slanted lines). A 0 is drawn as an O, since Jura's has a dot in it.
+- **What stays as it was,** only larger: a letter that Jura hasn't got, and the dot that the fonts have for some that they lack, such as æ.
+- **n is the smallest whole number that fills the window's height,** 9 at most, the same as "How sharp" in [renderer.md](renderer.md) goes up to. It goes by the window and not by how sharp the game is drawn just then, because the menus are always as sharp as the window. So it is made once as the game starts, and again only when the window's size asks for another n.
+  Its smaller sizes are there too, each half the one before, for a game that is drawn less sharp than the window.
+- **It is drawn on a thread,** and the game's own letters are seen until it is there. On an M1 Ultra, over the title:
+
+| window | n | drawing it, on the thread | asking for it, in a step | giving it to the card, in a step | on the card |
+|---|---|---|---|---|---|
+| 1440 high | 6 | 0.12 s | 1.3 ms | 6 ms | 24 MB |
+| 2160 high | 9 | 0.29 s | 1.8 ms | 10 ms | 54 MB |
+
+- **Pictures that the menus have of their own stay coarse:** their frames, the buttons in the corners, and the title's copyright line.
+
 ## Texts of ours
 
 Five of the game's texts are about the touch screen in every language. Four of them say how to use what Samus has just got: the Super Missiles, the Morph Ball, the Ice Beam and the Grapple Beam. For these ours has lines of its own, with the buttons that the player uses for it (one-view.md has the list of what each touch did). The help for the pins isn't replaced, as ours doesn't show it. Two more speak of amiibo, and have words about the gift bags in ours ([gift-bags.md](gift-bags.md), "In place of amiibo").

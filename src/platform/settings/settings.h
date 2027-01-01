@@ -51,6 +51,7 @@ struct ViewSettings {
     int ride_across = 2, ride_down = 3;    // from the view's right and upper edges
     int ride_ground = 55;                  // how much its background hides
     bool own_programs = true;              // drawn finer than on the 3DS, each kind of surface has a program of its own on the graphics card
+    bool sharp_letters = false;            // what the game writes is drawn from Jura, as fine as the window is
     int sharpness = 0;                     // pixels for each point of the 3DS's screens, across and down; 0: as many as fill the window
 };
 
