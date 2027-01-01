@@ -297,6 +297,21 @@ bool CBaseAlphaAIComponent::has_room_ahead(float times, float seconds) const {
     return moves && follows->has_room_along(*path, canonical(canonical(moves->CMovementComponent::motion_speed() * times) * seconds));
 }
 
+bool CBaseAlphaAIComponent::may_dodge(const HitSpeed& speed, float chance, float times, float seconds) const {
+    const CAINavigationComponent* const navigation = navigation_of(*entity);
+    const auto* const follows = navigation ? dynamic_cast<const FollowingMode*>(navigation->mode()) : nullptr;
+    const auto* const moves = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement));
+    if (!follows || !(chance > 0) || speed.m_now != speed.m_wanted) return false;
+    if (!(canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f) <= chance) || !moves) return false;   // FIX (A): the original reads through null without a part that moves it
+    return !follows->turns_round_within(canonical(canonical(moves->CMovementComponent::motion_speed() * times) * seconds));
+}
+
+bool CBaseAlphaAIComponent::start_its(const char* name, const char* tag, uint32_t flags) const {
+    StringId its(name);
+    if (const ActionCall::Span* const tweak = action_tag(*entity, tag); tweak && tweak->arguments) names_action(*tweak->arguments, &its);
+    return !its.empty() && start_action(*entity, its.c_str(), flags);
+}
+
 void CBaseAlphaAIComponent::call_script(const char* function) const {
     if (auto* const script = dynamic_cast<CScriptComponent*>(entity->way(Way::kScript))) script->call_own(function);
 }
@@ -535,34 +550,18 @@ void CAlphaAIComponent::step_after_hits(float delta) {
     if (is_over && (m_frozen != Frozen::kByCharged || start_action(*entity, "unfreeze"))) thaw();
 }
 
-// While it follows a path that goes on straight for long enough, and isn't faster already.
-bool CAlphaAIComponent::may_dodge() const {
-    const CAINavigationComponent* const navigation = navigation_of(*entity);
-    const auto* const follows = navigation ? dynamic_cast<const FollowingMode*>(navigation->mode()) : nullptr;
-    const auto* const moves = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement));
-    const float chance = settings().m_hit_speed_chance;
-    if (!follows || !(chance > 0) || m_speed.m_now != m_speed.m_wanted) return false;
-    if (!(canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f) <= chance) || !moves) return false;   // FIX (A): the original reads through null without a part that moves it
-    return !follows->turns_round_within(canonical(canonical(moves->CMovementComponent::motion_speed() * settings().m_hit_speed) * settings().m_hit_speed_for));
-}
-
 void CAlphaAIComponent::was_hurt(const Hit& hit) {
     CBaseAlphaAIComponent::was_hurt(hit);
     if (!entity->way(Way::kLife) || is_dead(entity) || !entity->way(Way::kAnimation)) return;
-    const auto start = [&](const char* name, const char* tag, uint32_t flags) {   // or the action that the one at play says instead
-        StringId its(name);
-        if (const ActionCall::Span* const tweak = action_tag(*entity, tag); tweak && tweak->arguments) names_action(*tweak->arguments, &its);
-        return !its.empty() && start_action(*entity, its.c_str(), flags);
-    };
     const Frozen before = m_frozen;
     if (hit.m_kinds & kIceBeam && !(hit.m_kinds & kSpinAttack)) freeze(hit.m_kinds & kChargeBeam);
-    if (may_dodge() && start("dodge", "Alpha Tweak Dodge Action", 0)) m_speed.begins(settings().m_hit_speed, settings().m_hit_speed_for);
+    if (may_dodge(m_speed, settings().m_hit_speed_chance, settings().m_hit_speed, settings().m_hit_speed_for) && start_its("dodge", "Alpha Tweak Dodge Action", 0)) m_speed.begins(settings().m_hit_speed, settings().m_hit_speed_for);
 
     const auto* const moves = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement));
     const CGrabComponent* const holds = grab_of(*entity);
     if (holds && !holds->is_in_grab() && moves && moves->is_flying()) {
         const bool begins = m_frozen == Frozen::kByCharged && before != Frozen::kByCharged;
-        if (begins ? start("frozenimpact", "Alpha Tweak Frozen Impact Anim", 2)
+        if (begins ? start_its("frozenimpact", "Alpha Tweak Frozen Impact Anim", 2)
                    : hit.m_kinds & kMissile && action_has(*entity, "Alpha Allow Missile Stagger") && start_action(*entity, "stagger", 2))
             throw_by(hit, settings().m_stagger);
     }

@@ -190,6 +190,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent,           // +0x000
     void step_until_flight(float delta);             // while it is frozen: whether it flees. @ 0x003135B0
     void step_ice(float delta, bool was_touched);    // how long it stays so, and its end. @ 0x00310578
     void step_speed(float delta);                    // @ 0x00313468
+    HitResult answer_to(Hit& hit);                   // in 0x003141A8
     void thrown_by_super_missile(const Hit& hit);    // in 0x003141A8
 
     void takes_off() { thaw(true); }                 // it is in the air from now on. @ 0x0030FCC4

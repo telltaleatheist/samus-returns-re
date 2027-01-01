@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What the Ice Beam and Super Missiles do to an Alpha and a Gamma, ours (src/game/world/alpha_ai.h, gamma_ai.h) against the original's: that ice makes an Alpha slower, and how it dodges or is thrown when it
-is hurt (0x30C4D0 with 0x30A1B4, 0x5AD888), how that and its speed after a hit go by (0x30BF84 with 0x309F34, 0x30B9F4), and what a Super Missile does to either, by the room that is left along its path
+is hurt (0x30C4D0 with 0x30A1B4, 0x5AD888), how that and its speed after a hit go by (0x30BF84 with 0x309F34, 0x30B9F4), what a Super Missile does to either, by the room that is left along its path, and that a Gamma may dodge
 (0x30CA44, 0x3141A8 with 0x5A22F8, 0x5C4300, 0x5C407C, 0x5C4768, 0x5C4574). Hits, numbers, places and paths are drawn, also what its action says and which actions may start.
 
 Stood in for, but for what alpha_mines has: what every boss does when it is hurt and in a step (0x2E97EC, 0x391AC0), the ground and the arena's layers in that step (0x20B438, 0x30A830; `alpha_ai` has them), and
@@ -23,9 +23,9 @@ from alpha_mines import S0, bits, byte, f, guest, now, only, out, real, room, uc
 NAMES = {0x708230: b"", 0x721120: b"generic/freezed_bosses_loop.wav", 0x721124: b"actors/alpha/alpha_loop.wav", 0x7210FC: b"core", 0x721100: b"head", 0x721104: b"Alpha Allow Missile Stagger", 0x721108: b"dodge", 0x72110C: b"Alpha Tweak Dodge Action", 0x721114: b"stagger", 0x721118: b"staggercorner",
          0x72111C: b"Alpha Ignore Super Missile Reaction", 0x721128: b"frozenimpact", 0x72112C: b"Alpha Tweak Frozen Impact Anim", 0x721130: b"icemodel", 0x721134: b"iceparticles", 0x708DC4: b"stagger",
          0x708F18: b"unfreeze", 0x708304: b"Flying", 0x708364: b"FX Control", 0x708F08: b"Tweak Motion Speed", 0x72C6C0: b"Gamma Ignore Damage", 0x72C670: b"core", 0x72C674: b"mouth", 0x72C678: b"neck", 0x72C67C: b"chin",
-         0x72C680: b"back", 0x72C69C: b"Gamma FX Mouth", 0x72C66C: b"Gamma Ignore Super Missile Reaction", 0x72C6B4: b"airstagger", 0x72C6B8: b"airstaggercorner"}
+         0x72C680: b"back", 0x72C69C: b"Gamma FX Mouth", 0x72C66C: b"Gamma Ignore Super Missile Reaction", 0x72C6B4: b"airstagger", 0x72C6B8: b"airstaggercorner", 0x72C6BC: b"airdodge", 0x72C698: b"Gamma Tweak Dodge Action"}
 TAGS = ("Flying", "Alpha Allow Missile Stagger", "Alpha Ignore Super Missile Reaction", "Gamma Ignore Super Missile Reaction")
-ACTIONS = ("dodge", "stagger", "staggercorner", "frozenimpact", "unfreeze", "airstagger", "airstaggercorner")
+ACTIONS = ("dodge", "stagger", "staggercorner", "frozenimpact", "unfreeze", "airstagger", "airstaggercorner", "airdodge")
 ICE, CHARGED, MISSILE, SUPER, SPINS, BOOST = 2, 0x400, 4, 8, 0x1000000, 0x80
 PARTS = ("core", "head", "mouth", "neck", "chin", "back", "arm")
 STREAM, MISSILES, JOINT, SPARKS = 0x6E6E84, 0x793A68, b"C01_Master_SKN", 0x5A5A0
@@ -179,7 +179,7 @@ class Original(alpha_mines.Original):
             guest.put(self.settings + 0x1CC, *numbers[1:6])
             guest.put(self.settings + 0x1F4, *numbers[6:9])
             guest.put(self.its + 0x274, numbers[0])
-            guest.put(self.its + 0x2EC, *numbers[7:9])
+            guest.put(self.its + 0x2E8, *numbers[6:9])
         elif what == "so":
             guest.put(a + 0xCC4, given[1], given[2], given[0])
             guest.put(a + 0xD0C, *given[3:7])
@@ -223,6 +223,7 @@ class Original(alpha_mines.Original):
             guest.put(entity + 0x16C, whose)
             uc.mem_write(whose + 0xA5C, b"\1")
             guest.call(0x30CA44 if what == "alpha" else 0x3141A8, whose, self.hit(*given, 1))
+            out.sort(key=lambda each: each.startswith("thrown"))      # ours tells of that last
             out.append(f"answers {uc.reg_read(guest.R[0])}")
             guest.put(entity + 0x16C, a)
             self.reset_kept_off()
@@ -267,14 +268,14 @@ def requests(rng):
         times, seconds = a((1, 1, 2, 0.5)), a((0, 0.3, 1))
         yield ("so", a((0, 0, 1, 2)), *f(a((0, 0.02, 3)), a((0, 60)), a((times, 1)), times, seconds, a((seconds, seconds + 0.2)), a((0, 0, 0.01, 1)), 0, a((1, 0.5, 1.3))))
         for _ in range(12):
-            yield "may_do", a((0, 1, 1, 3, 3, 4, 9)), a((0x7F, 0x7F, 0x7F, 0, rng.randrange(128))), a((0, 1, 1, 1, 2)), chance(0.05)
+            yield "may_do", a((0, 1, 1, 3, 3, 4, 9)), a((0xFF, 0xFF, 0xFF, 0, rng.randrange(256))), a((0, 1, 1, 1, 2)), chance(0.05)
             hit = a((ICE, ICE | CHARGED, ICE | CHARGED, MISSILE, MISSILE | ICE, SUPER, 1, ICE | SPINS)), *f(rng.uniform(1, 90), rng.uniform(-1, 1), rng.uniform(-1, 1))
             yield "hurts", *hit
             for _ in range(a((0, 1, 4))):
                 yield "passes", bits(a((1 / 30, 1 / 30, 0.2, 2)))
             if chance(0.7):
                 yield "keeps_off", a((0, 1, 1, 1, 2, 3, 4, 5, 6)), chance(0.5), a((0, 1)) | a((0, 2)) | (a((255, 255, rng.randrange(256))) & ~3), a((0, 0, 0, 1, 2, 3, 4, 5, 5, 6)), *f(a((0, 0, -0.01, 0.2))), *turned(rng)
-            yield a(("alpha", "gamma")), a((SUPER, SUPER, SUPER, SUPER | SPINS, MISSILE, SUPER | BOOST)), *hit[1:]
+            yield a(("alpha", "gamma")), a((SUPER, SUPER, SUPER, SUPER | SPINS, MISSILE, MISSILE, ICE, SUPER | BOOST)), *hit[1:]
 
 
 def main():

@@ -146,6 +146,9 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
     void throw_by(const Hit& hit, float fast);       // the way the shot flew, whether it says one or not. In 0x0030C4D0, 0x0030CA44, 0x003141A8
     // Whether it could go on along one of its paths, from where it is, for as long as it is faster after a hit. In 0x0030CA44, 0x003141A8
     bool has_room_ahead(float times, float seconds) const;
+    // Whether a hit has it dodge, by that chance, so many times as fast for that time: while it follows a path that goes on straight for long enough, and isn't faster already. In 0x0030C4D0, 0x003141A8
+    bool may_dodge(const HitSpeed& speed, float chance, float times, float seconds) const;
+    bool start_its(const char* name, const char* tag, uint32_t flags) const;   // or the action that the one at play says instead, with that tag
     void call_script(const char* function) const;    // of its own script, if it has one
     DrawnModel* drawn_model() const;                 // null without one
     static constexpr float kThrownFor = 0.77f;       // seconds more, after a Super Missile
@@ -255,7 +258,6 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     void show_ice();                                 // @ 0x0030A71C
     void cry_at(float pitch) const;                  // in the two before
     void thrown_by_super_missile(const Hit& hit);    // in 0x0030CA44
-    bool may_dodge() const;                          // in 0x0030C4D0
     void find_floors();                              // in 0x0030BF84
 };
 

@@ -1,8 +1,10 @@
 // The game itself, without a window, with what a Super Missile does to the first Gamma Metroid of Area 2. What Samus does comes from the keyboard; the test gives her Super Missiles and keeps her well.
-// One throws it as it flies, and one doesn't as it is on the ground. Then a missile meets the lightning about its core.
+// One throws it as it flies, and one doesn't as it is on the ground. It dodges a missile as an Evolved one may. Then a missile meets the lightning about its core.
 #include "gamma_in_play.h"
 
 #include "game/world/action_tags.h"
+#include "game/world/ai_navigation.h"
+#include "game/world/ai_path_following.h"
 #include "game/world/inventory_component.h"
 
 namespace {
@@ -18,6 +20,12 @@ const char* thrown_by(const Gamma& it) {
 
 // Where one throws it: as it flies, unless what it does there says that none does.
 bool can_be_thrown(const Gamma& it) { return it.moves->is_flying() && !action_has(*it.own, "Gamma Ignore Super Missile Reaction"); }
+
+// Its path goes on to the same side for longer than it dodges.
+bool has_way_ahead(const Gamma& it) {
+    const auto* const follows = dynamic_cast<const FollowingMode*>(navigation_of(*it.own)->mode());
+    return it.moves->is_flying() && follows && !follows->turns_round_within(1000);
+}
 
 // She aims at it and fires as it is in line and `may`. Whether one has hit it since the part began.
 bool fires_until_it_hits(uint32_t since, const Gamma& it, float* took, bool may = true) {
@@ -62,6 +70,39 @@ const Part kParts[] = {
         check(std::hypot(fast.x, fast.y) > 100 && fast.y > 0, "and throws it up and away from her");
         check(action && std::string_view(action) == "airstagger" ? it.ai->m_speed.m_wanted > 1 : it.ai->m_thrown_for > 0, "it is faster then, or with no room isn't thrown again for a time");
         save("gamma_thrown_0");
+        return false;
+    }},
+    {"one that may dodges a missile", 6000, [](uint32_t since) {
+        static uint32_t dodged = 0;
+        const Gamma it = gamma();
+        auto& chance = const_cast<CCharClassGammaAIComponent&>(static_cast<const CCharClassGammaAIComponent&>(*it.ai->own())).m_hit_speed_chance;
+        is_well();
+        static float life = 0;                       // in the step before
+        const float before = std::exchange(life, it.life->life());
+        if (since == 0) chance = 1, dodged = 0, has("ITEM_WEAPON_MISSILE_MAX", 99), has("ITEM_WEAPON_MISSILE_CURRENT", 99);   // an Evolved one has 0.33, this one 0
+        if (dodged) {
+            press({});
+            if ((since - dodged) % 4 == 0) save("gamma_dodges_" + std::to_string(since - dodged));
+            return since > dodged + 24;
+        }
+        const float its_life = life;
+        const bool was_hit = since && life < before;
+        if (was_hit) it.life->set_life(life = it.life->most(), false);   // or it would be dead by then
+        if (plays_action(*it.own, "airdodge") && was_hit) {
+            dodged = since;
+            std::printf("  it dodges at step %u, %.2f times as fast; the missile took %.0f\n", since, double(it.ai->m_speed.m_wanted), double(before - its_life));
+            check(it.ai->m_speed.m_wanted > 1, "one that a missile hurts as it flies dodges, and is faster for a time");
+            save("gamma_dodges_0");
+            chance = 0;
+            return false;
+        }
+        if (since % 600 == 0) stands_at(her(), -4850, -4870);   // under the middle of its way
+        it.ai->m_landing_in = 12;                    // it stays in the air
+        bool in_line = false;
+        std::vector<SDL_Scancode> keys = aims_at(it.at(), &in_line);
+        keys.push_back(kMissiles);
+        if (in_line && has_way_ahead(it) && since % 20 < 3) keys.push_back(kFires);
+        press(keys);
         return false;
     }},
     {"it lands", 1500, [](uint32_t since) {
@@ -115,5 +156,5 @@ const std::span<const Part> parts = kParts;
 
 int main() {
     static_cast<void>(&doors_are);
-    return play(9000, 7);
+    return play(15000, 8);
 }

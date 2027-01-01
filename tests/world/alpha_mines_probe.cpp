@@ -232,7 +232,7 @@ const ActionCall::Span* its_control;
 // What metroid_reacts.py asks for: the two that ice and Super Missiles do something to.
 bool reacts(Creature& of, const std::string& what, Words& words) {
     static const char* const kTags[] = {"Flying", "Alpha Allow Missile Stagger", "Alpha Ignore Super Missile Reaction", "Gamma Ignore Super Missile Reaction"};
-    static const char* const kActions[] = {"dodge", "stagger", "staggercorner", "frozenimpact", "unfreeze", "airstagger", "airstaggercorner"};
+    static const char* const kActions[] = {"dodge", "stagger", "staggercorner", "frozenimpact", "unfreeze", "airstagger", "airstaggercorner", "airdodge"};
     CAlphaAIComponent& a = of.ai;
     CGammaAIComponent& g = of.gamma;
     CEntity& entity = *a.entity;
@@ -258,7 +258,7 @@ bool reacts(Creature& of, const std::string& what, Words& words) {
         CCharClassAlphaAIComponent& its = of.settings;
         of.moving_settings.motion_speed = words.real();
         for (float* const each : {&its.m_stagger, &its.m_frozen_for, &its.m_frozen_speed, &its.m_frozen_charged_for, &its.m_frozen_charged_speed, &its.m_frozen_charged_damage, &its.m_hit_speed_chance, &its.m_hit_speed, &its.m_hit_speed_for}) *each = words.real();
-        of.gamma_settings.m_stagger = its.m_stagger, of.gamma_settings.m_hit_speed = its.m_hit_speed, of.gamma_settings.m_hit_speed_for = its.m_hit_speed_for;
+        of.gamma_settings.m_stagger = its.m_stagger, of.gamma_settings.m_hit_speed_chance = its.m_hit_speed_chance, of.gamma_settings.m_hit_speed = its.m_hit_speed, of.gamma_settings.m_hit_speed_for = its.m_hit_speed_for;
     } else if (what == "so") {
         a.m_frozen = CAlphaAIComponent::Frozen(words.next());
         for (float* const each : {&a.m_frozen_left, &a.m_frozen_damage, &a.m_speed.m_now, &a.m_speed.m_wanted, &a.m_speed.m_left, &a.m_speed.m_for, &a.m_thrown_for, &a.m8C4, &a.m_speed_factor}) *each = words.real();

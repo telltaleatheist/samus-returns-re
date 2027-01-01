@@ -430,7 +430,16 @@ bool CGammaAIComponent::goes_by_motion_speed() const { return flies(*entity); }
 const Touch* CGammaAIComponent::ground_touch() const { return flies(*entity) ? &m_ground : CBaseAlphaAIComponent::ground_touch(); }
 
 // Only its core and its mouth can be hurt, and there beams do nothing without ice, a missile or a boost of Samus's in them.
+// As one hurts it in the air it may dodge, if it is an Evolved one.
 HitResult CGammaAIComponent::met_hit(Hit& hit) {
+    const HitResult answer = answer_to(hit);
+    if (answer != HitResult::kNothing || !entity->way(Way::kMovement) || !flies(*entity)) return answer;
+    const float times = settings().m_hit_speed, seconds = settings().m_hit_speed_for;
+    if (may_dodge(m_speed, settings().m_hit_speed_chance, times, seconds) && start_its("airdodge", "Gamma Tweak Dodge Action", 0)) m_speed.begins(times, seconds);
+    return answer;
+}
+
+HitResult CGammaAIComponent::answer_to(Hit& hit) {
     static const StringId kCore("core"), kMouth("mouth"), kNeck("neck"), kChin("chin"), kBack("back");
     if (entity->sleeps) entity->sleeps = m_may_sleep = false;
     const auto* const colliders = dynamic_cast<const CCollisionComponent*>(entity->way(Way::kCollision));

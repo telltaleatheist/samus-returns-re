@@ -60,6 +60,10 @@ The question is the same as that of its walk (0x313124), so a wall that it can c
 
 One that hits it in the air throws it (in 0x3141A8), as [an Alpha](alpha.md): with room along its path by "airstagger", and it is faster for a time; without by "airstaggercorner", and none throws it again for a time. On the ground, held, or with the tag "Gamma Ignore Super Missile Reaction", it only takes the damage. Tests: `metroid_reacts`, and in the game itself `gamma_reacts_in_play`.
 
+## It may dodge
+
+An Evolved Gamma dodges one in three of the hits that hurt it in the air (the end of 0x3141A8), at its core or its mouth: a missile, a Super Missile that didn't throw it, or ice. "m_fImpactSpeedModifierProbability" of its file is the chance, 0.33; that of a Gamma is 0. It must fly along a path that goes on to the same side for long enough, and not be faster already. Then it plays "airdodge", or what the action at play says instead by the tag "Gamma Tweak Dodge Action", and is faster for a time. It does the same once it is in the air after its ice, by no chance (0x312470). An [Alpha](alpha.md) has the same, in another function. Tests: `metroid_reacts`, and in the game itself `gamma_reacts_in_play`, where a Gamma is given the chance.
+
 ## Ice
 
 A charged ice beam at its core, not in the Screw Attack, freezes it (0x3107FC). It falls to the ground if it flew, is colored, and has other actions for walking. An attack that it has begun on the ground goes on under the ice, unless its action names another for that ("Gamma Tweak Frozen Action", 0x310A08): so the electric floor still hurts Samus. If that kills her, its ice stands still with everything else, half a second later ([checkpoints.md](checkpoints.md), "After her death"). The time of 20 seconds starts anew with each such shot. It thaws (0x310578):
@@ -141,9 +145,3 @@ Test in the game itself: `gamma_in_lava_lair` and `gamma_in_its_lair`.
 - **Out of it again:** the valve in the next cave plays "delay" once it is on the screen (0x381898), and the Gamma breaks out there. A hit in that moment can bring its life to nothing, but it dies only after its entrance, as that action has the tag "Ignore Death".
 
 Tests: `gamma_valves`, all of this with drawn places, lives, times and settings, against the original; in the game itself `gamma_004_flees`, `gamma_005_flees` and `gamma_007_flees`.
-
-## Left out
-
-
-- That it dodges a Super Missile.
-- **What its settings don't ask for:** that a hit has it go faster for a time. The speed itself is there (0x313468): it dodges with it.
