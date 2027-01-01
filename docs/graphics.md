@@ -187,7 +187,8 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
    material's three colors, then as its material says. For the order they all count as being at the world's middle, so among themselves only the sort decides.
 8. **What stands in many places** (docs/scene.md, "The pools") comes before the others of its kind, solid (0x58934C) or see-through (0x58A694), and only when there is at least one other. The first 300 seen are looked at, those of a model
    together (0x58AC30): for each of its nodes, whether that shows or not, one entry for each place, 299 of a kind at most. The settings and the mesh are told once (0x58B4EC); for each further place only the
-   matrix is, and the last part of the mesh is drawn again. It is drawn twice, once for each eye, also without 3D, so what is see-through covers more from its second place on. Ours does the same.
+   matrix is, and the last part of the mesh is drawn again. It is drawn twice, once for each eye, also without 3D, so what is see-through covers more from its second place on. Ours does the same. Which place is the first changes as she goes: it is the first in the pool's list that is seen, and there the last one
+   takes the place of one that is turned off ([scene.md](scene.md), "The pools"). Example: one of the green beams in the first level's sky is dimmer in some steps than in others, by up to 56 of 255, as she comes from the ship into the next room.
 
 **Around it** (0x590608, 0x58F700): nothing at all without an item. The fog's color, start and end go to the drawer. With fog the screen is cleared to black first and then to the fog's color; without it, to the pass's. The pass's own view isn't used: the world always has 400 by 240.
 
