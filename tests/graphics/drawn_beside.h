@@ -197,7 +197,10 @@ inline void compare(const std::string& what, const Seen& seen, const gfx::Image&
         ++(p.drawn ? compared : around);
         double off = 0;
         for (size_t c = 0; c < 4; ++c)
-            if (want[c] != kUntold) off = std::max(off, std::abs(got.rgba[i * 4 + c] - std::clamp(want[c], 0.0, 1.0) * 255));
+            if (want[c] != kUntold) {   // the mixing stages cut down, by less than one
+                const double over = got.rgba[i * 4 + c] - std::clamp(want[c], 0.0, 1.0) * 255;
+                off = std::max({off, over, -1 - over});
+            }
         worst = std::max(worst, off);
         if (off > apart) {
             if (++wrong <= 3)
@@ -244,7 +247,7 @@ inline void compare_values(const std::string& what, OriginalProgram& program, co
     only(one.settings, 14);
     one.settings.fog.on = true;
     for (gfx::FogStep& step : one.settings.fog.table) step = {0, 2048};
-    compare(what + ", depth", seen, drawn_by_ours(one), 1.5, [](const Pixel& p, double (&want)[4]) {
+    compare(what + ", depth", seen, drawn_by_ours(one), 1, [](const Pixel& p, double (&want)[4]) {
         const double step = p.depth * 128 - std::floor(p.depth * 128);
         want[0] = want[1] = want[2] = step;
         return step > 0.01 && step < 0.99 && p.off * 32640 < 1;
@@ -292,7 +295,7 @@ inline void compare_values(const std::string& what, OriginalProgram& program, co
 
     one = told;
     only(one.settings, 0);
-    compare(what + ", color", seen, drawn_by_ours(one), 0.75, [](const Pixel& p, double (&want)[4]) {
+    compare(what + ", color", seen, drawn_by_ours(one), 0.25, [](const Pixel& p, double (&want)[4]) {
         std::copy(p.values[kColorOut], p.values[kColorOut] + 4, want);
         return true;
     });
@@ -307,7 +310,7 @@ inline void compare_values(const std::string& what, OriginalProgram& program, co
             one.settings.lighting.lights[i].place[i] = side;
             one.settings.lighting.lights[i].diffuse[i] = 255;
         }
-        compare(what + (side > 0 ? ", normal" : ", normal, the other side"), seen, drawn_by_ours(one), 3, [side](const Pixel& p, double (&want)[4]) {
+        compare(what + (side > 0 ? ", normal" : ", normal, the other side"), seen, drawn_by_ours(one), 2.5, [side](const Pixel& p, double (&want)[4]) {
             const double* const q = p.values[kTurnOut];
             const double square = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
             if (square < 0.01) return false;   // two turns that cancel out
@@ -336,7 +339,7 @@ inline void compare_values(const std::string& what, OriginalProgram& program, co
         light.falloff_scale = float(0.99 / size);
     }
     const gfx::Lighting lighting = one.settings.lighting;
-    compare(what + ", view", seen, drawn_by_ours(one), 1, [&](const Pixel& p, double (&want)[4]) {
+    compare(what + ", view", seen, drawn_by_ours(one), 0.5, [&](const Pixel& p, double (&want)[4]) {
         for (int i = 0; i < 3; ++i) {
             const float (&at)[3] = lighting.lights[i].place;
             want[i] = std::hypot(p.values[kViewOut][0] + at[0], p.values[kViewOut][1] + at[1], p.values[kViewOut][2] + at[2]) * lighting.lights[i].falloff_scale;

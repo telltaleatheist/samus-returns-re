@@ -224,16 +224,20 @@ A texture's border isn't in SDL, so the shader works out how much of a sample is
 
 ## Mixing colors
 
-Six stages, each with three inputs for color and three for alpha: OpenGL's `ARB_texture_env_combine`, with libctru's numbers (`gpu/enums.h`). The scale comes last, then the result is
-cut to 0 to 1.
+Six stages, each with three inputs for color and three for alpha: OpenGL's `ARB_texture_env_combine`, with libctru's numbers (`gpu/enums.h`). The result is
+cut to 0 to 1 and down to whole 255ths, then comes the scale, and it is cut to 1 again.
 
-Certain from those sources: the inputs, the parts of a color, and operations 0 to 5. **Not certain on a console:**
+Certain from those sources: the inputs, the parts of a color, and operations 0 to 5. The rest was measured in the emulator, Azahar with its software renderer (2027-01-01): a command list of our own before the title's last full draw, up to 256 inputs for each rule, for color and alpha.
+**It isn't a console,** so that is evidence and no proof. The comments in that renderer's source name no test on a console for any of these:
 
-- **When a kept color can be read.** Ours lets the stage after the next read it, not the next one. The game's own mixing program needs that: its stages 1 and 2 both keep their color, and
+- **When a kept color can be read:** the same in the emulator. Ours lets the stage after the next read it, not the next one. The game's own mixing program needs that: its stages 1 and 2 both keep their color, and
   stage 3 adds the kept one to the one before. Were it there at once, stage 3 would add stage 2 to itself and stage 1 would be lost.
-- **Operation 9** (add, then multiply): ours cuts the sum at 1 before it multiplies.
-- **What "the stage before" is in the first stage**: the vertex's color, as in OpenGL.
-- **Rounding.** Ours mixes in floats and rounds once, at the end.
+- **Operation 9** (add, then multiply) cuts the sum at 1 before it multiplies: the same in the emulator. Without the cut, Area 7 would look different over a third of the picture.
+- **What "the stage before" is in the first stage**: ours takes the vertex's color, as in OpenGL; the emulator gives 0. No pixel of 1,504 pictures from the whole game depends on it, so ours stays.
+- **Each stage cuts down to whole 255ths before its scale.** Not one of the values measured was otherwise, in any operation, and color and alpha are alike in it. Ours rounded once, at the end, and was 3.4 of 255 too bright on average and up to 13 in some places,
+  as a scale of 4 makes four of what was lost. Beside the emulator's picture of Samus on her ship, with the glow, the ship was brighter by 3.8, 7.3 and 6.5 of 255 (red, green, blue), and is now by 0.9, 0.7 and 0.0; the rocks by 3.9 in each, now 1.4. At Area 1's elevator the rocks were brighter by 5.3 to 7.1, now by 1.4 to 2.5.
+  The alpha shows most where thin layers lie over each other with a scale of 4: the sphere with the Morph Ball was nearly white in the middle and is green now.
+  What is left may be the glow's own rounding, the fog's or the blending's, and wasn't looked for.
 
 ## Fog
 
@@ -244,7 +248,7 @@ From citro3d's `source/fog.c` and `include/c3d/fog.h`: the two numbers of a step
 
 **Not certain on a console:**
 
-- **The other way round** (`Fog::flipped`): ours reads the table at 1 less the depth. The name says no more.
+- **The other way round** (`Fog::flipped`): ours reads the table at 1 less the depth. The name says no more. The game never asks for it: the only call of 0x193A94, at 0x171BB8, passes 0.
 - **A depth told with `by_w`:** ours reads the table by that depth too. The game makes its table for it: its fog begins at start / end of the way (0x58D224 gives 1 / end as the scale).
 - **Fog before or after the alpha test** makes no difference, as it leaves the alpha alone.
 - **Rounding**, and what happens when a value and its step lead past 0 or 1: ours stops there.
@@ -289,11 +293,22 @@ stands for `i / 256`, how a distance is looked up, what a table can be looked up
 The highlights' tables are looked up by L·N, but for one material by N·H. Fresnel's is looked up by N·V, and in 9 materials by N·H. Scales are 1, 2 and a quarter. No light file has a spotlight or a light from one direction,
 but the code can make both (0x58AE38). The code takes at most 7 lights (0x58D354). I found nothing that turns on bumps, shadows or cutting off highlights (bits of what 0x1BD064 writes), and no shader file asks for a geometry factor.
 
-**Not certain on a console.** No public file I read says how the colors are added up. Each of these is a line in `lights.hlsli`, and would show like this if it is wrong:
+**Not certain on a console, and most of it can't be seen in this game.** Every draw with light in 2,179 pictures from the whole game, 347,584 of them, has one light, and all its colors are black: it is the one that follows Samus, and the rooms' lights
+fall on the corners ([scenery.md](scenery.md)). So what is left of this is mostly Fresnel's table, in the alpha. The sum is as the chip's makers printed it (Kazakov and Ohbuchi, "Fragment shader", HPG 2011): highlights aren't multiplied by L·N without the geometry factor, and both colors
+fade with distance. Each of these is a line in `lights.hlsli`. 1,504 pictures were drawn both ways:
+
+| ours | drawn the other way |
+|---|---|
+| A table that is off counts as 1; the sum; the second color's falloff; the last light decides Fresnel; sums cut once | no pixel differs |
+| L·N without its sign in a table | at most 0.3% of a picture by more than 10 of 255 |
+| H is made one long | 2 pictures with more than 1% |
+| **The quaternion is mixed as it is** across a triangle and then made one long | 16 to 36 pictures with more than 1%, 13% at most (Area 7). Can't be told from what was compared so far |
+
+What each would look like if it is wrong:
 
 | ours | what would look different |
 |---|---|
-| **A table that is off counts as 1** | The highlights of the materials below: gone, or of another strength. **The best test** |
+| **A table that is off counts as 1** | The highlights of the materials below: gone, or of another strength |
 | **The sum itself,** above all that highlights aren't multiplied by L·N | Every room: the edge between lit and dark sides |
 | **L·N without its sign** in a table (libctru calls the setting "abs") | Sides turned away from the light: ours can have highlights there, else they'd have the table's first value |
 | **The second color fades with distance** as the first does | Shine on things far from their light |

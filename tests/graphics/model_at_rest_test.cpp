@@ -26,7 +26,7 @@ void compare_colors(const std::string& what, OriginalProgram& program, const Tol
     t.minify = t.first_size = t.last_size = 0;
     const std::vector<uint8_t> texels = gfx::decode_texture(t.format, t.width, t.height, static_cast<const uint8_t*>(t.texels));
     CHECK(t.wrap_s == 2 && t.wrap_t == 2 && s.lighting.count == 0);
-    compare(what + ", the model's colors", seen_by_the_original(program, one), drawn_by_ours(one), 1.5, [&](const Pixel& p, double (&want)[4]) {
+    compare(what + ", the model's colors", seen_by_the_original(program, one), drawn_by_ours(one), 1, [&](const Pixel& p, double (&want)[4]) {
         const double at[2] = {p.values[kUvOut0][0] * t.width, (1 - p.values[kUvOut0][1]) * t.height};
         for (const double a : at)
             if (a - std::floor(a) < 0.02 || a - std::floor(a) > 0.98) return false;

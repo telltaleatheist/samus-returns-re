@@ -71,7 +71,7 @@ float alpha_input(float4 c, int part) {
     return part & 1 ? 1 - v : v;
 }
 
-// The scales are 1, 2 and 4.
+// Each stage gives whole 255ths, cut down, before its scale of 1, 2 or 4. The small part more is for what floats lose of a whole one.
 float3 combine(int how, float3 a, float3 b, float3 c, int scale) {
     float3 v = a;
     switch (how) {
@@ -83,7 +83,7 @@ float3 combine(int how, float3 a, float3 b, float3 c, int scale) {
         case 8: v = a * b + c; break;
         case 9: v = min(a + b, 1) * c; break;
     }
-    return saturate(v * (1u << scale));
+    return saturate(floor(saturate(v) * 255 + 0.001) / 255 * (1u << scale));
 }
 
 // What a stage can mix. Named one by one and not an array read by number: on a Mac's own GPU the alpha test then came out wrong in parts of a

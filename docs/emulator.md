@@ -113,7 +113,7 @@ Seen in pairs: the surface, Area 1's elevator, four places of Area 6 (dark, wate
 - **The same:** where Samus stands, and the camera, to a few tenths of a unit. In the Gamma's scene the camera takes the same way. The colors, water, lava, sky, glow and effects look alike.
 - **The arm cannon** has the beam's color in both, seen in the Gamma's scene with the Power Beam.
 - **The panels' lock:** in an elevator of Area 6 the original's lower screen is dimmed, as is ours ([menus.md](menus.md), "The lock of the panels").
-- **Not explained:** ours is a little brighter, in three places by about 2 of 255 without the glow and by some 5 with it. It may be how the emulator rounds. Only a console can say.
+- **Explained since:** ours was a little brighter, in three places by about 2 of 255 without the glow and by some 5 with it. In the emulator each mixing stage cuts down to whole 255ths, and ours does so too now ([renderer.md](renderer.md), "Mixing colors").
 - **The emulator's own:** the glow in blocks of 8 by 8, speckled textures, and a picture one row lower.
 - **Another step, not a difference:** creatures, sparks and the flicker of light in the Gamma's scene.
 

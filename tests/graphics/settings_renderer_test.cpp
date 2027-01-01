@@ -128,7 +128,7 @@ Float4 mix(const DrawSettings& s, const Float4& vertex, const std::array<Float4,
             for (int k = 0; k < 3; ++k)
                 in[k] = part_of(source(alpha ? stage.alpha_sources[k] : stage.color_sources[k]), alpha ? stage.alpha_operands[k] : stage.color_operands[k], alpha,
                                 channel);
-            results[i + 1][size_t(channel)] = std::clamp(operate(stage.combine[alpha], in[0], in[1], in[2]) * (1 << stage.scale[alpha]), 0.0, 1.0);
+            results[i + 1][size_t(channel)] = std::min(std::floor(std::clamp(operate(stage.combine[alpha], in[0], in[1], in[2]), 0.0, 1.0) * 255 + 1e-6) / 255 * (1 << stage.scale[alpha]), 1.0);
         }
         kept[i + 1] = kept[i];
         for (size_t channel = 0; i < 4 && channel < 4; ++channel)
@@ -189,7 +189,7 @@ void colors_mixed() {
     const Image got = read(picture);
     for (int i = 0; i < 256; ++i)
         for (const int at : {0, 3})
-            expect("mixing", i, got, i % 16 * 4 + at, i / 16 * 4 + at, wanted[size_t(i)], 1);
+            expect("mixing", i, got, i % 16 * 4 + at, i / 16 * 4 + at, wanted[size_t(i)], 0);
 }
 
 int wrapped(int at, int wrap) {   // -1: the border
