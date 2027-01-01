@@ -340,6 +340,41 @@ void slow_cards() {
     same("what was late before still counts after that", card.see(2651 * 40 * kMs, true), true);
 }
 
+// How much finer a card could draw: by what most of its pictures took, as far as all fit, and seldom asked again once none does.
+void time_to_spare() {
+    constexpr uint64_t kSecond = 1'000'000'000, kTen = 10'000;
+    const auto fits = [&](SpareTime& spare, uint64_t now, int long_ones, uint64_t us, int times, int most) {
+        int got = times;
+        for (int i = 0; i < SpareTime::kPictures && got == times; ++i) got = spare.see(now, i < long_ones ? 20 * kTen * 1000 : us * 1000, times, most);
+        return got;
+    };
+    const auto at_first = [&](int long_ones, uint64_t us, int times = 4, int most = 9) { SpareTime spare; return fits(spare, kSecond, long_ones, us, times, most); };
+    same("a fast card", at_first(0, 2190), 9);
+    same("one a little slower", at_first(0, 2200), 8);
+    same("no further than fills the window", at_first(0, 500, 4, 6), 6);
+    same("one that has room for one more", at_first(0, 7110), 5);
+    same("and one that hasn't", at_first(0, 7112), 4);
+    same("from 8 to 9", at_first(0, 8770, 8), 9);
+    same("a few that took long", at_first(SpareTime::kOver, 2000), 9);
+    same("more of them", at_first(SpareTime::kOver + 1, 2000), 4);
+    SpareTime spare;
+    same("not at once", spare.wants(kSecond), false);
+    same("nor before the window has settled", spare.wants(4 * kSecond - 1), false);
+    same("but then", spare.wants(4 * kSecond), true);
+    for (int i = 0; i <= SpareTime::kOver; ++i) same("too slow", spare.see(4 * kSecond, kSecond, 4, 9), 4);   // it is seen after so few
+    same("then it rests", spare.wants(14 * kSecond - 1), false);
+    same("for ten seconds", spare.wants(14 * kSecond), true);
+    for (int i = 0; i <= SpareTime::kOver; ++i) spare.see(14 * kSecond, kSecond, 4, 9);
+    same("and twice as long the next time", spare.wants(34 * kSecond - 1), false);
+    same("no longer", spare.wants(34 * kSecond), true);
+    same("finer", fits(spare, 34 * kSecond, 0, 2190, 4, 7), 7);
+    same("and then it settles first", spare.wants(35 * kSecond), false);
+    same("and is timed again", spare.wants(38 * kSecond), true);
+    for (int i = 0; i < SpareTime::kPictures - 1; ++i) spare.see(38 * kSecond, kSecond / 1000, 7, 9);
+    spare.begin_anew();
+    same("another window", spare.see(38 * kSecond, kSecond / 1000, 7, 9), 7);
+}
+
 // How many stages are worked out, and which textures are read: what comes after only hands on the color.
 void what_a_pixel_takes() {
     DrawSettings s = menu_settings();
@@ -404,6 +439,7 @@ int main(int, char** arguments) {
     stood_up();
     fits();
     slow_cards();
+    time_to_spare();
     what_a_pixel_takes();
     ready_at_start();
     return finish("what is left out, and what is handed on");

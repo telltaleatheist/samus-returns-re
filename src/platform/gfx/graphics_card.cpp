@@ -156,6 +156,19 @@ void GraphicsCard::rest_until_done(const Work& work) {
 }
 
 // SDL has two pictures on their way to a window at most, and waits for the older one when it is asked for a third.
+uint64_t GraphicsCard::time_work(uint64_t longest) {
+    constexpr uint64_t kRest = 250'000;   // in ns
+    if (!submit() || !begun_ || at_work_.empty())
+        return 0;
+    for (;;) {
+        const bool done = SDL_QueryGPUFence(device_, at_work_.back().fence);
+        const uint64_t took = SDL_GetTicksNS() - begun_;
+        if (done || took >= longest)
+            return took;
+        SDL_DelayNS(kRest);
+    }
+}
+
 void GraphicsCard::rest_until_window_is_free() {
     size_t shown = 0;
     for (size_t i = at_work_.size(); i-- > 0;)
@@ -185,11 +198,14 @@ bool GraphicsCard::submit(bool is_shown) {
     if (!fence)
         return fail("the graphics card did not take its work");
     at_work_.push_back({fence, SDL_GetTicksNS(), is_shown});
+    if (!begun_)
+        begun_ = at_work_.back().since;
     return true;
 }
 
 bool GraphicsCard::finish() {
     const bool taken = submit(), idle = SDL_WaitForGPUIdle(device_);
+    begun_ = 0;
     for (; !at_work_.empty(); at_work_.pop_front())
         SDL_ReleaseGPUFence(device_, at_work_.front().fence);
     return taken && (idle || fail("the graphics card did not finish its work"));
@@ -599,7 +615,9 @@ bool GraphicsCard::show(Picture picture) {
         blit.filter = SDL_GPU_FILTER_LINEAR;
         SDL_BlitGPUTexture(commands_, &blit);
     }
-    return submit(shown != nullptr) && shown != nullptr;
+    const bool given = submit(shown != nullptr);
+    begun_ = 0;
+    return given && shown != nullptr;
 }
 
 }  // namespace msr::gfx

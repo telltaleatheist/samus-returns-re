@@ -298,6 +298,7 @@ int main(int argc, char** argv) {
                              {{"width", std::to_string(texture.width)}, {"height", std::to_string(texture.height)}, {"format", std::to_string(texture.format)}}});
             });
             window->on_less_fine = [&](int times) { say(stderr, {"app.less_sharp", {{"times", std::to_string(times)}}}); };
+            window->on_finer = [&](int times) { say(stderr, {"app.sharper", {{"times", std::to_string(times)}}}); };
             window->on_late_way([&](const msr::gfx::Way& way) {
                 const SDL_GPUColorTargetBlendState& mixing = way.rules.blend;
                 std::string numbers;

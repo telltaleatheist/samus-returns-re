@@ -861,7 +861,7 @@ void as_fine_as_the_window() {
     const Color blue = {0, 0, 255, 255}, red = {255, 0, 0, 255}, green = {0, 255, 0, 255};
     expect("a third of a point", 0, got, 598, 100, blue, 0);
     expect("a third of a point", 1, got, 599, 100, red, 0);
-    const struct { int width, height, wanted, times; } sizes[] = {{1202, 721, 0, 4}, {400, 240, 0, 1}, {400, 240, 5, 5}, {800, 480, 0, 2}, {100, 60, 0, 1}, {4000, 2400, 0, GameWindow::kMostTimes}};
+    const struct { int width, height, wanted, times; } sizes[] = {{1202, 721, 0, 4}, {400, 240, 0, 1}, {400, 240, 5, 5}, {800, 480, 0, 2}, {100, 60, 0, 1}, {4000, 2400, 0, GameWindow::kMostAtFirst}};
     int number = 0;
     for (const auto& size : sizes) {
         window->draw_finer(size.wanted);

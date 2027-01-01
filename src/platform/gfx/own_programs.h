@@ -58,6 +58,7 @@ public:
     // Null while there is none. The first time it is asked for, and the thread gets to it after those asked for before.
     SDL_GPUGraphicsPipeline* find(const Way& way, const Kind& kind);
     bool is_making() const { return asked_ > answered_; }
+    bool can_make() const { return maker_ != nullptr; }
     size_t made() const { return made_; }
     std::vector<SDL_GPUGraphicsPipeline*> all();   // once the thread is at rest or ended, for who lets go of them
     void end();                                    // the same as the destructor; `find` still gives what is there

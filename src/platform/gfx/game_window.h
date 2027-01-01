@@ -57,14 +57,15 @@ public:
     void show();   // what the game drew last. With `vsync` it may wait for the screen's refresh
     // Of the screen the window is on. 0 without `vsync` or a window.
     double refreshes_a_second() const;
-    // The game's screens have so many pixels for each of the console's points, across and down. If 0, as many as it takes to fill the window, up to kMostTimes, and
-    // fewer for good once the card falls behind. 1 until it is told, as on the console.
+    // The game's screens have so many pixels for each of the console's points, across and down. If 0, as many as it takes to fill the window: up to kMostAtFirst, up to
+    // kMostTimes once the card is seen to have the time, and fewer for good once it falls behind. 1 until it is told, as on the console.
     void draw_finer(int times);
     // Where the game is drawn finer than on the console: GraphicsCard::draw_with_own_programs. Not until it is told.
     void draw_with_own_programs(bool on);
     void on_no_own_program(const std::function<void(const std::string& why)>& told) { card_->on_no_own_program = told; }
     std::function<void(int times)> on_less_fine;   // told how fine it is from then on
-    static constexpr int kMostTimes = 4;   // what 0 comes to at most: 960 rows, which a fast card draws in half a step (docs/renderer.md, "How sharp")
+    std::function<void(int times)> on_finer;       // and this when it is finer
+    static constexpr int kMostAtFirst = 4, kMostTimes = 9;   // what 0 comes to: 960 rows, and the 2160 of a 4K screen (docs/renderer.md, "How sharp")
     int times() const { return times_; }   // now
     // The picture gets as many pixels as it takes in a window of that size. `show` asks for its own.
     void fit(int width, int height);
@@ -76,16 +77,20 @@ private:
     GameWindow() = default;
     bool put_together();
     bool fit_touch();
+    int filling_times() const;   // the fewest that fill the window
     void fit_screens();
     void spare_slow_card();
+    void use_fast_card();
 
     ScreenLayout first_;    // as it was asked for
     ScreenLayout layout_;   // and in the picture's pixels now
     SDL_Window* window_ = nullptr;
     bool vsync_ = false;
-    int wanted_times_ = 1, times_ = 1, most_times_ = kMostTimes;
+    int wanted_times_ = 1, times_ = 1, most_times_ = kMostAtFirst;
     bool wants_own_programs_ = false;
     SlowCard slow_card_;
+    SpareTime spare_time_;
+    bool was_slow_ = false;   // so it never gets finer again
     std::unique_ptr<GraphicsCard> card_;
     std::unique_ptr<SettingsRenderer> renderer_, together_;
     GraphicsCard::Picture top_ = -1, touch_ = -1, whole_ = -1;

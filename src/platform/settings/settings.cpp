@@ -199,7 +199,7 @@ constexpr ViewSetting kViewNumbers[] = {
     {"ride_across", "How far that map is from the view's right edge, in percent of its width.", &ViewSettings::ride_across, 0, 95},
     {"ride_down", "How far it is from the view's upper edge, in percent of its height.", &ViewSettings::ride_down, 0, 95},
     {"ride_ground", "How much its background hides of the view, in percent.", &ViewSettings::ride_ground, 0, 100},
-    {"sharpness", "How sharp the game is drawn: so many pixels for each of the 3DS's, across and down. 0: as many as your window has room for, 4 at most, and fewer if your graphics card is too slow. 1: as on the 3DS, and made larger. 9 fills a 4K screen, for a fast graphics card.", &ViewSettings::sharpness, 0, 12},
+    {"sharpness", "How sharp the game is drawn: so many pixels for each of the 3DS's, across and down. 0: as many as your window has room for, up to 9, as far as your graphics card is fast enough. 1: as on the 3DS, and made larger. 9 fills a 4K screen, for a fast graphics card.", &ViewSettings::sharpness, 0, 12},
 };
 
 constexpr struct {

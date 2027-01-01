@@ -86,6 +86,9 @@ public:
     bool show(Picture picture);
 
     // The card is still at something that it was given so long ago.
+    // Gives the card what waits, and waits until it is done with all that it was given since the last picture was shown, but no longer than that. How long that took, in ns,
+    // `longest` at least if it isn't done. 0: there was nothing.
+    uint64_t time_work(uint64_t longest);
     bool is_behind(uint64_t ns) const { return !at_work_.empty() && SDL_GetTicksNS() - at_work_.front().since > ns && !SDL_QueryGPUFence(device_, at_work_.front().fence); }
 
     const std::string& problem() const { return problem_; }
@@ -103,6 +106,7 @@ public:
     // From here on each kind of surface gets a pixel program of its own, made on a thread of its own; none is asked for or used after `false`. A picture drawn with
     // one may be another by 1 of 255 in single pixels. docs/renderer.md, "Programs of their own".
     void draw_with_own_programs(bool on);
+    bool has_own_programs() const { return uses_own_ && own_->can_make(); }
     bool is_making_programs() const { return uses_own_ && own_->is_making(); }
     size_t own_programs() const { return own_ ? own_->made() : 0; }   // pipelines: one for each kind and Way
     std::function<void(const std::string& why)> on_no_own_program;   // once for each kind that can't have one, or once for all
@@ -154,6 +158,7 @@ private:
     uint32_t waiting_ = 0;
     uint32_t vertex_bytes_ = 0;               // of what waits
     std::deque<Work> at_work_;                // what the card was given, the oldest first
+    uint64_t begun_ = 0;                      // when it was given the first since the last picture was shown, in ns; 0: nothing since
     SDL_GPUTextureFormat depth_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
     SDL_GPUShader* programs_[size_t(Program::kCount)] = {};
     SDL_GPUShader *color_ = nullptr, *color_by_distance_ = nullptr;

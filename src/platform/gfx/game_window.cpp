@@ -190,10 +190,11 @@ void GameWindow::draw_finer(int times) {
     fit_screens();
 }
 
+int GameWindow::filling_times() const { return (layout_.top.height + SettingsRenderer::kAcross - 1) / SettingsRenderer::kAcross; }
+
 void GameWindow::fit_screens() {
     constexpr int kAcross = SettingsRenderer::kAcross;
-    const int filled = (layout_.top.height + kAcross - 1) / kAcross;
-    const int times = wanted_times_ > 0 ? wanted_times_ : std::clamp(filled, 1, most_times_);
+    const int times = wanted_times_ > 0 ? wanted_times_ : std::clamp(filling_times(), 1, most_times_);
     if (times == times_) return;
     if (!card_->resize_picture(top_, kAcross * times, first_.top.width * times)) return;   // drawn as fine as before
     if (!first_.touch_lies_over && !card_->resize_picture(touch_, kAcross * times, SettingsRenderer::kBottomLength * times)) {
@@ -212,9 +213,23 @@ void GameWindow::draw_with_own_programs(bool on) {
 
 void GameWindow::spare_slow_card() {
     if (wanted_times_ > 0 || times_ == 1 || !slow_card_.see(SDL_GetTicksNS(), card_->is_behind(SlowCard::kLate), card_->is_making_programs())) return;
-    most_times_ = times_ - 1;
+    most_times_ = times_ > kMostAtFirst ? std::max(times_ * 3 / 4, kMostAtFirst) : times_ - 1;   // about half the pixels, so that it is soon fast again
+    was_slow_ = true;
     fit_screens();
     if (on_less_fine) on_less_fine(times_);
+}
+
+void GameWindow::use_fast_card() {
+    const int most = std::min(filling_times(), kMostTimes), before = times_;
+    if (wanted_times_ > 0 || was_slow_ || most <= times_ || times_ < kMostAtFirst || !card_->has_own_programs() || card_->is_making_programs() || !spare_time_.wants(SDL_GetTicksNS())) return;
+    const uint64_t took = card_->time_work(SpareTime::allowed(times_, times_ + 1) + 1);
+    if (!took) return;   // the same picture again
+    const int fits = spare_time_.see(SDL_GetTicksNS(), took, times_, most);
+    if (fits == before) return;
+    most_times_ = fits;
+    fit_screens();
+    if (times_ == before) was_slow_ = true, most_times_ = before;   // the card has no room for such pictures
+    else if (on_finer) on_finer(times_);
 }
 
 void GameWindow::fit(int width, int height) {
@@ -231,12 +246,13 @@ void GameWindow::fit(int width, int height) {
     if (layout_.touch_lies_over) fit_touch();
     fit_screens();
     slow_card_.begin_anew();
+    spare_time_.begin_anew();
 }
 
 void GameWindow::show() {
     if (!window_) return;
-    if (SDL_GetWindowFlags(window_) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED)) slow_card_.begin_anew();
-    else spare_slow_card();
+    if (SDL_GetWindowFlags(window_) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED)) slow_card_.begin_anew(), spare_time_.begin_anew();
+    else spare_slow_card(), use_fast_card();
     int width = 0, height = 0;
     if (SDL_GetWindowSizeInPixels(window_, &width, &height)) fit(width, height);
     if (put_together()) card_->show(whole_);

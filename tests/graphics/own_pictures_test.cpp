@@ -260,6 +260,32 @@ void gone_in_the_midst() {
 
 }  // namespace
 
+// How long the card is at what it was given: all of it, and no more once it was waited for.
+void timed() {
+    constexpr uint64_t kSecond = 1'000'000'000;
+    Card card;
+    const auto took = [&](int draws) {
+        card.clear();
+        for (int i = 0; i < draws; ++i) CHECK(card.draw(made_up(Program(4 + i % 22), false)));
+        const uint64_t t = card.its->time_work(kSecond);
+        CHECK(t > 0 && t < kSecond);
+        card.read();
+        return t;
+    };
+    card.read();
+    CHECK(card.its->time_work(kSecond) == 0);
+    took(200);   // the first has the pipelines to make
+    SDL_Delay(500);
+    const uint64_t few = took(2), many = took(1000);   // more than wait at once
+    std::printf("2 draws took %.2f ms, 1000 %.2f\n", double(few) / 1e6, double(many) / 1e6);
+    CHECK(many > few && few < kSecond / 2);   // the pause isn't the card's
+    CHECK(card.its->time_work(kSecond) == 0);
+    card.clear();
+    const uint64_t since = SDL_GetTicksNS();
+    for (int i = 0; i < 200; ++i) CHECK(card.draw(made_up(Program(4 + i % 22), false)));
+    CHECK(card.its->time_work(1) >= 1 && SDL_GetTicksNS() - since < kSecond);
+}
+
 int main(int count, char** arguments) {
     if (!start_unseen()) return 1;
     if (count > 1) rng.seed(unsigned(std::atoi(arguments[1])));
@@ -271,5 +297,6 @@ int main(int count, char** arguments) {
     }
     meanwhile();
     gone_in_the_midst();
+    timed();
     return finish(api.c_str());
 }

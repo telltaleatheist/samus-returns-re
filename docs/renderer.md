@@ -44,16 +44,23 @@ The picture has as many pixels as it takes in the window (`fit`), so what is dra
 ### How sharp
 
 The game tells its places and sizes in the console's points. Each of them gets n by n pixels (`GameWindow::draw_finer`, `SettingsRenderer::draw_finer`): the pictures are n times as large, and every draw's part of them too. With `[view] sharpness = 0`
-n is the smallest whole number that fills the window in real pixels, 4 at most; 1 is the console's own, and the same picture as before there was a choice, bit by bit (60 pictures of the Queen's fight, window and all).
+n is the smallest whole number that fills the window in real pixels, 4 at most to begin with, and 9 where the card has the time (below); 1 is the console's own, and the same picture as before there was a choice, bit by bit (60 pictures of the Queen's fight, window and all).
 The touch screen that lies over the view has as many pixels as it takes in the window, as before, whatever n is.
 
 - **Another size of the window** keeps what was drawn, stretched, until the game draws again, so nothing flashes.
 - **The copies for the effects** (`copy_picture`) of the screen itself are n times as large as well. The smaller ones that the game makes of them are not: they say how wide the glow is. Were they, the glow would be n times as narrow. On the way from n to 1
   the picture is never made smaller than half at once (`copy_smaller`), as a pixel of SDL's blit is made of four at most, and what lies between them would be passed over and flicker.
-- **If the card is too slow** (`slow_card.h`): a picture is late when the card is still at it after a step. Once that has gone on for two seconds or so, n is one less, for the rest of the run, and a line in the log says which size it is now (`app.less_sharp`). Not with a number of the player's own.
+- **If the card has time to spare** (`SpareTime` in `slow_card.h`): with programs of their own on, and the window larger than 4 fills, the card is timed on 60 pictures, once the window has been there for three seconds and no program is being made. n goes up at once as far as a picture would
+  take a third of a step, 11 ms, at most, if the card's time grew as the number of pixels does; it grows less, so from there it may go on. 54 of the 60 must keep within that, and what is over it counts no matter why. If nothing fits it asks again after 10 seconds, then 20, 40 and so on.
+  So nobody begins with a slow game, and a player with a fast card has the full size some five to ten seconds after the start, while the title is seen. On an M1 Ultra it went from 4 to 9, or to 8 and then 9, already over the title, and over the surface from 4 to 6 and 9. A line in the log says so (`app.sharper`).
+  *How it is timed:* the game's draws are given to the card alone, before the picture for the window is put together, and we look each quarter of a millisecond whether it is done, for 7 ms at most. So the wait for the screen isn't in it. Only the pictures that are timed cost that wait.
+  *Once the card has been too slow, n never goes up again in that run*, so it can't go to and fro. The same if the card has no room for such pictures.
+- **If the card is too slow** (`SlowCard`, there too): a picture is late when the card is still at it after a step. Once that has gone on for two seconds or so, n is one less, or above 4 a fourth less (9, 6, 4: about half the pixels each time), for the rest of the run, and a line in the log says which size it is now (`app.less_sharp`). Not with a number of the player's own.
   Only the card counts. It is asked whether it has done a piece of work that it was given more than a step ago: if the computer was busy with other things and our program came late, the card is done by then, and nothing was late.
   A standstill counts as a tenth of a second at most. Nothing counts for three seconds after the window was opened, got another size or was out of sight, nor while programs of their own are still being made ("Programs of their own"): the picture gets
-  faster with each of them, and the slower one for all says nothing about the card. Another program that keeps the card busy can't be told from a slow card.
+  faster with each of them, and the slower one for all says nothing about the card.
+- **A change of n isn't seen.** What was drawn is stretched to the new size and shown, and the next step draws in it. Looked at 2160 high, before, stretched and after, over the title, the surface, Area 7 and the Queen, up and down: nothing moves, flashes or is missing, only the edges get finer. It takes about 2 ms.
+  Another program that keeps the card busy can't be told from a slow card.
 
 What it costs with one program for all, on an M1 Ultra (Metal), which is now only `own_programs = false`; the next section has the times with programs of their own. A whole step with its drawing until the card is done, in ms, the middle one, the 99th of 100 and the longest. The sizes took turns in the same stretch of play, in a window just as large.
 
@@ -67,6 +74,12 @@ What it costs with one program for all, on an M1 Ultra (Metal), which is now onl
 
 So 9 doesn't keep up with 30 steps a second there that way. At 4 the game's own work is 0.5 ms of a step and getting the draws ready 1.4; the rest is the card's, and nearly all that grows is the mixing stages of each pixel.
 The pixel program therefore works out only the stages that do something, and reads only the textures that are used. The program took 207 to 254 MB at every size; the card's own memory wasn't measured.
+
+**Memory on the card** for a window of 3840 by 2160 at 9, by reckoning from the sizes of our pictures in the Queen's fight, at 4 bytes for a pixel's color and 4 for its depth: 234 MiB. The game's picture takes 63, the touch screen that lies over it 47, the two together 63, and the copies for the effects 60.
+Where a depth takes 8 bytes (cards without 24 bits) it is 321. The window's own pictures are another 32 each, two or three of them, and the game's textures come on top. At 4 it is about 140. As n changes, the old picture and the new are there for a moment together.
+
+**What is coarse at 2160 high.** The world, Samus, the creatures and the new HUD are drawn in full; the world's textures are soft, as they are the 3DS's. What the 3DS has as small pictures stays as it is, each of its pixels a block of 7 to 9: all letters and the signs of the buttons, the old HUD, the menus and their signs, the small
+signs on the map (its rooms and lines are sharp).
 
 The setup kit's page ([config.md](config.md), "The setup page") comes as a picture of the whole window. `draw_picture` puts the part of it that lies over ours there, and makes a texture of it only when it is another.
 
@@ -420,6 +433,8 @@ What the card takes for a picture, M1 Ultra (Metal), in ms, the middle one and t
 | 4 | 6.5, 9.6 | 1.6, 4.2 | 5.0, 7.8 | 1.3, 2.6 | 6.4, 7.9 | 1.7, 2.8 |
 | 6 | 13.1, 19.1 | 2.6, 5.4 | 9.7, 17.4 | 2.0, 3.4 | 12.5, 15.1 | 2.7, 3.7 |
 | 9, a 4K screen | 24.3, 34.6 | 4.6, 13.3 | 20.0, 31.0 | 3.6, 6.1 | 25.8, 32.7 | 4.9, 6.5 |
+
+A whole step with all of the game's own work, by programs of their own, the middle one, the 99th of 100 and the longest: at 9 6.3, 7.6 and 8.3 in the Queen's fight, 6.6, 9.9 and 67.8 in Area 7, and 7.9, 9.9 and 10.6 on the surface; at 4 3.2, 3.4 and 3.7 in the middle. Two of Area 7's 1,105 steps took longer than the 33 that there are.
 
 On an RTX 3090 Ti (Windows 11, driver 610.88), ten made-up draws over a whole 4K picture, for twelve kinds together: Direct3D 12 105.7 before and 14.4 after, Vulkan 83.4 and 8.5. The game itself wasn't timed there.
 
