@@ -51,6 +51,7 @@ fails instead of writing among a player's files.
 | `[view] image_bar` | 25 | how long the bar with the number over an image of the gallery stays after a press, in tenths of a second, 0 to 600. 0: always |
 | `[view] ride_size` | 45 | how high the map of the world is as an elevator rides, in percent of the view's height, 10 to 100 |
 | `[view] ride_across`, `ride_down` | 2, 3 | how far that map is from the view's right and upper edges, in percent, 0 to 95 |
+| `[view] sharpness` | 0 | how sharp the game is drawn: so many pixels for each of the 3DS's, across and down, up to 12. 0: as many as the window has room for, 4 at most, and fewer if the graphics card is too slow. 1: as on the 3DS, and made larger. 9 fills a 4K screen, and needs a very fast card ([renderer.md](renderer.md), "How sharp") |
 | `[view] ride_ground` | 55 | how much its background hides of the view, in percent, 0 to 100 |
 | `[new_hud] motion` | `true` | parts of the new HUD move ([new-hud.md](new-hud.md), "What moves"). `false`: it stands still, and only the red of a hit comes and goes |
 | `[new_hud] size` | 80 | how large the new HUD is, in percent of its design, 40 to 150 |

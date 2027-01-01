@@ -8,6 +8,7 @@
 #include <set>
 #include <string>
 #include <tuple>
+#include <vector>
 
 #include "platform/gfx/draw_rules.h"
 #include "platform/gfx/draw_settings.h"
@@ -35,6 +36,8 @@ public:
     // Every draw goes there, or each screen's to its own.
     void draw_in(GraphicsCard::Picture picture) { top_ = touch_ = picture; }
     void draw_in(GraphicsCard::Picture top, GraphicsCard::Picture touch) { top_ = top, touch_ = touch; }
+    // The pictures have so many pixels for each of the console's points, across and down, and so have the copies that the draws read. A touch screen that is seen through goes by its own picture.
+    void draw_finer(int times) { times_ = times; }
     // The touch screen's picture keeps how much each pixel hides, for one who puts it over something: its colors are then multiplied by that. It may also have more pixels than the console's.
     void see_through_touch(bool on) { sees_through_ = on; }
     void draw(const DrawSettings& settings, const Draw& draw) override;
@@ -71,16 +74,20 @@ private:
     std::map<Key, GraphicsCard::Texture> textures_;
     struct Copy {
         GraphicsCard::Picture picture;
-        uint16_t width, height;
+        int width, height;   // in points
+        int times;           // so many pixels for each
     };
+    bool copy_smaller(const Copy& from, const Copy& to);
     std::map<const void*, GraphicsCard::Picture> pictures_;
     std::map<const void*, Copy> copies_;
+    std::vector<Copy> between_;   // on the way from a finer picture to one of its copies
     std::map<const void*, GraphicsCard::Texture> lent_;
     std::array<uint64_t, size_t(Missing::kCount)> left_out_ = {};
     std::map<std::string, uint64_t> unknown_programs_;
     std::set<RefusedTexture> refused_textures_;
     Program program_ = Program::kNone;
     bool sees_through_ = false;
+    int times_ = 1;
     uint64_t failed_ = 0, drawn_ = 0, refused_ = 0;
 };
 

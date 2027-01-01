@@ -22,10 +22,10 @@ cbuffer Pixel : register(b0, space3) {
     float4 constants[6];
     int4 keeps_color, keeps_alpha;   // stages 1 to 4
     float4 kept_at_first;
-    int4 alpha_test;         // on, how to compare, with what
+    int4 alpha_test;         // on, how to compare, with what; and how many stages there are before the rest only hand on what they get
     float4 borders[3];
     float4 looks[3];         // width, height, 1 where the border shows left and right, and above and below
-    int4 linear_looks;       // each texture: 1 smoothed when enlarged, 2 when made smaller
+    int4 linear_looks;       // each texture: 1 smoothed when enlarged, 2 when made smaller; and a bit for each that is read
     float4 size_biases;      // added to which of each texture's sizes is read
     float4 fog_color;        // and 1 when there is fog, 2 when its table runs the other way
     float4 fog_table[64];    // two steps each: the value and the way to the next, 1 is 1
@@ -111,18 +111,21 @@ float4 mix_color(Between b) {
     const float2 uv0 = float2(b.uv0.x, 1 - b.uv0.y), uv1 = float2(b.uv1.x, 1 - b.uv1.y), uv2 = float2(b.uv2.x, 1 - b.uv2.y);
     Sources s;
     s.vertex = s.previous = saturate(b.color);
-    s.first_light = s.second_light = 0;
+    s.first_light = s.second_light = s.texture0 = s.texture1 = s.texture2 = 0;
     if (light_uses.x != 0) {
         const LightOnPixel light = light_on(b.turn, b.view);
         s.first_light = light.first;
         s.second_light = light.second;
     }
-    s.texture0 = with_border(texture0.SampleBias(sampler0, uv0, size_biases[0]), uv0, 0);
-    s.texture1 = with_border(texture1.SampleBias(sampler1, uv1, size_biases[1]), uv1, 1);
-    s.texture2 = with_border(texture2.SampleBias(sampler2, uv2, size_biases[2]), uv2, 2);
+    if (linear_looks.w & 1)
+        s.texture0 = with_border(texture0.SampleBias(sampler0, uv0, size_biases[0]), uv0, 0);
+    if (linear_looks.w & 2)
+        s.texture1 = with_border(texture1.SampleBias(sampler1, uv1, size_biases[1]), uv1, 1);
+    if (linear_looks.w & 4)
+        s.texture2 = with_border(texture2.SampleBias(sampler2, uv2, size_biases[2]), uv2, 2);
     s.kept = kept_at_first;
     float4 kept = kept_at_first;
-    for (int i = 0; i < 6; ++i) {
+    for (int i = 0; i < alpha_test.w; ++i) {
         s.constant = constants[i];
         const int4 cf = color_from[i], cp = color_part[i], af = alpha_from[i], ap = alpha_part[i];
         const float3 color = combine(cf.w, color_input(pick(s, cf.x), cp.x), color_input(pick(s, cf.y), cp.y), color_input(pick(s, cf.z), cp.z), cp.w);

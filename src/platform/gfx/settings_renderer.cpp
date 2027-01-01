@@ -9,20 +9,57 @@ SettingsRenderer::~SettingsRenderer() {
         card_->forget_texture(texture);
     for (const auto& [key, copy] : copies_)
         card_->forget_picture(copy.picture);
+    for (const Copy& copy : between_)
+        if (copy.picture >= 0) card_->forget_picture(copy.picture);
+}
+
+namespace {
+
+// A picture of so many points that is only copied to and read, as fine as is asked for. What it had is kept if it was another size.
+template <typename Copy>
+bool fit_copy(GraphicsCard& card, Copy* copy, int width, int height, int times) {
+    if (copy->picture < 0) {
+        copy->picture = card.make_copy(width * times, height * times);
+        if (copy->picture < 0) return false;
+    } else if (copy->times != times || copy->width != width || copy->height != height) {
+        if (!card.resize_picture(copy->picture, width * times, height * times)) return false;
+    }
+    copy->width = width, copy->height = height, copy->times = times;
+    return true;
+}
+
+template <typename Copy>
+Rect all_of(const Copy& copy) { return {0, 0, copy.width * copy.times, copy.height * copy.times}; }
+
+}  // namespace
+
+// Down to one pixel for each point, never to less than half at once, as a pixel is made of four at most. So each has its share, and what is made of it is as wide on the screen as on the console.
+bool SettingsRenderer::copy_smaller(const Copy& from, const Copy& to) {
+    const Copy* last = &from;
+    size_t step = 0;
+    between_.reserve(8);   // `last` stays where it is
+    while (last->times > 1) {
+        const int times = (last->times + 1) / 2;
+        if (step == between_.size()) between_.push_back({-1, 0, 0, 0});
+        Copy& next = between_[step++];
+        if (!fit_copy(*card_, &next, from.width, from.height, times) || !card_->copy(last->picture, all_of(*last), next.picture, all_of(next))) return false;
+        last = &next;
+    }
+    return card_->copy(last->picture, all_of(*last), to.picture, all_of(to));
 }
 
 bool SettingsRenderer::copy_picture(const PictureCopy& what) {
     const auto from = copies_.find(what.from);
     if (what.from ? from == copies_.end() : top_ < 0) return false;
-    const auto [at, fresh] = copies_.try_emplace(what.to, Copy{-1, what.width, what.height});
-    if (fresh && (at->second.picture = card_->make_picture(what.width, what.height)) < 0) {
-        copies_.erase(at);
+    const auto at = copies_.try_emplace(what.to, Copy{-1, 0, 0, 0}).first;
+    Copy& to = at->second;
+    if (!fit_copy(*card_, &to, what.width, what.height, what.from ? 1 : times_)) {
+        if (to.picture < 0) copies_.erase(at);
         return false;
     }
-    const Copy& to = at->second;
-    if (what.from) return card_->copy(from->second.picture, {0, 0, from->second.width, from->second.height}, to.picture, {0, 0, to.width, to.height});
-    const int length = card_->height(top_);
-    return card_->copy(top_, {0, 0, kAcross, length}, to.picture, {0, 0, kAcross, length});
+    if (what.from) return copy_smaller(from->second, to);
+    const Rect drawn = {0, 0, kAcross * times_, card_->height(top_)};
+    return card_->copy(top_, drawn, to.picture, drawn);
 }
 
 void SettingsRenderer::read_as_picture(const void* texels, GraphicsCard::Picture picture) {
@@ -113,12 +150,11 @@ void SettingsRenderer::draw(const DrawSettings& settings, const Draw& draw) {
         return;
     }
     const bool over = sees_through_ && settings.touch_screen;
-    ShaderDraw made = make_shader_draw(settings, draw, program_, uint32_t(over ? kBottomLength : card_->height(target)));
-    if (over) {
-        keep_what_is_hidden(made.rules.blend);
-        const float larger = float(card_->height(target)) / kBottomLength;
-        for (float* const each : {&made.viewport.x, &made.viewport.y, &made.viewport.w, &made.viewport.h}) *each *= larger;
-    }
+    const int length = over ? kBottomLength : card_->height(target) / times_;
+    ShaderDraw made = make_shader_draw(settings, draw, program_, uint32_t(length));
+    if (over) keep_what_is_hidden(made.rules.blend);
+    const float larger = over ? float(card_->height(target)) / kBottomLength : float(times_);
+    for (float* const each : {&made.viewport.x, &made.viewport.y, &made.viewport.w, &made.viewport.h}) *each *= larger;
     card_->draw(target, made, sources) ? ++drawn_ : (++failed_, ++refused_);
 }
 

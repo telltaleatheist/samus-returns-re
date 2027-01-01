@@ -239,7 +239,7 @@ In the wide view the mask and the larger picture have their middle in that view'
 **Checked:** each setting, number and draw against 0x590140, in order, with how far mask and violet have gone (`draw_phase_drift`); the shader's three moved pictures on the graphics card (`settings_renderer`); when it is chosen against the original
 (`phase_drift`). Looked at in play in Area 6, before, in and after a drift, in the 3DS's view and the wide one. Beside the emulator's pictures of the same place the look is the same, from its begin through its end; the flash at its end came at most a picture apart, and which step each one shows isn't known. Not checked: a console beside it. Not tried: Vulkan and Direct3D 12. The fourth constant color, which no stage reads, is a default in the original and black in ours.
 
-**Cost:** 0.3 to 0.8 ms a frame on an M1 Ultra (Metal), of which 0.2 ms to hand the work over. It is the same in a window of 1280 by 720 and in 4K, as the screens keep the console's size until they are put together.
+**Cost:** 0.3 to 0.8 ms a frame on an M1 Ultra (Metal), of which 0.2 ms to hand the work over. That is with the screens at the console's size; finer ones cost more ([renderer.md](renderer.md), "How sharp").
 
 **A material's settings** (0x58B8DC), in this order: the shader, its textures (0x5DFCA8), depth, blending and the like (0x5DFBC0), the light's strength, the light's five colors if a mixing stage takes the
 light, the constant colors if one takes them, whether light falls on it, and how its textures move. The original keeps the commands of the textures and of the state with the material.

@@ -39,7 +39,33 @@ kept. Copying is SDL's blit with linear filtering: at half the size that is the 
 `GameWindow` puts the two screens upright into one picture, the touch screen under the middle of the top one, and shows it as large as the window allows, with its proportions kept and black around it.
 Where the screens lie is `ScreenLayout`, all of it values in one place. Players get `wide_view` by default ([wide-view.md](wide-view.md)), or `kOneView` with the 3DS's shape ([one-view.md](one-view.md)): the top screen fills the picture and has no touch screen beside it.
 The touch screen's picture then has as many pixels as it takes in a view that high, and is cleared to nothing in place of black. Its alpha is kept as how much of what is below is hidden (`see_through_touch`), whatever the game's own rule for the alpha says, so `draw_touch` can put any part of it over the view, just as if the game had drawn there.
-The picture has as many pixels as it takes in the window (`fit`), so what is drawn over the screens is sharp in a window of any size (`draw_over`: the map, [map-view.md](map-view.md)). The two screens themselves are still as small as the console's, and are enlarged.
+The picture has as many pixels as it takes in the window (`fit`), so what is drawn over the screens is sharp in a window of any size (`draw_over`: the map, [map-view.md](map-view.md)). How sharp the two screens themselves are is the next section's.
+
+### How sharp
+
+The game tells its places and sizes in the console's points. Each of them gets n by n pixels (`GameWindow::draw_finer`, `SettingsRenderer::draw_finer`): the pictures are n times as large, and every draw's part of them too. With `[view] sharpness = 0`
+n is the smallest whole number that fills the window in real pixels, 4 at most; 1 is the console's own, and the same picture as before there was a choice, bit by bit (60 pictures of the Queen's fight, window and all).
+The touch screen that lies over the view has as many pixels as it takes in the window, as before, whatever n is.
+
+- **Another size of the window** keeps what was drawn, stretched, until the game draws again, so nothing flashes.
+- **The copies for the effects** (`copy_picture`) of the screen itself are n times as large as well. The smaller ones that the game makes of them are not: they say how wide the glow is. Were they, the glow would be n times as narrow. On the way from n to 1
+  the picture is never made smaller than half at once (`copy_smaller`), as a pixel of SDL's blit is made of four at most, and what lies between them would be passed over and flicker.
+- **If the card is too slow** (`slow_card.h`): a picture is late when the card is still at it after a step. Once that has gone on for two seconds or so, n is one less, for the rest of the run, and a line in the log says which size it is now (`app.less_sharp`). Not with a number of the player's own.
+  Only the card counts. It is asked whether it has done a piece of work that it was given more than a step ago: if the computer was busy with other things and our program came late, the card is done by then, and nothing was late.
+  A standstill counts as a tenth of a second at most. Nothing counts for three seconds after the window was opened, got another size or was out of sight. Another program that keeps the card busy can't be told from a slow card.
+
+What it costs, on an M1 Ultra (Metal): a whole step with its drawing until the card is done, in ms, the middle one, the 99th of 100 and the longest. The sizes took turns in the same stretch of play, in a window just as large.
+
+| n | the Queen | Area 7 |
+|---|---|---|
+| 1 | 4.5, 6.2, 8.5 | 4.0, 5.5, 7.4 |
+| 2 | 6.9, 10.1, 13.1 | 6.2, 8.0, 8.4 |
+| 3 | 9.3, 13.6, 14.6 | 9.1, 11.7, 13.2 |
+| 4 | 11.3, 19.2, 20.0 | 10.2, 14.0, 14.6 |
+| 9, a 4K screen | 30.6, 35.8, 42.6 | not measured |
+
+So 9 doesn't keep up with 30 steps a second there. At 4 the game's own work is 0.5 ms of a step and getting the draws ready 1.4; the rest is the card's, and nearly all that grows is the mixing stages of each pixel.
+The pixel program therefore works out only the stages that do something, and reads only the textures that are used. The program took 207 to 254 MB at every size; the card's own memory wasn't measured.
 
 The setup kit's page ([config.md](config.md), "The setup page") comes as a picture of the whole window. `draw_picture` puts the part of it that lies over ours there, and makes a texture of it only when it is another.
 

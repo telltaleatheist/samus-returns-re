@@ -1,5 +1,6 @@
 // What becomes of the game's settings before a graphics card is asked: what is left out and why, and the numbers handed on.
 #include "platform/gfx/draw_rules.h"
+#include "platform/gfx/slow_card.h"
 
 #include <cstring>
 #include <functional>
@@ -305,6 +306,52 @@ void fits() {
     }
 }
 
+// A card that falls behind for seconds is told of once for each time; one that does so now and then isn't, nor is a program that stood still.
+void slow_cards() {
+    constexpr uint64_t kMs = 1'000'000;
+    const auto told_at = [](uint64_t each, int late_in, int of, int pictures) {   // the picture at which it is first told of; 0: never
+        SlowCard card;
+        for (int i = 1; i <= pictures; ++i)
+            if (card.see(uint64_t(i) * each * kMs, i % of < late_in)) return i;
+        return 0;
+    };
+    same("always late", told_at(40, 1, 1, 200), 126);
+    same("late each other time, as each picture is shown twice", told_at(20, 1, 2, 1000), 416);
+    same("late one time in six", told_at(33, 1, 6, 20000), 0);
+    same("never late", told_at(33, 0, 1, 20000), 0);
+    same("a long stop", told_at(10'000, 1, 1, 19), 0);
+    SlowCard card;
+    int told = 0;
+    for (uint64_t i = 1; i <= 226; ++i) told += card.see(i * 40 * kMs, true);
+    same("told of again once it goes on", told, 3);
+    card.begin_anew();
+    told = 0;
+    for (uint64_t i = 1; i <= 125; ++i) told += card.see((1000 + i) * 40 * kMs, true);
+    same("nothing counts while the window settles", told, 0);
+    same("but after that", card.see(1126 * 40 * kMs, true), true);
+}
+
+// How many stages are worked out, and which textures are read: what comes after only hands on the color.
+void what_a_pixel_takes() {
+    DrawSettings s = menu_settings();
+    const Draw d = kQuad.draw(s);
+    const auto stages = [&] { return make_shader_draw(s, d, Program::kFlat, 400).pixel.alpha_test[3]; };
+    same("stages of the menus' setup", stages(), 5);
+    same("the textures it reads", make_shader_draw(s, d, Program::kFlat, 400).pixel.linear_looks[3], 1);
+    for (Stage& each : s.stages) each = {}, each.color_sources[0] = each.alpha_sources[0] = 15;
+    same("no stage does anything", stages(), 0);
+    same("no texture is read", make_shader_draw(s, d, Program::kFlat, 400).pixel.linear_looks[3], 0);
+    const std::function<void(Stage&)> changes[] = {[](Stage& g) { g.combine[0] = 1; }, [](Stage& g) { g.combine[1] = 1; }, [](Stage& g) { g.scale[0] = 1; }, [](Stage& g) { g.scale[1] = 1; },
+                                                   [](Stage& g) { g.color_sources[0] = 0; }, [](Stage& g) { g.alpha_sources[0] = 14; }, [](Stage& g) { g.color_operands[0] = 1; }, [](Stage& g) { g.alpha_operands[0] = 1; }};
+    int number = 0;
+    for (const auto& change : changes) {
+        const Stage before = s.stages[3];
+        change(s.stages[3]);
+        same(("a fourth stage that does something, " + std::to_string(number++)).c_str(), stages(), 4);
+        s.stages[3] = before;
+    }
+}
+
 // What a card is asked to make before the first picture: every program, and every mixing that the game's flat drawing and our own window ask for.
 void ready_at_start() {
     const std::vector<Way> made = ways_at_start();
@@ -347,6 +394,8 @@ int main(int, char** arguments) {
     rules_compared();
     stood_up();
     fits();
+    slow_cards();
+    what_a_pixel_takes();
     ready_at_start();
     return finish("what is left out, and what is handed on");
 }

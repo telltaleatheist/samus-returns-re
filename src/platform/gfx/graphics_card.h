@@ -60,9 +60,10 @@ public:
 
     // -1 or false when the graphics API refuses, and problem() says why.
     Picture make_picture(int width, int height);   // black, with depths of its own
+    Picture make_copy(int width, int height);      // black, and only ever copied to and read
     // With more `sizes` than one, each is half the one before, and `rgba` has them one after the other.
     Texture make_texture(int width, int height, const uint8_t* rgba, int sizes = 1);
-    bool resize_picture(Picture picture, int width, int height);   // black again
+    bool resize_picture(Picture picture, int width, int height);   // what was in it is stretched to that; the depths begin anew
     void forget_picture(Picture picture);   // the same as forget_texture
     void forget_texture(Texture texture);   // let go once what was asked for with it is done
     int height(Picture picture) const { return pictures_.at(size_t(picture)).height; }
@@ -83,6 +84,9 @@ public:
     // The picture in the window, as large as fits, with black around it. False when nothing was shown: the window may be hidden.
     bool show(Picture picture);
 
+    // The card is still at something that it was given so long ago.
+    bool is_behind(uint64_t ns) const { return !at_work_.empty() && SDL_GetTicksNS() - at_work_.front().since > ns && !SDL_QueryGPUFence(device_, at_work_.front().fence); }
+
     const std::string& problem() const { return problem_; }
     // Pieces of work that the card hasn't been given yet. It gets them when a picture is shown or read, and at the latest when so many
     // wait: too much at once is lost without an error (docs/renderer.md, "The window").
@@ -98,11 +102,13 @@ public:
 
 private:
     struct PictureParts {
-        SDL_GPUTexture *color, *depth;
+        SDL_GPUTexture *color, *depth;   // no depth: a copy
         int width, height;
     };
-    bool make_parts(int width, int height, PictureParts* out);
+    bool make_parts(int width, int height, bool with_depth, PictureParts* out);
+    Picture keep(const PictureParts& parts);
     bool blacken(Picture picture);
+    void stretch(const PictureParts& a, const Rect& source, const PictureParts& b, const Rect& target);   // while nothing is drawn
     struct LookKept {
         Look look;
         SDL_GPUSampler* sampler;
@@ -110,6 +116,7 @@ private:
 
     struct Work {
         SDL_GPUFence* fence;
+        uint64_t since;  // when the card was given it, in ns
         bool is_shown;   // in the window
     };
 

@@ -196,6 +196,12 @@ PixelRules make_rules(const DrawSettings& s) {
     return r;
 }
 
+// Whether all that a stage gives is what the one before it gave.
+bool hands_on(const Stage& stage) {
+    return stage.combine[0] == 0 && stage.combine[1] == 0 && stage.scale[0] == 0 && stage.scale[1] == 0 && stage.color_sources[0] == kPrevious && stage.alpha_sources[0] == kPrevious &&
+           stage.color_operands[0] == 0 && stage.alpha_operands[0] == 0;
+}
+
 PixelNumbers make_pixel_numbers(const DrawSettings& s) {
     PixelNumbers p = {};
     for (int i = 0; i < 6; ++i) {
@@ -222,6 +228,10 @@ PixelNumbers make_pixel_numbers(const DrawSettings& s) {
     p.alpha_test[0] = s.alpha_test.on;
     p.alpha_test[1] = s.alpha_test.compare;
     p.alpha_test[2] = s.alpha_test.reference;
+    int stages = 6;
+    while (stages > 0 && hands_on(s.stages[stages - 1])) --stages;
+    p.alpha_test[3] = stages;
+    p.linear_looks[3] = int(textures_read(s));
     for (int i = 0; i < 3; ++i) {
         const TextureUnit& t = s.textures[i];
         if (!on(s, i)) continue;   // it gives 0, 0, 0, 0, as GraphicsCard's unread texture does

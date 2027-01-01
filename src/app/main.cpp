@@ -231,6 +231,7 @@ int main(int argc, char** argv) {
             window = msr::gfx::GameWindow::open(arguments.window, settings.vsync, strings.text({"app.window_title", {}}).c_str(), &detail, layout);
         else
             detail = SDL_GetError();
+        if (window) window->draw_finer(settings.view.sharpness);
         if (!window) say_at_start({"app.no_picture", {{"detail", detail}}});
         return window != nullptr;
     };
@@ -276,6 +277,7 @@ int main(int argc, char** argv) {
                 say(stderr, {texture.is_known_format ? "not_drawn.texture_size" : "not_drawn.unknown_format",
                              {{"width", std::to_string(texture.width)}, {"height", std::to_string(texture.height)}, {"format", std::to_string(texture.format)}}});
             });
+            window->on_less_fine = [&](int times) { say(stderr, {"app.less_sharp", {{"times", std::to_string(times)}}}); };
             window->on_late_way([&](const msr::gfx::Way& way) {
                 const SDL_GPUColorTargetBlendState& mixing = way.rules.blend;
                 std::string numbers;

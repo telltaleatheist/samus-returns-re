@@ -176,7 +176,7 @@ bool GraphicsCard::submit(bool is_shown) {
     }
     if (!fence)
         return fail("the graphics card did not take its work");
-    at_work_.push_back({fence, is_shown});
+    at_work_.push_back({fence, SDL_GetTicksNS(), is_shown});
     return true;
 }
 
@@ -234,7 +234,7 @@ SDL_GPURenderPass* GraphicsCard::draw_in(Picture picture, const Clear& first) {
     depth.clear_depth = first.to_depth;
     depth.load_op = depth.stencil_load_op = first.depth ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
     depth.store_op = depth.stencil_store_op = SDL_GPU_STOREOP_STORE;
-    drawing_ = SDL_BeginGPURenderPass(commands_, &color, 1, &depth);
+    drawing_ = SDL_BeginGPURenderPass(commands_, &color, 1, p.depth ? &depth : nullptr);
     if (drawing_)
         drawn_in_ = picture;
     return drawing_;
@@ -252,11 +252,11 @@ SDL_GPUTexture* GraphicsCard::make(SDL_GPUTextureFormat format, SDL_GPUTextureUs
     return SDL_CreateGPUTexture(device_, &t);
 }
 
-bool GraphicsCard::make_parts(int width, int height, PictureParts* out) {
+bool GraphicsCard::make_parts(int width, int height, bool with_depth, PictureParts* out) {
     PictureParts p = {make(kColorFormat, SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER, width, height), nullptr, width, height};
-    if (p.color)
+    if (p.color && with_depth)
         p.depth = make(depth_format_, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, width, height);
-    if (!p.depth) {
+    if (!p.color || (with_depth && !p.depth)) {
         fail("no room for a picture");
         SDL_ReleaseGPUTexture(device_, p.color);
         return false;
@@ -273,23 +273,34 @@ bool GraphicsCard::blacken(Picture picture) {   // a new one holds whatever was 
 
 GraphicsCard::Picture GraphicsCard::make_picture(int width, int height) {
     PictureParts p;
-    if (!make_parts(width, height, &p))
-        return -1;
-    pictures_.push_back(p);
+    return make_parts(width, height, true, &p) ? keep(p) : -1;
+}
+
+GraphicsCard::Picture GraphicsCard::make_copy(int width, int height) {
+    PictureParts p;
+    return make_parts(width, height, false, &p) ? keep(p) : -1;
+}
+
+GraphicsCard::Picture GraphicsCard::keep(const PictureParts& parts) {
+    pictures_.push_back(parts);
     const Picture made = int(pictures_.size()) - 1;
     return blacken(made) ? made : -1;
 }
 
 bool GraphicsCard::resize_picture(Picture picture, int width, int height) {
     PictureParts p;
-    if (!make_parts(width, height, &p))
+    if (!make_parts(width, height, pictures_.at(size_t(picture)).depth != nullptr, &p))
         return false;
     stop_drawing();
-    PictureParts& its = pictures_.at(size_t(picture));
-    SDL_ReleaseGPUTexture(device_, its.color);   // the card lets go of them once it is done with them
-    SDL_ReleaseGPUTexture(device_, its.depth);
-    its = p;
-    return blacken(picture);
+    const PictureParts before = std::exchange(pictures_.at(size_t(picture)), p);
+    const bool done = blacken(picture);
+    if (done) {
+        stop_drawing();
+        stretch(before, {0, 0, before.width, before.height}, p, {0, 0, width, height});
+    }
+    SDL_ReleaseGPUTexture(device_, before.color);   // the card lets go of them once it is done with them
+    SDL_ReleaseGPUTexture(device_, before.depth);
+    return done;
 }
 
 GraphicsCard::Texture GraphicsCard::make_texture(int width, int height, const uint8_t* rgba, int sizes) {
@@ -498,6 +509,15 @@ bool GraphicsCard::draw(Picture in, const ShaderDraw& what, const Source (&sourc
     return true;
 }
 
+void GraphicsCard::stretch(const PictureParts& a, const Rect& source, const PictureParts& b, const Rect& target) {
+    SDL_GPUBlitInfo blit = {};
+    blit.source = {a.color, 0, 0, uint32_t(source.x), uint32_t(source.y), uint32_t(source.width), uint32_t(source.height)};
+    blit.destination = {b.color, 0, 0, uint32_t(target.x), uint32_t(target.y), uint32_t(target.width), uint32_t(target.height)};
+    blit.load_op = SDL_GPU_LOADOP_LOAD;
+    blit.filter = SDL_GPU_FILTER_LINEAR;
+    SDL_BlitGPUTexture(commands_, &blit);
+}
+
 bool GraphicsCard::copy(Picture from, const Rect& source, Picture to, const Rect& target) {
     const PictureParts &a = pictures_.at(size_t(from)), &b = pictures_.at(size_t(to));
     if (from == to || !inside(source, a.width, a.height) || !inside(target, b.width, b.height)) {
@@ -507,12 +527,7 @@ bool GraphicsCard::copy(Picture from, const Rect& source, Picture to, const Rect
     if (!commands())
         return false;
     stop_drawing();
-    SDL_GPUBlitInfo blit = {};
-    blit.source = {a.color, 0, 0, uint32_t(source.x), uint32_t(source.y), uint32_t(source.width), uint32_t(source.height)};
-    blit.destination = {b.color, 0, 0, uint32_t(target.x), uint32_t(target.y), uint32_t(target.width), uint32_t(target.height)};
-    blit.load_op = SDL_GPU_LOADOP_LOAD;
-    blit.filter = SDL_GPU_FILTER_LINEAR;
-    SDL_BlitGPUTexture(commands_, &blit);
+    stretch(a, source, b, target);
     return true;
 }
 

@@ -540,6 +540,77 @@ void copies_of_the_picture() {
     CHECK(renderer.failed() == 0);
 }
 
+// Drawn so many times as fine it is the same picture: each point's pixels are that point's color at once, and the glow around it is as wide.
+void as_fine_as_asked() {
+    constexpr int kLength = 400, kAcross = SettingsRenderer::kAcross;
+    std::vector<uint8_t> texels(64);
+    for (uint8_t& each : texels) each = uint8_t(any(8) == 0 ? 160 : any(64));
+    static const char names[4] = {};
+    Image base;
+    for (const int times : {1, 2, 3, 4, 9}) {
+        const GraphicsCard::Picture drawn = card->make_picture(kAcross * times, kLength * times);
+        SettingsRenderer renderer(card);
+        renderer.draw_in(drawn);
+        renderer.draw_finer(times);
+        DrawSettings s = plain_settings(kAcross, kLength);
+        s.textures[0] = flat_texture(texels, kGray8, 0);
+        s.stages[0].color_sources[0] = 3;
+        renderer.draw(s, Quad({1, 1, 1, 1}).draw(s));
+        CHECK(renderer.copy_picture({nullptr, &names[0], 256, 512}));
+        for (int half = 1; half < 4; ++half) CHECK(renderer.copy_picture({&names[half - 1], &names[half], uint16_t(256 >> half), uint16_t(512 >> half)}));
+        for (const int row : {25, 26})
+            for (float& v : s.numbers.rows[row]) v = -v;
+        for (const int row : {13, 15}) s.numbers.rows[row][0] = s.numbers.rows[row + 1][1] = 1;
+        Quad part({1, 1, 1, 1});
+        for (Corner& corner : part.corners) corner.uv[0] *= float(kAcross) / 256, corner.uv[1] *= float(kLength) / 512;
+        for (int unit = 0; unit < 2; ++unit) {
+            s.textures[unit] = {};
+            s.textures[unit].texels = &names[unit ? 3 : 0];
+            s.textures[unit].width = unit ? 32 : 256, s.textures[unit].height = unit ? 64 : 512;
+            s.textures[unit].kind = uint8_t(unit);
+        }
+        s.textures[1].magnify_linear = true, s.textures[1].minify = 3;
+        s.stages[0].combine[0] = 8;   // half the picture, and the small copy
+        s.stages[0].color_sources[0] = 3, s.stages[0].color_sources[1] = 14, s.stages[0].color_sources[2] = 4;
+        s.stages[0].color[0] = s.stages[0].color[1] = s.stages[0].color[2] = 128;
+        renderer.draw(s, part.draw(s, "pp_mixer_ctr"));
+        CHECK(renderer.failed() == 0 && renderer.drawn() == 2);
+        const Image got = read(drawn);
+        if (times == 1) base = got;
+        for (int y = 0; y < kLength; y += 3)
+            for (int x = 0; x < kAcross; ++x) {
+                int sum = 0;
+                for (int i = 0; i < times * times; ++i) sum += got.rgba[size_t(((y * times + i / times) * got.width + x * times + i % times) * 4)];
+                const int wanted = base.rgba[size_t((y * base.width + x) * 4)];
+                if (std::abs(double(sum) / (times * times) - wanted) > 1.5) return same(("a point drawn " + std::to_string(times) + " times as fine, at " + std::to_string(x) + ", " + std::to_string(y)).c_str(), sum / (times * times), wanted);
+            }
+        card->forget_picture(drawn);
+    }
+    // One column of pixels in eight is bright: none is passed over on the way to a copy.
+    constexpr int kTimes = 8;
+    const GraphicsCard::Picture drawn = card->make_picture(kAcross * kTimes, kLength * kTimes);
+    SettingsRenderer renderer(card);
+    renderer.draw_in(drawn);
+    renderer.draw_finer(kTimes);
+    std::vector<uint8_t> stripes(64 * 4);
+    for (int i = 0; i < 64; ++i) stripes[size_t(i * 4)] = 255, stripes[size_t(i * 4 + 3)] = (i & 1 | (i >> 1 & 2) | (i >> 2 & 4)) == 3 ? 240 : 0;
+    DrawSettings s = plain_settings(kAcross, kLength);
+    s.textures[0] = flat_texture(stripes, kRgba8, 0);
+    s.textures[0].wrap_s = s.textures[0].wrap_t = 2;
+    s.stages[0].color_sources[0] = 3;
+    Quad all({1, 1, 1, 1});
+    for (Corner& corner : all.corners) corner.uv[0] *= kAcross, corner.uv[1] *= kLength;
+    renderer.draw(s, all.draw(s));
+    for (int half = 0; half < 4; ++half) CHECK(renderer.copy_picture({half ? &names[half - 1] : nullptr, &names[half], uint16_t(256 >> half), uint16_t(512 >> half)}));
+    s.textures[0] = {};
+    s.textures[0].texels = &names[3], s.textures[0].width = 32, s.textures[0].height = 64;
+    for (Corner& corner : all.corners) corner.uv[0] /= 256, corner.uv[1] /= 512;
+    s.changed = ~0u;
+    renderer.draw(s, all.draw(s));
+    const Image got = read(drawn);
+    for (const int x : {9, 500, 1000, 1700}) expect("the share of a bright column", x, got, x, 1200, {30, 0, 0, 255}, 1);
+}
+
 void kept_and_counted() {
     std::vector<uint8_t> texels = one_color({10, 20, 30, 255});
     const GraphicsCard::Picture picture = card->make_picture(8, 8);
@@ -752,6 +823,44 @@ void the_wider_view() {
         CHECK(window->read(&got) && got.width == 426 * larger && got.height == 240 * larger);
         const struct { int x, y; Color wanted; } points[] = {{0, 0, blue}, {200, 100, blue}, {216, 100, red}, {425, 0, red}, {425, 110, red}, {425, 130, blue}, {0, 239, blue}};
         for (const auto& p : points) expect("the wider view", number++, got, p.x * larger, p.y * larger, p.wanted, 0);
+    }
+}
+
+// The game's screens are as fine as the window has room for, or as is asked for, and what was drawn stays as that changes.
+void as_fine_as_the_window() {
+    std::string why;
+    const auto window = GameWindow::open(false, false, "", &why, kOneView);
+    CHECK(window != nullptr);
+    if (!window) return;
+    window->on_refused_texture(no_texture_is_refused);
+    window->fit(1200, 720);
+    CHECK(window->times() == 1);   // not asked for
+    window->draw_finer(0);
+    CHECK(window->times() == 3);
+    SettingsRenderer& game = window->renderer();
+    game.clear({false, true, true, {0, 0, 1, 1}, 1});
+    DrawSettings s = plain_settings(240, 400);
+    game.draw(s, Quad({1, 0, 0, 1}, 0.5f, 0, 1, 0.5f + 1.0f / 1200).draw(s));   // to a third of a point past the middle
+    s.viewport = {0, 0, 240, 320};
+    s.touch_screen = true;
+    game.draw(s, Quad({0, 1, 0, 1}, 0.5f, 0, 1, 0.5f).draw(s));
+    window->draw_over = [&window](Renderer&, const Rect& top, int) { window->draw_touch({160, 0, 160, 120}, {0, 0, top.width / 4, top.height / 4}); };
+    Image got;
+    CHECK(window->read(&got) && got.width == 1200);
+    const Color blue = {0, 0, 255, 255}, red = {255, 0, 0, 255}, green = {0, 255, 0, 255};
+    expect("a third of a point", 0, got, 598, 100, blue, 0);
+    expect("a third of a point", 1, got, 599, 100, red, 0);
+    const struct { int width, height, wanted, times; } sizes[] = {{1202, 721, 0, 4}, {400, 240, 0, 1}, {400, 240, 5, 5}, {800, 480, 0, 2}, {100, 60, 0, 1}, {4000, 2400, 0, GameWindow::kMostTimes}};
+    int number = 0;
+    for (const auto& size : sizes) {
+        window->draw_finer(size.wanted);
+        window->fit(size.width, size.height);
+        same("how fine", window->times(), size.times);
+        CHECK(window->read(&got));
+        expect("what stays in another size, left", number, got, got.width * 3 / 8, got.height / 4, blue, 0);
+        expect("what stays in another size, right", number, got, got.width * 3 / 4, got.height / 4, red, 0);
+        expect("what stays in another size, below", number, got, got.width * 3 / 4, got.height * 3 / 4, blue, 0);
+        expect("what stays of the touch screen", number++, got, got.width / 8, got.height / 8, green, 0);
     }
 }
 
@@ -1049,6 +1158,7 @@ int main(int count, char** arguments) {
     shown_or_not();
     effects_laid_over();
     copies_of_the_picture();
+    as_fine_as_asked();
     kept_and_counted();
     a_refused_texture();
     pipelines_kept();
@@ -1056,6 +1166,7 @@ int main(int count, char** arguments) {
     one_above_the_other();
     one_over_the_other();
     the_wider_view();
+    as_fine_as_the_window();
     a_picture_over_all();
     never_shown();
     two_screens(count > 1 ? arguments[1] : nullptr);

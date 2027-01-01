@@ -18,6 +18,7 @@ app.window_title,"The window's title. The name of the game stays as it is.","Met
 app.main_menu,"For the log, at the end of a run. {state} is the number of the main menu's state in the original; 12 is the title.","The main menu was in state {state}."
 app.drawn,"For the log. {drawn} and {refused} are numbers of pieces of the picture, over the whole run.","Pieces of the picture drawn: {drawn}. Left out: {refused}."
 app.late_way,"For the log. {program}, {distance} and {mixing} are numbers that programmers know.","A way of drawing wasn't ready ahead of time, which can hold the picture up for a moment: program {program}, by distance {distance}, mixing {mixing}."
+app.less_sharp,"For the log. {times} is a whole number. sharpness and [view] are names in the settings file and stay as they are.","The graphics card didn't keep up, so the game is drawn less sharp from now on: {times} times as fine as on the 3DS. With sharpness under [view] in settings.toml you choose it yourself."
 app.draws_failed,"For the log. {count} is a number of pieces of the picture; {detail} is the system's own words.","The graphics card refused {count} pieces of the picture. ({detail})"
 app.no_sound,"In the log, once, when the computer has nothing to play sound with. {detail} is the system's own words.","There is no sound, as I can't use this computer's sound device. The game goes on without it. ({detail})"
 app.no_picture,{detail} is the system's own words.,"I can't draw on this computer's graphics card. ({detail})"
