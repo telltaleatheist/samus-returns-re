@@ -3601,11 +3601,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BA3F4	1920	112			unknown	none	no evidence	src/game/world/take_scene.cpp Take::begin	cutscenes_in_play simple_scenes_in_play	
 001BAB74	1572	48		870	world	high	file 870: reads its variable 00799748	src/game/world/take_scene.cpp Take::step	cutscene_takes cutscenes_in_play simple_scenes_in_play scene_sounds_in_play	
 001BB198	136	8			world	weak	related code 0.75, strength 1.3: neighbors			
-001BB220	60				world	weak	related code 0.69, strength 1.0: neighbors			
+001BB220	60				world	weak	related code 0.69, strength 1.0: neighbors	src/game/world/cutscene.cpp weapons_go_on_or_end	queen_inside_in_play	
 001BB25C	332	40			world	weak	related code 0.72, strength 2.9: shared data, neighbors, callees	src/game/world/start_point.cpp nearest_start_point	samus_dies	
 001BB3A8	408	4			world	likely	related code 0.87, strength 2.4: neighbors, callers	src/game/world/scenario.cpp read_actor	scenario_list scenario_list_real level_real	
 001BB540	96				world	likely	related code 0.90, strength 2.4: callers, neighbors	src/game/world/scenario_entities.cpp find	entity_steps entity_steps_real level_real	
-001BB5A0	64	4			world	weak	related code 0.82, strength 2.0: neighbors			
+001BB5A0	64	4			world	weak	related code 0.82, strength 2.0: neighbors	src/game/world/cutscene.cpp weapons_go_on_or_end	queen_inside_in_play	
 001BB5E0	416	8			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp use	scenario_list scenario_list_real level_real	
 001BB780	168	4			world	weak	related code 0.61, strength 2.1: callers, neighbors	src/game/engine/game_object.cpp GameObject::blackboard_section_of	level_functions	
 001BB828	24	4			unknown	none	no evidence			
@@ -8556,13 +8556,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E27F4	396	4		810	samus	high	class 007944DC: vtable	src/game/world/projectile_movement.cpp CWeaponMovement::renew	projectiles	
 002E2980	888	8		810	samus	high	file 810: between 002E27F4 and 002E2CF8	src/game/world/projectile_movement.cpp CWeaponMovement::hit_whom	missiles_hurt	
 002E2CF8	276	88	fields	810	samus	high	class 007944DC: fields	src/game/world/projectile_movement.cpp CWeaponMovement::declare	registrations	
-002E2E0C	188			810	samus	high	file 810: between 002E2CF8 and 002E2ED8			002E2EC8
-002E2EC8	16			810	samus	high	file 810: between 002E2CF8 and 002E2ED8			
+002E2E0C	188			810	samus	high	file 810: between 002E2CF8 and 002E2ED8	src/game/world/scenario_entities.h m_in_flight	queen_inside_in_play	002E2EC8
+002E2EC8	16			810	samus	high	file 810: between 002E2CF8 and 002E2ED8	src/game/world/scenario_entities.h m_in_flight	queen_inside_in_play	
 002E2ED8	80	4		810	samus	high	class 007944DC: accessor	src/game/world/projectile_movement.cpp CWeaponMovement::set_collision_params		
-002E2F28	40	4		810	samus	high	class 007944DC: vtable			
+002E2F28	40	4		810	samus	high	class 007944DC: vtable	src/game/world/scenario_entities.h m_in_flight	queen_inside_in_play	
 002E2F50	20				samus	weak	related code 0.76, strength 2.9: neighbors, callers			
 002E2F64	196			775	samus	high	class 007931A4: vtable	src/game/world/bomb_movement.cpp CBombMovement::left	chute_leech_in_play	002E3028
-002E3028	52	4		810	samus	high	class 007944DC: vtable			
+002E3028	52	4		810	samus	high	class 007944DC: vtable	src/game/world/scenario_entities.h m_in_flight	queen_inside_in_play	
 002E305C	472	16		810	samus	high	file 810: between 002E3028 and 002E3450	src/game/world/projectile_movement.cpp CWeaponMovement::hit_whom	missiles_hurt missiles_among_shapes grapple_beam	
 002E3234	276	8		810	samus	high	file 810: between 002E3028 and 002E3450	src/game/world/projectile_movement.cpp CWeaponMovement::hit_block_of	missiles_into_blocks	
 002E3348	12			810	samus	high	file 810: between 002E3028 and 002E3450			
@@ -18215,7 +18215,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059D6F0	68	4	create	934	world	high	class 0079BF74: create			
 0059D734	792	4		934	world	high	file 934: between 0059D6F0 and 0059DAFC	src/game/world/ai_component.cpp level_path	ai	
 0059DA4C	104			934	world	high	file 934: between 0059D6F0 and 0059DAFC	src/game/world/trigger_component.cpp	triggers	
-0059DAB4	72			934	world	high	file 934: between 0059D6F0 and 0059DAFC			
+0059DAB4	72			934	world	high	file 934: between 0059D6F0 and 0059DAFC	src/game/world/scenario_entities.h m_in_flight	queen_inside_in_play	
 0059DAFC	4		fields	934	world	high	class 0079BF74: fields			
 0059DB00	236	44		934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/combat/shots.cpp is_metroid	gamma_004_flees gamma_005_flees gamma_007_flees	
 0059DBEC	56			934	world	high	file 934: between 0059DAFC and 0059DDC8			

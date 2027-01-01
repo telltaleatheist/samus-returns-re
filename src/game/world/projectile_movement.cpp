@@ -487,11 +487,13 @@ static CFXComponent* effects_of(const CEntity& entity) { return dynamic_cast<CFX
 
 void CMissileMovement::entered(ScenarioEntities& to) {
     CProjectileMovement::entered(to);
+    to.m_in_flight.push_back(this);
     to.m_missiles.push_back(this);
 }
 
 void CMissileMovement::left(ScenarioEntities& from) {
     std::erase(from.m_missiles, this);
+    std::erase(from.m_in_flight, this);
     CProjectileMovement::left(from);
 }
 

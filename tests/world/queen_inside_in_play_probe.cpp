@@ -1,7 +1,8 @@
 // The game itself, without a window, with the ball inside the Queen of Area 10: its bombs do nothing in her throat, hurt her at her heart until she spits it out or gets angry, and a Power Bomb hurts her wherever it is, and she spits the ball out at once,
-// with a scene of its own. All with the keys; only that she staggers, after which she bites, and how much life she has are asked for. The argument is what the random numbers begin with, and moves where Samus stands.
+// with a scene of its own. Near her end one kills her. In both scenes the bomb's flash goes by. All with the keys; only that she staggers, after which she bites, and how much life she has are asked for. The argument is what the random numbers begin with, and moves where Samus stands.
 #include "queen_in_mouth.h"
 
+#include "game/engine/fades.h"
 #include "game/graphics/model_object.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/fx_component.h"
@@ -84,22 +85,38 @@ bool looks_like_her() {
     });
 }
 
+// A Power Bomb goes on in the scene that begins as it goes off: its flash comes and goes, and then it is no more.
+struct Flash {
+    bool was_lit = false, was_there = false;
+    uint32_t gone = 0;                               // the scene's step
+    void look(uint32_t at) {
+        const ScreenFade& fade = g_game->m_second_fade;
+        was_there |= !bombs().empty(), was_lit |= fade.m_is_out;
+        if (!gone && was_lit && bombs().empty() && !fade.m_is_out && !fade.m_rectangle->m_is_fading) gone = at;
+    }
+    void tell(const char* what) const {
+        std::printf("  the flash is over in step %u of the scene\n", gone);
+        check(was_there && was_lit && gone > 30 && gone < 70, what);
+    }
+} flash;
+
 // Until she lets go of it. `power`: with one Power Bomb.
 struct Fight {
     uint32_t laid = 0;                               // the ball's frame then
     uint32_t scene_at = 0, over = 0, flashes = 0, most_at_once = 0;
+    size_t left = 0;                                 // bombs, as the scene has begun
     float harm = 0;
     bool as_she_is = false;                          // in the scene she has the colors of her life
     float red = 0, green = 0;                        // the first of them then
     std::string scene;
     bool goes(uint32_t since, bool power, const char* picture) {
-        if (since == 0) *this = {}, hurt.begin();
+        if (since == 0) *this = {}, hurt.begin(), flash = {};
         hurt.look();
         const Queen it = queen();
         if (!scene_at) {
             inside.goes(since + 1);
             if (::scene()[0]) {
-                scene_at = since, scene = ::scene(), harm = it.ai->m_damage_inside, save(std::string(picture) + "_scene");
+                scene_at = since, scene = ::scene(), left = bombs().size(), harm = it.ai->m_damage_inside, save(std::string(picture) + "_scene");
                 return false;
             }
             if (const auto* const effects = dynamic_cast<const CFXComponent*>(it.ai->m_inside.get()->way(Way::kFX)); effects && effects->m_hurt_left > 0) ++flashes;
@@ -118,6 +135,7 @@ struct Fight {
             as_she_is = looks_like_her(), red = color[0], green = color[1];
         }
         press(kNone), keeps_her_well();
+        flash.look(since - scene_at);
         if ((since - scene_at) % 12 == 0) save(std::string(picture) + "_spit_" + std::to_string(1000 + since - scene_at));
         if (g_cutscenes.plays()) return false;
         if (!over) over = since;
@@ -140,6 +158,7 @@ bool bombs_at_her_heart(uint32_t since) {
     if (!fight.goes(since, false, "heart")) return false;
     check(hurt.times > 3 && fight.flashes > 10, "at her heart each one hurts her, and her inside flashes");
     check(fight.harm >= most_inside() && fight.harm - hurt.most < most_inside() && fight.scene.starts_with("cutscenes/metroidqueenspit/"), "until it is enough, and she spits the ball out");
+    check(fight.left > 0, "the other bombs are still there as that scene begins");
     is_out("then the ball is before her, and she is as before");
     return true;
 }
@@ -150,6 +169,7 @@ bool a_power_bomb(uint32_t since) {
     if (!fight.goes(since, true, "power")) return false;
     check(hurt.times == 1 && power_bombs() == had - 1 && fight.laid > 0 && fight.laid < 115, "a single Power Bomb hurts her, though it isn't at her heart");
     check(fight.scene.starts_with("cutscenes/metroidqueenspitpowerbomb/"), "and she spits the ball out at once, in a scene of its own");
+    flash.tell("over which the bomb's flash doesn't stay");
     is_out("after which the ball is before her");
     return true;
 }
@@ -158,12 +178,35 @@ bool gets_angry(uint32_t since) {
     static bool staggers = false;
     const Queen it = queen();
     if (since == 0) stage = it.ai->m_preset, staggers = false, it.life->set_life(it.life->most() * CTunableCharClassQueenAIComponent::s_tunable.stage_2_life_share + 15, false);
+    if (!fight.scene_at) g_game->m_first_fade.m_is_out = true;     // as if the picture was dark
     staggers |= fight.scene_at && plays(it, "stagger");
     if (!fight.goes(since, false, "angry")) return false;
     std::printf("  stage %d, then %d\n", stage, it.ai->m_preset);
     check(hurt.times <= 2 && fight.harm < most_inside() && it.ai->m_preset == stage + 1, "a bomb that brings her to her next stage makes her spit it out before that");
     check(fight.red > fight.green, "and by then she is red");
+    check(fight.most_at_once > 1 && fight.left == 0, "a scene that begins in the dark takes all bombs away");
     check(staggers, "and she staggers for it once the ball is out");
+    return true;
+}
+
+// Near her end a Power Bomb inside her kills her.
+bool kills_her(uint32_t since) {
+    static uint32_t scene_at = 0;
+    if (since == 0) scene_at = 0, flash = {}, queen().ai->m_staggered_last = true;
+    if (!scene_at) {
+        if (scene()[0]) return scene_at = since, check(!queen() && std::string_view(scene()).starts_with("cutscenes/metroidqueendeath/"), "near her end a Power Bomb inside her kills her, and her last scene begins"), false;
+        inside.goes(since + 1);
+        if (!rolls_to(100)) return false;
+        press(bombs().empty() && (inside.at - inside.deep) % 6 < 3 ? std::vector{kMissiles, kFires} : std::vector{kMissiles});
+        return false;
+    }
+    press(kNone);
+    const uint32_t at = since - scene_at;
+    if (at % 20 == 0) save("death_" + std::to_string(1000 + at));
+    flash.look(at);
+    if (at < 120) return false;
+    flash.tell("the bomb's flash doesn't stay over the scene of her death");
+    check(g_cutscenes.plays(), "which goes on");
     return true;
 }
 
@@ -175,6 +218,7 @@ const Part kParts[] = {
     OPEN, {"in her throat", 400, in_her_throat}, {"at her heart", 900, bombs_at_her_heart},
     OPEN, {"rolls in", 200, [](uint32_t since) { return inside.goes(since); }}, {"a Power Bomb", 900, a_power_bomb},
     OPEN, {"rolls in", 200, [](uint32_t since) { return inside.goes(since); }}, {"to her next stage", 900, gets_angry},
+    OPEN, {"rolls in", 200, [](uint32_t since) { return inside.goes(since); }}, {"to her death", 300, kills_her},
 };
 const std::span<const Part> parts = kParts;
 
@@ -183,5 +227,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on), void(&strike);  // of the first Metroid's
-    return play(9000, 21);
+    return play(12000, 29);
 }

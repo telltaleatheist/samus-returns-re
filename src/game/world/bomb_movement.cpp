@@ -73,11 +73,13 @@ void CBombMovement::renew() {
 
 void CBombMovement::entered(ScenarioEntities& to) {
     CWeaponMovement::entered(to);
+    to.m_in_flight.push_back(this);
     to.m_bombs.push_back(this);
 }
 
 void CBombMovement::left(ScenarioEntities& from) {
     std::erase(from.m_bombs, this);
+    std::erase(from.m_in_flight, this);
     CWeaponMovement::left(from);
 }
 

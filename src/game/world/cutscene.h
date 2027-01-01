@@ -168,6 +168,7 @@ class Cutscenes {
     void tell_of_skip(bool tells);                   // the text comes, for 2 seconds, or goes. Inline where it is asked for
     void take_is_over();                             // the second half of 0x002ECE90
     void let_step_too();                             // @ 0x002ED2E8
+    void weapons_go_on_or_end();                     // in 0x00182740, with 0x001BB220 and 0x001BB5A0
     void hear();                                     // the end of 0x002ECE90
     void wait_no_more();                             // inline in 0x002ECE90 and 0x002ED96C
     void finish();                                   // the last take is over. @ 0x002ED96C

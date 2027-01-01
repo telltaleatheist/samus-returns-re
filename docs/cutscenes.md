@@ -58,6 +58,9 @@ A script's `Game.LaunchCutscene` (0x22C964) asks the manager at `*0x76F320` (0x1
 
 **Who else takes steps** is up to the scripts: the entities stand still, but for those given to `Game.AddEntityToUpdateInCutscene` (0x183958), until `RemoveEntityToUpdateInCutscene` (0x162928). One that is given while a take plays joins from the take's next step on.
 
+**Bombs and missiles** that are in the level as the first take begins (0x182740) are given to it in the same way (0x1BB5A0), so they go on in the scene: the flash of a Power Bomb (0x347718) rises for about a second, passes again in half a second once the wave is as far as it goes (0x347AF4), and the bomb is gone. Only if the
+camera is there at once (+0x138 below 0) and the picture is dark, or the fade (+0x75C of the game object) still runs, are they deleted (0x1BB220), and her shots with them (0x1A5664). The scenario has the chain of them (+0x544): each enters it as it comes into the level (0x2A5410, 0x2F45FC) and leaves it with it (0x2E3028).
+
 **The ear** is between the camera and what it looks at: at first as far before that as the take says, then always at the same share of the way, but no nearer and no farther than two more numbers say (below 0: they don't count).
 
 **Where someone stands at the end** (0x1FA324). A joint of the actor at the end of the take's last frame says where, and which way: the one that it stands for is put so that its own joint, in the action it has afterwards, is there. It is only turned about its height: when the actor leans to a side, the joint is a little off,
@@ -246,8 +249,7 @@ Of one that is passed over:
 - **Takes that can't be skipped are passed over too.** The original would play them. Their skip script isn't called; none of them has one.
 - **A take without its cast**, as its files can't be had, moves nobody: only its scripts are called.
 - **The camera** needs nothing: its values are put back in the original too. Not seen or heard: the fade to black before, the effects, the sounds, and music and long files that end by themselves. Music that repeats is begun, as it is meant for what comes after.
-- **The player's parts** that are told: ours tells the input part (0x2D7FC8, 0x2D8144), the aim (0x2A0B80) and the abilities (0x3054FC, 0x305BB0). Her gun part ends the charge (0x2AA260) and the Screw Attack (0x34C198), and the Grapple Beam is gone at once (0x2C753C). Left out are her life (0x3832F8), and that shots or what flies in the level end (0x1A5664, 0x1BB220,
-  0x1BB5A0).
+- **The player's parts** that are told: ours tells the input part (0x2D7FC8, 0x2D8144), the aim (0x2A0B80) and the abilities (0x3054FC, 0x305BB0). Her gun part ends the charge (0x2AA260) and the Screw Attack (0x34C198), and the Grapple Beam is gone at once (0x2C753C). Left out is her life (0x3832F8).
 
 ## What is heard
 

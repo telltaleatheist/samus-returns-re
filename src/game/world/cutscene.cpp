@@ -29,7 +29,9 @@
 #include "game/world/input_component.h"
 #include "game/world/life_component.h"
 #include "game/world/player_change.h"
+#include "game/world/projectile_movement.h"
 #include "game/world/samus_movement.h"
+#include "game/world/scenario_entities.h"
 
 namespace msr::game {
 
@@ -195,16 +197,31 @@ bool Cutscenes::launch(const String& name) {
         change_player_for(take);
     }
     CEntity* const player = game_entities().m_player.get();
-    if (!std::exchange(m_player_told, true) && player) {
+    const bool is_first = !std::exchange(m_player_told, true);
+    if (is_first && player) {
         if (auto* const its = dynamic_cast<CSamusMovement*>(player->way(Way::kSamusMovement))) its->let_go_of_grapple(true);
         if (CInputComponent* const its = input_of_player()) its->hear_nothing();
         if (auto* const its = static_cast<CAimComponent*>(player->way(Way::kAim))) its->forget();
         if (auto* const its = dynamic_cast<CGunComponent*>(player->way(Way::kGun))) its->cutscene_begins();
         if (CAbilityComponent* const its = abilities_of(*player)) its->cutscene_begins();
     }
+    if (is_first) weapons_go_on_or_end();
     if (m_take.is_played()) m_take.step(0);
     script::call("guicallbacks.OnCutsceneStarted", {name.c_str(), false});
     return true;
+}
+
+// What she laid or shot goes on through the scene, a Power Bomb's flash with it. All of it is gone at once where the scene begins at once and in the dark.
+void Cutscenes::weapons_go_on_or_end() {
+    EntityLists& all = game_entities();
+    if (!all.m_scenario) return;
+    const ScreenFade& fade = g_game->m_first_fade;
+    const bool ends = m_take.m_enter_factor < 0 && (fade.m_rectangle->m_is_fading || fade.m_is_out);
+    for (const CWeaponMovement* const each : all.m_scenario->m_in_flight) {
+        if (!ends) step_too(*each->entity);
+        else if (!each->entity->is_going) all.delete_later(*each->entity);
+    }
+    if (ends) g_shots.end_all();
 }
 
 void Cutscenes::finish() {

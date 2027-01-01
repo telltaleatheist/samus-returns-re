@@ -75,8 +75,6 @@ class CWeaponMovement : public CMovementComponent {
     virtual HitResult strike(CEntity& whom) { return hurt(whom); }   // vtable +0xF8, it hurts them and shows it
     HitResult hurt(CEntity& whom);                                   // vtable +0xFC, which all have from here. @ 0x002E2758
 
-    // Left out: the scenario's list of them (its +0x544), which they enter and leave (0x002E2F28, 0x002E3028) and which nothing ported goes through.
-
     EntityHandle m_shooter;                          // +0x178
     Vector3 m_added_speed{0, 0, 0};                  // +0x17C, the shooter's
     Hit m_usual_hit;                                 // +0x188, as its settings say; at the start of each flight the next is the same
@@ -84,7 +82,7 @@ class CWeaponMovement : public CMovementComponent {
     uint16_t m_layers = 0;                           // +0x280, that it hits
     uint32_t m_breaks = 0;                           // +0x284, a bit for each BlockKind
     AllMet m_met;                                    // +0x288, whom it hit already. @ 0x002E254C, 0x002E2980
-    // +0x2A0 not kept, 8 bytes: the one before and after it in the scenario's list
+    // +0x2A0 not kept, 8 bytes: the one before and after it in the scenario's m_in_flight
     // +0x2A8 not kept, 4 bytes: its settings once more
 };
 

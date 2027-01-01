@@ -9,7 +9,7 @@ The original keeps **fifty records** of 0x1BC bytes (0x10F86C, the object at `*0
 - **Taken** (0x273E44): the first that doesn't fly. When all fifty fly, none is fired and nothing is said about it. Missiles and bombs aren't among them.
 - **Its number** is that of the beam: 0 power, 1 ice, 2 wave, 3 plasma, 4 spazer (0x2B0A94, 0x24EBB0, 0x278BB0, 0x2C3E14, 0x2CEEA0). 0 and 1 are stopped by what is on the layer "GENERIC", the others fly through it (0x758518);
   all five meet the layers for creatures and things that can be hit (0x1480).
-- **They all go at once** only where a cutscene begins (0x182740, 0x1A5664).
+- **They all go at once** only where a cutscene begins at once and in the dark (0x182740, 0x1A5664).
 - **A level's end leaves them.** Nothing empties the records. While there is no level nothing takes their step, and in the next one the shooter is gone, so a shot is freed at its first step unless its place there is on the screen.
 
 ## In a frame

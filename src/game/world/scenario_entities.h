@@ -13,6 +13,7 @@ class CBombMovement;
 class CMissileMovement;
 class CPickableItemComponent;
 class CPositionalSoundComponent;
+class CWeaponMovement;
 class EntityLists;
 
 // The part of the scenario (scenario.h) that everything else needs to know.
@@ -51,6 +52,7 @@ class ScenarioEntities {
     std::vector<CPickableItemComponent*> m_hidden_items; // +0x2A0, those in it that lie behind a block, a chain there
     std::vector<CPositionalSoundComponent*> m_placed_sounds;   // +0x2D0, those in it
     Handles m_actors;                                    // +0x514, of the level's list
+    std::vector<CWeaponMovement*> m_in_flight;           // +0x544, the bombs and her missiles in it, in the order they came, a chain there
 
  protected:
     EntityLists* m_lists;                                // ours alone: the game object's
