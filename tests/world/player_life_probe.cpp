@@ -207,7 +207,9 @@ int main() {
                 if (const float amount = words.real(); how >> i & 1) items->set(kItems[i], amount);
             tags = words.next();
             entity.ways[size_t(Way::kInventory)] = how & 16 ? items.get() : nullptr;
-            for (const Way way : {Way::kMovement, Way::kPlayerMovement, Way::kSamusMovement}) entity.ways[size_t(way)] = how & 32 ? &moves : nullptr;
+            for (const Way way : {Way::kMovement, Way::kPlayerMovement, Way::kSamusMovement, Way::kMorphBallMovement})
+                entity.ways[size_t(way)] = how & 32 && way != (how & 4096 ? Way::kSamusMovement : Way::kMorphBallMovement) ? &moves : nullptr;
+            input.m_ignored.to_right = how & 8192, input.m_ignored.to_left = how & 16384;
             entity.ways[size_t(Way::kInput)] = how & 32 ? &input : nullptr;
             moves.speed = {1, 2, 3}, moves.in_air = how & 64, moves.on_ground = how & 128;
             g_game->m_fusion = how & 256, g_game->m_hard = how & 512;

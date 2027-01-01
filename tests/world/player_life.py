@@ -46,6 +46,9 @@ def tells():
     return base.say(" ".join(["tells"] + [guest.text_at(guest.arg(i)).decode() for i in range(3)]))
 
 
+BALLS = random.Random("balls")                # whether it is the ball, and to which sides it is deaf
+
+
 def shown():
     seconds, updater, first, second = uc.reg_read(base.S0), guest.arg(0), guest.arg(1), guest.arg(2)
     assert seconds == bits(-1)
@@ -178,8 +181,9 @@ class Original:
             base.amounts.clear()
             base.amounts.update({name: value for bit, (name, value) in enumerate(zip(HAS, amounts)) if how >> bit & 1})
             guest.put(entity + 0x18C, self.items if how & 16 else 0)
-            for offset in (0x148, 0x14C, 0x150):
-                guest.put(entity + offset, self.moves if how & 32 else 0)
+            for offset in (0x148, 0x14C, 0x150, 0x154):
+                guest.put(entity + offset, self.moves if how & 32 and offset != (0x150 if how & 4096 else 0x154) else 0)
+            uc.mem_write(self.input + 0xC30, bytes([how >> 13 & 1, how >> 14 & 1]))
             guest.put(entity + 0x13C, self.input if how & 32 else 0)
             guest.put(self.moves + 0x128, bits(1), bits(2), bits(3))
             uc.mem_write(self.moves + 0x81, bytes([how >> 6 & 1]))
@@ -312,7 +316,7 @@ KINDS = [1 << i for i in (0, 11, 16, 16, 16, 17, 18, 19, 21, 23, 25)]
 
 def requests(rng, others):
     a, f = rng.choice, lambda *values: bits(rng.choice(values))
-    yield ("around", a((3, 3, 0, 2)) | a((0, 0, 4, 8, 12)) | a((16, 16, 0)) | a((32, 32, 32, 0)) | rng.randrange(4) << 6 | a((0, 0, 256, 512, 768)) | a((0, 1024, 3072)),
+    yield ("around", a((3, 3, 0, 2)) | a((0, 0, 4, 8, 12)) | a((16, 16, 0)) | a((32, 32, 32, 0)) | rng.randrange(4) << 6 | a((0, 0, 256, 512, 768)) | a((0, 1024, 3072)) | BALLS.choice((0, 0, 0x1000, 0x3000, 0x5000, 0x7000, 0x7000)),
            f(99, 45.5, 0, 250), f(99, 199, 299), f(1, 1, 0), f(1, 1, 0), (1 << rng.randrange(6) if rng.random() < 0.35 else 0) | a((0, 0, 192, 192, 64)) | (others.random() < 0.15) << 8 | (others.random() < 0.1) << 9)
     yield ("poke", f(99, 199, 299), a((bits(99), bits(99), bits(150.5), bits(20), bits(8), 0, NAN)), f(0, 0, 0, 0.5), a((0, 0, 0, 1)), f(0, 0, 0, 0.5), a((0, 0, 0, 0, 1)),
            f(0, 0, 0, 1.2, -1), a((0, 0, 0, 0, 0, 1)), a((1, 1, 1, 1, 1, 2, 0)), f(1.5, 1), f(0, 0.25, 0.01))

@@ -88,7 +88,6 @@ void CPlayerLifeComponent::begins_to_play(CEntity* before) {
     if (before) show(*before, Look::kUsual);
 }
 
-// Left out: what +0xBC of the original's has, a start point, to which she is put.
 void CPlayerLifeComponent::player_is_reset(Blackboard&) {
     m_reset_left = 0.25f;
     take_from_items();
@@ -176,7 +175,6 @@ float CPlayerLifeComponent::factor(uint32_t kinds, bool* never) const {
     return 1.0f;
 }
 
-// Left out: that in the ball with both ways shut nothing at all counts as with her, and what others hear (+0x1750 of the game's object).
 bool CPlayerLifeComponent::hits_back(Hit& hit) {
     CLifeComponent* const its = hit.m_by ? life_of(*hit.m_by) : nullptr;   // FIX (A): without anyone the original reads near null
     if (!its) return hit.m_kinds & kSpikes;
@@ -219,7 +217,9 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     if (hit.m_contact.m_says & Contact::kAt) m_hit_at = hit.m_contact.m_at;
 
     constexpr float kLittle = 0.1f;
-    const bool nothing_new = entity->way(Way::kSamusMovement) && cannot_be_hurt() && canonical(hit.m_damage - kLittle) <= 0 && canonical(hit.m_damage + kLittle) >= 0;
+    const auto* const input = static_cast<const CInputComponent*>(entity->way(Way::kInput));
+    const bool deaf_ball = entity->way(Way::kMorphBallMovement) && input && input->m_ignored.to_right && input->m_ignored.to_left;   // to both sides
+    const bool nothing_new = (entity->way(Way::kSamusMovement) ? cannot_be_hurt() : deaf_ball) && canonical(hit.m_damage - kLittle) <= 0 && canonical(hit.m_damage + kLittle) >= 0;
     const bool is_safe_then = !m_only_reacts && !nothing_new;     // for a time
 
     // FIX (A): the original reads that part through null.
