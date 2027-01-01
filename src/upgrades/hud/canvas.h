@@ -1,5 +1,6 @@
 // Ours: shapes and letters for the new HUD, drawn as triangles whose edges fade over one pixel, so that they are smooth at any size. docs/new-hud.md.
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <initializer_list>
 #include <span>

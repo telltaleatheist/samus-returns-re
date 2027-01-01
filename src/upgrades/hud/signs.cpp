@@ -1,6 +1,8 @@
 #include "upgrades/hud/signs.h"
 
 #include <cmath>
+#include <cstddef>
+#include <utility>
 
 namespace msr::hud {
 

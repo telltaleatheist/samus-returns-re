@@ -91,6 +91,7 @@ target_include_directories(msr_audio PUBLIC src)
 add_library(msr_hud STATIC
   src/upgrades/hud/canvas.cpp
   src/upgrades/hud/letters.cpp
+  src/upgrades/hud/motion.cpp
   src/upgrades/hud/signs.cpp
   src/upgrades/hud/visor.cpp)
 target_include_directories(msr_hud PUBLIC src PRIVATE extern/re-kit/third_party)

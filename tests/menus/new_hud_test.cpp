@@ -2,8 +2,10 @@
 // Without a graphics card: the triangles are only looked at.
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <set>
 #include <string>
+#include <string_view>
 
 #include "rekit/sdl/theme.h"
 #include "upgrades/hud/visor.h"
@@ -47,11 +49,11 @@ HudValues given(int energy, int tanks, int most, int missiles, int kinds, bool a
     return v;
 }
 
-void nothing_overlaps(Canvas& canvas, const View& view, int size, const HudValues& values) {
+void nothing_overlaps(Canvas& canvas, const View& view, int size, const HudValues& values, const Moves& moves) {
     NewHudSettings settings;
     settings.size = size;
     canvas.begin(view.height);
-    draw_visor(canvas, values, settings, view);
+    draw_visor(canvas, values, moves, {U"Beam", U"Something rather long to say here"}, settings, view);
     const std::string where = std::to_string(view.width) + " by " + std::to_string(view.height) + " at " + std::to_string(size) + ", energy " + std::to_string(values.tanks) + " and " + std::to_string(values.energy) + ": ";
     static const std::set<std::string_view> kAtEdge{"energy", "energy bar", "upper line", "missiles", "aeion"};
     float edge = 0;
@@ -69,6 +71,40 @@ void nothing_overlaps(Canvas& canvas, const View& view, int size, const HudValue
             check(a.left >= b.right || b.left >= a.right || a.top >= b.bottom || b.top >= a.bottom, where + std::string(parts[i].name) + " lies over " + std::string(parts[k].name));
         }
     }
+}
+
+// What moves, step by step.
+void moves_and_rests() {
+    NewHudSettings settings;
+    HudValues now = given(50, 2, 5, 20, 1, true, 4);
+    now.beam = Beam::kIce;
+    Motion motion(settings);
+    const auto steps = [&](int count, bool goes = true) { for (int i = 0; i < count; ++i) motion.step(now, goes); };
+    steps(1);
+    check(motion.moves().trail == 0 && motion.moves().beam_name == 0 && motion.moves().ability_name == 0 && motion.moves().core.b == 1, "as it comes, all is as it is");
+    steps(40);
+    now.energy = 90, now.tanks = 1, now.shakes_for = 0.1f, now.beam = Beam::kPlasma, now.ammo[0].has = 19, now.dna = 11, now.lesson_top = 0.8f, now.abilities[0].is_chosen = false, now.abilities[2].is_chosen = true;
+    steps(3);
+    const Moves hit = motion.moves();
+    check(hit.trail == 99 && hit.breaks[1] > 0 && hit.breaks[0] == 0 && hit.upper.x != 0 && hit.kicks[0] > 0 && hit.dna > 0 && hit.flash > 0 && hit.beam_name > 0 && hit.ability_name > 0 && hit.lift > 0 && hit.lift < 1 && hit.chosen[2] > 0, "a hit, a tank less, another beam, a missile, DNA, another ability and a lesson are seen");
+    steps(20, false);
+    check(std::memcmp(&hit, &motion.moves(), sizeof hit) == 0, "a pause holds it still");
+    now.shakes_for = -1, now.lesson_top = 0;
+    steps(150);
+    const Moves rest = motion.moves();
+    check(rest.trail <= 90 && rest.breaks[1] == 0 && rest.upper.x == 0 && rest.kicks[0] == 0 && rest.dna == 0 && rest.flash == 0 && rest.beam_name == 0 && rest.ability_name == 0 && rest.lift < 0.01f && rest.chosen[0] < 0.01f, "after a while it rests");
+    now.tanks = 2;
+    steps(2);
+    check(motion.moves().fills[1] > 0, "a tank that is filled is seen");
+
+    settings.motion = false;
+    Motion still(settings);
+    still.step(now, true);
+    now.tanks = 0, now.shakes_for = 0.1f, now.place = {20, 0}, now.beam = Beam::kPower, now.ammo[0].has = 5, now.dna = 12, now.lesson_top = 0.8f;
+    still.step(now, true);
+    Moves wanted{.lift = 1, .lesson_top = 0.8f, .core = core_color(now, settings), .beam_name = 1};
+    wanted.chosen[2] = 1;
+    check(std::memcmp(&wanted, &still.moves(), sizeof wanted) == 0, "without motion only the name and the place above a lesson come, at once");
 }
 
 double covered(Canvas& canvas, const auto& draw) {
@@ -89,11 +125,15 @@ int main() {
     if (!letters.is_ready()) return 1;
     Canvas canvas(letters);
 
+    Moves farthest{.both = {-7, 4.2f}, .upper = {-10, -4}, .lift = 1, .lesson_top = 0.83f, .beam_name = 1, .ability_name = 1};
+    farthest.fills.fill(0.5f), farthest.chosen.fill(1);
     for (const View& view : {View{0, 0, 1278, 720}, View{1, 0, 2558, 1440}, View{160, 30, 1000, 600}})
         for (const int size : {60, 80, 100})
             for (const int energy : {0, 7, 11, 99})
                 for (const int most : {0, 1, 5, 10})
-                    for (const int wants : {0, 4, 10}) nothing_overlaps(canvas, view, size, given(energy, most / 2, most, most > 5 ? 250 : 24, most > 5 ? 3 : most > 1 ? 2 : 1, most > 0, wants));
+                    for (const int wants : {0, 4, 10}) for (const Moves& moves : {Moves{}, farthest}) nothing_overlaps(canvas, view, size, given(energy, most / 2, most, most > 5 ? 250 : 24, most > 5 ? 3 : most > 1 ? 2 : 1, most > 0, wants), moves);
+
+    moves_and_rests();
 
     // A bar, a line, a disc, and a shape with a notch: as much as their outlines hold.
     const auto near = [](double got, double wanted, const char* what) { check(std::fabs(got - wanted) < wanted * 0.02 + 0.5, std::string(what) + " covers " + std::to_string(got) + ", not " + std::to_string(wanted)); };

@@ -188,6 +188,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::run_main_loop(game::run_frame, [&] {
         sound.step();
         gift_bags->step();
+        if (view_settings.new_hud) new_hud->step();
         do {   // the whole map holds the game still, also as a Teleport Station is chosen on it, and so does what is over all: its next frame comes once they are closed
             one_view->step(*map_view);   // by what was just drawn, before it is shown
             wait_for_step(pacer, host);

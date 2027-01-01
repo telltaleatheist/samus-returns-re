@@ -1,7 +1,11 @@
 #include "upgrades/hud/values.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
+#include <iterator>
+#include <string>
 
 #include "crt/arm_float.h"
 #include "game/base/string_id.h"
@@ -13,6 +17,9 @@
 #include "game/world/ability_component.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
+#include "game/menus/effects.h"
+#include "game/menus/tutorial_window.h"
+#include "game/text/texts.h"
 #include "game/world/gun_component.h"
 
 namespace msr::hud {
@@ -24,6 +31,8 @@ namespace {
 constexpr float kNear = 0x1.4f8b58p-17f;   // as the menu writes the energy
 constexpr const char* kAbilities[] = {"ScanningPulse", "EnergyShield", "EnergyWave", "PhaseDisplacement"};
 constexpr const char* kBeams[] = {"PowerBeam", "IceBeam", "WaveBeam", "SpazerBeam", "PlasmaBeam", "grapplebeam"};
+constexpr const char* kBeamTexts[] = {"HUD_BEAM_POWER", "HUD_BEAM_ICE", "HUD_BEAM_WAVE", "HUD_BEAM_SPAZER", "HUD_BEAM_PLASMA", "HUD_BEAM_GRAPPLE"};
+constexpr const char* kAbilityTexts[] = {"GUI_SPECIALABILITIES_SCANNINGPULSE_TITLE", "GUI_SPECIALABILITIES_ENERGYSHIELD_TITLE", "GUI_SPECIALABILITIES_ENERGYWAVE_TITLE", "GUI_SPECIALABILITIES_PHASEDISPLACEMENT_TITLE"};
 
 // How much is seen of what lies in it: its own and all its parents'.
 float seen_in(const CDisplayObject* part) {
@@ -56,6 +65,16 @@ void read_abilities(const CHUD& hud, const CEntity& player, HudValues& out) {
     }
 }
 
+char32_t capital(char16_t c) {
+    const bool is_small = (c >= u'a' && c <= u'z') || (c >= 0xE0 && c <= 0xFE && c != 0xF7);
+    return is_small ? char32_t(c - 0x20) : c == 0x153 ? 0x152 : char32_t(c);
+}
+std::u32string in_capitals(const std::u16string& text) {
+    std::u32string all;
+    for (const char16_t c : text) all += capital(c);
+    return all;
+}
+
 template <class T>
 T of_game(const char* name, T value) {
     g_game->m_board.get(StringId("GAME").hash(), StringId(name), &value);
@@ -71,18 +90,21 @@ HudValues read_hud() {
     const CEntity *const player = g_game ? game_entities().m_player.get() : nullptr, *const samus = g_game ? game_entities().m_first_player.get() : nullptr;
     if (!menu || !hud || !player) return out;
     const auto parent = [](const CDisplayObject* part) { return part ? part->m_parent : nullptr; };
-    const CText* const energy = menu->m_energy.m_text.get();
+    CText* const energy = menu->m_energy.m_text.get();
     out.upper_seen = seen_in(parent(energy));
     out.lower_seen = seen_in(parent(menu->m_metroids.m_text.get()));
     const int all = crt::to_s32(std::ceil(menu->m_energy.m_shown - kNear));
     out.energy = std::max(all, 0) % 100, out.tanks = std::max(all, 0) / 100;
     out.most_tanks = std::clamp((whole(menu->m_energy.m_most) - 99) / 100, 0, int(menu->m_energy_tanks.size()));
     out.energy_color = tint(energy);
+    if (const auto* const shake = energy ? static_cast<const ShakeEffect*>(energy->effect(ShakeEffect::kName)) : nullptr; shake && !shake->is_over()) out.shakes_for = shake->m_time;
 
     const auto* const guns = samus ? dynamic_cast<const CGunComponent*>(samus->way(Way::kGun)) : nullptr;
     const auto* const here = dynamic_cast<const CGunComponent*>(player->way(Way::kGun));   // as the ball she has Power Bombs in hand
     const CGun *const gun = guns ? guns->m_gun : nullptr, *const in_use = here ? here->in_use() : nullptr;
     out.is_ball = player != samus;
+    out.place = {player->place.place().x, player->place.place().y};
+    if (gun) out.shot_at = gun->m_fired_at;
     for (size_t i = 0; gun && i < std::size(kBeams); ++i)
         if (gun->m_name == StringId(kBeams[i])) out.beam = Beam(i);
     for (size_t i = 0; i < out.ammo.size(); ++i) {
@@ -106,7 +128,17 @@ HudValues read_hud() {
     out.detector_light = tint(part_of<CDisplayObject>(info, "MetroidFlare"));
     out.dna = whole(menu->m_dna.m_shown);
     if (const CSprite* const icon = menu->m_seal_icon.get(); icon && icon->m_own.m_enabled) out.seal_has = whole(menu->m_seal_dna.m_shown), out.seal_wants = of_game("CurrentDNAMechMax", 0);
+    if (const TutorialWindow* const lesson = g_tutorial_window; lesson && lesson->m_is_there && !(lesson->m_is_fading && !lesson->m_fades_in))
+        if (const auto* const top = lesson->m_pieces[TutorialWindow::kTopLeft].get()) out.lesson_top = top->m_own.place_of_edge(Edge::kOrigin, Edge::kOrigin).y + (top->m_parent ? top->m_parent->m_own.place_of_edge(Edge::kOrigin, Edge::kOrigin).y : 0);
     return out;
 }
+
+std::u32string name_of(Beam beam) {
+    if (!text::g_own_text || !text::g_texts) return {};
+    const char* const key = kBeamTexts[size_t(beam)];
+    const std::u16string own = text::g_own_text(key, text::g_texts->language());
+    return in_capitals(own.empty() ? text::g_own_text(key, text::kEnglish) : own);
+}
+std::u32string name_of_ability(size_t which) { return in_capitals(text::g_texts ? text::g_texts->find(StringId(kAbilityTexts[which])) : std::u16string()); }
 
 }  // namespace msr::hud

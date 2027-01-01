@@ -1,6 +1,8 @@
 // Ours: what the new HUD shows, read from the game's own HUD as that has it just now: the numbers as they count, the colors as they fade. Nothing of the game is changed. docs/new-hud.md.
 #pragma once
 #include <array>
+#include <cstddef>
+#include <string>
 
 #include "upgrades/hud/canvas.h"
 
@@ -35,9 +37,17 @@ struct HudValues {
     int metroids = 0;
     float detector_still = 1;                   // how much of its color at rest is left
     Tint detector{1, 1, 1, 0}, detector_light{1, 1, 1, 0};   // over that, and the light behind it
+    Point place;                                // where she is in the level
+    float shot_at = 0;                          // the game's time, when her beam last fired
+    float shakes_for = -1;                      // seconds since a hit that she reacts to; below 0: none shakes the HUD now
+    float lesson_top = 0;                       // the upper edge of a lesson's window at the bottom, in parts of the view; 0: none is there, or it goes
     int dna = 0, seal_has = 0, seal_wants = 0;  // what she carries; of the seal in use, 0: none is
 };
 
 HudValues read_hud();
+
+// In the game's language and in capitals. An ability's is the game's own text; a beam has none there, so ours is from the table of texts.
+std::u32string name_of(Beam beam);
+std::u32string name_of_ability(size_t which);
 
 }  // namespace msr::hud

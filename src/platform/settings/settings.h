@@ -54,6 +54,7 @@ struct ViewSettings {
 struct NewHudSettings {
     int size = 80;                         // of the design's
     int across = 2, down = 3;              // from the view's left edge, and from its upper and lower one, in percent of its width and height
+    bool motion = true;
     // Red, green and blue, two hexadecimal digits each.
     uint32_t text = 0xffffff, ground = 0x12081a, tank = 0xff6bd6, aeion = 0xffb52e, aeion_end = 0xfff07a, spent = 0xff4b63, full = 0xffe98a, chosen = 0xffd34d;
     uint32_t missiles = 0xff8fa0, super_missiles = 0x8dff9a, power_bombs = 0xffd34d, metroids = 0x9fe0ff, dna = 0xc6f24e;

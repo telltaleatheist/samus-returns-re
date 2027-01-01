@@ -18,9 +18,33 @@ What Samus has, drawn by us in two corners of the view in place of the 3DS's par
 - **It is there when the original's is:** how much of each panel is seen is that panel's own alpha and all of those it lies in, so it goes with menus and scenes, and dims as a message locks the panels. Where our view shows no HUD at all, it shows none either.
 - **A seal wants** ten of the DNA at most. Up to five places stand in one row, more in two.
 
+## What moves
+
+It goes by the game's steps, 30 a second, and stands still while the game's time does: in a pause, under a menu, with the whole map open. `[new_hud] motion = false` holds all of it still.
+
+| what | when | how long, in seconds |
+|---|---|---|
+| the core breathes, and its ring turns | always | 2 for a breath |
+| a light runs through the bar of Aeion | always, while there is some | one each 5 |
+| the energy turns red and shakes | a hit, as in the original; it shakes by none that the original doesn't shake at | 0.5, the original's |
+| a red trail stays behind in the energy's bar, and then follows | energy is lost | 0.35, and then quickly |
+| a tank breaks off in two halves; one fills from below | the number passes a hundred | 0.6, 0.5 |
+| the core flashes | a shot of the beam | 0.25 |
+| the sign of the missiles jumps, also in the core | one is fired | 0.2 |
+| the core's color glides to the next one, and the beam's name stands below the corner | another beam | 2.2 for the name |
+| the yellow glides to another ability, which grows for a moment, and its name stands below the DNA | another one is chosen | 2.2 for the name |
+| the DNA's sign, or a place of the seal, grows and shines | one more | 0.8 |
+| both corners stay behind a little, 7 units at most | she runs, jumps or falls | |
+| the lower corner goes up, and down again after it | a lesson's window is at the bottom | |
+
+- **The names** are in the game's language: an ability's is the game's own text, a beam's is ours (`game.HUD_BEAM_...` in `shared/strings.csv`), as the game only has sentences about those. One with a letter that our font lacks isn't shown, as an ability's in Japanese.
+- **`motion`** (`src/upgrades/hud/motion.h`) sees how the values change from one step to the next and says how far each part is moved; `visor` draws it so. It knows nothing of the game.
+- **Without motion** the red of a hit still comes and goes, a name is there or isn't, and the lower corner is at once above a lesson's window.
+- **After a menu, a scene or a loaded game** everything is where it belongs at once: what changed meanwhile isn't shown as if it happened now.
+
 ## How it is drawn
 
-`src/upgrades/hud/`: `values` reads the game, `visor` says where everything is, `signs` has the small signs, `canvas` makes triangles of it, `letters` has the letters, `new_hud` puts them together. Only `values` and `new_hud` know the game or the program.
+`src/upgrades/hud/`: `values` reads the game, `visor` says where everything is, `signs` has the small signs, `motion` what moves, `canvas` makes triangles of it, `letters` has the letters, `new_hud` puts them together. Only `values` and `new_hud` know the game or the program.
 
 - **Lengths are the design's units:** 1080 are the view's height at a size of 100 percent.
 - **Edges are smooth** because each shape has a ribbon around it, one pixel wide, in which it fades. It is made in the window's own pixels each time, so this is so at any size. Bars and lines that lie flat begin and end on whole pixels.

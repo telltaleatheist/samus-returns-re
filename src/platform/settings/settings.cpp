@@ -78,7 +78,9 @@ constexpr const char* kNewHudTable = "new_hud";
 constexpr const char* kNewHudSection =
     "\n"
     "# The new display of what Samus has, with new_hud = true above: energy, weapons and Aeion in the upper left corner, abilities, Metroids and DNA in the lower left one.\n"
-    "[new_hud]\n";
+    "[new_hud]\n"
+    "# false: nothing in it moves. The red of a hit stays.\n"
+    "motion = true\n";
 constexpr const char* kGiftsSection =
     "\n"
     "# The gifts that the original gives for amiibo figures. They can be won by playing: every half hour of play brings a gift bag, which waits in the pause menu.\n"
@@ -612,10 +614,11 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             const SoundSetting* const sound = sound_named(table, read.name);
             const ViewSetting* const view = view_named(table, read.name);
             bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "wide" ? &settings.view.wide : read.name == "hud" ? &settings.view.hud : read.name == "new_hud" ? &settings.view.new_hud : nullptr;
+            bool* const hud_moves = table == kNewHudTable && read.name == "motion" ? &settings.new_hud.motion : nullptr;
             const auto* const hud_number = std::ranges::find_if(kNewHudNumbers, [&](const auto& each) { return table == kNewHudTable && read.name == each.name; });
             const auto* const hud_color = std::ranges::find_if(kNewHudColors, [&](const auto& each) { return table == kNewHudTable && read.name == each.name; });
             const bool is_hud_number = hud_number != std::end(kNewHudNumbers), is_hud_color = hud_color != std::end(kNewHudColors);
-            if (!dump && !vsync && !bloom && !language && !gifts && !place && !map && !small && !sound && !view && !view_switch && !is_hud_number && !is_hud_color && !is_control_setting(table, read.name))
+            if (!dump && !vsync && !bloom && !language && !gifts && !place && !map && !small && !sound && !view && !view_switch && !hud_moves && !is_hud_number && !is_hud_color && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
             else if (!seen.insert(key).second)
                 problems->push_back({"settings.repeated_key", {{"line", at}, {"key", key}}});
@@ -627,6 +630,8 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
                 read_whole_number(line, read, at, key, view->least, view->most, &(settings.view.*view->value), problems);
             else if (view_switch)
                 read_switch(line, read, at, key, view_switch, problems);
+            else if (hud_moves)
+                read_switch(line, read, at, key, hud_moves, problems);
             else if (is_hud_number)
                 read_whole_number(line, read, at, key, hud_number->least, hud_number->most, &(settings.new_hud.*hud_number->value), problems);
             else if (is_hud_color)

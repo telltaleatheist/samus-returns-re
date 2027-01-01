@@ -2,7 +2,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <utility>
+#include <vector>
 
 #if defined(__clang__)
 #pragma clang diagnostic push
@@ -54,6 +57,8 @@ Letters::Letters(FontFiles files) {
 Letters::~Letters() = default;
 
 bool Letters::is_ready() const { return fonts_[0]->is_ready && fonts_[1]->is_ready; }
+
+bool Letters::has(char32_t which) const { return stbtt_FindGlyphIndex(&fonts_[0]->info, int(which)) > 0; }
 
 void Letters::clear(int side) {
     made_.clear();

@@ -1,5 +1,6 @@
 // Ours: the new HUD's letters, out of a font file's bytes, each made at the size in pixels that it is drawn at, as a text first asks for it. docs/new-hud.md.
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -29,6 +30,7 @@ public:
     Letters& operator=(const Letters&) = delete;
 
     bool is_ready() const;                                   // both files are fonts
+    bool has(char32_t which) const;                          // the font has it
     int size_for(Weight weight, float capital) const;        // at which a capital letter is that high, in pixels
     // One that the font lacks is its empty box.
     const Letter& letter(Weight weight, int size, char32_t which);

@@ -52,6 +52,7 @@ fails instead of writing among a player's files.
 | `[view] ride_size` | 45 | how high the map of the world is as an elevator rides, in percent of the view's height, 10 to 100 |
 | `[view] ride_across`, `ride_down` | 2, 3 | how far that map is from the view's right and upper edges, in percent, 0 to 95 |
 | `[view] ride_ground` | 55 | how much its background hides of the view, in percent, 0 to 100 |
+| `[new_hud] motion` | `true` | parts of the new HUD move ([new-hud.md](new-hud.md), "What moves"). `false`: it stands still, and only the red of a hit comes and goes |
 | `[new_hud] size` | 80 | how large the new HUD is, in percent of its design, 40 to 150 |
 | `[new_hud] across`, `down` | 2, 3 | how far it is from the view's left edge, and from its upper and its lower one, in percent, 0 to 50 and 0 to 30 |
 | `[new_hud]` colors: `text`, `ground`, `tank`, `aeion`, `aeion_end`, `spent`, `full`, `chosen`, `missiles`, `super_missiles`, `power_bombs`, `metroids`, `dna`, `power_beam`, `ice_beam`, `wave_beam`, `spazer_beam`, `plasma_beam`, `grapple_beam` | as in a new file | each as `'#rrggbb'`. The colors of a hit, of the Metroid's sign while one is near and of the abilities' signs are the game's |

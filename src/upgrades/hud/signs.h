@@ -1,5 +1,7 @@
 // Ours: the new HUD's small signs, our own drawings. Each about its middle; `size` 1 is the design's.
 #pragma once
+#include <cstddef>
+
 #include "upgrades/hud/canvas.h"
 
 namespace msr::hud {
