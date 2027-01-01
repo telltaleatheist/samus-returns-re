@@ -91,11 +91,16 @@ charges1200 50
 charges1200 50
 missiles1200 14
 missiles1200 14
-none 45
+none 10
+
+# A creature that walks on the walls may stand in the way, and the ice beam leaves it there
+missiles900 14
+missiles900 14
+missiles900 14
 none 10
 
 # It sees the wall overhead only as she aims up
-left 24
+left x<-11060 60
 left+b 16
 left 5
 left+b 8
@@ -115,7 +120,7 @@ none 8
 b 14
 right+b 10
 right ground 40
-right 40
+right x>-11140 40
 right+b 16
 right 5
 right+b 8
@@ -257,12 +262,15 @@ left 2
 none 8
 missiles1200 40
 missiles1200 40
+missiles900 40
+missiles900 40
+none 10
 down 2
 none 2
 down 2
 none 2
 down ball 20
-right x>5000 60
+right x>5015 60
 none 15
 b 8
 l+along 40
@@ -276,7 +284,11 @@ none 20
 none ground 60
 up* stands 40
 
-# Up to the elevator
+# Up to the elevator, past what walks there
+missiles900 14
+missiles900 14
+missiles900 14
+none 10
 right+b 6
 b 6
 left 5
@@ -358,7 +370,7 @@ right x>-35300 60
 none ground 60
 up* stands 40
 missiles900 50
-right x>-34680 40
+right x>-34680 120
 none 8
 missiles900 50
 l+right eaten<650 200
