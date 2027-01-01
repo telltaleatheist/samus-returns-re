@@ -56,6 +56,9 @@ game can read each `.bmssv` file. If it isn't the last that is taken, the log sa
 **When.** Ours has no second thread. The save is written in the step after the one it was asked in, and in that step whoever asked is told. Until then the game counts as saving (0x1348F0), as in the original. Before the program ends, or the PC
 sleeps, a save that is waiting is written.
 
+**How long it takes.** 25 to 70 ms on a Mac's own disk, for three files of up to 36 KB in all. Much of it is waiting until the disk has each file for good, and the game waits with it: the picture stays for a step or two longer. In the one save looked at, that was just as
+a flash of light began. A slower disk takes longer (not measured). The original's game goes on meanwhile. A thread of ours could not read a save back as it is now, as that makes string ids, which are for one thread ([string-ids.md](string-ids.md)).
+
 **At the title** each file shows the save that going on with it would take, by the same reading. The original reads the profile's file and `common` of each folder (0x3FA2D4, 0x3F9C1C), and what can't be read is shown as empty, so a new game
 begins over it. In ours a file with a save of which none is whole says "Damaged save". A opens it, and there it can only be erased, which sets it aside like any other. Then a new game can begin in it. Another file can be copied over it, after the same two questions as over a good one; it can't be copied itself.
 

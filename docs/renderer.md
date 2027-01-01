@@ -87,9 +87,22 @@ the mean of a step, the mean in the worst second and how much of it was the card
 | the Queen | 22, 46 (41), 612 of 13,020 | 7, 9 (7), 2 |
 | Ridley and the credits | 17, 41 (37), 190 of 24,420 | 8, 10 (7), 2 of 21,840 |
 
-The game's own step is 0.2 ms in the worst of those seconds, and getting the draws ready about 2. What is still too long are single steps: the first one of a level, about 40 ms of the game's step,
+The game's own step is 0.2 ms in the worst of those seconds, and getting the draws ready about 2. What is still too long are single steps: those of the game's own work (next),
 and those where the card's driver first made a pipeline, which are gone since (below). The pictures before and after are the same to the byte, compared every 50 steps.
 **Not measured:** Vulkan and Direct3D, a larger window in play, and a computer that is slower.
+
+### The game's own work
+
+In the recorded game, 840,000 steps from "New game" to the title, 126 steps took more than 12 ms of the game's own work, on a Mac Studio with two games played at once:
+
+| steps | ms, at most | what it does | what is seen |
+|---|---|---|---|
+| 113 | 53 | loads a level, all in one step (`load_scenario`) | nothing: the screen is black |
+| 9 | 70 | writes a save ([saves.md](saves.md), "When") | 7 of them in the open: the picture stays for a step or two longer |
+| 2 | 12 | changes the files of a part of a level | nothing: the screen is black |
+| 2 | 15 | makes the title's menu | nothing: the screen is black |
+
+Black means that the first screen fade covers all of it. For a level's load the picture was read as well, once: every point was 0.
 
 ## Ready before the first picture
 
