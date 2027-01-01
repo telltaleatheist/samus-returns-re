@@ -206,7 +206,7 @@ combiner's ([models.md](models.md)). Kinds 59, 85 and 218 go to the model part t
 
 ## Not ported yet
 
-- Those who ask to be told that an action ended (0x353330), the part's conditions (0x352508), bringing the model up to date at once (flag 0x400, 0x1D42CC), and a model's own player when its file names no tree (0x1B9328).
+- Those who ask to be told that an action ended (0x353330), and the part's conditions (0x352508). A model gets a player of its own where the tree that its file names isn't there (0x1B9328); all nine that the files name are.
 
 ## Tests
 

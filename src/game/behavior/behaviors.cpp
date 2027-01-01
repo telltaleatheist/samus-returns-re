@@ -533,7 +533,7 @@ void CSetAnimAction::begin() {
         if (end != m_least_suffix) m_suffix += (crt::random() & 0x7FFF) % (end - m_least_suffix);
         action += std::to_string(m_suffix);
     }
-    m_started = start_action(*m_entity, action.c_str(), m_forced ? kOnlyAfter : 0, m_goes_on_from ? its->frame_in("FullBody") : 0);
+    m_started = start_action(*m_entity, action.c_str(), (m_forced ? kOnlyAfter : 0u) | (m_updates_model ? kUpdatesModel : 0u), m_goes_on_from ? its->frame_in("FullBody") : 0);
     if (m_started) return;
     const char* const before = its->m_place == 1 ? "left" : its->m_place == 2 ? "right" : its->m_place == 4 ? "water" : "";
     m_started = plays_action(*m_entity, (before + action).c_str());

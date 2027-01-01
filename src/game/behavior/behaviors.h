@@ -171,7 +171,7 @@ class CSetAnimAction : public CBaseAction {
     StringId m_action{""};                           // +0x18
     StringId m_action_name{""};                      // +0x1C, a value's that is used instead
     bool m_forced = false;                           // +0x20
-    bool m_updates_model = false;                    // +0x21, at once; it isn't: CAnimationComponent::play
+    bool m_updates_model = false;                    // +0x21, at once
     bool m_waits_for_end = false;                    // +0x22
     bool m_waits_if_frozen = true;                   // +0x23, with m_waits_for_end
     int32_t m_least_suffix = -1;                     // +0x24, a number after the name, drawn from these two; below 0: none

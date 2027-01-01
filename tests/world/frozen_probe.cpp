@@ -237,7 +237,7 @@ int main() {
             Ends ends;
             animation.m_place = words.next();
             sets.m_forced = ends.m_forced = words.next(), sets.m_waits_for_end = ends.m_waits_for_end = words.next(), sets.m_waits_if_frozen = ends.m_waits_if_frozen = words.next();
-            sets.m_goes_on_from = ends.m_goes_on_from = words.next(), ends.action = words.text(), sets.m_action = StringId(ends.action.c_str());
+            sets.m_goes_on_from = ends.m_goes_on_from = words.next(), sets.m_updates_model = words.next(), ends.action = words.text(), sets.m_action = StringId(ends.action.c_str());
             if (what == "ends") ends.tag = words.text();
             else sets.m_least_suffix = int32_t(words.next()), sets.m_most_suffix = int32_t(words.next());
             CBaseAction& node = what == "ends" ? static_cast<CBaseAction&>(ends) : sets;

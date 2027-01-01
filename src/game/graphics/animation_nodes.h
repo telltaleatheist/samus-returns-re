@@ -18,7 +18,7 @@ struct Action;
 struct JointControl;
 struct KeptAnimation;
 
-// How an action is started; a caller may give any of them. Two bits more do nothing, or only what isn't ported.
+// How an action is started; a caller may give any of them. Two bits more do nothing.
 enum ActionFlag : uint32_t {
     kOnlyAfter = 0x01,      // it may also end one with a greater number, if that is the one it was started from
     kAgain = 0x02,          // whatever plays, the same action too
@@ -27,6 +27,7 @@ enum ActionFlag : uint32_t {
     kMirrors = 0x10,        // with one of these two: as far from its end
     kTurnsAlone = 0x20,     // its first joint doesn't turn with what it hangs from
     kOnlyRound = 0x200,     // only in place of one that repeats
+    kUpdatesModel = 0x400,  // its model is brought up to date at once. CAnimationComponent::play
     kGoesOn = 0x800,        // with the time that the last one had left over
 };
 

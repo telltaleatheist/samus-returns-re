@@ -35,6 +35,9 @@ now, found = {"drew": 0}, collections.Counter()
 say = base.say
 
 
+UPDATES = random.Random("updates")
+
+
 def starts():
     assert uc.reg_read(S[0]) == bits(-1)
     return say(f"starts '{guest.said(guest.arg(1))}' {guest.arg(2):x} {guest.arg(3) - (guest.arg(3) >> 31 << 32)}", int("Refuses" not in base.tags))
@@ -247,7 +250,7 @@ class Original:
             guest.call(0x29D688, self.node)
             out.append(f"holds {uc.reg_read(guest.R[0])}")
         elif what in ("sets", "ends"):
-            place, forced, waits, if_frozen, goes_on, action, *rest = given
+            place, forced, waits, if_frozen, goes_on, updates, action, *rest = given
             node, sets = self.node, what == "sets"
             uc.mem_write(node, bytes(0x34))
             guest.put(node, 0x6E12E4 if sets else self.ends, 0, 0, entity)
@@ -255,7 +258,7 @@ class Original:
             if sets:
                 guest.new_name(node + 0x18, action.strip("-").encode())
                 guest.new_name(node + 0x1C, b"")
-                uc.mem_write(node + 0x20, bytes([forced, 0, waits, if_frozen]))
+                uc.mem_write(node + 0x20, bytes([forced, updates, waits, if_frozen]))
                 guest.put(node + 0x24, *rest, 0xFFFFFFFF)
                 uc.mem_write(node + 0x31, bytes([goes_on]))
                 guest.call(0x27C14C, node)
@@ -325,7 +328,7 @@ def requests(rng, fresh):
         elif what == "flash":
             yield what, f(0.1, 0.05, 0.02, 0, math.nan)
         elif what in ("sets", "ends"):
-            yield (what, a((0, 1, 2, 4)), *(int(rng.random() < odds) for odds in (0.5, 0.8, 0.5, 0.5)), a(("walk", "walk", "walk1", "frozen", "unfreeze", "-")),
+            yield (what, a((0, 1, 2, 4)), *(int(rng.random() < odds) for odds in (0.5, 0.8, 0.5, 0.5)), UPDATES.randrange(2), a(("walk", "walk", "walk1", "frozen", "unfreeze", "-")),
                    *(a(((0xFFFFFFFF, 0xFFFFFFFF), (0xFFFFFFFF, 0xFFFFFFFF), (1, 2), (1, 1), (0, 9), (3, 0xFFFFFFFF))) if what == "sets" else (a(("-", "Ends")),)))
         else:
             yield (what,)

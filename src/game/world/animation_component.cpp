@@ -12,6 +12,7 @@
 #include "crt/random.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
+#include "game/graphics/held_model.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/skeleton.h"
 #include "game/math/angles.h"
@@ -22,6 +23,7 @@
 #include "game/world/actor_class.h"
 #include "game/world/attack_component.h"
 #include "game/world/entity.h"
+#include "game/world/model_component.h"
 #include "game/world/movement.h"
 
 namespace msr::game {
@@ -87,7 +89,6 @@ void CAnimationComponent::turned(const Vector3&) {
     forget_motion();
 }
 
-// Left out: without a tree its model gets a player of its own (0x001B9328). docs/animation-trees.md
 bool CAnimationComponent::use_tree(const StringId& path) {
     if (!m_tree && g_animation_tree_files && (m_tree = g_animation_tree_files->make(path).release())) m_tree->belong_to(*entity);
     return m_tree;
@@ -173,8 +174,10 @@ bool CAnimationComponent::has_track(const char* name) { return action_has(*entit
 
 bool CAnimationComponent::play(const StringId& name, float seconds, uint32_t flags, int32_t frame, const CAnimatedNode* from) {
     const AnimationTree::Named* const whole = m_tree ? m_tree->named(StringId("FullBody")) : nullptr;
-    // Left out: with flag 0x400 its model is brought up to date at once (0x001D42CC).
-    return whole && m_tree->play(*whole, name, seconds, flags, frame, from);
+    if (!whole || !m_tree->play(*whole, name, seconds, flags, frame, from)) return false;
+    auto* const model = flags & kUpdatesModel ? dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater)) : nullptr;
+    if (model && model->m_held) model->m_held->step_at_once(0, true);
+    return true;
 }
 
 void CAnimationComponent::play_named(const StringId& name, float seconds, bool keeps_seconds, int32_t frame, bool only_after) {
