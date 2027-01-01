@@ -47,7 +47,18 @@ for address in STANDS:
 guest.CALLED.update(STANDS)
 
 
+class WithoutLights(Ours):
+    """The lights over abilities are minimap_signs.py's: here the signs are where they really are, and two in one place can't be told apart."""
+
+    def send(self, *what):
+        return [each for each in super().send(*what) if not each.startswith("lights")]
+
+
 class Finder(signs.Signs):
+    def dump(self):
+        self.lights = []
+        return [each for each in super().dump() if not each.startswith("lights")]
+
     def candidates(self):
         a = self.rng.choice
         for square in self.squares:
@@ -202,7 +213,7 @@ def compare_group(rng, ours, group, rounds):
 
 def main():
     rng = random.Random("finder")
-    ours = Ours()
+    ours = WithoutLights()
     signs.there["elsewhere"] = signs.there["map"] = guest.MEMORY + 0xF00000
     drawing.read_colors()
     if sys.argv[1:] == ["real"]:
