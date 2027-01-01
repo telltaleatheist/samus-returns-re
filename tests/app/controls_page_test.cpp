@@ -307,10 +307,10 @@ void a_gamepad(const std::string& folder, const Strings& strings) {
     CHECK(program.input.playing() && !program.page->holds_game());
     pad.button(program, SDL_GAMEPAD_BUTTON_SOUTH, true);
     CHECK(program.pad().held == kButtonB);
-    pad.button(program, SDL_GAMEPAD_BUTTON_GUIDE, true);
+    pad.button(program, SDL_GAMEPAD_BUTTON_BACK, true);
     pad.button(program, SDL_GAMEPAD_BUTTON_NORTH, true);
     CHECK(program.page->holds_game() && program.pad().held == 0);   // the game's B is let go
-    for (const SDL_GamepadButton each : {SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_GUIDE, SDL_GAMEPAD_BUTTON_SOUTH}) pad.button(program, each, false);
+    for (const SDL_GamepadButton each : {SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_SOUTH}) pad.button(program, each, false);
     program.tap(SDL_SCANCODE_RIGHT);
     program.tap(SDL_SCANCODE_DOWN);     // below the keyboard
     program.tap(SDL_SCANCODE_RETURN);
@@ -325,9 +325,8 @@ void a_gamepad(const std::string& folder, const Strings& strings) {
     pad.axis(program, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MAX);
     pad.axis(program, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
     pad.tap(program, SDL_GAMEPAD_BUTTON_RIGHT_STICK);
-    pad.button(program, SDL_GAMEPAD_BUTTON_EAST, true);   // the Grapple Beam is skipped
-    program.wait();
-    pad.button(program, SDL_GAMEPAD_BUTTON_EAST, false);
+    for (const bool down : {true, false})   // the Grapple Beam gets two buttons together
+        pad.button(program, SDL_GAMEPAD_BUTTON_RIGHT_STICK, down), pad.button(program, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, down);
     pad.tap(program, SDL_GAMEPAD_BUTTON_BACK);
     CHECK(!program.page->took_new_controls());
     pad.button(program, SDL_GAMEPAD_BUTTON_EAST, true);   // the hotkey is skipped, and what skips it is still held as the page closes
@@ -340,7 +339,7 @@ void a_gamepad(const std::string& folder, const Strings& strings) {
     const ControlSettings& used = program.input.in_use();
     CHECK(used.buttons[kB] == Names{"east"} && used.buttons[kY] == Names{"north"} && used.buttons[kX] == Names{"west"} && used.buttons[kA] == Names{"south"});
     CHECK(used.buttons[kMap] == Names{"leftstick"} && used.buttons[kSelect] == Names{"back"} && used.buttons[kBall] == Names{"lefttrigger"} && used.buttons[kSuperMissile] == Names{"righttrigger"} &&
-          used.buttons[kSwitchBeam] == Names{"rightstick"} && used.buttons[kGrapple].empty() && used.buttons[kZL].empty() && used.circle_pad == "right");
+          used.buttons[kSwitchBeam] == Names{"rightstick"} && used.buttons[kGrapple] == Names{"rightstick+dpright"} && used.buttons[kZL].empty() && used.circle_pad == "right");
     pad.button(program, SDL_GAMEPAD_BUTTON_EAST, true);
     CHECK(program.pad().held == kButtonB);
     pad.button(program, SDL_GAMEPAD_BUTTON_EAST, false);
@@ -354,6 +353,50 @@ void a_gamepad(const std::string& folder, const Strings& strings) {
     char guid[33];
     SDL_GUIDToString(SDL_GetJoystickGUIDForID(pad.id), guid, sizeof guid);
     CHECK(read.gamepads.size() == 1 && read.gamepads.count(guid) && read.on_gamepad(guid).buttons == used.buttons && read.keys[kB] == Names{"Space"});
+    for (const bool down : {true, false}) {
+        pad.button(program, SDL_GAMEPAD_BUTTON_RIGHT_STICK, down), pad.button(program, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, down);
+        CHECK(program.input.is_held(kGrapple) == down && !program.input.is_held(kSwitchBeam) && program.pad().held == 0);
+    }
+}
+
+// One that SDL has no layout for is asked for its layout and then for the game's buttons, the hotkey last, which opens the page from then on.
+void an_unknown_gamepad(const std::string& folder, const Strings& strings) {
+    Program program(folder, strings);
+    Unknown stick("Odd Stick", 9);
+    SDL_Joystick* const joystick = SDL_OpenJoystick(stick.id);
+    const auto button = [&](int which, bool down) { SDL_SetJoystickVirtualButton(joystick, which, down), program.step(); };
+    const auto tap = [&](int which) { button(which, true), button(which, false); };
+    const auto skip = [&] { button(0, true), program.wait(), button(0, false); };
+    const auto push = [&](int axis) { SDL_SetJoystickVirtualAxis(joystick, axis, -32000), program.step(), SDL_SetJoystickVirtualAxis(joystick, axis, 0), program.step(); };
+    const auto sides = [&] {
+        for (const Uint8 side : {SDL_HAT_UP, SDL_HAT_DOWN, SDL_HAT_LEFT, SDL_HAT_RIGHT}) SDL_SetJoystickVirtualHat(joystick, 0, side), program.step(), SDL_SetJoystickVirtualHat(joystick, 0, SDL_HAT_CENTERED), program.step();
+    };
+    program.step();
+    CHECK(program.page->holds_game());
+    program.tap(SDL_SCANCODE_RIGHT), program.tap(SDL_SCANCODE_DOWN), program.tap(SDL_SCANCODE_RETURN);
+    sides();
+    for (int i = 0; i < 12; ++i) tap(i);          // START, SELECT, the lowest, right, left and top one, the shoulders, the triggers, the sticks' clicks
+    push(0), push(1), skip(), skip(), skip();     // it has neither a right stick nor a HOME button
+    CHECK(SDL_IsGamepad(stick.id));
+    push(0);
+    for (const int i : {2, 4, 5, 3, 6, 7}) tap(i);
+    sides();
+    for (const int i : {0, 1, 8, 9, 11, 10}) tap(i);
+    skip();
+    CHECK(!program.page->took_new_controls());
+    tap(1);                                       // the hotkey: the map's button may be it
+    CHECK(program.page->took_new_controls());
+    program.open_or_close();
+    CHECK(!program.page->holds_game());
+    std::vector<uint8_t> file;
+    CHECK(read_whole_file(folder + "settings.toml", &file) && std::string(file.begin(), file.end()).find("hotkey = [\"back\"]") != std::string::npos);
+    button(1, true);
+    CHECK(!program.input.map_pressed());
+    button(5, true);
+    CHECK(program.page->holds_game() && program.pad().held == 0);
+    button(5, false), button(1, false);
+    CHECK(!program.input.map_pressed());
+    SDL_CloseJoystick(joystick);
 }
 
 // The usual hotkey held with START ends the program, and by itself it stays the game's: the back button, where there is no other.
@@ -401,6 +444,7 @@ int main(int count, char** arguments) {
     std::filesystem::remove(folder / "settings.toml");
     the_keyboard(at, strings);
     a_gamepad(at, strings);
+    an_unknown_gamepad(at, strings);
     the_program_ends(at, strings);
     int files = 0;
     for (const auto& each : std::filesystem::directory_iterator(folder)) files += each.path().filename() != "settings.toml";

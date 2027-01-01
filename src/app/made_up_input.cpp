@@ -65,14 +65,14 @@ void MadeUpInput::only_made_up_gamepads() {
 
 bool MadeUpInput::start(const ControlSettings& settings) {
     for (const MadeUpPress& press : m_presses) {
-        int source = kNoSource;
+        Sources sources;
         if (press.control != MadeUpPress::kTouch)
             for (const std::string& name : settings.buttons[static_cast<size_t>(press.control)])
-                if (source == kNoSource)
-                    source = gamepad_source(name);
-        if (press.control != MadeUpPress::kTouch && source == kNoSource)
+                if (GamepadInput input; sources.pressed == kNoSource && read_gamepad_input(name, &input))
+                    sources = {input.held.empty() ? kNoSource : gamepad_source(input.held), gamepad_source(input.pressed)};
+        if (press.control != MadeUpPress::kTouch && sources.pressed == kNoSource)
             return SDL_SetError("no gamepad button is set for %s", kControls[static_cast<size_t>(press.control)].name);
-        m_sources.push_back(source);
+        m_sources.push_back(sources);
     }
     SDL_VirtualJoystickDesc what;
     SDL_INIT_INTERFACE(&what);
@@ -102,10 +102,16 @@ void MadeUpInput::step(uint32_t frame, PcInput& input) {
             const MadeUpPress& one = m_presses[i];
             if (frame != one.frame + (down ? 0 : 1))
                 continue;
-            if (one.control == MadeUpPress::kTouch)
+            if (one.control == MadeUpPress::kTouch) {
                 input.touch(down, one.x, one.y);
-            else
-                press(m_sources[i], down);
+                continue;
+            }
+            const auto [held, pressed] = m_sources[i];
+            if (held != kNoSource) {   // the one to hold is the first down and the last let go
+                press(down ? held : pressed, down);
+                SDL_UpdateJoysticks();
+            }
+            press(held != kNoSource && !down ? held : pressed, down);
         }
     SDL_UpdateJoysticks();
 }

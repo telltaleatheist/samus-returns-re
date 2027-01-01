@@ -39,6 +39,8 @@ std::string row(const Strings& strings, const std::string& key, const std::strin
 }
 
 std::string name_on(SDL_Gamepad* gamepad, const std::string& button, const Strings& strings) {
+    if (GamepadInput two; read_gamepad_input(button, &two) && !two.held.empty())
+        return strings.text({"button.two", {{"held", name_on(gamepad, two.held, strings)}, {"pressed", name_on(gamepad, two.pressed, strings)}}});
     const int source = gamepad_source(button);
     if (const char* const label = label_of(gamepad, source)) return strings.text({label, {}});
     for (const char* const place : {"south", "east", "west", "north"})
@@ -58,7 +60,10 @@ const char* maker_of(SDL_Gamepad* gamepad) {
     }
 }
 
-std::string short_name_on(SDL_Gamepad* gamepad, const std::string& button, const Strings& strings) {
+// `two_are`: the row for two buttons together.
+std::string short_name_on(SDL_Gamepad* gamepad, const std::string& button, const Strings& strings, const char* two_are) {
+    if (GamepadInput two; read_gamepad_input(button, &two) && !two.held.empty())
+        return strings.text({two_are, {{"held", short_name_on(gamepad, two.held, strings, two_are)}, {"pressed", short_name_on(gamepad, two.pressed, strings, two_are)}}});
     const int source = gamepad_source(button);
     if (const char* const label = label_of(gamepad, source)) {
         const std::string found = row(strings, std::string(label).replace(0, 6, "button.short"));
@@ -106,7 +111,7 @@ static std::string sign_of(Control control, const std::string& own, const Contro
     if (gamepad && !settings.buttons[control].empty()) {
         const std::string& button = settings.buttons[control].front();
         if (button == own) return {};
-        sign = short_name_on(gamepad, button, strings);
+        sign = short_name_on(gamepad, button, strings, own.empty() ? "button.short.two" : "button.short.two_in_picture");
     } else if (!settings.keys[control].empty()) {
         const std::string& key = settings.keys[control].front();
         sign = key.size() == 1 && key != own ? strings.text({"button.key.letter", {{"key", key}}}) : short_key(key, strings);

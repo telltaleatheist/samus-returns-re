@@ -3,19 +3,20 @@
 #include <SDL3/SDL.h>
 
 #include "platform/input/pc_input.h"
+#include "rekit/controls.h"
 
 namespace msr {
 
 // The face buttons lie on the keyboard as they do on the console, and go by position on a gamepad.
 const std::array<ControlDefault, kControlCount> kControls = {{
-    {"a", "L", "east"}, {"b", "K", "south"}, {"x", "I", "north"}, {"y", "J", "west"},
-    {"l", "Q", "leftshoulder"}, {"r", "E", "rightshoulder"}, {"zl", "", ""}, {"zr", "", ""},
-    {"start", "Return", "start"}, {"select", "Backspace", ""},
-    {"up", "Up", "dpup"}, {"down", "Down", "dpdown"}, {"left", "Left", "dpleft"}, {"right", "Right", "dpright"},
-    {"circle_up", "W", ""}, {"circle_down", "S", ""}, {"circle_left", "A", ""}, {"circle_right", "D", ""},
-    {"second_up", "Keypad 8", ""}, {"second_down", "Keypad 2", ""}, {"second_left", "Keypad 4", ""}, {"second_right", "Keypad 6", ""},
-    {"map", "M", "back"},
-    {"ball", "U", "lefttrigger"}, {"super_missile", "O", "righttrigger"}, {"switch_beam", "F", "rightstick"}, {"grapple_beam", "G", ""},
+    {"a", "L", "east", false}, {"b", "K", "south", false}, {"x", "I", "north", false}, {"y", "J", "west", false},
+    {"l", "Q", "leftshoulder", false}, {"r", "E", "rightshoulder", false}, {"zl", "", "", true}, {"zr", "", "", true},
+    {"start", "Return", "start", true}, {"select", "Backspace", "", true},
+    {"up", "Up", "dpup", false}, {"down", "Down", "dpdown", false}, {"left", "Left", "dpleft", false}, {"right", "Right", "dpright", false},
+    {"circle_up", "W", "", false}, {"circle_down", "S", "", false}, {"circle_left", "A", "", false}, {"circle_right", "D", "", false},
+    {"second_up", "Keypad 8", "", false}, {"second_down", "Keypad 2", "", false}, {"second_left", "Keypad 4", "", false}, {"second_right", "Keypad 6", "", false},
+    {"map", "M", "back", true},
+    {"ball", "U", "lefttrigger", true}, {"super_missile", "O", "righttrigger", false}, {"switch_beam", "F", "rightstick", true}, {"grapple_beam", "G", "", true},
 }};
 
 ControlSettings::ControlSettings() {
@@ -42,6 +43,19 @@ ControlSettings ControlSettings::on_gamepad(const std::string& guid) const {
 bool is_key(const std::string& name) {
     return SDL_GetScancodeFromName(name.c_str()) != SDL_SCANCODE_UNKNOWN;
 }
+
+bool read_gamepad_input(const std::string& text, GamepadInput* out) {
+    rekit::PadInput two;
+    if (is_gamepad_button(text))
+        *out = {"", text};
+    else if (rekit::read_pad_input(text, &two))
+        *out = {two.held, two.pressed};
+    else
+        return false;
+    return true;
+}
+
+bool may_be_two(Control control) { return control < kCircleUp || control > kSecondRight; }
 
 bool is_gamepad_button(const std::string& name) {
     return gamepad_source(name) != kNoSource;

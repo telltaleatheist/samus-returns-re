@@ -52,7 +52,7 @@ fails instead of writing among a player's files.
 | `[view] ride_across`, `ride_down` | 2, 3 | how far that map is from the view's right and upper edges, in percent, 0 to 95 |
 | `[view] ride_ground` | 55 | how much its background hides of the view, in percent, 0 to 100 |
 | `[gifts] bags` | `'play'` | how the gifts that the original has for amiibo are had ([gift-bags.md](gift-bags.md)): `'play'`, a bag for every half hour of play; `'all'`, all lasting ones open at once; `'none'`, as the original without a figure. The page that Y opens in the pause menu's options, and in those of a file at the title, changes it too |
-| `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on, `map`, `ball`, `super_missile`, `switch_beam`, `grapple_beam` | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none |
+| `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on, `map`, `ball`, `super_missile`, `switch_beam`, `grapple_beam` | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none. On a gamepad also two buttons together: "Two buttons together" |
 | `[gamepad] circle_pad` | `'left'` | the stick that is the Circle Pad, `'left'` or `'right'`. The other is the second stick |
 | `[gamepad] dead_zone` | 10 | percent of a stick's travel that counts as the middle, 0 to 90 |
 | `[gamepad] full_at` | 95 | percent of it that counts as all the way, 91 to 100 |
@@ -87,20 +87,38 @@ The four from `ball` on stand for touches of the 3DS's lower screen ([one-view.m
 Keys have SDL's names, gamepad buttons `south`, `east`, `west`, `north` or SDL's names. A name the program doesn't know is told with its line
 number and left out of the list. How they become the console's input: docs/input.md.
 
+### Two buttons together
+
+`grapple_beam = ['rightstick+dpright']` under `[gamepad]` is one button held and another pressed: the one to hold comes first. It works for every control but the directions of the sticks, on gamepads only, and a control's list may have both kinds.
+
+- **The combination wins.** Its second button does nothing else from its press until it is let go, also when the held one is let go before it. Until then the control is held.
+- **The held button may have a control of its own.** Some of them wait then: a press counts when the button is let go without a combination. The others go down at once and stay down, also through a combination:
+
+| control | with its button also held for a combination |
+|---|---|
+| START, SELECT, ZL, ZR, `map`, `ball`, `switch_beam`, `grapple_beam` | waits until it is let go |
+| A, B, X, Y, L, R, `super_missile`: abilities, jump, melee, fire, aim, missiles | at once: they can't wait, or are held |
+| the D-pad, and keys or buttons for the sticks' directions | at once: held, they go on through a menu and over the map |
+
+- **Pressed the other way round** each button does its own.
+- Of two held buttons that both make a combination with the third, the one pressed last counts.
+- A button in no combination works as if there were none.
+- **Back with the top button or START** is the setup page's or ends the program (below), so don't use them for a control. Nor is back good as the second button: alone it reaches the game only when it is let go, so it can't be held.
+
 **In the game's messages** a button of the 3DS is named as the player's own (`src/platform/input/button_names.h`): the first in its list, of the gamepad if one is connected, or else the key. A face button has the
-name that is printed on it where SDL knows it, and otherwise its place. The names are rows of the table of texts, `button.…`; a key has SDL's name. Where a menu has a picture of a button, a shorter sign stands: [menus.md](menus.md), "Buttons". Both change when a controller is connected or taken away.
+name that is printed on it where SDL knows it, and otherwise its place. Two buttons together are named as "X + Y". The names are rows of the table of texts, `button.…`; a key has SDL's name. Where a menu has a picture of a button, a shorter sign stands: [menus.md](menus.md), "Buttons". Both change when a controller is connected or taken away.
 
 ## The setup page
 
 A page sets up a controller or the keyboard by asking for each button in turn. It is the setup kit's (`extern/re-kit`, its docs/controls.md), with our list of controls (`src/app/controls_page.h`); the
 game stands still under it.
 
-- **It opens** with Cmd + Shift + F1 on a Mac and Shift + Alt + F1 elsewhere, with the gamepad's guide button held and its top button pressed, and by itself: at the start when no gamepad that SDL knows is
-  there and the file has no keys, and once for each gamepad that SDL doesn't know. A gamepad without a guide button has back in its place, and on a Mac back does it as well, since macOS 26 opens its own games app at the guide button. Back alone still opens the map, when it is let go. A button that the player set up for it is the only one. Only a run with `--window` has the page.
+- **It opens** with Cmd + Shift + F1 on a Mac and Shift + Alt + F1 elsewhere, with the gamepad's back button held (Select, View, Minus) and its top button pressed, and by itself: at the start when no gamepad that SDL knows is
+  there and the file has no keys, and once for each gamepad that SDL doesn't know. A gamepad without a back button has guide in its place. Back alone still opens the map, when it is let go. The page asks for this button last, and the one that the player sets up is the only one then. Only a run with `--window` has the page.
 - **Opened for want of a gamepad,** it closes as soon as one that SDL knows is plugged in, also while it asks for the keys, and the game goes on with that one.
 - **That button and START held for a second** end the program.
 - **It asks** for movement (a stick, or four keys), B, Y, X, A, L, R, the D-pad, START and the map, then for the Morph Ball, the Super Missiles, the change of beam, the Grapple Beam and SELECT, and on the keyboard for the four keys that move the map. These five and
-  the sticks can be skipped, by holding any button for a second. Last comes the button that opens the page, on a gamepad only; skipped, there is none.
+  the sticks can be skipped, by holding any button for a second. On a gamepad each but the stick can be given two buttons together: hold the first and press the second. Last comes the button that opens the page, on a gamepad only; skipped, there is none.
 - **What is skipped keeps what it had,** even a key that was just given to something else.
 - **Closed without setting anything up,** it doesn't come by itself again: the keys in use go into `[keyboard]`, and an unknown gamepad gets a table with its name.
 - **It writes** a list of one key or button for each into `settings.toml`, and leaves every other line as it is. What it wrote counts at once, in the game's messages too.

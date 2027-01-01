@@ -37,6 +37,7 @@ std::vector<rekit::ControlEntry> entries(const Strings& strings) {
         entry.id = kControls[each.control].name;
         entry.label = label(entry.id);
         entry.skippable = each.may_be_skipped;
+        entry.combo = may_be_two(each.control);
         all.push_back(entry);
     }
     all.push_back(stick("second_stick", kSecondUp, label("second_stick"), false));   // on a gamepad it is the stick that is left
@@ -70,7 +71,7 @@ ControlsPage::ControlsPage(SDL_Window* window, const std::string& folder, const 
     hooks.controls.entries = entries(strings);
     hooks.controls.keyboard_first = true;   // open_by_itself in place of the kit's rule, which has no end
     hooks.controls.file = file;
-    hooks.controls.hotkey_default = {"guide", "back"};
+    hooks.controls.hotkey_default = {"back", "guide"};
     hooks.controls.reload = [this] {
         if (after_writing) after_writing();
         std::vector<Message> told_at_the_start;

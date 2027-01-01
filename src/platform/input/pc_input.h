@@ -59,6 +59,7 @@ public:
     void handle_event(const SDL_Event& event);     // keys, gamepads, and gamepads that come and go
     void touch(bool down, float x, float y);       // on the lower screen, 320 by 240: for whoever shows it
     SDL_Gamepad* playing() const { return m_gamepads.empty() ? nullptr : m_gamepads.front().handle; }   // null: only the keyboard
+    // A combination's second button does nothing else from its press until it is let go (docs/input.md, "Two buttons together").
     void step();                                   // what happened up to now is what the game sees until the next step
 
     bool map_pressed() const { return m_map_pressed; }      // the map's button went down since the step before
@@ -84,6 +85,9 @@ private:
     void bind();             // m_settings, and the keys and buttons in them, for the gamepad that plays
     void read_gamepad();     // the playing one's buttons and sticks as they are now
     void refresh();          // the controls, from the keys and the buttons
+    void set_source(int source, bool down);   // one of the playing gamepad's, with the combinations that it is in
+    bool works(int source, int control) const;
+    void forget_taps();      // what is down now and waits for a combination does nothing by itself any more
     void show();             // the controls that aren't withheld, as the console's
 
     struct Gamepad {
@@ -94,9 +98,20 @@ private:
     ControlSettings m_given, m_settings;
     std::array<std::vector<SDL_Scancode>, kControlCount> m_keys_of;
     std::array<std::vector<int>, kControlCount> m_sources_of;
+    struct Combination {
+        int held, pressed;
+    };
+    std::array<std::vector<Combination>, kControlCount> m_combinations_of;
+    std::array<bool, kSourceCount> m_is_held_for_one{};
     std::vector<Gamepad> m_gamepads;   // in the order they connected: the first plays
     std::array<bool, SDL_SCANCODE_COUNT> m_key_down{};
     std::array<bool, kSourceCount> m_source_down{};
+    std::array<bool, kSourceCount> m_in_combination{};   // as the second button, until it is let go
+    std::array<bool, kSourceCount> m_no_tap{};           // down, and its being let go won't count as a tap
+    std::array<uint32_t, kSourceCount> m_pressed_as{};   // the count of presses at its own
+    uint32_t m_presses = 0;
+    int m_tapped = kNoSource;
+    std::array<int, kControlCount> m_combined_by;        // the second button that holds it down
     std::array<float, 4> m_axes{};     // the left stick, then the right one
     std::array<Latch, kControlCount> m_controls;
     Latch m_pen;

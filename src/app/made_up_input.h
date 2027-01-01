@@ -37,7 +37,10 @@ private:
     void press(int source, bool down);
 
     std::vector<MadeUpPress> m_presses;
-    std::vector<int> m_sources;   // the gamepad's button for each
+    struct Sources {
+        int held = kNoSource, pressed = kNoSource;   // `held` only for a combination
+    };
+    std::vector<Sources> m_sources;   // the gamepad's buttons for each
     SDL_JoystickID m_id = 0;
     SDL_Joystick* m_joystick = nullptr;
 };

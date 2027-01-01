@@ -645,7 +645,7 @@ add_library(msr_platform STATIC
   src/platform/settings/settings.cpp
   src/platform/text/strings.cpp)
 target_include_directories(msr_platform PUBLIC src)
-target_link_libraries(msr_platform PUBLIC msr_audio SDL3::SDL3 PRIVATE rekit_3ds)
+target_link_libraries(msr_platform PUBLIC msr_audio SDL3::SDL3 PRIVATE rekit_3ds rekit_core)
 
 # The game's own data files, read from memory (docs/packs.md).
 add_library(msr_data STATIC

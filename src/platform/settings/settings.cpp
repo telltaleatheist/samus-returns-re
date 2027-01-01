@@ -92,7 +92,8 @@ constexpr const char* kGamepadSection =
     "[gamepad]\n"
     "# 'south', 'east', 'west', 'north' are the four face buttons by their place. Also 'dpup', 'dpdown', 'dpleft', 'dpright',\n"
     "# 'leftshoulder', 'rightshoulder', 'lefttrigger', 'righttrigger', 'leftstick', 'rightstick' (pressed in), 'start', 'back',\n"
-    "# 'guide'.\n";
+    "# 'guide'.\n"
+    "# 'rightstick+dpright' is two buttons: hold the first and press the second.\n";
 constexpr const char* kStickSection =
     "# The stick that is the Circle Pad, 'left' or 'right'. The other one is the second stick.\n"
     "circle_pad = 'left'\n";
@@ -433,8 +434,11 @@ void read_control(const std::string& line, const Line& read, const std::string& 
         std::vector<std::string>& names = own ? own->buttons[int(number)] : (keyboard ? out->keys : out->buttons)[static_cast<size_t>(number)];
         names.clear();
         for (const std::string& name : *list) {
-            if (keyboard ? is_key(name) : is_gamepad_button(name))
+            GamepadInput input;
+            if (keyboard ? is_key(name) : read_gamepad_input(name, &input) && (input.held.empty() || may_be_two(static_cast<Control>(number))))
                 names.push_back(name);
+            else if (!input.held.empty())
+                problems->push_back({"settings.not_two_buttons", {{"line", at}, {"key", key}, {"name", name}}});
             else
                 problems->push_back({keyboard ? "settings.no_such_key" : "settings.no_such_button", {{"line", at}, {"key", key}, {"name", name}}});
         }

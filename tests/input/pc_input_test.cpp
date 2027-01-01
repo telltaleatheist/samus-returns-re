@@ -2,6 +2,7 @@
 // through PcInput and the game's own input step. Also the settings the controls come from.
 #include <SDL3/SDL.h>
 
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -384,6 +385,187 @@ void settings_choose_the_controls() {
     CHECK(game.held(kInputA) && game.value(kInputStickX) == 1.0f && game.value(kInputSecondX) == 0.0f);
 }
 
+ControlSettings with_combinations() {
+    ControlSettings settings;
+    settings.buttons[kGrapple] = {"rightstick+dpright"};   // the right stick changes the beam by itself
+    settings.buttons[kBall] = {"leftshoulder+dpup"};       // and the left shoulder is L, which can't wait
+    return settings;
+}
+
+// As many events as they come between steps, in any order: without a combination among the settings each control is what its buttons are, in the same step. With some, this holds for all
+// buttons that are in none.
+void without_a_combination_nothing_changes() {
+    for (const bool some : {false, true}) {
+        Game game(some ? with_combinations() : ControlSettings{});
+        CHECK(game.input.start());
+        MadeUpGamepad pad;
+        game.step();
+        const auto is_in_one = [&](const std::string& button) { return some && (button == "rightstick" || button == "dpright" || button == "leftshoulder" || button == "dpup"); };
+        std::array<Latch, kControlCount> wanted;
+        std::array<bool, kSourceCount> down{};
+        uint32_t drawn = 1;
+        const auto draw = [&](uint32_t below) { return (drawn = drawn * 1664525 + 1013904223) / 65536 % below; };
+        int apart = 0, presses = 0;
+        for (int step = 0; step < 4000; ++step) {
+            for (uint32_t i = draw(4); i > 0; --i) {
+                const int source = int(draw(kSourceCount));
+                down[source] = !down[source];
+                SDL_Event event{};
+                if (source < SDL_GAMEPAD_BUTTON_COUNT) {
+                    event.type = down[source] ? SDL_EVENT_GAMEPAD_BUTTON_DOWN : SDL_EVENT_GAMEPAD_BUTTON_UP;
+                    event.gbutton.which = pad.id, event.gbutton.button = Uint8(source), event.gbutton.down = down[source];
+                } else {
+                    event.type = SDL_EVENT_GAMEPAD_AXIS_MOTION;
+                    event.gaxis.which = pad.id, event.gaxis.axis = Uint8(source == kLeftTrigger ? SDL_GAMEPAD_AXIS_LEFT_TRIGGER : SDL_GAMEPAD_AXIS_RIGHT_TRIGGER);
+                    event.gaxis.value = down[source] ? 32767 : 0;
+                }
+                game.input.handle_event(event);
+                for (int c = 0; c < kControlCount; ++c)
+                    if (*kControls[c].button) wanted[c].set(down[gamepad_source(kControls[c].button)]);
+            }
+            game.input.step();
+            for (int c = 0; c < kControlCount; ++c) {
+                const bool held = wanted[c].step();
+                if (is_in_one(kControls[c].button) || (some && (c == kGrapple || c == kBall))) continue;
+                apart += game.input.is_held(Control(c)) != held;
+                presses += held;
+            }
+        }
+        CHECK(apart == 0 && presses > 10000);
+    }
+}
+
+void two_buttons_together() {
+    Game game(with_combinations());
+    CHECK(game.input.start());
+    MadeUpGamepad pad;
+    game.step();
+    const auto stick = [&](bool down) { pad.button(SDL_GAMEPAD_BUTTON_RIGHT_STICK, down); };
+    const auto right = [&](bool down) { pad.button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT, down); };
+    const auto is = [&](bool grapple, bool beam, bool side) { return game.input.is_held(kGrapple) == grapple && game.input.is_held(kSwitchBeam) == beam && game.held(kInputRight) == side; };
+    const auto nothing_is_left = [&] {
+        game.step(), game.step();
+        for (int c = 0; c < kControlCount; ++c)
+            if (game.input.is_held(Control(c))) return false;
+        return true;
+    };
+    for (const bool stick_first : {true, false}) {   // let go in either order
+        stick(true), game.step();
+        CHECK(is(false, false, false));
+        right(true), game.step();
+        CHECK(is(true, false, false) && game.input.is_pressed(kGrapple));
+        stick_first ? stick(false) : right(false), game.step();
+        CHECK(is(stick_first, false, false));        // the second one is the combination's until it is let go
+        stick_first ? right(false) : stick(false), game.step();
+        CHECK(is(false, false, false) && nothing_is_left());
+    }
+    stick(true), game.step(), game.step();           // alone: when it is let go, for a step
+    stick(false), game.step();
+    CHECK(is(false, true, false) && game.input.is_pressed(kSwitchBeam));
+    game.step();
+    CHECK(is(false, false, false));
+    right(true), game.step();                        // the other way round is no combination
+    CHECK(is(false, false, true));
+    stick(true), game.step();
+    CHECK(is(false, false, true));
+    right(false), game.step(), right(true), game.step();
+    CHECK(is(true, false, false));                   // pressed again it is
+    right(false), game.step(), right(true), game.step();
+    CHECK(is(true, false, false));                   // and once more, while the first is held all along
+    right(false), stick(false);
+    CHECK(nothing_is_left());
+
+    pad.button(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, true), game.step();
+    CHECK(game.pressed(kInputL));                    // at once
+    pad.button(SDL_GAMEPAD_BUTTON_DPAD_UP, true), game.step();
+    CHECK(game.input.is_pressed(kBall) && game.held(kInputL) && !game.pressed(kInputL) && !game.held(kInputUp));
+    pad.button(SDL_GAMEPAD_BUTTON_DPAD_UP, false), pad.button(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, false), game.step();
+    CHECK(game.released(kInputL));
+    game.step();
+    CHECK(!game.pressed(kInputL) && nothing_is_left());
+
+    stick(true), right(true), right(false), stick(false), game.step();   // all within a step
+    CHECK(is(true, false, false) && nothing_is_left());
+    stick(true), right(true), stick(false), right(false), game.step();
+    CHECK(is(true, false, false) && nothing_is_left());
+    right(true), stick(true), stick(false), right(false), game.step();
+    CHECK(is(false, true, true) && nothing_is_left());
+}
+
+// Of two that are held, the one pressed last; a control may have several combinations, and a trigger can be in one.
+void one_button_in_several_combinations() {
+    ControlSettings settings;
+    settings.buttons[kGrapple] = {"lefttrigger+dpright", "back+start"};
+    settings.buttons[kBall] = {"rightstick+dpright"};
+    settings.buttons[kSuperMissile] = {"dpright+dpup"};
+    Game game(settings);
+    CHECK(game.input.start());
+    MadeUpGamepad pad;
+    game.step();
+    const auto trigger = [&](bool down) { pad.axis(SDL_GAMEPAD_AXIS_LEFT_TRIGGER, down ? 1.0f : -1.0f); };
+    const auto is = [&](bool grapple, bool ball) { return game.input.is_held(kGrapple) == grapple && game.input.is_held(kBall) == ball && !game.held(kInputRight); };
+    for (const bool trigger_last : {true, false}) {
+        trigger_last ? pad.button(SDL_GAMEPAD_BUTTON_RIGHT_STICK, true) : trigger(true);
+        trigger_last ? trigger(true) : pad.button(SDL_GAMEPAD_BUTTON_RIGHT_STICK, true);
+        pad.button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT, true), game.step();
+        CHECK(is(trigger_last, !trigger_last));
+        pad.button(SDL_GAMEPAD_BUTTON_DPAD_UP, true), game.step();
+        CHECK(!game.input.is_held(kSuperMissile) && game.held(kInputUp));   // what is the second of one isn't the first of another
+        pad.button(SDL_GAMEPAD_BUTTON_DPAD_UP, false), pad.button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT, false), trigger(false), pad.button(SDL_GAMEPAD_BUTTON_RIGHT_STICK, false);
+        game.step(), game.step();
+        CHECK(is(false, false));
+    }
+    pad.button(SDL_GAMEPAD_BUTTON_BACK, true), pad.button(SDL_GAMEPAD_BUTTON_START, true), game.step();
+    CHECK(is(true, false) && !game.held(kInputStart) && !game.input.is_held(kMap));
+}
+
+// The gamepad goes, the window is left, other settings come or the map closes, each with one or both of them down.
+void nothing_stays_of_a_combination() {
+    for (const bool both : {false, true}) {
+        Game game(with_combinations());
+        CHECK(game.input.start());
+        const auto is_at_rest = [&] { return !game.input.is_held(kGrapple) && !game.input.is_held(kSwitchBeam) && !game.held(kInputRight); };
+        {
+            MadeUpGamepad pad;
+            game.step();
+            pad.button(SDL_GAMEPAD_BUTTON_RIGHT_STICK, true);
+            if (both) pad.button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT, true);
+            game.step();
+            CHECK(game.input.is_held(kGrapple) == both);
+        }
+        for (int i = 0; i < 3; ++i) game.step(), CHECK(is_at_rest());
+        MadeUpGamepad pad;
+        game.step();
+        const auto press = [&](bool down) {
+            pad.button(SDL_GAMEPAD_BUTTON_RIGHT_STICK, down);
+            if (both) pad.button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT, down);
+            game.step();
+        };
+        press(true);
+        SDL_Event left{};
+        left.type = SDL_EVENT_WINDOW_FOCUS_LOST;
+        game.input.handle_event(left);
+        press(false);
+        for (int i = 0; i < 2; ++i) CHECK(is_at_rest()), game.step();
+        press(true);
+        game.input.use(with_combinations());
+        game.step(), game.step();
+        CHECK(is_at_rest());              // and the second button does nothing of its own before it is let go
+        press(false);
+        for (int i = 0; i < 2; ++i) CHECK(is_at_rest()), game.step();
+        game.input.game_waits();          // the map is over the game
+        press(true);
+        game.input.game_goes_on();
+        CHECK(is_at_rest());
+        press(false);
+        for (int i = 0; i < 2; ++i) CHECK(is_at_rest()), game.step();
+        press(true);
+        CHECK(game.input.is_held(kGrapple) == both);
+        press(false);
+        CHECK(game.input.is_held(kSwitchBeam) != both);
+    }
+}
+
 // What the setup page writes for one gamepad goes before what all have, for that one alone; and new settings count at once.
 void one_gamepad_has_its_own(const std::string& folder) {
     Game game;
@@ -495,6 +677,12 @@ void the_settings_file(const std::string& folder) {
     std::ofstream(path) << "[video]\nbloom = false\n";
     CHECK(!load_settings(path, &problems).bloom && problems.empty());
     problems.clear();
+    // Two buttons together, which the keyboard and the sticks' directions don't have.
+    std::ofstream(path) << "[gamepad]\ngrapple_beam = ['rightstick+dpright', 'guide', 'north+', 'south+south', 'back+start+north']\ncircle_up = ['back+north']\n[keyboard]\na = ['L+K']\n";
+    const ControlSettings two = load_settings(path, &problems).controls;
+    CHECK(two.buttons[kGrapple] == (std::vector<std::string>{"rightstick+dpright", "guide"}) && two.buttons[kCircleUp].empty() && two.keys[kA].empty());
+    CHECK(problems.size() == 5 && problems[2].key == "settings.no_such_button" && problems[3].key == "settings.not_two_buttons" && problems[4].key == "settings.no_such_key");
+    problems.clear();
     // [messages]: where the window with messages stands.
     CHECK(read.messages.across == 0 && read.messages.down == 0 && read.messages.size == 100);
     problems.clear();
@@ -543,6 +731,10 @@ void buttons_have_names(const char* table) {
         CHECK(name(kInputX, plays) == "I" && name(kInputB, plays) == "paddle1");   // the keyboard's; one without a name of its own
         settings.keys[kX].clear();
         CHECK(name(kInputX, plays) == "(no button)");
+        settings.buttons[kGrapple] = {"rightstick+dpright"};
+        CHECK(button_sign(kGrapple, settings, plays, strings) == "R3+Rgt");
+        settings.buttons[kX] = {"rightstick+dpright"}, settings.buttons[kLeft] = {"leftstick+dpleft"};
+        CHECK(name(kInputX, plays) == "Right Stick Click + D-Pad Right" && sign(kInputX, plays) == "+Rgt" && sign(kInputLeft, plays) == "+Lft");
     }
     for (SDL_Event event; SDL_PollEvent(&event);) input.handle_event(event);
     CHECK(!input.playing() && name(kInputL, nullptr) == "Q");
@@ -569,6 +761,10 @@ int main(int count, char** arguments) {
     the_map_takes_the_buttons();
     the_next_gamepad_takes_over();
     settings_choose_the_controls();
+    without_a_combination_nothing_changes();
+    two_buttons_together();
+    one_button_in_several_combinations();
+    nothing_stays_of_a_combination();
     std::error_code error;
     const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr_pc_input_test_" + std::to_string(SDL_GetTicksNS()));
     std::filesystem::create_directories(folder);

@@ -36,6 +36,7 @@ settings.bad_value,"{line} is a line number in settings.toml, {key} a setting's 
 settings.bad_list,"{line} is a line number in settings.toml, {key} a setting's name. The brackets and quotes are typed as they are.","settings.toml, line {line}: {key} needs a list on one line, like ['Return', 'Space']. The default is used."
 settings.no_such_key,"{line} is a line number in settings.toml, {key} a setting's name, {name} what it was set to.","settings.toml, line {line}: {key} names a key I don't know, ""{name}"", so it was skipped."
 settings.no_such_button,"{line} is a line number in settings.toml, {key} a setting's name, {name} what it was set to.","settings.toml, line {line}: {key} names a gamepad button I don't know, ""{name}"", so it was skipped."
+settings.not_two_buttons,"The same. A direction of a stick can't be a combination of two buttons.","settings.toml, line {line}: {key} can't be two buttons together, so ""{name}"" was skipped."
 settings.bad_number,"{line} is a line number in settings.toml, {key} a setting's name, {least} and {most} whole numbers.","settings.toml, line {line}: {key} needs a whole number from {least} to {most}. The default is used."
 settings.bad_switch,"{line} is a line number in settings.toml, {key} a setting's name. true and false are typed as they are.","settings.toml, line {line}: {key} needs true or false. The default is used."
 settings.bad_side,"{line} is a line number in settings.toml, {key} a setting's name. The words in quotes are typed as they are.","settings.toml, line {line}: {key} needs 'left' or 'right'. The default is used."
@@ -126,6 +127,7 @@ button.dpright,"The D-pad, pushed to the right.",D-Pad Right
 button.stick_left,"The whole left stick, moved any way.",Left Stick
 button.stick_right,"The whole right stick, moved any way.",Right Stick
 button.four_keys,"Four keys in place of a stick. The places are keys' names, like W, A, S and D.",{up} {left} {down} {right}
+button.two,"Two buttons: {held} is held and {pressed} is pressed with it. Both are names from the rows above.",{held} + {pressed}
 button.none,"In place of a button's name, when the player's settings give it no key and no button.",(no button)
 menu.damaged_save,"On a file's button at the title, in place of New File, when its save is there but damaged. There is room for about 15 letters.",Damaged save
 map.station_choice,"Under the whole map, while the player chooses the Teleport Station to go to. {accept}, {back} and {move} are what is pressed, each a small picture of the button or a few letters. It should stay on one line of about 60 letters.",{accept}: travel    {back}: stay here    {move}: another station
@@ -208,6 +210,12 @@ button.short.righttrigger.playstation,,R2
 button.short.leftstick,"The left stick pressed in, as a button.",L3
 button.short.rightstick,"The right stick pressed in, as a button.",R3
 button.short.stick_right,"The whole right stick, moved any way.",RS
+button.short.dpup,"The D-pad, pushed up. Then down, left and right.",Up
+button.short.dpdown,,Dn
+button.short.dpleft,,Lft
+button.short.dpright,,Rgt
+button.short.two,"Two buttons: {held} is held and {pressed} is pressed with it. Both are signs from these rows.",{held}+{pressed}
+button.short.two_in_picture,"The same in the place of a picture, where three letters have room: so only the one that is pressed, and a sign that there is more to it.",+{pressed}
 button.short.none,"When the player's settings give it no key and no button.",-
 button.key.letter,"A key with one letter or sign on it.",[{key}]
 button.key.keypad,"A key of the keypad. {key} is what is on it, like 8.",N{key}

@@ -117,6 +117,16 @@ Left out: the scripts' functions that are called as an action begins or ends (0x
   game's own clamp and dead zone. 154 is past the clamp's 145, so all the way is all the way.
 - Four keys make a stick pushed all the way. A diagonal goes no farther than one direction does.
 
+### Two buttons together
+
+What the player sees of it is in [config.md](config.md), "Two buttons together"; which controls wait is in `kControls` (`controls.cpp`). `PcInput::set_source` follows one button at a time:
+
+- A press looks for a combination whose first button is down. If there is one, its control is held until this button is let go, and the button works nothing else.
+- A button that is the first of some combination works only the controls that don't wait. Let go without a combination, it is pressed and let go for the others at once, which the game sees as one step.
+- That tap is dropped when the button was down as the gamepad came, as the settings changed, as the map or a page of ours closed, or as the window lost the keyboard. SDL still tells then what is let go, and nothing of what is pressed.
+- SDL also lets go of all buttons of a gamepad that is pulled out, before it says that it is gone. That is no tap either.
+- Without a combination in the settings none of this does anything.
+
 For a run without a window, `--press 60:a,90:b,120:touch=160x200` makes up a gamepad (SDL's virtual one, `made_up_input.cpp`) and presses its buttons at those
 frames, each for one frame. The names are those of the settings.
 

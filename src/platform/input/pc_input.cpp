@@ -60,6 +60,7 @@ PcInput::PcInput(const ControlSettings& settings) : m_given(settings) { bind(); 
 void PcInput::use(const ControlSettings& settings) {
     m_given = settings;
     bind();
+    forget_taps();
     refresh();   // by the events: one who holds them back may have a button that is down
 }
 
@@ -68,15 +69,26 @@ void PcInput::bind() {
     if (!m_gamepads.empty())
         SDL_GUIDToString(SDL_GetJoystickGUIDForID(m_gamepads.front().id), guid, sizeof guid);
     m_settings = m_given.on_gamepad(guid);
+    m_is_held_for_one.fill(false);
+    m_combined_by.fill(kNoSource);
     for (int i = 0; i < kControlCount; ++i) {
         m_keys_of[i].clear();
         m_sources_of[i].clear();
+        m_combinations_of[i].clear();
         for (const std::string& name : m_settings.keys[i])
             if (is_key(name))
                 m_keys_of[i].push_back(SDL_GetScancodeFromName(name.c_str()));
-        for (const std::string& name : m_settings.buttons[i])
-            if (gamepad_source(name) != kNoSource)
-                m_sources_of[i].push_back(gamepad_source(name));
+        for (const std::string& name : m_settings.buttons[i]) {
+            GamepadInput input;
+            if (!read_gamepad_input(name, &input))
+                continue;
+            if (input.held.empty()) {
+                m_sources_of[i].push_back(gamepad_source(input.pressed));
+            } else if (may_be_two(static_cast<Control>(i))) {
+                m_combinations_of[i].push_back({gamepad_source(input.held), gamepad_source(input.pressed)});
+                m_is_held_for_one[static_cast<size_t>(gamepad_source(input.held))] = true;
+            }
+        }
     }
 }
 
@@ -124,6 +136,7 @@ void PcInput::close(SDL_JoystickID id) {
 void PcInput::read_gamepad() {
     bind();
     m_source_down.fill(false);
+    m_in_combination.fill(false);
     m_axes.fill(0.0f);
     if (!m_gamepads.empty()) {
         SDL_Gamepad* const g = m_gamepads.front().handle;
@@ -135,13 +148,56 @@ void PcInput::read_gamepad() {
         m_source_down[kLeftTrigger] = axis(SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFT_TRIGGER)) >= least;
         m_source_down[kRightTrigger] = axis(SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)) >= least;
     }
+    forget_taps();
+    refresh();
+}
+
+void PcInput::forget_taps() { m_no_tap = m_source_down; }
+
+bool PcInput::works(int source, int control) const {
+    if (source == m_tapped)
+        return true;
+    return m_source_down[source] && !m_in_combination[source] && !(m_is_held_for_one[source] && kControls[control].waits);
+}
+
+void PcInput::set_source(int source, bool down) {
+    if (m_source_down[source] == down)
+        return;
+    if (down) {
+        int held = kNoSource;   // of several that are held, the one pressed last
+        for (const std::vector<Combination>& all : m_combinations_of)
+            for (const Combination& each : all)
+                if (each.pressed == source && m_source_down[each.held] && !m_in_combination[each.held] && (held == kNoSource || m_pressed_as[each.held] > m_pressed_as[held]))
+                    held = each.held;
+        for (int i = 0; held != kNoSource && i < kControlCount; ++i)
+            for (const Combination& each : m_combinations_of[i])
+                if (each.held == held && each.pressed == source)
+                    m_combined_by[i] = source;
+        m_in_combination[source] = held != kNoSource;
+        if (held != kNoSource)
+            m_no_tap[held] = true;
+        m_no_tap[source] = false;
+        m_pressed_as[source] = ++m_presses;
+    } else {
+        // SDL lets go of all that is down on a gamepad that is pulled out, before it says that it is gone.
+        const bool is_there = !m_gamepads.empty() && SDL_GamepadConnected(m_gamepads.front().handle);
+        if (is_there && m_is_held_for_one[source] && !m_in_combination[source] && !m_no_tap[source]) {
+            m_tapped = source;
+            refresh();
+            m_tapped = kNoSource;
+        }
+        std::replace(m_combined_by.begin(), m_combined_by.end(), source, kNoSource);
+        m_in_combination[source] = false;
+    }
+    m_source_down[source] = down;
     refresh();
 }
 
 void PcInput::refresh() {
     for (int i = 0; i < kControlCount; ++i)
-        m_controls[i].set(std::any_of(m_keys_of[i].begin(), m_keys_of[i].end(), [this](SDL_Scancode k) { return m_key_down[k]; }) ||
-                          std::any_of(m_sources_of[i].begin(), m_sources_of[i].end(), [this](int s) { return m_source_down[s]; }));
+        m_controls[i].set(m_combined_by[i] != kNoSource ||
+                          std::any_of(m_keys_of[i].begin(), m_keys_of[i].end(), [this](SDL_Scancode k) { return m_key_down[k]; }) ||
+                          std::any_of(m_sources_of[i].begin(), m_sources_of[i].end(), [this, i](int s) { return works(s, i); }));
 }
 
 // One event at a time, so that a press and its release between two steps are both seen.
@@ -155,14 +211,13 @@ void PcInput::handle_event(const SDL_Event& event) {
                 refresh();
             }
             break;
+        case SDL_EVENT_WINDOW_FOCUS_LOST: forget_taps(); break;   // SDL still tells what is let go
         case SDL_EVENT_GAMEPAD_ADDED: open(event.gdevice.which); break;
         case SDL_EVENT_GAMEPAD_REMOVED: close(event.gdevice.which); break;
         case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
         case SDL_EVENT_GAMEPAD_BUTTON_UP:
-            if (plays(event.gbutton.which) && event.gbutton.button < SDL_GAMEPAD_BUTTON_COUNT) {
-                m_source_down[event.gbutton.button] = event.gbutton.down;
-                refresh();
-            }
+            if (plays(event.gbutton.which) && event.gbutton.button < SDL_GAMEPAD_BUTTON_COUNT)
+                set_source(event.gbutton.button, event.gbutton.down);
             break;
         case SDL_EVENT_GAMEPAD_AXIS_MOTION: {
             if (!plays(event.gaxis.which))
@@ -172,8 +227,7 @@ void PcInput::handle_event(const SDL_Event& event) {
                 m_axes[event.gaxis.axis] = value;
             } else if (event.gaxis.axis <= SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) {
                 const int trigger = event.gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ? kLeftTrigger : kRightTrigger;
-                m_source_down[trigger] = value >= static_cast<float>(m_settings.trigger) / 100.0f;
-                refresh();
+                set_source(trigger, value >= static_cast<float>(m_settings.trigger) / 100.0f);
             }
             break;
         }
@@ -214,6 +268,7 @@ void PcInput::game_goes_on() {
     for (int i = 0; i < kControlCount; ++i)
         if (i < kCircleUp || i > kSecondRight)   // the sticks may go on at once
             m_withheld[i] = m_held[i] && !m_kept[i];
+    forget_taps();
     show();
 }
 

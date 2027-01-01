@@ -555,7 +555,7 @@ store through a computed offset.
 - The original's picture stays when the player's button has the same on it: all of them with a Nintendo controller.
 - Another of the four letters is another picture of the same sheet: with an Xbox controller B stands where A was. It comes from the player's own copy.
 - Anything else is a text: LB, L1, [L] for a key with one letter. Letters smaller than the font's can't be read on this few pixels, so a name is short instead, "RS" for the right Shift, by the rows `button.short.…` and `button.key.…` of `shared/strings.csv`. One
-  that still has no room is cut. A PlayStation controller's four signs are short words, as the font has no such shapes.
+  that still has no room is cut. Of two buttons together only the second is there, with a plus before it: "+Rgt". A line of text has both, "R3+Rgt". A PlayStation controller's four signs are short words, as the font has no such shapes.
 - When a controller comes or goes, `run_game` tells the menus (`buttons_changed`): each such sprite reads its button anew, and each label with a sign is laid out anew.
 
 What the pause menu and the lists of the controls show was looked at with their parts turned on by hand, before either could be opened.
