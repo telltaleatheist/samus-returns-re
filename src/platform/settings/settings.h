@@ -1,5 +1,6 @@
 // The player's one settings file, settings.toml. docs/config.md, "Settings".
 #pragma once
+#include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
