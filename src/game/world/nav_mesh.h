@@ -1,6 +1,7 @@
 // Where a level's creatures can go: its air, cut into polygons that lie side by side. docs/ways.md.
 #pragma once
 #include <cstdint>
+#include <vector>
 
 #include "game/base/list.h"
 #include "game/base/string_id.h"
@@ -11,6 +12,7 @@
 namespace msr::game {
 
 class Blocks;
+class NavMesh;
 
 // One edge of a polygon, from the corner of its number to the next, and what is beyond it.
 struct NavEdge {
@@ -30,13 +32,14 @@ struct NavEdge {
 struct NavPolygon {                                  // @ 0x00192360
     static constexpr uint32_t k3dsSize = 0x3C;
 
-    // +0x00 not kept, 2 bytes: which of the level's it is
+    void set_open(bool open);                        // those who go by its mesh hear of a change. In 0x001E51BC
+
+    uint16_t m_number = 0;                           // +0x00, of the level's
     bool m_of_block = false;                         // +0x02, there the group and the number of the block that fills it; the block knows it (Block::m_fills)
     List<uint16_t> m_corners{10};                    // +0x04
     List<NavEdge> m_edges{10};                       // +0x1C
-    // +0x34 not kept, 4 bytes: the mesh it is of
-    // While its block isn't broken it is closed. Left out: that those who go by it hear of a change (0x00191BBC, 0x002BB3F8).
-    bool m_open = true;                              // +0x38
+    NavMesh* m_mesh = nullptr;                       // +0x34, that it is of
+    bool m_open = true;                              // +0x38, closed while its block isn't broken
     bool m_is_narrow = false;                        // +0x39, the file's: mostly of narrow passages. Who goes along a way may keep to its line there
 };
 
@@ -69,6 +72,14 @@ struct NavFloors {
     List<Floor> m_floors{};                          // +0x04
 };
 
+// Who hears that a polygon closed or opened.
+class NavListener {
+ public:
+    static constexpr uint32_t k3dsSize = 8;          // there whom to tell, and by which function
+    virtual ~NavListener() = default;
+    virtual void polygon_changed(uint16_t number) = 0;
+};
+
 class NavMesh {
  public:
     static constexpr uint16_t kNowhere = 0xFFFF;
@@ -91,10 +102,14 @@ class NavMesh {
     const NavRoute* route(const StringId& name) const;                                                    // null without one. In 0x005A0AD4
     const NavFloors* floors(const StringId& name) const;                                                  // the same. In 0x00314EC8
 
+    void listen(NavListener& who);                   // from now on, after all others. @ 0x005414F4, 0x005415B0
+    void stop_listening(const NavListener& who);     // @ 0x0054166C, 0x00541724
+    void tell(uint16_t number) const;                // @ 0x001E51F4
+
     List<NavPolygon> m_polygons;                     // +0x08
     List<Vector2> m_corners;                         // +0x20
     // +0x38 not kept, 4 bytes: the z of a way's places, which are at 0 here: what it is wasn't found
-    // +0x3C not kept, 132 bytes: who hears that a polygon closed or opened
+    std::vector<NavListener*> m_told;                // +0x3C and +0x7C, there one list for a polygon that closes and one for one that opens; whoever is in one is in both
     List<NavRoute> m_routes;                         // +0xC0, there a table by name, 44 bytes
     List<NavFloors> m_floors;                        // +0xEC, there a table by name, 48 bytes
     List<BoxNode> m_boxes;                           // +0x11C, a tree of the polygons' boxes; empty: all are looked at

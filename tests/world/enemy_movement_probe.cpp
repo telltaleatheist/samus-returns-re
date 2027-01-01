@@ -376,6 +376,16 @@ int main() {
             its->way.x = real(), its->last_way.x = real(), its->how_much = real(), its->in_air = next();
             const ActionAsked asked = its->action_to_show();
             std::printf("shows '%s' %d side %d\n", asked.name.c_str(), its->shows, animation->m_place);
+        } else if (what == "by") {               // the numbers of the polygons that its path goes by
+            ai->m_path.m_polygons.clear();
+            for (uint32_t i = next(); i > 0; --i) ai->m_path.m_polygons.append(static_cast<uint16_t>(next()));
+        } else if (what == "changes") {          // that polygon closes or opens, and whether its AI hears of all
+            ai_settings.m_hears_all_blocks = next();
+            ai->polygon_changed(static_cast<uint16_t>(next()));
+        } else if (what == "action_ends") {      // whoever wanted to know of its action's end is told
+            const std::vector<ActionEndListener*> told = animation->m_ends_told;
+            std::printf("told %zu\n", told.size());
+            for (ActionEndListener* const each : told) each->action_ended(running);
         } else if (what == "find_path") {
             ai->find_path_along_ground();
         } else if (what == "take_path") {

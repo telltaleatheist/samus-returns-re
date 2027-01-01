@@ -21,6 +21,9 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/engine/saving.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/animation_tree_file.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/input/input_devices.h"
@@ -55,6 +58,8 @@
 #include "game/world/ability_component.h"
 #include "game/world/energy_wave.h"
 #include "game/world/ball_movement.h"
+#include "game/world/actor_actions.h"
+#include "game/world/animation_component.h"
 #include "game/world/cutscene.h"
 #include "game/world/dna_taking.h"
 #include "game/world/entity.h"
@@ -1085,11 +1090,29 @@ struct TankRequests {
     }
 };
 
-void set_cutscene(bool plays) {
+// Its main actor is in an action that has that at its end.
+void set_cutscene(bool plays, bool may_be_skipped = true, uint8_t at_its_end = 0) {
+    static const AnimationTreeFile kFile(StringId("none"));
+    static ActionGroup group{StringId("Default")};
+    static ActionSet set(StringId("FullBody"), 1, &group);
+    static Action action(1);
+    static CAnimatedNode node;
+    action.set = &set, action.m04 = at_its_end;
+    node.m_runs = true, node.m_playing.m28 = &action;
     g_drawer->m_in_cutscene = plays;
     g_cutscenes.end();
     if (!plays) return;
-    g_cutscenes.start([](const String&, Take& take) { return take.m_can_be_skipped = true; });
+    g_cutscenes.start([may_be_skipped](const String&, Take& take) {
+        auto animation = std::make_unique<CAnimationComponent>();
+        animation->m_tree = new AnimationTree(kFile);
+        animation->m_tree->m_named.push_back(std::make_unique<AnimationTree::Named>(AnimationTree::Named{{&node}, StringId("FullBody")}));
+        auto* const actor = new CEntity;
+        actor->ways[size_t(Way::kAnimation)] = animation.get();
+        actor->add(std::move(animation));
+        take.m_actors.emplace_back().m_plays = std::make_shared<CastMember>(actor);
+        take.m_can_be_skipped = may_be_skipped;
+        return true;
+    });
     lua_getglobal(lua::g_state, "guicallbacks");     // the scripts' own, which don't hear of it
     lua_pushnil(lua::g_state);
     lua_setglobal(lua::g_state, "guicallbacks");
@@ -1631,7 +1654,7 @@ int main() {
                 show_message(ingame_menu(ingame));
             }
         } else if (what == "message_counts") {
-            set_cutscene(part[2] == "1");
+            set_cutscene(part[2] == "1", part[3] != "0", part[4].empty() ? 0 : uint8_t(std::stoul(part[4])));
             script::DelayedCalls none;
             script::g_delayed_calls = &none;
             IngameMode playing;

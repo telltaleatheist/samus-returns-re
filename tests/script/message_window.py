@@ -2,7 +2,7 @@
 """The window that says something or asks, in the menu of play, ours against the original's: its 18 widgets as the menu makes them (0x45648C) from your own dump (MSR_DUMP), and how it is laid
 out around a text of any size (0x48D844). How a script opens it (0x2290DC, 0x454150), how it comes, stays and goes (0x48A604, 0x492BC8, 0x48EE24), what A and B do before, during and after that
 (0x479B70, 0x44F824), and that the answer's function is called, which here asks the next question. The same window for a new tank, a new ability and those
-that bring their own texts (0x23DF28, 0x240798, 0x240690, 0x236C40, 0x495264, 0x49A388, 0x487470): its flash, when its button comes (0x4887A8), and the three texts in a row. When play counts the time that was played (0x2513FC): not while the window is there. The end of the mode's step is left out by a pause.
+that bring their own texts (0x23DF28, 0x240798, 0x240690, 0x236C40, 0x495264, 0x49A388, 0x487470): its flash, when its button comes (0x4887A8), and the three texts in a row. When play counts the time that was played (0x2513FC): not while the window is there, nor in a cutscene that can be skipped or whose main actor is in an action that repeats (0x59C40C, 0x59CCC8). The end of the mode's step is left out by a pause.
 
 Stood in for as in hud.py, but for the window's own step; and the panels' lock, the pieces of music, and Aeion and the change of the room's setup with the Scan Pulse, of which what is asked for is compared. An ability leads to the page for what is new,
 whose coming closes the window (0x49E3F4); B leads out of it. The page and what comes with it (0x49C84C) are compared in new_item_pages.py. No side has fonts, so a text has no size here. Run by the test ledger (docs/testing.md)."""
@@ -91,25 +91,34 @@ def make():
     sc.CALLED[0x1B237C] = hud.stops                      # of what plays() here gives out
 
 
-MODE, TAKE, CLOCK = allocate(0x70), allocate(0x110), allocate(0x20)
+MODE, TAKE, CLOCK, MAIN, WHO, ACTION = allocate(0x70), allocate(0x110), allocate(0x20), allocate(0x38), allocate(0x1C8), allocate(8)
 for address in 0x1802CC, 0x5E1160, 0x19B2E4, 0x3E0F28:       # the free camera, the mode's sounds, the calls that were put off
     sc.CALLED[address] = lambda: 0
     uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
 
 
-def counts(microseconds, plays_a_cutscene, played=12.0):
-    """One step of INGAME, paused, over so much time."""
+sc.CALLED[0x1D83EC] = lambda: ACTION                         # what the main actor does
+uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=0x1D83EC, end=0x1D83EC)
+
+
+def counts(microseconds, plays_a_cutscene, may_be_skipped=1, at_its_end=0, played=12.0):
+    """One step of INGAME, paused, over so much time. The main actor's action goes round at its end (1), stays (2) or is followed by another."""
     uc.mem_write(MODE, bytes(0x70))
     put(MODE, 0x6CBD88)
     put(MODE + 0x60, word(im.INGAME + 0x60))
     uc.mem_write(MODE + 0x1D, b"\1")
     uc.mem_write(TAKE + 0xF4, bytes([plays_a_cutscene]))
-    hud.scene["cutscene"] = plays_a_cutscene                 # what 0x59C40C says
+    hud.scene["cutscene"] = may_be_skipped                   # what 0x59C40C says
+    put(TAKE + 0x100, MAIN)
+    put(MAIN, WHO)
+    put(WHO + 0x15C, WHO)
+    uc.mem_write(ACTION + 4, bytes([at_its_end]))
     put(word(CUTSCENES), TAKE, 0)
     put(CLOCK + 0x18, microseconds, 0)
     put(0x76F368, CLOCK)
     put(word(GAME) + 0x3B0, bits(played))
     call(0x2513FC, MODE, floats=(bits(0.0625),))
+    hud.scene["cutscene"] = plays_a_cutscene
     out.append(f"played {word(word(GAME) + 0x3B0):08x}\n")
 
 
@@ -178,8 +187,8 @@ def commands():
             yield "ingame_press", "b"
             yield "ingame_press", "a"
             yield "message_steps", 14
-            for time, cutscene in (33333, 0), (999999, 0), (1000001, 0), (4000000, 0), (33333, 1):
-                yield "message_counts", time, cutscene
+            for time, *cutscene in (33333, 0), (999999, 0), (1000001, 0), (4000000, 0), (33333, 1, 0, 0), (33333, 1, 0, 1), (4000000, 1, 0, 2), (33333, 1, 1, 2), (33333, 1):
+                yield "message_counts", time, *cutscene
     yield "message_steps", 4                                 # a cutscene plays: the HUD goes, and the window with it
     yield "message_counts", 33333, 0
     yield "message_steps", 40

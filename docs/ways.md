@@ -59,14 +59,15 @@ A script can ask for paths of another kind (`SetNavPathPolyGenerationType`, 0x25
 2. With a limit to both sides it ends that far from where the creature stands, around corners too (0x6BEA98, 0x6BEC00). Where it meets the spawn point's edge it ends half the creature's side earlier (0x59BB60). No creature of the
    game has both kinds: the limits of those four are -1, none.
 
+**Who hears of a change:** every creature's AI from when it is turned on until it is turned off (0x25C318, 0x255894), once for each polygon that opens or closes (0x1E51F4). What it does then is in [enemy-movement.md](enemy-movement.md), "On a path along the ground".
+
 ## Not ported yet
 
 - The list of landing places at the file's end.
 - A path along the edges of the level's collision for a creature that keeps to the ground (0x259DC0), which none asks for.
-- That a creature hears when a polygon closes or opens (0x191BBC tells those who are listed by 0x5414F4 and 0x5415B0; for a creature it is 0x2BB3F8).
 - The generator.
 
 ## Tests
 
 `ways`: made-up files read, blocks broken and mended, points looked up, whole ways between drawn places, and paths along the ground from drawn places
-on walls and beside them, all through the original's own functions. `ways_real`: the same with the cartridge's 17 files, and the paths of all spawn points there whose creatures stand on the ground. `polygon_path`: paths along drawn outlines, with and without limits and edges, against the original's. `diggernaut_chase_in_play`: three of the four moheeks walk such paths. `ai`: a creature that goes such a way to its path. `spawns_in_play`: a gullugg of the first level goes around a wall. `blocks`: when a block opens and closes its polygon.
+on walls and beside them, all through the original's own functions. `ways_real`: the same with the cartridge's 17 files, and the paths of all spawn points there whose creatures stand on the ground. `polygon_path`: paths along drawn outlines, with and without limits and edges, against the original's. `diggernaut_chase_in_play`: three of the four moheeks walk such paths. `ai`: a creature that goes such a way to its path. `spawns_in_play`: a gullugg of the first level goes around a wall. `blocks`: when a block opens and closes its polygon, and that it is told. `gamma_in_play`: a Gamma that walks has a new path after a far block broke.

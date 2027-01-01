@@ -25,7 +25,7 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
     void set_hit_speed(float times) { m_hit_speed = std::bit_cast<int32_t>(times) < 0x3F800000 ? 1.0f : times; }   // never slower than it was. @ 0x005E7364
     const CClass* get_class() const override { return &s_class; }
 
-    void set_defaults() override;                                    // in the constructor. Left out: +0xD8, by which it finds its path anew when any block changes (0x002BB3F8). @ 0x003EB270
+    void set_defaults() override;                                    // in the constructor. @ 0x003EB270
     void after_reading() override;                                   // @ 0x003E7A10
     void name_death_cameras() override;                              // @ 0x003E8D84
     void add_presets() override { m_presets += 3; }                  // @ 0x003E7988

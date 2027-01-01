@@ -55,7 +55,7 @@ The original has no refill among its gifts. But all that ours need is there: `CU
 
 ## The time played
 
-- **`GameObject::m_time_played`** (+0x3B0), in seconds. It is counted in play and in cutscenes, by at most one second a step (`count_time_played`). It stands still in the pause menu, under a message, and at the title.
+- **`GameObject::m_time_played`** (+0x3B0), in seconds. It is counted in play and in cutscenes that can't be skipped, by at most one second a step (`count_time_played`). It stands still in the other cutscenes, in the pause menu, under a message, and at the title.
 - **It is kept with each checkpoint and save** as `TotalPlayTime` in `GAME`, if it differs by a second or more. A new game begins at 0 (`Game.ResetTotalPlayTime`).
 - **It goes back after a death,** to what the checkpoint has (`go_back_to`), and with a reload to what the save has.
 - **So it can count the half hours:** `floor(time / 1800)` bags are due, less those that were given. No clock of our own is needed. As long as the bags are kept in the same place as the time, both go back together: nothing is won twice, and nothing is lost.

@@ -109,7 +109,6 @@ void AttackTurns::choose() {
     }
 }
 
-// Left out: the byte at the +0xC61 of the object at *0x0076F320, with which they don't.
 void AttackTurns::step(float delta) {
     m_since = canonical(m_since + delta);
     if (cutscene_is_playing() || m_since < m_every) return;

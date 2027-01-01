@@ -60,7 +60,7 @@ void show(Block& block) {
 
 // Creatures can go where it was, or no longer. @ 0x001E51BC
 void tell_ways(const Block& block) {
-    if (block.m_fills) block.m_fills->m_open = block.m_state == BlockState::kBroken;
+    if (block.m_fills) block.m_fills->set_open(block.m_state == BlockState::kBroken);
 }
 
 }  // namespace

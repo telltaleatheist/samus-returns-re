@@ -1,5 +1,6 @@
 #include "game/world/nav_mesh.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "game/collision/plane.h"
@@ -55,6 +56,22 @@ bool NavMesh::read_polygon(data::FileReader& file, NavPolygon& polygon) const {
     return file.good();
 }
 
+void NavPolygon::set_open(bool open) {
+    if (m_open == open) return;
+    m_open = open;
+    if (m_mesh) m_mesh->tell(m_number);
+}
+
+void NavMesh::listen(NavListener& who) {
+    if (std::ranges::find(m_told, &who) == m_told.end()) m_told.push_back(&who);
+}
+
+void NavMesh::stop_listening(const NavListener& who) { std::erase(m_told, &who); }
+
+void NavMesh::tell(uint16_t number) const {
+    for (size_t i = 0; i < m_told.size(); ++i) m_told[i]->polygon_changed(number);
+}
+
 // FIX (A): the original reads on past the end of a damaged file, and takes numbers of corners, edges and polygons that there aren't.
 bool NavMesh::read(data::Bytes bytes, Blocks* blocks) {
     data::FileReader file(bytes);
@@ -65,6 +82,7 @@ bool NavMesh::read(data::Bytes bytes, Blocks* blocks) {
     if (!file.good() || count >= int32_t(kNowhere) || (count > 0 && size_t(count) > file.left())) return false;
     if (count > 0) m_polygons.resize(uint32_t(count));   // at once, as blocks keep where theirs is
     for (NavPolygon& polygon : m_polygons) {
+        polygon.m_number = static_cast<uint16_t>(&polygon - m_polygons.begin()), polygon.m_mesh = this;
         const auto group = file.take<uint8_t>(), block = file.take<uint8_t>();
         polygon.m_is_narrow = file.flag();
         if (group != 0xFF || block != 0xFF) {

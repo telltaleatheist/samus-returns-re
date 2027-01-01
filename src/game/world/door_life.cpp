@@ -396,7 +396,6 @@ bool CDoorLifeComponent::unlock() {
     return true;
 }
 
-// Left out: the byte at the game object's +0xC61, with which nothing opens.
 HitResult CDoorLifeComponent::hit(Hit& hit) {
     if (m_cannot_be_hurt || m_not_hurt_for > 0 || !enabled()) return HitResult::kNothing;
     const CEntity* const shield = m_shield.get();

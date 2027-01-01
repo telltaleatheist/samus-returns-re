@@ -31,6 +31,7 @@ void step_cutscenes(float delta);              // 0x00120140
 void load_cutscenes_asked_for();               // 0x001496D4 for each text in +0x18AC, then the list is emptied
 void tell_renderer_of_pause(bool paused);      // the renderer's +0x23D; its +0x20C, the scene's speed, gets the one at 0x0070EBF8
 bool cutscene_is_playing();                    // the object at 0x0076F320: one with +0xF4 set, or a text at +0x04
+bool cutscene_counts_as_played();              // whether the time played goes on in the one that plays. 0x0059C40C and 0x0059CCC8
 void step_played_cutscene(float delta);        // 0x002EDC8C, once in the world's step, while one plays
 void count_time_played();                      // by the clock's time since the last step, a second at most. In 0x002513FC, 0x002729B4 and 0x002A68DC
 void set_motion_blur(float strength);          // 0x0013D93C, "MOTION_BLUR_LEVEL"

@@ -71,6 +71,7 @@ void make_menu_of_play(ObjectRef&) {}
 void tell_of_metroids() {}
 void take_away_menu_of_play(ObjectRef&) {}                       // its enter and leave alone do these five
 bool cutscene_is_playing() { return false; }
+bool cutscene_counts_as_played() { return false; }
 void step_played_cutscene(float) {}
 void call_59CD00() {}
 void count_time_played() {}                                      // after the calls too: tests/script/message_window.py

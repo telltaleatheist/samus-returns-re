@@ -4,7 +4,7 @@ the walls around its groups (0x1BBE5C, 0x1EBA78); those that no sub-area has get
 (0x188D74, 0x166038, 0x186844), and blocks change what they are (0x15D7AC). Blocks are looked for by where they are touched (0x5B4B04, 0x5B4980), someone heavy
 stands on them (0x2B3654), and time goes on at any speed (0x1218EC, 0x135480, 0x144F88), so that they come back if nothing is in the way (0x1D8160): shapes on the
 layers, and Samus as she hangs (0x1EB978, 0x1EB9D4, 0x5A9AD4). Each block has a polygon of the creatures' ways of its own, which it opens and closes
-(0x1E51BC). After each command everything the blocks hold is compared, and what they asked for.
+(0x1E51BC), and someone hears of each (0x1E51F4, 0x5414F4, 0x5415B0). After each command everything the blocks hold is compared, and what they asked for.
 
 The original's own are the manager (0x12195C), the space (0x178E5C, 0x1B44D4, 0x1D1EC0, 0x1D2248, 0x1BD84C) and the pool of what is seen (0x156990, 0x1E96A8,
 0x1D61E4, 0x1E9680). What is put in the test's place, so not covered: the scenery's groups (0x1D6224), which every third time aren't done yet; the effects and sounds
@@ -66,6 +66,15 @@ def seconds():
 HOOKED = {0x1BEDB4: lambda: allocate(arg(0)), 0x2FE4A0: lambda: 0, 0x30614C: lambda: 0, 0x15E808: lambda: 0, 0x179BBC: lambda: 0,
           0x1D6224: scenery, 0x180FC4: changed, 0x1BD4FC: seconds, 0x1A54A0: lambda: 0,
           0x1EB828: lambda: int(word(arg(0) + 0x80) == arg(1)), 0x1ED38C: lambda: int(arg(1) in tags)}
+HEARS = 0x6B7A44                                                # an AI's own function for it, which here only says so
+
+
+def hears():
+    lines.append(f"told of {arg(1)}")
+    return 0
+
+
+HOOKED[HEARS] = hears
 guest.CALLED.update(HOOKED)
 seek_in_file = guest.CALLED[0x1D1240]
 guest.CALLED[0x1C5428] = lambda: there.get("section", 0)
@@ -228,9 +237,18 @@ def original(data, commands):
     lines.clear()
     guest.load(data)
     call(0x14B6DC, SCENARIO, ID, BLOCKS)
+    mesh, number = room(0x94), 0
+    for join, at in (0x5415B0, 0x40), (0x5414F4, 0x80):      # who hears that one closes, and that one opens
+        put(mesh + at + 0xC, guest.ALLOCATOR)
+        put(hears := room(8), 1, HEARS)
+        call(join, mesh, hears)
+        call(join, mesh, hears)
     for group in groups():
         for block in range(word(group + 0x3C), word(group + 0x3C) + 0x50 * word(group + 0x38), 0x50):
-            put(block + 0x48, room(0x3C), 0x1E51BC)
+            number += 1
+            put(polygon := room(0x3C), number)
+            put(polygon + 0x34, mesh)
+            put(block + 0x48, polygon, 0x1E51BC)
     show()
     for command in commands:
         what, *rest = command

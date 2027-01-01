@@ -4,8 +4,8 @@
 turned on, begins and is turned off (0x25C318, 0x25C1AC, 0x255894). Numbers are NaN at times.
 
 Stood in for: which attack a creature chooses (0x256CC4: drawn; attack_choice compares it), the target (0x19E80C), a part by its name (0x1E9878), what a thing is (0x1EB828), the action's
-tags (0x1ED38C). Not run, as the original reads through null: a member that is gone, and choosing without a target. Not run, as ours leaves it out: the pause (+0x94), the switches (+0x84,
-and +0xC61 of the object at 0x76F320), another order (+0x80), the lists of the object at 0x76F238, and what a cutscene stops.
+tags (0x1ED38C). Not run, as the original reads through null: a member that is gone, and choosing without a target. Not run, as it lasts no step: +0xC61 of the object at 0x76F320. Not run, as ours leaves it out: the pause (+0x94), the switch +0x84,
+another order (+0x80), and what a cutscene stops.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os

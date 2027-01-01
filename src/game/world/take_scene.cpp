@@ -75,6 +75,15 @@ CAnimatedCameraCtrl* steered_by(const CCameraComponent& camera) {
 
 CastMember::~CastMember() { delete m_entity; }
 
+// FIX (A): without a main actor in an action the original reads through null.
+bool Take::counts_as_played() const {
+    if (m_can_be_skipped) return false;
+    const TakeActor* const first = main();
+    const CAnimationComponent* const animation = first && first->m_plays && first->m_plays->m_entity ? animation_of(*first->m_plays->m_entity) : nullptr;
+    const Action* const action = animation ? animation->action_in(kBody) : nullptr;
+    return !action || action->m04 != Action::kRepeats;
+}
+
 bool Take::someone_stands_for_player() const {
     return std::ranges::any_of(m_actors, [](const TakeActor& each) { return each.m_name == name_of_samus() || each.m_name == name_of_ball(); });
 }

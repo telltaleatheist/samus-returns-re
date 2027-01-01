@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "game/collision/plane.h"
+#include "game/world/animation_component.h"
 #include "game/world/character_movement.h"
 #include "game/world/enemy_movement_settings.h"
 #include "game/world/ground_walk.h"
@@ -23,7 +24,8 @@ class StepListener {
 };
 
 // vtable 0x006CD730. Left out: that the ground it stands on knows of it (+0x1F4, 0x002B9584).
-class CEnemyMovement : public CCharacterMovement {
+class CEnemyMovement : public CCharacterMovement,    // +0x00
+                       public ActionEndListener {    // +0x3CC
  public:
     using State = CCharClassEnemyMovement::State;
     static constexpr uint32_t k3dsSize = 0x3E4;
@@ -62,9 +64,11 @@ class CEnemyMovement : public CCharacterMovement {
     virtual void set_angles(Vector3& /*angles*/) {}                  // vtable +0x130, for how it moves. @ 0x002BCD3C
     virtual bool turns_as_it_moves() const { return false; }         // vtable +0x134. @ 0x002B9BA4
 
-    // The path of its AI is a new one: where on it it is. In the air without a line of it.
-    // Left out: with "Turn" in its action it looks once more at the end of that (0x002BAC8C). @ 0x002BB460
+    // The path of its AI is a new one: where on it it is. In the air without a line of it. With "Turn" in its action it looks once more at the end of that. @ 0x002BB460
     void take_path(const GroundPath& path);
+
+    // A block changed beside it: what it touches is the ground that is under it now, or nothing, and then it is in the air. @ 0x002B9820
+    void find_ground_again();
 
     ActionAsked action_to_show();                                    // as its state has it, vtable +0x1C of that
     virtual Vector2 looks_on_path() const;                           // to which side it means to go on. vtable +0x14C. @ 0x005A9248
@@ -98,7 +102,7 @@ class CEnemyMovement : public CCharacterMovement {
     float seconds_not_flying = 0;                    // +0x358
     bool looks_for_ground = true;                    // +0x35C, to follow
     bool shows_fall = true;                          // +0x35D, not since it began
-    // +0x360 not kept, 128 bytes: the four states but for the next, who hears of an action's end (+0x3CC), and +0x3DC, below
+    // +0x360 not kept, 128 bytes: the four states but for the next, itself as who hears of an action's end (+0x3CC), and +0x3DC, below
     StringId side_walk{""};                          // +0x3C0, how one that is seen from the side walks: its settings', from when it goes over to that
     bool pushed_by_electric_blow = false;            // +0x3DC, in this step: then it is pushed out of walls in two rounds at least
     const CCharClassEnemyMovement* its = nullptr;    // +0x3E0, its settings
@@ -117,6 +121,7 @@ class CEnemyMovement : public CCharacterMovement {
     void change_state(State to);                                     // @ 0x006A9920
     void change_state(const char* name);             // or by no known name nothing. In 0x002BC8A0 and 0x002B93FC
     void find_line(const GroundPath& path);                          // @ 0x002BB8B0
+    bool action_ended(const Action& ended) override;                 // that it turned round by. @ 0x002BAC8C
     void find_radius();                                              // for a walker without one. In 0x002B9BAC, 0x002BB8B0
     void step_on_path(float delta, CAIComponent& ai);                // vtable +0x140. @ 0x002B9BAC
     // Where the action for how it walks takes it on its path, and how it stands there. @ 0x002BBB34

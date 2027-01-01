@@ -78,10 +78,6 @@ file (`AddDamageSource`, [life.md](life.md)).
 - Only while all three are shut does it lose life, and only to a hit whose kinds have the Spazer Beam or the power bomb in them. The Spazer Beam fires three shots side by side (0x2CEB10), so it meets all three eyes at once. A power bomb shuts all three by itself.
 - The rest is as for a shield. In the first level it has 150 life. It counts none of the times that every life part has, nor those of a shield (`m_fTimeToStartDisolve` would never come).
 
-## What isn't ported
-
-**The game object's byte +0xC61**, with which no door opens (0x5A9960). It is set as a cutscene is asked for (0x162B08) and goes as that begins (0x182768), a step or so later. Left out.
-
 ## How it is checked
 
 `doors`: 700 doors with drawn lists, distances and shields, each through a row of hits, steps, resets, locks and turnings on and off; after each all that the part keeps, its answer and the actions it starts are compared. Stood in for: whether an action plays and its start (0x19E888, 0x1E1FF8, 0x1D846C, 0x351C10),

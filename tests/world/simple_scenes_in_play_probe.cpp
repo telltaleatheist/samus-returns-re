@@ -69,7 +69,8 @@ template <size_t kWhich> bool scene(uint32_t since) {
     constexpr Scene its = kScenes[kWhich];
     const std::string name = its.name;
     static uint32_t came = 0, began = 0, over = 0, seen_wrong = 0, darkest_at = 0;
-    static float energy = 0, missiles = 0, from = 0;
+    static float energy = 0, missiles = 0, from = 0, played = 0;
+    static bool counts = false;                       // it can't be skipped
     if (!came) {
         if (!since && !is_in(its.level)) g_game->ask_for_scenario(String("c10_samus"), String(its.level), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
         if (since < 5 || !is_in(its.level)) return false;
@@ -83,7 +84,7 @@ template <size_t kWhich> bool scene(uint32_t since) {
         if (since < came + 110) return false;
         energy = life().m_life, missiles = has("ITEM_WEAPON_MISSILE_CURRENT");
         check(script::call((std::string("CurrentScenario.") + its.function).c_str()) && g_cutscenes.plays() && actor(), name + ": it begins, and has its cast");
-        began = since;
+        began = since, played = g_game->m_time_played, counts = !g_cutscenes.take().m_can_be_skipped;
         return !actor();
     }
     const uint32_t now = since - began;
@@ -98,6 +99,9 @@ template <size_t kWhich> bool scene(uint32_t since) {
     }
     if (!over) {
         over = since;
+        const float went = g_game->m_time_played - played;
+        std::printf("  %s: the time played went on by %.2f seconds\n", its.name, double(went));
+        check(counts ? went > float(now) / 30 - 1 && went < float(now) / 30 + 1 : went < 0.1f, name + (counts ? ": it can't be skipped, and the time played goes on" : ": it can be skipped, and the time played stands still"));
         const Action* const does = animation_of(who())->action_in("FullBody");
         Matrix joint = scale_matrix(1, 1, 1);
         const bool has_joint = does && animation_of(who())->joint_in(0, does, StringId("C01_Master_SKN"), &joint);
@@ -181,4 +185,4 @@ void each_step() {}
 
 }  // namespace
 
-int main() { return play("simple-scenes-in-play", 4900, 1 + 6 * 7 + 1 + 4 + 6); }
+int main() { return play("simple-scenes-in-play", 4900, 1 + 6 * 8 + 1 + 4 + 6); }

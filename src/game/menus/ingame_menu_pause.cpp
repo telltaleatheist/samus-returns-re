@@ -301,7 +301,7 @@ bool tells_of_amiibo() { return !g_gifts_now || g_gifts_now().are_won; }
 bool title_has_amiibo() { return !g_gifts_now; }
 
 // Not while the game is paused, a cutscene plays or the picture fades, nor while she is dead or does what START may not break into. Left out: the tutorials' queue
-// (of the object at *0x0076F220), and a switch of the game's (+0xC61 of *0x0076F320).
+// (of the object at *0x0076F220).
 bool IngameMode::can_open_menu() const {
     if (is_paused() || transition_camera_is_there()) return false;
     const ScreenFade& fade = g_game->m_first_fade;

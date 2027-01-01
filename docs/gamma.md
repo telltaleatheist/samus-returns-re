@@ -45,6 +45,7 @@ Landing, taking off and one kind of climbing are attacks of its own, `LANDING`, 
 **While it touches her the ice doesn't thaw** (0x310578): that time stands still.
 
 **On the ground it chases her** (0x281FE8). It goes until its target is between 350 and 500 away, or as far as the attack wants that comes next, a little farther in than it must so that it doesn't start and stop, and stands there. Where it can't get to her it goes under or over her. If she jumps over it, it waits. While she hangs from something it counts her as within its reach 45 higher than others do (0x3EB270, 0x259580).
+Any block that breaks or comes back in the level, if it closes a part of the creatures' ways, has it find its path anew ([enemy-movement.md](enemy-movement.md)).
 
 **A wall on its way** (0x5ADA64) counts if it is 200, 300 or 400 high, to within 20, and upright; a drop at the end of its path the same way. It climbs up from 300 before the wall and down from 125 before the edge, to within 5, and goes there first (0x313124). `CLIMB` is for a wall that it can't climb, with Samus hanging on it.
 

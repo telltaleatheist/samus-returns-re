@@ -64,6 +64,8 @@ struct Take {
     void end();                                      // @ 0x0013FFB4
     bool skip();                                     // whether it is over then. @ 0x0059CAC0
     void pass();                                     // ours alone: its cast comes, plays to the end at once and goes, and nothing is seen of it
+    // The time played goes on in one that can't be skipped, but not while its main actor is in an action that repeats. 0x0059C40C, 0x0059CCC8
+    bool counts_as_played() const;
     void show_actor(const String& like, bool seen, bool animates_again);  // the main one is looked at last. @ 0x0059C930
     // Where the scene is heard from, between the camera and what it looks at. Inline in 0x001BAB74
     Vector3 ear_between(const Vector3& from, const Vector3& to);
@@ -88,7 +90,7 @@ struct Take {
     int32_t m_main = 0;                              // +0x100, by whose action it goes; a pointer in the original
     // +0x104 not kept, 4 bytes: its lights
     bool m_shows_level = true;                       // +0x108
-    bool m_can_be_skipped = false;                   // +0x109; 0x0059C40C asks
+    bool m_can_be_skipped = false;                   // +0x109. @ 0x0059C40C
     Vector3 m_at{0, 0, 0};                           // +0x10C, where the scene is
     bool m_effects_begin_off = false;                // +0x12C, of an actor that has played before
     bool m_has_file_colors = false;                  // +0x12D, their materials begin with their files' colors, and those that move from their first frame
@@ -120,6 +122,7 @@ struct Take {
     bool m_is_unseen = false;                        // ours alone: the camera stays out of it
 
  private:
+    const TakeActor* main() const { return const_cast<Take*>(this)->main(); }
     TakeActor* main() { return size_t(m_main) < m_actors.size() ? &m_actors[size_t(m_main)] : nullptr; }
     bool someone_stands_for_player() const;
     void cast_comes();                               // in 0x001BA3F4

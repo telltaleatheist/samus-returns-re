@@ -60,7 +60,10 @@ after it began to walk. Then its movement finds where on it it is, and keeps thi
   ground falls away; or the path's end.
 
 Past an outer corner (0x2B88A0, 0x2B99E8) it is on a **curve**: its place turns around the corner, from one line's normal to the next one's. One that stays upright (`bBipedMode`) has no curve, and is on the next line at once. If the
-path is made anew on a curve it stays on one when there still is an outer corner.
+path is made anew on a curve it stays on one when there still is an outer corner. Off a curve, and in an action with the tag "Turn", it finds its line once more as that action ends (0x2BAC8C).
+
+**A block that breaks or comes back** opens or closes a part of the creatures' [ways](ways.md). If the creature's path goes by that part, or if it is a Gamma, whose settings have it hear of all (+0xD8), its path is old (0x2BB3F8), and its AI makes it anew in its next step.
+At once its movement looks for the ground again (0x2B9820), no farther than 10 away: one that goes along the ground (`its->along_ground`) against the normal of its line, another one the way that its last ground was. Without any it is in the air, and falls.
 
 ## A step along the ground (0x2B7530, 0x2B9BAC, 0x2BBB34)
 
@@ -110,16 +113,15 @@ Or it hangs on another entity, so far from it (0x2B6E00), and goes where that on
 
 - That the ground knows of who stands on it (0x2B9584).
 - With +0x3DC it goes on in another direction once at least. Samus's electric blow sets it as it pushes ([melee.md](melee.md)), and it is over with the step.
-- While the action has the tag "Turn", a new path is looked at once more at the action's end (0x2BAC8C).
 
 ## Tests
 
-`enemy_contacts`: creatures of drawn boxes fly, fall and land among drawn boxes and circles, with a player about, step by step beside the original; and boxes that fall must lie on the floor at the end. Those that go along walls begin beside some: which one they take.
+`enemy_contacts`: creatures of drawn boxes fly, fall and land among drawn boxes and circles, with a player about, step by step beside the original; and boxes that fall must lie on the floor at the end. Those that go along walls begin beside some: which one they take. Now and then a part of the ways changes, and they look for their ground again.
 `side_steps`: creatures that are seen from the side are asked to go right, left and to stay, on drawn paths: which action they show, on which side they are then, and which way they look.
 
 `ground_walk`: creatures on made-up polygons and on drawn paths: the path made, the nearest line, the corners, past them and turned round, call by call. NaNs are drawn for places, ways and lengths.
 
-`ground_steps`: creatures of drawn boxes on drawn paths, step by step: forward and back around corners, turned round, kept on their path, and falling on to it. NaNs are drawn for the last step, but not on a curve, where the original's sine never ends with one.
+`ground_steps`: creatures of drawn boxes on drawn paths, step by step: forward and back around corners, turned round, kept on their path, and falling on to it. A part of the ways changes beside them, and their action ends after they were given a path. NaNs are drawn for the last step, but not on a curve, where the original's sine never ends with one.
 
 `dummy_movement`: the dummy with drawn places, speeds and settings, on another and by itself, all that it keeps bit by bit after each call. How its action carries it is drawn; `chute_leech_in_play` has it as it is.
 

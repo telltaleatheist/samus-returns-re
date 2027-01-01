@@ -64,6 +64,7 @@ void tell_renderer_of_pause(bool paused) {
     if (g_frame_drawing) g_frame_drawing->m_paused = paused, g_frame_drawing->m_speed = g_time_speed;
 }
 bool cutscene_is_playing() { return g_cutscenes.plays(); }
+bool cutscene_counts_as_played() { return g_cutscenes.take().counts_as_played(); }
 void step_played_cutscene(float delta) { g_cutscenes.step(delta); }
 void count_time_played() {
     const float passed = g_clock->elapsed_seconds();

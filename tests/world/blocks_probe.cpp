@@ -163,11 +163,16 @@ int main() {
             if (areas.size() && !sub_areas.read(areas, StringId("s0_Test"), nullptr)) return 1;
             std::istringstream lines(std::string(commands.begin(), commands.end()));
             std::vector<std::unique_ptr<NavPolygon>> ways;
+            NavMesh mesh;
+            struct : NavListener {
+                void polygon_changed(uint16_t number) override { add("told of %u\n", number); }
+            } hears;
+            mesh.listen(hears), mesh.listen(hears);      // once is enough
             if (all.read(file)) {
                 for (const auto& group : all.m_groups)
                     for (Block& block : group->m_blocks) {
                         block.m_fills = ways.emplace_back(std::make_unique<NavPolygon>()).get();
-                        block.m_fills->m_open = false;
+                        block.m_fills->m_open = false, block.m_fills->m_mesh = &mesh, block.m_fills->m_number = static_cast<uint16_t>(ways.size());
                     }
                 show(all);
                 std::string line, what, name, staying;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What stops a creature in the air, ours (src/game/world/enemy_movement.h) against the original's: whole steps (0x2B7530, 0x2BACF0, 0x2BA2B0 and all they call, as in `enemy_movement`)
 with the mover's two goes, against the player and against the level (0x2B80C4, 0x5B4F3C, 0x5A9960), what it does with each contact and each round (0x2B705C, 0x2BC08C, 0x2B9584), where
-it may not go (0x2BA748, with what its navigation's standing mode says: 0x3FC2E0), that it turns round (0x2BC504, 0x25B61C), what it shows where it is stopped (0x2B8050), and the shape of the point that made it (0x38AC48). Creatures of drawn
+it may not go (0x2BA748, with what its navigation's standing mode says: 0x3FC2E0), that it turns round (0x2BC504, 0x25B61C), what it shows where it is stopped (0x2B8050), and the shape of the point that made it (0x38AC48), and that it looks for its ground again as a block changes (0x2BB3F8, 0x2B9820). Creatures of drawn
 boxes fly, fall and land among drawn boxes and circles, with a player about. All that ours keeps is compared after each step, bit by bit. Then boxes fall on a floor: none is under it afterwards.
 And those that walk on walls begin among such boxes and circles: which one they stand on then, and how (0x2BC998 with 0x2B71E4, 0x1F2B28, 0x5A9138).
 
@@ -30,6 +30,7 @@ guest.CALLED |= {0x1D1534: lambda: 1, 0x1ED054: lambda: 0}      # a file has col
 for each in (0x203F64, 0x1D1534, 0x1ED054, 0x1C5428):           # the last is the level's again
     guest.HOOKS[each] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
 STEP = bits(1 / 30)
+LOOKED = ("looked for its ground again, and is in the air now", "looked for its ground again, and there is some")
 
 
 def at_touch(*_):
@@ -149,6 +150,16 @@ class Original(alone.Original):
             uc.mem_write(m + 0x3DC, bytes([given[0]]))
             found["pushed by an electric blow"] += given[0]
             return [f"electric {was}"]
+        elif what == "changes":                                 # a block opens or closes that polygon of the level's, and whether its AI hears of all
+            uc.mem_write(self.ai_settings + 0xD8, bytes([given[0]]))
+            guest.put(self.ai + 8, e)
+            was, air = byte(self.ai + 0x880), byte(m + 0x81)
+            uc.mem_write(self.ai + 0x880, b"\0")
+            guest.call(0x2BB3F8, self.ai, given[1], given[1] & 1)
+            if byte(self.ai + 0x880):
+                found["looked for its ground again" + (", and is in the air now" if byte(m + 0x81) > air else ", and there is some" if word(m + 0xA0) else "")] += 1
+            uc.mem_write(self.ai + 0x880, bytes([was | byte(self.ai + 0x880)]))
+            return said + list(self.state())
         elif what == "on_walls":
             guest.put(e + 0x16C, self.ai)
             uc.mem_write(self.ai_settings + 0x99, b"\2")
@@ -240,6 +251,8 @@ def requests(rng):
                 yield "motion", bits(math.cos(turned)), bits(math.sin(turned)), *(bits(u(-9, 9)) for _ in range(2)), 0
             if rng.random() < 0.4:
                 yield "electric", a((0, 1, 1))
+            if rng.random() < 0.15:
+                yield "changes", a((0, 1, 1, 1)), 7
             yield "step", a((STEP, STEP, STEP, bits(1 / 60), bits(0.05), 0))
 
 
@@ -313,9 +326,9 @@ def main():
         if not byte(theirs.its + 0x1B0) or not -0.01 < height < 1:
             raise SystemExit(f"one that fell isn't on the floor: {height}")
         found["landed"] += 1
-    if min(found[each] for each in ("on the ground", "stopped", "contacts with her", "contacts with the point's edge", "on a circle", "turns", "heard of a contact", "heard of a wall", "pushed by an electric blow", *PLACES.values())) < 20:
+    if min(found[each] for each in ("on the ground", "stopped", "contacts with her", "contacts with the point's edge", "on a circle", "turns", "heard of a contact", "heard of a wall", "pushed by an electric blow", *LOOKED, *PLACES.values())) < 20:
         raise SystemExit(f"hardly any of something: {found}")
-    print(f"{count} requests alike: " + ", ".join(f"{found[each]} {each}" for each in ("steps", "on the ground", "stopped", "contacts with her", "contacts with the point's edge", "on a circle", "turns", "heard of a contact", "heard of a wall", "pushed by an electric blow", *PLACES.values(), "landed")))
+    print(f"{count} requests alike: " + ", ".join(f"{found[each]} {each}" for each in ("steps", "on the ground", "stopped", "contacts with her", "contacts with the point's edge", "on a circle", "turns", "heard of a contact", "heard of a wall", "pushed by an electric blow", *LOOKED, *PLACES.values(), "landed")))
 
 
 if __name__ == "__main__":

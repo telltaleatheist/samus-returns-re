@@ -110,6 +110,7 @@ void CCharClassGammaAIComponent::declare(Declare<CCharClassGammaAIComponent>& d)
 void CCharClassGammaAIComponent::set_defaults() {
     CCharClassBaseAlphaAIComponent::set_defaults();
     m_follows = Follows::kGround;
+    m_hears_all_blocks = true;
     m_reaches_hanging = 45.0f;
 }
 

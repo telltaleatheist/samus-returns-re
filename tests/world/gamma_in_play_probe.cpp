@@ -10,6 +10,7 @@
 #include "game/camera/animated_camera.h"
 #include "game/menus/ingame_menu.h"
 #include "game/world/action_tags.h"
+#include "game/world/blocks.h"
 #include "game/world/death_scene.h"
 #include "game/world/dna_taking.h"
 #include "game/world/inventory_component.h"
@@ -42,6 +43,19 @@ const char* death_camera() {
 StringId its_class;
 std::string camera_shown;
 bool dna_came = false, early = false;
+
+bool stands(const Gamma& it) { return !it.moves->in_air && it.moves->kept_touch.m_collider && it.ai->m_path.lines() && !it.ai->m_path_is_old; }
+
+// The farthest from it, as a Gamma hears of any that had closed a part of the creatures' ways.
+void a_block_breaks(const Gamma& it) {
+    Block* its = nullptr;
+    for (const auto& group : g_level_blocks->m_groups)
+        for (Block& each : group->m_blocks)
+            if (each.m_fills && !each.m_fills->m_open && (!its || std::fabs(each.m_at.x - it.at().x) > std::fabs(its->m_at.x - it.at().x))) its = &each;
+    if (!its) return check(false, "there is a block that closes a part of the creatures' ways");
+    g_level_blocks->set_state(*its, BlockState::kBroken, true);
+    check(its->m_fills->m_open && it.ai->m_path_is_old && !it.moves->in_air && it.moves->kept_touch.m_collider, "as a block breaks that had closed a part of the creatures' ways, its path is old, and it still stands");
+}
 
 int drawn_before = 0;                                // so many random numbers are drawn before the fight, which makes it another one
 
@@ -94,10 +108,13 @@ const Part kParts[] = {
     }},
     {"it chases her", 900, [](uint32_t since) {
         const Gamma it = gamma();
+        static int block = 0;                        // one breaks as it walks, 1: in the step before this one
+        if (block == 1) block = 2, check(!it.ai->m_path_is_old && it.ai->m_path.lines() && !it.moves->in_air, "in the next step it has a new one");
+        if (!block && plays_action(*it.own, "walk") && stands(it)) block = 1, a_block_breaks(it);
         if (since % 60 == 0) save("gamma_chases_" + std::to_string(since));
         const float far = std::fabs(it.at().x - her().place.place().x);
         if (it.moves->is_flying()) return check(false, "it comes near her on the ground"), true;
-        if (far > 520) return false;
+        if (far > 520 || block != 2) return false;
         std::printf("  it is at %.0f %.0f, %.0f from her\n", double(it.at().x), double(it.at().y), double(far));
         check(true, "it comes near her on the ground");
         return true;
@@ -180,5 +197,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** arguments) {
     drawn_before = count > 1 ? std::atoi(arguments[1]) : 0;
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(5400, 28);
+    return play(5400, 30);
 }

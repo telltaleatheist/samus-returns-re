@@ -13,8 +13,7 @@ namespace msr::game {
 
 void IngameMode::step(float delta) {
     script::make_delayed_calls(delta, is_paused());
-    // Left out: a cutscene that this goes on in (0x0059C40C, 0x0059CCC8).
-    if (const auto* const menu = static_cast<const CIngameMenu*>(m_menu.get()); menu && !menu->m_message.m_is_open && menu->m_state == CIngameMenu::kPlay && !cutscene_is_playing()) count_time_played();
+    if (const auto* const menu = static_cast<const CIngameMenu*>(m_menu.get()); menu && !menu->m_message.m_is_open && menu->m_state == CIngameMenu::kPlay && (!cutscene_is_playing() || cutscene_counts_as_played())) count_time_played();
     if (is_paused()) return;
     if (m_end < 2) {                                               // then the world stands still
         step_attack_turns(delta);

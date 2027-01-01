@@ -4,8 +4,9 @@
 it turns to who plays (0x2BC69C, 0x2BABA8, and how one that is seen from the side stands then, 0x5B31E8), and before it has a path (0x2BBE28 with all that `enemy_contacts` has), where it may not go past the path's ends (0x2B9730, 0x5A2B78, 0x5A16A0). Creatures of drawn boxes among drawn boxes, on drawn paths of
 long and short lines, closed and open, on two legs or not. All that ours keeps is compared after each call, bit by bit.
 
-Stood in for: what `enemy_contacts` names. That one whose action has the
-tag "Turn" listens to its end (0x3519B4) isn't in ours.
+As a block changes a polygon that its path goes by it looks for its ground again (0x2BB3F8, 0x2B9820), and one that is given a path as it turns round looks for its line once more at the action's end (0x2BAC8C).
+
+Stood in for: what `enemy_contacts` names, and the list of those who hear of an action's end (0x3519B4, 0x353148).
 Not in it: one that is seen from the side (0x5B30E8, 0x371FBC), which `side_steps` has.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
@@ -20,7 +21,8 @@ import enemy_contacts as contacts  # noqa: E402
 from enemy_contacts import bits, box, byte, file_of, found, guest, has, poke, room, said, uc, word  # noqa: E402
 
 guest.CALLED[0x1BBCD4] = lambda: int(guest.said(guest.arg(2)) in theirs.actions)
-guest.CALLED[0x3519B4] = lambda: 0
+guest.CALLED[0x3519B4] = lambda: theirs.listen(1)
+guest.CALLED[0x353148] = lambda: theirs.listen(0)
 
 
 def ordered():
@@ -33,7 +35,8 @@ def ordered():
 
 guest.CALLED[0x1E2360] = ordered
 guest.HOOKS[0x1E2360] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x1E2360, end=0x1E2360)
-guest.HOOKS[0x3519B4] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x3519B4, end=0x3519B4)
+for each in (0x3519B4, 0x353148):
+    guest.HOOKS[each] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
 AT = {0x2B9BAC: "steps on the path", 0x2BBE28: "steps to the ground", 0x2B7888: "off a curve", 0x2B7AA0: "at an outer corner", 0x2B7A04: "at an inner corner", 0x2B7AFC: "straight on", 0x2B7B88: "at the end",
       0x2B7ADC: "on around the corner", 0x2B9300: "turned", 0x2B97AC: "kept on its path", 0x2BC69C: "turned to her", 0x5A9138: "stands as the ground does", 0x3B0CF8: "forward", 0x3B0E0C: "back"}
 for each in AT:
@@ -43,7 +46,11 @@ NAMES = ("rest", "walk", "back", "walkinit", "backinit", "walkend", "backend")
 
 
 class Original(contacts.Original):
-    actions = ()
+    actions, listens = (), 0
+
+    def listen(self, on):
+        self.listens = on
+        return 0
 
     def begin(self):
         super().begin()
@@ -56,8 +63,9 @@ class Original(contacts.Original):
         if what == "new":
             super().do(what, *given)
             guest.put(self.ai + 0x1B8, bits(-1.0))
+            self.listens = 0
             return list(self.state())
-        if what not in ("walks", "path", "take_path", "along", "faces"):
+        if what not in ("walks", "path", "take_path", "along", "faces", "by", "action_ends"):
             return super().do(what, *given)
         said.clear()
         m, ai, s = self.its, self.ai, self.settings
@@ -79,6 +87,14 @@ class Original(contacts.Original):
                 guest.put(at + 6 * i, *points[i:i + 2], 1)
             guest.put(ai + 0x7C, at := room(4 * count + 4), count, count)
             guest.put(at, *rest[:count])
+        elif what == "by":
+            guest.put(ai + 0x94, given[0])
+            uc.mem_write(ai + 0x98, b"".join(each.to_bytes(2, "little") for each in given[1:]))
+        elif what == "action_ends":
+            said.append(f"told {self.listens}")
+            found["looked for its line again"] += self.listens
+            if self.listens:
+                guest.call(0x2BAC8C, m)
         elif what == "along":
             back, left, gone, side, keeps, angle = given
             uc.mem_write(m + 0x2E8, bytes([back]))
@@ -171,6 +187,8 @@ def requests(rng):
             points = points[:1]
         count = len(points) if closed else len(points) - 1
         yield ("path", closed, count, *(bits(math.dist(points[i], points[(i + 1) % len(points)])) for i in range(count)), len(points), *(bits(each) for at in points for each in at))
+        polygons = [rng.randrange(9) for _ in range(rng.randrange(4))]
+        yield "by", len(polygons), *polygons
         i = rng.randrange(max(count, 1))
         one, other = points[i], points[(i + 1) % len(points)]
         share, off = u(0, 1), u(0, 40)
@@ -194,8 +212,14 @@ def requests(rng):
             if rng.random() < 0.15 and not odd:
                 yield "faces", bits(x + u(-300, 300)), bits(y + u(-300, 300))
             if rng.random() < 0.1:
+                yield ("action_ends",)
                 yield contacts.there(*dict.fromkeys(tag for tag in tags + [a(walks), "Has_A_Turn"] if rng.random() < 0.7))
+            if rng.random() < 0.1 and not odd:
+                yield "changes", 0, rng.randrange(9)
             yield "step", contacts.STEP if rng.random() < 0.9 else a((0, bits(1 / 60), bits(0.05)))
+        if turn < 3:                                             # and by the floor, or a little above it
+            yield poke(u(-400, 300), -300 + high / 2 + u(-high / 4, 12), air=a((0, 0, 1)))
+            yield "changes", 1, 0
 
 
 def narrow_room():
@@ -250,7 +274,7 @@ def main():
         while (its := ours.stdout.readline()) != ".\n":
             if not its:
                 raise SystemExit("ours ended in the narrow room")
-    cases = (*AT.values(), "moved on a curve", *("plays " + each for each in (*NAMES, "other", "turn180")))
+    cases = (*AT.values(), "moved on a curve", "looked for its line again", *contacts.LOOKED, *("plays " + each for each in (*NAMES, "other", "turn180")))
     print(f"{count} requests alike: " + ", ".join(f"{found[each]} {each}" for each in cases))
     if min(found[each] for each in cases) < 40:
         raise SystemExit("hardly any of something")

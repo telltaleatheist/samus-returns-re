@@ -110,6 +110,7 @@ class CCharClassAIComponent : public CCharClassComponent {
     StringId m_crazy_end_action{"crazyend"};         // +0xC8
     ElectrifiedReaction m_electrified_reaction = ElectrifiedReaction::kPush;   // +0xCC
     StringId m_electrified_end_action{"electrifiedpushend"};                   // +0xD4
+    bool m_hears_all_blocks = false;                 // +0xD8, its path is made anew when any block changes its polygon; no name in the file, and one class turns it on
     StringId m_crazy_node{""};                       // +0xDC
     Vector3 m_crazy_place{0, 0, 0};                  // +0xE0
     Vector3 m_crazy_angles{0, 0, 0};                 // +0xEC
@@ -145,7 +146,8 @@ class CCharClassBehaviorTreeAIComponent : public CCharClassAIComponent {
 };
 
 // vtable 0x006CC11C
-class CAIComponent : public CComponent {
+class CAIComponent : public CComponent,        // +0x00
+                     public NavListener {      // +0x800, there a second at +0x808: one for what opens, one for what closes
  public:
     static CClass s_class;   // @ 0x0079A674
     static void declare(Declare<CAIComponent>& d);                   // @ 0x00256D28
@@ -181,6 +183,9 @@ class CAIComponent : public CComponent {
     // The path along the ground where it stands, and its movement onto that. Without one the path stays old. vtable +0x10C.
     // Left out: along the edges of polygons for one that keeps to the ground (0x00259DC0), which none asks for. @ 0x002590FC
     virtual void find_path_along_ground();
+
+    // A block closed or opened a polygon of the level's: one that its path goes by, or any for some, makes that path old, and it looks for its ground again. @ 0x002BB3F8
+    void polygon_changed(uint16_t number) override;
 
     // What it stands on: its movement's, or null without one. vtable +0x114. @ 0x005A303C
     virtual const Touch* ground_touch() const;

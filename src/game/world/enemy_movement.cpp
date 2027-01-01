@@ -56,7 +56,7 @@ Vector3 direction(const Vector3& way) {
     return scaled(way, canonical(1.0f / canonical(std::sqrt(dot(way, way)) + kHardly)));
 }
 
-// The player, if anything can hurt her. Left out: the byte at the game object's +0xC61, with which nothing can. In 0x002B80C4, 0x002BA748
+// The player, if anything can hurt her. In 0x002B80C4, 0x002BA748
 CEntity* player_to_hurt() {
     CEntity* const player = game_entities().m_player.get();
     const CLifeComponent* const life = player ? life_of(*player) : nullptr;
@@ -123,6 +123,23 @@ void CEnemyMovement::stand_on_wall() {
     if (!keeps_its_angles()) entity->face(angles_on_path());
 }
 
+// FIX (A): without settings, or in no level, the original reads through null.
+void CEnemyMovement::find_ground_again() {
+    constexpr float kReach = 10.0f;                      // from 0x002B99D4
+    Vector3 down{0, -1, 0};
+    if (its && its->along_ground) down = {-walk.m_normal.x, -walk.m_normal.y, 0};
+    else if (ground.m_collider) down = ground.m_contact.m_toward;
+    Touch under;
+    const Collider* const own = usual_collider();
+    if (own && g_level_shapes && find_ground(g_level_shapes->m_space, m1C8, *own, entity->place.place(), {down, kReach, std::numeric_limits<float>::max(), 0, 1.0f}, nullptr, &under)) {
+        keep_touch(under);
+        walk.m_at = plane::xy(under.m_contact.m_at);
+        return;
+    }
+    keep_touch({});
+    if (!in_air) in_air = true, air_changed();
+}
+
 void CEnemyMovement::renew() {
     CCharacterMovement::renew();
     speed = {0, 0, 0};
@@ -152,8 +169,19 @@ void CEnemyMovement::go_over_to(State to) {
 
 void CEnemyMovement::take_path(const GroundPath& path) {
     looks_for_ground = shows_fall = true;
-    if (!walk.m_on_curve || !walk.stay_on_curve(path, plane::xy(entity->place.place()), its->on_two_legs)) return find_line(path);
-    way = {0, 0, 0};
+    if (!walk.m_on_curve) {
+        if (CAnimationComponent* const animation = animation_of(*entity); animation && action_has(*entity, "Turn")) animation->listen(*this);
+    } else if (walk.stay_on_curve(path, plane::xy(entity->place.place()), its->on_two_legs)) {
+        way = {0, 0, 0};
+        return;
+    }
+    find_line(path);
+}
+
+bool CEnemyMovement::action_ended(const Action&) {
+    if (CAnimationComponent* const animation = animation_of(*entity)) animation->stop_listening(*this);
+    if (const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI))) find_line(ai->m_path);
+    return true;
 }
 
 // FIX (A): a collider without a shape the original reads through null.

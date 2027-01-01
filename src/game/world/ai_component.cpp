@@ -260,6 +260,7 @@ CEntity* target_of(const CEntity& entity) {
 
 CAIComponent::~CAIComponent() {
     delete m_states;
+    if (g_nav_mesh) g_nav_mesh->stop_listening(*this);
     if (m_uses_electric_ground) shared_effects().m_electric_ground.drop();
 }
 
@@ -285,8 +286,8 @@ void CAIComponent::came_from_point() {
 }
 
 // Left out: "PreBeginPlay" and "ConfigureEnemyDef" of its script (0x00203D84).
-// Left out: that its links at +0x800 and +0x808 go into the lists of the object at *0x0076F238.
 void CAIComponent::turned_on() {
+    if (g_nav_mesh) g_nav_mesh->listen(*this);
     if (m_own && !m_own->m_waits_for_turn) return;
     attack_turns().join(*entity);
     attack_turns().choose();
@@ -477,6 +478,13 @@ bool CAIComponent::is_inside_spawn_shape(const CEntity& who, bool whole) const {
     return !whole || (its && !shapes_touch(*area, *its, kOutlinesOnly));
 }
 
+// FIX (A): without settings or a movement the original reads through null.
+void CAIComponent::polygon_changed(uint16_t number) {
+    if (!m_own || (!m_own->m_hears_all_blocks && std::ranges::find(m_path.m_polygons, number) == m_path.m_polygons.end())) return;
+    m_path_is_old = true;
+    if (auto* const movement = dynamic_cast<CEnemyMovement*>(entity->way(Way::kEnemyMovement))) movement->find_ground_again();
+}
+
 // FIX (A): without settings, or a file of the level's polygons, the original reads through null.
 void CAIComponent::find_path_along_ground() {
     using Follows = CCharClassAIComponent::Follows;
@@ -609,6 +617,7 @@ void CAIComponent::put_away() { electrify(0); }
 
 void CAIComponent::turned_off() {
     attack_turns().leave(*entity);
+    if (g_nav_mesh) g_nav_mesh->stop_listening(*this);
     if (CAINavigationComponent* const navigation = navigation_of(*entity)) {
         NavigationOrder stand;
         stand.kind = NavigationOrder::Kind::kStand;
