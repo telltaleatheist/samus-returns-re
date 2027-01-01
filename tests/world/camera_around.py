@@ -63,7 +63,7 @@ def creature():
 
 
 def show():
-    OUT[:] = [line for line in OUT if not line.startswith("heard ")]   # what actions.py compares
+    OUT[:] = [line for line in OUT if not line.startswith("heard ") and line != "quiet"]   # what actions.py compares
     camera_files.show()
     if "part" not in at:
         return
