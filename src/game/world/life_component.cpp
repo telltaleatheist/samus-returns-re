@@ -48,12 +48,15 @@ void CLifeComponent::declare(Declare<CLifeComponent>& d) {
     d.function<&C::set_not_hurt_for>("SetInvulnerableFor");
 }
 
-// Left out: with an AI part whose +0x814 is set the file's number doesn't count.
+// Of a creature whose AI has its settings the file's number doesn't count.
 void CLifeComponent::set_params(MemoryStream& given) {
     CComponent::set_params(given);
-    float most = -1.0f;
-    given.read(&most, sizeof most);
-    set_most(most);
+    const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
+    if (!ai || !ai->m_own) {
+        float most = -1.0f;
+        given.read(&most, sizeof most);
+        set_most(most);
+    }
     set_life(m_most, true);
     m_state = State::kAlive;
     m_alive_for = m_dead_for = 0;

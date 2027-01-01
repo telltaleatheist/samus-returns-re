@@ -16,6 +16,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "no_actions.h"
+#include "game/world/ai_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
@@ -142,7 +143,13 @@ int main() {
             MemoryStream given;
             const float most = real();
             given.write(&most, 4);
+            const uint32_t how = next();             // it has an AI part, and that has its settings
+            CAIComponent ai;
+            const CCharClassAIComponent its;
+            ai.m_own = how > 1 ? &its : nullptr;
+            entity.ways[size_t(Way::kAI)] = how ? &ai : nullptr;
             part->set_params(given);
+            entity.ways[size_t(Way::kAI)] = nullptr;
         } else if (what == "lets") {
             std::printf("answers %d\n", int(part->lets_through(next(), nullptr)));
         } else if (what == "event") {                             // its kind; for both arguments: 2 for none, or what it says

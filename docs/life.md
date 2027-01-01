@@ -124,7 +124,6 @@ hazard, nor where it is hot unless she has the Varia Suit ([gift-bags.md](gift-b
 
 - **Of the enemies:** that a boss flashes its own way (0x2E7228); what its ice, its target part and who holds it answer; the sparks of a hit, the effects and sounds of a death, and a blood of its own (its effects part's +0x5C); that nobody aims at the dead (0x180B24).
 
-- That an AI part can say that the file's life doesn't count (its +0x814).
 - What the gun hears of a hit (`show_hit_on`, 0x548ABC).
 
 ## How it is checked

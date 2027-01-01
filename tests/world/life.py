@@ -144,7 +144,11 @@ class Original:
         elif what in ("renew", "level"):
             self.slot({"renew": 0x34, "level": 0x50}[what])
         elif what == "params":
+            guest.put(self.entity + 0x16C, ai := room(0x820) if given[1] else 0)
+            if ai:
+                guest.put(ai + 0x814, room(4) if given[1] > 1 else 0)
             self.slot(0x20, self.stream(struct.pack("<I", given[0])))
+            guest.put(self.entity + 0x16C, 0)
         elif what == "lets":
             answers = self.slot(0x90, 0, given[0], 0)
         elif what == "event":
@@ -217,8 +221,10 @@ def requests(rng, item):
         yield "function", "AddDamageSource", 1, a(WEAPONS).encode() + b"\0"
     for _ in range(4):
         what = a(("life", "most", "die", "lose_to", "lose_to", "lose_to", "step", "step", "gain_part", "lose", "lose_part", "renew", "level", "params", "lets", "event", "call", "call", "function"))
-        if what in ("life", "most", "lose_to", "lose", "params"):
+        if what in ("life", "most", "lose_to", "lose"):
             yield what, a(LIVES)
+        elif what == "params":
+            yield what, a(LIVES), rng.randrange(3)
         elif what in ("gain_part", "lose_part"):
             yield what, a((bits(0.25), bits(0.1), bits(1), bits(-1), 0, NAN))
         elif what == "step":
