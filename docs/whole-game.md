@@ -9,7 +9,42 @@ From "New game" at the title to the credits and back to the title, by a gamepad'
 - **In 54 pieces**, 624,340 steps together. Each after the first begins at the title with "Continue", goes on from the save that the piece before it left, and ends at a save station; the last one ends at the title. So the game was left and begun again 53 times. The number 49 isn't used.
 - **The buttons are known, step by step.** Every piece was played once more from its save with the same buttons, and ended with the same items, energy and time. In piece 3 only the order of the gift bags differed, which is drawn by chance. Piece 14 ended 32 steps earlier than first noted, and has done so each time since.
 - **A program looked for the way.** It tried steps, jumps and fights from kept moments of the game and went on from those that went well. In the long fights simple rules chose the buttons. What was lost in the search isn't in the pieces, so they say **nothing about how hard the game is for a person**.
-- **The program changed meanwhile.** The pieces were played on four states of it: 1 to 29, 30 to 42, 43 to 50 and 51 to 55. An older piece may end differently on a newer state.
+- **The program changed meanwhile.** The pieces were played on four states of it: 1 to 29, 30 to 42, 43 to 50 and 51 to 55. On a newer state an older piece ends differently; see [below](#on-one-version).
+
+## On one version
+
+Played again on 2027-01-01, each piece from the save it began with then, all on one state of the program (8d81d1df).
+
+**With the known buttons alone** no piece ends exactly as noted, and that is no fault. The buttons were found step by step, so the first creature that walks elsewhere spoils them. All 54 ran to their last button: none stopped or crashed, nobody fell out of a level, and memory stayed at 0.12 GB. On the older states the same buttons still end as noted, in 52 of 54 pieces. What makes the difference:
+
+- **New sounds draw a number.** The cries of hurt creatures, an Alpha's and the laser of the free aim choose among several files by chance, as in the original. All later luck is another one then.
+- **The ball's camera** shows other things than before, so creatures wake at other steps.
+- **The platform of a save station** is down at once after "Continue", 14 units, as the original has it ([smart-objects.md](smart-objects.md)).
+- **The Queen's mouth:** once Samus has struck back a bite, the Grapple Beam is in her hand at once, as in the original ([grapple-beam.md](grapple-beam.md)). So the pull begins 17 steps earlier. With only that taken back, the fight goes on as noted for 892 steps more.
+
+**By what she sees** the start and every turning point were won again. A program goes the known way from one quiet moment to the next. Where a creature stands elsewhere it waits, shoots it, or looks for the way anew. It fights the Metroids by where they are and not by the step.
+
+| piece | what | first step that differs | won by | energy at the end |
+|---|---|---|---|---|
+| 1 | the surface, the first Alpha, Area 1 and its seal | 1,859 | sight | 179 of 199 |
+| 13 | the seal of Area 2 | 1,541 | sight | 146 of 199 |
+| 23 | the seal of Area 3 | 3,589 | sight | 110 of 199 |
+| 25 | the first seal of Area 4, an energy tank | 1,878 | sight | 112 of 299 |
+| 26 | the Diggernaut's chase, the Space Jump | 3,780 | sight | 48 of 299 |
+| 29 | a Gamma, the second seal of Area 4 | 2,205 | sight | 95 of 299 |
+| 38 | the seal of Area 6 | 3,429 | sight | 54 of 299 |
+| 41 | the first Omega, both seals of Area 7 | 1,402 | sight | 299 of 299 |
+| 43 | the Diggernaut, the Power Bomb | 2,027 | sight | 299 of 299 |
+| 48 | the seal of Area 9, down to Area 10 | 1,593 | sight | 296 of 299 |
+| 53 | the Queen, the Baby | 3,907 | the known buttons and rules | 299 of 299 |
+| 54 | the way to the surface | 2,651 | sight | 299 of 299 |
+| 55 | Ridley, the credits, the title | 2,621 | the known buttons and rules | 249 of 299 |
+
+Piece 26 is the one with the four moheeks on the way. A still picture of every thousandth step of these pieces was looked through: no black part, no creature missing, no camera left behind. The few dark ones are doors and cuts between scenes.
+
+Two sounds are asked for that the cartridge doesn't have, the third cry of a hurt Ramulken and the third voice of a Glowfly (`ramulken_pain_03`, `glowfly_voice_03`). The creatures' own scripts name them, and the first two of each are there.
+
+The other 41 pieces were not won again on this version.
 
 ## What she had, and when
 
@@ -78,6 +113,6 @@ They were won by playing (`play`), one for every half hour: nine in the whole ga
 ## Not checked
 
 - A person's hands on a real controller, and how hard it is.
-- The whole game with one and the same state of the program.
+- The whole game with one and the same state of the program: 13 of the 54 pieces were won again on one.
 - A hundred percent, and the corners that this way leaves out.
 - Hard Mode and Fusion Mode.
