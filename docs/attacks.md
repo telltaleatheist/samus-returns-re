@@ -471,7 +471,6 @@ While a Metroid drains her she strikes nobody ([larva.md](larva.md)).
 - That a wall ends the charge of a moto, or a stronger one, that doesn't keep to its path (in 0x5A9018).
 - Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; that a script (0x23E20C) and a cutscene (0x1BA3F4) have all choose; and that a creature gives up its turn when its preset changes (0x257F68, 0x2570F0).
 - That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that, and none of the Diggernaut's has it. Three bosses put their attacks in an order of their own ([omega.md](omega.md), [diggernaut.md](diggernaut.md), [queen.md](queen.md)).
-- In 0x5E19D4: that "Ignore Attack" may end with the action (in 0x5E2D70).
 - In 0x5B9784: planes that the target must be in front of (+0x8C) and room behind (+0x48, 0x5DE3A4).
 - Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).

@@ -20231,7 +20231,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E28E4	4			461	enemies	high	class 00786DAC: vtable	src/game/world/hornoad_stronger_ai.h	hornoad_spit stronger_in_play	005E28E8
 005E28E8	84	4		140	enemies	high	class 0077B898: vtable	src/game/world/attack.cpp CAttack::pause_after	attack_choice	
 005E293C	1076	16		140	enemies	high	file 140: between 005E28E8 and 005E2F04	src/game/world/attack.cpp CAttack::place_on_path	tsumuri_trail tsumuri_in_play ramulkens ramulken_in_play	
-005E2D70	252	8		140	enemies	high	file 140: between 005E28E8 and 005E2F04			
+005E2D70	252	8		140	enemies	high	file 140: between 005E28E8 and 005E2F04	src/game/world/attack.cpp action_keeps_from_attack	attack_choice	
 005E2E6C	24	4		140	enemies	high	file 140: between 005E28E8 and 005E2F04	src/game/world/attack.cpp CAttack::name	attack_choice	
 005E2E84	128	4		140	enemies	high	file 140: between 005E28E8 and 005E2F04	src/game/world/attack.cpp CAttack::preset	attack_choice	
 005E2F04	12	4	returns constant	140	enemies	high	class 0077B898: vtable			

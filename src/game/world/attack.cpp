@@ -7,6 +7,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
+#include "game/world/animation_component.h"
 #include "game/world/attack_settings.h"
 #include "game/world/ball_movement.h"
 #include "game/world/boss_ai.h"
@@ -56,10 +57,21 @@ void CAttack::distances(int32_t number, float* least, float* most) const {
 
 StringId CAttack::action(CEntity& own) const { return m_its ? m_its->action(own) : StringId(""); }
 
+// Its action has "Ignore Attack", which may say to count no longer once that is over. @ 0x005E2D70
+static bool action_keeps_from_attack(const CEntity& own) {
+    static const StringId kKeeps("KeepApplyingAfterAnimationIsFinished");
+    if (!action_has(own, "Ignore Attack")) return false;
+    const ActionCall::Span* const its = action_tag(own, "Ignore Attack");
+    const CAnimationComponent* const animation = animation_of(own);
+    bool keeps = true;
+    if (its && its->arguments && animation && animation->is_over()) its->arguments->get(kKeeps.hash(), &keeps);
+    return keeps;
+}
+
 bool CAttack::ai_lets(const AttackAsked& asked) const {
     const CAIComponent& ai = *ai_of(*asked.m_own);
     if (!ai.m_forced_attack.empty() && !(ai.m_forced_attack == m_its->m_name)) return false;
-    if (!ai.m1A0 || action_has(*asked.m_own, "Ignore Attack") || ai.m_no_attacks || ai.m8C4 > 0 || ai.m8C8) return false;
+    if (!ai.m1A0 || action_keeps_from_attack(*asked.m_own) || ai.m_no_attacks || ai.m8C4 > 0 || ai.m8C8) return false;
     if ((m_its->m_reaches_target && !ai.m_reached) || (m_its->m_after_pause && !(ai.m1A4 <= 0))) return false;
 
     const CEntity* const target = target_of(*asked.m_own);

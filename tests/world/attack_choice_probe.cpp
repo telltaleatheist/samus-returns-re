@@ -41,6 +41,7 @@ namespace {
 
 std::set<std::string> tags[2];                       // the creature's, and its target's
 const CEntity* first = nullptr;
+ActionCall::Span ignores;                            // its "Ignore Attack", with what it may say
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 
 bool may = false, plays = false;
@@ -86,7 +87,7 @@ struct Creature {
 }  // namespace
 
 // In place of the game's, which would need the actions of a file.
-const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
+const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) { return std::string_view(tag) == "Ignore Attack" ? &ignores : nullptr; }
 bool msr::game::action_has(const CEntity& entity, const char* tag) { return tags[&entity != first].contains(tag); }
 bool msr::game::start_action(const CEntity&, const char*, uint32_t, int32_t) { return false; }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
@@ -203,6 +204,10 @@ int main() {
                 std::istringstream names(words.text());
                 for (std::string each; std::getline(names, each, ',');) its.insert(each);
             }
+            const int which = words.next();
+            ignores.arguments = which ? std::make_unique<NamedValues>() : nullptr;
+            if (which) ignores.arguments->set(StringId("KeepApplyingAfterAnimationIsFinished").hash(), which == 1);
+            node.m_playing.m10 = crt::canonical(action.seconds + (words.next() ? 0.0f : 1.0f));
         } else if (what == "values") {
             const std::string text = words.text();
             now->ai_settings.m_crazy_end_action = words.name();

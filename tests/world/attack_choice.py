@@ -4,9 +4,9 @@
 name (0x5A3F74), whether the target is there and in reach of one that goes along the ground (0x259580) and the nodes of a behavior tree that ask for one and begin it (0x283610; 0x27AA68, 0x27A83C, 0x27A8E8, with 0x5A5F88, and 0x2744D4 with 0x256B58), and the one that lets a chosen one go (0x298AA4). What an attack, its settings, its preset and an AI
 are made with (0x2EC3FC, 0x390538, 0x25C504) is the original's own. Numbers are NaN at times.
 
-Stood in for: the action's tags (0x1ED38C, 0x1ED304), the target (0x19E80C), a part by its name (0x1E9878) and what a thing is (0x1EB828), a setting's text by its name (0x5A4BCC),
+Stood in for: the action's tags (0x1ED38C, 0x1ED304), the target (0x19E80C), a part by its name (0x1E9878) and what a thing is (0x1EB828), a setting's text by its name (0x5A4BCC), whether the action is over (0x5B37F8),
 whether an action may start and its start (0x2E45CC, 0x2E674C), random numbers (0x103580: ours). Not run, as ours leaves it out: the turns to
-attack (an AI's +0xD9, the object at 0x76F228 but for who is in it, 0x255EA8), whether an action with "Ignore Attack" is over (0x5B37F8: no), who holds the target (0x5A991C), a boss's attacks (+0x68),
+attack (an AI's +0xD9, the object at 0x76F228 but for who is in it, 0x255EA8), who holds the target (0x5A991C), a boss's attacks (+0x68),
 what goes along walls, a free line to the target (0x5A39D4), and of a preset the places (+0x5C, +0x8C) and the room behind
 (+0x48). `omega_attacks` has Samus as a ball, the planes at +0x5C, the places at +0x74 and how long a boss has been at an end (+0x50, +0x54). Which attack comes next (0x256CC4, 0x257BE4, 0x258794, a preset's 0x5BA428) goes by who is among those that may attack and how far off
 (0x274AB8, 0x180B24, 0x5A4A78); the distances are drawn. A boss's own way to order them (0x2584E4) is in `omega_attacks`.
@@ -28,11 +28,19 @@ NAMES = {0x70852C: b"Ignore Attack", 0x708784: b"KeepApplyingAfterAnimationIsFin
 ATTACKS = 4
 AI, AI_PART, SAMUS, PRESET, SETTINGS, ATTACK = 0x79A674, 0x79A930, 0x791CE4, 0x77C4A0, 0x77BAC8, 0x77B898
 SECTION_NUMBER, TURNS, TEXT_SETTING = 0x718D20, 0x76F228, "sCrazyEndAnim"
-found, now = collections.Counter(), {"tags": (set(), set()), "target": 0, "random": [], "is": {}, "setting": ""}
+found, now = collections.Counter(), {"tags": (set(), set()), "target": 0, "random": [], "is": {}, "setting": "", "ignores": 0, "over": 0}
 
 
 def tag():
     return int(guest.said(guest.arg(1)) in now["tags"][guest.arg(0) == attack.Original.trees[1]])
+
+
+def tag_found():
+    """0x1ED304, which also says where the tag is: its arguments are at +8, the names first."""
+    if tag():
+        guest.put(guest.arg(2), Original.now.ignores[now["ignores"]])
+        return 1
+    return 0
 
 
 def setting():
@@ -42,8 +50,8 @@ def setting():
     return 1
 
 
-STANDS = {0x1ED38C: tag, 0x1ED304: tag, 0x19E80C: lambda: now["target"], 0x1E9878: lambda: now["parts"].get((guest.arg(0), guest.said(guest.arg(1))), 0),
-          0x1EB828: lambda: int(now["is"].get(guest.arg(0)) == guest.arg(1)), 0x5A4BCC: setting, 0x103580: lambda: now["random"].pop(0), 0x5B37F8: lambda: 0}
+STANDS = {0x1ED38C: tag, 0x1ED304: tag_found, 0x19E80C: lambda: now["target"], 0x1E9878: lambda: now["parts"].get((guest.arg(0), guest.said(guest.arg(1))), 0),
+          0x1EB828: lambda: int(now["is"].get(guest.arg(0)) == guest.arg(1)), 0x5A4BCC: setting, 0x103580: lambda: now["random"].pop(0), 0x5B37F8: lambda: now["over"]}
 for each in (0x25794C, 0x1C5428, 0x2744D4, 0x256B58):
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
@@ -110,6 +118,12 @@ class Original(ai_attack.Original):
         guest.put(self.playing + 0xC8, notes)
         guest.put(attack.Original.trees[0] + 0xB4, nodes := room(4), 1)
         guest.put(nodes, node)
+        self.ignores = room(0xC), room(0xC), room(0xC)   # it says nothing of it, that it keeps on, and that it doesn't
+        for its, keeps in zip(self.ignores[1:], (1, 0)):
+            guest.put(its + 8, says := room(0x80))
+            guest.call(0x57CA80, says, 0x3D)
+            guest.put(its_id := room(4), guest.hash_of(b"KeepApplyingAfterAnimationIsFinished"))
+            guest.call(0x6BC7DC, says, its_id, keeps)
         self.can, self.act, self.cancel = room(0x34), room(0x34), room(0x1C)
         guest.put(self.cancel + 0xC, self.entity)
         guest.put(self.can + 0xC, self.entity)
@@ -201,7 +215,8 @@ class Original(ai_attack.Original):
             guest.call(0x259580, ai, said, said + 4, said + 8)
             out.append(f"reached {byte(said)} there {byte(said + 4)} line {word(said + 8):x}")
         elif what == "tags":
-            now["tags"] = tuple({each.replace("~", " ") for each in its.split(",")} for its in given)
+            now["tags"] = tuple({each.replace("~", " ") for each in its.split(",")} for its in given[:2])
+            now["ignores"], now["over"] = (*given[2:], 0, 0)[:2]
         elif what == "values":
             text, its_setting = given
             self.text(self.setting, its_setting)
@@ -341,7 +356,7 @@ def main():
             points = [each for x in along for each in (near(x), near(0, 40, 60, 95, -60))]
             yield ("ground", a((0, 0, 0, 1)), rng.randrange(4), a((0, 0, 1, 2, 3)), near(1, 1, -1, -1, 0), near(0, 0, 0.1), 0, *wide(), *wide(), len(points) // 2, *points)
             yield ("target",)
-            yield "tags", pick("-", "Ignore~Attack", "Turn", "Flying", "Flying,Turn"), a(("-", "-", "Hang", "Crouch", "Hang,Crouch", "Ignore~Attack"))
+            yield "tags", pick("-", "Ignore~Attack", "Turn", "Flying", "Flying,Turn"), a(("-", "-", "Hang", "Crouch", "Hang,Crouch", "Ignore~Attack")), a((0, 1, 2)), a((0, 1))
             yield "values", a(("-", "dive", "other")), a(("-", "dive", "other"))
             if rng.random() < 0.35:
                 for _ in range(a((1, 1, 2, 11))):
