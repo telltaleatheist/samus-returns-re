@@ -2,10 +2,15 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
 namespace msr {
+
+// On Windows a file or folder can't be moved, deleted or read while another program has it open, as a virus scanner has each new one for a moment.
+// So there what fails is tried again, for a third of a second in all. Elsewhere it is tried once.
+bool try_for_a_moment(const std::function<bool()>& it);
 
 bool read_whole_file(const std::string& path, std::vector<uint8_t>* out);
 

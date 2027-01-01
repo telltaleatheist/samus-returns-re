@@ -113,7 +113,7 @@ class SaveFiles : public file::Storage {
     Status move(const std::string& folder, const std::string& to) override {
         if (!stays_inside(folder) || !stays_inside(to) || has_folder(to))
             return Status::NoSize;
-        return SDL_RenamePath((folder_ + folder).c_str(), (folder_ + to).c_str()) ? Status::Ok : Status::NoSize;
+        return try_for_a_moment([&] { return SDL_RenamePath((folder_ + folder).c_str(), (folder_ + to).c_str()); }) ? Status::Ok : Status::NoSize;
     }
     // A folder inside it stays, and so does the folder then.
     Status remove_folder(const std::string& folder, const std::string& last) override {
@@ -131,10 +131,10 @@ class SaveFiles : public file::Storage {
         names.push_back(last);
         for (const std::string& name : names) {
             SDL_PathInfo info;
-            if (SDL_GetPathInfo((whole + name).c_str(), &info) && (info.type != SDL_PATHTYPE_FILE || !SDL_RemovePath((whole + name).c_str())))
+            if (SDL_GetPathInfo((whole + name).c_str(), &info) && (info.type != SDL_PATHTYPE_FILE || !try_for_a_moment([&] { return SDL_RemovePath((whole + name).c_str()); })))
                 return Status::NoSize;
         }
-        return SDL_RemovePath(whole.substr(0, whole.size() - 1).c_str()) ? Status::Ok : Status::NoSize;
+        return try_for_a_moment([&] { return SDL_RemovePath(whole.substr(0, whole.size() - 1).c_str()); }) ? Status::Ok : Status::NoSize;
     }
 
  private:

@@ -13,6 +13,12 @@
 #include <string>
 #include <thread>
 
+#ifdef _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
 #include "game/data/file_reader.h"
 #include "game/engine/blackboard.h"
 #include "game/engine/saving.h"
@@ -490,6 +496,31 @@ void on_the_disk(const std::filesystem::path& folder) {
     check(storage->remove_folder("p", SaveKeeper::kProof) != Status::Ok && std::filesystem::is_directory(folder / "p" / "of the player"), "a folder in it isn't removed");
 }
 
+#ifdef _WIN32
+// Another program has a file of the save open, as a virus scanner has. Nobody may delete or move it meanwhile, nor its folder.
+void held_by_another(const std::filesystem::path& folder) {
+    std::filesystem::create_directories(folder);
+    const auto storage = open_save_files(folder.string() + "/");
+    check(write_save(*storage, save_number(1)) && write_save(*storage, save_number(2)), "two are written, and nobody holds them");
+    const auto hold = [](const std::filesystem::path& file) { return CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr); };
+    for (const char* const name : {"p/a", "p.before/a"}) {
+        const Files before = look(*storage).files;
+        HANDLE held = hold(folder / name);
+        check(held != INVALID_HANDLE_VALUE && !std::filesystem::exists(folder / "p.new"), std::string(name) + " is held");
+        const bool is_written = write_save(*storage, save_number(3));
+        check(!is_written && look(*storage).which != Which::kNone && (look(*storage).files == before || look(*storage).files == save_number(3)), std::string(name) + " held for good: the save fails, and one is whole");
+        CloseHandle(held);
+        check(write_save(*storage, save_number(4)) && look(*storage).which == Which::kLast && look(*storage).files == save_number(4), "the next works");
+        check(write_save(*storage, save_number(5)), "so there is one before it");
+
+        held = hold(folder / name);
+        std::thread later([held] { std::this_thread::sleep_for(std::chrono::milliseconds(60)), CloseHandle(held); });
+        check(write_save(*storage, save_number(6)) && look(*storage).which == Which::kLast && look(*storage).files == save_number(6), std::string(name) + " held for a moment: the save works");
+        later.join();
+    }
+}
+#endif
+
 void request(bool beside) {
     Memory storage;
     Blackboard board, profile, board_again, profile_again;
@@ -694,6 +725,9 @@ int main() {
         other_games();
         damage();
         on_the_disk(folder / (thread ? "thread" : "once"));
+#ifdef _WIN32
+        held_by_another(folder / (thread ? "held by thread" : "held"));
+#endif
         request(thread);
     }
     by_thread = false;

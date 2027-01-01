@@ -73,8 +73,8 @@ struct Program {
         wait();
         key(code, false);
     }
-    void wait() {   // as long as it takes to skip one
-        SDL_Delay(1050);
+    void wait() {   // as long as it takes to skip one, by the clock that the page reads: in WSL a sleep of 1050 ms was seen to end after 997 of that one's
+        for (const Uint64 from = SDL_GetTicks(); SDL_GetTicks() - from < 1050;) SDL_Delay(10);
         step();
     }
     void open_or_close() {
