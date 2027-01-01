@@ -2,6 +2,7 @@
 // the fight with that: the door locks, it flies along the paths of its first preset, the camera holds the two in view, missiles take its life and it goes on to its other presets, and it hurts Samus as she touches it. It is told not to attack here, so that it stays on its paths. When she is put outside its
 // place the fight is over, the door can be opened and it goes back to its idle path; when she comes back it begins again, and the Metroid has gained life meanwhile.
 #include "alpha_in_play.h"
+#include "game/world/callbacks_component.h"
 
 namespace {
 
@@ -34,6 +35,8 @@ void at_step(uint32_t frame) {
     const uint32_t step = frame - came;
     if (step <= 960 && !it) return check(false, "it lives"), came = ~0u, void();
     if (step == 100) {
+        const auto* const sounds = dynamic_cast<const EntitySounds*>(it.own->way(Way::kAudio));
+        check(sounds && sounds->heard(StringId("actors/alpha/alpha_loop.wav")), "it is heard all the time, as its script says when it comes");
         const auto* const input = dynamic_cast<const CInputComponent*>(samus->way(Way::kInput));
         check(fight_is_on(it), "its introduction begins the fight: its door is locked, and the fight's camera has come");
         check(input && !input->is_input_ignored(), "its introduction is over, and she can be played");
@@ -98,4 +101,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(1180, 23); }
+int main() { return play(1180, 24); }

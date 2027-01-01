@@ -6310,7 +6310,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025C2B4	100	8		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::take_settings		
 0025C318	228	12		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::turned_on	attack_turns	
 0025C3FC	4			900	enemies	high	file 900: between 0025C318 and 0025C400	src/game/world/ai_component.h CAIComponent::hold_ends		
-0025C400	256	16		900	enemies	high	file 900: reads its variable 0075CA60	src/game/world/ai_component.h		
+0025C400	256	16		900	enemies	high	file 900: reads its variable 0075CA60	src/game/world/ai_component.cpp CAIComponent::came_from_point	alpha_in_play	
 0025C500	4			900	enemies	high	class 0079A674: vtable			
 0025C504	900	44		900	enemies	high	class 0079A674: constructor	src/game/world/ai_component.h CAIComponent::CAIComponent	ai	
 0025C888	16			900	enemies	high	class 0079A674: vtable			

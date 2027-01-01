@@ -161,8 +161,8 @@ class CAIComponent : public CComponent {
     void step(float delta) override;                                 // @ 0x0025B630
     void turned_on() override;                                       // @ 0x0025C318
     void turned_off() override;                                      // @ 0x00255894
-    // vtable +0x150: a spawn point has made it. Left out: that its settings hear of it (their vtable +0x28), and a function of its script. @ 0x0025C400
-    virtual void came_from_point() {}
+    // vtable +0x150: a spawn point has made it. Its script hears of it; so do its settings (their vtable +0x28), none of which does anything. @ 0x0025C400
+    virtual void came_from_point();
 
     const CCharClassAIComponent* own() const { return m_own; }
 
