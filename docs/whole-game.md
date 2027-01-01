@@ -64,7 +64,7 @@ Area 4 is the two levels `s040_area4` and `s050_area5`.
 
 ## The fights at the end
 
-- **The Queen** died at the first try with the rules of `tests/world/queen_player.h`, a little changed: the Ice Beam is in hand from the start, and she hangs elsewhere for the slow arc along the floor. Samus had 299 energy before and after.
+- **The Queen** was lost to a few times while the way was looked for, partly because of a badly built program. With that put right she died at the first try, with the rules of `tests/world/queen_player.h`, a little changed: the Ice Beam is in hand from the start, and she hangs elsewhere for the slow arc along the floor. Samus had 299 energy before and after.
 - **Ridley** died at the first try with the rules of `tests/world/ridley_player.h`. He hit her nine times for 50 each, and she had 249 of 299 energy and all her 39 missiles left.
 
 ## After the credits
