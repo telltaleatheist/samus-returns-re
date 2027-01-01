@@ -124,14 +124,15 @@ void CGunComponent::hear_input() {
     if (!m_charge_stays) hold_charge(may_charge && answer == 0);
 }
 
-// Never so in the game: the ball's gun asked in place of hers by a melee's tag "Gun Unpossess Check Cant Fire" (0x002AC304 to 0x002AC370), as that is looked
-// for among the names of the actions. Left out: that a creature she is locked on may forbid the kept shot ("Buffer Input Action Forbidden").
+// Left out: that a creature she is locked on may forbid the kept shot ("Buffer Input Action Forbidden", which no file has).
 void CGunComponent::shoot(bool first) {
+    static constexpr const char* kBecomesBall = "2mb";   // crouch2mb, fall2mb, spinfall2mb, climb1m2mb and the like. 0x00749E14
     static const StringId kCantFire("Cant Fire"), kBuffer("Buffer Input"), kBufferAction("Buffer Input Action");
     CGun* const gun = first ? static_cast<CGun*>(m_gun) : m_second;
     CAnimationComponent* const its = animation_of(*entity);
     if (!gun || !its || !its->m_tree) return;        // FIX (A): the original reads through null without an animation
     if (const ActionCall::Span* const cant = its->m_tree->tag(kCantFire)) {
+        if (its->m_tree->plays(kBecomesBall, false)) return bomb_as_ball(first);
         bool keeps = false;
         String then;
         if (cant->arguments) cant->arguments->get(kBuffer.hash(), &keeps);
@@ -160,6 +161,14 @@ void CGunComponent::shoot(bool first) {
     m_charge_given = false;
     if (const CGrabComponent* const holds = grab_of(*entity)) holds->shake_by_shot(mB0);
     if (aim) aim->gun_fired();
+}
+
+// While she rolls up the ball's gun is asked, and its part "FIRE" keeps the shot until she is the ball.
+void CGunComponent::bomb_as_ball(bool first) {
+    const CEntity* const ball = game_entities().m_second_player.get();
+    auto* const its = ball ? dynamic_cast<CGunComponent*>(ball->way(Way::kGun)) : nullptr;
+    if (!its || !its->m_fire || its->m_fire->waits()) return;
+    its->shoot(first || !its->m_second || !its->m_second->is_owned());
 }
 
 void CGunComponent::recoil_as_action_says() {

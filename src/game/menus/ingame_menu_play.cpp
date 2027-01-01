@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
@@ -208,6 +209,7 @@ void CIngameMenu::change_hud_and_pause(float seconds) {
         }
         enable(false, m_top_fade);
         if (!fills) choose_alarm(whole_energy(m_energy.m_shown));
+        if ((m_state_before == kNewAbilityPage || m_state_before == kNewItemPage) && std::exchange(m_message.m_sounds_after, false)) play_menu_sound("generic/obtencion.wav");   // of 0x007555A8
         if (a_tank_flashes()) m_kept_input = kKeptNone;
     }
     end_change();

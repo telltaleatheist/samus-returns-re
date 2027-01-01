@@ -1171,7 +1171,7 @@ For a while the HUD's parts can't be used: as she rides an elevator, uses a stat
 | amiibo (0x487470, 1) | the same, by the first level; in ours only while gift bags are won, and with our words ([gift-bags.md](gift-bags.md)) | its own | is there at once | none |
 
 - The seconds count once the window is there (0x4887A8), in steps of a 30th. An input that is kept from before does nothing by then. It comes with a flash: twice as bright, and back.
-- All but amiibo's have the other sounds fade as in a menu. A tank's closes with a sound (`generic/obtencion.wav`) and gives them back by `guicallbacks.OnPickableItemHide`.
+- All but amiibo's have the other sounds fade as in a menu. A tank's closes with a sound (`generic/obtencion.wav`) and gives them back by `guicallbacks.OnPickableItemHide`. After an ability's or a suit's page the same sound comes as play goes on (0x47026C), if an item was taken (+0x2630, 0x3AC664), and not after a message of the scripts, such as the Scan Pulse's.
 - **An ability's button leads to the pause menu's page for items** (state 12; for the Scan Pulse 11, for special abilities), by the script that it was given. The window stays, clear, until that page comes (0x49E3F4), and the page gives her the item (0x49C84C): "The pages
   for what is new".
 - **One text, "#GUI_USEDNA_CANNOTUSE", has the counter of her DNA blink in red** (0x454150, 0x4887A8): a seal wants DNA and she has none. It blinks one and a half times a second, with a quiet sound each time (`gui/hud_nodna.wav`), and what she does with her abilities ends.

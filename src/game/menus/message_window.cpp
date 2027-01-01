@@ -209,8 +209,9 @@ void MessageWindow::tell_tank(const String& text, const String& then) {
     wait_for_answer();
 }
 
-void MessageWindow::tell_ability(const String& text, const String& then, bool by_script) {
+void MessageWindow::tell_ability(const String& text, const String& then, bool by_script, bool sounds_after) {
     begin(Kind::kAbility, then, String(""));
+    m_sounds_after = sounds_after;
     m_said_yes = true;
     show_text(text.c_str(), false, true);
     lock_panels({.upper = by_script});

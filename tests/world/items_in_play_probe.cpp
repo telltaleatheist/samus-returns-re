@@ -36,6 +36,7 @@
 #include "game/graphics/world_drawer.h"
 #include "game/input/inputs.h"
 #include "game/menus/ingame_menu.h"
+#include "game/menus/main_menu_calls.h"
 #include "game/menus/widget_event.h"
 #include "game/minimap/minimap.h"
 #include "game/reflection/class.h"
@@ -208,14 +209,20 @@ struct Told_of {
 std::vector<Told_of> windows;
 std::vector<std::u16string> pages;                   // each page's text for what is new, by its key
 
+int heard = 0;                                       // how often an item's sound began by the menu
+void hear(uint32_t, const std::string& with) { heard += with == "generic/obtencion.wav"; }
+
 // The page that an ability's window leads to: A turns its text, and B leads back to the game.
 bool reads_page() {
     static bool was_there = false;
     static float played = 0;
+    static int had_heard = 0;
+    on_menu_call = hear;
     const bool is_there = is_on_new_page(menu()) || (was_there && (menu().m_is_changing || g_game->is_paused()));
-    if (is_there && !was_there) pages.emplace_back(), played = g_game->m_time_played;
+    if (is_there && !was_there) pages.emplace_back(), played = g_game->m_time_played, had_heard = heard;
     if (is_on_new_page(menu()) && !menu().m_is_changing) pages.back() = menu().m_long_text.get()->m_given;
     if (!is_there && was_there) check(g_game->m_time_played - played < 0.1f && !g_game->m_menu_fades_sound, "then the page for what is new, which goes with B once it is read");
+    if (!is_there && was_there) check(heard - had_heard == (windows.back().kind == MessageWindow::Kind::kAbility), "and the sound of an item taken is heard once as it has gone, but not after the Scan Pulse");
     static uint32_t steps = 0;
     ++steps;
     SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[1][0]), steps % 8 < 4 && is_there && new_page_is_read(menu()));
@@ -553,6 +560,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 62 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 62 && !wrong ? 0 : 1;
+    if (right != 65 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 65 && !wrong ? 0 : 1;
 }

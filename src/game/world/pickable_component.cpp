@@ -331,7 +331,7 @@ void CPickableItemComponent::taken(CEntity& by) {
     if (!menu || !m_has_message) return;             // FIX (A): without the menu the original reads through null
     if (m_is_ability) {
         menu->m_message.give_at_end(*entity);
-        menu->m_message.tell_ability(m_text, String("guicallbacks.GoToStateItemStatus"), false);
+        menu->m_message.tell_ability(m_text, String("guicallbacks.GoToStateItemStatus"), false, true);
     } else {
         const std::string key = m_text.c_str() ? m_text.c_str() : "";
         menu->m_message.tell_tank(String((key + "#|" + key + "_DESCRIPTION").c_str()), String("guicallbacks.OnPickableItemHide"));

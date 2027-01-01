@@ -32,7 +32,7 @@ class MessageWindow {
     // What a new tank is: `text` has its name and what it does. Its button comes after 3 seconds, and `then` is called at the end. @ 0x00495264
     void tell_tank(const String& text, const String& then);
     // What a new ability is, with one of two pieces of music. Its button comes after 6.4 seconds, and `then` is called as it is pressed. @ 0x0049A388
-    void tell_ability(const String& text, const String& then, bool by_script);
+    void tell_ability(const String& text, const String& then, bool by_script, bool sounds_after = false);
     void tell(Kind kind);                                // one of those that bring their own texts, kAmiibo and kScanPulse. @ 0x00487470
     void give_at_end(CEntity& item);                     // the item that an ability's is about. @ 0x0048EA78
     bool fills_aeion() const { return m_kind == Kind::kScanPulse && m_part == 1; }
@@ -65,7 +65,7 @@ class MessageWindow {
     String m_yes_function{""};                           // +0x2604
     String m_no_function{""};                            // +0x2618
     float m_there_seconds = 0;                           // +0x262C, since it has come, until its button does
-    // +0x2630 not kept, 1 byte: that the item itself asked for it, which nothing reads
+    bool m_sounds_after = false;                         // +0x2630, an item was taken: its sound comes once its page has closed
     EntityHandle m_item;                                 // +0x2634, the original's: its part
 
  private:

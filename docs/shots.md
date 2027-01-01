@@ -85,7 +85,7 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 
 1. **The gun hears the button** (0x2A7FE0, in its step 0x2AC8D4). It listens to her input part and keeps up to 20 messages. The fire button counts as down while a message says "held": when that changes, the gun in use is told (its +0x24 and +0x28) and answers
    whether to fire. The power beam fires when it is pressed (0x51B1E0), not when it is let go (0x51B010). Pressed and let go within one step fires nothing.
-2. **May she?** (0x2AC270) An action with the tag "Cant Fire" says no. With its "Buffer Input" the shot is **kept** (+0xAC) and tried again in the next step, until an action lets her; "Buffer Input Action" names an action that then begins. And the time since the
+2. **May she?** (0x2AC270) An action with the tag "Cant Fire" says no. If it has "2mb" in its name she is becoming the ball, and the ball's gun is asked in her place (docs/movement.md). With its "Buffer Input" the shot is **kept** (+0xAC) and tried again in the next step, until an action lets her; "Buffer Input Action" names an action that then begins. And the time since the
    gun's last shot must be over (0x5CC408, the actor file's number for the gun).
 3. **How her body takes it:** the tag "Fire Action Shot", or else "Fire Action", names an action with the time to pass over to it ("BlendTime"), and whether it goes on where the one before was ("Maintain Frame", 0x2A9F5C). Without either, the recoil of the action
    she is in plays for 0.12 seconds (+0xA8).

@@ -1447,6 +1447,8 @@ add_executable(gun_sounds_probe EXCLUDE_FROM_ALL tests/world/gun_sounds_probe.cp
 target_link_libraries(gun_sounds_probe PRIVATE msr_game)
 add_executable(guns_probe EXCLUDE_FROM_ALL tests/world/guns_probe.cpp)
 target_link_libraries(guns_probe PRIVATE msr_game)
+add_executable(bomb_while_rolling_probe EXCLUDE_FROM_ALL tests/world/bomb_while_rolling_probe.cpp)
+target_link_libraries(bomb_while_rolling_probe PRIVATE msr_game)
 add_executable(beam_burst_probe EXCLUDE_FROM_ALL tests/world/beam_burst_probe.cpp)
 target_link_libraries(beam_burst_probe PRIVATE msr_game)
 add_executable(drops_probe EXCLUDE_FROM_ALL tests/world/drops_probe.cpp)

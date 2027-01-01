@@ -197,7 +197,7 @@ class Original(movements.Original):
         self.slipped = []
         super().__init__(walls, in_use)
         for at, text in ((0x74EDB0, b"WhileAimPressed"), (0x74EDB4, b"relaxanalogwideturn"), (0x74ED94, b"Set Action If Charging"),   # 0x6199F8, 0x619A10
-                         (0x749E14, b"Gun Unpossess Check Cant Fire"), (0x749E18, b"Buffer Input Action"), (0x749E1C, b"Buffer Input Action Forbidden"),
+                         (0x749E14, b"2mb"), (0x749E18, b"Buffer Input Action"), (0x749E1C, b"Buffer Input Action Forbidden"),
                          (0x707FA8, b"Cant Charge"), (0x708710, b"ITEM_WEAPON_CHARGE_BEAM"), (0x749C44, b"Gun Check Back Hang Distance"), (0x749C3C, b"Gun Check Back Analog Distance"), (0x749C40, b"Gun Check Back Analog Fall Distance"),
                          (0x708168, b"Default"), (0x74ED8C, b"highjump"), (0x708494, b"Hang"), (0x708574, b"Ignore Hang"),
                          (0x74D920, b"Change Character Collider"), (0x708020, b"Collider"), (0x708E94, b"Time"), (0x74ED90, b"LockViewDirChange")):

@@ -2,7 +2,7 @@
 """The window that says something or asks, in the menu of play, ours against the original's: its 18 widgets as the menu makes them (0x45648C) from your own dump (MSR_DUMP), and how it is laid
 out around a text of any size (0x48D844). How a script opens it (0x2290DC, 0x454150), how it comes, stays and goes (0x48A604, 0x492BC8, 0x48EE24), what A and B do before, during and after that
 (0x479B70, 0x44F824), and that the answer's function is called, which here asks the next question. The same window for a new tank, a new ability and those
-that bring their own texts (0x23DF28, 0x240798, 0x240690, 0x236C40, 0x495264, 0x49A388, 0x487470): its flash, when its button comes (0x4887A8), and the three texts in a row. When play counts the time that was played (0x2513FC): not while the window is there, nor in a cutscene that can be skipped or whose main actor is in an action that repeats (0x59C40C, 0x59CCC8). The end of the mode's step is left out by a pause.
+that bring their own texts (0x23DF28, 0x240798, 0x240690, 0x236C40, 0x495264, 0x49A388, 0x487470; an item that is taken, 0x3AC664, sounds once its page has closed, 0x46FEAC): its flash, when its button comes (0x4887A8), and the three texts in a row. When play counts the time that was played (0x2513FC): not while the window is there, nor in a cutscene that can be skipped or whose main actor is in an action that repeats (0x59C40C, 0x59CCC8). The end of the mode's step is left out by a pause.
 
 Stood in for as in hud.py, but for the window's own step; and the panels' lock, the pieces of music, and Aeion and the change of the room's setup with the Scan Pulse, of which what is asked for is compared. An ability leads to the page for what is new,
 whose coming closes the window (0x49E3F4); B leads out of it. The page and what comes with it (0x49C84C) are compared in new_item_pages.py. No side has fonts, so a text has no size here. Run by the test ledger (docs/testing.md)."""
@@ -42,7 +42,9 @@ def lay_out(wide, high):
 
 def steps(count):
     for _ in range(count):
+        before = len(out)
         call(0x49DFDC, menu(), floats=(bits(0.0625),))
+        out[before:] = sorted(out[before:], key=lambda line: line.startswith("mode "))   # ours tells the mode asked for after the step
         shown()
 
 
@@ -122,7 +124,12 @@ def counts(microseconds, plays_a_cutscene, may_be_skipped=1, at_its_end=0, playe
     out.append(f"played {word(word(GAME) + 0x3B0):08x}\n")
 
 
-ms.COMMANDS.update({"message_new": lambda name: put(menu() + 0x2460, word(ms.name_id(name))), "message_counts": counts, "message_hud": make, "message": shown, "message_fit": lay_out, "message_steps": steps,
+def item_tells(text, then):
+    """As an item that is taken does (0x3AC664), which has a sound once its page has closed (+0x2630)."""
+    call(0x49A388, menu(), sc.string_of(text), call(0x1912A8, sc.SCRATCH + 0xC0, sc.text_in(sc.SCRATCH + 0x500, then.encode())), 1, 0, 0, 0, 0, 0)
+
+
+ms.COMMANDS.update({"message_item": item_tells, "message_new": lambda name: put(menu() + 0x2460, word(ms.name_id(name))), "message_counts": counts, "message_hud": make, "message": shown, "message_fit": lay_out, "message_steps": steps,
                     "hud_play": lambda: (call(0x470424, menu()), None)[1]})
 
 ANSWERS = b"""Answers = {}                                         -- a function is found by a table's name and its own
@@ -201,13 +208,16 @@ def commands():
     yield "run", "guicallbacks.lua"
     news = [f"{how}('News {i}', '{then}')" for i, (how, then) in enumerate((how, then) for how in ("ItemAdquired", "PowerUpAdquired", "AbilityAdquired")
                                                                          for then in ("Answers.Yes", "Answers.Next", "Answers.Page"))]
-    for asks in *news[:6], "Sequence(1)", "Sequence(4)", *news[6:], "Sequence(4)":
+    for asks in *news[:6], "Sequence(1)", "Sequence(4)", *news[6:], "Item", "PowerUpAdquired('News', 'Answers.Page')", "Item", "Sequence(4)":
         number += 1
         if "PowerUp" in asks or "Ability" in asks:           # which close by the page alone
             asks = asks.replace("Answers.Yes", "Answers.Page").replace("Answers.Next", "Answers.Page")
-        yield "file", f"asks_{number}.lc", f"GUI.LaunchMessage{asks}".encode()
         yield "hud_hums",
-        yield "run", f"asks_{number}.lua"
+        if asks == "Item":
+            yield "message_item", "An item", "Answers.Page"
+        else:
+            yield "file", f"asks_{number}.lc", f"GUI.LaunchMessage{asks}".encode()
+            yield "run", f"asks_{number}.lua"
         yield "message",
         yield "message_new", "ITEM_SPECIAL_ENERGY_SCANNING_PULSE" if "(4)" in asks else "ITEM_MORPH_BALL"
         for _ in range(3 if "(4)" in asks else 1):

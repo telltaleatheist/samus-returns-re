@@ -309,6 +309,7 @@ program("shot_picture_boxes", **PICTURES, arguments=["boxes"])
 program("shot_hits", target="shots_probe", script="tests/world/shot_hits.py", needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, *(f"tests/world/{each}.py" for each in ("shots", "shot_pictures", "effects_noted"))])
 program("gun_sounds", target="gun_sounds_probe", script="tests/world/gun_sounds.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tools/reflection.py", *(f"tests/world/{each}.py" for each in ("sub_areas", "sounds_noted", "effects_noted"))])
 program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=[*TANKS_NOTED, "tests/harness/original.py", "tests/world/sub_areas.py"])
+program("bomb_while_rolling", target="bomb_while_rolling_probe", script="tests/world/bomb_while_rolling.py", needs=["MSR_CODE_BIN"], files=[*TANKS_NOTED, "tests/harness/original.py", *(f"tests/world/{each}.py" for each in ("sub_areas", "guns"))])
 program("phase_drift", target="phase_drift_probe", script="tests/world/phase_drift.py", needs=["MSR_CODE_BIN"],
         files=[*TANKS_NOTED, "tests/harness/original.py", *(f"tests/world/{each}" for each in ("sub_areas.py", "life.py", "abilities.py", "panels_noted.py", "sounds_noted.py", "sounds_noted.h"))])
 program("beam_burst", target="beam_burst_probe", script="tests/world/beam_burst.py", needs=["MSR_CODE_BIN"], files=[*TANKS_NOTED, "tests/harness/original.py", *(f"tests/world/{each}.py" for each in ("sub_areas", "guns", "sounds_noted"))])

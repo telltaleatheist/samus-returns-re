@@ -1,6 +1,6 @@
 // The game itself, without a window, in the first level, with the Morph Ball in Samus's bag. All by the stick and the button that a player has: before a passage too low to walk
 // into she crouches, shoots the blocks in it, pushes the stick down once more and is the ball, rolls through, can't stand up in there, falls down a step at its end, is stopped by a wall and stands up.
-// She becomes the ball in a jump too, and the ball jumps once she has the Spring Ball, and lays bombs once she has those. Elsewhere it falls through a gap in the floor, breaks a block with a bomb, another with a power bomb, and hurts a creature with one. Spikes throw the ball, and it goes on; and when they take the last energy it is Samus who dies.
+// She becomes the ball in a jump too, and the ball jumps once she has the Spring Ball, and lays bombs once she has those, also one for a press of fire while she rolls up. Elsewhere it falls through a gap in the floor, breaks a block with a bomb, another with a power bomb, and hurts a creature with one. Spikes throw the ball, and it goes on; and when they take the last energy it is Samus who dies.
 // It prints what is so on the way. With MSR_PICTURES, a folder, pictures of it are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
@@ -15,6 +15,7 @@
 
 #include "app/run_game.h"
 #include "check.h"
+#include "game/combat/guns.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -41,6 +42,7 @@
 #include "game/world/blocks.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/entity_lists.h"
+#include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
@@ -57,7 +59,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 2430;
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 3100;
 int right = 0, wrong = 0;
 std::string wrong_ones;
 
@@ -183,6 +185,41 @@ constexpr float kStands = 126.6f, kLies = 42;         // Samus's place above the
 constexpr float kFloor = -4100, kPassage = 10100, kEdge = 11500, kFarWall = 11600, kBelow = -4600;   // where the first level has the Morph Ball: a passage 100 high, and a step of 500 behind it
 constexpr float kDeep = -7900, kShaft = 6285, kSecond = 6400, kDeeper = -8500, kSecondBlock = 7100;   // another passage, with a shaft 115 wide down to a third one, and a block in that
 constexpr float kPowerBlock = 6500, kPowerBlockLies = -9000, kCave = -9200;   // and one of power bombs at the end of a cave below that
+// She becomes the ball in the action of that name, and fire is pressed in the step after it has begun, or in the step `at_step`, and stays down for so long. That is a bomb, or as `shoots` says a shot.
+bool rolls_up(uint32_t since, const char* action, bool in_air, bool runs, uint32_t held, uint32_t at_step = 0, bool shoots = false) {
+    static uint32_t pressed = 0, became = 0;
+    static size_t most = 0;
+    static float fired = 0;
+    static int shot = 0;
+    static bool rolled = false;
+    InputListener& to = dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener;
+    if (!since) script::call("Game.ForceConvertToSamus"), pressed = became = 0, most = 0, shot = 0, rolled = false;
+    if (since == 3) who().put_at({kPassage - 500, kFloor + kStands, at().z}), moves().set_speed({0, 0, 0});
+    if (since >= 6 && since < 12) push(0, 1);        // she stands
+    if (since < 30) return false;
+    const uint32_t steps = since - 30, jumps = runs ? 14 : 2, down = in_air ? jumps + 8 : 0;
+    const float last = dynamic_cast<const CGunComponent*>(game_entities().m_first_player.get()->way(Way::kGun))->m_gun->m_fired_at;
+    if (steps && last != fired) ++shot;
+    fired = last;
+    if (runs && steps < down) push(1, 0);
+    if (in_air && steps >= jumps && steps < jumps + 12) jump(steps - jumps);
+    if (!became && steps >= down) twice_down(steps - down);
+    const bool now = actions_of(*game_entities().m_first_player.get()).find(action) != std::string::npos;
+    if (!pressed && (at_step ? steps == at_step : rolled && now && !is_ball())) pressed = since;
+    rolled |= now;
+    if (pressed && since == pressed) to.take({kInputY, InputEvent::kPressed, 0.0f, 1.0f});
+    if (pressed && since - pressed < held) to.take({kInputY, InputEvent::kHeld, 0.0f, 1.0f});
+    if (pressed && since - pressed == held) to.take({kInputY, InputEvent::kReleased, 0.0f, 0.0f});
+    if (is_ball() && !became) became = since;
+    most = std::max(most, bombs().size());
+    if (!became || since < became + 60) return false;
+    std::printf("%s: pressed at %u, the ball at %u, %zu bombs, %d shots\n", action, pressed - 30, became - 30, most, shot);
+    check(rolled && pressed && pressed < became, std::string("fire is pressed while or before she plays ") + action);
+    if (shoots) check(most == 0 && shot == 1, "fire pressed just before she rolls up is a shot, and no bomb");
+    else check(most == 1 && shot == 0, std::string("fire pressed in ") + action + " lays one bomb as she is the ball, and she shoots none" + (held > 30 ? ", though it stays down" : ""));
+    return true;
+}
+
 bool stood_in_passage = false, jumped_without = false;
 float energy = 0;
 
@@ -329,6 +366,12 @@ const Part kParts[] = {
         check(at().x - began > 100 && !moves().in_air, "one beside it throws it away from there");
         return true;
     }},
+    {"a shot before she rolls up", 140, [](uint32_t since) { return rolls_up(since, "crouch2mb", false, false, 1, 6, true); }},
+    {"fire as she rolls up", 140, [](uint32_t since) { return rolls_up(since, "crouch2mb", false, false, 1); }},
+    {"fire held as she rolls up", 140, [](uint32_t since) { return rolls_up(since, "crouch2mb", false, false, 40); }},
+    {"fire as she rolls up in a fall", 160, [](uint32_t since) { return rolls_up(since, "fall2mb", true, false, 1); }},
+    // Out of a spin she is the ball in the step that asks for it.
+    {"fire as she rolls up in a spin", 160, [](uint32_t since) { return rolls_up(since, "spinfall2mb", true, true, 1, 30); }},
     {"a script", 90, [](uint32_t since) {
         if (!since) script::call("Game.ForceConvertToSamus");
         if (since == 3) check(!is_ball() && who().on, "a script can make the ball Samus again");
@@ -521,6 +564,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 40 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 40 && !wrong ? 0 : 1;
+    if (right != 50 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 50 && !wrong ? 0 : 1;
 }

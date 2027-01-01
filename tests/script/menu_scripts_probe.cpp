@@ -1762,6 +1762,8 @@ int main() {
             auto& items = *static_cast<CInventoryComponent*>(game_entities().m_player.get()->ways[size_t(Way::kInventory)]);
             static constexpr const char* kKinds[] = {"SCANNING_PULSE", "ENERGY_SHIELD", "ENERGY_WAVE", "PHASE_DISPLACEMENT"};
             for (size_t i = 0; i < 4; ++i) items.set(StringId((std::string("ITEM_SPECIAL_ENERGY_") + kKinds[i]).c_str()), std::stof(part[1 + i]));
+        } else if (what == "message_item") {
+            ingame_menu(ingame).m_message.tell_ability(String(part[1].c_str()), String(part[2].c_str()), false, true);
         } else if (what == "message_new") {
             ingame_menu(ingame).m_new_item = StringId(part[1].c_str());
         } else if (what == "page_new") {
