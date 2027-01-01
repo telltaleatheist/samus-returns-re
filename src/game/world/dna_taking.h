@@ -9,7 +9,7 @@
 
 namespace msr::game {
 
-// A part of hers. vtable 0x006D8D20. Left out: what the HUD shows and hides meanwhile.
+// A part of hers. vtable 0x006D8D20.
 class CADNScannerUserComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x244;

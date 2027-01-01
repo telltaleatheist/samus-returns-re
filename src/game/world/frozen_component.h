@@ -52,7 +52,7 @@ class CCharClassFrozenComponent : public CCharClassComponent {
     float m_extra_usual_color_acc1 = 1;              // +0xB4
 };
 
-// vtable 0x006CF3C4. Left out: what stands on it or strikes it. docs/freezing.md has the addresses. How it looks is in frozen_look.cpp.
+// vtable 0x006CF3C4. What stands on it or strikes it: docs/freezing.md. How it looks is in frozen_look.cpp.
 class CFrozenComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xA0;

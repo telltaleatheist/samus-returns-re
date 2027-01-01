@@ -255,7 +255,7 @@ void take_player_out_of_scenario() {
 
 bool cutscenes_let_music_end() { return true; }   // nothing of ours says otherwise
 void end_music(float seconds) { stop_music(sound::kAllMusic, sound::kThenNext, seconds); }
-void reset_12F4EC() { leave_out("0x0012F4EC"); }
+void reset_12F4EC() {}   // it only empties what keeps files from one level for the next, and ours has none
 
 void leave_scenario() {
     leave_out("leaving the level before, but for its own things (0x00132594)");
@@ -348,7 +348,7 @@ void show_minimap_level(const String& level_name, const String& scenario) {
     tell_of_metroids();                              // which the original does in the map's own
     if (g_minimap) g_minimap->show(level_name, GameObject::blackboard_section_of(StringId(scenario.c_str())), [](const char* path) { return open((std::string(g_game->m_data_path.c_str()) + path).c_str()); });
 }
-void set_magnetic(bool) { leave_out("\"Magnetic\" of the renderer (0x001741D0)"); }
+void set_magnetic(bool) {}   // "Magnetic" of the renderer: nothing was found to read it
 
 // Every level but the menu's and the title has some.
 void read_scenery(const String& level_name, const String& scenario) {
@@ -377,9 +377,7 @@ bool load_level_script(const String& path, const String& name) {
     return script::g_script_host->load(path.c_str(), name.c_str(), false) != script::ScriptHost::Load::kFailed;
 }
 
-void read_level_names(const String& path) {
-    if (open(path.c_str())) leave_out("two lists of names, .bmsel (0x00166510)");
-}
+void read_level_names(const String&) {}   // two lists of names: nothing was found to read them
 
 void drop_level_shapes() {}   // ours go with their level
 
@@ -471,7 +469,7 @@ void gather_loose_things() {
     if (level->blocks) level->blocks->gather_loose(*sub_areas);
 }
 void turn_loose_actors_on() { level->scenario->turn_group(loose_actors(), true); }   // once: what then waits goes on with the next group that is turned
-void remember_level_was_loaded(const StringId&) { leave_out("the list of levels that were loaded (0x001445DC)"); }
+void remember_level_was_loaded(const StringId&) {}   // nothing was found to read that list: 0x0018A688 only adds to it
 void fill_entity_store() { if (store && !g_game->m1378) store->make_of_each_class(); }
 
 bool start_point_is_there(const String& name) { return level->scenario->find(StringId(name.c_str())) != nullptr; }
@@ -516,7 +514,7 @@ void hold_level_sounds() {}   // the streams are open from the start on: docs/au
 
 // --- the start ---
 
-void tell_shader_of_fade_in() { leave_out("the shader's \"ACTIVATE_FADE_IN\""); }
+void tell_shader_of_fade_in() {}   // "ACTIVATE_FADE_IN": nothing was found to read it
 
 void put_players_in_scenario() {
     if (!level) return;              // FIX (A): the loading was stopped before there was one. The original goes on with null

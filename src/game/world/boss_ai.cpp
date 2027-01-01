@@ -419,7 +419,6 @@ void CBossAIComponent::share_fight(CEntity* other) const {
     if (its && its->m_fights != m_fights) its->set_fights(m_fights);
 }
 
-// Left out: the map's picture of it.
 void CBossAIComponent::is_found() {
     if (m_found.empty()) find_names();
     if (!g_game || m_found.empty()) return;

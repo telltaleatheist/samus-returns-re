@@ -1,5 +1,6 @@
 // The game itself with the first Metroid, without a window: what `alpha_in_play` and `alpha_dies` share. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 // The dump is MSR_DUMP's; saves go into a folder made for this.
+// Such a picture is of the world alone: without the HUD, and without the fades over the screen.
 #pragma once
 #include <algorithm>
 #include <cmath>

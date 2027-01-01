@@ -124,7 +124,7 @@ class CUsableComponent : public CComponent {
     virtual void end_steps(float delta);             // vtable +0x164. @ 0x002F9DB0
     virtual void end_ends() { m_player = {}; }       // vtable +0x168. @ 0x002F93DC
 
-    // What a thing that fills the player up does: all that the one who uses it can have. Left out in all: what the upper screen shows of it.
+    // What a thing that fills the player up does: all that the one who uses it can have.
     bool is_all_full() const;                        // @ 0x005AC738
     bool is_life_full() const;                       // @ 0x005AC6C8
     bool is_ammunition_full() const;                 // @ 0x005AC5A8

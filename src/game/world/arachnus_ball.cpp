@@ -266,7 +266,6 @@ void CArachnusBallAIComponent::happened(int16_t kind, NamedValues* arguments) {
     if (kind == kHitsWall) hits_wall();
 }
 
-// Left out: what his jump and his stomp do when he lands.
 void CArachnusBallAIComponent::hits_wall() {
     shake(StringId("ARACHNUS_RAM_WALL_COLLISON"), {0, -1.0f, 0});
     const auto* const part = dynamic_cast<const CAIAttackComponent*>(entity->way(Way::kAIAttack));

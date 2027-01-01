@@ -433,7 +433,6 @@ void CManicMinerBotAIComponent::happened(int16_t kind, NamedValues* arguments) {
     }
 }
 
-// Left out: what the head flashes with (its effect "headdamage") when its actor file's call for it isn't ported.
 void CManicMinerBotAIComponent::harm_head(float by) {
     static const StringId kFlash("headdamage");
     constexpr float kFlashFades = 0.15f;
