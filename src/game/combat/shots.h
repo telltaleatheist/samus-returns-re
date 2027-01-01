@@ -79,8 +79,8 @@ class Shot {                                         // @ 0x00128C28
     bool hit_blocks(const Touch& touch);             // from 0x00547DE0 on in 0x00547980
     bool hit_entity(const Touch& touch, CEntity& whom);   // @ 0x005482AC, 0x005471A0, 0x005476D4
     HitResult hurt(CEntity& whom);                   // @ 0x00547368
-    // What the parts of others would do about it, which aren't ported: each says in docs/shots.md what is left out.
-    void show_hit_on(const CEntity& whom, HitResult result) const;   // and the gun hears of it: the rest of 0x00548ABC
+    // What the parts of others do about it. docs/shots.md
+    void show_hit_on(const CEntity& whom, HitResult result) const;   // 0x00548ABC
     void show_hit(bool hurts, float angle) const;    // where it hit. @ 0x00547920
     void tell_gun_of_wall(const Touch& touch) const;   // the gun's vtable +0x74
 };

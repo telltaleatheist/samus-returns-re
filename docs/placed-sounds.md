@@ -42,7 +42,7 @@ Turned off it ends what it has begun (0x3DFA54). Scripts may set its numbers (`I
 
 - A cutscene's ear is placed ([cutscenes.md](cutscenes.md)), but it steps the placed sounds by the scenario's list of them (+0x2D0).
 - **A bone that a placed sound follows** (+0xAC, +0xC0, in 0x3E00F8): no level's file gives one.
-- **A script that makes one** (0x24093C, 0x592A38).
+- **A script that makes one** (0x24093C, 0x592A38). No script on the cartridge does.
 
 ## Tests
 

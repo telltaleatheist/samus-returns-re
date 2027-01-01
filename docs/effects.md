@@ -5,7 +5,7 @@ An effect is a file of particles (MPSY, `.bcptl`): sparks, smoke, blasts, dust. 
 for was read from the code where an address is given, else guessed from its values.
 
 **Ported:** the reader, what is made of a file when an effect starts, its steps with the birth and death of particles, all the ways of rules, the corners, and the
-drawing among the world's things, its object in the scene, and firing one once: a hard hit on Samus and a bomb that goes off show theirs. **Not yet:** most of the calls that hold one, and those that go along with something.
+drawing among the world's things, its object in the scene, and firing one once: a hard hit on Samus and a bomb that goes off show theirs. What holds one, and those that go along with something, are ported too (below).
 
 ## Who moves an effect on
 
@@ -203,7 +203,7 @@ An entity's effects part (`CFXComponent`, record 0x79AEA8; `src/game/world/fx_co
 once it is gone, a second event does nothing. That ends, and the model is as before, as it is turned off, hidden or put away (0x266EB8). What takes the creature away is another event of the same action, 60: a hornoad goes 0.6 seconds after it.
 
 **62, lit up.** For `Time` seconds a glow lies on the model, `damage.bcmdl`, which all share (0x2666E8). Not while it dissolves, is dead, or has a life part that isn't in play. **No actor file has this event:** in code the shields of doors set it off as they are hit (0x3C6098, [doors.md](doors.md)), an
-Omega's stalactite that a hit doesn't break ([omega.md](omega.md), 0x37064C) and, not ported, some bosses. Creatures such as the hornoad flash by themselves, without it ([life.md](life.md), "The enemies"). `InitDamageFX` in an actor file names the meshes that it lies on, such as "C01_Body_Ch" of the shield
+Omega's stalactite that a hit doesn't break ([omega.md](omega.md), 0x37064C) and some bosses. Creatures such as the hornoad flash by themselves, without it ([life.md](life.md), "The enemies"). `InitDamageFX` in an actor file names the meshes that it lies on, such as "C01_Body_Ch" of the shield
 `doorwave`; without it it lies on all. The names stay with the one material that all share (0x588C4C), so of an actor that names some it also lies on those that others named before.
 
 **114, once.** It takes one of the effects made ahead, or a new one, puts it somewhere and, unless `Name` names it, forgets it. With `LinkType` 0 the event's place and angles are as they are said; with 1 they are seen from the entity, with 2 from its model, with 3 from the joint that `Additional` names
@@ -280,7 +280,6 @@ Without that joint it goes by 0, 0, 0. It ends as the effect is given back, or w
 
 **Left out** of the part, each but `FXForcePool` named in the log once when it comes up: the kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The call `FXForcePool`, which has the blast of the Queen's Power Bomb made ahead, and those that no file has.
 The other materials that all share (0x1A3BEC): what lies on what is selected (`selected_hi.bcmdl`, `selected_lo.bcmdl`, 0x267A40).
-What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4) and as she changes (0x267434). Apart from the missile and the bomb, whoever switches an effect by its name in code (0x26A488, 0x1C5C40, 0x17FF4C) doesn't do so yet.
 
 `fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes, and what hangs again as its model or joint goes elsewhere, twice, and after it has let go. Then 3,840 steps with effects that are kept or go along by themselves: calls, events, scripts, actions with the tag, the part's own step, and what becomes of the entity.
 Models and materials are among them, on the original's own objects; how a creature dissolves and is lit up is compared after each step, by what the materials are told and what they lie on.

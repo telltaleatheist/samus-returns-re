@@ -1,4 +1,4 @@
-// What the Metroid Queen attacks with: the settings of each attack, and when it may come. What most of them do isn't here. docs/queen.md.
+// What the Metroid Queen attacks with: the settings of each attack, and when it may come. What they do: queen_*.cpp, docs/queen.md.
 #pragma once
 #include <cstdint>
 #include <vector>

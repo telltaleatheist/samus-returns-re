@@ -314,7 +314,7 @@ cartridge's 19 (`surroundings_files.py`).
 
 **Who picks a preset:** the sub-area the player is in (0x15E3BC, by name through 0x164658), the script function `SetCurrentEnvironmentPreset` (0x2424AC), the actions of a cutscene's actors ([cutscenes.md](cutscenes.md)), and the code of file 738, a boss (0x39DF48, 0x39E378, 0x39F1E4).
 
-**Not ported:** what picks a preset for the boss of file 738.
+What picks a preset for the boss of file 738, Ridley: `ridley_storm.cpp`.
 
 ## The lights
 

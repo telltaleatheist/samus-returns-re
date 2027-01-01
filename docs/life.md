@@ -15,10 +15,10 @@ What can be hurt has a life part: creatures, Samus, doors, and things that some 
 | `CPlayerLifeComponent` | `CCharacterLifeComponent` | `player_life.h` (0x79B154, vtable 0x6D4F98, 0xF8 bytes): Samus, and the same part goes along to the ball |
 | `CDoorLifeComponent` | `CItemLifeComponent` | `door_life.h`: [doors.md](doors.md) |
 | `CDoorShieldLifeComponent` and from that `CDoorSpazerBeamLifeComponent` | `CItemLifeComponent` | `door_shield_life.h`: [doors.md](doors.md), "Shields" |
-| `CPowerUpLifeComponent` | `CItemLifeComponent` | not ported |
+| `CPowerUpLifeComponent` | `CItemLifeComponent` | `power_up_life.h` |
 | `CBillboardLifeComponent` | `CLifeComponent` | each hit goes to one group of a swarm: [swarms.md](swarms.md) |
 
-An entity whose life part isn't ported has none in ours: a shot ends at it, and nothing happens.
+All of them are ported.
 
 ## What the part keeps
 
@@ -54,7 +54,7 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 4. **It turns to who hit it** (0x363B04), at once, and stands looking there. It doesn't when both are of one side, when `bIgnoreRotateToInstigator` is on, when its action has the tag "Ignore Rotate To Instigator" or "Ignore Rotation", when the hit says not to (+0x0F), or when it is hit from behind and has an action "turn180". A creature of the class `CSideEnemyMovement` that doesn't follow the ground keeps its angles always, so a gullugg goes on as it flew. The hornoads of the first level have an action "turn180", so they leave it to their AI.
 5. It loses the damage (0x2C1EE0). At none left it dies at once, unless its action has the tag "Ignore Death". Else it may play an action (0x3646FC): the hit's own, the one that the tag "Tweak Impact Animation" names, or, hit from behind and not turned by that, `m_sImpactBackAnim`. **Hit from the front it plays nothing**; `m_sImpactAnim` isn't asked for here. None is played with the tag "Ignore Reaction", or from behind by one that has an action "turn180".
 6. **Its AI hears of it** ([ai.md](ai.md), "Hits"). A hit of the Spider Boost alone takes all its life, unless its AI's settings say otherwise (+0x98).
-7. When it was hurt and the hit is of the kind "BLOOD", it bleeds (`system/fx/generic/blood.bcptl`), if it has an effects part. Its model flashes for `fDamageFXTime`, 0.15 seconds (0x363230): the fourth number of each material's first mix color goes to 0, and then to 1 (0x3635C4). Only one with an effects part flashes. With `m_bUseImmuneFX` on, as it is when a file says nothing, the material `immune.bcmdl` that all share lies on it for that time instead (0x26694C): so flash the larvae, the hatchling, Fleech swarms, Arachnus and the ball it makes of itself, and the Diggernaut. The other bosses show it by their colors, and every other creature by the plain flash. Despite its name the material says that something was hurt; what can't be hurt doesn't flash at all. The number for the next cry of pain is drawn from the game's random numbers, though the script that would cry isn't ported, so that later draws are the original's.
+7. When it was hurt and the hit is of the kind "BLOOD", it bleeds (`system/fx/generic/blood.bcptl`), if it has an effects part. Its model flashes for `fDamageFXTime`, 0.15 seconds (0x363230): the fourth number of each material's first mix color goes to 0, and then to 1 (0x3635C4). Only one with an effects part flashes. With `m_bUseImmuneFX` on, as it is when a file says nothing, the material `immune.bcmdl` that all share lies on it for that time instead (0x26694C): so flash the larvae, the hatchling, Fleech swarms, Arachnus and the ball it makes of itself, and the Diggernaut. The other bosses show it by their colors, and every other creature by the plain flash. Despite its name the material says that something was hurt; what can't be hurt doesn't flash at all. Its script is asked for a cry of pain (`LaunchDamageSound`), and how long until the next may come is drawn from the game's random numbers.
 
 **Its death** (0x363F30): the colliders leave the space, it stops, and it plays an action: the one that the tag "Tweak Death Action" names, from the frame that it says; or in the air `m_sDeadAirBackAnim` from behind, else `m_sDeadAirAnim`; or `m_sDeadBackAnim` from behind, else `m_sDeadAnim`, with "left" or "right" before the name if it has such an action and isn't one that is seen from the side (`CSideEnemyMovement`). From then on Phase Drift slows it by a number of its own. The action itself takes it away: its event of kind 60 says in how many seconds the entity goes, or at once ([animation-trees.md](animation-trees.md), "What an action sets off").
 
@@ -126,7 +126,6 @@ hazard, nor where it is hot unless she has the Varia Suit ([gift-bags.md](gift-b
 
 - **Of the enemies:** what its target part answers; the sparks of a hit by fire and its blood, neither of which has a file on the cartridge, and no actor file names another blood (its effects part's +0x5C).
 
-- What the gun hears of a hit (`show_hit_on`, 0x548ABC).
 
 ## How it is checked
 

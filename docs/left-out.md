@@ -42,4 +42,17 @@ The game can make these by their names. No actor file, behavior tree or script o
 - **Parts of actors:** 13, in [actor-files.md](actor-files.md).
 - **The making of the navigation meshes:** `CNavMeshGenerator` (0x53C26C), with its functions for scripts. The cartridge has the meshes ready.
 
+## In the middle of what is ported
+
+Looked for on 2027-01-01, as every note of ours was gone through that says what is left out. The page of each subject has its own, too.
+
+| Where | What | Why it isn't noticed |
+|---|---|---|
+| "Buffer Input Action Forbidden" | a creature she is locked on forbids that a press of fire is kept | no actor file has it |
+| "Look At Target", "Invert Model Rotation", in 0x3A9714 | an action turns the model to its target, or the other way around | no actor file has them |
+| 0x23E20C, 0x24093C, 0x2457A4 | scripts hand out the turns to attack, make a sound at a place, and let the music go on at Samus's end | no script calls one |
+| 0x1E4958, the music's keeper +0x3C | a piece that begins while the music is held waits as well | music is held only as a level loads, which takes no time here, and by 0x235DEC, which no script calls |
+| 0x1BCE0C | the level's listener is told of each block that stands again | the three lessons that can listen do nothing then |
+| 0x271AC4 | once the save is read, a menu written as a script is told (`msemenu_start`) | the title's menu is in the code, and reads the three files by itself. That no one sees the script's menu is taken from that, not traced |
+
 The debug menu and its functions for scripts are left out as well. In `src/game/script/natives_game.cpp` and its like every function that scripts could call stands with its address; one without a function of ours isn't ported.

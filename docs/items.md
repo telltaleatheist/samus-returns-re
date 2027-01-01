@@ -60,8 +60,7 @@ That script stops the game and lets it go on after half a second, by the menus' 
 
 ## Left out
 
-- The pause menu's page for items, which an ability's message leads to.
-- Which item came last, for the pause menu (0x48EA6C).
+- Nothing that is known. The pause menu's page for items, to which an ability's message leads, is in [menus.md](menus.md).
 
 What was taken and says so only by the ability itself stays away by another part: [entities.md](entities.md), "There only once".
 

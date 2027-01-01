@@ -14,9 +14,9 @@ A creature hurts Samus by touching her. Two parts are needed for that. Hers find
 | `CGulluggDiveAttack` | `CAttack` | `gullugg_ai.h` (0x7864E4, vtable 0x6D1AF8, 0x44 bytes): the gullugg's one attack. Its settings are a `CCharClassGulluggDiveAttack` (0x786458, vtable 0x6DC1F4) |
 | `CTsumuriAttackComponent` | `CAIAttackComponent` | `tsumuri_trail.h` (0x78BAE4, vtable 0x6D8BD8, 0x20C bytes): of the trail that a tsumuri leaves |
 | `CSwarmAttackComponent` | `CAttackComponent` | `swarm_attack.h` (0x78E0B8, vtable 0x6D6844, 0xA8 bytes): of a swarm, [swarms.md](swarms.md). Its settings are a `CCharClassSwarmAttackComponent` (0x78DE28, vtable 0x6DE45C, 0xBC bytes) |
-| eight of bosses and others | `CAttackComponent` or `CAIAttackComponent` | not ported |
+| eight of bosses and others | `CAttackComponent` or `CAIAttackComponent` | in the pages of their creatures |
 
-Their settings are a `CCharClassAttackComponent` (0x78E48C, vtable 0x6DA070, 0xB8 bytes), apart from the tsumuri's trail and the swarm's, which have more. A creature whose attack part isn't ported has its settings, but hurts nobody.
+Their settings are a `CCharClassAttackComponent` (0x78E48C, vtable 0x6DA070, 0xB8 bytes), apart from the tsumuri's trail and the swarm's, which have more.
 
 ## Who touches her (0x2EDFC8)
 
@@ -508,9 +508,9 @@ While a Metroid drains her she strikes nobody ([larva.md](larva.md)).
 ## Not ported yet
 
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it. Who is told how much life it took (+0x94) is ported: the AI, and the Queen's balls of plasma (`HearsLifeTaken`).
-- That a wall ends the charge of a moto, or a stronger one, that doesn't keep to its path (in 0x5A9018).
-- Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; that a script (0x23E20C) and a cutscene (0x1BA3F4) have all choose; and that a creature gives up its turn when its preset changes (0x257F68, 0x2570F0).
+- That a wall ends the charge of a moto, or a stronger one, that doesn't keep to its path (in 0x5A9018). Both keep to theirs.
+- Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; and that a script has all choose (0x23E20C), which none on the cartridge does.
 - In 0x5B9784: planes that the target must be in front of (+0x8C) and room behind (+0x48, 0x5DE3A4).
 - Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), an Omega's ([omega.md](omega.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the charges of both motos, the gawron's ram, the autoad's shock wave, the wallfire's flame and its ball of fire, the ramulken's rush, the halzyn's stomps, the autrack's shot, the stronger drivel's bombs and the gunzoo's laser: its list is empty, and no attack begins.
+- Nothing of the creatures' own attacks: each is in the page of its creature.

@@ -433,7 +433,7 @@ again from the nearest to the topmost (4). It ends when someone stops it or its 
 
 ### What the widgets ask the manager
 
-Those of the redraw list, deletion, the focus and the stages are the manager's, in `widget_requests.h`. The others are declared in `menu_calls.h` and do nothing yet.
+Those of the redraw list, deletion, the focus and the stages are the manager's, in `widget_requests.h`. The others are declared in `menu_calls.h`.
 
 | call | behind it | the original |
 |---|---|---|
@@ -595,8 +595,8 @@ from the labels) finds the table and still answers 0. That one isn't ported; it 
 - **Three fonts set the line height**, in pixels: `digital_medium` 15, `digital_hefty` 16, `digital_big` 18. `digital_small` leaves the one that was set.
 - **A text that comes out the same changes nothing**, not even the text that was given (0x503A9C). So after a change of language the older one is looked up again.
 - **Letter by letter:** +0x194 is how many glyphs show, over the lines in order, -1 for all; the label then puts the number there itself. 0x5033E4 sets it.
-- **What it draws with:** a line of text for each line (`line_items`; docs/scene.md, "What a layer holds") and a picture for each picture. The pictures aren't ported: `label_items.h` and
-  `menu_calls.h` list what is asked of them, functions that do nothing yet.
+- **What it draws with:** a line of text for each line (`line_items`; docs/scene.md, "What a layer holds") and a picture for each picture. The pictures are made by `label_items.h` and
+  `menu_calls.h`.
 - **Colors are a quarter:** a widget's color goes to the items times 0.25 (the number at 0x6C841C), kept between 0 and 1. A picture in a label is also 0.925 as bright.
 - **A quirk:** when lines from a later one on are shown (+0x184), the lines move up and the pictures in them don't. Nothing seen sets that number to anything but 0.
 
@@ -648,8 +648,7 @@ the messages, the handlers and the states).
 - **The messages** (24 records of 0x20 bytes at +0x1000) are the texts state 29 can show, chosen by the number at +0xFA0: a text's key, whether the background's circle keeps its color as the message
   comes and as it goes (0x4CC24C), and the state after it (0x4C21B8). Five have no text in the code. The byte at +0x1C goes on to +0x145 with the change of state.
 - **The handlers:** 18, all for a touch (event 25, at the widget itself): the four lower buttons, the four large ones, the three files' backgrounds, the intro's text and the large text, the
-  message's button, up and down, and the gallery's arrows. Each calls a member function of the menu (vtable 0x6E5518, 0x6AD01C). Those aren't ported, so in ours a touch only says so in the log.
-- **Not there yet:** the members that no ported code uses.
+  message's button, up and down, and the gallery's arrows. Each calls a member function of the menu (vtable 0x6E5518, 0x6AD01C), in ours `CLowerScreenMenu::touched`.
 
 0x4B2FA0 is 50,128 bytes and makes 2,096 calls to 80 functions (counted by script from the disassembly). It
 is run from 0x2AE68C, which makes the menu's root widget (0x1314 bytes, constructor 0x4E437C) and then calls 0x4A92A0. That 0x4B2FA0 is
@@ -1022,7 +1021,7 @@ names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that h
 - **State 2, play with the HUD** (0x49E70C, 0x49E3F4, 0x44CC48, 0x472264), comes after it, but **not by itself**: something has to bring it. That is a script (`Game.HUDIdleScreenLeave`, 0x233EB4), which nearly every start point of the
   levels names, so it happens at a checkpoint, and which the script of the ship calls once Samus has left it; the way back from her death (0x24F23C); the end of an elevator (0x2427D0); the end of a save station's use (0x4058A4). `Game.HUDIdleScreenGo` and the elevators' start lead back to
   state 1. A mark (+0x24C1) makes state 2 come from state 1 as soon as no cutscene plays: `GUI.ForceIdleCinematicControlledOn` and `Off` set it and take it back, and a cutscene that can be skipped sets it as it sends state 2 away. Through one that can't be (0x59C40C) state 2 stays, and with it the window that the lesson about the counter shows.
-  **Not ported** of what brings it: the places in which a Teleport Station's part and one for changes of level do so (0x3FB8A4, 0x3AFF8C). The two for the elevators' first step (0x2450D8, 0x24280C) bring state 26 (0x49AEBC): "An elevator's ride".
+  A Teleport Station's part brings it too (0x3FB8A4), and one for changes of level (0x3AFF8C), which isn't ported. The two for the elevators' first step (0x2450D8, 0x24280C) bring state 26 (0x49AEBC): "An elevator's ride".
 - State 2 holds the window with messages, too: it has its steps there, and a message is dropped as such a cutscene, a script or Samus's death ends the state.
 - **Coming and going** (0x49E630) works as in the main menu with one more choice: whether the menu stands still for one step more between the two states.
 
@@ -1042,7 +1041,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
   - **The Metroid DNA that she carries** (0x4F7B4C, 0x49E3DC) counts as the missiles do, without the yellow shine at the end, as there is no most. While she takes DNA out of a Metroid, the light beside it comes and goes twice a second (0x47BB30).
   - **How much DNA the seal in use has got, of how much it wants** (0x47813C), as "2 / 5": only while one is in use, from the moment that a script leads her to it until its pool is empty. The first time it is there at once, later it counts (0x471798, 0x4787D8, 0x4743A4).
   - **The Metroids that are left** (0x169FC0): the whole number less those she has beaten, written at once. The whole is 40, which is set here the first time that it is asked for, and a script makes it more (`Game.IncrementMetroidTotalCount`, 0x23FDD4). It is written as a level's map is there, as play goes on after a menu or
-    the credits, and as she takes in a Metroid's DNA. Two bosses do so too (0x31DF14, 0x369BBC), which aren't ported.
+    the credits, and as she takes in a Metroid's DNA. The death of the Queen and of a larva do so too (0x31DF14, 0x369BBC).
   - **The Metroid's sign** lights up, pulses and beeps when a Metroid is near: [radar.md](radar.md).
   - The panel's frame and its button for the menu, which needs a touch, aren't shown in ours, as the upper panel's frame isn't.
 - **Aeion has a bar** (`ingame_menu_aeion.cpp`; 0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0), with 140 steps for the 2,200 that she can have in the end. A dark line under it is as long as her most, a yellow strip as what she has, at least one
@@ -1217,7 +1216,7 @@ State 26 ([ingame_menu_ride.cpp](../src/game/menus/ingame_menu_ride.cpp); 0x46A3
 
 - **In state 1 START skips a cutscene** (0x2ED658; [cutscenes.md](cutscenes.md), "How one is skipped"), when the HUD is to follow. The first press brings the text `PressStartToSkip` over the lower screen, which comes and goes in half a second (0x49B470). It is the game's own, with the player's button for START in it.
 
-**Left out:** that START closes the developers' menu; the game's own map with its cursor and its hints (0x49D7E4, 0x47AD90), of which ours shows its whole map with a cursor of its own instead; the messages that open the amiibo's and the markers' pages the first time (state 22; the markers' tells how to drag them); what becomes of the sounds and the music at a restart (0x1510D8, 0x57A988, 0x172CA4, 0x51CA14); and a touch of any of it.
+**Left out:** that START closes the developers' menu; the game's own map with its cursor and its hints (0x49D7E4, 0x47AD90), of which ours shows its whole map with a cursor of its own instead; the messages that open the amiibo's and the markers' pages the first time (state 22; the markers' tells how to drag them); and a touch of any of it.
 
 `pause_menu_of_the_dump` compares all this with the original step by step, with what each button does, what is kept while the menu changes, and which restart is asked for; the map and the game around it are stood in for. `pause_in_play` has a gamepad open and close it in the first level, sees that she and the clock stand still, goes through the options,
 each question with no and with yes, and the title, and compares the bytes of the save's files before and after.

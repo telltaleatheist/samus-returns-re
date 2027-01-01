@@ -122,8 +122,6 @@ Her AI is `CQueenAIComponent`, her tunable numbers 0x789D08. Her settings, her s
 
 **Samus and the Queen get simpler bodies for the fight**, as in Area 7 with the Diggernaut ([diggernaut.md](diggernaut.md)), and here too only the Gravity Suit's model and those of Fusion Mode have one: in another suit only her arm cannon is seen. That works by the script and is ported. The scripts turn it on in `LaunchQueenIntro`.
 
-**What ported code leaves out for her:** the aim that locks (0x1203A0, 0x2A8A58).
-
 ## The Baby
 
 It is ported, but for what it does to Ridley: [baby.md](baby.md). Its actor comes with the player, not with the level, and `SpawnBaby` turns it on in the scene's last step.
@@ -162,7 +160,7 @@ There are two, both a `CRidleyStormComponent` (0x6C bytes, `src/game/world/ridle
 
 ## The ending
 
-After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08). They are a mode of the game of their own ([game-object.md](game-object.md), "CREDITS"), with the level `s020_credits` behind the names, whose script puts up 13 small scenes (`AddCreditsDiorama`, 0x231264). The names run through, some four minutes, with the scenes behind them, and at their end Samus runs and is seen as she earned it, with her time. Nothing in play leads to them yet, as Ridley can't be beaten. When they are over, `s110_surfaceb` comes back, saves the file as one whose game was finished ([saves.md](saves.md), "When the game is finished"), plays `postcredits` ([cutscenes.md](cutscenes.md)) and goes to the title screen; the first time by two messages ([menus.md](menus.md), "After the first finished game").
+After `ridley4` the script asks for the credits (`ShowEndGameCredits`, 0x234A08). They are a mode of the game of their own ([game-object.md](game-object.md), "CREDITS"), with the level `s020_credits` behind the names, whose script puts up 13 small scenes (`AddCreditsDiorama`, 0x231264). The names run through, some four minutes, with the scenes behind them, and at their end Samus runs and is seen as she earned it, with her time. When they are over, `s110_surfaceb` comes back, saves the file as one whose game was finished ([saves.md](saves.md), "When the game is finished"), plays `postcredits` ([cutscenes.md](cutscenes.md)) and goes to the title screen; the first time by two messages ([menus.md](menus.md), "After the first finished game").
 
 **What the way out needs of the fight:** Samus must be in the room `collision_camera_021` as the credits begin. After them there is no player and no start point, so no room is entered until the camera steps, and the camera still has the place that it followed last. The room that this place lies in is entered, and the script begins `postcredits` from there. With the credits begun anywhere else the surface would stand there and nothing would come. In the game itself they only begin where Ridley dies.
 

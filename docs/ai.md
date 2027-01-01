@@ -93,7 +93,7 @@ The [life part](life.md) tells the AI of a hit.
 
 Two nodes turn a creature round to its target behind it, by its action for that or, if it has none, at once. **`CTurnWhenImpacted`** (0x281240) does it after a hit; once the action plays, the hit counts as never. **`CCheckDamageAndTurnAction`** (0x293BA0) does it when the damage so
 far has come to `m_fDamage`, looked at only in a step in which it was hurt, or when its target could be reached for `m_fTimeToTurn` seconds; both can be the name of a value or a setting. On a path along the ground it doesn't for a target past the path's ends. Once the action plays the damage is 0 again.
-Neither turns a creature whose action keeps its angles. No creature whose tree has them is ported yet, so nothing in play does this.
+Neither turns a creature whose action keeps its angles.
 
 ## Along walls
 
@@ -370,10 +370,8 @@ The events of an action that are for the AI (41 kinds, [animation-trees.md](anim
 ## Not ported yet
 
 - **Of the tree:** what nodes hear of events, but for an action's 24 (0x371DB8). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
-- **Attacks:** 0x5BABF4. Who chooses first, and what it does when it waits too long: [attacks.md](attacks.md), "Taking turns" and "When it waits too long for its attack".
+- **Who chooses an attack first,** and what it does when it waits too long, are ported: [attacks.md](attacks.md), "Taking turns" and "When it waits too long for its attack".
 - **Of its navigation:** what the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and those that are ported do nothing with it.
-- **What scripts call it for**, its next way to attack after a hit (0x257F68; those ported that attack have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
-- **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).
 - A target that its own part for it names (+0x198 of the entity); whether one without a model is
   in view (0x1BE718), which ours takes to be.
 

@@ -29,7 +29,7 @@ class CTunableSubAreaManager : public CTunable {
     float max_lights_fade_out_time;    // +0x3C
 };
 
-// The echo. The original tells whoever plays it of every change; that comes with the sound.
+// The echo. The original tells whoever plays it of every change. Left out: only a developers' menu makes one (docs/audio.md, "Not here yet").
 // vtable 0x006E8D7C
 class Reverb : public CTunable {
  public:
@@ -285,7 +285,7 @@ class CTunableTriggerComponent : public CTunable {
     int32_t lava_low_pass_filter;     // +0x44
 };
 
-// The original recolors running credits at once when a color changes; that comes with the credits.
+// The original recolors running credits at once when a color changes. Left out: nothing but the developers' settings changes one then.
 // vtable 0x006E0BCC
 class CTunableCredits : public CTunable {
  public:

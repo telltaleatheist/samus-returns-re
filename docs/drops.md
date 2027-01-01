@@ -136,7 +136,7 @@ From then on they do as the drop does: its place, its size, shown or not as it b
 
 ## Tests
 
-`drops`: drawn settings, hits, arguments of an action, amounts and random numbers against the original's: what is asked to fly out, and what is kept. A player with an Aeion ability isn't covered, as ours has none. `actor_files_real`: the settings of the player's own files.
+`drops`: drawn settings, hits, arguments of an action, amounts and random numbers against the original's: what is asked to fly out, and what is kept. A player with an Aeion ability isn't covered there; taking Aeion is in `drops_taken`. `actor_files_real`: the settings of the player's own files.
 
 `drop_directions`: drawn creatures against the original's: which directions are shut. Not covered: NaN in its angles, with which the original never ends.
 

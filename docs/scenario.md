@@ -15,7 +15,7 @@ creatures, doors, items and triggers there are and where. Ours is `src/game/worl
 | +0x0BC | the points, by name | |
 | +0x2E8 | the shapes, by name | |
 | +0x318 | four numbers from the list | read; what they are for: not checked |
-| +0x340, +0x358 | the two lists of names from `.bmsel` (0x166510) | not ported |
+| +0x340, +0x358 | the two lists of names from `.bmsel` (0x166510) | not ported: no level has such a file |
 | +0x4D8 to +0x513 | the walls and the camera's shapes | `LevelShapes`, [collision.md](collision.md) |
 | +0x514 | the list's actors, as handles | |
 | +0x52C | the actor files they use, each counted as used once by the scenario | |
@@ -91,7 +91,7 @@ A component that isn't ported does nothing with its calls. The log names each su
 
 - The texts at +0x7BC of the game object (0x1A53BC): those of an actor file's second list of names, unless `.bmsel` names the file.
 - The reading doesn't stop, as the original does before the shapes, after a camera and before an actor, when +0x1378 of the game object is set ([level-loading.md](level-loading.md), section 1).
-- Nothing makes a scenario yet: loading one step by step is [level-loading.md](level-loading.md)'s.
+- How one is loaded, step by step: [level-loading.md](level-loading.md).
 
 ## Tests
 

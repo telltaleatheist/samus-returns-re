@@ -3,7 +3,7 @@
 A thing in a level that the player uses by being in the right place. Its part `SMARTOBJECT` leads to an entity with the part `USABLE`, its own or another. The cartridge has two kinds: a platform that goes down under the player (the ship, the save stations and the places that fill Samus up), and the one that takes
 the player back to an area. A third class, for unlocking an area, is in no actor file.
 
-Ours: `src/game/world/smart_object.h`, with the base class whole but for what is named below, and the platform's. What all `USABLE` parts share is in `src/game/world/usable_component.h`, the ship's own class in `src/game/world/ship_recharge_component.h`, a save station's in `src/game/world/save_station_component.h` and those of the places that fill up missiles or energy in `src/game/world/recharge_components.h`; the other classes made from it aren't ported.
+Ours: `src/game/world/smart_object.h`, with the base class whole but for what is named below, and the platform's. What all `USABLE` parts share is in `src/game/world/usable_component.h`, the ship's own class in `src/game/world/ship_recharge_component.h`, a save station's in `src/game/world/save_station_component.h` and those of the places that fill up missiles or energy in `src/game/world/recharge_components.h`; the seal's, the elevator's and the Teleport Station's are in `dna_seal.h`, `elevator_component.h` and `teleporter_component.h` beside it.
 
 | | record, table | size |
 |---|---|---:|

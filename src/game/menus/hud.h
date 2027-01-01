@@ -1,5 +1,5 @@
 // What is shown on both screens in play: the widget that the pause menu's script has everything in. It hears of what changes, and tells the menu, which has the numbers.
-// Some of its own work isn't ported: scripts can call its functions, and nothing comes of them. docs/menus.md, "The HUD".
+// docs/menus.md, "The HUD".
 #pragma once
 #include "game/engine/game_object.h"
 #include "game/menus/display_container.h"

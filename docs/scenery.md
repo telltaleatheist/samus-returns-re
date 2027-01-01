@@ -36,7 +36,7 @@ dark purple with faint folds. Where no lamp is near only the light that lies on 
 0x1D6224 and 0x1D4D24 answer 0 without such a group, 1 when it is done and 2 when it is to be asked again. The first call lists the group's members (0x1E8648), and each call turns a third of them, but at least 255
 (0x1E8FEC). **While a group is being turned, any other name goes on with that one** and gets its answer. Of several groups with one name the last is found, of several things with one name the first (0x1E8F58).
 
-0x175AF8 and 0x1D4E18 do the same but leave what is also in another group as it is, for a crossing into the next sub-area. It goes through both lists side by side, so both have to be in order; they are in the files. Ours has it, but nothing calls it yet.
+0x175AF8 and 0x1D4E18 do the same but leave what is also in another group as it is, for a crossing into the next sub-area. It goes through both lists side by side, so both have to be in order; they are in the files. The sub-areas use it.
 
 **Every sub-area's scenery at once** (0x145B90) is turned on at the end of the loading when the sub-areas' +0x1C4 is set. Nothing was found that sets it.
 

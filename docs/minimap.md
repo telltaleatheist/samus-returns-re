@@ -12,7 +12,7 @@ ways. How they look and where they are is worked out too (`minimap_drawing`).
 |---|---|---|
 | `CMinimap`, vtable 0x6E6120, 704 bytes, constructor 0x511D68 | the map in play: one of the pause menu's widgets (+0x550), found by 0x1AE614 and 0x1AE62C. It has the maps of a group of levels (+0x1D4) and shows one (+0x1D8) | `Minimap`, a member of `CIngameMenu`; `g_minimap` |
 | `CMinimapScenario`, 0x6E5384, 540 bytes, 0x1B0F20 | one map: its data (+0x134), its grid (+0x13C), ten marks of the player's (+0x1CC) | `MinimapScenario` |
-| `CMinimapMark`, 0x6E4EC4, 404 bytes | one of those marks on the screen | not ported |
+| `CMinimapMark`, 0x6E4EC4, 404 bytes | one of those marks on the screen | not ported: ours has pins of its own ([map-view.md](map-view.md)) |
 | `CMetroidRadar`, 0x6E4FEC, 396 bytes | the thing that beeps as a Metroid is near; it looks again at each new square (0x1F4978) | [radar.md](radar.md) |
 | plain data: a map 0xA4 bytes, a square 0x1C, a sign 0x5C | what the files say | `MinimapData`, `MinimapSquare`, `MinimapSign` |
 
@@ -243,7 +243,7 @@ About 107 KB in all, by the functions' sizes; about half of them are what is des
 | What | KB | Where |
 |---|---|---|
 | **How it moves** on the lower screen, but for the way to a square and back: its edges, and the touch | 11 | the rest of 0x506F30, 0x16B774, 0x18EFFC |
-| **The map in the pause menu** | 21 | 0x49D7E4, 0x5089BC |
+| **The map in the pause menu**, of which ours is its own ([map-view.md](map-view.md)) | 21 | 0x49D7E4, 0x5089BC |
 
 Also left out: the scripts' calls
 `minimap.SetScenarioSelected` and `SaveCurrentScenarioGameWithAllPreviousMapsCellsVisited` (0x245B90).

@@ -12,7 +12,7 @@ ported since (`src/game/world/level_loading.cpp`), with the order of their steps
   file names the parts and what each is told, for instance which model to load.
 - **An actor from the list isn't in play until its group is turned on**, and groups belong to sub-areas. So nothing would show if the sub-areas were left out.
 - **The room behind the title is small**: 4 actors, no scenery, 6 lights, 1 sub-area. Models, their joints and their fog are already ported.
-- **To see that room, standing still: about 152 KB** that isn't ported yet, 12 stories, some in two parts. Another 73 KB makes it move, lights it and
+- **To see that room, standing still: about 152 KB**, as counted before any of it was ported, 12 stories, some in two parts. Another 73 KB makes it move, lights it and
   lets the menu play with it. Leaving it is 61 KB more, needed before the first change of level.
 - **The first room to stand in** needs far more: collision, the sub-areas' packs and crossings, and Samus herself (section 6).
 
@@ -208,10 +208,10 @@ The room's script calls four script functions of the game, all ported: `SetCurre
 | k | the camera entity "MainCamera" and its part (0x26C724, 0x2EAA24, 0x2EB3B0); it also gets a script part, not counted. Ported, without what the controllers do of their own ([scene.md](scene.md)) | 15.1 |
 | l | the camera moved by a file (0x185954, `PlayCameraAnimation`, and 0x4C5C04, by which the menu asks for its view), without what keeps it to a region. Ported ([scene.md](scene.md); 0x4C5C04 in [menus.md](menus.md)) | 16.0 |
 | | **the room, standing still, in the light of its surroundings** | **152.1** |
-| m | the animation trees (0x1EA0BC and the nodes; ported: [animation-trees.md](animation-trees.md)) and the animation part (0x352508, not ported) | 38.6 |
-| n | the rest of the model part: blinking, tints, a second model (0x3A9DF8, 0x3A9714, 0x3A8B74) | 10.5 |
+| m | the animation trees (0x1EA0BC and the nodes; ported: [animation-trees.md](animation-trees.md)) and the animation part (0x352508; ported) | 38.6 |
+| n | the rest of the model part: blinking, tints, a second model (0x3A9DF8, 0x3A9714, 0x3A8B74); ported | 10.5 |
 | o | the room's lights (0x195EA4) | 0: ported ([scenery.md](scenery.md)) |
-| p | the small parts (not ported) and the other three script functions (ported) | 6.7 |
+| p | the small parts and the other three script functions; ported | 6.7 |
 | | **the room as it is meant to be, without sound and particles** | **225.6** |
 
 The reader of the camera's file itself (`MCAN`, 0x551AA0) is behind a table of kinds, so it isn't in l: 1.5 KB. Ported.

@@ -24,7 +24,7 @@ Places and sizes are settings, `[map]` in [config.md](config.md). They are in pe
 | the picture goes black, or is | no | no |
 | she is dead | yes, until the picture goes black | no |
 
-A cutscene that isn't ported is passed over within one step, and hides the small one for that step. The small one is gone with the first picture of a scene.
+The small one is gone with the first picture of a scene.
 
 **The whole one holds the game still.** The main loop asks for no frame of the game until it is closed: no step, no time, no sound that begins. Its own button closes it, and so does B, which goes back in the menus.
 What was pressed while it was open isn't shown to the game until it is let go and pressed again, so the B that closes it is no jump. What the game knew as held before and is still held goes on: a charge isn't let go. The sticks count at once
@@ -41,7 +41,7 @@ The whole map has a cursor, a frame around one square, on hers at first (`src/up
 - **By the pause menu:** its button for the pins gives the map between the bars the cursor, also that of another area that was chosen on the map of the world. B leads back to the menu.
 - **The size** as it opens: a square is at least `cursor_zoom` percent of the 3DS's. A map that doesn't fit then moves along with the cursor. The largest of the game's are, once all of one is known. The buttons below change it.
 
-The list's heading, "remove all" and its question are the game's own texts; the rest is ours, `map.help`, `map.help_more`, `map.no_signs`, `map.pin.1` to `map.pin.5` and `map.remove` in `shared/strings.csv`. **Left out:** the menu's sounds for pins are asked for, but not heard yet, as all of the menus'; the lesson before the first pin, which is about dragging.
+The list's heading, "remove all" and its question are the game's own texts; the rest is ours, `map.help`, `map.help_more`, `map.no_signs`, `map.pin.1` to `map.pin.5` and `map.remove` in `shared/strings.csv`. **Left out:** the lesson before the first pin, which is about dragging.
 
 ## The buttons of the whole map
 
@@ -87,7 +87,7 @@ On the 3DS the station to go to is touched on the lower screen: first an area on
 - **A** goes there, **B** stays: the station's script is told as the menu does it (`OnTeleportAccept` with the name and the level, 0x487AC8; `OnTeleportCancel`). What was held as it opened, the A that said yes, doesn't count.
 - **The names** of the areas and the line that says what to do are the game's own texts. The line with the buttons is ours, `map.station_choice` in `shared/strings.csv`, with the buttons as the menus show them.
 
-As it closes, the map is that of her level again, and she is on it. **Left out:** the menu's sounds, and the lesson before the first choice, which is about touching.
+As it closes, the map is that of her level again, and she is on it. **Left out:** the lesson before the first choice, which is about touching.
 
 ## Tests
 

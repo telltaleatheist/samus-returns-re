@@ -132,8 +132,7 @@ What the player sees of it is in [config.md](config.md), "Two buttons together";
 For a run without a window, `--press 60:a,90:b,120:touch=160x200` makes up a gamepad (SDL's virtual one, `made_up_input.cpp`) and presses its buttons at those
 frames, each for one frame. The names are those of the settings.
 
-Not there yet: nothing but `--press` calls `PcInput::touch`. That comes with the view that shows the lower screen. Keys arrive only once there is a
-window.
+Nothing but `--press` calls `PcInput::touch`. Keys arrive only once there is a window.
 
 ## Where the code comes from
 

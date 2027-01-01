@@ -1,4 +1,4 @@
-// The game's cutscenes. Those that nothing plays yet are passed over at once, as the original does with one that the player skips, so that their scripts are called and the player can go on.
+// The game's cutscenes. One that isn't in the list of those played is passed over at once, as the original does with one that the player skips, so that their scripts are called and the player can go on.
 // docs/cutscenes.md
 #pragma once
 #include <functional>

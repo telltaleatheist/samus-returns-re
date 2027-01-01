@@ -66,9 +66,7 @@ of its creatures died. As the level begins it reads them (0x388D04, 0x387FE0): i
 
 ## Not ported yet
 
-- What else belongs to a group's creatures, the list at +0x60, is kept and goes when she leaves the area (0x386B64, 0x387E58, 0x3885EC). A death in it (in 0x386C7C) is not looked at.
-- The first of a point's two shapes for its creature (0x38A128). The second stops it ([enemy-movement.md](enemy-movement.md)).
-- One with an AI part that isn't ported tells its point of its death as if it had none ([ai.md](ai.md)).
+- What else belongs to a group's creatures, the list at +0x60, is ported (0x386B64, 0x387E58, 0x3885EC). A death in it (in 0x386C7C) is not looked at.
 - What a Metroid's point notes on the blackboard (in 0x38A35C). The groups of fights that go from cave to cave have a page of their own, [arenas.md](arenas.md). The scenario's list of points that
   have something to make (its +0x2BC).
 - That a point counts as having made none, not one less, when a creature is taken away while the byte +0x154 of the game object is set (in 0x387E98). Nothing sets it ([checkpoints.md](checkpoints.md), "What isn't ported").

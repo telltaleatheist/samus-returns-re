@@ -253,11 +253,13 @@ Ported: [abilities.md](abilities.md), "The Lightning Armor", has how it works an
 
 ## What the levels' scripts call
 
-| | scripts | functions of `Game` and `GUI` | not ported |
-|---|---|---|---|
-| `s028_area2c` | 31 | 48 | 8 |
-| `s020_area2` | 44 | 43 | 7 |
-| `s025_area2b` | 42 | 56 | 11 |
+| | scripts | functions of `Game` and `GUI` |
+|---|---|---|
+| `s028_area2c` | 31 | 48 |
+| `s020_area2` | 44 | 43 |
+| `s025_area2b` | 42 | 56 |
+
+All are ported but `SetLoadScreenType`, which chooses the picture while a level loads. Of these there is more to say:
 
 | functions | where | hang on |
 |---|---|---|
@@ -278,12 +280,12 @@ Each row is one hand-in. The first four open the way.
 |---|---|---|---|
 | 1 | done: the Varia Suit is taken, and the Spring Ball; what the suit's passed-over cutscene owes her | 3 | |
 | 2 | done: the Gamma, first part: it flies, can be hurt and killed, leaves its DNA; its doors | 12 | |
-| 3 | the Gamma, second part: it lands, takes off and climbs, chases and flees, ice; the rest of its AI and its settings | 48 | 2 |
+| 3 | done: the Gamma, second part: it lands, takes off and climbs, chases and flees, ice; the rest of its AI and its settings | 48 | 2 |
 | 4 | done: the Gamma's attacks with its body, and its electric floor | 15 | 3 |
 | 5 | done: the Gamma's attacks with lightning and its pulse | 22 | 3 |
 | 6 | done: the moto and the rock icicle, both of them all over the hall | 7 | |
 | 7 | done: the wallfires and the enemy's shield | 16 | |
-| 8 | the Evolved Alphas' giant mine; arenas of several layers | 13 | done |
+| 8 | done: the Evolved Alphas' giant mine; arenas of several layers | 13 | |
 | 9 | Arachnus as a ball: done | 15 | |
 | 10 | Arachnus on his feet: done; the Spring Ball where he was beaten: done | 27 | 1, 9 |
 | 11 | done: the blocking plant | 4 | |

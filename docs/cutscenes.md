@@ -1,6 +1,6 @@
 # Cutscenes
 
-A cutscene is one take or more, each a file (`.bmscu`) that names the next. The game has 120 takes in 50 cutscenes. Ours plays those listed in `kPlayed` (below); the others are passed over at once, as the original
+A cutscene is one take or more, each a file (`.bmscu`) that names the next. The game has 120 takes in 50 cutscenes. Ours plays those listed in `kPlayed` (below), which are all that a script asks for. Three are on the cartridge and nothing names them: `metroidqueendeathpowerbomb`, `intromanicminerbotchaseph` and `tunel`. One that isn't listed would be passed over at once, as the original
 does with one that the player skips: they run to their end in one step and nothing is seen of them. So their scripts are called, what their actors do is done, and Samus and the creatures stand where the scene leaves them.
 
 One switch, `g_plays_takes`, says whether any has a cast; it is on, and a test can turn it off: then only the scripts are called. The cutscenes listed in `kPlayed` (`cutscene.cpp`) play, each with all of its takes: ours has all that is in them.
@@ -120,7 +120,7 @@ Meanwhile the script has the sign for a Metroid nearby blink slowly on the lower
 | 03 | 225 | Samus; the shell of the larva, for nobody, until frame 165; and the Alpha that comes out of it, for the one that `SP_Alpha_001` makes |
 
 From the trigger on the picture is never dark. The last take leaves Samus and the Alpha where the fight begins.
-**Missing in ours is only what is heard** (45, 55, 67, 68, 82, 232).
+What is heard (45, 55, 67, 68, 82, 232): [below](#what-is-heard).
 
 **The lesson about the melee counter** (`meleetuto`), begun by the script as Samus comes through `Door001` (`LaunchMeleeTutoCutscene`); it can't be skipped. The camera is there at once. Samus and the Gullugg, for the one that `Gullugg_002` made, are seen in all three takes:
 
@@ -144,7 +144,7 @@ The level's music is held meanwhile (233, 0x365BCC, of whose three switches only
 | 03 | 70 | her surroundings again, and Samus beside her station |
 
 In frame 160 of the first take her actor calls `Usable.Discover` for the station (234): from then on she knows it. In the second take Samus's own actor stays at her station, 23,000 away, so it isn't in the picture, by the files.
-**Missing in ours is only what is heard** (45, 55).
+What is heard (45, 55): [below](#what-is-heard).
 
 **The first Gamma** (`introgamma`), 544 frames, begun by the script as Samus comes through `Door010` (`LaunchFirstTimeGammaPresentation`), and skippable once it was seen. The camera is there at once and goes back in half a second. Samus stands for the player, and the Gamma for the one that `SP_Gamma_001` makes. The shell of the Alpha and a light stand for nobody.
 Samus looks at the shell, which burns away and is gone from frame 400 on (85); then the Gamma comes to her. From frame 373 to 440 a light of the level, off otherwise, is on (246) and flickers: it is as strong as the first color of the light actor's material is opaque, and that color moves (247). In frame 406 a line of script names the boss to the camera (242, `Game.SetCameraEnemy`).
@@ -264,7 +264,7 @@ Besides the sounds of its actors (0, 45), what an action sets off (0x357854):
 | 245 | a file begins among the surroundings |
 | 233, 237 | the level's music and surroundings are held; the surroundings begin again |
 
-245 is only in the scene after the credits and in one more with the ship, which doesn't play in ours yet.
+245 is only in the scene after the credits and in one more with the ship.
 
 **Each step** of a take the level's placed sounds are stepped after the ear is placed (0x1D8048), as nothing else steps them meanwhile.
 

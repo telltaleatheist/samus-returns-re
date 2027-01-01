@@ -202,8 +202,6 @@ Of every boss, `src/game/world/boss_colors.cpp`. Its file says whether it shows 
 ## Not ported
 
 - **Of its death:** a newborn's message (0x496658, 0x492430); what its action sets off with the number 55.
-- **Of a boss:** where its arena ends (0x5A0384).
-- **Of the hold:** that the camera METROID is told of it (0x337338).
 
 ## Tests
 

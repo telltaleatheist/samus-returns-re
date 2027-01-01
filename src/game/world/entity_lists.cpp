@@ -206,7 +206,7 @@ void EntityLists::take_in() {
         came.push_back(entity);
         stay(entity);
         const CCharClass* const of = entity->actor_class;
-        // Left out: one whose class has +0x116 steps in cutscenes too (0x00183958). No actor seen in seven of the levels has it.
+        // Left out: one whose class has +0x116 steps in cutscenes too (0x00183958). No actor file on the cartridge has it.
         if (of && of->mE4) {
             m_idle.add(entity->name, entity);
             if (CComponent* const model = entity->way(Way::kModelUpdater)) model->step(0);

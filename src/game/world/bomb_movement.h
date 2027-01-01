@@ -38,7 +38,7 @@ class CBombMovement : public CWeaponMovement {
 
     // Left out: another list of all bombs, that it enters and leaves as it is turned on and off (0x002A59C4, 0x002A4818), which nothing ported goes through.
 
-    StringId m_effect{""};                           // +0x2AC, as it goes off; a power bomb's isn't ported
+    StringId m_effect{""};                           // +0x2AC, as it goes off
     bool m_is_held = false;                          // +0x2B0, then it neither moves nor goes off by itself: the Diggernaut's vortex has it
     float m_farthest = 100.0f;                       // +0x2B4, the blast's radius at its end
     float m_grows_for = 0.35f;                       // +0x2B8, seconds

@@ -113,10 +113,9 @@ the fruit flies have a swarm's settings, and the steering has a movement's.
 ## Not ported yet
 
 - What the numbers of events and notes mean. How an action plays, and what its flags do: [animation-trees.md](animation-trees.md).
-- **What a part does once it is read** (table +0x18): ported is only the animation part's (above). The thinking part and others load their behavior trees (0x438520, 0x3922D0), the frozen part has
-  its own (0x3D2DC8). For most it does nothing (0x35DF88).
-- **The effects are only named.** 0x39396C goes on to load each by its kind; so do the billboard's and the scene model's readers with their animations.
-- Making a thing from the object (0x1A8290).
+- **What a part does once it is read** (table +0x18): ported are the animation part's (above) and those of the AIs, which load their behavior trees (0x438520). Not ported is the frozen part's
+  own (0x3D2DC8), which only copies what the look needs. For most it does nothing (0x35DF88).
+- **The effects are only named as the file is read.** In 0x39396C the original also loads each by its kind; how ours are loaded is in [effects.md](effects.md).
 
 ## Tests
 

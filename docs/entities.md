@@ -234,7 +234,7 @@ plays. An action that follows with the tag as well isn't read. What "back" means
 ([zeta.md](zeta.md)). They also name "Constant0Color" for each material, which nothing found reads.
 
 **Left out of the step,** as no file or script of the cartridge names it: "Look At Target" and "Invert Model Rotation" of an action (0x3A9714), and joints that the script function `ProceduralNodeMove` pulls (0x3A88B4, 0x3A9B9C). Also what is marked
-above. **Not ported:** tints and blinking (0x3A8B74).
+above. Its tints: [animation-trees.md](animation-trees.md), "The model part's kinds" (0x3A8B74).
 
 ### Samus's model
 
@@ -318,14 +318,11 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x5C, +0x6C and +0
 
 ## Not ported yet
 
-- **Of the players:** what a Gravity Suit in the inventory changes in the thing the game has at +0x100 (0x15CB78); a factor that slows the player's time (0x203D18); what the minimap's screen
-  shows of the weapons (0x1F452C); and what the parts that aren't ported do as they begin to play, stop, or are set back. The log names those parts.
+- **Of the players:** what the lower screen's buttons show of the weapons (0x1F452C).
 - **Of the store:** the time at which one is taken, which nothing found reads. A boss that is taken (its AI is a `CBossAIComponent`, 0x78101C, or one of the ten that derive from it) is noted at +0x90 of the object at `*0x76F228` (0x1A8290); ours keeps that in the lists, and knows them by their names.
 - **Left out of the step:** entities without an actor file dropped when
   the byte +0x139C asks for it (0x26E0E8), and whether a sleeping entity without a model is in view (0x1BE718, 1,256 bytes): it wakes at once.
-- **Left out of deleting one:** the object at `*0x76F320` forgets it (0x162928).
-- An actor file with +0x116 set gives its entities to the object at `*0x76F320` as they come (0x183958).
-- **The sounds that the actor file lists**, which are loaded after the calls (0x1B1A7C).
+- An actor file with +0x116 set gives its entities to the cutscenes as they come, to take steps in them too (0x183958). None of the 301 on the cartridge has it set.
 
 **Triggers.** An entity keeps those it is in (+0x08), and leaves them all when it leaves the scenario, before its parts are told: [triggers.md](triggers.md).
 

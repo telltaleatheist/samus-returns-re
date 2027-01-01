@@ -129,7 +129,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **An action can say otherwise** of gravity (0x5A9F44, "Tweak Gravity") and of how the air slows her when no way is asked for (0x5AA040, "Tweak Air Friction"). In a spin she keeps 600 units per second to the side.
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
-**Left out by name:** 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), and
+**In places of their own:** 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), and
 0x2DD7F4 and 0x2DDD08 (round ground), the factor on the fastest fall (at 0x2C69B4),
 being put on the ground (0x2C5660, 0x2C4318, 0x2C4920). The blocks that break under her weight, and those that she breaks by touching them:
 [blocks.md](blocks.md), "Under Samus" and "The Screw Attack".
@@ -159,7 +159,7 @@ being put on the ground (0x2C5660, 0x2C4318, 0x2C4920). The blocks that break un
 - **Oil** (0x2CBEF0 to 0x2CBFF8, `slip_on_oil`): the last touch with oil is kept (+0x38C, +0x3C4). A press then shows drops of oil there, at her own height, and one of two sounds is drawn (0x5A9C7C); she doesn't jump.
   It counts for one press, and once she is out of the spin too, as nothing forgets it until the next spin beside something. A wall that leans by more than 0.001 shows nothing.
 
-**Left out by name:** her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
+**In places of their own:** her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
 "Where she aims"). With the Screw Attack a spin jump and a Space Jump each draw from the shared random sequence for
 their sound (0x2CBD10, 0x2CC1C4). For the spin it changes nothing: both of its sounds are the same file.
 
@@ -265,8 +265,7 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 | what else her movement hears of an action's events: for a time she keeps the side she looks to (kind 76; "After a drag" below) | 0x2C86B4, without its other kinds | done |
 | turning round as she becomes the ball | 0x2CA734, 0x2A1A94 | done |
 
-**Ported, but not happening in play yet: the end of a spin jump by her gun** (0x2C8230). With the gun's +0xC8 set and its state (+0xB0) at 2 a spin becomes "fall" after 0.1 seconds, and she stops. What that state is isn't known. The power beam alone brings neither
-about, so a spin goes on until she lands or does something else.
+**The end of a spin jump by her gun** (0x2C8230). With the gun's +0xC8 set and its state (+0xB0) at 2, which is the Beam Burst's, a spin becomes "fall" after 0.1 seconds, and she stops. With any other state a spin goes on until she lands or does something else.
 
 **Where her movement and the camera ask the aim and the gun.** Each asks the real ones now, except where it says otherwise:
 
@@ -282,7 +281,7 @@ about, so a spin goes on until she lands or does something else.
 | a jump begins (0x2CC388) | in the free aim a sound; the lock ends (0x2A1370), the gun takes back a shot that waits (0x2AB1A0) | done |
 | landing (0x2CC62C) | in the free aim sounds and dust, one puff at each foot, `groundlanding.bcptl` on the floor below `DC_Floor` (`CFXComponent::set_off_on_floor`); the gun is told (0x2AD274) | done |
 | her step (0x2C6478) | with the gun's +0xC8 set, "Set Action If Charging" names an action | done |
-| what she touches (0x2C9384, 0x2CAD70) | whether the gun's state lets her go through a creature | creatures aren't ported |
+| what she touches (0x2C9384, 0x2CAD70) | whether the gun's state lets her go through a creature | done |
 | the camera (0x3366C0 to 0x336750) | in the free aim or locked on it looks 150 to the side and as high as the region allows, by the angle | done |
 
 In water (the game's +0x124 is above 0) she aims ahead whenever the stick is pushed to the side. With no way to aim she aims ahead while the Grapple Beam is out (the end of 0x5A7724).
@@ -360,7 +359,7 @@ Checked by `samus_locks` and `samus_locks_in_first_level` against the original, 
 
 ### What the ball needs
 
-Ported is the way there and back, below, the ball while it rolls, the Spider Ball and the Spider Boost. Bombs are in [shots.md](shots.md), "The ball's bombs". Not ported: becoming the ball by a hit.
+Ported is the way there and back, below, the ball while it rolls, the Spider Ball and the Spider Boost. Bombs are in [shots.md](shots.md), "The ball's bombs". A hit can make her the ball too ([life.md](life.md)).
 Sizes are bytes of the original's code.
 
 - **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air by the same asking or by one push down anew while she aims straight down (+0x2D4; "The ball out of a jump" below). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on

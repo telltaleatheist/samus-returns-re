@@ -155,7 +155,7 @@ In play METROID has the camera (`metroid_camera.cpp`, class 0x7912B4). The game'
 - **From Samus to the ball and back** the followed height goes slowly at first: a tenth of its speed after she became the ball, a twentieth after she stood up again.
 **How far up or down she aims** is asked of her upper half's node, whose choice of an animation says it ([movement.md](movement.md), "Where she aims").
 
-**Not ported:** what the other controllers do of their own, so all but METROID, BOSS, ADN, ANIMATED, SYNCRONIZEDBLOCK, MELEE, MANICMINERBOTSTUN ([diggernaut.md](diggernaut.md), "The ring's camera") and death move as the class they share does (0x6CBC30), and the log says so when one is
+**Not ported:** what the two that nothing on the cartridge asks for do of their own, FREECAMERA and PUREFOLLOW. They move as the class they share does (0x6CBC30), and the log says so when one is
 played; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnimation` and others);
 "CompositeLights", which FREECAMERA sets in the renderer.
 
@@ -171,7 +171,7 @@ BOSS (`boss_camera.cpp`, class 0x78E368) has the camera in a fight ([alpha.md](a
 
 - **An arena can have a floor and a ceiling** for it, landmarks that the boss's script names (`AddBossCameraFloorLandmark` 0x2E8D20, `AddBossCameraCeilingLandmark` 0x2E8E60): the box reaches at least that far. Two Metroids of Area 1 have a floor.
 
-**Not ported:** a boss that wants other room above and below her (its AI's vtable +0x170). An Evolved Alpha's giant mine has the box reach down to it ([alpha.md](alpha.md)).
+A boss can want other room above and below her (its AI's vtable +0x170): the Diggernaut does (`camera_shows_more`). An Evolved Alpha's giant mine has the box reach down to it ([alpha.md](alpha.md)).
 
 ### When a blow strikes back
 
@@ -222,7 +222,7 @@ A script plays one with `PlayCameraAnimation` (0x235E30) and a table: the file's
 
 `camera_around` compares it with the original, with a drawn creature. `camera_around_in_play` has the first level's script show the seal, and Samus give it her DNA. `alpha_grip` has the one of an action, which isn't compared with the original.
 
-**Not ported:** what the game's own code gives beside the table: functions to call (0x13FFB4, 0x1BA3F4). "SoundListener" says where the level is heard from meanwhile ([placed-sounds.md](placed-sounds.md)).
+What the game's own code gives beside the table, functions to call (0x13FFB4, 0x1BA3F4), is ported. "SoundListener" says where the level is heard from meanwhile ([placed-sounds.md](placed-sounds.md)).
 
 ## The pools
 
@@ -243,9 +243,9 @@ What the small one has wasn't identified.
 ## Left out
 
 - The 3DS's own: the pictures in video memory (0x152CF4) with their half, quarter and eighth sizes, the first clear of both screens (0x153794), the right eye.
-- For later stories: what steps and draws the two overlay passes while the game waits (0x13FBEC, 0x13FAE4, started with the scene in 0x12AAB4), the look (0x12B8B4), the quads and pictures of the effects, the list of what is drawn in the scene (+0x210, 0x12A2F8).
+- What steps and draws the two overlay passes while the game waits (0x13FBEC, 0x13FAE4, started with the scene in 0x12AAB4), as ours never waits for a file, and the list of what is drawn in the scene (+0x210, 0x12A2F8).
 - The tables that find a layer's things by name (0x1B7B5C, 0x1D44D0), but for the scenery's.
-- Of a thing with a model: colors that fade (0x1E9328), which of its materials' animations with a name run (0x1D58C0: ours leaves them all still), and a point in it (0x1E924C).
+- Of a thing with a model: which of its materials' animations with a name run (0x1D58C0: ours leaves them all still), and a point in it (0x1E924C).
 - What a frame calls that isn't ported is in `scene_steps.h`.
 
 ## Tests

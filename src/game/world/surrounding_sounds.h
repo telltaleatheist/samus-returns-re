@@ -14,7 +14,7 @@ struct HowHeard {                                    // 0x14 bytes, as in the fi
     float m_fade_out = 0;                            // +0x04
     float m_wait = 0;                                // +0x08, before it begins
     float m_volume = 0;                              // +0x0C
-    int32_t m_reverb = 0;                            // +0x10, below 0: none. Not used yet
+    int32_t m_reverb = 0;                            // +0x10, below 0: none. No place on the cartridge gives one
 };
 
 struct SurroundingSound {                            // 0x38 bytes

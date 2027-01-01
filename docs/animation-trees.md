@@ -200,13 +200,13 @@ and that doesn't look at it. No file says it.
 **The model part's kinds** (0x3A8B74). A material is found by its name, the last with it (0x19E400), and "PropertyName" is which of its three colors. A change (0x586214, 0x586308) starts from the color that is there; up to nine run in a model
 (+0xE0 of the thing in the scene, their order at +0x290), and each step of the thing moves them on (0x1E9328), also while it is hidden. A color set at once ends the change of the same color. One that an animation of the
 model's file moves is kept but not seen (0x1F73BC). A change of 0 seconds ends with the color it began with; no file has one. Below 0 a number of kind 163's color counts as 1. Nothing here touches the lights: the three colors are the
-combiner's ([models.md](models.md)). Kinds 59, 85 and 218 go to the model part too and aren't ported; the files have 85 alone, 17 times.
+combiner's ([models.md](models.md)). Kinds 59, 85 and 218 go to the model part too. The files have 85 alone, 17 times.
 
 **Which of its animations Samus takes** (0x3BA7A8): the one for where she aims, or for the recoil when her gun fires ([movement.md](movement.md), "Where she aims"); an action with a single animation asks nothing.
 
 ## Not ported yet
 
-- Those who ask to be told that an action ended (0x353330), and the part's conditions (0x352508). A model gets a player of its own where the tree that its file names isn't there (0x1B9328); all nine that the files name are.
+- A model gets a player of its own where the tree that its file names isn't there (0x1B9328); all nine that the files name are.
 
 ## Tests
 
@@ -223,6 +223,6 @@ combiner's ([models.md](models.md)). Kinds 59, 85 and 218 go to the model part t
 - `actions_real`: the same with the actions of 127 of the player's actor files, all those whose tree has a model that fits it in `tree_steps_real`; of 400 files 286 have actions. The lengths, calls and names are theirs, the
   animations aren't.
 - `callbacks`: drawn events of these kinds, but for those of the effects, on an entity with a drawn model, with an audio part that plays, one that doesn't, and none. After each, what the audio part is asked for, the next random number, the materials'
-  colors and those that change are compared, and again after steps. Skipping a cutscene isn't: nothing in ours can say so yet.
+  colors and those that change are compared, and again after steps. Skipping a cutscene isn't compared here.
 - `callbacks_real`: every different event and note of these kinds in the player's actor files. The sounds go to an entity without a model, the others to the first model that their own file names.
 - Not compared, only read: the part's calls by name ("SetAction", "LoadAnimTree" and the others), its start in play (0x351470) and 0x3515D8.

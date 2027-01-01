@@ -125,11 +125,11 @@ The cutscenes' music and sounds: [cutscenes.md](cutscenes.md#what-is-heard).
 ### The event and the cloud
 
 - **The event is a bug that flies by.** `TG_Event_01`, in the shaft, calls `LaunchSpecialEvent01`, which gives `LE_Event_01a`, `b` and `c` the actions `eventa`, `eventb` and `eventc`. All three are the same bug (`eventprop01`), whose file has only `eventc`. So one flies off and is turned off after its flight (event 124), and the other two stay where they are. Seen in ours with Samus put there.
-- **The cloud** (`specialenergyorb`) fills up Aeion as those of the first level do, by the same script. Its script turns it off while Samus has no ability of Aeion (`IsAnyAbilityUnlocked`, 0x306860), and none is ported.
+- **The cloud** (`specialenergyorb`) fills up Aeion as those of the first level do, by the same script. Its script turns it off while Samus has no ability of Aeion (`IsAnyAbilityUnlocked`, 0x306860).
 
 ## What the level's scripts call
 
-44 scripts call 51 functions of the tables `Game` and `GUI`. Seven aren't ported:
+44 scripts call 51 functions of the tables `Game` and `GUI`. All are ported but `SetLoadScreenType`, which chooses the picture while a level loads. Seven came last:
 
 | functions | hang on |
 |---|---|
@@ -159,6 +159,6 @@ Each is one story. None was found that stops the way, so the order is hers alone
 
 | | what | KB | after |
 |---|---|---|---|
-| 4 | the sounds of the Spider Ball | 3 | sound |
+| 4 | done: the sounds of the Spider Ball ([audio.md](audio.md)) | 3 | sound |
 
 3 KB in all. The Grapple Beam belongs to the area that gives it.

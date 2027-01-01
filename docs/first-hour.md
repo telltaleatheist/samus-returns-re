@@ -16,10 +16,10 @@ from a new game to Area 1 ([testing.md](testing.md), "The first level in one go"
 | 7 | `LE_MissileShield_Door_002` on `Door002` | [doors.md](doors.md) | does it |
 | 8 | **`LE_PowerUP_Morphball`**, a sphere to shoot open; the way on is a tunnel for the ball | [items.md](items.md) | does it |
 | 9 | `LE_SaveStation_001` | [smart-objects.md](smart-objects.md) | does it |
-| 10 | the seal, `LE_ChozoUnlockAreaDNA`: seen, but of no use yet | "The seal" | stands there |
+| 10 | the seal, `LE_ChozoUnlockAreaDNA` | "The seal" | takes DNA: [seal.md](seal.md) |
 | 11 | past `Door004`, which wants a charged shot, by a tunnel for the ball | the ball, and an edge from which only the ball has room ([movement.md](movement.md)) | does it |
-| 12 | `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_ScanningPulse` and the cloud `TG_SpecialEnergyCloud`, which fills up Aeion | "The Scan Pulse" | there, with its cutscene, and she can use it: [abilities.md](abilities.md). Its sounds are missing |
-| 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene plays, without its sounds, [cutscenes.md](cutscenes.md); the message comes |
+| 12 | `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_ScanningPulse` and the cloud `TG_SpecialEnergyCloud`, which fills up Aeion | "The Scan Pulse" | there, with its cutscene, and she can use it: [abilities.md](abilities.md) |
+| 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene plays, [cutscenes.md](cutscenes.md); the message comes |
 | 14 | `LE_EnergyRecharge` | as 6 | does it |
 | 15 | `LE_SaveStation_002` | as 9 | does it |
 | 16 | **the first Metroid**, `SP_Alpha_001`, an `alphanewborn`; `Door013` is shut while it lives | "The first Metroid" | does it: the fight begins, the door shuts, it rams her and lays its mines, missiles kill it, the door opens, and she takes its DNA. What is left out: [alpha.md](alpha.md) |
@@ -52,14 +52,14 @@ Nothing on this way needs it.
 
 ## The first Metroid
 
-It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns on the group `SG_Alpha_001`. It plays, without its sounds ([cutscenes.md](cutscenes.md)), and leaves Samus 11 blocks farther right and the Alpha 6 blocks from her. What is ported of it and what is missing: [alpha.md](alpha.md).
+It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns on the group `SG_Alpha_001`. It plays ([cutscenes.md](cutscenes.md)) and leaves Samus 11 blocks farther right and the Alpha 6 blocks from her. What is ported of it and what is missing: [alpha.md](alpha.md).
 
 | what | KB |
 |---|---|
 | `CAlphaAIComponent`, `CBaseAlphaAIComponent`, `CBossAIComponent` (0x781A60, 0x78101C), in part ported | 16.9, 4.0, 12.6 |
 | `CBossLifeComponent` 0x79091C, ported | 0.7 |
 | its rams: `CAerialRammingAttack`, `CAlphaAerialRammingAttack` and `CAlphaTripleAerialRammingAttack`, ported; the first Metroid never does the last | 10.2, 1.1, 1.5 |
-| its mines: `CBaseAlphaElectricMinesAttack`, `CAlphaElectricMinesAttack` and `CAlphaElectricMineMovement`, ported, as `CAlphaSingleElectricMinesAttack` is; not ported, as only the oldest Alphas use them: `CBaseAlphaGiantElectricMineAttack`, `CAlphaGiantElectricMineAttack`, `CAlphaGiantElectricMineMovement` | 2.6, 2.3, 2.0; 2.1, 3.3, 3.7 |
+| its mines: `CBaseAlphaElectricMinesAttack`, `CAlphaElectricMinesAttack` and `CAlphaElectricMineMovement`, ported, as `CAlphaSingleElectricMinesAttack` is, and those that only the oldest Alphas use: `CBaseAlphaGiantElectricMineAttack`, `CAlphaGiantElectricMineAttack`, `CAlphaGiantElectricMineMovement` | 2.6, 2.3, 2.0; 2.1, 3.3, 3.7 |
 | a condition and an action of its behavior, 0x781938, 0x7818AC, for arenas of several layers | 0.8, 0.9 |
 | the DNA that it leaves: `CADNMovementComponent` 0x77B47C, ported | 3.5 |
 
@@ -71,7 +71,7 @@ It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns o
 
 ## What the level's scripts call
 
-Its 44 scripts call 86 of the functions in the tables `Game` and `GUI`. All but these 26 are ported. One that isn't gives nothing back and is named in the log once.
+Its 44 scripts call 86 of the functions in the tables `Game` and `GUI`. All are ported but `Game.SetLoadScreenType`. One that isn't gives nothing back and is named in the log once. These 26 came last:
 
 | functions | hang on |
 |---|---|

@@ -67,7 +67,7 @@ void SubAreas::step_faded() {
     }
 }
 
-// Left out: the minimap is told (0x0014FE50).
+// Left out: the HUD chooses its alarm again (0x0014FE50), which ours does at each change of her energy.
 void SubAreas::arrive() {
     const SubArea &from = *m_before->m_area, &to = *m_now->m_area;   // of a crossing that the camera begins meanwhile the script isn't told here
     const StringId &from_setup = m_before->m_setup, &to_setup = m_now->m_setup;

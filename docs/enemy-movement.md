@@ -107,7 +107,7 @@ A blow of Samus's ([melee.md](melee.md)) pushes a creature for a time (+0x15C, +
 ## The dummy
 
 `CDummyMovement` (`dummy_movement.h`, vtable 0x6CD630) is for what only its action moves, such as the chute leech: nothing stops it, and it has no weight. A step (0x2B6A50) takes it on by the speed that it had in the step before (+0x90), which nothing of its own changes, and by its action.
-Or it hangs on another entity, so far from it (0x2B6E00), and goes where that one goes; two classes that aren't ported ask for that. With the setting `m_bCanFall` off it doesn't go below where it began: it stops there if it comes from above, else it stays where it is.
+Or it hangs on another entity, so far from it (0x2B6E00), and goes where that one goes; two classes ask for that. With the setting `m_bCanFall` off it doesn't go below where it began: it stops there if it comes from above, else it stays where it is.
 
 ## Not ported yet
 

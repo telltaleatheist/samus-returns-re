@@ -153,10 +153,9 @@ Whether a script of the cartridge leads there:
 
 ## Not ported yet
 
-- Reading `.bmsem` (0x164B60): the reader takes the names it needs as an argument.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
 - A group of lights is turned like one of scenery.
-- Of a faded crossing: the sounds of the old one that end (0x186A04, 0x172CA4), and what the lower screen's menu is told at its end (0x14FE50).
+- Of a faded crossing: at its end the HUD is told to choose its alarm for low energy again (0x14FE50, 0x16A0A8). Ours chooses it at every change of the energy, as the original does too.
 - What leaving a level turns off (the start of 0x1619AC; its packs and actor files are ported, and emptying the lists is in `read`). The manager's members for these are left out.
 
 **Tests:** `sub_areas` (made-up files and music, through 0x1A71A8, 0x1465BC and 0x146058, and the sub-area of each camera's shape, 0x14648C; damaged files are refused) and `sub_areas_real` (each of the cartridge's 19 files, with its music as

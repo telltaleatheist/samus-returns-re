@@ -122,7 +122,7 @@ save nothing is written.
 
 
 - A script's use of 0x26C11C (0x228208).
-- Of what the title reads of a file (0x3F8B98): how many suits are unlocked. Nothing in ours shows it yet.
+- Of what the title reads of a file (0x3F8B98): how many suits are unlocked is read, and nothing shows it.
 - The scripts' `slots.SetDirtyByProfileID` is called, but no script with that table is in the game's files.
 - What the original does with its devices after an error (from 0x116D88 on), and with the title of the save for the console.
 - What a checkpoint doesn't keep, a save doesn't either: see [checkpoints.md](checkpoints.md).

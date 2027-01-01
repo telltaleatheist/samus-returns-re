@@ -103,8 +103,7 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 
 What a full charge and the Screw Attack do in a spin is ported: [attacks.md](attacks.md), "What Samus does in a spin".
 
-**Of firing:** the laser (0x29EB80), and
-what scripts are told.
+**Of firing:** what scripts are told. None on the cartridge asks for it.
 
 ## Her guns
 
@@ -206,9 +205,8 @@ she stands right at.
 - **Its trail's color** (0x2F4790, given as it is fired): a missile's would be red, this one's green. Neither actor file has an effect by the name "trail", so nothing is seen of it.
 - After the last one the same Reserve Tank gives her Super Missiles. What it does to an Alpha and a Gamma beyond the damage is in [alpha.md](alpha.md) and [gamma.md](gamma.md).
 
-Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' and Super Missiles' guns, and how both fly. The log names each other gun of the actor files once, and there is none in
-its place. **Not ported:** those guns, that its own script hears of a hit ("OnCollision", 0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), the effects, and what
-the displays are told of a change.
+Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' and Super Missiles' guns, and how both fly.
+**Not ported:** that a shot's own script hears of a hit ("OnCollision", 0x36C5AC). Six scripts have that function, and it is empty in all of them.
 
 ### What a hornoad spits, and the stronger drivel's bomb
 
@@ -262,8 +260,7 @@ The Morph Ball has a gun part of its own, of the plain class. Its primary gun is
 
 **On ground that turns itself** it goes round with it (0x2A52E0), as on the ring around the Diggernaut's head ([diggernaut.md](diggernaut.md)); and a boss hears of each one laid (its AI's vtable +0x16C).
 
-**Left out:** a list of bombs that nothing ported goes through (0x2A59C4, 0x2A4818), and one of all that is fired (0x59DAB4), a creature that sets one off early (0x2A4AEC), what a boss's AI hears of a power bomb that goes off (0x3DA914),
-and the effect on the bomb itself (0x1C5C40).
+**Left out:** a list of bombs that nothing ported goes through (0x2A59C4, 0x2A4818).
 
 **Inside the Queen** the ball's action names another actor for each: [queen.md](queen.md), "Inside her".
 
@@ -281,7 +278,7 @@ It is a bomb of its own class (`CPowerBombMovement`, `src/game/world/bomb_moveme
 - **Creatures and things** are hit as by a bomb. Most lose all their life ([life.md](life.md)). Whom it hurt it doesn't hurt again.
 - **Whoever plays** isn't hurt. As it goes off, and only then, it asks for the player where it lies (0x347DA0). A ball that rolls is left alone; one that holds on by the Spider Ball flies off what it holds on to (0x33FFEC): the Spider Boost ([movement.md](movement.md#the-spider-boost)).
 
-**Left out:** the effect that it carries (0x26A488), what the boss of the place does (0x3DA914), that the game remembers the last one (0x26D0CC), and the queen's (`CPowerBombQueenMovement`).
+What the Diggernaut does as one goes off (0x3DA914): [diggernaut.md](diggernaut.md). The Queen has one of her own (`CPowerBombQueenMovement`).
 
 ## The fans
 
