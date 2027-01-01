@@ -69,6 +69,28 @@ until the card is done (`METAL_WaitForFences` in SDL 3.4.12; SDL's main branch w
 Before Ridley, resting alone brought 80 down to 24; the rest is from showing less often ([main-loop.md](main-loop.md), "Pacing"). The last pictures of the runs before and after are the same to the byte.
 **Not checked:** a window that is seen. One was read at about 125 before the change, on the setup page.
 
+## What a step costs
+
+Beginning to draw in a picture costs the card far more than a draw does: about 0.14 ms each time (Metal), whatever is drawn. Every draw used to begin anew, so the time went with the number of draws and
+not with what was on the screen: 243 of them took 35 ms. Now draws in the same picture go on where the one before left off (`GraphicsCard::draw_in`), until the picture is cleared or
+another is drawn in, copied or read. Vertices and textures can't be sent up in the midst of that, so they have a command buffer of their own, which goes just before the draws
+(`GraphicsCard::uploading`). It may: what is sent up never lies where a draw that waits reads, for the vertices lie one behind another and a full buffer is changed for the next.
+
+Whole stretches of the game, played from save to save by a made-up gamepad at a picture of 426 by 240, each step waiting until the card was done, on a Mac Studio (Metal), other work going on beside. In ms:
+the mean of a step, the mean in the worst second and how much of it was the card, and how many steps took longer than the 33 that a step lasts.
+
+| where | before: mean, worst second (card), too long | after |
+|---|---|---|
+| Area 5, with the Diggernaut's chase | 35, 55 (49), 5,915 of 9,690 | 9, 12 (9), 2 |
+| Area 7 to Area 9 | 26, 52 (47), 4,819 of 27,810 | 9, 10 (8), 2 |
+| Area 9 | 16, 52 (47), 2,006 of 12,060 | 3, 8 (6), 1 of 19,950 |
+| the Queen | 22, 46 (41), 612 of 13,020 | 7, 9 (7), 2 |
+| Ridley and the credits | 17, 41 (37), 190 of 24,420 | 8, 10 (7), 2 of 21,840 |
+
+The game's own step is 0.2 ms in the worst of those seconds, and getting the draws ready about 2. What is still too long are single steps: the first one of a level, about 40 ms of the game's step,
+and those where the card's driver first makes a pipeline, up to 25 ms for each. The pictures before and after are the same to the byte, compared every 50 steps.
+**Not measured:** Vulkan and Direct3D, a larger window in play, and a computer that is slower.
+
 ## Memory
 
 What waits for the card takes memory until the card is done with it, so three things keep it small. Measured on a Mac (Metal, SDL 3.4.12):

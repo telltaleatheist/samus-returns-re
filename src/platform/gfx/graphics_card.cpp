@@ -155,12 +155,17 @@ void GraphicsCard::rest_until_window_is_free() {
 bool GraphicsCard::submit(bool is_shown) {
     if (!commands_)
         return true;
+    stop_drawing();
     size_t done = 0;
     for (; at_work_.size() - done >= kMostAtWork; ++done) {
         rest_until_done(at_work_[done]);
         if (!SDL_WaitForGPUFences(device_, true, &at_work_[done].fence, 1))
             fail("the graphics card did not finish its work");
     }
+    if (uploading_)
+        SDL_EndGPUCopyPass(std::exchange(uploading_, nullptr));
+    if (uploads_ && !SDL_SubmitGPUCommandBuffer(std::exchange(uploads_, nullptr)))
+        fail("the graphics card did not take its work");
     SDL_GPUFence* const fence = SDL_SubmitGPUCommandBufferAndAcquireFence(std::exchange(commands_, nullptr));
     for (; done; --done) {
         SDL_ReleaseGPUFence(device_, at_work_.front().fence);
@@ -191,6 +196,45 @@ SDL_GPUCommandBuffer* GraphicsCard::commands() {
     }
     ++waiting_;
     return commands_;
+}
+
+// What is sent up lies where no draw that waits reads, so it can all go before them, and the draws needn't stop for it.
+SDL_GPUCopyPass* GraphicsCard::uploading() {
+    if (!uploads_)
+        uploads_ = SDL_AcquireGPUCommandBuffer(device_);
+    if (uploads_ && !uploading_)
+        uploading_ = SDL_BeginGPUCopyPass(uploads_);
+    if (!uploading_)
+        fail("nothing could be sent to the graphics card");
+    return uploading_;
+}
+
+void GraphicsCard::stop_drawing() {
+    if (drawing_)
+        SDL_EndGPURenderPass(std::exchange(drawing_, nullptr));
+    drawn_in_ = -1;
+}
+
+// Beginning to draw costs the card far more than a draw does, so draws in the same picture go on in the same pass.
+SDL_GPURenderPass* GraphicsCard::draw_in(Picture picture, const Clear& first) {
+    if (drawing_ && drawn_in_ == picture && !first.color && !first.depth)
+        return drawing_;
+    stop_drawing();
+    const PictureParts& p = pictures_.at(size_t(picture));
+    SDL_GPUColorTargetInfo color = {};
+    color.texture = p.color;
+    color.clear_color = {first.rgba[0], first.rgba[1], first.rgba[2], first.rgba[3]};
+    color.load_op = first.color ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
+    color.store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPUDepthStencilTargetInfo depth = {};
+    depth.texture = p.depth;
+    depth.clear_depth = first.to_depth;
+    depth.load_op = depth.stencil_load_op = first.depth ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
+    depth.store_op = depth.stencil_store_op = SDL_GPU_STOREOP_STORE;
+    drawing_ = SDL_BeginGPURenderPass(commands_, &color, 1, &depth);
+    if (drawing_)
+        drawn_in_ = picture;
+    return drawing_;
 }
 
 SDL_GPUTexture* GraphicsCard::make(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, int width, int height, int sizes) {
@@ -237,6 +281,7 @@ bool GraphicsCard::resize_picture(Picture picture, int width, int height) {
     PictureParts p;
     if (!make_parts(width, height, &p))
         return false;
+    stop_drawing();
     PictureParts& its = pictures_.at(size_t(picture));
     SDL_ReleaseGPUTexture(device_, its.color);   // the card lets go of them once it is done with them
     SDL_ReleaseGPUTexture(device_, its.depth);
@@ -245,8 +290,8 @@ bool GraphicsCard::resize_picture(Picture picture, int width, int height) {
 }
 
 GraphicsCard::Texture GraphicsCard::make_texture(int width, int height, const uint8_t* rgba, int sizes) {
-    SDL_GPUCommandBuffer* const c = commands();
-    if (!c)
+    SDL_GPUCopyPass* const pass = commands() ? uploading() : nullptr;
+    if (!pass)
         return -1;
     uint32_t bytes = 0;
     for (int i = 0; i < sizes; ++i)
@@ -263,7 +308,6 @@ GraphicsCard::Texture GraphicsCard::make_texture(int width, int height, const ui
     }
     std::memcpy(at, rgba, bytes);
     SDL_UnmapGPUTransferBuffer(device_, up);
-    SDL_GPUCopyPass* const pass = SDL_BeginGPUCopyPass(c);
     for (uint32_t i = 0, start = 0; i < uint32_t(sizes); ++i) {
         const uint32_t w = uint32_t(width) >> i, h = uint32_t(height) >> i;
         const SDL_GPUTextureTransferInfo from = {up, start, w, h};
@@ -271,7 +315,6 @@ GraphicsCard::Texture GraphicsCard::make_texture(int width, int height, const ui
         SDL_UploadToGPUTexture(pass, &from, &to, false);
         start += w * h * 4;
     }
-    SDL_EndGPUCopyPass(pass);
     SDL_ReleaseGPUTransferBuffer(device_, up);   // kept by SDL until the copy is done
     const auto free = std::find(textures_.begin(), textures_.end(), nullptr);
     if (free != textures_.end()) {
@@ -283,6 +326,7 @@ GraphicsCard::Texture GraphicsCard::make_texture(int width, int height, const ui
 }
 
 void GraphicsCard::forget_picture(Picture picture) {
+    stop_drawing();
     PictureParts& its = pictures_.at(size_t(picture));
     SDL_ReleaseGPUTexture(device_, std::exchange(its.color, nullptr));
     SDL_ReleaseGPUTexture(device_, std::exchange(its.depth, nullptr));
@@ -300,25 +344,9 @@ Rect fitted(int width, int height, int into_width, int into_height) {
 }
 
 bool GraphicsCard::clear(Picture picture, const Clear& what) {
-    SDL_GPUCommandBuffer* const c = commands();
-    if (!c)
+    if (!commands())
         return false;
-    const PictureParts& p = pictures_.at(size_t(picture));
-    SDL_GPUColorTargetInfo color = {};
-    color.texture = p.color;
-    color.clear_color = {what.rgba[0], what.rgba[1], what.rgba[2], what.rgba[3]};
-    color.load_op = what.color ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
-    color.store_op = SDL_GPU_STOREOP_STORE;
-    SDL_GPUDepthStencilTargetInfo depth = {};
-    depth.texture = p.depth;
-    depth.clear_depth = what.to_depth;
-    depth.load_op = depth.stencil_load_op = what.depth ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
-    depth.store_op = depth.stencil_store_op = SDL_GPU_STOREOP_STORE;
-    SDL_GPURenderPass* const pass = SDL_BeginGPURenderPass(c, &color, 1, &depth);
-    if (!pass)
-        return fail("a picture could not be cleared");
-    SDL_EndGPURenderPass(pass);
-    return true;
+    return draw_in(picture, what) || fail("a picture could not be cleared");
 }
 
 bool PixelRules::operator==(const PixelRules& other) const {
@@ -392,6 +420,9 @@ SDL_GPUSampler* GraphicsCard::sampler(const Look& look) {
 // The vertices sent ahead of the draw that uses them, behind those of the draws before. Only when the buffers are full does SDL give its next
 // ones, whole new ones while the card is still to read the others: asked for each draw, they were 20 times what the vertices need.
 bool GraphicsCard::upload(const std::vector<ShaderVertex>& vertices, uint32_t* start) {
+    SDL_GPUCopyPass* const pass = uploading();
+    if (!pass)
+        return false;
     const uint32_t bytes = uint32_t(vertices.size() * sizeof(ShaderVertex));
     if (bytes > vertices_size_) {
         SDL_ReleaseGPUBuffer(device_, vertices_);
@@ -413,11 +444,9 @@ bool GraphicsCard::upload(const std::vector<ShaderVertex>& vertices, uint32_t* s
     }
     std::memcpy(static_cast<uint8_t*>(at) + vertices_used_, vertices.data(), bytes);
     SDL_UnmapGPUTransferBuffer(device_, vertices_up_);
-    SDL_GPUCopyPass* const pass = SDL_BeginGPUCopyPass(commands_);
     const SDL_GPUTransferBufferLocation from = {vertices_up_, vertices_used_};
     const SDL_GPUBufferRegion to = {vertices_, vertices_used_, bytes};
     SDL_UploadToGPUBuffer(pass, &from, &to, next);
-    SDL_EndGPUCopyPass(pass);
     *start = vertices_used_;
     vertices_used_ += bytes;
     vertex_bytes_ += bytes;
@@ -444,15 +473,7 @@ bool GraphicsCard::draw(Picture in, const ShaderDraw& what, const Source (&sourc
     uint32_t start = 0;
     if (!pipe || !commands() || !upload(what.vertices, &start))
         return false;
-    SDL_GPUColorTargetInfo color = {};
-    color.texture = p.color;
-    color.load_op = SDL_GPU_LOADOP_LOAD;
-    color.store_op = SDL_GPU_STOREOP_STORE;
-    SDL_GPUDepthStencilTargetInfo depth = {};
-    depth.texture = p.depth;
-    depth.load_op = depth.stencil_load_op = SDL_GPU_LOADOP_LOAD;
-    depth.store_op = depth.stencil_store_op = SDL_GPU_STOREOP_STORE;
-    SDL_GPURenderPass* const pass = SDL_BeginGPURenderPass(commands_, &color, 1, &depth);
+    SDL_GPURenderPass* const pass = draw_in(in, {});
     if (!pass)
         return fail("nothing could be drawn");
     const SDL_GPUBufferBinding buffer = {vertices_, start};
@@ -468,7 +489,6 @@ bool GraphicsCard::draw(Picture in, const ShaderDraw& what, const Source (&sourc
     SDL_PushGPUFragmentUniformData(commands_, 1, &what.light_tables, sizeof what.light_tables);
     SDL_PushGPUFragmentUniformData(commands_, 2, &what.lights, sizeof what.lights);
     SDL_DrawGPUPrimitives(pass, uint32_t(what.vertices.size()), 1, 0, 0);
-    SDL_EndGPURenderPass(pass);
     return true;
 }
 
@@ -480,6 +500,7 @@ bool GraphicsCard::copy(Picture from, const Rect& source, Picture to, const Rect
     }
     if (!commands())
         return false;
+    stop_drawing();
     SDL_GPUBlitInfo blit = {};
     blit.source = {a.color, 0, 0, uint32_t(source.x), uint32_t(source.y), uint32_t(source.width), uint32_t(source.height)};
     blit.destination = {b.color, 0, 0, uint32_t(target.x), uint32_t(target.y), uint32_t(target.width), uint32_t(target.height)};
@@ -493,6 +514,7 @@ bool GraphicsCard::read(Picture picture, Image* out) {
     const PictureParts& p = pictures_.at(size_t(picture));
     if (!commands())
         return false;
+    stop_drawing();
     const uint32_t bytes = uint32_t(p.width) * uint32_t(p.height) * 4;
     const SDL_GPUTransferBufferCreateInfo b = {SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, bytes, 0};
     SDL_GPUTransferBuffer* const down = SDL_CreateGPUTransferBuffer(device_, &b);
@@ -531,6 +553,7 @@ bool GraphicsCard::show_in(SDL_Window* window, bool vsync) {
 bool GraphicsCard::show(Picture picture) {
     if (!window_ || !commands())
         return false;
+    stop_drawing();
     SDL_GPUTexture* shown = nullptr;
     uint32_t width = 0, height = 0;
     rest_until_window_is_free();

@@ -120,6 +120,9 @@ private:
     bool start();
     bool fail(const char* what);   // problem() from SDL's error; false
     SDL_GPUCommandBuffer* commands();
+    SDL_GPUCopyPass* uploading();         // after commands()
+    SDL_GPURenderPass* draw_in(Picture picture, const Clear& first);
+    void stop_drawing();                  // before anything else is asked of `commands_`
     bool submit(bool is_shown = false);   // what waits, once the card is at no more than kMostAtWork
     void rest_until_done(const Work& work);
     void rest_until_window_is_free();     // for its next picture
@@ -133,6 +136,10 @@ private:
     SDL_GPUDevice* device_ = nullptr;
     SDL_Window* window_ = nullptr;
     SDL_GPUCommandBuffer* commands_ = nullptr;
+    SDL_GPURenderPass* drawing_ = nullptr;    // in `commands_`, open from one draw to the next
+    Picture drawn_in_ = -1;                   // the picture it draws in
+    SDL_GPUCommandBuffer* uploads_ = nullptr; // what goes to the card before `commands_`, none without it
+    SDL_GPUCopyPass* uploading_ = nullptr;    // in `uploads_`, open until they go
     uint32_t waiting_ = 0;
     uint32_t vertex_bytes_ = 0;               // of what waits
     std::deque<Work> at_work_;                // what the card was given, the oldest first
