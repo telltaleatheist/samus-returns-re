@@ -351,7 +351,7 @@ After a blow in time ([melee.md](melee.md)) she aims at what she threw back with
 
 How the camera draws near meanwhile is in [scene.md](scene.md), "When a blow strikes back".
 
-Left out: what is the queen's own (0x1203A0, 0x2A8A58).
+Locked on the Queen (0x1203A0) she has the Grapple Beam chosen for her, or as soon as the gun can be changed (0x2A8A58, [grapple-beam.md](grapple-beam.md)).
 
 Checked by `samus_locks` and `samus_locks_in_first_level` against the original, and in the first level by `melee_in_play`.
 

@@ -8,6 +8,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/world/ability_component.h"
 #include "game/world/aim_component.h"
+#include "game/world/gun_component.h"
 
 namespace {
 
@@ -41,6 +42,7 @@ std::vector<std::string> did;
     return next == in_order.size();
 }
 
+[[maybe_unused]] bool beam_for_lock = false;         // struck back, she has the Grapple Beam in hand at once
 // Samus walks to where the bite comes; the Queen staggers, bites, and is struck back.
 [[maybe_unused]] bool opens(uint32_t since) {
     static bool staggers = false;
@@ -57,6 +59,8 @@ std::vector<std::string> did;
     const int frame = plays(it, "staggergiantbite") ? animation_of(*it.own)->frame_in("FullBody") : -1;
     if (frame >= 14 && frame < 40 && here().x > standing()) press({kLeft});
     else press(frame >= 48 && frame < 51 ? std::vector{kStrikes} : kNone);
+    const auto& guns = *dynamic_cast<CGunComponent*>(her().way(Way::kGun));
+    beam_for_lock |= dynamic_cast<CAimComponent*>(her().way(Way::kAim))->m_locked_on.get() == it.own && guns.m_chosen_by == GunChosenBy::kLock && guns.m_gun->m_name == StringId("grapplebeam");
     return plays(it, "attacksynchrofailloop");
 }
 [[maybe_unused]] bool grabs(uint32_t since) {

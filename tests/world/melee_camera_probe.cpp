@@ -25,6 +25,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/queen_ai.h"
 #include "game/world/sub_areas.h"
 
 using namespace msr;
@@ -44,6 +45,14 @@ template <class... Ts> void say(Ts... numbers) {
 void say(const Vector3& v) { say(v.x, v.y, v.z); }
 void say(const CameraStand& s) { say(s.position), say(s.direction), say(s.field, s.roll, s.depth); }
 
+// The gun she has in hand, which may be changed.
+struct InHand : CPrimaryGun {
+    bool fire(const FireKind&) override { return false; }
+    float damage() const override { return 0; }
+    uint32_t kinds() const override { return 0; }
+    bool may_change() const override { return true; }
+};
+
 // The controller behind it.
 struct Next : CCameraCtrl {
     void begin(CameraObject&) override { ++next_begins; }
@@ -54,7 +63,8 @@ struct Next : CCameraCtrl {
 }  // namespace
 
 // What her action says of itself, as the test gives it, in place of src/game/world/action_tags.cpp.
-bool msr::game::action_has(const CEntity&, const char* tag) {
+bool msr::game::action_has(const CEntity& entity, const char* tag) {
+    if (!entity.way(Way::kAnimation)) return false;
     if (std::string_view(tag) == "Force Camera Detph Entity Position Zero") return tags >> 4 & 1;
     if (std::string_view(tag) == "Melee Camera Allowed") return tags >> 6 & 1;
     std::abort();
@@ -78,6 +88,11 @@ int main() {
     aim.entity = gun.entity = animation.entity = &player;
     ai.entity = &other;
     ai.take_settings(&its, false);
+    CQueenAIComponent queen;
+    queen.entity = &other;
+    queen.CAIComponent::take_settings(&its, false);
+    InHand in_hand;
+    gun.m_gun = &in_hand;
     CameraObject camera;
     if (!camera.m_object.m_view) camera.m_object.m_view = new CameraView;
     game_entities().m_player = &player;
@@ -140,11 +155,14 @@ int main() {
         gun.m_charge_stays = whole();
         if (whole()) one->m_no_shot = false;
         const int whom = whole();
-        other.ways[size_t(Way::kAI)] = whom == 1 ? &ai : nullptr;
+        other.ways[size_t(Way::kAI)] = whom == 1 ? &ai : whom == 3 ? &queen : nullptr;
         its.m_melee_camera = whole();
         next_is_over = whole();
         one->m_enabled = !whole();
         whole();                                       // the player, always there
+        gun.mDA = whole();
+        gun.m_charge = whole() ? 1.0f : 0.0f;
+        gun.m_chosen_by = GunChosenBy::kNobody, gun.m_gun_waits = StringId();
         g_game->m_ai_is_on = false, g_game->m_speed = 0.5f, g_game->m_speed_easing.m_to = -7.0f;
         next_begins = 0;
         part->m_at_play.clear();
@@ -171,7 +189,7 @@ int main() {
                     one->m_no_shot, one->m_other.get() != nullptr, region, g_game->m_ai_is_on, next_begins, g_game->m_speed != 0.5f);
         if (const Easing& speed = g_game->m_speed_easing; speed.m_to != -7.0f)
             std::printf(" %08x %08x %s", std::bit_cast<uint32_t>(speed.m_to), std::bit_cast<uint32_t>(speed.m_length), speed.m_curve.c_str());
-        std::puts("");
+        std::printf(" gun %d '%s'\n", int(gun.m_chosen_by), gun.m_gun_waits.c_str());
         std::fflush(stdout);
     }
     std::fflush(stdout);

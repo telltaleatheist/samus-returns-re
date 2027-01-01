@@ -111,7 +111,7 @@ A point with the tag "Ignore Grapple Pull" in its action isn't dragged. A creatu
 
 ## A gun that comes by itself
 
-`CGunComponent::choose` (0x2A8A58), for the aim (1) and for a lock (2, only the queen's fight asks for it; not ported).
+`CGunComponent::choose` (0x2A8A58), for the aim (1) and for a lock (2, which only the Queen's fight asks for, in 0x2A1370).
 
 - **It comes at once** if she isn't charging (less than 0.01 seconds) and the gun in her hand fired more than 0.2 seconds ago (0x5CC14C). Else it waits (+0xBC), and is looked at again in each step (0x34CE40).
 - The gun of before is kept (+0xB8). **It comes back** (0x2A8DC8) from the Grapple Beam's own step (0x2D68B4), once nobody is locked on, the aim is at no point, the beam is back, and no shot of that gun waits to leave. As she lands (0x2D6974) the same is looked at.

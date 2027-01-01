@@ -28,6 +28,7 @@ bool lets_go(uint32_t since) {
     if (stage_of_pull == 20) save("held"), saw = her_camera() && plays(*queen().own) == "yankinit";
     stage_of_pull < 20 ? presses(aims(), {kFires}) : press(aims());
     if (stage_of_pull < 40) return false;
+    check(beam_for_lock, "as the bite is struck back Samus has the Grapple Beam in hand");
     check(saw, "the beam holds her, and a camera of its own shows it");
     check(is_usual() && !her_camera() && did_all({"attacksynchrofailloop", "yankinit", "yankrecover"}), "let go at once she stays as she was");
     return true;
@@ -244,5 +245,5 @@ int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     if (count > 2) takes_in = looks, asks = [] { answers(stood), answers_wave(); };
     void(&alpha), void(&fight_is_on), void(&strike);  // of the first Metroid's
-    return play(9000, 22);
+    return play(9000, 23);
 }

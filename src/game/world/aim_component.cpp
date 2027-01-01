@@ -27,6 +27,7 @@
 #include "game/world/gun_component.h"
 #include "game/world/life_component.h"
 #include "game/world/model_joint.h"
+#include "game/world/queen_ai.h"
 #include "game/world/samus_movement.h"
 
 namespace msr::game {
@@ -587,11 +588,14 @@ Vector3 way_to(const CEntity& from, const CEntity& to) {
 }
 }  // namespace
 
-// Left out: what is the queen's own.
+// On the Queen, whose mouth it takes hold of, the Grapple Beam is chosen for her.
 void CAimComponent::lock_on(CEntity* who, bool with_camera) {
+    static const StringId kGrapple("grapplebeam");
     m_locked_on = EntityHandle(who);
-    const auto* const ai = who && with_camera ? dynamic_cast<const CAIComponent*>(who->way(Way::kAI)) : nullptr;
-    if (!ai || !ai->own() || !ai->own()->m_melee_camera) return;
+    const auto* const ai = who ? dynamic_cast<const CAIComponent*>(who->way(Way::kAI)) : nullptr;
+    auto* const guns = dynamic_cast<const CQueenAIComponent*>(ai) ? dynamic_cast<CGunComponent*>(entity->way(Way::kGun)) : nullptr;
+    if (guns) guns->choose(kGrapple, GunChosenBy::kLock, guns->mDA);   // FIX (A): the original reads through null without the part
+    if (!with_camera || !ai || !ai->own() || !ai->own()->m_melee_camera) return;
     if (CCameraComponent* const camera = game_camera(game_entities())) camera->play_melee(*who, way_to(*entity, *who), ai->own()->m_melee_camera_for, ai->own()->m_melee_camera_z);
 }
 
