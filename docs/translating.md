@@ -45,8 +45,9 @@ a spreadsheet writes in the place of a text that it took for a sum. Of two rows 
 
 ## Letters and length
 
-**The game's letters** are those of English and of the six other languages' accents: `À Á Â Ä Æ Ç È É Ê Ë Ì Í Î Ï Ñ Ò Ó Ô Ö Ù Ú Û Ü ß`, the small ones, `¡ ¿ « » ° ©`. Any other, such as `ã`, `ł` or `ж`, is shown as
-the font's sign for a letter that it hasn't.
+**The game's letters** are those of English and of the six other languages' accents: `À Á Â Ä Æ Ç È É Ê Ë Ì Í Î Ï Ñ Ò Ó Ô Ö Ù Ú Û Ü ß`, the small ones, `¡ ¿ « » ° ©`. Any other letter that stands in
+the table's column in use, such as `ã`, `ł` or `ж`, is drawn from a free font, Jura, in the size of each of the game's fonts ([texts.md](texts.md), "Letters that the game never had"). Jura has the letters of the languages that are written with Latin letters, Greek,
+and Cyrillic, for Russian, Ukrainian, Belarusian, Serbian, Macedonian and Kazakh among others. One that it hasn't either, as of Japanese or Arabic, is shown as the font's sign for a missing letter, and the log names it at the start.
 
 **A text that is too long** for its label goes on in the next line at a space, and after the label's last line on a next page. The pages about Samus's abilities are turned by the player; what other labels do with a second page isn't checked. So the note gives the longest line that the game has there, and a text with no longer and no more lines fits.
 
@@ -55,4 +56,4 @@ the font's sign for a letter that it hasn't.
 ## Tests
 
 - `player_texts`: made-up language files written and read again, a table with semicolons and one language more, everything that can be wrong, and whose text goes before whose.
-- `player_texts_in_play`: the texts of the player's own copy, written and read as they were; then the game with a small made-up table, and a label that shows the changed text and the added language.
+- `player_texts_in_play`: the texts of the player's own copy, written and read as they were; then the game with a small made-up table, and a label that shows the changed text and the added language, whose Polish, Czech, Portuguese, Turkish, Greek and Russian letters are in all four fonts.

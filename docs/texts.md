@@ -60,6 +60,26 @@ The font has no cross, circle, square or triangle. Ours draws them (`src/game/te
 - `button_sign` and `button_name` give that character for a button that SDL knows by one of the four signs, so they are in the menus, messages, lessons and the whole map's lines alike. Should the corner not be empty, no font has them, and the words of `button.short.…` and `button.…` stay, such as Crs and Cross.
 - The page that sets up the controls has the letters and the button names of the setup kit, not of the game's font, and shows none of these signs.
 
+### Letters that the game never had
+
+A table of the player's own ([translating.md](translating.md)) can have letters that the fonts lack. Those alone are drawn into our copy of the fonts' texture, once for each of the four fonts (`SheetWithShapes::add_letters`, `src/upgrades/more_letters.cpp`). The copy is made higher for them. Without such a table, or with one that has only the game's letters, the texture and every font are as in "The four shapes".
+
+- **From Jura Medium**, whose letters have nearly the same square shapes as the game's. The setup kit's Saira Condensed has the Latin ones too, but is narrower, and thicker than two of the four fonts.
+- **Like the font's own:** as high as its H, on the same line, and with lines as thick as the H's. Where Jura's are thinner by more than half a pixel they are made wider, otherwise brighter. Of the places within a pixel each letter gets the one where it is sharpest, as the game's letters were drawn for whole pixels. They are as fine as the game's own, so that a word doesn't change in its middle.
+- **The lines stay as high as they were:** an accent above a capital may reach into the line above.
+- **No letter is moved closer to another** (kerning), as in the game's fonts.
+
+**The font's file** is `shared/letters/Jura-Medium.ttf`, which the build puts into the program. It is a smaller one, made on 2027-01-01 from `fonts/ttf/Jura-Medium.ttf` (version 5.206) of <https://github.com/alexeiva/jura> at commit fde9a3a1e6d4 (SHA-256 `de15444fbbc02eb095c0b155bc0a03a50e7893ffb2fe32baf215581860f53149`), with fontTools 4.58.0:
+
+```
+python3 -m fontTools.subset Jura-Medium.ttf --unicodes="U+0020-A8FF,U+A930-FFFF" --no-hinting --layout-features='' \
+    --drop-tables+=GSUB,GPOS,GDEF,DSIG --name-IDs='*' --notdef-outline --output-file=shared/letters/Jura-Medium.ttf
+```
+
+- **Left out:** the Kayah Li letters (U+A900 to U+A92F), the hinting, and the tables for kerning and other forms of letters. The other letters are unchanged, and so are the names and the license within the file.
+- **License:** the SIL Open Font License 1.1, by the project's `OFL.txt`, which is `licenses/Jura-OFL.txt` here and has to be with every package. A changed file stays under the same license. Jura has no reserved name since its version 2.5, so the smaller file may keep it.
+- **The FONTLOG of the project** says: "The glyphs in the Kayah Li range (U+A900 - U+A92F) are dual-licensed under the Open Font License and the GNU Public License, version 3, with the Font Exception." That is why they are left out.
+
 ## Texts of ours
 
 Five of the game's texts are about the touch screen in every language. Four of them say how to use what Samus has just got: the Super Missiles, the Morph Ball, the Ice Beam and the Grapple Beam. For these ours has lines of its own, with the buttons that the player uses for it (one-view.md has the list of what each touch did). The help for the pins isn't replaced, as ours doesn't show it. Two more speak of amiibo, and have words about the gift bags in ours ([gift-bags.md](gift-bags.md), "In place of amiibo").

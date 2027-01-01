@@ -36,6 +36,7 @@
 #include "game/script/report.h"
 #include "game/text/button_signs.h"
 #include "game/text/language_of_copy.h"
+#include "game/text/more_letters.h"
 #include "game/text/texts.h"
 #include "game/tunables/balance_file.h"
 #include "platform/audio/sound_output.h"
@@ -51,6 +52,7 @@
 #include "upgrades/hud/new_hud.h"
 #include "upgrades/loudness_page.h"
 #include "upgrades/map_cursor.h"
+#include "upgrades/more_letters.h"
 #include "upgrades/station_choice.h"
 
 namespace {
@@ -338,6 +340,16 @@ int main(int argc, char** argv) {
         msr::text::g_button_sign = [&](uint64_t button) { return widened(msr::button_sign(button, input.in_use(), input.playing(), strings)); };
         msr::use_own_texts(table, strings, [&input] { return msr::OwnTextsPlayer{&input.in_use(), input.playing()}; }, &player_texts);
         for (const msr::Message& problem : player_texts.check(msr::text::language_of_console(settings.language), msr::keys_of_texts(files->devices, strings))) say(stderr, problem);
+        msr::text::g_more_letters = player_texts.letters(msr::text::language_of_console(settings.language));
+        if (!msr::text::g_more_letters.empty()) msr::text::g_draw_letter = msr::draw_more_letter;
+        msr::text::g_letters_lacking = [&say](const std::u16string& letters) {
+            std::string utf8;
+            for (const char16_t each : letters) {
+                char bytes[4];
+                utf8.append(bytes, SDL_UCS4ToUTF8(each, bytes));
+            }
+            say(stderr, {"texts.no_letter", {{"letters", utf8}}});
+        };
         const auto with_signs = [&](const std::string& key) {      // a line below the map, with the buttons as the menus show them
             const auto sign = [](uint64_t button) {
                 std::string utf8;

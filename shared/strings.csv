@@ -280,6 +280,7 @@ texts.wrong.picture,"In the log. {name} is what stands between the brackets.","t
 texts.wrong.place,"In the log. {name} is what stands between the braces; the other names are typed as they are.","texts.csv, row {row}, {column}: {name} isn't one of fire, move, aim, ball, super_missile and switch_beam. {key} keeps the game's own text."
 texts.wrong.character,"In the log.","texts.csv, row {row}, {column}: it has a character that the game can't hold. {key} keeps the game's own text."
 texts.wrong.error,"In the log. {what} is a spreadsheet's word for a sum that went wrong, like #NAME?.","texts.csv, row {row}, {column}: the spreadsheet took the text for a sum and made {what} of it. {key} keeps the game's own text."
+texts.no_letter,"In the log. {letters} are letters that no font has.","texts.csv: no font here has these letters, so each is shown as the sign for a missing one: {letters}"
 texts.context.longest,"In the file that --write-texts makes, as a note for who translates. So are the next ones, one after another.","The longest line has {count} letters in the game's languages."
 texts.context.line,"The sign is typed as it is.","| ends a line."
 texts.context.page,"The sign is typed as it is.","@| ends a page."

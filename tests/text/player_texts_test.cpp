@@ -87,6 +87,7 @@ int main() {
     check(texts.find("GUI_ONE", text::kEnglish) == u"changed, \"so\"" && texts.find("GUI_TWO", text::kEnglish).empty() && texts.find("GUI_BALL", text::kEnglish).size() == 2, "the game's language has its own column");
     texts.use_added("pt");
     check(texts.find("GUI_ONE", text::kEnglish) == u"mudado" && texts.find("GUI_TWO", text::kGerman) == u"uma\nduas" && texts.find("GUI_BALL", text::kEnglish).empty(), "the one that was added goes for all");
+    check(texts.letters(text::kEnglish) == u"admosu", "its letters, each once and without the places' signs: " + std::to_string(texts.letters(text::kEnglish).size()));
     texts.use_added("");
 
     // In front of ours, and ours in front of the game's.

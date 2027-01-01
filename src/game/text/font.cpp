@@ -1,5 +1,7 @@
 #include "game/text/font.h"
 
+#include <algorithm>
+
 #include "crt/arm_float.h"
 
 namespace msr::text {
@@ -7,7 +9,10 @@ namespace msr::text {
 Font::Font(const resource::FontFile* file, const SheetWithShapes* shapes) : file_(file) {
     if (!file)
         return;
-    const float width = static_cast<float>(file->texture_width()), height = static_cast<float>(file->texture_height());
+    if (shapes && !shapes->texture())
+        shapes = nullptr;
+    const float width = static_cast<float>(shapes ? shapes->texture()->m_width : file->texture_width());
+    const float height = static_cast<float>(shapes ? shapes->texture()->m_height : file->texture_height());
     glyphs_.reserve(file->glyphs().size());
     for (const resource::FontFile::Glyph& from : file->glyphs()) {
         const bool first = glyphs_.empty();
@@ -22,12 +27,22 @@ Font::Font(const resource::FontFile* file, const SheetWithShapes* shapes) : file
     }
     if (file->line_height() > 0)
         line_height_ = static_cast<uint16_t>(file->line_height());
-    if (!shapes || !shapes->texture())
+    if (!shapes)
         return;
     shapes_ = shapes, first_shape_ = static_cast<uint32_t>(glyphs_.size());
-    for (const resource::FontFile::Glyph& from : shapes->glyphs())
+    const auto add = [&](const resource::FontFile::Glyph& from) {
         glyphs_.push_back({static_cast<float>(from.width), static_cast<float>(from.height), static_cast<float>(from.u) / width,
                            static_cast<float>(from.v) / height, static_cast<float>(from.x), static_cast<float>(from.y), static_cast<float>(from.advance)});
+    };
+    for (const resource::FontFile::Glyph& from : shapes->glyphs())
+        add(from);
+    for (const auto& [character, from] : shapes->letters_of(*file))
+        letters_.push_back(character), add(from);
+}
+
+uint32_t Font::letter_of(char16_t character) const {
+    const auto found = std::ranges::lower_bound(letters_, character);
+    return found == letters_.end() || *found != character ? 0 : first_shape_ + kShapeCount + static_cast<uint32_t>(found - letters_.begin());
 }
 
 uint32_t Font::width_of(char16_t character) const {

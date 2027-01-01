@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "game/text/button_signs.h"
+#include "game/text/more_letters.h"
 
 namespace msr::text {
 
@@ -25,6 +26,8 @@ void Fonts::name(const std::string& name, const Named& font) {
     if (name == "digital_medium") {
         const Font* const its = get(0, name);
         g_has_shapes = its && its->has_shapes();
+        if (const auto sheet = its && its->file() ? sheets_.find(its->file()->texture()) : sheets_.end(); sheet != sheets_.end() && !sheet->second->lacking().empty() && g_letters_lacking)
+            g_letters_lacking(sheet->second->lacking());
     }
 }
 
@@ -60,6 +63,7 @@ const Font* Fonts::load(int stage, const std::string& file) {
 const SheetWithShapes* Fonts::with_shapes(const resource::FontFile& font) {
     std::unique_ptr<SheetWithShapes>& sheet = sheets_[font.texture()];
     if (!sheet) sheet = std::make_unique<SheetWithShapes>(font);
+    sheet->add_letters(font);
     return sheet.get();
 }
 

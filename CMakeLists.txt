@@ -90,13 +90,20 @@ add_library(msr_audio STATIC
 target_include_directories(msr_audio PUBLIC src)
 
 # The new HUD's shapes, letters and looks, which know nothing of the game (docs/new-hud.md).
+# The font for letters that the game's haven't got is in the program itself (docs/texts.md, "Letters that the game never had").
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS shared/letters/Jura-Medium.ttf)
+file(READ shared/letters/Jura-Medium.ttf jura HEX)
+string(REGEX REPLACE "(..)" "0x\\1," jura "${jura}")
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/jura_font.cpp" CONTENT "namespace msr { extern const unsigned char kJuraFont[]; const unsigned char kJuraFont[] = {@jura@}; }\n" @ONLY)
 add_library(msr_hud STATIC
   src/upgrades/hud/canvas.cpp
   src/upgrades/hud/letters.cpp
   src/upgrades/hud/motion.cpp
   src/upgrades/hud/signs.cpp
   src/upgrades/hud/visor.cpp
-  src/upgrades/hud/words.cpp)
+  src/upgrades/hud/words.cpp
+  src/upgrades/more_letters.cpp
+  "${CMAKE_BINARY_DIR}/jura_font.cpp")
 target_include_directories(msr_hud PUBLIC src PRIVATE extern/re-kit/third_party)
 
 # What the game's own code is built with besides: clang's flag for its float mode, and the PC's sin, pow and the like as

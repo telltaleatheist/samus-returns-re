@@ -25,6 +25,9 @@ class PlayerTexts {
     // What is wrong in the column for that language, each with its row: those texts are left out. `known`: the keys that a row can have.
     std::vector<Message> check(int language, const std::vector<std::string>& known) const;
 
+    // Every character that the texts in the column for that language have, each once.
+    std::u16string letters(int language) const;
+
     // Empty: no such row, an empty cell, or one that is left out.
     std::u16string find(const std::string& key, int language) const;
 

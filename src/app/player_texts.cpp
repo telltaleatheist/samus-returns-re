@@ -14,6 +14,7 @@
 #include <utility>
 
 #include "app/own_texts.h"
+#include "game/text/button_signs.h"
 #include "game/text/texts.h"
 #include "platform/fs/whole_file.h"
 #include "platform/text/csv.h"
@@ -178,6 +179,14 @@ std::vector<Message> PlayerTexts::check(int language, const std::vector<std::str
     std::vector<Message> out;
     for (auto& [row, message] : by_row) out.push_back(std::move(message));
     return out;
+}
+
+std::u16string PlayerTexts::letters(int language) const {
+    std::set<char16_t> all;
+    for (const auto& [key, row] : rows_)
+        for (const char16_t each : find(key, language))
+            if (each > 0x20 && (each < text::kOwnSigns || each >= text::kOwnSignsEnd)) all.insert(each);
+    return {all.begin(), all.end()};
 }
 
 std::u16string PlayerTexts::find(const std::string& key, int language) const {
