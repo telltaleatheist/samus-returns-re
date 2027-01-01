@@ -189,11 +189,13 @@ A blow that would kill him from above the shares for the draining has the Baby d
 
 Tried on 2026-12-31 with a made-up gamepad, from the last save station to the title. `tests/world/ridley.buttons` says what is pressed on the way, and `tests/world/ridley_player.h` plays the flight up to the ship and the fight: it looks at where he and his fire are and at what he does, and presses buttons, nothing else. Set by the test is only what she has as she stands at the station: what area 10's walk ends with, 399 energy ([area10.md](area10.md)). She saves, goes to the title and on with the file, so the gun in her hand and the counts are the game's.
 
-**She won from each of five different moments of the beginning,** and in a sixth run after a death in his first stage: "Continue" has her before his room with full energy, the scene plays again, he begins unhurt.
+**She won each of 112 fights with other luck:** 72 from the station, 20 after the way up from the Queen's room with 332 energy to begin with, and 20 after a death in his first stage: "Continue" has her before his room with full energy, the scene plays again, he begins unhurt. Other luck is a different number of steps waited before the way up to him. The tests keep one beginning of each.
 
-- **It takes some five and a half minutes** with the scenes, from the moment she can act to the last shot. His first stage was over in about 20 seconds.
-- **What hurt him** was the Plasma Beam alone, at his head from where she stood, one shot after another. Missiles, Super Missiles, Aeion and the Ice Beam weren't needed.
-- **It cost her 250 to 600 energy,** and at the least she had 49, 99, 199, 199 and 299 left. Nothing in the first stage. The 200 that the Baby gives each time and the 200 after `ridley3` are what makes it enough for a Samus with 399. Of what he drops she took none on purpose.
+- **It takes some six minutes** with the scenes, from the moment she can act to the last shot, four and a half at the least and seven at the most. His first stage was over in about 20 seconds.
+- **What hurt him** was the Plasma Beam alone, at his head from where she stood, one shot after another. Missiles, Super Missiles and the Ice Beam weren't needed.
+- **The Lightning Armor is on** as long as there is Aeion for it. A new stage fills her Aeion, so she came to the third stage with full energy in each of the 72. Without it 3 of 40 fights were lost.
+- **What was left to her at the end** was 223 energy at the least, and mostly 349. He hit her two or three times in a fight; the two that nearly always come are his head's after the draining, below. The 200 that the Baby gives each time and the 200 after `ridley3` help her. Of what he drops she took none on purpose.
+- **Over him in a Space Jump** only a spin jumps again. From standing she jumps upright, and the next press only begins the spin; the 0.4 seconds until she can jump again count from there. So she presses again at once while she still rises. Else she comes down before him and his big swipe has her.
 - **He never stands still for long:** outside his scenes about a second at most, in the air as on foot. In three runs looked at step by step he made all his attacks but the circular tail, which is for one who stays high up. That he did nothing for 1,000 steps in `ridley_fire_in_play` comes of the test, which allowed him only the swipe.
 - **Both rushes after the draining** were struck back and led to her holding him. His head cost her 50 each time, as above.
 

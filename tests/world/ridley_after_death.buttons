@@ -6,5 +6,5 @@ expect energy 399
 goes_to_ridley scene 1500
 none 30
 none free 3000
-fights_ridley won 14000
+fights_ridley won 20000
 none mode:CREDITS 4000

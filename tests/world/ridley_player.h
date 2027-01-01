@@ -4,6 +4,7 @@
 #include "game/combat/guns.h"
 #include "game/world/actor_class.h"
 #include "game/world/collision_component.h"
+#include "game/world/energy_shield.h"
 #include "game/world/gun_component.h"
 #include "game/world/ridley_ai.h"
 
@@ -51,6 +52,12 @@ bool in_air() { return !is_ball() && !on_ground(); }
 bool begins(const std::string& text, const char* with) { return text.rfind(with, 0) == 0; }
 std::string side(float way) { return way > 0 ? "right" : "left"; }
 
+// In a spin; an upright jump has to become one first, by a press that gives no height.
+bool spins() {
+    const Action* const action = animation_of(*who()) ? animation_of(*who())->action_in("FullBody") : nullptr;
+    return action && std::strstr(action->name.c_str(), "spin");
+}
+
 // In a Space Jump that way, jumping again whenever she falls below that height.
 std::string flies(float way, float height) {
     static uint32_t pressed = 0;
@@ -58,9 +65,11 @@ std::string flies(float way, float height) {
     if (is_ball()) return eyes.now % 8 < 4 ? "up" : "none";
     const std::string to = way == 0 ? "none" : side(way);
     const uint32_t ago = eyes.now - pressed;
+    const auto presses = [&] { return held = true, pressed = eyes.now, to + "+b"; };
+    if (in_air() && !spins() && ago > 1) return std::exchange(held, false) ? to : presses();   // at once: the next jump has to wait 0.4 seconds from there
     if (held && ago < 12 && (eyes.vy > 0 || ago < 3)) return to + "+b";
     if (std::exchange(held, false)) return to;       // it has to be let go first
-    if (!in_air() || (eyes.vy < 0 && ago > 13 && eyes.y + 2 * eyes.vy < height)) return held = true, pressed = eyes.now, to + "+b";
+    if (!in_air() || (eyes.vy < 0 && ago > 13 && eyes.y + 2 * eyes.vy < height)) return presses();
     return to;
 }
 
@@ -122,7 +131,16 @@ std::string shoots() {
     return aims > 2 && eyes.now % 4 < 2 ? aim + "+y" : aim;
 }
 
-std::string plays_ridley() {
+// The Lightning Armor on, as long as there is Aeion for it: chosen with the D-pad, then its button, and let go again. What is held for it, with a plus before it.
+std::string wears_armor() {
+    static uint32_t at = 0;
+    const CAbilityEnergyShield* const armor = lightning_armor_of_player();
+    if (!at && (!is_free() || is_ball() || (armor && armor->m_is_on) || items_of_player()->amount(StringId("ITEM_CURRENT_SPECIAL_ENERGY")) < 100)) return "";
+    if (++at == 20) return at = 0, "";
+    return at <= 2 ? "+dleft" : at >= 5 && at < 8 ? "+a" : "";
+}
+
+std::string fights_ridley() {
     if (!look_at_ridley()) return "none";
     look_at_fire();
     Fight& e = eyes;
@@ -136,7 +154,7 @@ std::string plays_ridley() {
     static float over = 0;                           // she goes over him that way, as the room ends behind her
     const bool on_foot = e.ry < 400 && e.ai->m_preset > 0 && !begins(e.does, "attackstomp") && !begins(e.does, "attackland");
     const bool begun = e.t < 8, swipes = begins(e.does, "attackswipe");
-    const float needs = swipes ? begun ? 1800 : 700 : 1500;   // so much room behind her
+    const float needs = swipes ? begun ? 1800 : 700 : begins(e.does, "attack") ? 1500 : 900;   // so much room behind her
     if (on_foot && over == 0 && !begins(e.does, "attackfireballs") && fire.empty() && (room < needs || (begun && e.does == "attackmegaswipe"))) over = -way;
     if (over != 0 && ((e.ry > 500 && std::fabs(ahead) > 700) || ahead * over > 900 || (over > 0 ? e.right - e.x : e.x - e.left) < 300)) over = 0;
     if (over != 0) return flies(over, 1000);
@@ -176,6 +194,11 @@ std::string plays_ridley() {
     if (room < 900 && e.ry > 500 && fire.empty() && !(begins(e.does, "attackfire") && e.t > 40)) return and_charges(side(-way));
     if (std::fabs(ahead) < 300 && e.ry > 500) return and_charges(side(room > 1500 ? way : -way));
     return shoots();
+}
+
+std::string plays_ridley() {
+    const std::string moves = fights_ridley();       // it looks at everything first
+    return eyes.ai && who() ? moves + wears_armor() : moves;
 }
 
 }  // namespace
