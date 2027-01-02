@@ -67,7 +67,8 @@ of its creatures died. As the level begins it reads them (0x388D04, 0x387FE0): i
 ## Not ported yet
 
 - What else belongs to a group's creatures, the list at +0x60, is kept and goes when she leaves the area (0x386B64, 0x387E58, 0x3885EC). What lives of it dies as it goes, without an action. A death in it (in 0x386C7C) is not looked at.
-- What a Metroid's point notes on the blackboard (in 0x38A35C). The groups of fights that go from cave to cave have a page of their own, [arenas.md](arenas.md). The scenario's list of points that
+- That a Metroid's point notes its creature's death under its own bare name on the blackboard, in the level's section (in 0x38A35C). Nothing found asks for it, neither in the code nor in a script.
+  The groups of fights that go from cave to cave have a page of their own, [arenas.md](arenas.md). The scenario's list of points that
   have something to make (its +0x2BC).
 - That a point counts as having made none, not one less, when a creature is taken away while the byte +0x154 of the game object is set (in 0x387E98). Nothing sets it ([checkpoints.md](checkpoints.md), "What isn't ported").
 - Nothing on the cartridge's lists uses these: a function that is asked before a creature is made (0x20F41C, 0x216E68), and nine functions that a group can call (0x203D84), which

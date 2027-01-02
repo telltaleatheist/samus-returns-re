@@ -176,8 +176,8 @@ More must hold (0x5B0408): it goes to a place of its path just then (its AI's +0
    When it runs into something it plays the action with the name of the one at play and "end" after it (0x330544), which is the same one, without a look at how far it came.
 4. **At its end** (0x33079C) it looks left or right again, and stands until its tree sends it back to its path.
 
-It hurts by its touch, as at any other time, but more: the action of the dive names another number for it (`fDamageGulluggDive`). None of the checks that are left out below counts for it: its settings and its preset ask for none of them, and its AI's
-+0xD9 is 0, so it takes no turns with others.
+It hurts by its touch, as at any other time, but more: the action of the dive names another number for it (`fDamageGulluggDive`). None of the checks that are left out below counts for it: its settings and its preset ask for none of them. It is the one
+creature whose AI asks for a pause between attacks (+0xD9, set in 0x412664), and the pause is always 0: see "Not ported yet".
 
 ## The hornoad's jump (0x786D20)
 
@@ -509,7 +509,7 @@ While a Metroid drains her she strikes nobody ([larva.md](larva.md)).
 
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it. Who is told how much life it took (+0x94) is ported: the AI, and the Queen's balls of plasma (`HearsLifeTaken`).
 - That a wall ends the charge of a moto, or a stronger one, that doesn't keep to its path (in 0x5A9018). Both keep to theirs.
-- Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; and that a script has all choose (0x23E20C), which none on the cartridge does.
+- Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4). Only the gullugg's does (0x412664), and it only keeps back those that ask for it too. With the numbers on the cartridge, 0.5 and 0.75 seconds, it changes nothing: 0x27491C makes the pause 0 as soon as one of the two is above 0, and draws one only between two that aren't. The switch at the list's +0x84, with which 0x5E19D4 asks for less; and that a script has all choose (0x23E20C), which none on the cartridge does.
 - In 0x5B9784: planes that the target must be in front of (+0x8C) and room behind (+0x48, 0x5DE3A4).
 - Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).

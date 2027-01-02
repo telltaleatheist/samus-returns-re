@@ -403,7 +403,7 @@ class CAIComponent : public CComponent,        // +0x00
     bool m8C8 = false;                               // +0x8C8, it is after its target
     float m8CC = -1.0f;                              // +0x8CC, seconds since that ended
     bool m_path_is_old = false;                      // +0x880, it is made anew at the next step
-    bool m_keeps_path = false;                       // +0x881, or not: nothing ported says so
+    bool m_keeps_path = false;                       // +0x881, or not: a glowfly says so as it lands
     bool m_uses_electric_ground = false;             // ours alone: its settings may go before it does
     ElectricArea m_electric;                         // +0x884, for a creature that electrifies its path
     uint32_t m_thrown_by = 0;                        // +0x8D0, the last blow that threw it back, as CAbilityComponent::m_blow
