@@ -9509,9 +9509,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030F95C	48	8		907	engine	high	class 0079AA48: sets its vtable	src/game/world/faction_component.h CFactionComponent	projectiles	
 0030F98C	192	20		907	engine	high	class 0079AA48: vtable			
 0030FA4C	484	32		422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::turned_off	gamma_lightning gamma_lightning_in_play	
-0030FC30	148			422	bosses	high	file 422: between 0030FA4C and 0030FCD0	src/game/world/gamma_ai.cpp CGammaAIComponent::attack_ended		
+0030FC30	148			422	bosses	high	file 422: between 0030FA4C and 0030FCD0	src/game/world/gamma_ai.cpp CGammaAIComponent::attack_ended	gamma_state	
 0030FCC4	12			422	bosses	high	file 422: between 0030FA4C and 0030FCD0	src/game/world/gamma_ai.h CGammaAIComponent::takes_off		0030FCD0
-0030FCD0	572	76		422	bosses	high	file 422: reads its variable 0072C6E0	src/game/world/gamma_ai.cpp CGammaAIComponent::thaw		
+0030FCD0	572	76		422	bosses	high	file 422: reads its variable 0072C6E0	src/game/world/gamma_ai.cpp CGammaAIComponent::thaw	gamma_state	
 0030FF0C	1576	104		422	bosses	high	file 422: between 0030FCD0 and 00310534	src/game/world/gamma_valve.cpp CGammaAIComponent::went_in	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 00310534	68	4	create	422	bosses	high	class 00785828: create	src/game/world/gamma_ai.cpp CGammaAIComponent::s_class	registrations	
 00310578	644	24		422	bosses	high	file 422: reads its variable 0072C6D0	src/game/world/gamma_ai.cpp CGammaAIComponent::step_ice	gamma_ai gamma_in_play	
@@ -9522,34 +9522,34 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00311068	180	16		422	bosses	high	file 422: between 00310CCC and 00311130	src/game/world/gamma_ai.cpp CGammaAIComponent::block_was_uncovered	gamma_ai gamma_in_lava_lair gamma_in_its_lair	
 0031111C	20			422	bosses	high	file 422: between 00310CCC and 00311130	src/game/world/gamma_climb.cpp CGammaAIComponent::climb	gamma_grip_in_play	
 00311130	1252	88		422	bosses	high	file 422: reads its variable 0072C6CC	src/game/world/gamma_valve.cpp CGammaAIComponent::climb_into_valve	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
-00311614	736	44		422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::renew	gamma_in_play	
+00311614	736	44		422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::renew	gamma_in_play gamma_state	
 003118F4	56	4		422	bosses	high	file 422: between 00311614 and 0031192C	src/game/world/gamma_valve.cpp CGammaAIComponent::most_life	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 0031192C	96			422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::put_away	gamma_004_flees gamma_005_flees gamma_007_flees	
 0031198C	312	116	fields	422	bosses	high	class 00785828: fields	src/game/world/gamma_ai.cpp CGammaAIComponent::declare	registrations	
-00311AC4	212	12		422	bosses	high	file 422: between 0031198C and 00311DBC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_until_landing		
-00311B98	432	4		422	bosses	high	file 422: between 0031198C and 00311DBC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_sight		
+00311AC4	212	12		422	bosses	high	file 422: between 0031198C and 00311DBC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_until_landing	gamma_ai gamma_state	
+00311B98	432	4		422	bosses	high	file 422: between 0031198C and 00311DBC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_sight	gamma_state	
 00311D48	116			422	bosses	high	file 422: between 0031198C and 00311DBC	src/game/world/gamma_ai.h action_ended		
 00311DBC	264	8		422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::happened	gamma_lightning gamma_lightning_in_play	
 00311EC4	432	48		422	bosses	high	file 422: reads its variable 007858C4	src/game/world/gamma_ai.cpp CGammaAIComponent::step_mouth	gamma_lightning gamma_lightning_in_play	
 00312074	1020	68		422	bosses	high	file 422: reads its variable 0072C6AC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_shell	gamma_lightning gamma_lightning_in_play	
-00312470	696	16		422	bosses	high	file 422: reads its variable 0072C6BC	src/game/world/gamma_ai.cpp CGammaAIComponent::protect_core		
+00312470	696	16		422	bosses	high	file 422: reads its variable 0072C6BC	src/game/world/gamma_ai.cpp CGammaAIComponent::protect_core	gamma_state	
 00312728	1216	28		422	bosses	high	file 422: between 00312470 and 00312E3C	src/game/world/boss_ai.cpp metroid_factor	gamma_ai gamma_in_play zeta_ai	
 00312BE8	596			422	bosses	high	file 422: between 00312470 and 00312E3C	src/game/world/gamma_ai.cpp CGammaAIComponent::order_attacks	gamma_attacks gamma_attacks_in_play	
 00312E3C	684	24		422	bosses	high	file 422: reads its variable 0072C690	src/game/world/gamma_valve.cpp CGammaAIComponent::step_wants_valve	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
-003130E8	60	8		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::movement_changed		
+003130E8	60	8		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::movement_changed	gamma_state	
 00313124	836	60		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_climb.cpp CGammaAIComponent::climb	gamma_grip_in_play	
 00313468	328	12		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/alpha_ai.cpp HitSpeed::step	gamma_ai	
-003135B0	484	20		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_until_flight		
-00313794	360	12		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_until_takeoff		
-003138FC	408	24		422	bosses	high	file 422: reads its variable 0072C6E4	src/game/world/gamma_ai.cpp CGammaAIComponent::died	gamma_in_play	
+003135B0	484	20		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_until_flight	gamma_ai gamma_state	
+00313794	360	12		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_until_takeoff	gamma_ai gamma_state	
+003138FC	408	24		422	bosses	high	file 422: reads its variable 0072C6E4	src/game/world/gamma_ai.cpp CGammaAIComponent::died	gamma_in_play gamma_state	
 00313A94	932	52		422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::step	gamma_ai gamma_in_play	
 00313E38	400	12		422	bosses	high	file 422: between 00313A94 and 00313FC8	src/game/world/gamma_valve.cpp CGammaAIComponent::add_valve	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 00313FC8	60	4		422	bosses	high	class 00785828: accessor	src/game/world/gamma_valve.cpp CGammaAIComponent::add_valve	gamma_004_flees gamma_005_flees gamma_007_flees	
-00314004	420	24		422	bosses	high	file 422: reads its variable 0072C6C4	src/game/world/gamma_ai.cpp CGammaAIComponent::was_hurt		
+00314004	420	24		422	bosses	high	file 422: reads its variable 0072C6C4	src/game/world/gamma_ai.cpp CGammaAIComponent::was_hurt	gamma_state	
 003141A8	3360	120		422	bosses	high	file 422: reads its variable 00785828	src/game/world/gamma_ai.cpp CGammaAIComponent::met_hit	gamma_ai gamma_in_play metroid_reacts gamma_reacts_in_play	
-00314EC8	1488	92		422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::begin_play	gamma_in_play	
+00314EC8	1488	92		422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::begin_play	gamma_in_play gamma_state	
 00315498	872			422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::take_settings		
-00315800	156	12		422	bosses	high	file 422: between 00315498 and 0031589C	src/game/world/gamma_ai.cpp CGammaAIComponent::hold_ends		
+00315800	156	12		422	bosses	high	file 422: between 00315498 and 0031589C	src/game/world/gamma_ai.cpp CGammaAIComponent::hold_ends	gamma_state	
 0031589C	860	32		422	bosses	high	class 00785828: constructor	src/game/world/gamma_ai.h CGammaAIComponent	gamma_ai gamma_in_play	
 00315BF8	16			422	bosses	high	class 00785828: vtable			
 00315C08	468	8		422	bosses	high	class 00785828: vtable			
@@ -18332,7 +18332,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A47DC	180	12			samus	weak	related code 0.81, strength 2.1: callers	src/game/world/energy_shield.cpp armor_had_reaction	lightning_armor	
 005A4890	12	4	returns constant		unknown	none	no evidence			
 005A489C	4			412	bosses	high	class 00785110: vtable			005A48A0
-005A48A0	260	8		399	bosses	high	class 007849F4: vtable	src/game/world/gamma_attacks.cpp CGammaAttack::may_be_chosen		
+005A48A0	260	8		399	bosses	high	class 007849F4: vtable	src/game/world/gamma_attacks.cpp CGammaAttack::may_be_chosen	gamma_attacks	
 005A49A4	12	4	returns constant	399	bosses	high	class 007849F4: vtable			
 005A49B0	12	4	returns constant	786	enemies	high	class 007937C4: vtable			
 005A49BC	12	4	returns constant	866	graphics-engine	high	class 00799590: vtable			
@@ -18822,7 +18822,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AD974	36				enemies	weak	related code 0.71, strength 2.5: callers, neighbors			
 005AD998	12	4	returns constant	907	engine	high	class 0079AA48: vtable			
 005AD9A4	164				bosses	weak	related code 0.70, strength 2.3: callers, neighbors	src/game/world/gamma_valve.cpp CGammaAIComponent::reaches	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
-005ADA48	28				bosses	weak	related code 0.67, strength 1.0: neighbors	src/game/world/gamma_ai.h CGammaAIComponent::may_change_path		
+005ADA48	28				bosses	weak	related code 0.67, strength 1.0: neighbors	src/game/world/gamma_ai.h CGammaAIComponent::may_change_path	gamma_state	
 005ADA64	3320	68		422	bosses	high	file 422: reads its variable 00785828	src/game/world/gamma_climb.cpp find_wall	gamma_climb	
 005AE75C	44			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.cpp CGammaAIComponent::goes_by_motion_speed	gamma_ai gamma_in_play	
 005AE788	24			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.h CGammaAIComponent::speed_factor		

@@ -601,6 +601,8 @@ program("gamma_lightning", target="gamma_lightning_probe", script="tests/world/g
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/gamma_ai.py", "tests/world/gamma_attacks.py"])
 program("gamma_valves", target="gamma_valves_probe", script="tests/world/gamma_valves.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/gamma_ai.py"])
+program("gamma_state", target="gamma_state_probe", script="tests/world/gamma_state.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/gamma_ai.py", "tests/world/branches.py"])
 program("gamma_climb", target="gamma_climb_probe", script="tests/world/gamma_climb.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("alpha_ram", target="alpha_ram_probe", script="tests/world/alpha_ram.py", needs=["MSR_CODE_BIN"],

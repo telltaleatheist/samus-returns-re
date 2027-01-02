@@ -1,6 +1,6 @@
 # The Gamma Metroid
 
-The first one, `Gamma_001`, is in `s025_area2b`. `src/game/world/gamma_ai.h`, `gamma_attacks.h`, `gamma_lightning.h`, `gamma_electric_pulse.h`, `gamma_climb.cpp`, `gamma_movement.h` and `src/game/behavior/gamma_behaviors.h`, over what all Metroids share ([alpha.md](alpha.md)). Tests: `gamma_ai`, `gamma_attacks`, `gamma_climb` and `gamma_lightning` compare with the original, `gamma_in_play`, `gamma_attacks_in_play` and `gamma_lightning_in_play` are the fight in the game.
+The first one, `Gamma_001`, is in `s025_area2b`. `src/game/world/gamma_ai.h`, `gamma_attacks.h`, `gamma_lightning.h`, `gamma_electric_pulse.h`, `gamma_climb.cpp`, `gamma_movement.h` and `src/game/behavior/gamma_behaviors.h`, over what all Metroids share ([alpha.md](alpha.md)). Tests: `gamma_ai`, `gamma_attacks`, `gamma_climb`, `gamma_state` and `gamma_lightning` compare with the original, `gamma_in_play`, `gamma_attacks_in_play` and `gamma_lightning_in_play` are the fight in the game.
 
 So far it is there, flies, lands, chases Samus along the ground and over walls, takes off again, can be frozen and can be killed. It has all of its attacks: it rams, stings, makes the floor electric, strikes with lightning, sends out pulses and leaves mines.
 

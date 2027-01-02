@@ -120,6 +120,11 @@ Python counts by its code: comments, docstrings and layout don't.
 into the key of the tests that use it. Hooks on the emulator are put on at the first use, never when an object is made: a
 hook that every test gets makes every test due when it changes.
 
+## Did the cases reach every branch?
+
+`tests/world/branches.py` counts, while the original's function runs under Unicorn, how often each instruction with a condition holds and doesn't: branches, and the moves, compares and loads that only a condition lets happen. At the
+end the test fails for each that went one of its ways hardly ever, unless it is named with a reason (`NEVER`). So a comparison that passes has had cases on both sides of each decision. `gamma_state` uses it.
+
 ## Both processors
 
 Most players' PCs are x86-64, and some slips can't show on an ARM Mac: a new NaN has a clear sign there and a set one on

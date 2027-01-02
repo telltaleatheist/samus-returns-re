@@ -10,6 +10,7 @@
 #include "crt/random.h"
 #include "game/base/named_values.h"
 #include "game/collision/collider.h"
+#include "game/collision/plane.h"
 #include "game/combat/damage_source.h"
 #include "game/engine/easing.h"
 #include "game/engine/game_object.h"
@@ -44,6 +45,7 @@
 namespace msr::game {
 
 using crt::canonical;
+using plane::whole;
 
 constinit CClass CCharClassGammaAIComponent::s_class = a_class<CCharClassGammaAIComponent, CCharClassBaseAlphaAIComponent>("CCharClassGammaAIComponent");
 constinit CClass CGammaAIComponent::s_class = a_class<CGammaAIComponent, CBaseAlphaAIComponent>("CGammaAIComponent");
@@ -362,6 +364,7 @@ void CGammaAIComponent::renew() {
     m_was_climbing = m_sees_target = m_target_over_floor = false;
     m_sees_for = m_sees_not_for = m_target_over_for = m_target_not_over_for = m_same_floor_for = 0;
     m_core_is_protected = m_protects_core = false;
+    m_own_floor = m_her_floor = -1;
     m_core_protected_for = 0;
     movement_changed();
     m_stagger_damage = 0;
@@ -605,7 +608,7 @@ void CGammaAIComponent::step_sight(float delta) {
     m_own_floor = m_her_floor = -1;
     if (its && target) {
         const Vector3 here = entity->place.place(), there = target->place.place();
-        const auto is_over = [](const Vector3& who, const NavFloors::Floor& floor) { return floor.m_from.y < who.y && !(who.x < floor.m_from.x) && !(floor.m_to.x < who.x); };
+        const auto is_over = [](const Vector3& who, const NavFloors::Floor& floor) { return floor.m_from.y < who.y && floor.m_from.x <= who.x && who.x <= floor.m_to.x; };
         for (uint32_t i = 0; i < its->m_floors.size() && (m_own_floor < 0 || m_her_floor < 0); ++i) {
             if (is_over(here, its->m_floors.begin()[i])) m_own_floor = int32_t(i);
             if (is_over(there, its->m_floors.begin()[i])) m_her_floor = int32_t(i);
@@ -624,7 +627,7 @@ void CGammaAIComponent::step_until_landing(float delta) {
         m_wants_to_land = true;
         return;
     }
-    if (!(m_landing_in >= 0)) {
+    if (m_landing_in < 0) {
         m_landing_in = drawn(settings().m_least_until_landing, settings().m_most_until_landing);
     } else if (m_landing_in > 0) {
         m_landing_in = canonical(m_landing_in - delta);
@@ -642,7 +645,7 @@ void CGammaAIComponent::step_until_takeoff(float delta) {
         return;
     }
     if (m_wants_to_take_off) return;
-    if (!(m_takeoff_in >= 0)) {
+    if (m_takeoff_in < 0) {
         m_takeoff_in = drawn(settings().m_least_until_takeoff, settings().m_most_until_takeoff);
     } else if (m_takeoff_in > 0) {
         m_takeoff_in = canonical(m_takeoff_in - delta);
@@ -651,7 +654,7 @@ void CGammaAIComponent::step_until_takeoff(float delta) {
         else m_takeoff_in = 0;
     } else if (m_ground_attacks > 0) {
         m_wants_to_take_off = true;
-    } else if (!(m_takeoff_at_last_in >= 0)) {
+    } else if (m_takeoff_at_last_in < 0) {
         m_takeoff_at_last_in = drawn(settings().m_least_more_until_takeoff, settings().m_most_more_until_takeoff);
     } else if (m_takeoff_at_last_in > 0) {
         m_takeoff_at_last_in = canonical(m_takeoff_at_last_in - delta);
@@ -667,10 +670,10 @@ void CGammaAIComponent::step_until_flight(float delta) {
     if (m_wants_to_flee || m_begins_to_thaw) return;
     const CEntity* const target = target_of(*entity);
     const auto* const moves = target ? dynamic_cast<const CMovementComponent*>(target->way(Way::kMovement)) : nullptr;
-    const bool stands_there = m_same_floor_for > kLong && moves && !moves->in_air && m_unreached_for > kLong;
-    const bool is_near = m_target_not_over_for > kLong && target && std::fabs(canonical(target->place.place().x - entity->place.place().x)) < kNear;
-    if (!stands_there && !is_near && m_frozen_damage < settings().m_flees_of_damage) {
-        if (!(m_flight_in >= 0)) {
+    const bool stands_there = whole(m_same_floor_for) > whole(kLong) && moves && !moves->in_air && whole(m_unreached_for) > whole(kLong);
+    const bool is_near = whole(m_target_not_over_for) > whole(kLong) && target && std::fabs(canonical(target->place.place().x - entity->place.place().x)) < kNear;
+    if (!stands_there && !is_near && !(m_frozen_damage >= settings().m_flees_of_damage)) {
+        if (m_flight_in < 0) {
             m_flight_in = drawn(settings().m_least_until_flight, settings().m_most_until_flight);
             return;
         }
@@ -686,7 +689,7 @@ void CGammaAIComponent::step_until_flight(float delta) {
 }
 
 void CGammaAIComponent::thaw_in(float seconds, bool on_ground) {
-    if (!m_is_frozen || m_thaws_in > 0) return;
+    if (!m_is_frozen || !(m_thaws_in <= 0)) return;
     m_begins_to_thaw = true;
     m_thaws_in = seconds;
     m_thaws_on_ground = on_ground;
@@ -804,10 +807,10 @@ void CGammaAIComponent::was_hurt(const Hit& hit) {
         const auto* const colliders = dynamic_cast<const CCollisionComponent*>(entity->way(Way::kCollision));
         if (colliders && hit.m_touched && colliders->kind_of(*hit.m_touched) == kCore) freeze();
     }
-    if (m_since_stagger >= 0 && m_since_stagger < settings().m_stagger_pause) return;
+    if (!(m_since_stagger < 0 || m_since_stagger >= settings().m_stagger_pause)) return;
     if (m_is_frozen || !entity->way(Way::kMovement) || flies(*entity) || !entity->way(Way::kAnimation) || action_has(*entity, "Stagger")) return;
     m_stagger_damage = canonical(m_stagger_damage + hit.m_damage);
-    if (m_stagger_damage < settings().m_stagger_damage || !action_has(*entity, "Can Be Staggered")) return;
+    if (!(m_stagger_damage >= settings().m_stagger_damage) || !action_has(*entity, "Can Be Staggered")) return;
     if (start_action(*entity, "stagger")) m_stagger_damage = m_since_stagger = 0;
 }
 
