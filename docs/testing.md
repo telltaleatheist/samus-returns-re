@@ -86,6 +86,17 @@ The tests share the objects of the game's sources (`build/tests-objects`), so a 
 Measured on an Apple Silicon Mac at low priority, with nothing built before: 83 tests in 45 seconds, 155 in 2:16, and 267 for a
 change to widely used headers in 3:54. With the objects there it takes less.
 
+## Which tests does a change reach?
+
+`reaching_tests` in the inventory ([inventory.md](inventory.md)) names, for each ported function, the tests in which the original's own runs beside ours. Part of it is entered by hand, part was counted: `tools/branches_taken.py` writes down
+into which functions a comparison came ("ran"), and that was added for 63 comparisons of fights, shots, blows and Samus's movements. For the others a missing name doesn't say that the test isn't reached. Three kinds go further than the functions they name:
+
+- **Over all registered classes:** `registrations` (each class's fields and what its constructor leaves, and every header with a class), `registration` (that each class is found by its name), and `gun_sounds`, which makes the settings of every kind of
+  creature, asks each what it follows and sounds like, and stops at one that it doesn't know. So a new `CCharClass...AIComponent` needs a line in `gun_sounds.py` even if nothing uses it. Those of the Gawron and the Tsumuri it can't make as the original does, so the inventory
+  doesn't name it there: run it for a change to these too.
+- **The menus by their own scripts:** `menu_scripts_of_the_dump`, `ingame_menu_of_the_dump`, `pause_menu_of_the_dump`, `status_page_of_the_dump` and the others that end that way. A change to what a menu's script calls, or to what the original's side stands in for there, reaches them.
+- **The game as it is played:** those that end in `_in_play` run ours alone and have all of the game in their program.
+
 ## What makes a test due
 
 Only what can change its outcome. Each pass is kept under a key, and a test is due when its key has no pass.
