@@ -87,6 +87,27 @@ A still picture of every thousandth step of all 54 was looked through: no part m
 
 Two sounds are asked for that the cartridge doesn't have, the third cry of a hurt Ramulken and the third voice of a Glowfly (`ramulken_pain_03`, `glowfly_voice_03`). The creatures' own scripts (`ramulken.lc`, `glowfly.lc`) draw a number from 1 to 3 and put it into the name, but the cartridge holds only the first two of each, and the creatures' own files list only those. So one time in three nothing is heard, as in the original.
 
+## With every wrong step in memory caught
+
+Played on 2027-01-02 on builds with AddressSanitizer and UndefinedBehaviorSanitizer. They name every read or write outside of what was asked for and every step that C++ doesn't define.
+
+- **On 3d63b630:** all 54 pieces with the buttons known first, all 54 again with those of dfec129b, and the 50 whose way was found anew by sight, six of them only as far as they came.
+- **On 79b5ef1d:** all 54 pieces won, 666,830 steps. For 13, 14, 21, 22, 26, 27, 38, 50 to 52 and 54 the way was looked for anew there. The Queen and the ending (53, 55) go as known. The others go as found on 3d63b630, and end with the same things found, energy and time; in piece 3 only the order of the gift bags differs.
+
+Neither named anything. No piece stopped or hung, no script failed, nobody left a level, no shot stayed, and memory didn't grow from level to level.
+
+In the first two rounds piece 50 began from a wrong save, a copy of the one before, and so tested nothing of Area 10. The later rounds have it right.
+
+## The three places with a way of their own
+
+In pieces 14, 21 and 38 the buttons found first used a fault of ours that is mended since 59238bb1. Samus had hung from an edge, rolled up, and still counted as hanging, so her next jump as she stood up was one from an edge, in the air or up through rock. The original ends that as she becomes the ball (0x2C83D8), and ours does now. Shown by taking only that back: in 38 and 14 she goes the old way again. In 21 it looks the same and isn't shown, as on that build she dies before she gets there.
+
+The game has a way at each place, and she went it by buttons:
+
+- **14, the shaft at x -1950 of `s030_area3`:** the Grapple Beam up to `LE_Grapple_002`, off to the right, and she catches the edge of the passage.
+- **21, the pool of `Gamma_007`:** two swings, `LE_GrappleSwing_013` and `LE_GrappleSwing_014`, and down on the pillar. From the floor she doesn't reach its top, as the pool shortens her jump.
+- **38, before the elevator to Area 7:** in the shaft at x 17230 of `s060_area6` a Super Missile from a jump breaks the block at the left. Behind it is a cave with blocks for bombs in its floor and `LE_Fan_007`, which swallows every bomb laid on them. She goes over the fan and down the gap at its left, breaks the blocks from below with a bomb laid in the air, gets onto the wall between the two chambers, breaks the last block, and is before `LE_GrappleMov_004`, which the Grapple Beam pulls out of the way down.
+
 ## What she had, and when
 
 Only the saves after which something is new. Percent is what the title shows for the file: it went up with each tank and with no ability. The last column counts the gift bags that had come by then.
@@ -172,6 +193,5 @@ They were won by playing (`play`), one for every half hour: nine in the whole ga
 
 - A person's hands on a real controller, and how hard it is.
 - One game from the start to the end without a break: each piece begins from the save of the first time and not from the one that the piece before it made.
-- What came after dfec129b, as the attacks that an Omega, a Zeta and Ridley choose anew.
 - The corners that this way leaves out. Each tank in them was taken, but not on one way through the game: [items.md](items.md), "All of them".
 - Hard Mode and Fusion Mode but for the pieces above.
