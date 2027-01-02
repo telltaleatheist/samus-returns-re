@@ -113,6 +113,13 @@ void load_scenario(const ScenarioRequest& request) {
     start_scenario(game);
 }
 
+void forget_level_before(GameObject& game, const String& scenario) {
+    if (game.m_request.m5A) game.m_volatile_board.clear();
+    if (game.m_request.m59) return;
+    unload_level_script(String((std::string(scenario.c_str()) + "_auto").c_str()));
+    unload_level_script(scenario);
+}
+
 void read_scenario_files(GameObject& game) {
     const bool& stop = game.m1378;
     const ScenarioRequest& asked = game.m_request;

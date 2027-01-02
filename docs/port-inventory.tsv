@@ -1671,8 +1671,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00130444	548	68			world	weak	related code 0.69, strength 2.2: callers, neighbors	src/game/world/players.cpp make_players	players players_real	
 00130668	296	8			unknown	none	no evidence	src/game/world/players.cpp drop_players	players players_real	
 00130790	7684	644			world	high	read: loads a scenario's files	src/game/world/level_loading.cpp read_scenario_files	level_loading_00116450	
-00132594	1128	72			world	weak	related code 0.82, strength 2.4: neighbors, callers	src/game/world/level_loading_steps.cpp leave_scenario		
-001329FC	1276	68			unknown	none	no evidence	src/game/world/scenario.cpp Scenario::empty		
+00132594	1128	72			world	weak	related code 0.82, strength 2.4: neighbors, callers	src/game/world/level_loading_steps.cpp leave_scenario	level_left_00132594 leaving_levels_in_play	
+001329FC	1276	68			unknown	none	no evidence	src/game/world/scenario.cpp Scenario::empty	level_left_00132594 leaving_levels_in_play	
 00132EF8	580	48			world	likely	related code 0.86, strength 2.0: callers, shared data	src/game/file/pack_manager.cpp mount_set	device_requests	
 0013313C	1156	8			unknown	none	no evidence	src/game/engine/game_steps.cpp drop_entities		
 001335C0	548	48			world	weak	related code 0.61, strength 2.2: shared data, callers, neighbors	src/game/file/pack_manager.cpp unmount_twins	device_requests	
@@ -11164,7 +11164,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00386C7C	1400	24		903	world	high	file 903: between 00386B24 and 003871F4	src/game/world/spawn_group.cpp CSpawnGroupComponent::creature_died	spawns spawns_in_play	
 003871F4	180	12		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::pre_begin_play	spawns spawns_in_play	
 003872A8	468			903	world	high	file 903: between 003871F4 and 0038747C	src/game/world/spawn_group.cpp CSpawnGroupComponent::add	spawns spawns_in_play	
-0038747C	152	4		903	world	high	class 0079A818: accessor	src/game/world/spawn_group.cpp CSpawnGroupComponent::begin		
+0038747C	152	4		903	world	high	class 0079A818: accessor	src/game/world/spawn_group.cpp CSpawnGroupComponent::begin	spawns	
 00387514	184	4		903	world	high	file 903: between 0038747C and 003875CC	src/game/world/spawn_group.cpp CSpawnGroupComponent::turned_on	spawns spawns_in_play	
 003875CC	40			903	world	high	class 0079A818: accessor	src/game/world/spawn_group.cpp CSpawnGroupComponent::stop	spawns	
 003875F4	268	60	fields	903	world	high	class 0079A818: fields	src/game/world/spawn_group.cpp CSpawnGroupComponent::declare	registrations	
@@ -11186,7 +11186,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00388B94	44	4		903	world	high	file 903: between 003885B4 and 00388BC0			
 00388BC0	324	8		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::step	spawns spawns_in_play	
 00388D04	32	4		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::begin_play	spawns spawns_in_play	
-00388D24	64	4		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::turned_on	spawns_in_play	
+00388D24	64	4		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::turned_on	spawns_in_play spawns	
 00388D64	2100	108		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::call	spawns	
 00389598	792	24		903	world	high	class 0079A818: constructor	src/game/world/spawn_group.h CSpawnGroupComponent::CSpawnGroupComponent	spawns spawns_in_play	
 003898B0	16			903	world	high	class 0079A818: vtable			

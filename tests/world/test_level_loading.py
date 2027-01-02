@@ -273,6 +273,8 @@ void GameObject::end_slow_motion() { note("end_slow_motion"); calls_done("end_sl
 void Easing::start(float from, float to, float seconds, const StringId& curve) { note("ease %%08X %%08X %%08X %%s", shown(from), shown(to), shown(seconds), curve.c_str()); }
 void Blackboard::set(uint32_t id, const StringId& name, const String& text) { note("board %%08X %%s %%s", id, name.c_str(), text.c_str()); }
 void Blackboard::set(uint32_t id, const StringId& name, bool value) { note("board %%08X %%s %%d", id, name.c_str(), value); }
+void Blackboard::clear() { note("the volatile board is emptied"); }
+void unload_level_script(const String& name) { note("unload %%s", name.c_str()); }
 void Blackboard::remove(uint32_t id) { note("remove %%08X", id); }
 void ScreenFade::fade_in(float delay, float seconds, float alpha, const float color[3]) {
     note("fade_in %%08X %%08X %%08X %%08X %%08X %%08X", shown(delay), shown(seconds), shown(alpha), shown(color[0]), shown(color[1]), shown(color[2]));
@@ -402,3 +404,40 @@ def level_loading_00116450(rng):
         yield load(*first, during=step, player=1, start_point_is_there=1, one_sub_area=1)
     yield load(*LEVEL, player=1, members=dict(m1378=1))
     yield load(*LEVEL, last=True)
+
+
+# --- the level before is left: what of it the next one doesn't find. The rest of both functions is calls, which nothing decides ---
+DELETES = PAGE + 0x20
+NOTHING = (0x158E38, 0x12F2FC, 0x17F934, 0x1511E0, 0x134588, 0x144CE8, 0x14428C, 0x1447DC, 0x16D428, 0x13C4F8, 0x13EFC8, 0x1335C0, 0x13B7FC, 0x1D0DD4, 0x13B938,
+           0x1437CC, 0x14322C, 0x156A1C, 0x1585FC, 0x1DE238, 0x158234, 0x158518, 0x14DF28, 0x175A28, 0x14CF60, DELETES)
+
+
+def empties(calls):
+    calls.expect("board", calls.reg("r0"), calls.object + 0x6A8)
+    calls.note("the volatile board is emptied")
+
+
+def no_text(calls):
+    calls.write(calls.reg("r0"), 0, 0, 0, 0, 0xFFFFFFFF)
+
+
+def arrange_leaving(calls, case):
+    calls.uc.mem_write(OTHER, bytes(0xF000))
+    for at in [*SINGLETONS, 0x76F320, 0x76F340, 0x76F2AC, 0x76F260, 0x76F328, 0x706390]:
+        calls.write(at, OTHER)
+    calls.write(0x7050E4, 1)
+    calls.write(0x7049F8, NO_NAME)
+    calls.write(calls.object + 0xF0, 0, 0, 0)
+    calls.write(calls.object + 0x318, SCENARIO)
+    calls.write(SCENARIO, NODES)
+    calls.write(NODES + 4, DELETES)
+    calls.write(SCENARIO + 0xC, calls.there(case.arguments[1]))                 # its name
+
+
+@differential(0x00132594, takes=["pointer", "pointer"], returns="void", sources=["src/game/world/level_loading.cpp", "src/game/base/string.cpp", "src/game/reflection/class.cpp"],
+              additions=[Steps({**{at: quiet for at in NOTHING}, 0x1433CC: empties, 0x1FBA00: no_text, 0x14AD28: noted("unload", ("r1", "string"))}, at=0x00132594, before=arrange_leaving), Names(), Heap()],
+              glue=GLUE[:GLUE.index('extern "C"')] + 'extern "C" void ours(GameObject* game, const String* before) { forget_level_before(*game, *before); }')
+def level_left_00132594(rng):
+    for name, reload, empties_board in itertools.product(("s000_surface", "s010_area1", "S", ""), (0, 1), (0, 1)):
+        asked = dict(m_asked=1, m_level=text("c10_samus"), m_scenario=text("s020_area2"), m_start_point=text(""), m_player_name="", m_camera=text(""), m5C=text(""), m59=reload, m5A=empties_board)
+        yield Case(Object("GameObject", m_request=asked, m_data_path=text("data/"), m31C="", m_menu_of_play=dict(link_=None)), Object("String", **text(name)))

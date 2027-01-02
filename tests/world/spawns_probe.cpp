@@ -173,6 +173,8 @@ int main() {
             its->player_is(true);
         } else if (what == "goes_out") {
             its->player_is(false);
+        } else if (what == "turned_on") {
+            its->turned_on();
         } else if (what == "turned_off") {
             its->turned_off();
         } else if (what == "end") {

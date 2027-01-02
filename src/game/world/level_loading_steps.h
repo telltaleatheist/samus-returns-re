@@ -30,7 +30,8 @@ void stop_level_sounds();                      // 0x001511E0, on the sound playe
 bool cutscenes_let_music_end();                // 0x00158E38: +0x39 of the object at 0x0076F268 is 0
 void end_music(float seconds);                 // 0x00172CA4, with 2 and all ten groups
 void reset_12F4EC();                           // 0x0012F4EC, on the object at 0x0076F220
-void leave_scenario();                         // 0x00132594
+void leave_scenario();                         // 0x00132594, as another level is loaded
+void unload_level_script(const String& name);  // 0x0014AD28
 void make_player();                            // @ 0x00130444
 void mount_level_packs(const StringId& set);   // @ 0x00132EF8
 bool level_is_there();                         // the game's +0x318

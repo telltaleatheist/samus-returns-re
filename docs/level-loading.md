@@ -159,6 +159,12 @@ With an earlier sub-area it is a crossing instead, spread over many steps: smoot
 
 On the way from play to the title, and from the title to play, the level goes at once with everything else (docs/game-object.md, section 3), not as the next one is loaded.
 
+**What the next level doesn't find** (0x00132764, 0x00132C94, 0x00132CF4; `forget_level_before`): on an ordinary way to another level the volatile blackboard is emptied, and the level's two scripts are
+unloaded, so what such a script keeps in its own table is as in its file when she comes back. Going back to a checkpoint keeps both. A script that was loaded twice, as by going back to a checkpoint in its
+level, has to be unloaded twice and so stays. Few scripts keep anything in play: those of Areas 5, 9 and 10 and of the surface after the Queen. Those of 9 and 10 set it again before they read it. Two are read first: Area 5's `oManicMinerBotEntity`, the
+machine of the chase, by the triggers on its way, and `bAfterCredits`, which is set only on the way out of the credits. Of ours only the word that a bomb killed the Queen is on that blackboard, and each
+such death sets it again.
+
 The entities leave the scenario (0x158234, 0x158518, in 0x1329FC) while its sub-areas and scenery are still there. So the script of a trigger that a player is taken out of then, such as the pool's in `s000_surface`, can still change a sub-area's setup.
 
 ## 5. The title's room

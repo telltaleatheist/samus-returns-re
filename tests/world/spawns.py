@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A spawn group and its points, ours (src/game/world/spawn_group.h, spawn_point.h) against the original's: what a level's list tells them (0x387700, 0x38A608 with
-0x3872A8), the group's step (0x388BC0 with 0x387514), its beginning and end (0x1E2240, 0x3875CC), Samus coming in and going out (0x3881E0 with 0x387E98), what else belongs to the creatures then (0x386B64, 0x387E58), as she does when the group is turned off (0x3881D8), which points make something then (0x1F35C8, 0x2041A0),
+0x3872A8), the group's step (0x388BC0 with 0x387514), its beginning and end (0x1E2240 with 0x38747C, 0x3875CC), its being turned on (0x388D24), Samus coming in and going out (0x3881E0 with 0x387E98), what else belongs to the creatures then (0x386B64, 0x387E58), as she does when the group is turned off (0x3881D8), which points make something then (0x1F35C8, 0x2041A0),
 whether one may (0x389D90), what is noted of it (0x20F708, 0x216BC4) and of a death (0x38A35C, 0x386C7C), what is kept of groups and points on the blackboard (0x3871F4,
 0x388D04 with 0x387FE0, 0x1F37B8, 0x388768, 0x38B2CC, 0x389D00), and what is asked and set by name (0x388D64, 0x38B35C). The fields that the code compares are drawn, their
 borders among them.
@@ -195,7 +195,9 @@ class Original:
             uc.reg_write(S0, given[0])
             guest.call(0x388BC0, self.part)
         elif what == "begin":
-            guest.call(0x1E2240, self.part, self.started())
+            guest.call(0x1E2240, self.part, self.started()) if given[0] else guest.call(0x38747C, self.part)      # as scripts ask for it
+        elif what == "turned_on":
+            guest.call(0x388D24, self.part)
         elif what == "comes_in":
             guest.call(0x3881E0, self.part, 1)
         elif what == "goes_out":
@@ -271,13 +273,15 @@ def requests(rng):
             if rng.random() < 0.6:
                 yield "poke_point", each, a((0, 1, 1, 1, 1)), a((0, 1, 1, 1, 1)), 0 if alone[each] else a((0, 1)), a((0, 0, 1, 2))
         for _ in range(6):
-            what = a(("step", "step", "step", "begin", "comes_in", "comes_in", "goes_out", "belongs", "turned_off", "end", "may_make", "dies", "dies", "turn", "call", "call_point", "begin_play"))
+            what = a(("step", "step", "step", "begin", "comes_in", "comes_in", "goes_out", "belongs", "turned_off", "turned_on", "turned_on", "turned_on", "end", "may_make", "dies", "dies", "turn", "call", "call_point", "begin_play"))
             if what == "step":
                 yield what, a(tuple(map(bits, (1 / 60, 1 / 30, 1))))
             elif what == "may_make" and count:
                 yield what, rng.randrange(count), a(TIMES)
             elif what == "turn" and count:
                 yield what, rng.randrange(count), a((0, 1, 1))
+            elif what == "begin":
+                yield what, a((0, 1))
             elif what == "belongs":
                 yield what, a((0, 1, 1, 2))
             elif what == "dies":
@@ -316,7 +320,7 @@ def main():
             found[line[0], sum(each[:4] == "made" for each in wanted), "answers 1" in wanted] += 1
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for case in (("step", 0, False), ("step", 1, False), ("step", 3, False), ("begin", 1, False), ("comes_in", 1, False), ("comes_in", 3, False),
+    for case in (("step", 0, False), ("step", 1, False), ("step", 3, False), ("begin", 1, False), ("turned_on", 1, False), ("turned_on", 0, False), ("comes_in", 1, False), ("comes_in", 3, False),
                  ("may_make", 0, True), ("may_make", 0, False), ("dies", 0, False), ("call_point", 1, False), "goes", "a thing dies", "kept"):
         if found[case] < 10:
             raise SystemExit(f"hardly any case of {case}: {found}")

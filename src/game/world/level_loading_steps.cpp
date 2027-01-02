@@ -4,6 +4,8 @@
 #include "game/world/husks.h"
 #include "game/world/level_loading_steps.h"
 
+#include "game/world/level_loading.h"
+
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -257,7 +259,9 @@ bool cutscenes_let_music_end() { return true; }   // nothing of ours says otherw
 void end_music(float seconds) { stop_music(sound::kAllMusic, sound::kThenNext, seconds); }
 void reset_12F4EC() {}   // it only empties what keeps files from one level for the next, and ours has none
 
-void leave_scenario() {
+namespace {
+
+void leave_level() {
     leave_out("leaving the level before, but for its own things (0x00132594)");
     if (CCameraComponent* const camera = game_camera(game_entities())) camera->drop_all();
     game_entities().delete_those_going();
@@ -269,12 +273,20 @@ void leave_scenario() {
     if (CCameraComponent* const camera = game_camera(game_entities())) camera->forget_level();
 }
 
+}  // namespace
+
+void leave_scenario() {
+    const String left(level && level->scenario ? level->scenario->m_name.c_str() : "");
+    leave_level();
+    forget_level_before(*g_game, left);
+}
+
 // Without the loading, as in a test, there are none.
 void mount_player_pack() { mount_player_packs(*g_game, *files->manager, true, false); }
 
 void unload_scenario() {
     take_players_out_of_scenario();
-    if (level) leave_scenario();                     // before the players, whom the scripts of its triggers ask for
+    if (level) leave_level();                        // before the players, whom the scripts of its triggers ask for
     game_entities().delete_all_but_players();
     if (!store) return;
     store.reset();
@@ -388,6 +400,8 @@ void drop_sub_areas() {
 bool load_level_script(const String& path, const String& name) {
     return script::g_script_host->load(path.c_str(), name.c_str(), false) != script::ScriptHost::Load::kFailed;
 }
+
+void unload_level_script(const String& name) { script::g_script_host->unload(name.c_str()); }
 
 void read_level_names(const String&) {}   // two lists of names: nothing was found to read them
 
