@@ -95,6 +95,7 @@ void Scenario::empty() {
         if (CEntity* const entity = handle.get()) entity->enter(nullptr);
     for (const EntityHandle& handle : arriving)
         if (CEntity* const entity = handle.get()) delete_foreign(*entity);
+    for (Pointers* const list : {&m_inside, &m_unlisted, &m_arriving}) list->clear();   // the store may use them again before the scenario goes
     for (const EntityHandle& handle : m_actors)
         if (CEntity* const actor = handle.get()) m_lists->delete_later(*actor);
     m_actors.clear();

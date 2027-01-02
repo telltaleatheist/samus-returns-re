@@ -650,6 +650,8 @@ int main() {
                 store->forget(StringId(more.c_str()));
             } else if (name == "unused") {
                 store->forget_unused();
+            } else if (name == "leaves") {
+                scenario->empty(), lists.delete_those_going(), scenario->empty(), lists.settle();
             } else if (name == "waiting") {
                 lists.delete_those_waiting();
             } else if (name == "let") {

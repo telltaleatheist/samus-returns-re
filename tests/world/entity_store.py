@@ -5,7 +5,7 @@ dirty: put and turned somewhere, its parts turned off, its counts and marks chan
 request: what the parts were told, the entity, the lists, the store in its order, how many use each actor file, and which boss is noted (+0x90 of the object at *0x76F228).
 
 Without an argument: drawn actor files, some of which need others. With "real": those of the player's dump that are stored. Also a spawn point that
-enters a level and leaves it (0x38AE3C, 0x38AF34). The lists, the parts and what they do are as in entity_steps.py. Run by the test ledger
+enters a level and leaves it (0x38AE3C, 0x38AF34), and a level that is taken down with some of them in it (0x158234, 0x158518, twice), after which they are used again. The lists, the parts and what they do are as in entity_steps.py. Run by the test ledger
 (docs/testing.md), which sets MSR_PROGRAM."""
 from pathlib import Path
 import random
@@ -114,6 +114,14 @@ def spawn(name, what):
     call(0x38AE3C if what == "enters" else 0x38AF34, POINT, steps.scene["at"])
 
 
+def level_goes():
+    """As a level is taken down (in 0x1329FC): all that is in it leaves and goes, or is put back; and once more as the scenario itself goes (0x59E5BC)."""
+    for last in (0x14428C, 0x116338):
+        call(0x158234, steps.scene["at"])
+        call(0x158518, steps.scene["at"])
+        call(last, word(GAME))
+
+
 def end():
     call(0x134E8C, word(STORE))
     put(STORE, 0)
@@ -124,7 +132,7 @@ ASKS = {"new": new, "make": lambda name, needed: call(0x184CE4, word(STORE), act
         "each": lambda: call(0x14A814, word(STORE)), "take": take, "back": lambda which: out.append(f"back {call(0x163814, word(STORE), made[int(which)])}"),
         "used": lambda name: out.append(f"some {call(0x185390, word(STORE), named(name), 1)}"), "forget": lambda name: call(0x184980, word(STORE), named(name), 1),
         "unused": lambda: call(0x185488, word(STORE)), "waiting": lambda: call(0x1447DC, word(GAME)), "let": lambda name: call(0x162FC8, word(actors.ACTORS), named(name)),
-        "place": place, "spawn": spawn, "end": end}
+        "place": place, "spawn": spawn, "leaves": level_goes, "end": end}
 
 
 def ask(what, *more):
@@ -243,6 +251,8 @@ def requests(rng, things):
                 yield "store", "let", name
         elif kind < 0.78 and turn > 40:
             yield "store", "unused"
+        elif kind < 0.81:
+            yield "store", "leaves"
         time += steps.DELTA
         yield "step", "100", steps.shown(steps.DELTA), steps.shown(time), "0"
         queue = steps.scene["at"] + 0x70                 # one that is deleted while it is queued is freed memory to the original
