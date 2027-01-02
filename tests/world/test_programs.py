@@ -362,6 +362,8 @@ program("swarm_controller", target="swarm_controller_probe", script="tests/world
 program("diggernaut_chase", target="diggernaut_chase_probe", script="tests/world/diggernaut_chase.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/sounds_noted.py"])
 program("diggernaut_chase_in_play", target="diggernaut_chase_in_play_probe", needs=["MSR_DUMP"])
+program("blob_thrower_attack", target="blob_thrower_attack_probe", script="tests/world/blob_thrower_attack.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/arachnus.py", "tests/world/arachnus_ball.py", "tests/world/branches.py"])
 program("blob_thrower", target="swarm_controller_probe", script="tests/world/blob_thrower.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/picture_pool.py", "tests/world/swarm_controller.py", "tests/world/bee_swarm.py"])
 program("bee_swarm", target="swarm_controller_probe", script="tests/world/bee_swarm.py", needs=["MSR_CODE_BIN"],

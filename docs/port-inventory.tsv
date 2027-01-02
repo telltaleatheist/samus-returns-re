@@ -9757,7 +9757,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003249A4	4			809	enemies	high	class 00794450: vtable			
 003249A8	4			809	enemies	high	file 809: between 003249A4 and 003249AC			
 003249AC	80	8	create	809	enemies	high	class 00794450: create	src/game/world/wallfire_ball.h	fire_balls missiles_among_shapes wallfire_balls_in_play	
-003249FC	92	4		809	enemies	high	class 00794450: vtable	src/game/world/wallfire_ball.cpp CWallfireFireBall::pre_begin_play	wallfire_balls_in_play	
+003249FC	92	4		809	enemies	high	class 00794450: vtable	src/game/world/wallfire_ball.cpp CWallfireFireBall::pre_begin_play	wallfire_balls_in_play blob_thrower_attack	
 00324A58	428	4		809	enemies	high	file 809: between 003249FC and 00324C08	src/game/world/wallfire_ball.cpp CWallfireFireBall::breaks	fire_balls wallfire_balls_in_play	
 00324C04	4			809	enemies	high	file 809: between 003249FC and 00324C08			
 00324C08	56	8		809	enemies	high	class 00794450: vtable	src/game/world/wallfire_ball.cpp CWallfireFireBall::renew	fire_balls missiles_among_shapes wallfire_balls_in_play	
@@ -10084,7 +10084,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003374D0	4		fields	490	enemies	high	class 00787FE8: fields	src/game/world/moheek_ai.h CMoheekAIComponent::declare		
 003374D4	24			490	enemies	high	file 490: between 003374D0 and 003374EC	src/game/world/moheek_ai.cpp CMoheekAIComponent::armor_pushes		
 003374EC	4			490	enemies	high	class 00787FE8: vtable			
-003374F0	60			490	enemies	high	file 490: between 003374EC and 0033752C	src/game/world/moheek_ai.cpp CMoheekAIComponent::thawed	moheek_in_play	
+003374F0	60			490	enemies	high	file 490: between 003374EC and 0033752C	src/game/world/moheek_ai.cpp CMoheekAIComponent::thawed	moheek_in_play blob_thrower_attack	
 0033752C	244	24		490	enemies	high	class 00787FE8: vtable	src/game/world/moheek_ai.h		
 00337620	152			490	enemies	high	class 00787FE8: vtable	src/game/world/moheek_ai.cpp CMoheekAIComponent::take_settings	moheek_ram moheek_in_play	
 003376B8	48	4		490	enemies	high	class 00787FE8: vtable	src/game/world/moheek_ai.h		
@@ -11940,8 +11940,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B21B4	536	12		360	enemies	high	file 360: between 003B1D90 and 003B23CC	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::take_swarm	blob_thrower blob_thrower_in_play	
 003B23CC	4			360	enemies	high	class 007831FC: vtable	src/game/world/blob_thrower_ai.h		
 003B23D0	368	4		360	enemies	high	file 360: between 003B23CC and 003B25B8	src/game/world/blob_thrower_ai.cpp find_meeting	blob_thrower blob_thrower_in_play	
-003B2540	120	8		360	enemies	high	file 360: between 003B23CC and 003B25B8	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::swarm_place	blob_thrower blob_thrower_in_play	
-003B25B8	36	4		360	enemies	high	class 007831FC: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::put_away	blob_thrower_in_play	
+003B2540	120	8		360	enemies	high	file 360: between 003B23CC and 003B25B8	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::swarm_place	blob_thrower blob_thrower_in_play blob_thrower_attack	
+003B25B8	36	4		360	enemies	high	class 007831FC: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::put_away	blob_thrower_in_play blob_thrower_attack	
 003B25DC	444	12		360	enemies	high	file 360: between 003B25B8 and 003B2798	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::follow_her	blob_thrower blob_thrower_in_play	
 003B2798	164	8		360	enemies	high	class 007831FC: accessor	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::add_dead_paths	blob_thrower blob_thrower_in_play	
 003B283C	204	8		360	enemies	high	class 007831FC: accessor	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::add_left_paths	blob_thrower blob_thrower_in_play	
@@ -11950,20 +11950,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B2C40	200	8		360	enemies	high	class 007831FC: accessor	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::add_right_paths	blob_thrower blob_thrower_in_play	
 003B2D08	156	4		360	enemies	high	file 360: between 003B2C40 and 003B2DA4	src/game/world/blob_thrower_ai.cpp comes_to_path	blob_thrower blob_thrower_in_play	
 003B2DA4	4			360	enemies	high	class 007831FC: vtable	src/game/world/blob_thrower_ai.h		
-003B2DA8	60	8		360	enemies	high	file 360: between 003B2DA4 and 003B2E80	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::met_beam_burst	blob_thrower_in_play	
+003B2DA8	60	8		360	enemies	high	file 360: between 003B2DA4 and 003B2E80	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::met_beam_burst	blob_thrower_in_play blob_thrower_attack	
 003B2DE4	156	4		360	enemies	high	file 360: between 003B2DA4 and 003B2E80	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::died	blob_thrower blob_thrower_in_play	
 003B2E80	120			360	enemies	high	class 007831FC: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::step	blob_thrower blob_thrower_in_play	
-003B2EF8	288	20		360	enemies	high	class 007831FC: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::begin_play	blob_thrower_in_play	
-003B3018	100			360	enemies	high	class 007831FC: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::take_settings	blob_thrower_in_play	
+003B2EF8	288	20		360	enemies	high	class 007831FC: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::begin_play	blob_thrower_in_play blob_thrower_attack	
+003B3018	100			360	enemies	high	class 007831FC: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerAIComponent::take_settings	blob_thrower_in_play blob_thrower_attack	
 003B307C	88	4		360	enemies	high	class 007831FC: vtable	src/game/world/blob_thrower_ai.h	blob_thrower_in_play	
-003B30D4	956	52			enemies	likely	related code 0.91, strength 7.5: callees, neighbors, callers	src/game/world/blob_thrower_ai.cpp CBlobThrowerSwarmAttack::make_swarm	blob_thrower blob_thrower_in_play	
+003B30D4	956	52			enemies	likely	related code 0.91, strength 7.5: callees, neighbors, callers	src/game/world/blob_thrower_ai.cpp CBlobThrowerSwarmAttack::make_swarm	blob_thrower blob_thrower_in_play blob_thrower_attack	
 003B3490	64	4	create	358	enemies	high	class 007830E4: create	src/game/world/blob_thrower_ai.h	registrations blob_thrower_in_play	
 003B34D0	4		fields	358	enemies	high	class 007830E4: fields	src/game/world/blob_thrower_ai.h	registrations	
-003B34D4	104	8		358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerSwarmAttack::event_148	blob_thrower_in_play	
+003B34D4	104	8		358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerSwarmAttack::event_148	blob_thrower_in_play blob_thrower_attack	
 003B353C	4			358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.h		
 003B3540	4			358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.h		
 003B3544	4			358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.h		
-003B3548	56			358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerSwarmAttack::take_settings	blob_thrower_in_play	
+003B3548	56			358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerSwarmAttack::take_settings	blob_thrower_in_play blob_thrower_attack	
 003B3580	24	4		358	enemies	high	class 007830E4: sets its vtable	src/game/world/blob_thrower_ai.h	blob_thrower_in_play	
 003B3598	16			358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.h		
 003B35A8	4			358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.h	blob_thrower_in_play	
@@ -19262,8 +19262,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BCD0C	12	4	returns constant	647	graphics-engine	high	class 0078DBF8: vtable			
 005BCD18	8				unknown	none	no evidence	src/game/world/blob_thrower_ai.h		
 005BCD20	12	4	returns constant	360	enemies	high	class 007831FC: vtable	src/game/world/blob_thrower_ai.h		
-005BCD2C	172	4		358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerSwarmAttack::may_be_chosen	blob_thrower_in_play	
-005BCDD8	96	16		358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerSwarmAttack::action	blob_thrower_in_play	
+005BCD2C	172	4		358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerSwarmAttack::may_be_chosen	blob_thrower_in_play blob_thrower_attack	
+005BCDD8	96	16		358	enemies	high	class 007830E4: vtable	src/game/world/blob_thrower_ai.cpp CBlobThrowerSwarmAttack::action	blob_thrower_in_play blob_thrower_attack	
 005BCE38	12	4	returns constant	358	enemies	high	class 007830E4: vtable			
 005BCE44	12	4	returns constant	897	graphics-engine	high	class 0079A468: vtable			
 005BCE50	12	4	returns constant	675	world	high	class 0078EF30: vtable			

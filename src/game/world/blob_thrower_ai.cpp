@@ -68,7 +68,7 @@ bool CBlobThrowerSwarmAttack::may_be_chosen(const AttackAsked& asked, int32_t pr
 
 StringId CBlobThrowerSwarmAttack::action(CEntity&) const {
     static const StringId kLeft("leftattackblobthrow"), kRight("rightattackblobthrow");
-    return m_entity->way(Way::kAnimation) && !(her_side(*m_entity) < 0) ? kRight : kLeft;
+    return m_entity->way(Way::kAnimation) && 0 <= her_side(*m_entity) ? kRight : kLeft;
 }
 
 // As long as not all of it is seen it goes on without a swarm.

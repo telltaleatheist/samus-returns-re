@@ -1650,6 +1650,8 @@ add_executable(gamma_attacks_probe EXCLUDE_FROM_ALL tests/world/gamma_attacks_pr
 target_link_libraries(gamma_attacks_probe PRIVATE msr_game)
 add_executable(gamma_lightning_probe EXCLUDE_FROM_ALL tests/world/gamma_lightning_probe.cpp)
 target_link_libraries(gamma_lightning_probe PRIVATE msr_game)
+add_executable(blob_thrower_attack_probe EXCLUDE_FROM_ALL tests/world/blob_thrower_attack_probe.cpp)
+target_link_libraries(blob_thrower_attack_probe PRIVATE msr_game)
 add_executable(arachnus_probe EXCLUDE_FROM_ALL tests/world/arachnus_probe.cpp)
 target_link_libraries(arachnus_probe PRIVATE msr_game)
 add_executable(shock_wave_probe EXCLUDE_FROM_ALL tests/world/shock_wave_probe.cpp)

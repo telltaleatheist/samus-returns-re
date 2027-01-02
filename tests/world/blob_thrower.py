@@ -5,7 +5,7 @@ how its swarm comes out (0x3B30D4, 0x3B2540, 0x3B21B4, 0x3B2D08, 0x3B1FEC, 0x3B1
 that `bee_swarm` compares, and what the thrower keeps.
 
 Stood in for, besides what that test says: the step that all AIs have (0x25B630), how an entity is made (0x1C8540) and its colliders go along with it (0x14B368), and the group of its spawn point. Not covered: a thrower that
-has not all of its paths, which ours guards; when it attacks (0x5BCD2C), and with which action (0x5BCDD8), which `blob_thrower_in_play` sees. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+has not all of its paths, which ours guards; when it attacks, which `blob_thrower_attack` has. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 import random
 import subprocess
