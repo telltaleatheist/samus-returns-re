@@ -10667,8 +10667,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00366C40	4		fields	409	bosses	high	class 00784F6C: fields	src/game/world/gamma_attacks.h CGammaLandingAttack::declare		
 00366C44	4			409	bosses	high	class 00784F6C: vtable			
 00366C48	4			409	bosses	high	class 00784F6C: vtable			
-00366C4C	148	12		409	bosses	high	class 00784F6C: vtable	src/game/world/gamma_attacks.cpp CGammaLandingAttack::step		
-00366CE0	108	4		409	bosses	high	class 00784F6C: vtable	src/game/world/gamma_attacks.cpp CGammaLandingAttack::begins		
+00366C4C	148	12		409	bosses	high	class 00784F6C: vtable	src/game/world/gamma_attacks.cpp CGammaLandingAttack::step	gamma_lands	
+00366CE0	108	4		409	bosses	high	class 00784F6C: vtable	src/game/world/gamma_attacks.cpp CGammaLandingAttack::begins	gamma_lands	
 00366D4C	56			409	bosses	high	class 00784F6C: vtable	src/game/world/gamma_attacks.cpp CGammaLandingAttack::take_settings		
 00366D84	36	4		409	bosses	high	class 00784F6C: sets its vtable			
 00366DA8	16			409	bosses	high	class 00784F6C: vtable			
@@ -10678,7 +10678,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00366E0C	4			411	bosses	high	class 00785084: vtable			
 00366E10	4			411	bosses	high	class 00785084: vtable			
 00366E14	4			411	bosses	high	class 00785084: vtable			
-00366E18	100	4		411	bosses	high	class 00785084: vtable	src/game/world/gamma_attacks.cpp CGammaTakeOffAttack::begins		
+00366E18	100	4		411	bosses	high	class 00785084: vtable	src/game/world/gamma_attacks.cpp CGammaTakeOffAttack::begins	gamma_lands	
 00366E7C	56			411	bosses	high	class 00785084: vtable			
 00366EB4	32	4		411	bosses	high	class 00785084: sets its vtable			
 00366ED4	16			411	bosses	high	class 00785084: vtable			
@@ -18830,7 +18830,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AE7A8	60			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.cpp CGammaAIComponent::ground_touch	gamma_ai gamma_in_play	
 005AE7E4	44			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.cpp CGammaAIComponent::may_be_held_by	gamma_ai	
 005AE810	12	4	returns constant	422	bosses	high	class 00785828: vtable			
-005AE81C	612	28		401	bosses	high	class 00784B0C: vtable	src/game/world/gamma_attacks.cpp CGammaClimbAttack::may_be_chosen		
+005AE81C	612	28		401	bosses	high	class 00784B0C: vtable	src/game/world/gamma_attacks.cpp CGammaClimbAttack::may_be_chosen	gamma_lands	
 005AEA80	12	4	returns constant	401	bosses	high	class 00784B0C: vtable			
 005AEA8C	192	4		410	bosses	high	class 00784FF8: vtable	src/game/world/gamma_attacks.cpp CGammaStingAttack::may_be_chosen	gamma_attacks gamma_attacks_in_play	
 005AEB4C	12	4	returns constant	410	bosses	high	class 00784FF8: vtable			
@@ -19032,10 +19032,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B5D2C	280	12		157	enemies	high	class 0077C1E4: vtable			
 005B5E44	12	4	returns constant	157	enemies	high	class 0077C1E4: vtable			
 005B5E50	12	4	returns constant	784	bosses	high	class 007936B8: vtable			
-005B5E5C	1560	52		409	bosses	high	class 00784F6C: vtable	src/game/world/gamma_attacks.cpp CGammaLandingAttack::may_be_chosen		
-005B6474	576	20		409	bosses	high	file 409: between 005B5E5C and 005B66B4	src/game/world/gamma_attacks.cpp CGammaLandingAttack::is_near_ground		
+005B5E5C	1560	52		409	bosses	high	class 00784F6C: vtable	src/game/world/gamma_attacks.cpp CGammaLandingAttack::may_be_chosen	gamma_lands	
+005B6474	576	20		409	bosses	high	file 409: between 005B5E5C and 005B66B4	src/game/world/gamma_attacks.cpp CGammaLandingAttack::is_near_ground	gamma_lands	
 005B66B4	12	4	returns constant	409	bosses	high	class 00784F6C: vtable			
-005B66C0	132	8		411	bosses	high	class 00785084: vtable	src/game/world/gamma_attacks.cpp CGammaTakeOffAttack::may_be_chosen		
+005B66C0	132	8		411	bosses	high	class 00785084: vtable	src/game/world/gamma_attacks.cpp CGammaTakeOffAttack::may_be_chosen	gamma_lands	
 005B6744	12	4	returns constant	411	bosses	high	class 00785084: vtable			
 005B6750	1024	20			unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::path_distance_to_feet_or_top	tsumuri glowfly_in_play	
 005B6B50	12	4	returns constant	433	enemies	high	class 00785E60: vtable			

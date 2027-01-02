@@ -125,7 +125,7 @@ bool CGammaClimbAttack::may_be_chosen(const AttackAsked& asked, int32_t number) 
     if (her->way(Way::kSamusMovement) && !action_has(*her, "Hang")) return false;
     if (ball && !ball->in_air && ball->moves_as == BallWay::kHolds) {
         const float upright = canonical(ball->kept_touch.m_contact.m_normal.y);
-        if (!ball->kept_touch.m_collider || upright >= kUpright || upright < -kUpright) return false;
+        if (!ball->kept_touch.m_collider || !(upright < kUpright && upright > -kUpright)) return false;
     }
     return CGammaAttack::may_be_chosen(asked, number);
 }
@@ -166,9 +166,10 @@ bool CGammaLandingAttack::may_be_chosen(const AttackAsked& asked, int32_t number
     if (!may || !ai || (ai->m_forced_attack.empty() && !ai->m_wants_to_land)) return false;
     const CAINavigationComponent* const navigation = navigation_of(*m_entity);
     const CAnimationComponent* const animation = animation_of(*m_entity);
+    if (!navigation || !animation || !m_entity->way(Way::kAIAttack) || !target_of(*m_entity)) return true;   // as in the original, which then asks no further
     Collider* const its = collider_of(*m_entity);
-    if (!navigation || !animation || !m_its_own || !its || !m_entity->way(Way::kAIAttack) || !target_of(*m_entity)) return false;
-    if (!shows_its_turn(*m_entity, 0.2f) || !(std::fabs(navigation->m_look.x) > kToOneSide)) return false;
+    if (!m_its_own || !its) return false;
+    if (!shows_its_turn(*m_entity, 0.2f) || std::fabs(navigation->m_look.x) <= kToOneSide) return false;
 
     Vector3 from = m_entity->place.place();
     if (const Action* const action = animation->find_action(StringId("FullBody"), m_its_own->m_action, false)) {
@@ -182,7 +183,7 @@ bool CGammaLandingAttack::may_be_chosen(const AttackAsked& asked, int32_t number
     // The nearest to where half of its height is over that place counts.
     const Bounds3 box = its->m_shape->box(its->m_shape->m_place);
     NearestTouch first({from.x, canonical(from.y + canonical(canonical(box.most.y - box.least.y) * 0.5f)), 0});
-    if (!meets_below(*its, from, first) || m_its_own->m_least_height > between(first.m_touch.m_contact.m_at, from)) return false;
+    if (!meets_below(*its, from, first) || !(m_its_own->m_least_height <= between(first.m_touch.m_contact.m_at, from))) return false;
     return has_room_beside(first.m_touch, *its);
 }
 

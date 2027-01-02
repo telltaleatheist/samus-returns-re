@@ -1633,6 +1633,8 @@ add_executable(gamma_state_probe EXCLUDE_FROM_ALL tests/world/gamma_state_probe.
 target_link_libraries(gamma_state_probe PRIVATE msr_game)
 add_executable(gamma_climb_probe EXCLUDE_FROM_ALL tests/world/gamma_climb_probe.cpp)
 target_link_libraries(gamma_climb_probe PRIVATE msr_game)
+add_executable(gamma_lands_probe EXCLUDE_FROM_ALL tests/world/gamma_lands_probe.cpp)
+target_link_libraries(gamma_lands_probe PRIVATE msr_game)
 add_executable(gamma_attacks_probe EXCLUDE_FROM_ALL tests/world/gamma_attacks_probe.cpp)
 target_link_libraries(gamma_attacks_probe PRIVATE msr_game)
 add_executable(gamma_lightning_probe EXCLUDE_FROM_ALL tests/world/gamma_lightning_probe.cpp)
