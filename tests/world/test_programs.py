@@ -672,6 +672,8 @@ program("pulse_shows", target="pulse_shows_probe", script="tests/world/pulse_sho
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/branches.py", "tests/world/sounds_noted.py", "tests/world/sounds_noted.h"])
 program("cutscene_waits", target="cutscene_waits_probe", script="tests/world/cutscene_waits.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/branches.py"])
+program("cutscene_play", target="cutscene_play_probe", script="tests/world/cutscene_play.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/branches.py", "tests/world/cutscene_waits.py"])
 program("take_scene", target="take_scene_probe", script="tests/world/take_scene.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/branches.py"])
 program("abilities", target="abilities_probe", script="tests/world/abilities.py", needs=["MSR_CODE_BIN"],

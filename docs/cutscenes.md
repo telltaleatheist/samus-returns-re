@@ -207,7 +207,7 @@ The manager steps (0x2EDC8C) in INGAME before the entities, which stand still wh
 **When it may be** (0x2ED658): the take's byte says so, and the player has seen it before, by the blackboard's section `PlayedCutscenes`; a mark in the profile (0x26E080, `GAME_COMPLETED` in the section `SETTINGS`) lifts the second. 20 of the 120 takes say no.
 Of the scenes up to the end of Area 1 and the Varia Suit: the arrival, the first seal, the first Alpha, the first Gamma, the Teleport Stations and the Varia Suit may be skipped; the first larva, the lesson about the melee counter and the Scan Pulse may not.
 
-**It takes START twice.** The pause menu asks as START is pressed in its state 1, while the HUD is to follow (+0x24C1; 0x488C30), and the mode CUTSCENE by itself (0x2A6570). The first press shows "press START to skip" for 2 seconds (+0xC40 of the manager, +0x2594 of the menu);
+**It takes START twice.** The pause menu asks as START is pressed in its state 1, while the HUD is to follow (+0x24C1; 0x488C30), and the mode CUTSCENE by itself (0x2A6570). The first press shows "press START to skip" for 2 seconds (+0xC40 of the manager, +0x2594 of the menu); when the next take begins within them, the seconds are over at once but the text stays, and the next press asks anew (0x162AA0);
 a second one in that time begins the skip (+0xC38). While the picture goes dark, for 0.6 seconds (+0xC3C), a third does nothing, and the scene stands still.
 
 **Only a take can be skipped so.** What the game shows without the manager isn't one, and START does nothing about it: a Metroid's death and its DNA, an item that is taken, the short scenes in which the camera goes around a thing.
@@ -281,6 +281,8 @@ Besides the sounds of its actors (0, 45), what an action sets off (0x357854):
 - `cutscene_takes`: made-up files, whole and cut short, are read by the original and by ours, and the ear is compared at drawn places. Of the actors only that they are passed by. `callbacks`: kind 234.
 - `take_scene`: a take begins, steps, puts whom an actor stands for where that one ends, hands over, is skipped and ends, with one to three actors that stand for someone, for nobody or for Samus. What is left behind, who is seen,
   turned on or held, and all that is told to the parts, the camera and the scripts on the way, in its order, runs beside the original's. The parts themselves are stood in for.
+- `cutscene_play`: takes that follow one another are launched, end, are changed for another, asked about and skipped, with scripts at their ends that may launch one more, a player who is dead or not there and weapons in flight. All
+  that is called, in its order, and what the manager keeps run beside the original's; the takes' scenes, the fades, the sounds and the player's parts are stood in for.
 - `cutscene_waits`: who takes steps while a cutscene plays, who joins or leaves meanwhile or goes for good, also in another's step, and the wait for the player's blow: which button ends it, and what it calls, run beside the original's.
 - `level_start`: 200 made-up cutscenes of one to four takes, launched by a script and passed over, with and without a player, dead or alive, with scripts that are missing or fail. Compared are the order of all scripts, what each finds in the blackboard and whether a cutscene plays then, and both sections. Every call
   of the original's functions that isn't about scripts, marks or the next take is stood in for.

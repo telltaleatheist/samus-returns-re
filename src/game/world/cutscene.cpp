@@ -183,6 +183,7 @@ bool Cutscenes::launch(const String& name) {
     const CEntity* const before = game_entities().m_player.get();
     if (const auto* const life = before ? static_cast<const CLifeComponent*>(before->way(Way::kLife)) : nullptr; life && !(life->m_life > 0)) return false;
     g_game->ease_speed(1.0f, 0);
+    if (!m_plays) m_asks_for = 0;                    // also from take to take: START asks anew, and its text stays until then
     Take take;
     take.m_name = name;
     m_plays = m_read && m_read(name, take);
@@ -253,13 +254,14 @@ void Cutscenes::tell_of_skip(bool tells) {
 // Left out: that the game can be told to let the player skip what wasn't seen (+0xC45, by a script's SetForceSkipCutscenes), and what START does while a test of the intro runs (the game object's +0x1379).
 void Cutscenes::ask_to_skip() {
     static const StringId kPlayed("PlayedCutscenes"), kSettings("SETTINGS"), kCompleted("GAME_COMPLETED");
-    if (!m_take.is_played() || !m_take.m_is_under_way || !m_take.m_can_be_skipped) return;
+    if (!m_plays || !m_take.is_played() || !m_take.m_is_under_way || !m_take.m_can_be_skipped) return;
     bool may = false;
     if (!g_game->m_profile_board.get(kSettings.hash(), kCompleted, &may) || !may)
         if (!g_game->m_board.get(kPlayed.hash(), StringId(m_take.m_name.c_str()), &may) || !may) return;
     if (m_dark_in > 0) return;
-    m_skips = m_asks_for > 0;
-    tell_of_skip(!m_skips);
+    const bool skips = m_asks_for > 0;
+    if (skips) m_skips = true;                       // a third press in the same step doesn't take it back
+    tell_of_skip(!skips);
 }
 
 // Left out: that the rumble ends (0x00523120), and the voice (0x0037FEE8): docs/left-out.md.
@@ -281,6 +283,8 @@ void Cutscenes::step_skip(float delta) {
         if (!m_take.skip()) break;
         end_music_of(m_take);
         play(delta);
+        game_entities().settle();                    // both in 0x002ED2E8, once more
+        let_step_too();
     }
     m_skips = m_is_skipping = false;
     if (comes_back) fade.fade_in(0, 0.5f, 0.25f, kBlack);
@@ -290,8 +294,7 @@ void Cutscenes::play(float delta) {
     if (!m_plays) return;
     m_take.step(delta);
     if (m_take.m_is_over) {
-        take_is_over();
-        if (!m_plays) return;
+        if (!take_is_over()) return;
     }
     game_entities().settle();                        // in 0x002ED2E8; for one that is passed over the step of the game does it
     let_step_too();
@@ -338,17 +341,18 @@ void Cutscenes::let_step_too() {
     m_stepped_soon.clear();
 }
 
-void Cutscenes::take_is_over() {
+bool Cutscenes::take_is_over() {
     static const StringId kPlayed("PlayedCutscenes");
     for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board}) mark(board->section(kPlayed.hash()), StringId(m_take.m_name.c_str()));
     if (m_take.is_played()) m_take.end();
     const Take take = std::exchange(m_take, {});
     m_plays = false;
     call(take.m_end_script);
-    if (*take.m_next.c_str() && launch(take.m_next) && m_plays) return;
+    if (*take.m_next.c_str() && launch(take.m_next) && m_plays) return true;
     if (!*take.m_next.c_str() && g_sounds) g_sounds->end_all(false, false);
     finish();
-    call(take.m_last_script);
+    call(take.m_last_script);                        // one that it launches steps from the next step on
+    return false;
 }
 
 // FIX (A): the original plays it, and does this when the player skips it, from the fade out to the fade in. docs/cutscenes.md has what stays different.

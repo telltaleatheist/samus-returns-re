@@ -1022,7 +1022,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001204D4	12	4	returns constant	455	enemies	high	file 455: reads its variable 00786A64			
 001204E0	12	4	returns constant	461	enemies	high	file 461: reads its variable 00786DAC	src/game/world/hornoad_stronger_ai.h	registrations stronger_in_play	
 001204EC	12	4	returns constant	715	world	high	file 715: reads its variable 00790ED0			
-001204F8	96				world	weak	related code 0.69, strength 1.0: neighbors	src/game/world/cutscene.cpp Cutscenes::end		
+001204F8	96				world	weak	related code 0.69, strength 1.0: neighbors	src/game/world/husks.h		
 00120558	156	12			engine	weak	related code 0.69, strength 1.5: callers	src/game/engine/fades.cpp	transition_steps_00120558	
 001205F4	20	4			engine	weak	related code 0.74, strength 1.5: callers	src/game/engine/fades.cpp	transition_is_made_001205F4	
 00120608	236	12			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
@@ -2327,7 +2327,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00162564	584	8			unknown	none	no evidence	src/game/camera/camera_component.cpp CCameraComponent::show	camera	
 001627AC	380				world	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/camera/camera_component.cpp CCameraComponent::drop_finished	camera	
 00162928	244				unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::step_no_more	cutscenes_in_play cutscene_waits	
-00162A1C	400	28			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::launch	level_start ridley_beaten_in_play	
+00162A1C	400	28			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::launch	level_start ridley_beaten_in_play cutscene_play	
 00162BAC	240	28			unknown	none	no evidence			
 00162C9C	148	12			unknown	none	no evidence			
 00162D30	664	4			unknown	none	no evidence			
@@ -2771,7 +2771,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018267C	108				unknown	none	no evidence	src/game/world/sub_area_file_steps.cpp stop_filmed_camera		
 001826E8	16				unknown	none	no evidence	src/game/camera/camera_component.h first	camera	
 001826F8	72	16			world	likely	called only by 001761BC and what it calls			
-00182740	700	88			world	weak	related code 0.62, strength 2.3: neighbors, callees	src/game/world/cutscene.cpp Cutscenes::launch	level_start	
+00182740	700	88			world	weak	related code 0.62, strength 2.3: neighbors, callees	src/game/world/cutscene.cpp Cutscenes::launch	level_start cutscene_play	
 001829FC	3028	64		39	world	high	file 39: reads its variable 00706EAC	src/game/world/level_loading_steps.cpp make_cast	cutscenes_in_play ridley_grab_in_play	
 001835D0	660	8			world	weak	related code 0.82, strength 2.0: neighbors			
 00183864	244				world	likely	called only by 001761BC and what it calls			
@@ -3601,11 +3601,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BA3F4	1920	112			unknown	none	no evidence	src/game/world/take_scene.cpp Take::begin	cutscenes_in_play simple_scenes_in_play take_scene	
 001BAB74	1572	48		870	world	high	file 870: reads its variable 00799748	src/game/world/take_scene.cpp Take::step	cutscene_takes cutscenes_in_play simple_scenes_in_play scene_sounds_in_play take_scene	
 001BB198	136	8			world	weak	related code 0.75, strength 1.3: neighbors			
-001BB220	60				world	weak	related code 0.69, strength 1.0: neighbors	src/game/world/cutscene.cpp weapons_go_on_or_end	queen_inside_in_play	
+001BB220	60				world	weak	related code 0.69, strength 1.0: neighbors	src/game/world/cutscene.cpp weapons_go_on_or_end	queen_inside_in_play cutscene_play	
 001BB25C	332	40			world	weak	related code 0.72, strength 2.9: shared data, neighbors, callees	src/game/world/start_point.cpp nearest_start_point	samus_dies	
 001BB3A8	408	4			world	likely	related code 0.87, strength 2.4: neighbors, callers	src/game/world/scenario.cpp read_actor	scenario_list scenario_list_real level_real	
 001BB540	96				world	likely	related code 0.90, strength 2.4: callers, neighbors	src/game/world/scenario_entities.cpp find	entity_steps entity_steps_real level_real	
-001BB5A0	64	4			world	weak	related code 0.82, strength 2.0: neighbors	src/game/world/cutscene.cpp weapons_go_on_or_end	queen_inside_in_play	
+001BB5A0	64	4			world	weak	related code 0.82, strength 2.0: neighbors	src/game/world/cutscene.cpp weapons_go_on_or_end	queen_inside_in_play cutscene_play	
 001BB5E0	416	8			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp use	scenario_list scenario_list_real level_real	
 001BB780	168	4			world	weak	related code 0.61, strength 2.1: callers, neighbors	src/game/engine/game_object.cpp GameObject::blackboard_section_of	level_functions alpha_ram ball_in_level ball_rolls beam_guns bombs_hurt metroid_reacts missiles_among_shapes missiles_hurt missiles_into_blocks movements player_changes samus_aims samus_falls samus_hangs samus_jumps samus_on_blocks samus_shoots samus_swings samus_walks shot_hits shots shots_hurt shots_into_blocks spider_ball spin_attack turning_ground	
 001BB828	24	4			unknown	none	no evidence			
@@ -8734,21 +8734,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002EC510	4			386	bosses	high	class 007842D8: vtable			002EC514
 002EC514	1236	4		144	enemies	high	class 0077BAC8: vtable	src/game/world/attack_settings.h CCharClassAttack::~CCharClassAttack		
 002EC9E8	236	16			enemies	weak	related code 0.75, strength 1.0: neighbors			
-002ECAD4	872	64			world	weak	related code 0.61, strength 1.5: callees, neighbors	src/game/world/cutscene.cpp Cutscenes::pass_over	level_start scenes_skipped_in_play	
-002ECE3C	84	4			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::change	creature_scenes_in_play	
-002ECE90	1040	32		39	world	high	file 39: reads its variable 00706EB0	src/game/world/cutscene.cpp Cutscenes::play	level_start cutscenes_in_play scene_sounds_in_play scenes_skipped_in_play scenes_passed_over_in_play cutscene_waits	
+002ECAD4	872	64			world	weak	related code 0.61, strength 1.5: callees, neighbors	src/game/world/cutscene.cpp Cutscenes::pass_over	level_start scenes_skipped_in_play cutscene_play	
+002ECE3C	84	4			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::change	creature_scenes_in_play cutscene_play	
+002ECE90	1040	32		39	world	high	file 39: reads its variable 00706EB0	src/game/world/cutscene.cpp Cutscenes::play	level_start cutscenes_in_play scene_sounds_in_play scenes_skipped_in_play scenes_passed_over_in_play cutscene_waits cutscene_play	
 002ED2A0	52	8		39	world	high	file 39: between 002ECE90 and 002ED658			
 002ED2D4	20			39	world	high	file 39: between 002ECE90 and 002ED658			
-002ED2E8	604	8		39	world	high	file 39: between 002ECE90 and 002ED658	src/game/world/cutscene.cpp Cutscenes::let_step_too	cutscenes_in_play cutscene_waits	
+002ED2E8	604	8		39	world	high	file 39: between 002ECE90 and 002ED658	src/game/world/cutscene.cpp Cutscenes::let_step_too	cutscenes_in_play cutscene_waits cutscene_play	
 002ED544	172	48		39	world	high	file 39: between 002ECE90 and 002ED658			
 002ED5F0	104	8		39	world	high	file 39: between 002ECE90 and 002ED658	src/game/world/cutscene.cpp Cutscenes::wait_for	creature_scenes_in_play cutscene_waits	
-002ED658	748	76		39	world	high	file 39: reads its variable 00706EB0	src/game/world/cutscene.cpp Cutscenes::ask_to_skip	cutscene_skips_in_play	
+002ED658	748	76		39	world	high	file 39: reads its variable 00706EB0	src/game/world/cutscene.cpp Cutscenes::ask_to_skip	cutscene_skips_in_play cutscene_play	
 002ED944	20				world	weak	related code 0.86, strength 1.0: neighbors			
 002ED958	20				lua	weak	related code 0.68, strength 1.5: callers			
-002ED96C	356	36			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::finish	level_start cutscene_waits	
+002ED96C	356	36			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::finish	level_start cutscene_waits cutscene_play	
 002EDAD0	20				unknown	none	no evidence	src/game/world/cutscene.h show_actor	simple_scenes_in_play	
 002EDAE4	424	40			unknown	none	no evidence			
-002EDC8C	300	12			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::step	cutscenes_in_play cutscene_skips_in_play	
+002EDC8C	300	12			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::step	cutscenes_in_play cutscene_skips_in_play cutscene_play	
 002EDDB8	156	8	create	667	enemies	high	class 0078EA70: create	src/game/world/damage_component.h CDamageComponent	damage registrations spin_attack	
 002EDE54	196	4		667	enemies	high	class 0078EA70: accessor	src/game/world/damage_component.cpp CDamageComponent::set_layers	damage	
 002EDF18	8			667	enemies	high	class 0078EA70: vtable			
@@ -18196,7 +18196,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059C820	4				unknown	none	no evidence			
 0059C824	268	4			unknown	none	no evidence			
 0059C930	368	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::show_actor	simple_scenes_in_play take_scene	
-0059CAA0	32	4			unknown	none	no evidence			
+0059CAA0	32	4			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::change	cutscene_play	
 0059CAC0	520	28			world	weak	related code 0.61, strength 1.1: neighbors, callees, shared data	src/game/world/take_scene.cpp Take::skip	arrival_in_play cutscene_skips_in_play digger_seen_in_play scene_ends_in_play take_scene	
 0059CCC8	56	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::counts_as_played	message_window_of_the_dump simple_scenes_in_play	
 0059CD00	84	8			world	weak	related code 0.69, strength 1.0: neighbors			

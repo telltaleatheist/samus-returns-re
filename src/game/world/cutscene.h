@@ -163,14 +163,14 @@ class Cutscenes {
     void step_too(CEntity& entity);                  // @ 0x00183958
     void step_no_more(const CEntity& entity);        // @ 0x00162928
     void forget_who_steps() { m_stepped.clear(); }   // as the level goes. In 0x00132594
-    void end();                                      // with the game. In 0x001204F8
+    void end();                                      // ours alone: with the game
 
  private:
     void play(float delta);                          // @ 0x002ECE90
     void pass_over();                                // the same with 0x0059CAC0, for one that isn't ported
     void step_skip(float delta);                     // the picture goes dark, then all takes are skipped at once. @ 0x002ECAD4
     void tell_of_skip(bool tells);                   // the text comes, for 2 seconds, or goes. Inline where it is asked for
-    void take_is_over();                             // the second half of 0x002ECE90
+    bool take_is_over();                             // whether another follows it. The second half of 0x002ECE90
     void let_step_too();                             // @ 0x002ED2E8
     void weapons_go_on_or_end();                     // in 0x00182740, with 0x001BB220 and 0x001BB5A0
     void hear();                                     // the end of 0x002ECE90

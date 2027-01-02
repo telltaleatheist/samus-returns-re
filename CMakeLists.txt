@@ -1692,6 +1692,8 @@ add_executable(pulse_shows_probe EXCLUDE_FROM_ALL tests/world/pulse_shows_probe.
 target_link_libraries(pulse_shows_probe PRIVATE msr_game)
 add_executable(cutscene_waits_probe EXCLUDE_FROM_ALL tests/world/cutscene_waits_probe.cpp)
 target_link_libraries(cutscene_waits_probe PRIVATE msr_game)
+add_executable(cutscene_play_probe EXCLUDE_FROM_ALL tests/world/cutscene_play_probe.cpp)
+target_link_libraries(cutscene_play_probe PRIVATE msr_game)
 add_executable(take_scene_probe EXCLUDE_FROM_ALL tests/world/take_scene_probe.cpp)
 target_link_libraries(take_scene_probe PRIVATE msr_game)
 add_executable(melee_probe EXCLUDE_FROM_ALL tests/world/melee_probe.cpp)
