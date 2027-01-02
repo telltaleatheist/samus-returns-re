@@ -34,6 +34,7 @@ class CAbilityScanningPulse : public CAbility {
     Color color() const override;                                     // @ 0x005B94F4
     bool has_enough_aeion() const override;                           // it costs all at once: the Reserve Tank doesn't count. @ 0x005B9574
     void blocks_have_turned(BlockGroup& group, bool on) override;     // while they are shown. @ 0x001AACA0
+    static void keep_empty_place(std::vector<const Block*>& blocks);   // one more place when none is free, so that the loop goes on when all blocks are broken. In 0x001C8984
     void hide(bool at_once);                                          // the blocks and the wave. @ 0x0038DF40
 
     HeldEffect* m_charge = nullptr;                  // +0x13C, about her while it charges

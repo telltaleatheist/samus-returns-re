@@ -42,6 +42,7 @@ void Minimap::show(const String& group, const StringId& level, const OpenFile& o
     if (m_shown == its) return;
     put_away();
     m_shown = its;
+    m_moves_for = 0, m_moves_by = 1, m_stays_there = false;   // what moved over the map before is over
     if (!its) return;                                // FIX (A): the original numbers the level first, by null
     its->m_level = its->m_data.number_of(level);
     keep_as_known(its->m_data.m_name, its->m_data.m_levels[0]);

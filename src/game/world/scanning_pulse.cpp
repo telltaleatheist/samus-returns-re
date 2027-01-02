@@ -307,6 +307,10 @@ void CAbilityScanningPulse::step_blocks(float delta) {
 }
 
 // Blocks that are turned on while it shows some take the pictures that are free. Late ones begin with the color that the others are at.
+void CAbilityScanningPulse::keep_empty_place(std::vector<const Block*>& blocks) {
+    if (blocks.size() < kMostBlocks && std::ranges::find(blocks, nullptr) == blocks.end()) blocks.push_back(nullptr);
+}
+
 void CAbilityScanningPulse::blocks_have_turned(BlockGroup& group, bool on) {
     PictureGroup* const all = m_shows_for > 0 ? pictures() : nullptr;
     if (!all) return;
@@ -316,6 +320,7 @@ void CAbilityScanningPulse::blocks_have_turned(BlockGroup& group, bool on) {
                 if (m_blocks[i] == &block) m_blocks[i] = nullptr, all->m_pictures[i].m_shown = false;
         return;
     }
+    keep_empty_place(m_blocks);
     for (const Block& block : group.m_blocks) {
         if (block.m_state != BlockState::kCovered || block.m_kind == BlockKind::kWeight || !is_near(block)) continue;
         const auto at = static_cast<size_t>(std::ranges::find(m_blocks, nullptr) - m_blocks.begin());
@@ -332,6 +337,7 @@ void CAbilityScanningPulse::blocks_have_turned(BlockGroup& group, bool on) {
             its.fade(m_shows_for, {now.r, now.g, now.b, now.a}, last.all, false, true);
         }
         show(its, block);
+        keep_empty_place(m_blocks);
     }
 }
 

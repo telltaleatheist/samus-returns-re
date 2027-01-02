@@ -272,7 +272,7 @@ void Take::step_other(TakeActor& actor, float delta) {
 }
 
 // The place is that from which its joint, in what it does afterwards, is where the actor's is at the end.
-// Left out, of the effects: two times and a material of its model (0x00202C54, 0x00202BA0, 0x00202CB8).
+// Left out, of the effects: a time and a material of its model (0x00202C54, 0x00202CB8).
 void Take::take_place(TakeActor& actor) {
     CEntity& other = *actor.m_stands_for.get();
     CAnimationComponent *const plays = animation_of(other), *const actors = animation_of(*actor.m_plays->m_entity);
@@ -291,7 +291,7 @@ void Take::take_place(TakeActor& actor) {
     auto* const movement = static_cast<CMovementComponent*>(other.way(Way::kMovement));
     if (movement) movement->stop(false);
     if (auto* const attacks = dynamic_cast<CAttackComponent*>(other.way(Way::kAttack))) attacks->begins(), attacks->ends();   // 0x00203D58
-    if (auto* const effects = static_cast<CFXComponent*>(other.way(Way::kFX))) effects->end_hurt();
+    if (auto* const effects = static_cast<CFXComponent*>(other.way(Way::kFX))) effects->end_hurt(), effects->end_struck();
     plays->play(actor.m_after, 0, kAgain, actor.m_after_frame);
     const Matrix to = product(at_end, inverse(joint));
     const Vector3 place{to.rows[0][3], to.rows[1][3], to.rows[2][3]};

@@ -1,4 +1,5 @@
 // Samus's abilities on the requests of tests/world/abilities.py, which has the original's side. stdin: a command to a line; stdout: her part, both abilities, and a line with a dot.
+#include <algorithm>
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -7,6 +8,7 @@
 #include <sstream>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "lauxlib.h"
 #include "lua.h"
@@ -29,6 +31,7 @@
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/ball_movement.h"
+#include "game/world/blocks.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
@@ -138,6 +141,17 @@ int main() {
         words >> what >> std::hex;
         const auto next = [&words] { uint32_t value = 0; words >> value; return value; };
         const auto real = [&next] { return std::bit_cast<float>(next()); };
+        if (what == "places") {                      // which of the pulse's blocks are still there, 1 for one that is
+            static const Block kBlock{};
+            std::string taken;
+            words >> taken;                          // a dash: there are none
+            std::vector<const Block*> blocks;
+            for (const char each : taken)
+                if (each != '-') blocks.push_back(each == '1' ? &kBlock : nullptr);
+            CAbilityScanningPulse::keep_empty_place(blocks);
+            std::printf("%zu %zu\n.\n", blocks.size(), size_t(std::ranges::find(blocks, nullptr) - blocks.begin())), std::fflush(stdout);
+            continue;
+        }
         if (what == "new") {                         // the one before stays, as nothing here takes it apart
             begin_panels();
             panels().m_composition = new CHUD;   // without its icons

@@ -9,7 +9,7 @@ kind than particles.
 
 What is seen of Samus and her ball as a wave takes Aeion (0x266B14, 0x266580) and abilities (0x2668FC, 0x26656C) from her, at once and later in the step, and how it goes over to who plays next (0x267434).
 
-And the flash of what was struck (0x26694C), at once and later, whether it is alive or not.
+And the flash of what was struck (0x26694C), at once and later, whether it is alive or not, and its end (0x202BA0).
 
 Then effects that are kept by name: made, linked and switched by the calls of an actor file (0x26A5E8), by scripts (0x267388, 0x267580, 0x2690A0) and by events, and with their entity, which is turned on (0x26A49C), off, put away,
 renewed (0x265604) and hidden. The part's step switches them too, by the tag "FX Control" of the action at play (0x1ED304, stood in for). Those that go along by themselves (0x24A9A8) do so in the part's step (0x2691B4). After each step all that are kept are compared, in their order, and which fly or are given back (0x142AA4, stood in for).
@@ -371,6 +371,9 @@ class Original(shapes.Original):
             uc.reg_write(guest.arm.UC_ARM_REG_S0, a)
             guest.call(0x266B14, self.part, which, away)
             return self.kept()
+        if what == "K" and which == 2:          # and that is no longer seen
+            guest.call(0x202BA0, self.part)
+            return self.kept()
         if what == "K":                         # it was struck
             uc.reg_write(guest.arm.UC_ARM_REG_S0, a)
             uc.reg_write(guest.arm.UC_ARM_REG_S0 + 1, b)
@@ -599,7 +602,7 @@ def asked(rng):
         if which == "Q":
             return "her abilities", dict(what="Q", which=int(rng.random() < 0.7), a=bits(rng.choice((0, 0.2, 0.4))))
         if which == "K":
-            return "struck", dict(what="K", which=int(rng.random() < 0.3), a=bits(rng.choice((0.15, 0.4, 0.4, 0.75, 0))), b=bits(rng.choice((0, 0, 0, -1, 0.1, 0.3))))
+            return "struck", dict(what="K", which=rng.choice((0, 0, 0, 1, 2)), a=bits(rng.choice((0.15, 0.4, 0.4, 0.75, 0))), b=bits(rng.choice((0, 0, 0, -1, 0.1, 0.3))))
         return f"own {which}", dict(what="W", which=ord(which), a=1, b=rng.randrange(3))
     if rng.random() < 0.2:
         name = rng.choice((b"sedebufpart", b"sedisolvepartl", b"sedisolvepartr"))

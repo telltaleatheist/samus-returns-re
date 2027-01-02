@@ -3,7 +3,7 @@
 buttons ask (0x301174, 0x3092A0, 0x307A68, 0x307364), whether they may be used (0x308514), that she can use none for a time (0x305940), what is heard as one is chosen or does nothing (0x309044, 0x4F9744), and the states that the Scan Pulse (0x38F9E4) and a plain ability (0x594918) go through
 as they are given to her, chosen, turned on, run out of Aeion, and are turned off by what happens to her; when a Metroid answers the pulse with its scream, and which (+0x25C). After each request her part, both abilities and the Aeion are compared.
 
-There are no effects, pictures, map or blocks: what the pulse shows is left out, and that she keeps them while she goes from one sub-area to another. Stood in for: her items, the action's tag (0x1ED38C), who plays (0x1A5654), the blow
+There are no effects, pictures, map or blocks: what the pulse shows is left out but for the places that its blocks take (0x1C8984), and that she keeps them while she goes from one sub-area to another. Stood in for: her items, the action's tag (0x1ED38C), who plays (0x1A5654), the blow
 (0x3017F0, 0x300E40), scripts (0x18406C, 0x20F0F0: which of hers is called), the menus and sounds, of which it is compared that they are asked for. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -274,6 +274,24 @@ def with_tanks(lines, rng):
         yield line
 
 
+def compare_places(send):
+    """The places of the blocks that the pulse shows: where the next that appears goes, and that one stays empty (0x1C8984)."""
+    rng, pulse = random.Random("places"), Original().abilities[0]
+    for _ in range(600):
+        count = rng.choice((0, 1, 2, 5, 39, 40, rng.randrange(41)))
+        free = {rng.randrange(40) for _ in range(rng.choice((0, 0, 1, 3)))}
+        taken = [int(i not in free) for i in range(count)]
+        guest.put(pulse + 0x17C, count, *taken, *[0] * (40 - count))
+        guest.put(at := room(4), 0)
+        guest.call(0x1C8984, pulse, at)
+        wanted = [f"{word(pulse + 0x17C)} {word(at)}"]
+        if wanted != (got := send("places", "".join(map(str, taken)) or "-")):
+            raise SystemExit(f"places {taken}: original {wanted}, ours {got}")
+        found["one place more"] += word(pulse + 0x17C) > count
+        found["no place left"] += word(at) == 40
+        found["a place was free"] += word(at) < count
+
+
 def main():
     rng, tanks = random.Random("abilities"), random.Random("tanks")
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
@@ -307,7 +325,8 @@ def main():
             found["refused"] += wanted[0].split(" ")[2] == "1"
             found["button forgets"] += line[0] == "step" and not {0x200, 0x400} & set(line[7::3]) and wanted[5].endswith(" 0 0")
             before, now["shows"] = states, wanted[3].split(" ")[2] != "0"
-    for each in ("pulse 2", "pulse 3", "pulse 4", "pulse 5", "pulse 6", "wave 4", "wave 6", "refused", "button forgets", "disabled", "weak", "screams", "OnAbilityTypeChanged", "OnAbilitySPBegin",
+    compare_places(send)
+    for each in ("one place more", "no place left", "a place was free", "pulse 2", "pulse 3", "pulse 4", "pulse 5", "pulse 6", "wave 4", "wave 6", "refused", "button forgets", "disabled", "weak", "screams", "OnAbilityTypeChanged", "OnAbilitySPBegin",
                  "actors/samus/no_energy.wav", "actors/autoad/autoad_deactiv_cannot.wav"):
         if found[each] < 3:
             raise SystemExit(f"hardly any case of {each}: {found}")

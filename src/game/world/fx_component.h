@@ -47,6 +47,7 @@ class CFXComponent : public CComponent {
     void end_loss();                                                 // @ 0x00266580
     void show_weak(float after);                                     // what stays on her while she has no abilities. @ 0x002668FC
     void end_weak();                                                 // @ 0x0026656C
+    void end_struck();                                               // @ 0x00202BA0
 
     // From scripts: whether particles are born, and whether it is on.
     void set_all_active(MemoryStream& given);                        // @ 0x002690A0
@@ -151,7 +152,6 @@ class CFXComponent : public CComponent {
     void lay(HeldEffect& effect, bool on);                           // a material on its own model, or off it
     void init_dissolving(MemoryStream& given);                       // in 0x0026A5E8
     void init_hurt(MemoryStream& given);                             // in 0x0026A5E8
-    void end_struck();                               // in 0x002691B4 and 0x0026B72C
     void end_dissolving();                                           // @ 0x00266EB8
     void show_once(NamedValues& with);                               // in 0x00267B7C, at 0x002682A8
     void put(HeldEffect& effect, const Where& where, const char* whose);   // it stays where it is when what it is linked to isn't there. @ 0x002648FC

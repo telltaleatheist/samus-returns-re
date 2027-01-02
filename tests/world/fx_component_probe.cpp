@@ -373,8 +373,9 @@ int main() {
                 part->show_loss(std::bit_cast<float>(step.a), {std::bit_cast<float>(step.b), 0.5f, 0.25f}, step.which != 0);
                 say_kept(*part);
                 break;
-            case 'K':                                        // it was struck. which: seen in any case, a: for how long, b: how soon
-                part->show_struck(std::bit_cast<float>(step.a), std::bit_cast<float>(step.b), step.which != 0);
+            case 'K':                                        // it was struck. which: seen in any case, or 2: no longer, a: for how long, b: how soon
+                if (step.which == 2) part->end_struck();
+                else part->show_struck(std::bit_cast<float>(step.a), std::bit_cast<float>(step.b), step.which != 0);
                 say_kept(*part);
                 break;
             case 'Q':                                        // her abilities are gone, or are back

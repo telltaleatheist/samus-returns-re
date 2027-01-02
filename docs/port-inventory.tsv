@@ -3789,7 +3789,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C8868	152	12		939	engine	high	class 0079C224: constructor	src/game/world/actor_class.h CCharClassComponent	actor_files, actor_files_real	
 001C8900	92	12			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001C895C	40	4			unknown	none	no evidence	src/game/world/inventory_component.cpp CInventoryComponent	script_items	
-001C8984	256				samus	weak	related code 0.72, strength 1.5: callers			
+001C8984	256				samus	weak	related code 0.72, strength 1.5: callers	src/game/world/scanning_pulse.cpp CAbilityScanningPulse::keep_empty_place	abilities pulse_in_first_level	
 001C8A84	28				unknown	none	no evidence			
 001C8AA0	284	4			world	weak	related code 0.68, strength 1.5: callers	src/game/world/blocks.cpp Blocks::turn_shared_cover	blocks blocks_real	
 001C8BBC	784	4			unknown	none	no evidence			
@@ -4648,7 +4648,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00202A30	12				unknown	none	no evidence	src/game/world/actor_actions.h Span	actor_files, actor_files_real	
 00202A3C	252				unknown	none	no evidence	src/game/world/actor_actions.h Span	actor_files, actor_files_real	
 00202B38	104	8			unknown	none	no evidence	src/game/world/take_scene.cpp Take::take_place	scene_ends_in_play	
-00202BA0	108	12			world	weak	related code 0.88, strength 1.5: callers			
+00202BA0	108	12			world	weak	related code 0.88, strength 1.5: callers	src/game/world/fx_component.cpp CFXComponent::end_struck	fx_component cutscenes_in_play	
 00202C0C	72				unknown	none	no evidence			
 00202C54	100	12			world	weak	related code 1.00, strength 1.5: callers			
 00202CB8	56				world	weak	related code 0.82, strength 1.5: callers			

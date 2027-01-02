@@ -274,7 +274,7 @@ Without that joint it goes by 0, 0, 0. It ends as the effect is given back, or w
 
 **A material of its own** (`FXCreateCustomMaterial`, at 0x26B3A4) is asked for by the actor file: a name, the material's file, the meshes that it is for, and whether it is on at first. It lies on those meshes of the creature's model, or on all of it without any, and is then switched on and off by its name like any other. So the Diggernaut's head and the Omega's ribs flash as they are hit, and an Omega goes to pieces as it dies.
 
-**The flash of what was struck** (0x26694C) is a third material that all share, `immune.bcmdl`. It lies on all of a creature's model for so many seconds, at once or only after some. Struck again it goes on, and begins anew when more than half of the time had passed. One that is dead, out of play or going to pieces doesn't flash. Who does: [life.md](life.md).
+**The flash of what was struck** (0x26694C) is a third material that all share, `immune.bcmdl`. It lies on all of a creature's model for so many seconds, at once or only after some. Struck again it goes on, and begins anew when more than half of the time had passed. One that is dead, out of play or going to pieces doesn't flash. As it takes its place in a scene the flash ends (0x202BA0). Who does: [life.md](life.md).
 
 **Of other kinds than these nothing is made** (0x2657FC), in ours as in the original. One file asks for one: a Gamma's has three bolts of lightning at its fangs, of kind 5 (`lightning_c2l`, `lightning_c2r`, `lightning_r2l`). The game has no code for them, so nobody sees them. Nor does it know the call `InitVulnerableFX`, which Ridley's file has.
 

@@ -124,7 +124,7 @@ void CADNScannerUserComponent::enter(State before) {
     switch (m_state) {
         case State::kIdle: return begin_idle(before);
         case State::kHoldsOut: return begin_holding_out();
-        case State::kTakesIn: m_takes_for = 0, m_took = m_counted = false; return;   // @ 0x003BFCCC
+        case State::kTakesIn: m_takes_for = 0, m_took = m_counted = m_music_stays = false; return;   // @ 0x003BFCCC
         case State::kSeesSeal: return begin_seeing_seal();
         case State::kHasEnough: return begin_has_enough();
         default: return;
@@ -341,8 +341,8 @@ void CADNScannerUserComponent::step_taking_in(float delta) {
             items->add(kMetroids, 1.0f);
             tell_of_metroids();
             if (CScriptComponent* const script = dna ? script_of(*dna) : nullptr) script->call_own("IncrementADN");
-            light_for_dna(false);
         }
+        light_for_dna(false);
     }
     if (std::bit_cast<int32_t>(m_for) < std::bit_cast<int32_t>(kLasts)) return;
     static const StringId kDefeated("DEFEATED_ENEMIES");
@@ -361,7 +361,7 @@ void CADNScannerUserComponent::keep_game() const {
 }
 
 void CADNScannerUserComponent::end_taking_in() {
-    if (!m_camera_is_back && m_next == State::kIdle) camera_back(true);
+    if (!m_camera_is_back && (m_next == State::kIdle || m_next == State::kSeesSeal)) camera_back(true);
     if (CEntity* const dna = m_dna.get()) game_entities().delete_later(*dna);
     script::call("CurrentScenario.OnDNAScanningFinished");
 }
