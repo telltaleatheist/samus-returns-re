@@ -9,6 +9,7 @@ import collections
 import math
 import os
 import random
+import struct
 import subprocess
 
 import queen_ai
@@ -205,10 +206,27 @@ def requests(rng):
             yield "stamps", a((0, 3, 3, 5, 5, 1)), a((1, 2, 2, 3, 4, 5)), a((0, 1)), *(bits(u(-500, 500)) for _ in range(3))
 
 
+def with_edges(lines):
+    """The same, with missiles at a corner of a shape, in line with one and on an edge; and some that fly straight up, down or out of the picture."""
+    rng, shapes = random.Random("edges"), {}
+    a, real = rng.choice, lambda value: struct.unpack("<f", struct.pack("<I", value))[0]   # noqa: E731
+    for what, *given in lines:
+        if what == "shape":
+            shapes[given[0]] = [(real(given[i]), real(given[i + 1])) for i in range(3, len(given), 2)]
+        if what == "missiles":
+            for _ in range(a((0, 1, 1, 2))):
+                corners = shapes[a((0, 1, 1, 2, 2))]
+                at = rng.randrange(len(corners))
+                (x, y), (x2, y2), off, far = corners[at], corners[at - 1], a((0, 0, 0.0005, -0.0005, 0.002, -0.002)), rng.uniform(-300, 300)
+                x, y = a(((x + off, y), (x, y + off), (x + off, y + far), (x + off, y + far), (x + far, y + off), (x + far, y + off), ((x + x2) / 2, (y + y2) / 2), (x2 + off, y2)))
+                given += [bits(x), bits(y), *map(bits, a(((0, 150, 0), (0, -150, 0), (0, 0, 150), (0, 0, -150), (-200, 0, 0), (-200, 100, 0)))), 0, 0, 1, bits(a((1, -1)))]
+        yield (what, *given)
+
+
 def main():
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     original, asked, before = Original(), collections.Counter(), []
-    for what, *given in requests(random.Random("queen_strikes")):
+    for what, *given in with_edges(requests(random.Random("queen_strikes"))):
         line = " ".join([what, *(f"{each:x}" for each in given)])
         print(line, file=ours.stdin, flush=True)
         said = []
