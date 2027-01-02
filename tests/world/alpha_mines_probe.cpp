@@ -482,11 +482,27 @@ int main() {
                 now->ai.m_path.m_points.append({{x, y}});
             }
         } else if (what == "falls") {
+            words.next(), words.next();              // what the original's mine has before: ours is new
+            ElectricArea& its = now->ai.m_electric;
+            its = {};
+            its.m_surface = words.next(), its.m_outline.m_closed = words.next(), its.m_outline.m_bounds_are_old = words.next(), its.m_outline.m18 = words.real();
+            const Vector2 least{words.real(), words.real()}, most{words.real(), words.real()};
+            its.m_outline.m_bounds = {least, most};
+            while (words.line >> std::ws && !words.line.eof()) {
+                const float x = words.real(), y = words.real();
+                its.m_outline.m_corners.append({{x, y}, words.next()});
+            }
             now->ai.m_giant_mine_attack.event_148();
             CEntity& mine = *game_entities().m_waiting.back();
             const auto& moves = dynamic_cast<const CAlphaGiantElectricMineMovement&>(*mine.part(StringId("MOVEMENT")));
             std::printf("falls from"), say(mine.place.place()), std::printf(" way"), say(moves.way);
             std::printf(" %x %x %d floor %d %x\n", bits(moves.how_much), bits(moves.m_goes_after), moves.m_shooter.get() == &entity, moves.m_has_floor, moves.m_has_floor ? bits(moves.m_floor) : 0);
+            const Polygon& area = moves.m_area.m_outline;
+            std::printf("area");
+            if (area.m_corners.empty()) std::printf(" ");
+            for (const Polygon::Corner& each : area.m_corners) std::printf(" %x %x %x", bits(each.at.x), bits(each.at.y), each.m_surface);
+            const Bounds2& b = area.m_bounds;
+            std::printf(" %x %d %d %x %x %x %x %x\n", bits(area.m18), area.m_closed, area.m_bounds_are_old, bits(b.least.x), bits(b.least.y), bits(b.most.x), bits(b.most.y), moves.m_area.m_surface);
             show_giant(*now);
         } else if (what == "numbers") {
             auto& mines = now->settings.m_mines_attack;

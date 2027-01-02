@@ -102,7 +102,7 @@ void msr::game::fly_off_in_pieces(const CEntity&, const StringId& actor, int cou
 // Without files: a model of ice that shows nothing.
 HeldModel::~HeldModel() = default;
 void HeldModel::show_part(const StringId&, bool) {}
-HeldModel* msr::game::make_held_model(const StringId&, const StringId&) { return new HeldModel; }
+HeldModel* msr::game::make_held_model(const StringId& model, const StringId&) { return model == StringId("broken") ? nullptr : new HeldModel; }
 HeldModel* msr::game::hold_model(resource::Resource*) { return nullptr; }
 
 int main() {
@@ -205,6 +205,7 @@ int main() {
             life.m_state = how & 64 ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
             entity.on = how & 512, entity.waits_for_group = how & 1024, entity.group = how & 0x8000 ? group : nullptr, part->is_enabled = how & 2048;
             joint.m_name = StringId(how & 0x10000 ? "DC_Ice" : "DC_Root");
+            model.m_pass = int32_t(how >> 17 & 3) - 1;
             how_it_moves.moves_when_frozen = how & 4096;
             minds.m_follows = how & 8192 ? CCharClassAIComponent::Follows::kWalls : CCharClassAIComponent::Follows::kNothing;
             const float x = words.real(), y = words.real(), z = words.real();
@@ -278,8 +279,11 @@ int main() {
             }
             ObjectPlace place = ice->m_object.m_place;
             const Vector3 at = place.place(), turned = place.angles(), size = place.scale();
-            std::printf("ice %x %x %x %x %x\n", bits(at.x), bits(at.y), bits(at.z), bits(turned.z), bits(size.x));
+            std::printf("ice %x %x %x %x %x %x %x\n", bits(at.x), bits(at.y), bits(at.z), bits(turned.z), bits(size.x), ice->m_object.m_on, ice->m_object.m_shown);
         }
+        std::printf("passes");
+        for (const ScenePass* const pass : g_frame_drawing->m_scene->m_passes) std::printf(" %u", uint32_t(pass->m_objects.size()));
+        std::puts("");
         std::printf("nodes");
         for (const CAnimatedNode* const node : nodes) std::printf(" %x %x", bits(node->m_playing.m04), bits(node->m_playing.m10));
         std::puts("");

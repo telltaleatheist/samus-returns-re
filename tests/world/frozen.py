@@ -7,7 +7,7 @@ How it looks, too (src/game/world/frozen_look.cpp): the colors of its model's th
 The original's own, too: what an action's nodes say of it (0x5B3498, 0x1D8414, 0x19E888, 0x5B37F8, 0x1E1F48, 0x1C8804, 0x1D8444, 0x5B3E6C) and how a part is switched (0x17F5A0). Stood in for: the action's
 tags (0x1ED38C, 0x5B33F8), the start of an action (0x1E1FF8), whether there is one (0x203F64), what its file says of one (0x1BBCD4), the nodes by a name (0x1D77CC), the time of a node (0x1F2420),
 the turn of an entity (0x1D7200), the colliders by the action (0x35F810), the next random number (0x103580), and that it goes (0x1D71EC). So is what the look goes to: a model of ice is
-made or goes (0x2F0148), its place, angles and size (0x1733B0, 0x173384, 0x57D368), the joint for it (0x19DFBC), the materials' colors (0x57D2A8, 0x586048, 0x5E0D98). Not compared: the effects (0x26A488, 0x2EF5EC, 0x1BD000, 0x1A058C), which
+made (0x154C14, 0x155628), its file (0x1B17B8), the scene that it comes into and goes from (0x19B1B4, 0x19B120), whether it is on and shown (0x173314, 0x17334C), its place, angles and size (0x1733B0, 0x173384, 0x57D368), the joint for it (0x19DFBC), the materials' colors (0x57D2A8, 0x586048, 0x5E0D98). How one comes and goes (0x2F0148, 0x2EF6D8) is the original's own. Not compared: the effects (0x26A488, 0x2EF5EC, which `fx_component` runs, 0x1BD000, 0x1A058C), which
 `frozen_in_play` looks at. The pieces that it goes to (0x26D768) are only asked for: `pieces` has them. Not covered: an action that
 a value names (0x5A5F88), and one that a tag names. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -22,6 +22,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
 import sounds_noted  # noqa: E402
+from branches import Branches  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
 S = [getattr(guest.arm, f"UC_ARM_REG_S{i}") for i in range(3)]
@@ -30,7 +31,7 @@ NAMES = {0x748D30: b"weapons/ice_explode_01.wav", 0x748D34: b"weapons/ice_explod
 CREATURES = ("chuteleech", "drivel", "drivelstronger", "gawron", "glowfly", "glowflypuzzle", "gravitt", "gravittadamant", "gullugg", "gulluggstronger", "gulluggelectric", "halzyn", "hornoad",
              "hornoadstronger", "metroid", "moheek", "moheekwall", "moto", "motostronger", "ramulken", "ramulkenstronger", "rockicicle", "tsumuri", "tsumurialternative", "moheekgreen", "Hornoad")
 NUMBERS = 0x78F31C + 0x38
-ON, OFF, AIR, NOTHING, ENDS, ALLOWS = (guest.RETURN + at for at in (0x910, 0x920, 0x930, 0x940, 0x950, 0x960))
+ON, OFF, AIR, NOTHING, ENDS, ALLOWS, ROOM = (guest.RETURN + at for at in (0x910, 0x920, 0x930, 0x940, 0x950, 0x960, 0x970))
 now, found = {"drew": 0}, collections.Counter()
 say = base.say
 
@@ -74,18 +75,44 @@ def unit(value):
 
 
 MATERIALS = ("body", "Extra", "eyes")
+ons = {}                                             # whether each model of ice is on and shown
 looks = {}                                           # the three colors of each material; and of each model of ice where it is, its angle and its size
 
 
-def ice():
-    part, which = guest.arg(0), guest.arg(1)
-    slot = part + 0x4C + which * 4
-    if not guest.arg(2):
-        guest.put(slot, 0)
-    elif not word(slot) and guest.said(word(part + 0x6C) + 0x34 + which * 4):
-        guest.put(slot, now["ice"] + which * 4)
-        looks[now["ice"] + which * 4] = [0, 0, 0, 0, bits(1)]
+PASSES = 5
+in_passes = {}                                       # the models of ice, by the number of their pass
+passes = random.Random("passes")
+
+
+def made():
+    model = guest.arg(0)
+    guest.put(model + 4, 0x1009F001)
+    guest.put(model + 0x10, now["of models"])
+    looks[model] = [0, 0, 0, 0, bits(1)]
+    ons[model] = [0, 0]
+    return model
+
+
+def enters():
+    scene, model, number = (guest.arg(i) for i in range(3))
+    assert scene == now["scene"]
+    if model and number < PASSES:
+        in_passes.setdefault(number, set()).add(model)
     return 0
+
+
+def goes():
+    scene, model, number = (guest.arg(i) for i in range(3))
+    assert scene == now["scene"]
+    in_passes[number].remove(model)
+    return 0
+
+
+def switches(which):
+    def its():
+        ons[guest.arg(0)][which] = guest.arg(1)
+        return 0
+    return its
 
 
 def of_ice(at, count, first=0):
@@ -129,10 +156,11 @@ def get_one():
     return 0
 
 
-STANDS = {0x2F0148: ice, 0x26D768: pieces, 0x1733B0: of_ice(0, 3), 0x173384: of_ice(3, 1, 8), 0x57D368: of_ice(4, 1), 0x57D2A8: set_all, 0x586048: set_one, 0x5E0D98: get_one, 0x19DFBC: joint} | {each: lambda: 0 for each in (0x26A488, 0x2EF5EC, 0x1A058C, 0x1A3BEC, NOTHING, 0x307608)} | {
+STANDS = {0x154C14: made, 0x19B1B4: enters, 0x19B120: goes, 0x173314: switches(0), 0x17334C: switches(1), 0x1B17B8: lambda: int(guest.said(guest.arg(1)) != "broken"),
+          0x26D768: pieces, 0x1733B0: of_ice(0, 3), 0x173384: of_ice(3, 1, 8), 0x57D368: of_ice(4, 1), 0x57D2A8: set_all, 0x586048: set_one, 0x5E0D98: get_one, 0x19DFBC: joint} | {each: lambda: 0 for each in (0x26A488, 0x2EF5EC, 0x1A058C, 0x1A3BEC, NOTHING, 0x307608, 0x155628, 0x154C7C, 0x18FDA0)} | {
     0x1BD000: lambda: 1, 0x1ED38C: lambda: int(guest.said(guest.arg(1)) in base.tags), 0x5B33F8: lambda: now["empty"] if guest.said(guest.arg(1)) in base.tags else 0, 0x1E1FF8: starts, 0x203F64: lambda: int(guest.said(guest.arg(1)) in now["actions"]),
     0x1BBCD4: lambda: now["thaws"] if guest.said(guest.arg(2)) in now["actions"] else 0, 0x1D77CC: lambda: now["named"], 0x1F2420: time_of_node, 0x1D7200: turns,
-    0x35F810: lambda: say("colliders"), 0x103580: draws, ON: lambda: say("moves"), OFF: lambda: say("stops"), AIR: lambda: say("falls"), ENDS: lambda: now["ends"], ALLOWS: lambda: now["allows"]}
+    0x35F810: lambda: say("colliders"), 0x103580: draws, ON: lambda: say("moves"), OFF: lambda: say("stops"), AIR: lambda: say("falls"), ROOM: lambda: guest.allocate(guest.arg(1)), ENDS: lambda: now["ends"], ALLOWS: lambda: now["allows"]}
 for at, its in STANDS.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
@@ -156,7 +184,17 @@ class Original:
         held = room(0x1B4)
         guest.put(self.model + 0x30, held)
         guest.put(held + 0xF0, held)
-        now["ice"] = room(8)
+        in_passes.clear()
+        now["of models"], now["scene"], things = room(0x4C), room(0x220), room(0x40)
+        guest.put(now["of models"] + 0x48, NOTHING)
+        guest.put(now["scene"] + 0x210, things)
+        guest.put(0x76F360, now["scene"])
+        guest.put(0x76F2D8, now["scene"])
+        allocator, its = room(4), room(0x24)
+        guest.put(allocator, its)
+        guest.put(its + 0x20, ROOM)
+        guest.put(things + 4, allocator)
+        guest.put(things + 0x10, room(4 * 64), 64, 64)
         self.creature, self.how_it_moves, table, minds_table = room(0x120), room(0x100), room(0x170), room(0x170)
         guest.put(self.entity + 0x5C, self.creature)
         guest.put(self.moves, table, 0, self.entity)
@@ -218,6 +256,7 @@ class Original:
             uc.mem_write(entity + 0x1C4, bytes([how >> 9 & 1]))
             uc.mem_write(entity + 0x120, bytes([how >> 10 & 1]))
             guest.put(entity + 0x60, how >> 15 & 1)
+            guest.put(self.model + 0x34, (how >> 17 & 3) - 1 & 0xFFFFFFFF)
             now["joint"] = how >> 16 & 1
             uc.mem_write(part + 0x18, bytes([how >> 11 & 1]))
             uc.mem_write(self.how_it_moves + 0xDD, bytes([how >> 12 & 1]))
@@ -285,7 +324,9 @@ class Original:
         out.append(f"around {byte(self.moves + 0x18)} {byte(self.moves + 0x81)} {w(entity + 0xA4)} {w(entity + 0xA8)} {w(entity + 0xAC)} model {w(m + 0x44)} {w(m + 0x48)} {w(m + 0x4C)}")
         out.append(f"look {w(part + 0x94)} {w(part + 0x90)} " + " ".join(f"{each:x}" for each in guest.words(part + 0x70, 8) + tuple(its for name in MATERIALS for color in looks[name] for its in color)))
         for slot in (0x4C, 0x50):
-            out.append("ice " + " ".join(f"{each:x}" for each in looks[word(part + slot)]) if word(part + slot) else "no ice")
+            its = word(part + slot)
+            out.append("ice " + " ".join(f"{each:x}" for each in (*looks[its], *ons[its])) if its else "no ice")
+        out.append("passes " + " ".join(str(len(in_passes.get(number, ()))) for number in range(PASSES)))
         out.append("nodes " + " ".join(f"{w(node + 0x60)} {w(node + 0x6C)}" for node in self.nodes))
         done = out + sounds_noted.said()
         out.clear()
@@ -296,6 +337,9 @@ class Original:
         return uc.reg_read(guest.R[0])
 
 
+NEVER = {0x2EF704: "0x2F0148 asks for none where there is one", (0x2EF770, 0x2EF78C): "there is always room for one", 0x2EF7A8: "it has looked for the empty name before",
+         (0x2EF7C8, 0x2EF7E4): "the files' keeper is there from the start", (0x2EF834, 0x2EF83C): "the scene's table has its places from the start", 0x2EF874: "there is always room for its row"}
+
 KINDS = (0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x1000, 0x2000, 0x4000, 0x8000, 0x400000, 0x1000000)
 TAGS = ("Ignore~Freeze", "Freeze~In~Frame", "Fall~After~Frozen", "Refuses", "Ends")
 
@@ -304,8 +348,9 @@ def requests(rng, fresh):
     a, f = rng.choice, lambda *values: bits(rng.choice(values))
     odd = lambda *values: math.nan if rng.random() < 0.04 else a(values)          # noqa: E731
     if fresh:
-        yield ("new", a(CREATURES), *(a((0, 1)) for _ in range(5)), f(0.33, 0.33, 0.33, 0, 1, math.nan), f(3, 3, 3, 0, math.nan), *(bits(rng.choice((0.5, 1, 1.5, 3, 10, rng.random()))) for _ in range(77)), f(1.2, 1, 2.5, math.nan), a(('one', 'one', 'one', '-')), a(('two', 'two', '-')), a(('Extra', 'Extra', 'none', '-')), *(bits(odd(0, 1, 0.25, 0.7, -0.5, 1.5, rng.random())) for _ in range(20)))
+        yield ("new", a(CREATURES), *(a((0, 1)) for _ in range(5)), f(0.33, 0.33, 0.33, 0, 1, math.nan), f(3, 3, 3, 0, math.nan), *(bits(rng.choice((0.5, 1, 1.5, 3, 10, rng.random()))) for _ in range(77)), f(1.2, 1, 2.5, math.nan), a(('one', 'one', 'one', 'broken', '-')), a(('two', 'two', '-')), a(('Extra', 'Extra', 'none', '-')), *(bits(odd(0, 1, 0.25, 0.7, -0.5, 1.5, rng.random())) for _ in range(20)))
     how = sum(1 << i for i in range(17) if rng.random() < {6: 0.15, 9: 0.95, 10: 0.5, 11: 0.95, 15: 0.9}.get(i, 0.6))
+    how |= 0x100 | passes.randrange(4) << 17                                      # which pass it is in, too
     how |= 3                                                                      # the original reads the animation and, where it falls, the movement through null
     tags = {each for each in TAGS if rng.random() < {"I": 0.05, "R": 0.3}.get(each[0], 0.45)} | {"Disable~Colliders"}
     actions = {each for each in ("unfreeze", "fall", "frozen") if rng.random() < 0.6}
@@ -336,6 +381,7 @@ def requests(rng, fresh):
 
 def main():
     rng = random.Random("frozen")
+    ways = Branches(uc, (0x2F0148, 0x2F0148 + 84), (0x2EF6D8, 0x2EF6D8 + 648))
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
@@ -372,7 +418,7 @@ def main():
                  "sound generic/ice_unfreeze_02.wav", "sound weapons/ice_explode_02.wav", "stops 3dcccccd"):
         if found[each] < 10:
             raise SystemExit(f"hardly any case of {each}: {found}")
-    print(f"{count} requests alike, {found['hit']} hits, {found['step']} steps")
+    print(f"{count} requests alike, {found['hit']} hits, {found['step']} steps, {ways.check(20, NEVER)} conditions of the ice either way")
 
 
 if __name__ == "__main__":

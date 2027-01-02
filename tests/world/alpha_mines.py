@@ -2,7 +2,7 @@
 """The electric mines that an Alpha leaves, ours (src/game/world/electric_mines.h, alpha_ai.h) against the original's: the two attacks' settings (0x3E60B0, 0x3E6AD0), when it leaves one (0x3913FC,
 0x390DD8, 0x391AC0 with 0x39158C and 0x3909E0), the attack that leaves them as it flies about (0x3CC9F8, 0x3CC6FC with 0x41D1D8, 0x41CF80; 0x41CE38), and the one that leaves a few close together (0x42EBF4, 0x390E94,
 0x42EAC4), whether each may be chosen (0x5BFDEC with 0x5C5920, 0x5C8348, 0x5E19D4), the pause after (0x5C5A38), which of its paths it takes (0x5A0984, 0x5A0424) the giant mine (0x3E6200, 0x5C5844 with 0x5C9344, 0x41CC0C with 0x4379E4, 0x41C644, 0x41C520 with 0x437984, 0x4375F4), and whether a path turns round (0x5C4574
-with 0x5C4170, 0x5C407C). Compared is all that they keep, what they ask the navigation for and which actions they start.
+with 0x5C4170, 0x5C407C), and what it is told of the ground that it will make electric (0x42E58C). Compared is all that they keep, what they ask the navigation for and which actions they start.
 
 Stood in for, but for what alpha_ram has: the mine that is made (0x1C8540) with its movement (0x1E9878), the navigation's own numbers on a path, which are ours (`ai` compares them), where she is for the ram (0x3916E4),
 what a boss counts (0x2E941C, in `alpha_ai`), whether one of the rams may come (0x37C6B0's own table +0x24), and which action plays (0x19E888). It has no effects and no script here: `alpha_mines_in_play` has them.
@@ -20,14 +20,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import alpha_ram  # noqa: E402
 from alpha_ram import FOLLOW, S0, bits, byte, guest, now, only, out, real, room, uc, word  # noqa: E402
 from attack import signed  # noqa: E402
+from branches import Branches  # noqa: E402
 import seen_near  # noqa: E402
 
 TRIPLE, MINES, SINGLE, GIANT = 0x12D0, 0x1450, 0x1494, 0x1470
 GROUND = 0x76F218                                    # what has the electric ground
 LEAVES = "attackgiantelectricmine"
 MAY = guest.RETURN + 0xA00                            # what the rams' tables have here
-SHOOTER = MAY + 4
+SHOOTER, ROOM, FREE = MAY + 4, MAY + 8, MAY + 12
+AREA, COPIES = 0x354, 0x42E58C                        # what the giant mine will make electric, and how it is told of it
 found = collections.Counter()
+areas = random.Random("areas")
+NEVER = {0x42E5A0: "it isn't told of its own", (0x42E5B0, 0x42E5E4): "a list that is emptied doesn't grow", (0x42E634, 0x42E664): "nothing is left in it to take along",
+         (0x42E6A4, 0x42E774): "there is room for all from before", (0x42E784, 0x42E790): "a corner's place is never null"}
 f = lambda *values: [bits(each) for each in values]                                                  # noqa: E731
 
 
@@ -64,6 +69,7 @@ def made():
     guest.put(moves, table := room(0x100))
     guest.put(table + 0xF0, SHOOTER)
     guest.put(entity + 0xB0, *f(1, 1, 1), 7)
+    guest.put(moves + AREA, *self.before)
     self.mines.append((entity, moves))
     now["is"][moves] = alpha_ram.All()
     return entity
@@ -83,7 +89,7 @@ def touch():
     return guest.arg(0)
 
 
-STANDS = {**alpha_ram.OF_THE_RAM, 0x19DEA4: lambda: Original.now.body if now["has_ground"] else 0, 0x1FDFD0: lambda: guest.arg(0), 0x1FBB34: touch, 0x42E58C: lambda: 0, 0x1E2360: order, 0x3A1800: lambda: Original.now.mode if now["nav"]["at"] == 2 else 0, 0x1C8540: made, 0x1E9878: its_movement, SHOOTER: shooter,
+STANDS = {**alpha_ram.OF_THE_RAM, 0x19DEA4: lambda: Original.now.body if now["has_ground"] else 0, 0x1FDFD0: lambda: guest.arg(0), 0x1FBB34: touch, 0x1E2360: order, 0x3A1800: lambda: Original.now.mode if now["nav"]["at"] == 2 else 0, 0x1C8540: made, 0x1E9878: its_movement, SHOOTER: shooter, ROOM: lambda: guest.allocate(guest.arg(1)), FREE: lambda: 0,
           0x3916E4: lambda: 0, 0x2E941C: lambda: 0, 0x19E888: lambda: int(now["plays"] and guest.said(guest.arg(1)) in ("attacksingleelectricmines", LEAVES)), 0x26A488: lambda: 0, 0x1C5C40: lambda: 0, 0x17FF4C: lambda: 0,
           0x59D734: lambda: now["level"].get(guest.text_at(guest.arg(1)).decode(), 0), MAY: lambda: int(now["rams"] >> (guest.arg(0) != Original.now.ram) & 1)}
 for each in (0x103580, 0x5E19D4, 0x391AC0):                     # the original's own
@@ -91,6 +97,8 @@ for each in (0x103580, 0x5E19D4, 0x391AC0):                     # the original's
 
 
 class Original(alpha_ram.Original):
+    before = (0,) * 13                               # of the mine that is made next: what it has of an area
+
     def __init__(self, walls):
         super().__init__(walls)
         only(STANDS)
@@ -140,6 +148,17 @@ class Original(alpha_ram.Original):
         guest.put(self.mode + 0x6C, first)
         guest.put(self.mode + 0x74, way)
 
+    def area(self, had, room_for, surface, closed, old, number, *more):
+        """What its path is when it is electric; and what the mine has of one before."""
+        bounds, corners = more[:4], more[4:]
+        guest.put(allocator := room(4), table := room(0x28))
+        guest.put(table + 0x20, ROOM, FREE)
+        its = self.alpha + 0x884
+        guest.put(its, places := room(4 * max(1, len(corners))), len(corners) // 3, len(corners) // 3, 4, 4, allocator, number, closed | old << 8, *bounds, surface)
+        guest.put(places, *corners)
+        guest.put(before := room(12 * max(1, room_for)), *[7] * 3 * had)
+        self.before = before if room_for else 0, had, room_for, 4, 4, allocator, 5, 0, 0, 0, 0, 0, 9
+
     def show(self):
         a, m, s = self.alpha, self.alpha + MINES, self.alpha + SINGLE
         w = lambda at, *all_of_them: " ".join(f"{word(at + each):x}" for each in all_of_them)      # noqa: E731
@@ -158,6 +177,8 @@ class Original(alpha_ram.Original):
 
     def do(self, what, *given):
         entity, alpha = self.entity, self.alpha
+        if what == "falls":
+            self.area(*given)
         if what == "settings":
             guest.put(self.settings + 0x1C0, given[0])
             only({each: its for each, its in STANDS.items() if each != 0x3E6AD0})
@@ -229,6 +250,8 @@ class Original(alpha_ram.Original):
             moves = self.mines.pop()
             out.append("falls from " + " ".join(f"{word(moves[0] + each):x}" for each in (0x70, 0x80, 0x90)) + " way " + " ".join(f"{word(moves[1] + each):x}" for each in (0x30, 0x34, 0x38, 0x60, 0x388))
                        + f" {int(word(moves[1] + 0x178) == entity)} floor {byte(moves[1] + 0x34C)} {word(moves[1] + 0x350) if byte(moves[1] + 0x34C) else 0:x}")
+            its = moves[1] + AREA
+            out.append(f"area {' '.join(f'{each:x}' for each in guest.words(word(its), 3 * word(its + 4)))} {word(its + 0x18):x} {byte(its + 0x1C)} {byte(its + 0x1D)} {' '.join(f'{each:x}' for each in guest.words(its + 0x20, 5))}")
             self.giant()
         elif what == "numbers":
             for name, first, count in (("mines", 0x84, 6), ("single", 0x84, 2), ("giant", 0x88, 3), ("giant", 0x9C, 1)):
@@ -368,7 +391,8 @@ def requests(rng):
             yield "may", "single"
             yield ground(a((0, 0, 0, 1)))
             yield "may", "giant"
-            yield ("falls",)
+            had, corners = areas.randrange(6), [(*f(areas.uniform(-900, 900), areas.uniform(-300, 300)), areas.randrange(3)) for _ in range(areas.choice((0, 1, 3, 4, 6, 9)))]
+            yield ("falls", had, had + areas.choice((0, 0, 2, 6)), areas.randrange(5), areas.randrange(2), areas.randrange(2), *f(*(areas.uniform(-9, 9) for _ in range(5))), *(each for corner in corners for each in corner))
             yield ("pause",)
             yield around()
             if chance(0.4):
@@ -416,7 +440,7 @@ def main():
             said.append(its.rstrip("\n"))
         return said
 
-    count = 0
+    count, ways = 0, Branches(uc, (COPIES, COPIES + 624))
     for _ in range(int(os.environ.get("ROUNDS", 60))):
         _, walls = alpha_ram.level(rng)
         now["motion"] = [0, 0, 0]
@@ -440,7 +464,7 @@ def main():
     for case in ("may 0", "may 1", "turns 0", "turns 1", "starts 'relaxes'", "starts 'attacksingleelectricmines'", "mine", "at once", "passes", "falls", "starts 'attackgiantelectricmine'"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found}")
-    print(f"{count} requests alike, {found['mine']} mines seen, {found['may 1']} times an attack may come and {found['may 0']} times not, {found['turns 1']} paths turn round")
+    print(f"{count} requests alike, {found['mine']} mines seen, {found['may 1']} times an attack may come and {found['may 0']} times not, {found['turns 1']} paths turn round, {ways.check(20, NEVER)} conditions of the area either way")
 
 
 if __name__ == "__main__":

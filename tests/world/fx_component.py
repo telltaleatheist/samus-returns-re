@@ -9,6 +9,8 @@ kind than particles.
 
 What is seen of Samus and her ball as a wave takes Aeion (0x266B14, 0x266580) and abilities (0x2668FC, 0x26656C) from her, at once and later in the step, and how it goes over to who plays next (0x267434).
 
+The effect that a frozen one has (0x2EF5EC), which is kept by its name too.
+
 And the flash of what was struck (0x26694C), at once and later, whether it is alive or not, and its end (0x202BA0).
 
 Then effects that are kept by name: made, linked and switched by the calls of an actor file (0x26A5E8), by scripts (0x267388, 0x267580, 0x2690A0) and by events, and with their entity, which is turned on (0x26A49C), off, put away,
@@ -28,13 +30,15 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tests/collision")]
 import shapes  # noqa: E402
 import space  # noqa: E402
+from branches import Branches  # noqa: E402
 from space import byte, guest, uc, word, words  # noqa: E402
 
-NAMES = 0x603B8C, 0x5FC884                          # the start-up functions of the names that code compares with, and of the part's own
+NAMES = 0x603B8C, 0x5FC884, 0x622264                # the start-up functions of the names that code compares with, of the part's own, and of the part's that freezes
 PARTS = "C01_Body_Ch", "C01_Chest_Ch"
 METHODS = guest.RETURN + 0x800                      # an effect's functions, a word each
-OTHER, HER, JOINT = b"other", b"_player_", b"DC_Joint"
-VISIBLE, MODEL, SHOWN, GOING, HAS_JOINT, LEVEL = (1 << i for i in range(6))
+OTHER, HER, JOINT, ICE_JOINT = b"other", b"_player_", b"DC_Joint", b"DC_Ice"
+VISIBLE, MODEL, SHOWN, GOING, HAS_JOINT, LEVEL, FOR_ICE = (1 << i for i in range(7))
+COLD = 0x2EF5EC
 COUNT_OF_MATRICES = 9                               # of the entity, of her and of the other: where it is, its model and its joint
 effects, covers, floors, went, found = [], [], [], [], collections.Counter()   # covers: materials to lay on a model, which stay to the end
 BEFORE = 5.0                                        # what the clock of a material's animation says until it begins anew
@@ -260,8 +264,12 @@ def given_back(*_):
     went.append("is given back " + of(guest.arg(1))["name"])
 
 
+def is_joint():
+    return scene["how"] & HAS_JOINT and guest.said(guest.arg(1)) == (ICE_JOINT if scene["how"] & FOR_ICE else JOINT).decode()
+
+
 def joint_number():
-    return 0 if scene["how"] & HAS_JOINT and guest.said(guest.arg(1)) == JOINT.decode() else 0xFFFFFFFF
+    return 0 if is_joint() else 0xFFFFFFFF
 
 
 def numbered_joint():
@@ -278,7 +286,7 @@ def begins():
 
 def joint():
     whose = next((i for i, its in enumerate(scene["entities"]) if its["item"] == guest.arg(0)), None)
-    if whose is None or not scene["how"] & HAS_JOINT or guest.said(guest.arg(1)) != JOINT.decode():
+    if whose is None or not is_joint():
         return 0
     uc.mem_write(guest.arg(2), scene["matrices"][3 * whose + 2])
     return 1
@@ -325,6 +333,7 @@ class Original(shapes.Original):
         super().__init__(walls, cameras)
         for each in NAMES:
             guest.call(each)
+        guest.put(0x7049F8, word(0x7049EC) + 4)          # the name that is none
         guest.put(0x76F218, room(0x200))
         guest.put(0x76F2D8, room(0x100))
         for each in (word(0x266148), 0x760C7C):          # two folders where a model's textures are looked for
@@ -363,6 +372,9 @@ class Original(shapes.Original):
                 guest.put(weak + 0x9C, bits(b - 1))
                 scene["weak"] = weak
                 guest.call(0x267434, self.part, scene["entities"][2]["at"])
+            if chr(which) == "C":                        # it freezes, or is frozen anew
+                guest.put((ice := room(0xA0)) + 8, scene["entities"][0]["at"])
+                guest.call(COLD, ice)
             if chr(which) in "IOARV":
                 guest.call({"I": 0x26A49C, "O": 0x2651D8, "A": 0x26B724, "R": 0x265604, "V": 0x265544}[chr(which)], self.part, b)
             return self.kept()
@@ -621,7 +633,7 @@ def asked(rng):
         data = values(rows)
         return f"event {kind}", dict(what="H", which=kind, a=len(data), more=data)
     if asks == "own":
-        which = rng.choice("IIOOARVV-SSSSSS")
+        which = rng.choice("IIOOARVV-SSSSSSCCC")
         return f"own {which}", dict(what="W", which=ord(which), a=int(rng.random() < 0.7), b=int(flag()) if which == "V" else int(rng.random() < 0.8))
     how = 0
     if asks == "make":
@@ -656,7 +668,7 @@ def kept(rng, both, spots):
     effects.clear()
     both.do("S", MODEL | SHOWN | HAS_JOINT, bits(1), more=b"".join(matrix(rng, spots) for _ in range(COUNT_OF_MATRICES)))
     for _ in range(80):
-        how = sum(bit for bit, chance in ((MODEL, 0.9), (SHOWN, 0.9), (HAS_JOINT, 0.8), (LEVEL, 0.9)) if rng.random() < chance)
+        how = sum(bit for bit, chance in ((MODEL, 0.9), (SHOWN, 0.9), (HAS_JOINT, 0.8), (LEVEL, 0.9), (FOR_ICE, 0.3)) if rng.random() < chance)
         if rng.random() < 0.3:
             both.do("S", how | (GOING if rng.random() < 0.05 else 0), bits(rng.choice((1, 0.4))), more=b"".join(matrix(rng, spots) for _ in range(COUNT_OF_MATRICES)))
         if rng.random() < 0.1:
@@ -730,4 +742,5 @@ def drawn(rng):
 if __name__ == "__main__":
     space.Original = Original
     space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print(drawn(random.Random("effects of an entity")))
+    ways = Branches(uc, (COLD, COLD + 236))
+    print(f"{drawn(random.Random('effects of an entity'))}; {ways.check(20, {0x2EF628: 'there is always room for one'})} conditions of the cold either way")

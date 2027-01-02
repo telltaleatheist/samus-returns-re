@@ -318,6 +318,8 @@ program("phase_drift", target="phase_drift_probe", script="tests/world/phase_dri
         files=[*TANKS_NOTED, "tests/world/branches.py", "tests/harness/original.py", *(f"tests/world/{each}" for each in ("sub_areas.py", "life.py", "abilities.py", "panels_noted.py", "sounds_noted.py", "sounds_noted.h"))])
 program("beam_burst", target="beam_burst_probe", script="tests/world/beam_burst.py", needs=["MSR_CODE_BIN"], files=[*TANKS_NOTED, "tests/harness/original.py", *(f"tests/world/{each}.py" for each in ("sub_areas", "guns", "sounds_noted"))])
 program("grapple_beam", target="grapple_beam_probe", script="tests/world/grapple_beam.py", needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
+program("grapple_begins", target="grapple_begins_probe", script="tests/world/grapple_begins.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/branches.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("samus_pulls", target="samus_pulls_probe", script="tests/world/samus_pulls.py", needs=["MSR_CODE_BIN"], files=["tests/world/grapple_beam.py", *UNCOUNTED_FILES])
 program("samus_hangs_at_points", target="samus_pulls_probe", script="tests/world/samus_hangs_at_points.py", needs=["MSR_CODE_BIN"], files=["tests/world/grapple_beam.py", "tests/world/samus_pulls.py", *UNCOUNTED_FILES])
 program("grapple_moves", target="grapple_moves_probe", script="tests/world/grapple_moves.py", needs=["MSR_CODE_BIN"],
@@ -337,7 +339,7 @@ program("interpolation", target="interpolation_probe", script="tests/world/inter
 program("dummy_movement", target="dummy_movement_probe", script="tests/world/dummy_movement.py", needs=["MSR_CODE_BIN"], files=["tests/world/effects_noted.py", "tests/world/sub_areas.py", "tests/harness/original.py"])
 program("bombs", target="bombs_probe", script="tests/world/bombs.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/effects_noted.py"])
 program("fired_effects", target="fired_effects_probe", script="tests/world/fired_effects.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/effects_noted.py"])
-program("fx_component", target="fx_component_probe", script="tests/world/fx_component.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "shapes", "lines", "colliders"))])
+program("fx_component", target="fx_component_probe", script="tests/world/fx_component.py", needs=["MSR_CODE_BIN"], files=["tests/world/branches.py", "tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "shapes", "lines", "colliders"))])
 program("projectiles", target="projectiles_probe", script="tests/world/projectiles.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 
 program("life", target="life_probe", script="tests/world/life.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
@@ -637,7 +639,7 @@ program("alpha_ram", target="alpha_ram_probe", script="tests/world/alpha_ram.py"
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py",
                "tests/world/branches.py", "tests/collision/space.py", "tests/collision/colliders.py"])
 program("alpha_mines", target="alpha_mines_probe", script="tests/world/alpha_mines.py", needs=["MSR_CODE_BIN"],
-        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/alpha_ram.py",
+        files=["tests/world/branches.py", "tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/alpha_ram.py",
                "tests/collision/space.py", "tests/collision/colliders.py"])
 program("metroid_reacts", target="alpha_mines_probe", script="tests/world/metroid_reacts.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/alpha_mines.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/alpha_ram.py",
@@ -709,7 +711,7 @@ program("areas", **TRIGGERS, arguments=["areas"])
 DOORS = dict(target="doors_probe", script="tests/world/doors.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("doors", **DOORS)
 program("colliders_by_action", **DOORS, arguments=["colliders"])
-program("frozen", target="frozen_probe", script="tests/world/frozen.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("frozen", target="frozen_probe", script="tests/world/frozen.py", needs=["MSR_CODE_BIN"], files=["tests/world/branches.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("tutorials", target="tutorials_probe", script="tests/world/tutorials.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("usables", target="usables_probe", script="tests/world/usables.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("holds", target="holds_probe", script="tests/world/holds.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])

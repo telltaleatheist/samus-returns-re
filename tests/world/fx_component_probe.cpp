@@ -40,12 +40,15 @@
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
+#define private public                               // how it gets cold is asked for by itself
+#include "game/world/frozen_component.h"
+#undef private
 
 using namespace said_shapes;
 
 namespace {
 
-enum Has : uint32_t { kModel = 2, kShown = 4, kGoing = 8, kHasJoint = 16, kLevel = 32 };
+enum Has : uint32_t { kModel = 2, kShown = 4, kGoing = 8, kHasJoint = 16, kLevel = 32, kForIce = 64 };
 
 struct Taken {
     std::string name;
@@ -112,7 +115,7 @@ struct Someone {
         ModelInPass& object = model.m_held->m_object;
         object.m_place = {}, object.m_place.take_matrix(places[1]), object.m_shown = how & kShown;
         object.m_item->m_place = {}, object.m_item->m_place.take_matrix(places[2]);   // whose own place is 0, 0, 0 in it
-        joint->m_name = StringId(how & kHasJoint ? "DC_Joint" : "another");
+        joint->m_name = StringId(!(how & kHasJoint) ? "another" : how & kForIce ? "DC_Ice" : "DC_Joint");
     }
 };
 
@@ -358,6 +361,13 @@ int main() {
                     if (ParticleSystem* const its = each.m_effect->m_object.particles()) its->m_alive = step.b != 0;
                 if (step.which == 'Y') part->entered(*static_cast<ScenarioEntities*>(nullptr));
                 if (step.which == 'B') abilities.m_disabled_for = float(step.b) - 1, part->begins_to_play(&who[2].entity);
+                if (step.which == 'C') {                     // it freezes, or is frozen anew
+                    CFrozenComponent ice;
+                    ice.entity = &who[0].entity;
+                    who[0].entity.ways[size_t(Way::kFX)] = part.get();
+                    ice.begin_cold();
+                    who[0].entity.ways[size_t(Way::kFX)] = nullptr;
+                }
                 if (step.which == 'I') part->turned_on();
                 if (step.which == 'O') part->turned_off();
                 if (step.which == 'A') part->put_away();
