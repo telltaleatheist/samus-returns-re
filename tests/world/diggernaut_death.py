@@ -105,8 +105,19 @@ def flashes():
     return 0
 
 
+def goes():
+    """The last takes its place, which `who_is_told` has."""
+    name, left = guest.said(guest.arg(1)), end["left"]
+    at = next((i for i, each in enumerate(left) if each[0] == name), None)
+    if at is not None:
+        left[at] = left[-1]
+        left.pop()
+        end["gone"].add(name)
+    return 0
+
+
 STANDS = {0x1E1FF8: start, 0x145164: ignores, 0x1A52D8: asks, 0x59D3D8: lambda: end["point"], 0x1D7200: faces, 0x1D73E0: put_at, 0x257D00: shakes, 0x1DB19C: keeps, 0x1D9F34: its_name, 0x258084: lambda: 0,
-          0x3A8288: part_shown, 0x26694C: flashes, 0x35F6B4: lambda: end["gone"].add(guest.said(guest.arg(1))) or 0, 0x1D83EC: lambda: end["action"] if guest.arg(0) == end["wall_plays"] and guest.said(guest.arg(1)) == "FullBody" else 0, 0x351C10: sets_time,
+          0x3A8288: part_shown, 0x26694C: flashes, 0x35F6B4: goes, 0x1D83EC: lambda: end["action"] if guest.arg(0) == end["wall_plays"] and guest.said(guest.arg(1)) == "FullBody" else 0, 0x351C10: sets_time,
           0x1C5428: lambda: end["section"], 0x1D1240: seeks, 0x1D1230: reads, 0x1B9B64: lambda: end.update(item=guest.arg(1)) or 0, STEPS: lambda: out.append(f"steps {s0():x}") or 0}
 for each, its in STANDS.items():
     if each in guest.HOOKS:
@@ -134,6 +145,7 @@ class Original(diggernaut_ai.Original):
         guest.put(parts + 8, wreck)
         guest.put(parts + 0x30, rows, len(WRECK))
         bodies = [room(0x90) for _ in WRECK]
+        end["left"] = list(zip(WRECK, bodies))
         for i, (name, body) in enumerate(zip(WRECK, bodies)):
             guest.new_name(rows + 0x1C * i, name.encode())
             guest.put(rows + 0x1C * i + 0x18, body)
@@ -170,7 +182,7 @@ class Original(diggernaut_ai.Original):
             raise SystemExit(f"she is put there in another way: {end['order']}")
         handle = word(part + 0x30)
         out.append(f"end {end['notes'][NOTES[0]]} {end['notes'][NOTES[1]]} machine {int(handle != 0 and word(handle + 8) == self.entity)} boss {int(word(turns + 0x90) != 0)} ignores {end['ignores']} there {int(end['order'] != [])} "
-                   f"asks {' '.join(map(str, end['asks']))} item {end['item']} time {end['time']:x} layers" + "".join(f" {name} {word(each + 0x88) & 0xFFFF:x}" for name, each in zip(WRECK, bodies) if name not in end["gone"]))
+                   f"asks {' '.join(map(str, end['asks']))} item {end['item']} time {end['time']:x} layers" + "".join(f" {name} {word(each + 0x88) & 0xFFFF:x}" for name, each in end["left"]))
         done = [each for each in out if not each.startswith("faces")]   # `alpha_ai` notes that too
         out.clear()
         return done

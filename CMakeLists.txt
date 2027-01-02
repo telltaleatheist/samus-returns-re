@@ -1658,6 +1658,8 @@ add_executable(bosses_begin_probe EXCLUDE_FROM_ALL tests/world/bosses_begin_prob
 target_link_libraries(bosses_begin_probe PRIVATE msr_game)
 add_executable(what_she_can_probe EXCLUDE_FROM_ALL tests/world/what_she_can_probe.cpp)
 target_link_libraries(what_she_can_probe PRIVATE msr_game)
+add_executable(who_is_told_probe EXCLUDE_FROM_ALL tests/world/who_is_told_probe.cpp)
+target_link_libraries(who_is_told_probe PRIVATE msr_game)
 add_executable(blob_thrower_attack_probe EXCLUDE_FROM_ALL tests/world/blob_thrower_attack_probe.cpp)
 target_link_libraries(blob_thrower_attack_probe PRIVATE msr_game)
 add_executable(arachnus_probe EXCLUDE_FROM_ALL tests/world/arachnus_probe.cpp)

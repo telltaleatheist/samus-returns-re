@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A tsumuri's trail, ours (src/game/world/trail_collision.h, tsumuri_trail.h) against the original's: how its line grows and gets shorter (0x2E0830, 0x2E0590) and goes with time (0x2E1004, 0x5AB490),
-whether the tsumuri's path goes on for as long as the trail gets (0x5BD758, 0x5E27FC, 0x5E293C), whether it may leave one (0x5BD59C), when it turns first and when it begins (0x3BC684), how it goes on with it (0x27533C), how often the trail hurts and when it goes (0x3BD50C, 0x3BD3FC), what the scripts hear of it
+whether the tsumuri's path goes on for as long as the trail gets (0x5BD758, 0x5E27FC, 0x5E293C), whether it may leave one (0x5BD59C), when it turns first and when it begins (0x3BC684), what it draws and keeps as the attack begins and ends (0x3BCD88 with 0x275540 and 0x3BC640, 0x3BCD38 with 0x2752C8, 0x5BD7CC), how it goes on with it (0x27533C), how often the trail hurts and when it goes (0x3BD50C, 0x3BD3FC), what the scripts hear of it
 (0x3BD0D0, 0x3BCF58, with 0x5E30C4 and 0x5E3000), and that a creature looks away from its target (in 0x5B9784). Lines, paths, places and seconds are drawn, without a NaN but where the last three compare: none comes about in play. Each condition of the last
 three has to go either way often enough (branches.py).
 
@@ -29,7 +29,8 @@ SIDEWAYS, ATTACK_TABLE = 0x791754, 0x6D8BD8
 HEAT, LAVA = 1 << 18, 1 << 21
 NAMES = {0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708708: b"ITEM_VARIA_SUIT", 0x73F4A8: b"actors/samus/damage_alarm.wav", 0x708230: b"", 0x708170: b"DEFAULT"}
 MAY, STEP, BEGIN = 0x5BD59C, 0x27533C, 0x3BC684
-OVER, EXTEND, MAKE, TURN = (guest.RETURN + at for at in (0x9C0, 0x9D0, 0x9E0, 0x9F0))
+BEGINS, ENDS = 0x3BCD88, 0x3BCD38
+OVER, EXTEND, MAKE, TURN, END_EFFECT = (guest.RETURN + at for at in (0x9C0, 0x9D0, 0x9E0, 0x9F0, 0xA00))
 NEVER = {0x5BD5E8: "the creature was read before", 0x5BD5EC: "and so this asks nothing itself", 0x5BD660: "as before", 0x5BD6F0: "it is a tsumuri, or the first question had said no",
          0x275418: "the angles out of a matrix, which others compare", 0x2754F0: "they are there since the step's beginning",
          0x3BC6BC: "its actions have a tree", 0x3BCCBC: "as before", 0x3BC6D8: "the creature was read before", 0x3BC6DC: "and so this asks nothing itself", 0x3BC728: "as before", 0x3BC770: "its AI is there, or it wouldn't turn",
@@ -84,7 +85,14 @@ def keeps():
     return 1
 
 
-for each, its in {MAKE: makes, TURN: turns, 0x1D1240: lambda: 0, 0x1D1230: value, 0x1D1378: keeps, 0x1C5428: lambda: now["section"], 0x19E888: lambda: int(now["playing"] == guest.said(guest.arg(1))), OVER: lambda: out.append("over") or 0, EXTEND: extends, 0x5E19D4: lambda: now["base"], 0x1ED38C: lambda: int(now["turns"] and guest.said(guest.arg(1)) == "Turn"), HIT: hit, FAR: lambda: floats(now["far"]), KIND: lambda: 0x10, 0x5A9018: lambda: now["onward"], 0x5AFD78: lambda: 0, 0x14B344: lambda: 0, 0x1E5338: lambda: 0, 0x1E5358: lambda: 0,
+def hears(joins):
+    def its():
+        now["hears"] = [each for each in now["hears"] if each != guest.arg(1)] + [guest.arg(1)] * joins
+        return 0
+    return its
+
+
+for each, its in {END_EFFECT: lambda: out.append("ends effect") or 0, 0x2BA5B8: hears(0), 0x2B90FC: hears(1), MAKE: makes, TURN: turns, 0x1D1240: lambda: 0, 0x1D1230: value, 0x1D1378: keeps, 0x1C5428: lambda: now["section"], 0x19E888: lambda: int(now["playing"] == guest.said(guest.arg(1))), OVER: lambda: out.append("over") or 0, EXTEND: extends, 0x5E19D4: lambda: now["base"], 0x1ED38C: lambda: int(now["turns"] and guest.said(guest.arg(1)) == "Turn"), HIT: hit, FAR: lambda: floats(now["far"]), KIND: lambda: 0x10, 0x5A9018: lambda: now["onward"], 0x5AFD78: lambda: 0, 0x14B344: lambda: 0, 0x1E5338: lambda: 0, 0x1E5358: lambda: 0,
                   0x1ED028: lambda: 0, 0x1D71EC: deleted, 0x18406C: lambda: out.append("script " + guest.text_at(guest.arg(0)).decode().split(".")[1]) or 0, 0x1A5654: lambda: now["player"], 0x1D8124: lambda: 1,
                   0x1C895C: lambda: floats(now["items"].get(guest.said(guest.arg(1)), 0)), 0x2D2150: lambda: guest.put(guest.arg(0), 0, 0) or guest.arg(0), 0x19BB40: lambda: 0,
                   0x5E2F40: lambda: floats(*guest.words(guest.arg(0) + 0xA4, 3)), 0x35EF70: lambda: 0}.items():
@@ -92,6 +100,7 @@ for each, its in {MAKE: makes, TURN: turns, 0x1D1240: lambda: 0, 0x1D1230: value
         uc.hook_del(guest.HOOKS.pop(each))
     guest.CALLED[each] = its
     guest.HOOKS[each] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
+uc.hook_del(guest.HOOKS.pop(0x103580))           # here the random numbers are the original's own
 sounds_noted.listen()
 
 
@@ -121,6 +130,11 @@ class Original(tsumuri.Original):
         guest.put(word(self.shape) + 8, KIND)
         guest.put(self.held + 0x74, self.shape)
         self.trail = self.hurts = 0
+        now["hears"] = []
+        self.begun = room(0x64)
+        guest.put(self.begun, table := room(0x60))
+        guest.put(table + 0x50, END_EFFECT, 0x3BC640)
+        guest.put(self.begun + 8, self.entity)
         self.going = room(0x5C)
         guest.put(self.going, table := room(0x60))
         guest.put(table + 0x44, OVER)
@@ -186,6 +200,26 @@ class Original(tsumuri.Original):
             if how & 16:
                 out.append(f"side {now['side']:x}")
             now["playing"] = ""
+        elif what == "drool":
+            begins, how, turned, seed = given
+            its = self.begun
+            guest.put(entity + 0x16C, ai if how & 1 else 0)
+            guest.put(entity + 0x158, moves if how & 2 else 0)
+            guest.put(entity + 0x15C, self.animations[0] if how & 4 else 0)
+            guest.put(handle := room(12), 0, 5, entity if how & 8 else 0)
+            guest.put(its + 0x38, handle if how & 16 else 0)
+            uc.mem_write(its + 0x3C, b"\1\1")
+            guest.put(its + 0x40, *[bits(1)] * 3)
+            now["turns"] = turned
+            guest.call(0x101001, seed)
+            guest.call(BEGINS if begins else ENDS, its)
+            out.append(f"drool {byte(its + 0x3C)} {byte(its + 0x3D)} " + " ".join(f"{each:x}" for each in guest.words(its + 0x40, 3)) + f" waits {word(its + 0x60):x} trail {byte(ai + 0x8E8)}"
+                       + f" {int(bool(word(its + 0x38) and word(word(its + 0x38) + 8)))} hears {int(now['hears'] == [its + 0x4C])}")
+            guest.call(0x5BD7CC, its)
+            out.append(f"is turned {uc.reg_read(guest.R[0]) & 0xFF}")
+            guest.call(0x103581)
+            out.append(f"random {uc.reg_read(guest.R[0]):x}")
+            now["turns"] = 0
         elif what == "leaves":
             its = self.going
             if given[0]:
@@ -323,6 +357,8 @@ def main():
                     yield ("may", often(0.1), a((0, 0, 0, 0, 0, 0, 0, 0, 1, 2)), often(0.8), often(0.9), *map(bits, (a((0.0, 1.0, 2.0, math.nan)), a((-1.0, 0.0, 1.0, 1.0, near(1.0, 1), math.nan)), a((1.0, near(1.0, -1), 0.5, 4.0)), a((0.0, 1.0, 1.0)))))
             for _ in range(6):
                 yield "event", sum(bit for bit in (1, 2, 4, 8, 16) if rng.random() < 0.85), a(("scared", "scared", "scared", "attackaciddrool", "walk")), *map(bits, (a((50.0, 0.0, 300.0, -1.0, math.nan)), a((1.0, -1.0, 0.5, 0.0, 5e-8))))
+            for _ in range(8):
+                yield "drool", a((0, 1)), sum(bit for bit in (1, 2, 4, 8, 16) if rng.random() < 0.75), a((0, 1)), rng.getrandbits(32)
             at, angles = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
             for first in (1, 0, 0, 0, 0, 0):
                 if rng.random() < 0.8:
@@ -354,7 +390,7 @@ def main():
             x = rng.uniform(-900, 900)
             yield ("looks", most(1, 4, 16) | a((0, 2)) | (8 if rng.random() < 0.9 else 0), *map(bits, (a((1.0, -1.0, 0.0, 0.7)), a((math.pi / 2, -math.pi / 2, 0.0, 1.5, -1.5, 1.49, 2.4)), x, x + a((0, 60, -60, 5, -5)))))
 
-    ways = Branches(uc, (MAY, MAY + 384), (STEP, STEP + 508), (BEGIN, BEGIN + 1708))
+    ways = Branches(uc, (MAY, MAY + 384), (STEP, STEP + 508), (BEGIN, BEGIN + 1708), (BEGINS, BEGINS + 68), (ENDS, ENDS + 80))
     count = 0
     for _ in range(40):
         theirs = Original()

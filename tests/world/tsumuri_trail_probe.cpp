@@ -13,6 +13,7 @@
 #include "lua.h"
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/collision/collider.h"
 #include "game/combat/hit.h"
 #include "game/engine/game_object.h"
@@ -77,6 +78,7 @@ struct Acid {
 bool turns = false;                                  // it plays an action that turns it
 std::string playing;
 struct Drools : CTsumuriAcidDroolAttack {
+    void end_effect() override { std::puts("ends effect"); }
     void make_trail(const Vector3& at, const float* lasts, const float* goes_at) override { std::printf("trail %x %x %x %d\n", bits(at.x), bits(at.y), bits(at.z), lasts || goes_at); }
 };
 struct Leaves : CTrailAttack {
@@ -132,6 +134,7 @@ int main() {
     std::unique_ptr<Trail> trail;
     Leaves leaves;
     Drools drools;
+    std::unique_ptr<Drools> begun;
     CAnimationComponent animation;
     std::unique_ptr<Acid> acid;
     std::unique_ptr<CInventoryComponent> items;
@@ -147,6 +150,7 @@ int main() {
         words.line >> what;
         if (what == "new") {
             entity.ways = {}, hers.ways = {};
+            begun.reset();
             hers.triggers_in.clear();
             now = std::make_unique<Creature>();
             now->settings.m_trail_length = 200, now->settings.m_trail_lasts = 3, now->settings.m_trail_goes_at = 100;
@@ -154,6 +158,8 @@ int main() {
             now->ai.take_settings(&now->settings, false);
             for (CComponent* const each : {static_cast<CComponent*>(&now->ai), static_cast<CComponent*>(&now->moves), static_cast<CComponent*>(&now->sideways)}) each->entity = &entity;
             now->ai.m_drool.m_entity = &entity;
+            begun = std::make_unique<Drools>();
+            begun->m_entity = &entity;
         } else if (what == "path") {
             GroundPath& path = now->ai.m_path;
             path.clear();
@@ -204,6 +210,25 @@ int main() {
             float its = 0;
             if (now->ai.m_values.get(CAIComponent::section(), kSide, &its)) std::printf("side %x\n", bits(its));
             playing.clear();
+        } else if (what == "drool") {
+            const bool begins = words.next();
+            const uint32_t how = words.next();
+            Drools& its = *begun;
+            entity.ways = {};
+            if (how & 1) entity.ways[size_t(Way::kAI)] = &now->ai;
+            if (how & 2) entity.ways[size_t(Way::kEnemyMovement)] = &now->moves;
+            if (how & 4) entity.ways[size_t(Way::kAnimation)] = &animation;
+            its.m_trail = EntityHandle((how & 24) == 24 ? &entity : nullptr);
+            its.m_stopped = its.m_leaves = true, its.m_angles = {1, 1, 1};
+            turns = words.next() && how & 4;
+            crt::seed_random(words.next());
+            begins ? its.begins() : its.ends();
+            auto& told = now->moves.listeners;
+            std::printf("drool %d %d %x %x %x waits %x trail %d %d hears %d\n", its.m_stopped, its.m_leaves, bits(its.m_angles.x), bits(its.m_angles.y), bits(its.m_angles.z), bits(its.m_waits),
+                        now->ai.m_has_trail, its.m_trail.get() != nullptr, told.size() == 1 && told[0] == &its);
+            std::printf("is turned %d\n", its.turns());
+            std::printf("random %x\n", uint32_t(crt::random()));
+            turns = false;
         } else if (what == "leaves") {
             leaves.m_entity = &entity, leaves.m_its_trail = &now->settings.m_drool;
             if (words.next()) leaves.m_began = leaves.m_last = {0, 0, 0}, leaves.m_angles = {0, 0, 0}, leaves.m_gone = 0;

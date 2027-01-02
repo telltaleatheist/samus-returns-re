@@ -203,7 +203,8 @@ void CCollisionComponent::remove(const StringId& name) {
         take_out(*found->m_collider);
         found->m_collider->tell_of_change();
     }
-    m_rows.erase(found);
+    if (found != m_rows.end() - 1) *found = std::move(m_rows.back());   // the last takes its place
+    m_rows.pop_back();
 }
 
 Collider* CCollisionComponent::find(const StringId& name) {
