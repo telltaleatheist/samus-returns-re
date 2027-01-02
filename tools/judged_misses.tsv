@@ -207,6 +207,7 @@ deeds	0023412C sound	read
 deeds	00234670 effect	read
 deeds	00243DF8 sound	read
 deeds	00255B68 script	read
+deeds	0026B72C flash	read
 deeds	00278BB0 shake	read
 deeds	002C1988 hit	read
 deeds	00306BC0 script	read

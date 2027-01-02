@@ -104,6 +104,7 @@ void let_emit(HeldEffect& effect, bool on) {
 
 CFXComponent::~CFXComponent() {
     end_hurt();
+    end_struck();
     give_back(true);
     for (HeldEffect* const each : {m_dissolving, m_dissolving_too})
         if (each) each->set_on(false), shared_effects().give_back(each);
