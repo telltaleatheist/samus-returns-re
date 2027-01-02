@@ -3,7 +3,7 @@
 (0x3FF740, over what makes one, 0x3A49DC, 0x3F2AD4, 0x42FFB0, 0x430068), whether each may be chosen (0x5A8850, 0x5AF008, 0x5B9104, 0x5B9260, 0x5B2BE0, 0x5B2DEC, 0x5BCA74, 0x5BC508, 0x5BC740), how far off its target may be
 (0x5AF120, 0x5B9198, 0x5B2D24, 0x5BC594, 0x5BC868), what each does as it begins, at its event 148 and as it ends (0x2B208C, 0x3207EC, 0x38664C, 0x386778, 0x34B364, 0x38658C, 0x34B2DC, 0x2B201C), which of them go first (0x349618), whether he
 could come down (0x5B2888) and whether the Baby is about to drain him (0x5B2990), which puts the sweep off, his turns in the air and on foot with what forces him to one, and a stomp or a take-off for a target beside him (0x34A15C with 0x349ABC and 0x5B2A30), his next stage
-(0x349C74, 0x348544), his actions' events 11 and 181 (0x3486AC), those that have
+(0x349C74, 0x348544), his actions' events 11, 94, 157 and 181 (0x3486AC; on foot again and whether the Baby drains him, his turn's end), those that have
 him stomp or shoot instead (8 and 83 of the same), what every creature's AI makes of an event (0x258084: an action that follows, a function of its script's, or its state hears of it) and whether an attack goes on (0x5A2448). Places, times, tags, chances and what the events say are drawn.
 
 Stood in for: as in `ridley_ai`, and what all attacks ask first (0x5E19D4: drawn), his movement's change to another way (0x2BC838), its collider and its turn (its table's +0x100, 0x2BC504), her Space Jump
@@ -17,6 +17,7 @@ import random
 import subprocess
 
 import ridley_ai
+from branches import Branches
 from ridley_ai import SIDE, floats, words
 from queen_combos import bits, byte, call, host, name_at, now, put, stand_in, stands_no_more, text_in, uc, word
 
@@ -37,6 +38,9 @@ UP, NONE, MOVES_TABLE, PART_TABLE = (0x78AE48, 0x78AD30, 0x78AC18), 0x7049EC, 0x
 FLOATS = "Probability", "Check Player Max Distance", "Check Player Min Distance", "Check Player Max Up Distance", "Check Player Min Up Distance", "Check NavPath Max Distance", "Check NavPath Min Distance", "Blend Time"
 YES_OR_NO = "Player On View Dir", "Check Player Not Invulnerable", "Check Player Invulnerable", "Check In Combat"
 NUMBERS = "Behavior Preset Min", "Behavior Preset Max", "Frame"
+NEVER = {0x3488D8: "the effects that event 174 ends aren't here",
+         **dict.fromkeys((0x348838, 0x348890, 0x348894, 0x348898, 0x3488F0), "he always has his movement, his life and the Baby's share"),
+         **dict.fromkeys((0x348964, 0x34896C, 0x3489A0, 0x3489A8), "his angles and his size are always known here")}
 found = collections.Counter()
 
 
@@ -122,6 +126,7 @@ for at in (0x349ABC, 0x258084, 0x1EB828):
 for at, does in {0x1ED38C: has, 0x5E19D4: may, 0x2BC838: goes_over, 0x5A9264: lambda: now["state"], 0x2BC504: lambda: says(f"turns {host.arg(1)}"), 0x5A9F00: lambda: now["spins"],
                  0x325124: begins, 0x2744D4: lambda: 0, 0x203D84: calls, 0x1E15D8: class_called, 0x1EB828: lambda: int(host.arg(1) != OTHER_CLASS), 0x5A1DA8: varied, 0x1E1FF8: plays, 0x145164: deaf,
                  0x1A5654: lambda: now["samus"], 0x1DE238: finds, 0x20D9EC: pushes, 0x17F304: pushes, 0x1C3BAC: tells, 0x349DE4: lambda: 0, 0x2E8CCC: lambda: 0, 0x2A7CE4: lambda: 0,
+                 0x18406C: lambda: says(f"script {host.text_at(host.arg(0))}"),
                  0x5A9960: lambda: now["safe"], 0x1A4D30: lambda: 0, 0x1D71EC: lambda: 0, 0x1C6B04: lambda: 0}.items():
     stand_in(at, does)
 stand_in(word(MOVES_TABLE + 0x100), lambda: now.update(collider=host.arg(1)) or 0)
@@ -346,6 +351,18 @@ class Original(ridley_ai.Original):
                 found["fire on foot"] += any("starts attackground" in line for line in host.out)
                 found["fire in the air"] += any("starts attackair" in line for line in host.out)
             found["goes on"] += any("starts attack" in line or "starts Action" in line for line in host.out)
+        elif what == "action_ends":                  # on foot again, in the air, or turned round
+            kind, now["random"], whole_life, drained = given[0], 2 * [given[1]], *given[2:]
+            left = word(self.life + 0x38)
+            put(self.life + 0x34, whole_life)
+            uc.mem_write(ai + 0xAB8, bytes([drained & 1, drained >> 1]))
+            uc.mem_write(own + 0x108, b"\0")
+            call(0x3486AC, ai, kind, self.says)
+            put(self.life + 0x34, left)
+            for line in host.out:
+                found[" ".join(line.split()[:2])] += line.startswith("script")
+            found[f"event {kind}"] += 1
+            host.out.append(f"looks {word(own + 0xA8):x} {byte(own + 0x108)} drained {byte(ai + 0xAB8)} {byte(ai + 0xAB9)}\n")
         elif what == "follows":
             now["random"] = 2 * [given[0]]
             self.values(given[1:])
@@ -417,10 +434,20 @@ def requests(rng):
             yield what, a((rng.randrange(1 << 31), 0x7FFF, 0)), *says()
 
 
+def with_ends(lines):
+    """The same, and now and then an action of his ends."""
+    rng = random.Random("ends")
+    for line in lines:
+        yield line
+        if line[0] == "stands" and rng.random() < 0.08:
+            yield ("action_ends", rng.choice((94, 94, 94, 157, 181, 95, 200)), rng.randrange(1 << 31), bits(rng.choice((1, rng.uniform(1, 9000), rng.uniform(9000, 90000)))), rng.choice((0, 1, 1, 1, 2, 3)))
+
+
 def main():
+    ways = Branches(uc, (0x3487B0 + 0x58, 0x3489D8), (0x348A60, 0x348B4C))    # the events 94 to 181, and which drain
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     original, asked, before = Original(), collections.Counter(), []
-    for what, *given in requests(random.Random("ridley_strikes")):
+    for what, *given in with_ends(requests(random.Random("ridley_strikes"))):
         line = " ".join([what, *(each if isinstance(each, str) else f"{each:x}" for each in given)])
         print(line, file=ours.stdin, flush=True)
         said = []
@@ -440,9 +467,11 @@ def main():
         raise SystemExit(f"our program stopped with {ours.returncode}")
     wanted = (*(f"{name} may {answer}" for name in ATTACKS for answer in (0, 1)), "goes first", "changes its way", "is forced up", "may walk again", "has to attackstomp", "has to attacktakeoff", "tells",
               "plays airpresetchange", "plays presetchange", "goes on", "follows 0", "follows 1", "landing is_down",
-              "not before he is drained", "event 8", "event 83", "event 7 starts Action", "event 25 calls", "event 16 his state hears", "fire on foot", "fire in the air")
+              "not before he is drained", "event 8", "event 83", "event 7 starts Action", "event 25 calls", "event 16 his state hears", "fire on foot", "fire in the air",
+              *(f"event {kind}" for kind in (94, 157, 181)), *(f"script CurrentScenario.LaunchRidleyDrained{which}{side}" for which in "AB" for side in ("Left", "Right")))
     if rare := [each for each in wanted if found[each] < 40]:
         raise SystemExit(f"hardly any case of {rare}: {dict(found)}")
+    ways.check(20, never=NEVER)
     print(", ".join(f"{n} {what}" for what, n in asked.items()))
 
 

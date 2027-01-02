@@ -277,6 +277,7 @@ class Original:
 
 
 def requests(rng):
+    far = random.Random("more than all")
     a = rng.choice
     u = lambda low, high: bits(rng.uniform(low, high))  # noqa: E731
     some = lambda count, low, high: [u(low, high) for _ in range(count)]  # noqa: E731
@@ -315,6 +316,7 @@ def requests(rng):
             yield what, a((0, 1, 1, 2)), a((0, 1, 1, 2)), a((0, 0, 0, 1)), a((0, 1, 1, 1)), rng.randrange(1 << 32) & rng.randrange(1 << 32), u(0, 99)
         elif what == "chases":
             much = a((0, 1, 1, 0.999, 0.998, rng.random()))
+            much = far.choice((much, much, much, much, much, 1.002, 1.5, -0.002, -1))    # more than all and less than nothing
             looks = a(((1, 0, 0), (-1, 0, 0), (0.6, 0.8, 0), (0, 0, 0)))
             goal = x + a((0, rng.uniform(-300, 300), rng.uniform(-900, 900), rng.uniform(-6000, 6000)))
             yield what, bits(much), *map(bits, looks), bits(goal), u(-900, 3000), u(-50, 50), a((1, 1, 2, 3)), a((1, 2, 3, 6))

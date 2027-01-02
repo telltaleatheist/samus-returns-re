@@ -140,6 +140,11 @@ int main() {
     lua_setfield(lua::g_state, -2, "OnRidleyPresetChange");
     lua_pushcfunction(lua::g_state, hears);
     lua_setfield(lua::g_state, -2, "Hears");
+    for (const char* const each : {"LaunchRidleyDrainedALeft", "LaunchRidleyDrainedARight", "LaunchRidleyDrainedBLeft", "LaunchRidleyDrainedBRight"}) {
+        lua_pushstring(lua::g_state, each);
+        lua_pushcclosure(lua::g_state, [](lua_State* L) { return std::printf("script CurrentScenario.%s\n", lua_tostring(L, lua_upvalueindex(1))), 0; }, 1);
+        lua_setfield(lua::g_state, -2, each);
+    }
     lua_setglobal(lua::g_state, "CurrentScenario");
 
     his = new CEntity, hers = new CEntity;
@@ -309,6 +314,17 @@ int main() {
             his->ways[size_t(Way::kScript)] = words.next() ? &script : nullptr, ai.m_states = words.next() ? &states : nullptr;
             ai.happened(int16_t(kind), &values);
             ai.m_states = nullptr;
+        } else if (what == "action_ends") {
+            const uint32_t kind = words.next();
+            next_random = words.next();
+            life.m_most = words.real();
+            const uint32_t drained = words.next();
+            ai.m_was_drained[0] = drained & 1, ai.m_was_drained[1] = drained >> 1;
+            his->was_turned = false;
+            NamedValues none;
+            ai.happened(int16_t(kind), &none);
+            life.m_most = life.m_life;
+            std::printf("looks %x %d drained %d %d\n", bits(his->place.angles().y), his->was_turned, ai.m_was_drained[0], ai.m_was_drained[1]);
         } else if (what == "follows") {
             next_random = words.next();
             NamedValues values;
