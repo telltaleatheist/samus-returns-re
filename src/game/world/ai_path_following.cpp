@@ -51,17 +51,22 @@ void take_one(std::optional<T>& kept, const std::optional<T>& given, bool all) {
 }
 }  // namespace
 
+const LevelPath* FollowingMode::path() const {
+    const LevelPath* const its = m_follow.path.value_or(nullptr);
+    return its && its->is_good ? its : nullptr;
+}
+
 const Vector3* FollowingMode::place_of(int32_t number) const {
     if (number < 0) {
         const auto count = int32_t(m_way_to_path.size());
         return number + count > 0 ? &m_way_to_path[size_t(number + count)] : nullptr;
     }
-    const LevelPath* const path = m_follow.path.value_or(nullptr);
+    const LevelPath* const path = this->path();
     return number < places_of(path) ? &path->lines[0][size_t(number)] : nullptr;
 }
 
 bool FollowingMode::is_narrow(int32_t number) const {
-    const LevelPath* const path = m_follow.path.value_or(nullptr);
+    const LevelPath* const path = this->path();
     if (number >= 0) return path && size_t(number) < path->narrow.size() && path->narrow[size_t(number)];
     const int64_t at = number + int64_t(m_narrow_to_path.size());
     return at >= 0 && m_narrow_to_path[size_t(at)];
@@ -72,7 +77,7 @@ const Vector3* FollowingMode::following(int32_t place, int32_t way, int32_t* num
         if (number) *number = which;
         return place_of(which);
     };
-    const int32_t count = places_of(m_follow.path.value_or(nullptr));
+    const int32_t count = places_of(path());
     int32_t next = place + way;
     if (place < 0) {
         next = place + 1;
@@ -89,7 +94,7 @@ const Vector3* FollowingMode::following(int32_t place, int32_t way, int32_t* num
 
 bool FollowingMode::goes_to_last() const {
     constexpr float kHardly = 0x1p-23f;
-    const LevelPath* const path = m_follow.path.value_or(nullptr);
+    const LevelPath* const path = this->path();
     const Vector3* const its = places_of(path) > 0 ? place_of(m_at) : nullptr;
     if (!its) return false;
     const Vector3& last = path->lines[0].back();
@@ -99,7 +104,7 @@ bool FollowingMode::goes_to_last() const {
 
 // FIX (A): the original never ends on a path without an end whose places are all one.
 bool FollowingMode::turns_round_within(float far) const {
-    if (!places_of(m_follow.path.value_or(nullptr))) return false;
+    if (!places_of(path())) return false;
     const auto minus = [](const Vector3& a, const Vector3& b) { return Vector3{canonical(a.x - b.x), canonical(a.y - b.y), canonical(a.z - b.z)}; };
     const auto goes_left = [](const Vector3& from, const Vector3& to) { return 0 <= canonical(from.x - to.x); };
     int32_t at = m_at;
@@ -109,7 +114,7 @@ bool FollowingMode::turns_round_within(float far) const {
     const bool begins_left = goes_left(here, *next);
     Vector3 from = here;
     float gone = 0;
-    for (int32_t idle = 0; next && !(far < gone) && idle <= places_of(*m_follow.path);) {
+    for (int32_t idle = 0; next && !(far < gone) && idle <= places_of(path());) {
         Vector3 to = *next;
         const Vector3 way = minus(to, from);
         const float part = canonical(std::sqrt(canonical(canonical(canonical(way.x * way.x) + canonical(way.y * way.y)) + canonical(way.z * way.z))));
@@ -141,7 +146,7 @@ bool FollowingMode::has_room_along(const LevelPath& path, float far) const {
 
 // The nearest of those on the side that it looks to, or that the order says; if it looks to neither, the nearest on the side whose nearest is farther.
 int32_t FollowingMode::nearest() const {
-    const LevelPath* const path = *m_follow.path;
+    const LevelPath* const path = this->path();
     const Vector3 at = m_entity->place.place();
     const Vector3 here{canonical(at.x + m_offset.x), canonical(at.y + m_offset.y), canonical(at.z + m_offset.z)};
     int32_t left = kNowhere, right = kNowhere;
@@ -198,7 +203,7 @@ bool FollowingMode::is_there() const {
 }
 
 bool FollowingMode::goes_on() {
-    const int32_t count = places_of(m_follow.path.value_or(nullptr));
+    const int32_t count = places_of(path());
     int32_t next = m_at + m_way, its_way = m_way;
     if (m_at < 0) {
         next = m_at + 1 < 0 ? m_at + 1 : m_first;
@@ -266,7 +271,7 @@ bool FollowingMode::find_way_there(const Vector2& from) {
 }
 
 void FollowingMode::find_path(const LevelPath* path) {
-    if (!path) return;
+    if (!path || !path->is_good) return;
     const bool was_on_it = m_at != kNowhere;
     const Vector2 before = m_ahead;
     m_has_next = false;
@@ -288,7 +293,7 @@ void FollowingMode::find_path(const LevelPath* path) {
 
 void FollowingMode::begins(Kind) {
     m_share = share_of_speed(movement_of(*m_entity));
-    find_path(m_follow.path.value_or(nullptr));
+    find_path(path());
 }
 
 void FollowingMode::ends(Kind) {
@@ -317,7 +322,7 @@ void FollowingMode::take(const NavigationOrder& order, bool all) {
     take_one(m_follow.ignores_collision, its.ignores_collision, all);
     take_one(m_follow.radius_offset, its.radius_offset, all);
     take_one(m_follow.looks_to_path, its.looks_to_path, all);
-    if (!its.path.value_or(nullptr)) return;
+    if (!its.path.value_or(nullptr) || !(*its.path)->is_good) return;
     m_at = m_before = m_first = kNowhere;
     m_way_to_path.clear();
     const CAINavigationComponent* const navigation = m_entity->way(Way::kAI) ? navigation_of(*m_entity) : nullptr;
@@ -342,7 +347,7 @@ void FollowingMode::released(const Vector3& speed) {
     }
     m_at = m_before = m_first = kNowhere;
     m_way_to_path.clear();
-    find_path(m_follow.path.value_or(nullptr));
+    find_path(path());
     m_offset = {0, 0, 0};
 }
 
@@ -383,7 +388,7 @@ void FollowingMode::forget_order() {
 
 void FollowingMode::step(float delta) {
     NavigationMode::step(delta);
-    if (!m_follow.path.value_or(nullptr) || action_has(*m_entity, "Ignore Follow Path")) {
+    if (!path() || action_has(*m_entity, "Ignore Follow Path")) {
         m_place = m_entity->place.place();
     } else {
         if (!m_has_next && is_there()) {

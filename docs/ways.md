@@ -35,6 +35,13 @@ The cartridge has 17, with 255 to 1124 polygons. A polygon has up to 36 corners.
 5. The way through the edges is pulled tight like a string (0x6BEFB0), the radius away from the corners that it goes around.
 6. Each place of the way says whether it is at a polygon that the level's file calls narrow. The Baby keeps to the line there ([baby.md](baby.md)). When the way only passes such a polygon the original means to mark the place before it, but marks a copy that it throws away (0x6C04B8).
 
+**A way that is kept** (`FoundWay`) hears when a polygon closes (0x6B7FA8, 0x6B81B4). If it goes through that one, it is no longer good. Who follows it then stands still (0x406D08, 0x445BF4), until whoever found it looks again:
+
+- a Metroid of Area 10 ([larva.md](larva.md)) and the Baby behind Samus ([baby.md](baby.md)) at once, in their next step;
+- the Baby on its way to a block, and a creature on its way back to its path, when they begin anew.
+
+The polygon in which a way ends isn't among its polygons, and a way straight through one has none. So it isn't noticed when that one closes. The way that leads a creature to a path that it is to follow keeps none either (0x406184).
+
 ## The path along the ground
 
 A creature that walks keeps to a path that is made for it from the walls of the polygons (`find_ground_path`, `ground_path.h`; 0x5A0AD4), when its AI asks (`CAIComponent::find_path_along_ground`, 0x2590FC); how it gets onto it is in [enemy-movement.md](enemy-movement.md). The
@@ -59,7 +66,7 @@ A script can ask for paths of another kind (`SetNavPathPolyGenerationType`, 0x25
 2. With a limit to both sides it ends that far from where the creature stands, around corners too (0x6BEA98, 0x6BEC00). Where it meets the spawn point's edge it ends half the creature's side earlier (0x59BB60). No creature of the
    game has both kinds: the limits of those four are -1, none.
 
-**Who hears of a change:** every creature's AI from when it is turned on until it is turned off (0x25C318, 0x255894), once for each polygon that opens or closes (0x1E51F4). What it does then is in [enemy-movement.md](enemy-movement.md), "On a path along the ground".
+**Who hears of a change:** every creature's AI from when it is turned on until it is turned off (0x25C318, 0x255894), once for each polygon that opens or closes (0x1E51F4). What it does then is in [enemy-movement.md](enemy-movement.md), "On a path along the ground". And each way that is kept, as follows.
 
 ## Not ported yet
 
@@ -70,4 +77,4 @@ A script can ask for paths of another kind (`SetNavPathPolyGenerationType`, 0x25
 ## Tests
 
 `ways`: made-up files read, blocks broken and mended, points looked up, whole ways between drawn places, and paths along the ground from drawn places
-on walls and beside them, all through the original's own functions. `ways_real`: the same with the cartridge's 17 files, and the paths of all spawn points there whose creatures stand on the ground. `polygon_path`: paths along drawn outlines, with and without limits and edges, against the original's. `diggernaut_chase_in_play`: three of the four moheeks walk such paths. `ai`: a creature that goes such a way to its path. `spawns_in_play`: a gullugg of the first level goes around a wall. `blocks`: when a block opens and closes its polygon, and that it is told. `gamma_in_play`: a Gamma that walks has a new path after a far block broke.
+on walls and beside them, all through the original's own functions. `closing_ways_larva`, `closing_ways_back` and `closing_ways_baby`: polygons close and open while a Metroid, a creature on its way back and the Baby follow a way. `ways_real`: the same with the cartridge's 17 files, and the paths of all spawn points there whose creatures stand on the ground. `polygon_path`: paths along drawn outlines, with and without limits and edges, against the original's. `diggernaut_chase_in_play`: three of the four moheeks walk such paths. `ai`: a creature that goes such a way to its path. `spawns_in_play`: a gullugg of the first level goes around a wall. `blocks`: when a block opens and closes its polygon, and that it is told. `gamma_in_play`: a Gamma that walks has a new path after a far block broke.

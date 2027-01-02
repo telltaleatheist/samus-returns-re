@@ -2,6 +2,7 @@
 #pragma once
 #include "game/math/vector2.h"
 #include "game/world/ai_component.h"
+#include "game/world/nav_search.h"
 #include "game/world/scenario.h"
 
 namespace msr::game {
@@ -55,7 +56,7 @@ class CBabyHatchlingAIComponent : public CBehaviorTreeAIComponent {
     const CCharClassBabyHatchlingAIComponent* m_its = nullptr;       // +0x8D8
     Block* m_block = nullptr;                        // +0x8DC, of crystal, that it is after
     bool m_keeps_block = false;                      // +0x8E0, and looks for no other
-    LevelPath m_block_way;                           // +0x8E4, there; of one line
+    FoundWay m_block_way;                            // +0x8E4, there; of one line
     float m_block_for = 0;                           // +0x1834, seconds that it has had one
     bool m_flies_about = false;                      // +0x1838, its goal goes to and fro
     float m_fly_period = 7.0f;                       // +0x183C, seconds

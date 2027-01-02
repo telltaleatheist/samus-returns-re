@@ -34,6 +34,7 @@ struct LevelPath {                       // vtable 0x006CBC00, @ 0x0017F8D0
     StringId name;                       // +0x04
     std::vector<std::vector<Vector3>> lines;   // +0x18
     std::vector<bool> narrow;            // of a way that was found: which of its places are at a narrow polygon (nav_mesh.h). There each place's +0x14
+    bool is_good = true;                 // ours alone: of a way that was found (nav_search.h), +0x04 there: none of its polygons has closed since. A path of a level always is (0x0059FD78)
 
     Bounds3 bounds(size_t line) const;   // around all its places. @ 0x005A8D40, 0x005A8C24
 

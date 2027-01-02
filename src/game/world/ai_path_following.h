@@ -28,6 +28,7 @@ class FollowingMode : public NavigationMode {
     // The same of another path from where it is now: whether that has a place no more than 100 higher or lower, and goes on as far from there. In 0x0030CA44, 0x003141A8
     bool has_room_along(const LevelPath& path, float far) const;
 
+    const LevelPath* path() const;                   // the one that it is to follow; null for none, or once that is no longer good. @ 0x005C49B8
     // The place that it goes to is where the last of its path is. In 0x00284D30
     bool goes_to_last() const;
 
@@ -46,7 +47,7 @@ class FollowingMode : public NavigationMode {
     float m_share = 0;                               // +0xA4, of its speed, now
     std::optional<float> m_wanted;                   // +0xBC, of the orders of its own kind, as the next
     PathOrder m_follow;                              // +0xD4
-    // Left out: that a way hears when a polygon closes (+0x1074, 0x006B81B4), which does nothing to this one: it keeps no list of its polygons.
+    // Left out: that this way, too, hears when a polygon closes (+0x1074, 0x006B81B4): it is given no list of its polygons, so nothing comes of it.
     std::vector<Vector3> m_way_to_path;              // +0x130, its first is where it began
     std::vector<bool> m_narrow_to_path;              // which of those are at a narrow polygon
     bool m_is_narrow = false;                        // +0x108C, the place that it comes from is at a narrow polygon

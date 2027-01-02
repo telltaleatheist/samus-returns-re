@@ -1,6 +1,7 @@
 // The nodes of behavior trees that bring a creature back to its path, around walls, as the halzyn's have them. docs/ai.md, "The halzyn".
 #pragma once
 #include "game/behavior/behaviors.h"
+#include "game/world/nav_search.h"
 #include "game/world/scenario.h"
 
 namespace msr::game {
@@ -20,7 +21,7 @@ class CReturnToPathAction : public CGotoAction {
 
     BehaviorStatus m_goes = BehaviorStatus::kInvalid;                // +0x18, running or failed
     Vector3 m_goal{0, 0, 0};                         // +0x1C
-    LevelPath m_way;                                 // +0x28, there; of one line
+    FoundWay m_way;                                  // +0x28, there; of one line
 
     virtual const LevelPath* choose_path() const;                    // vtable +0x4C. @ 0x005A5438
     // Where to on that path, and how far that is, or the square of that. Whether there is such a place. vtable +0x50. @ 0x002886C4

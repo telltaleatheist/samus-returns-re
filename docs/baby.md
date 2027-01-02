@@ -26,7 +26,7 @@ Its AI's step (0x3CE668) looks for a place beside her and takes the first one th
 
 ## How it follows
 
-`CBabyHatchlingFollowAction` (0x295E80, 0x2946D8) looks for a way around walls and steers along it as the Metroids do ([ai.md](ai.md), "Steering"). It looks anew when its goal comes into another polygon, when both are in the same one, and at a way's end.
+`CBabyHatchlingFollowAction` (0x295E80, 0x2946D8) looks for a way around walls and steers along it as the Metroids do ([ai.md](ai.md), "Steering"). It looks anew when its goal comes into another polygon, when both are in the same one, at a way's end, and once a block has come back on it.
 
 - **How fast** (0x294C78): the more the farther it is from its goal, up to its settings' distance. It changes its speed more slowly within 200 of her, and still more slowly while its goal comes to it.
 - **It keeps to the line** through narrow places.

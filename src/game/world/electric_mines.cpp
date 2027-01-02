@@ -79,7 +79,7 @@ void follow_her(const CBaseAlphaAIComponent& ai) {
     const CAINavigationComponent* const navigation = navigation_of(*ai.entity);
     const auto* const follows = navigation ? dynamic_cast<const FollowingMode*>(navigation->mode()) : nullptr;
     if (!follows) return;
-    const LevelPath* const now = follows->m_follow.path.value_or(nullptr);
+    const LevelPath* const now = follows->path();
     if (now && ai.target_is_over(*now)) return;
     const LevelPath* const next = ai.choose_of(ai.mine_paths());
     if (next == now) return;

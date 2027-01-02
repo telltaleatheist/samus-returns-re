@@ -395,6 +395,10 @@ int main() {
             if (stood && block->m_state == BlockState::kBroken) std::printf("breaks %d\n", world->number_of(*block));
             std::printf("eats %d\n", int(world->eats.run(0)));
             crt::seed_random(in.next());
+        } else if (what == "closes") {           // or opens: a polygon; whether the ways of what follows her and to a block are good, and how many hear of the next
+            NavPolygon& its = world->mesh.m_polygons[in.next()];
+            its.set_open(in.next());
+            std::printf("heard %d %d %zu\n", world->follows.m_way.is_good, world->ai.m_block_way.is_good, world->mesh.m_told.size());
         } else if (what == "asks") {
             std::printf("holds %d %d %d %d\n", world->near.holds(), world->uses.holds(), int(world->snaps.run(0)), world->has.holds());
         }

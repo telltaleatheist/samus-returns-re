@@ -32,7 +32,7 @@ void take_one(std::optional<T>& kept, const std::optional<T>& given) {
 
 const std::vector<Vector3>* first_line(const std::optional<const LevelPath*>& path) {
     const LevelPath* const its = path.value_or(nullptr);
-    return its && !its->lines.empty() ? &its->lines[0] : nullptr;
+    return its && its->is_good && !its->lines.empty() ? &its->lines[0] : nullptr;
 }
 
 // Keeps the contact that is nearest to a place. vtable 0x006E75E8

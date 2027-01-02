@@ -186,15 +186,16 @@ void CBabyHatchlingAIComponent::find_block() {
             if (block.m_kind != BlockKind::kBaby || block.m_state == BlockState::kBroken) continue;
             const Vector3 corner{block.m_at.x, block.m_at.y, least.z};
             if (!seen(corner, {canonical(corner.x + kSize), canonical(corner.y + kSize), corner.z}).all()) continue;
-            LevelPath way;
-            if (!find_way(*g_nav_mesh, kHalf, here, middle_of(block), own()->m_through_blocks, way)) continue;
+            const auto look = [&](FoundWay& out) { return find_way(*g_nav_mesh, kHalf, here, middle_of(block), own()->m_through_blocks, out); };
+            FoundWay way;
+            if (!look(way)) continue;
             const Bounds3 around = way.bounds(0);
             if (!seen({canonical(around.least.x - kHalf), canonical(around.least.y - kHalf), around.least.z}, {canonical(around.most.x + kHalf), canonical(around.most.y + kHalf), around.most.z}).all()) continue;
             const float far = length_of(way.lines[0]);
             if (!(far < shortest)) continue;
             shortest = far;
             m_block = &block;
-            m_block_way = std::move(way);
+            look(m_block_way);
         }
     }
 }

@@ -8,6 +8,7 @@
 #include "game/collision/boxes.h"
 #include "game/math/vector2.h"
 #include "game/world/nav_mesh.h"
+#include "game/world/nav_search.h"
 #include "game/world/scenario.h"
 
 namespace msr::game {
@@ -34,7 +35,7 @@ class CBabyHatchlingFollowAction : public CGotoAction {
 
     enum class State : int32_t { kRests = 0, kRuns = 1, kPlays = 2, kTurns = 3 };   // she is in the air: it runs. Plays: something of its own
 
-    LevelPath m_way;                                 // +0x18, there; of one line
+    FoundWay m_way;                                  // +0x18, there; of one line
     Vector2 m_from{0, 0};                            // +0xF68, where it was last in a polygon
     Vector2 m_goal{0, 0};                            // +0xF70
     float m_speed_now = 1.0f;                        // +0xF78

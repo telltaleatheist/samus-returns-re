@@ -297,7 +297,7 @@ void CFollowTargetAction::say_how(NavigationOrder& order) const {
     its.ends = false, its.stops_at_last = false;
     const CAINavigationComponent* const navigation = goes_by(m_entity);
     const SteeringMode* const steers = navigation ? steering_of(*navigation) : nullptr;
-    const LevelPath* const path = steers ? steers->m_follow.path.value_or(nullptr) : nullptr;
+    const LevelPath* const path = steers ? steers->path() : nullptr;
     const bool is_straight = path && !path->lines.empty() && !m_way.lines.empty() && m_way.lines[0].size() == 2;
     order.follow.reached_at = is_straight ? 20.0f : 50.0f;
 }
@@ -327,7 +327,7 @@ void CFollowTargetAction::go_to(const Vector2& there) {
         m_goal.y = canonical(m_goal.y - above);
         polygon = g_nav_mesh->polygon_at(m_goal, through_blocks);
     }
-    if (!at_last && (!steers || steers->m_follow.path.value_or(nullptr)) && m_goal_polygon == polygon && m_own_polygon != polygon && m_own_polygon != NavMesh::kNowhere) return;
+    if (!at_last && (!steers || steers->path()) && m_goal_polygon == polygon && m_own_polygon != polygon && m_own_polygon != NavMesh::kNowhere) return;
     const CEnemyMovement* const movement = enemy_movement_of(m_entity);
     m_goal_polygon = polygon;
     if (!find_way(*g_nav_mesh, movement ? keeps_off_walls(*movement) : 0.0f, here, m_goal, through_blocks, m_way)) return;

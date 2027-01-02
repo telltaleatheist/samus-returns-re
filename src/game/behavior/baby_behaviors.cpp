@@ -191,7 +191,7 @@ BehaviorStatus CBabyHatchlingFollowAction::run(float delta) {
     if (ai && ai->own() && find_goal() && g_nav_mesh) {
         const CAINavigationComponent* const navigation = goes_by(m_entity);
         const SteeringMode* const steers = navigation ? steering_of(*navigation) : nullptr;
-        const LevelPath* const path = steers ? steers->m_follow.path.value_or(nullptr) : nullptr;
+        const LevelPath* const path = steers ? steers->path() : nullptr;
         const bool at_last = steers && (!path || path->lines.empty() || path->lines[0].empty() || steers->goes_to_last());
         const bool through_blocks = goes_through_blocks(m_entity);
         const Vector2 here = xy(m_entity->place.place());

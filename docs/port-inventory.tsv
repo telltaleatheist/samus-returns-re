@@ -2954,7 +2954,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00191934	84	4			world	weak	related code 1.00, strength 1.5: callers			
 00191988	92				unknown	none	no evidence			
 001919E4	472	12			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real missiles_among_shapes shots	
-00191BBC	48				collision	weak	related code 0.64, strength 0.9: callers	src/game/world/nav_mesh.cpp NavPolygon::set_open	ways ways_real blocks	
+00191BBC	48				collision	weak	related code 0.64, strength 0.9: callers	src/game/world/nav_mesh.cpp NavPolygon::set_open	ways ways_real blocks closing_ways_larva closing_ways_back closing_ways_baby	
 00191BEC	208	16			unknown	none	no evidence	src/game/world/nav_mesh.cpp NavMesh::read	ways ways_real	
 00191CBC	1700	16			unknown	none	no evidence	src/game/world/nav_mesh.cpp NavMesh::read_polygon	ways ways_real	
 00192360	148	4			unknown	none	no evidence	src/game/world/nav_mesh.h NavPolygon	ways ways_real	
@@ -4232,7 +4232,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E4D5C	44	8			unknown	none	no evidence	src/game/collision/shape.h	colliders colliders_real ball_in_level missiles_among_shapes missiles_into_blocks movements samus_on_blocks shots shots_into_blocks spider_ball	
 001E4D88	1076	16			unknown	none	no evidence	src/game/collision/boxes.cpp	collision_spaces ball_in_level missiles_among_shapes missiles_into_blocks movements samus_on_blocks shots shots_into_blocks spider_ball	
 001E51BC	56				unknown	none	no evidence	src/game/world/nav_mesh.cpp NavPolygon::set_open	ways ways_real blocks	
-001E51F4	136				unknown	none	no evidence	src/game/world/nav_mesh.cpp NavMesh::tell	blocks gamma_in_play	
+001E51F4	136				unknown	none	no evidence	src/game/world/nav_mesh.cpp NavMesh::tell	blocks gamma_in_play closing_ways_larva closing_ways_back closing_ways_baby	
 001E527C	84	4			samus	weak	related code 0.67, strength 2.8: callers	src/game/collision/contact.h	lines_in_space lines_in_levels ball_in_level ball_rolls bombs bombs_hurt diggernaut_lasers guns missiles_among_shapes missiles_hurt missiles_into_blocks movements player_changes projectiles queen_inside samus_aims samus_falls samus_hangs samus_jumps samus_on_blocks samus_shoots samus_swings samus_walks spider_ball turning_ground zeta_ai zeta_attacks zeta_behaviors zeta_fire	
 001E52D0	100	12			unknown	none	no evidence	src/game/collision/shape.h	boundary_camera_looked_for player_changes samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
 001E5334	4				samus	weak	related code 0.61, strength 1.7: callers			
@@ -6964,10 +6964,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028484C	940	24		189	enemies	high	file 189: between 002842CC and 00284BF8	src/game/behavior/level_path_behaviors.cpp CFollowInPathAction::begin	within drivel_in_play	
 00284BF8	172	28		189	enemies	high	class 0077D358: constructor			
 00284CA4	140	8		189	enemies	high	class 0077D358: vtable			
-00284D30	1012	24			enemies	likely	related code 0.94, strength 3.8: callers, neighbors, callees	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::go_to	larvae	
-00285124	788	32			enemies	likely	related code 0.93, strength 4.2: neighbors, callers, shared data	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::set_off	larvae	
+00284D30	1012	24			enemies	likely	related code 0.94, strength 3.8: callers, neighbors, callees	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::go_to	larvae closing_ways_larva	
+00285124	788	32			enemies	likely	related code 0.93, strength 4.2: neighbors, callers, shared data	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::set_off	larvae closing_ways_larva	
 00285438	68	4	create	191	enemies	high	class 0077D470: create	src/game/behavior/larva_behaviors.h CFollowTargetAction		
-0028547C	368	32		191	enemies	high	file 191: between 00285438 and 002855EC	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::say_how	larvae	
+0028547C	368	32		191	enemies	high	file 191: between 00285438 and 002855EC	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::say_how	larvae closing_ways_larva	
 002855EC	1052	48		191	enemies	high	file 191: reads its variable 0077D490	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::drain	larvae drained_in_play	
 00285A08	404	24		191	enemies	high	file 191: between 002855EC and 00286108	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::follow	larvae drained_in_play	
 00285B9C	1060	68		191	enemies	high	file 191: between 002855EC and 00286108	src/game/behavior/larva_behaviors.cpp CFollowTargetAction::run	larvae larvae_in_play drained_in_play	
@@ -7005,7 +7005,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002886C4	240	8		201	enemies	high	file 201: between 002886C0 and 00288EC4	src/game/behavior/path_return_behaviors.cpp CReturnToPathAction::find_goal	ways_back halzyn_in_play	
 002887B4	932	4		201	enemies	high	file 201: between 002886C0 and 00288EC4	src/game/behavior/path_return_behaviors.cpp CReturnToPathAction::nearest_on	ways_back halzyn_in_play	
 00288B58	292	16		201	enemies	high	file 201: between 002886C0 and 00288EC4	src/game/behavior/path_return_behaviors.cpp CReturnToPathAction::ends	ways_back halzyn_in_play	
-00288C7C	584	28		201	enemies	high	file 201: between 002886C0 and 00288EC4	src/game/behavior/path_return_behaviors.cpp CReturnToPathAction::begin	ways_back halzyn_in_play	
+00288C7C	584	28		201	enemies	high	file 201: between 002886C0 and 00288EC4	src/game/behavior/path_return_behaviors.cpp CReturnToPathAction::begin	ways_back halzyn_in_play closing_ways_back	
 00288EC4	160	20		201	enemies	high	class 0077D9C4: constructor	src/game/behavior/path_return_behaviors.h	ways_back halzyn_in_play	
 00288F64	36	4		201	enemies	high	class 0077D9C4: vtable	src/game/behavior/path_return_behaviors.h		
 00288F88	148	12	create	204	enemies	high	class 0077DB68: create	src/game/behavior/path_behaviors.h	crawl	
@@ -7360,7 +7360,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00294634	60	12		339	bosses	high	class 00782664: sets its vtable	src/game/behavior/arachnus_behaviors.h	arachnus_in_play	
 00294670	36	4		339	bosses	high	class 00782664: vtable	src/game/behavior/arachnus_behaviors.h		
 00294694	68	4	create	217	enemies	high	class 0077E254: create	src/game/behavior/baby_behaviors.h CBabyHatchlingFollowAction	registrations	
-002946D8	1052	28		217	enemies	high	file 217: between 00294694 and 002955B4	src/game/behavior/baby_behaviors.cpp CBabyHatchlingFollowAction::run	babies baby_in_play	
+002946D8	1052	28		217	enemies	high	file 217: between 00294694 and 002955B4	src/game/behavior/baby_behaviors.cpp CBabyHatchlingFollowAction::run	babies baby_in_play closing_ways_baby	
 00294AF4	8			217	enemies	high	file 217: between 00294694 and 002955B4	src/game/behavior/baby_behaviors.h CBabyHatchlingFollowAction	babies baby_in_play	
 00294AFC	380	20		217	enemies	high	file 217: between 00294694 and 002955B4	src/game/behavior/baby_behaviors.cpp CBabyHatchlingFollowAction::find_side	babies baby_in_play	
 00294C78	1012	68		217	enemies	high	file 217: between 00294694 and 002955B4	src/game/behavior/baby_behaviors.cpp CBabyHatchlingFollowAction::say_how	babies baby_in_play	
@@ -7372,7 +7372,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00295A4C	300	8		217	enemies	high	file 217: between 00295A40 and 00296354	src/game/behavior/baby_behaviors.cpp CBabyHatchlingFollowAction::play_special	babies baby_in_play	
 00295B78	400	24		217	enemies	high	file 217: between 00295A40 and 00296354	src/game/behavior/baby_behaviors.cpp CBabyHatchlingFollowAction::play_turn	babies baby_in_play	
 00295D08	376	20		217	enemies	high	file 217: between 00295A40 and 00296354	src/game/behavior/baby_behaviors.cpp CBabyHatchlingFollowAction::ends	babies baby_in_play	
-00295E80	1236	40		217	enemies	high	file 217: between 00295A40 and 00296354	src/game/behavior/baby_behaviors.cpp CBabyHatchlingFollowAction::begin	babies baby_in_play	
+00295E80	1236	40		217	enemies	high	file 217: between 00295A40 and 00296354	src/game/behavior/baby_behaviors.cpp CBabyHatchlingFollowAction::begin	babies baby_in_play closing_ways_baby	
 00296354	420	76		217	enemies	high	class 0077E254: constructor	src/game/behavior/baby_behaviors.h CBabyHatchlingFollowAction	babies baby_in_play	
 002964F8	144	4		217	enemies	high	class 0077E254: vtable	src/game/behavior/baby_behaviors.h CBabyHatchlingFollowAction	registrations	
 00296588	100	12	create	254	bosses	high	class 0077F654: create	src/game/behavior/larva_behaviors.h CCanMetroidAttackCondition		
@@ -12475,10 +12475,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003CD6D4	320	168	fields	354	enemies	high	class 00782EC0: fields	src/game/world/baby_ai.cpp CBabyHatchlingAIComponent::declare	registrations	
 003CD814	180	8		354	enemies	high	file 354: between 003CD6D4 and 003CD8C8	src/game/world/baby_ai.cpp CBabyHatchlingAIComponent::stands_at_smart_object	babies baby_in_play	
 003CD8C8	48	4		354	enemies	high	class 00782EC0: vtable	src/game/world/baby_ai.cpp CBabyHatchlingAIComponent::entered	babies baby_in_play	
-003CD8F8	996	24		354	enemies	high	file 354: reads its variable 00782EC0	src/game/world/baby_ai.h CBabyHatchlingAIComponent	babies baby_in_play	
+003CD8F8	996	24		354	enemies	high	file 354: reads its variable 00782EC0	src/game/world/baby_ai.h CBabyHatchlingAIComponent	babies baby_in_play closing_ways_baby	
 003CDCDC	4			354	enemies	high	class 00782EC0: vtable	src/game/world/baby_ai.h CBabyHatchlingAIComponent	registrations	
 003CDCE0	156	4		354	enemies	high	file 354: between 003CDCDC and 003CE668	src/game/world/baby_ai.cpp seen	babies baby_in_play	
-003CDD7C	2284	52		354	enemies	high	file 354: between 003CDCDC and 003CE668	src/game/world/baby_ai.cpp CBabyHatchlingAIComponent::find_block	babies baby_in_play baby_eats_in_play	
+003CDD7C	2284	52		354	enemies	high	file 354: between 003CDCDC and 003CE668	src/game/world/baby_ai.cpp CBabyHatchlingAIComponent::find_block	babies baby_in_play baby_eats_in_play closing_ways_baby	
 003CE668	336	12		354	enemies	high	class 00782EC0: vtable	src/game/world/baby_ai.h CBabyHatchlingAIComponent	babies baby_in_play baby_eats_in_play	
 003CE7B8	4			354	enemies	high	class 00782EC0: vtable	src/game/world/baby_ai.h CBabyHatchlingAIComponent	registrations	
 003CE7BC	24			354	enemies	high	class 00782EC0: vtable	src/game/world/baby_ai.cpp CBabyHatchlingAIComponent::take_settings	babies baby_in_play	
@@ -13301,12 +13301,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004059B8	432				world	weak	related code 0.62, strength 1.0: neighbors	src/game/world/ai_path_following.cpp FollowingMode::go_to	ai	
 00405B68	448	4			unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::go_ahead	larvae	
 00405D28	588	20			bosses	weak	related code 0.84, strength 1.7: vtable, neighbors	src/game/world/ai_path_following.cpp FollowingMode::released	ai	
-00405F74	528				bosses	weak	related code 0.71, strength 1.8: vtable, neighbors	src/game/world/ai_path_following.cpp FollowingMode::take	ai	
-00406184	1748	28			unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::find_path	ai	
-00406858	1100	12			bosses	weak	related code 0.76, strength 1.4: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::go_ahead	ai	
+00405F74	528				bosses	weak	related code 0.71, strength 1.8: vtable, neighbors	src/game/world/ai_path_following.cpp FollowingMode::take	ai closing_ways_larva closing_ways_back closing_ways_baby	
+00406184	1748	28			unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::find_path	ai closing_ways_larva closing_ways_back closing_ways_baby	
+00406858	1100	12			bosses	weak	related code 0.76, strength 1.4: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::go_ahead	ai closing_ways_larva closing_ways_back closing_ways_baby	
 00406CA4	4				bosses	weak	related code 1.00, strength 1.0: neighbors			00406CA8
 00406CA8	96	4			bosses	likely	related code 1.00, strength 2.5: vtable, neighbors	src/game/world/ai_path_following.cpp FollowingMode::ends	ai	
-00406D08	1284	36		1064	bosses	high	file 1064: reads its variable 007680FC	src/game/world/ai_path_following.cpp FollowingMode::step	ai	
+00406D08	1284	36		1064	bosses	high	file 1064: reads its variable 007680FC	src/game/world/ai_path_following.cpp FollowingMode::step	ai closing_ways_larva closing_ways_back closing_ways_baby	
 0040720C	164	4			bosses	weak	related code 0.79, strength 2.5: vtable, neighbors	src/game/world/ai_path_following.cpp FollowingMode::begins	ai	
 004072B0	424				unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::take	ai	
 00407458	412	4			bosses	weak	related code 0.67, strength 1.3: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::forget_order	ai	
@@ -14786,7 +14786,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00444E2C	1548	28		1065	unknown	none	no evidence	src/game/world/ai_steering.cpp SteeringMode::steer	larvae	
 00445438	640			1065	unknown	none	no evidence	src/game/world/ai_steering.cpp SteeringMode::take	larvae	
 004456B8	1340	28		1065	unknown	none	no evidence	src/game/world/ai_steering.cpp SteeringMode::keep_off	larvae	
-00445BF4	772	20		1065	bosses	weak	related code 0.65, strength 1.0: shared data	src/game/world/ai_steering.cpp SteeringMode::step	larvae	
+00445BF4	772	20		1065	bosses	weak	related code 0.65, strength 1.0: shared data	src/game/world/ai_steering.cpp SteeringMode::step	larvae closing_ways_larva closing_ways_baby	
 00445EF8	48	4		1065	unknown	none	no evidence	src/game/world/ai_steering.cpp SteeringMode::begins	larvae	
 00445F28	456				enemies	weak	related code 0.69, strength 1.0: neighbors	src/game/world/ai_steering.cpp SteeringMode::take	larvae	
 004460F0	200	8			enemies	likely	related code 0.92, strength 2.4: callers, neighbors			
@@ -16879,9 +16879,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005414B0	64		create	103	collision	high	class 00779A18: create			
 005414F0	4		fields	103	collision	high	class 00779A18: fields			
 005414F4	188			103	collision	high	file 103: between 005414F0 and 00541904	src/game/world/nav_mesh.cpp NavMesh::listen	blocks gamma_in_play	
-005415B0	188			103	collision	high	file 103: between 005414F0 and 00541904	src/game/world/nav_mesh.cpp NavMesh::listen	blocks gamma_in_play	
+005415B0	188			103	collision	high	file 103: between 005414F0 and 00541904	src/game/world/nav_mesh.cpp NavMesh::listen	blocks gamma_in_play closing_ways_larva closing_ways_back closing_ways_baby	
 0054166C	184			103	collision	high	file 103: between 005414F0 and 00541904	src/game/world/nav_mesh.cpp NavMesh::stop_listening	gamma_in_play who_is_told	
-00541724	184			103	collision	high	file 103: between 005414F0 and 00541904	src/game/world/nav_mesh.cpp NavMesh::stop_listening	gamma_in_play who_is_told	
+00541724	184			103	collision	high	file 103: between 005414F0 and 00541904	src/game/world/nav_mesh.cpp NavMesh::stop_listening	gamma_in_play who_is_told closing_ways_larva closing_ways_back closing_ways_baby	
 005417DC	296	4		103	collision	high	file 103: between 005414F0 and 00541904			
 00541904	16			103	collision	high	class 00779A18: vtable			
 00541914	952	8		103	collision	high	class 00779A18: vtable			
@@ -19535,12 +19535,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C3FB4	84	8			unknown	none	no evidence	src/game/world/save_station_component.cpp	usables	
 005C4008	12	4	returns constant	763	world	high	class 00792B00: vtable	src/game/world/save_station_component.cpp	usables	
 005C4014	104				unknown	none	no evidence			
-005C407C	244				unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::place_of	ai metroid_reacts	
-005C4170	400				bosses	weak	related code 0.78, strength 1.9: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::following	ai metroid_reacts	
-005C4300	628	12			bosses	weak	related code 0.84, strength 2.4: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::nearest	ai metroid_reacts	
+005C407C	244				unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::place_of	ai metroid_reacts closing_ways_larva closing_ways_back closing_ways_baby	
+005C4170	400				bosses	weak	related code 0.78, strength 1.9: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::following	ai metroid_reacts closing_ways_larva closing_ways_back closing_ways_baby	
+005C4300	628	12			bosses	weak	related code 0.84, strength 2.4: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::nearest	ai metroid_reacts closing_ways_larva	
 005C4574	500	12		1064	bosses	high	file 1064: reads its variable 007C383C	src/game/world/ai_path_following.cpp FollowingMode::turns_round_within	alpha_mines metroid_reacts	
 005C4768	592	12			bosses	likely	related code 0.85, strength 2.4: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::way_from	ai metroid_reacts	
-005C49B8	60				unknown	none	no evidence	src/game/world/gunzoo.cpp path_of_mode	gunzoo gunzoo_in_play	
+005C49B8	60				unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::path	gunzoo gunzoo_in_play closing_ways_larva closing_ways_back closing_ways_baby	
 005C49F4	164	4			unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::is_there	ai	
 005C4A98	44				enemies	likely	related code 0.89, strength 2.0: callers, neighbors	src/game/world/ai_path_following.h FollowingMode::wanted	ai	
 005C4AC4	372	24			enemies	likely	related code 0.93, strength 2.5: callers, neighbors	src/game/world/swarm_controller.cpp spread	swarm_controller parabites_in_play bee_swarm bees_in_play blob_thrower blob_thrower_in_play	
@@ -22831,11 +22831,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B7C90	104	4			unknown	none	no evidence			
 006B7CF8	200	4			collision	likely	called only by 0053C2AC and what it calls	src/game/base/list.h		
 006B7DC0	488	4			unknown	none	no evidence	src/game/base/list.h	queen_arcs tsumuri_trail	
-006B7FA8	524	4			unknown	none	no evidence			
-006B81B4	100				enemies	likely	related code 0.90, strength 2.9: callers, neighbors			
-006B8218	156				enemies	weak	related code 0.71, strength 3.8: vtable, neighbors, callees			
-006B82B4	128	16			enemies	likely	related code 0.88, strength 4.1: shared data, callers, neighbors			
-006B8334	152	4			enemies	likely	related code 0.87, strength 3.7: callers, shared data, vtable			
+006B7FA8	524	4			unknown	none	no evidence	src/game/world/nav_search.cpp FoundWay::listen_to	closing_ways_larva closing_ways_back closing_ways_baby	
+006B81B4	100				enemies	likely	related code 0.90, strength 2.9: callers, neighbors	src/game/world/nav_search.cpp FoundWay::polygon_changed	closing_ways_larva closing_ways_back closing_ways_baby	
+006B8218	156				enemies	weak	related code 0.71, strength 3.8: vtable, neighbors, callees	src/game/world/nav_search.cpp find_way	closing_ways_larva closing_ways_back closing_ways_baby	
+006B82B4	128	16			enemies	likely	related code 0.88, strength 4.1: shared data, callers, neighbors	src/game/world/nav_search.h FoundWay	closing_ways_baby	
+006B8334	152	4			enemies	likely	related code 0.87, strength 3.7: callers, shared data, vtable	src/game/world/nav_search.h FoundWay	closing_ways_larva closing_ways_back closing_ways_baby	
 006B83CC	60	4			enemies	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/world/nav_search.cpp Gate	ways ways_real	
 006B8408	3200	12			enemies	weak	related code 0.77, strength 1.5: neighbors	src/game/world/nav_search.cpp Search::run	ways ways_real	
 006B9088	128				enemies	likely	related code 0.96, strength 5.1: vtable, callers, neighbors			
@@ -23002,10 +23002,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006BEEC4	212	8			unknown	none	no evidence	src/game/menus/touch_shape.cpp	shape_holds_006BE234 alpha_ai queen_strikes	
 006BEF98	8				enemies	likely	related code 1.00, strength 2.3: vtable			
 006BEFA0	8				enemies	likely	related code 1.00, strength 2.3: vtable			
-006BEFA8	8				enemies	likely	related code 1.00, strength 2.3: vtable			
+006BEFA8	8				enemies	likely	related code 1.00, strength 2.3: vtable	src/game/world/ai_path_following.cpp FollowingMode::path	closing_ways_larva closing_ways_back closing_ways_baby	
 006BEFB0	1440	8			enemies	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/world/nav_search.cpp pull	ways ways_real	
 006BF550	416	12			enemies	weak	related code 0.77, strength 1.5: neighbors	src/game/world/nav_search.cpp Search::place_on	ways ways_real	
-006BF6F0	4596	12			enemies	likely	related code 0.96, strength 2.4: callers	src/game/world/nav_search.cpp Search::way	ways ways_real	
+006BF6F0	4596	12			enemies	likely	related code 0.96, strength 2.4: callers	src/game/world/nav_search.cpp Search::way	ways ways_real closing_ways_larva closing_ways_back closing_ways_baby	
 006C08E4	8				enemies	likely	related code 1.00, strength 2.3: vtable			
 006C08EC	324	8			enemies	likely	related code 1.00, strength 2.3: vtable			
 006C0A30	16				enemies	likely	related code 1.00, strength 2.3: vtable			

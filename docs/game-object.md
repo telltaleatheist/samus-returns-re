@@ -120,18 +120,35 @@ Some objects want to hear of it when something about the player changes. Each ki
 - **Who comes or goes while a group is called** waits for the end of that: first those who go are taken out, then those who came are added, at the end. Of a coming and a going in the meantime the later one holds.
 - One who comes twice is called twice.
 
-The code for it is inline everywhere (0x4FB1E8, 0x4FD694, 0x1A9FE0, 0x3840C4). Ours: `src/game/engine/listeners.h`. **Ported are four groups**. The HUD listens to all four ([menus.md](menus.md), "The HUD"):
+The code for it is inline everywhere (0x4FB1E8, 0x4FD694, 0x1A9FE0, 0x3840C4). Ours: `src/game/engine/listeners.h`. The HUD listens to all seven from when it is made until it goes ([menus.md](menus.md), "The HUD"), and the gun's part for the ball to the last one (0x2AD290, 0x2ADBB0). Nobody else does:
 
 | group | what for | who tells |
 |---|---|---|
 | +0x15BC | she readied a secondary gun or put it away | 0x2AB228, at the end of her gun part's step (0x2AC8D4); then her script makes the sound of it ([audio.md](audio.md), "Samus's sounds") |
+| +0x160C | another gun of hers fires from now on | |
+| +0x165C | the Beam Burst begins or ends | |
 | +0x16AC | her energy, or the most that she can have | 0x3840C4, if it is asked to |
 | +0x16FC | her Aeion | 0x18A6B8, at each change |
+| +0x174C | a hit took energy from her, and whether it is one that she doesn't react to | 0x385158 |
 | +0x179C | the amount of something that she has: which, and how much there is now; only of the one who plays | 0x1A9FE0, if it is asked to |
 
-The HUD listens to the others too: of the beams and the abilities.
-
 **Checked:** `script_items` has five listeners, among them one who hears once only, one who goes while all are called and one who comes then; `player_life` has two; `guns` compares when the secondary guns' listeners and scripts are called.
+
+### Who else hears of something
+
+Other things keep lists of their own. Each that puts something on one in the original was looked up by the calls of the function that does it, and held against ours: who, when it comes, when it goes, and what its function answers, as one that answers no is taken out. All are ported, but for those named under "not in ours".
+
+| list | comes and goes by | who is on it, and when | not in ours |
+|---|---|---|---|
+| ends of a creature's actions | 0x3519B4, 0x353148 | 21: attacks of Ridley, the Omega, the Zeta and the Diggernaut and the Zeta's climbs, from when they begin until they end; a creature's movement while it turns (0x2BB460); a Zeta that falls; the Gamma and its valve, the Diggernaut's lasers and the menu's Samus from when play begins | |
+| steps of a creature's movement | 0x2B90FC, 0x2BA5B8 | 15 nodes and attacks, while they go on; who answers no was asked for once | three nodes of flying creatures that only answer yes (0x27F094, 0x2842C0, 0x2860FC), and the navigation's part, which does nothing (0x3A18A4) |
+| polygons of the [ways](ways.md) | 0x5414F4, 0x5415B0; 0x54166C, 0x541724 | each creature's AI while it is on, of both changes; each way that was found, of those that close, until it is found anew or goes | the way to a path, which knows none of its polygons |
+| buttons | 0x122150, 0x122208 | the game, the menus, a cutscene that waits for a button (0x2ED5F0), Samus's input part while she can be played | the developers' free camera (0x2D54F8), a page of theirs (0x515D24) |
+| what Samus is asked to do | 0x2D8FC0, 0x2D906C | her movement, the ball's, her gun, her aim, her abilities | |
+| blocks that break | their list's +0x94, one only | the three tutorials of blocks | |
+| what breaks by a shot | 0x334FEC, one for each | nine of the shots, before play begins for them | |
+
+The order on a list matters nowhere: each does something of its own.
 
 ## 2. Made, started, ended
 

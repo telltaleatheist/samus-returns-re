@@ -559,6 +559,11 @@ int main() {
             body.m_bounds_are_old = false;
             walks->m_usual = has_one ? &body : nullptr;
             for (uint32_t left = next(); left--;) ways->m_polygons[next()].m_open = false;
+        } else if (what == "closes") {           // or opens: a polygon; whether it follows one that is good, and how many hear of the next
+            NavPolygon& its = ways->m_polygons[next()];
+            its.set_open(next());
+            const auto* const follows = navigation ? dynamic_cast<const FollowingMode*>(navigation->mode()) : nullptr;
+            std::printf("heard %d %zu\n", follows && follows->path(), ways->m_told.size());
         } else if (what == "choose") {
             ai->m_preset = next();
             const LevelPath* const path = ai->choose_path();

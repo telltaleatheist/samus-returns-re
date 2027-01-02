@@ -70,8 +70,8 @@ Vector3 unit(const Vector3& of) { return times(of, canonical(1.0f / canonical(le
 const LevelPath* path_of_mode(const CEntity& entity) {
     const CAINavigationComponent* const navigation = navigation_of(entity);
     const NavigationMode* const mode = navigation ? navigation->mode() : nullptr;
-    if (const auto* const follows = dynamic_cast<const FollowingMode*>(mode)) {   // @ 0x005C49B8
-        const LevelPath* const its = follows->m_follow.path.value_or(nullptr);
+    if (const auto* const follows = dynamic_cast<const FollowingMode*>(mode)) {
+        const LevelPath* const its = follows->path();
         return its && !its->lines.empty() ? its : nullptr;
     }
     const auto* const within = dynamic_cast<const WithinMode*>(mode);

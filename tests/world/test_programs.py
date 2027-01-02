@@ -125,6 +125,10 @@ program("larvae", target="larva_ai_probe", script="tests/world/larvae.py", needs
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py", "tests/world/patrol.py", "tests/world/crawl.py"])
 program("babies", target="babies_probe", script="tests/world/babies.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py", "tests/world/patrol.py", "tests/world/crawl.py", "tests/world/larvae.py"])
+for its, probe in {"larva": "larva_ai_probe", "back": "ai_probe", "baby": "babies_probe"}.items():
+    program("closing_ways_" + its, target=probe, script="tests/world/closing_ways.py", needs=["MSR_CODE_BIN"], arguments=[its],
+            files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py", "tests/world/patrol.py", "tests/world/crawl.py", "tests/world/larvae.py",
+                   "tests/world/ways_back.py", "tests/world/babies.py"])
 program("held_player", target="held_player_probe", script="tests/world/held_player.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("enemy_movement", target="enemy_movement_probe", script="tests/world/enemy_movement.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("ground_walk", target="enemy_movement_probe", script="tests/world/ground_walk.py", needs=["MSR_CODE_BIN"],

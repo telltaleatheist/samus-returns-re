@@ -25,6 +25,8 @@
 #include "game/world/larva_ai.h"
 #include "game/world/level_loading.h"
 #include "game/world/model_component.h"
+#include "game/world/ai_steering.h"
+#include "game/world/nav_search.h"
 #include "game/world/samus_model.h"
 
 struct msr::sound::StreamPlayerLook {
@@ -206,6 +208,29 @@ bool goes_on(uint32_t since) {
     return since >= 320;
 }
 
+// The way that it follows, which its tree found; null while it follows none that is good.
+const FoundWay* way_of(const Larva& it) {
+    const auto* const steers = dynamic_cast<const SteeringMode*>(dynamic_cast<const CAINavigationComponent*>(it.own->way(Way::kAINavigation))->mode());
+    return steers ? static_cast<const FoundWay*>(steers->path()) : nullptr;
+}
+
+// The polygon before hers closes, as one does whose block comes back, and opens again some steps later.
+void closes_way(const Larva& it) {
+    static uint16_t closed = NavMesh::kNowhere;
+    static int steps = 0;
+    const FoundWay* const way = way_of(it);
+    if (closed == NavMesh::kNowhere) {
+        if (!way || way->polygons.empty()) return;
+        closed = way->polygons.back();
+        g_nav_mesh->m_polygons.begin()[closed].set_open(false);
+        check(!way->is_good && !way_of(it), "a polygon closes on its way to her, and that is no longer good");
+    } else if (++steps == 3) {
+        std::printf("  polygon %u closed: %s\n", closed, way ? "another way" : "no way");
+        check(!way || std::ranges::find(way->polygons, closed) == way->polygons.end(), "it has found one around that, or stands still");
+        g_nav_mesh->m_polygons.begin()[closed].set_open(true);
+    }
+}
+
 const Part kParts[] = {
     {"walks in", 900, [](uint32_t since) {
         if (since == 0) crt::seed_random(first_number);
@@ -228,6 +253,7 @@ const Part kParts[] = {
         keeps_her_well();
         press(since < 6 ? std::vector{kSwitchesBeam} : since < 9 * first_number ? std::vector{kRight} : kNone);
         const Larva it = larva(1);
+        closes_way(it);
         if (std::hypot(it.at().x - here().x, it.at().y - here().y) > 60) return false;
         tells("there", 1);
         check(it.ai->m_is_after_her && it.ai->m_is_counted && g_game->m_metroids_after_her == 1, "it flies to her, and counts as one that is after her");
@@ -354,7 +380,7 @@ const Part kParts[] = {
 };
 const std::span<const Part> parts = kParts;
 const uint32_t kSteps = 14000;
-const int kChecks = 36;
+const int kChecks = 38;
 
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;

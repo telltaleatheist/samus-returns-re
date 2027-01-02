@@ -7,6 +7,7 @@
 #include "game/combat/hit.h"
 #include "game/math/vector2.h"
 #include "game/world/nav_mesh.h"
+#include "game/world/nav_search.h"
 #include "game/world/scenario.h"
 
 namespace msr::game {
@@ -35,7 +36,7 @@ class CFollowTargetAction : public CGotoAction {
     String m_joint{""};                              // +0x1C, of her model, that it wants to get hold of; +0x30: its name
     float m_above = 50.0f;                           // +0x34, how far over her it flies to
     float m_above_without_joint = 17.0f;             // +0x38, and so much more when her model has none of that name
-    LevelPath m_way;                                 // +0x3C, there; of one line
+    FoundWay m_way;                                  // +0x3C, there; of one line
     float m_speed = 0;                               // +0xF8C, now
     float m_change_a_second = 0;                     // +0xF90, of that
     Vector2 m_goal{0, 0};                            // +0xF94

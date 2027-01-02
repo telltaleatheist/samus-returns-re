@@ -2,7 +2,7 @@
 
 The ten small Metroids before the Queen, `Larva_001` to `Larva_010` in `s100_area10` ([area10.md](area10.md)). Players call them larvae, and so does the code. `src/game/world/larva_ai.h` has the AI and the life part, `src/game/behavior/larva_behaviors.h` the nodes of the tree. How it flies is in [ai.md](ai.md), "Steering".
 
-`larvae` compares it with the original by drawn requests, and `held_player` what the game keeps of Samus meanwhile. `larvae_in_play` is the game itself, from the scene to the broken valve and what comes after it; `drained_in_play` has two of them take hold of her. Both run at three different moments.
+`larvae` compares it with the original by drawn requests, and `held_player` what the game keeps of Samus meanwhile. `closing_ways_larva` closes polygons on its way meanwhile. `larvae_in_play` is the game itself, from the scene to the broken valve and what comes after it; `drained_in_play` has two of them take hold of her. Both run at three different moments.
 
 ## The scene
 
@@ -15,7 +15,7 @@ Its tree has two questions before that (`CCanMetroidAttackCondition`, 0x296680):
 Then `CFollowTargetAction` (0x285B9C) follows her until something ends it:
 
 - **Where to:** to a joint of her model, a little above it, or above her place when her model has none of that name. When that lies in rock, to her place.
-- **The way** goes around walls ([ways.md](ways.md)). It is looked for anew when she comes into another polygon of the level, when the Metroid is in the same one as she, and at the end of a way.
+- **The way** goes around walls ([ways.md](ways.md)). It is looked for anew when she comes into another polygon of the level, when the Metroid is in the same one as she, at the end of a way, and once a block has come back on it.
 - **It gets faster.** Once it has followed her for longer than its settings say (`fTimeToImproveWhenInFrustum`), each second adds 0.06 to how fast it is, times its settings' speed, and 0.58 to how fast it turns. Time out of the picture for longer than 1.5 seconds doesn't count. As it loses her it begins from the start.
 - **It turns with "runinit"**, and flies straight on with "run".
 
