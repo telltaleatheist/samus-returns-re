@@ -121,7 +121,7 @@ bool CChaseTargetAction::jumps_over(const CAIComponent& ai, const CEntity& targe
     if (!hers || !hers->in_air) return false;
     const auto* const own = m_entity->way(Way::kMovement);
     const auto* const its = own ? dynamic_cast<const CCharacterMovement*>(own) : nullptr;
-    const float mine = its ? half_width(*m_entity) : 0, half = mine > 0 ? canonical(mine + half_width(target)) : 0;
+    const float mine = its ? half_width(*m_entity) : 0, other = half_width(target), half = mine > 0 && other > 0 ? canonical(mine + other) : 0;
     const Vector2 there = plane::xy(target.place.place());
     for (uint32_t i = 0; i < ai.m_path.lines(); ++i) {
         const GroundPath::Line line = ai.m_path.line(i);
@@ -298,7 +298,7 @@ BehaviorStatus CGammaFleeAction::run(float) {
     }
     if (m_does != Does::kGoesBack) return BehaviorStatus::kRunning;
     if (navigation && target_of(*m_entity) && m_entity->way(Way::kAnimation)) {
-        NavigationOrder order = to_stand(1.0f);
+        NavigationOrder order = to_stand(0);
         order.look = Vector3{-m_way.x, -m_way.y, -m_way.z};
         order.place = m_entity->place.place();
         navigation->order(order, true);

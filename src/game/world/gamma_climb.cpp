@@ -85,9 +85,10 @@ bool meets(const Vector3& from, const Vector2& to, NearestTouch& nearest) {
     return g_level_shapes->m_space.test_line(kLayers, {start, to, plane::minus(to, start)}, &nearest) && nearest.m_touch.m_collider.get() != nullptr;
 }
 
-// The first wall on its path to that side, or where the path ends at a drop. @ 0x005ADA64
-Found find_wall(const CGammaAIComponent& ai, float side) {
+// The first wall on its path that way, or where the path ends at a drop. @ 0x005ADA64
+Found find_wall(const CGammaAIComponent& ai, const Vector3& way) {
     constexpr float kPast = 10.0f, kHigher = 100.0f, kAhead = 300.0f, kDeep = -500.0f;
+    const float side = way.x;
     Found found;
     const CEntity& own = *ai.entity;
     if (action_has(own, "Climbing") || action_has(own, "Turn") || is_turning(own)) return found;
@@ -119,7 +120,7 @@ Found find_wall(const CGammaAIComponent& ai, float side) {
     }
 
     NearestTouch ahead({end.x, end.y, 0}), below({end.x, end.y, 0});
-    if (meets({end.x, end.y, 0}, {canonical(end.x + canonical(side * kAhead)), end.y}, ahead)) return {Wall::kTooMuch, 0, far(edge_at)};
+    if (meets({end.x, end.y, 0}, {canonical(end.x + canonical(way.x * kAhead)), canonical(end.y + canonical(way.y * kAhead))}, ahead)) return {Wall::kTooMuch, 0, far(edge_at)};
     if (!meets({end.x, end.y, 0}, {end.x, canonical(end.y + kDeep)}, below) || !polygons_of(below.m_touch)) return found;
     const Vector2 down = plane::minus(plane::xy(below.m_touch.m_contact.m_at), end);
     if (const int32_t meters = meters_of(canonical(std::sqrt(canonical(plane::dot(down, down)))))) return {Wall::kDown, meters, far(edge_at)};
@@ -131,7 +132,7 @@ Found find_wall(const CGammaAIComponent& ai, float side) {
 float CGammaAIComponent::free_way(float side) const {
     const auto* const moves = dynamic_cast<const CCharacterMovement*>(entity->way(Way::kMovement));
     const float half = moves ? moves->half_side() : 0, end = path_end(side < 0).value_or(0);
-    const float path = std::fabs(canonical(canonical(side > 0 ? end + half : end - half) - entity->place.place().x)), wall = find_wall(*this, side).distance;
+    const float path = std::fabs(canonical(canonical(side > 0 ? end + half : end - half) - entity->place.place().x)), wall = find_wall(*this, {side, 0, 0}).distance;
     return path >= wall ? wall : path;
 }
 
@@ -141,8 +142,8 @@ CGammaAIComponent::Climb CGammaAIComponent::climb(const Vector3& way, float* off
     if (!entity->way(Way::kAnimation)) return is(Climb::kNothing);
     const Vector3 angles = entity->place.angles(), looks = ahead(angles);
     const float toward = canonical(canonical(canonical(looks.x * way.x) + canonical(looks.y * way.y)) + canonical(looks.z * way.z));
-    if ((angles.y < kTurned && angles.y > -kTurned) || plane::whole(toward) <= kUpright) return is(Climb::kLooksAway);
-    const Found found = find_wall(*this, way.x);
+    if (std::fabs(angles.y) <= kTurned || plane::whole(toward) <= kUpright) return is(Climb::kLooksAway);
+    const Found found = find_wall(*this, way);
     if (found.wall == Wall::kNone) return is(Climb::kNothing);
     if (found.wall != Wall::kDown)
         if (const Climb into = climb_into_valve(off); into != Climb::kNothing) return is(into);
@@ -155,7 +156,7 @@ CGammaAIComponent::Climb CGammaAIComponent::climb(const Vector3& way, float* off
         start_action(*entity, name.c_str());
         return is(Climb::kClimbs);
     }
-    if (from < found.distance) return is(found.wall == Wall::kTooMuch ? Climb::kNotYetAtWall : Climb::kNotYet);
+    if (!(from >= found.distance)) return is(found.wall == Wall::kTooMuch ? Climb::kNotYetAtWall : Climb::kNotYet);
     return is(Climb::kTooNear);
 }
 

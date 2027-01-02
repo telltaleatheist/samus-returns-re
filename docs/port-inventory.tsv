@@ -6804,18 +6804,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027D324	104	28	fields	184	enemies	high	class 0077D09C: fields	src/game/behavior/behaviors.cpp CDoNothingAction::declare	gotos chute_leech_in_play	
 0027D38C	52			184	enemies	high	file 184: between 0027D324 and 0027D3C0	src/game/behavior/behaviors.h	gotos chute_leech_in_play	
 0027D3C0	16			184	enemies	high	class 0077D09C: vtable	src/game/behavior/behaviors.h	gotos chute_leech_in_play	
-0027D3D0	232	12			bosses	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::begin		
+0027D3D0	232	12			bosses	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::begin	gamma_goes	
 0027D4B8	64		create	414	bosses	high	class 00785228: create	src/game/behavior/gamma_behaviors.h CGammaFleeAction		
-0027D4F8	1288	36		414	bosses	high	file 414: between 0027D4B8 and 0027DCA8	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::flee		
-0027DA00	52			414	bosses	high	file 414: between 0027D4B8 and 0027DCA8	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::run		
+0027D4F8	1288	36		414	bosses	high	file 414: between 0027D4B8 and 0027DCA8	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::flee	gamma_goes	
+0027DA00	52			414	bosses	high	file 414: between 0027D4B8 and 0027DCA8	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::run	gamma_goes	
 0027DA34	8			414	bosses	high	file 414: between 0027D4B8 and 0027DCA8			
 0027DA3C	8			414	bosses	high	file 414: between 0027D4B8 and 0027DCA8	src/game/behavior/gamma_behaviors.h CGammaFleeAction::abort		
-0027DA44	128	4		414	bosses	high	file 414: between 0027D4B8 and 0027DCA8	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::run		
-0027DAC4	248	4		414	bosses	high	file 414: between 0027D4B8 and 0027DCA8	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::run		
-0027DBBC	236	4		414	bosses	high	file 414: between 0027D4B8 and 0027DCA8	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::run		
+0027DA44	128	4		414	bosses	high	file 414: between 0027D4B8 and 0027DCA8	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::run	gamma_goes	
+0027DAC4	248	4		414	bosses	high	file 414: between 0027D4B8 and 0027DCA8	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::run	gamma_goes	
+0027DBBC	236	4		414	bosses	high	file 414: between 0027D4B8 and 0027DCA8	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::run	gamma_goes	
 0027DCA8	4		fields	414	bosses	high	class 00785228: fields	src/game/behavior/gamma_behaviors.h CGammaFleeAction::declare	registrations	
-0027DCAC	48			414	bosses	high	file 414: between 0027DCA8 and 0027DD1C	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::ends		
-0027DCDC	64			414	bosses	high	file 414: between 0027DCA8 and 0027DD1C	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::begin		
+0027DCAC	48			414	bosses	high	file 414: between 0027DCA8 and 0027DD1C	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::ends	gamma_goes	
+0027DCDC	64			414	bosses	high	file 414: between 0027DCA8 and 0027DD1C	src/game/behavior/gamma_behaviors.cpp CGammaFleeAction::begin	gamma_goes	
 0027DD1C	684	40		414	bosses	high	class 00785228: constructor			
 0027DFC8	16			414	bosses	high	class 00785228: vtable			
 0027DFD8	196	12		414	bosses	high	class 00785228: vtable			
@@ -6905,15 +6905,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00281EC0	128	8		214	enemies	high	class 0077E0B0: vtable	src/game/behavior/autoad_behaviors.h CAutoadStalkTarget::~CAutoadStalkTarget	autoad autoad_in_play	
 00281F40	164	16	create	187	enemies	high	class 0077D240: create	src/game/behavior/gamma_behaviors.h CChaseTargetAction		
 00281FE4	4			187	enemies	high	file 187: between 00281F40 and 00282984			00281FE8
-00281FE8	2448	48		187	enemies	high	file 187: between 00281F40 and 00282984	src/game/behavior/gamma_behaviors.cpp CChaseTargetAction::run		
+00281FE8	2448	48		187	enemies	high	file 187: between 00281F40 and 00282984	src/game/behavior/gamma_behaviors.cpp CChaseTargetAction::run	gamma_goes	
 00282978	4			187	enemies	high	file 187: between 00281F40 and 00282984			0028297C
 0028297C	8			187	enemies	high	file 187: between 00281F40 and 00282984	src/game/behavior/gamma_behaviors.h CChaseTargetAction::abort		
 00282984	504	316	fields	187	enemies	high	class 0077D240: fields	src/game/behavior/gamma_behaviors.cpp CChaseTargetAction::declare	registrations	
-00282B7C	252	4		187	enemies	high	file 187: between 00282984 and 00282D9C	src/game/behavior/gamma_behaviors.cpp CChaseTargetAction::find_distances		
+00282B7C	252	4		187	enemies	high	file 187: between 00282984 and 00282D9C	src/game/behavior/gamma_behaviors.cpp CChaseTargetAction::find_distances	gamma_goes	
 00282C78	4			187	enemies	high	file 187: between 00282984 and 00282D9C			00282C7C
-00282C7C	180	8		187	enemies	high	file 187: between 00282984 and 00282D9C	src/game/behavior/gamma_behaviors.cpp CChaseTargetAction::ends		
+00282C7C	180	8		187	enemies	high	file 187: between 00282984 and 00282D9C	src/game/behavior/gamma_behaviors.cpp CChaseTargetAction::ends	gamma_goes	
 00282D30	4			187	enemies	high	file 187: between 00282984 and 00282D9C			00282D34
-00282D34	104	4		187	enemies	high	file 187: between 00282984 and 00282D9C	src/game/behavior/gamma_behaviors.cpp CChaseTargetAction::begin		
+00282D34	104	4		187	enemies	high	file 187: between 00282984 and 00282D9C	src/game/behavior/gamma_behaviors.cpp CChaseTargetAction::begin	gamma_goes	
 00282D9C	116	16		187	enemies	high	class 0077D240: constructor			
 00282E10	16			187	enemies	high	class 0077D240: vtable			
 00282E20	84	8	create	174	enemies	high	class 0077CB24: create	src/game/behavior/value_behaviors.h CDebugAttackAction		
@@ -7189,7 +7189,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028F0DC	40	8		236	enemies	high	class 0077EC94: sets its vtable			
 0028F104	36	4		236	enemies	high	class 0077EC94: vtable			
 0028F128	64	4	create	413	bosses	high	class 0078519C: create	src/game/behavior/gamma_behaviors.h CGammaChaseTargetAction		
-0028F168	848	20		413	bosses	high	file 413: between 0028F128 and 0028F4BC	src/game/behavior/gamma_behaviors.cpp CGammaChaseTargetAction::run		
+0028F168	848	20		413	bosses	high	file 413: between 0028F128 and 0028F4BC	src/game/behavior/gamma_behaviors.cpp CGammaChaseTargetAction::run	gamma_goes	
 0028F4B8	4			413	bosses	high	file 413: between 0028F128 and 0028F4BC			
 0028F4BC	4		fields	413	bosses	high	class 0078519C: fields	src/game/behavior/gamma_behaviors.h CGammaChaseTargetAction::declare	registrations	
 0028F4C0	4			413	bosses	high	file 413: between 0028F4BC and 0028F4C8			
@@ -9520,7 +9520,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00310CCC	852	16		422	bosses	high	file 422: reads its variable 0072C694	src/game/world/gamma_valve.cpp CGammaAIComponent::choose_valve	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 00311020	72	4		422	bosses	high	file 422: between 00310CCC and 00311130	src/game/world/gamma_ai.h CGammaAIComponent::may_attack	gamma_attacks	
 00311068	180	16		422	bosses	high	file 422: between 00310CCC and 00311130	src/game/world/gamma_ai.cpp CGammaAIComponent::block_was_uncovered	gamma_ai gamma_in_lava_lair gamma_in_its_lair	
-0031111C	20			422	bosses	high	file 422: between 00310CCC and 00311130	src/game/world/gamma_climb.cpp CGammaAIComponent::climb	gamma_grip_in_play	
+0031111C	20			422	bosses	high	file 422: between 00310CCC and 00311130	src/game/world/gamma_climb.cpp CGammaAIComponent::climb	gamma_grip_in_play gamma_goes	
 00311130	1252	88		422	bosses	high	file 422: reads its variable 0072C6CC	src/game/world/gamma_valve.cpp CGammaAIComponent::climb_into_valve	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 00311614	736	44		422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::renew	gamma_in_play gamma_state	
 003118F4	56	4		422	bosses	high	file 422: between 00311614 and 0031192C	src/game/world/gamma_valve.cpp CGammaAIComponent::most_life	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
@@ -9537,7 +9537,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00312BE8	596			422	bosses	high	file 422: between 00312470 and 00312E3C	src/game/world/gamma_ai.cpp CGammaAIComponent::order_attacks	gamma_attacks gamma_attacks_in_play	
 00312E3C	684	24		422	bosses	high	file 422: reads its variable 0072C690	src/game/world/gamma_valve.cpp CGammaAIComponent::step_wants_valve	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 003130E8	60	8		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::movement_changed	gamma_state	
-00313124	836	60		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_climb.cpp CGammaAIComponent::climb	gamma_grip_in_play	
+00313124	836	60		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_climb.cpp CGammaAIComponent::climb	gamma_grip_in_play gamma_goes	
 00313468	328	12		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/alpha_ai.cpp HitSpeed::step	gamma_ai	
 003135B0	484	20		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_until_flight	gamma_ai gamma_state	
 00313794	360	12		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_until_takeoff	gamma_ai gamma_state	
@@ -18288,7 +18288,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A0AB8	20				unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::paths_of_preset	ai	
 005A0ACC	8				enemies	weak	related code 1.00, strength 1.0: neighbors	src/game/world/component.h CComponent::goes_by_motion_speed	enemy_movement	
 005A0AD4	3020	32			enemies	likely	related code 1.00, strength 2.1: callers, neighbors	src/game/world/ground_path.cpp find_ground_path	ways ways_real	
-005A16A0	116	4			unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::past_path	ground_steps	
+005A16A0	116	4			unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::past_path	ground_steps gamma_goes	
 005A1714	956	20			enemies	weak	related code 1.00, strength 1.3: neighbors, callees	src/game/world/ai_component.cpp CAIComponent::path_distance_to	crawl moheek_ram glowfly	
 005A1AD0	12				enemies	weak	related code 1.00, strength 1.3: neighbors	src/game/world/ai_component.h CAIComponent::speed_factor		
 005A1ADC	32	4			enemies	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/world/autoad_ai.cpp CAutoadShockwaveAttack::may_be_chosen	autoad autoad_in_play autoad_black_in_play	
@@ -18298,7 +18298,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A23B8	144	4			enemies	weak	related code 1.00, strength 1.2: neighbors	src/game/world/ai_component.cpp CAIComponent::path_distance	crawl	
 005A2448	1832	64		900	enemies	high	file 900: reads its variable 0075CA5C	src/game/world/ai_component.cpp CAIComponent::may_follow	ridley_strikes ridley_strikes_in_play	
 005A2B70	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.h CAIComponent::may_be_held		
-005A2B78	112	4		900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/enemy_movement.cpp CEnemyMovement::past_path	ground_steps	
+005A2B78	112	4		900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/enemy_movement.cpp CEnemyMovement::past_path	ground_steps gamma_goes	
 005A2BE8	1108	16		900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ground_path.cpp GroundPath::along	crawl moheek_ram	
 005A303C	20			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.cpp CAIComponent::find_path_along_ground	ground_walk	
 005A3050	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.h CAIComponent::may_hurt		
@@ -18823,7 +18823,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AD998	12	4	returns constant	907	engine	high	class 0079AA48: vtable			
 005AD9A4	164				bosses	weak	related code 0.70, strength 2.3: callers, neighbors	src/game/world/gamma_valve.cpp CGammaAIComponent::reaches	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 005ADA48	28				bosses	weak	related code 0.67, strength 1.0: neighbors	src/game/world/gamma_ai.h CGammaAIComponent::may_change_path	gamma_state	
-005ADA64	3320	68		422	bosses	high	file 422: reads its variable 00785828	src/game/world/gamma_climb.cpp find_wall	gamma_climb	
+005ADA64	3320	68		422	bosses	high	file 422: reads its variable 00785828	src/game/world/gamma_climb.cpp find_wall	gamma_climb gamma_goes	
 005AE75C	44			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.cpp CGammaAIComponent::goes_by_motion_speed	gamma_ai gamma_in_play	
 005AE788	24			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.h CGammaAIComponent::speed_factor		
 005AE7A0	8			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.h CGammaAIComponent::may_be_held		
