@@ -6,7 +6,7 @@
     python3 tools/find_misses.py --root DIR                               the sources and the inventory of another checkout
     python3 tools/find_misses.py --judge WORD [KEY ...]                   keep rows as judged, all new ones without a key
 
-Five nets (docs/unported.md, "How misses are found by machine"): tables, deeds, addresses, names and lengths. A row is no
+Six nets (docs/unported.md, "How misses are found by machine"): tables, deeds, addresses, names, lengths and stored. A row is no
 proof of a miss, and none no proof that all is there: it says what to read. tools/judged_misses.tsv has the rows that were
 judged, as addresses and a word. --judge also drops the ones that don't turn up any more, so that they are named if they
 come back.
@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parents[1]
 JUDGED = HERE / "tools/judged_misses.tsv"
 CLASSES = HERE / "analysis-output/reflection/classes.tsv"
 BASE, TEXT_END = 0x100000, 0x6C4848
-NETS = ("tables", "deeds", "addresses", "names", "lengths")
+NETS = ("tables", "deeds", "addresses", "names", "lengths", "stored")
 LIBRARIES = ("sdk", "crt")
 WORD = 0xFFFFFFFF
 
@@ -367,6 +367,28 @@ def lengths(original, ours):
         makes = any(ours.definitions[i].name.lstrip("~") == ours.definitions[i].of for i in them)
         if re.fullmatch(r"\{\};?|\{return[\w:.*&]*;\}", body) and not makes: rows.append((f"{a:08X}", f"{size} bytes, ours is empty or a value: {where(original, a)}"))
         elif size >= 150 and len(body) < .12 * size: rows.append((f"{a:08X}", f"{size} bytes, ours has {len(body)} letters: {where(original, a)}"))
+    return count, rows
+
+
+def stored(original, ours):
+    """Functions that the game only keeps, to call them later: one that hears of something, a step of a state."""
+    kept = collections.defaultdict(list)              # function -> who keeps it: a function, or the place of a pair in the data
+    for i, a in enumerate(original.words):
+        at = BASE + 4 * i
+        if a not in original.functions: continue
+        if at >= TEXT_END:                            # {function, 0}; in a class's table the next one is a function, too
+            if not original.word(at + 4) and original.word(at - 4) not in original.functions: kept[a].append(at)
+            continue
+        by = original.starts[bisect.bisect_right(original.starts, at) - 1]
+        if by != a and original.functions[by]["kind"] not in ("fields", "create") and original.functions[by]["subsystem"] not in LIBRARIES: kept[a].append(by)
+    count, rows = 0, []
+    for a in sorted(kept):
+        its = original.functions[a]
+        if its["subsystem"] in (*LIBRARIES, "lua") or its["kind"] in ("fields", "create") or original.own_size(a) < 12: continue
+        count += 1
+        if original.ported(a): continue
+        does = [f"0x{to:X}" + (f" ({where(original, to)})" if original.ported(to) else "") for to in dict.fromkeys(original.calls[a]) if original.functions[to]["subsystem"] not in LIBRARIES]
+        rows.append((f"{a:08X}", f"{original.own_size(a)} bytes, kept by {', '.join(f'0x{by:X}' for by in dict.fromkeys(kept[a]))[:60]}; calls {', '.join(does)[:160] or 'nothing by its name'}"))
     return count, rows
 
 

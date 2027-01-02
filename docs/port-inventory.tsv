@@ -11262,7 +11262,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038CB7C	4			136	world	high	class 0077B47C: vtable			
 0038CB80	40			136	world	high	file 136: between 0038CB7C and 0038CBA8	src/game/world/dna_movement.cpp CADNMovementComponent::go	dna alpha_dies	
 0038CBA8	676	40		136	world	high	file 136: reads its variable 0077B4F4	src/game/world/dna_movement.cpp CADNMovementComponent::fly	dna alpha_dies	
-0038CE4C	156	8		136	world	high	file 136: between 0038CBA8 and 0038CEE8			
+0038CE4C	156	8		136	world	high	file 136: between 0038CBA8 and 0038CEE8	src/game/world/dna_movement.cpp CADNMovementComponent::go	dna	
 0038CEE8	24	4		136	world	high	class 0077B47C: vtable	src/game/world/dna_movement.cpp CADNMovementComponent::begin_play	alpha_dies	
 0038CF00	64	8		136	world	high	class 0077B47C: vtable	src/game/world/dna_movement.cpp CADNMovementComponent::turned_on	alpha_dies	
 0038CF40	4			136	world	high	class 0077B47C: vtable			
