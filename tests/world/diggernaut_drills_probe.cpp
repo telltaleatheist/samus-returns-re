@@ -5,6 +5,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "crt/arm_float.h"
@@ -188,6 +189,14 @@ int main() {
             const ShockWave so = now->strikes.wave();
             for (int i = 0; i < 2; ++i)
                 std::printf("wave '%s' '%s' %d %x %x %x %x %x %x %x\n", so.m_actor.c_str(), so.m_hit.m_damage_name.c_str(), so.m_on_floor, bits(so.m_hit.m_damage), so.m_side, bits(so.m_most), bits(so.m_wide), bits(so.m_tilt), bits(so.m_seconds), bits(so.m_stays));
+        } else if (what == "struck") {
+            const uint32_t shows = words.next();
+            auto* its = shows ? new CEntity : nullptr;                       // it stays to the end
+            now->strikes.m_shows = EntityHandle(its);
+            if (shows == 1) delete std::exchange(its, nullptr);
+            now->strikes.ends();
+            if (its && its->is_going) std::puts("goes");
+            std::printf("keeps %d\n", now->strikes.m_shows.get() != nullptr);
         } else if (what == "done") {
             g_game->m_game_time = words.real();
             now->ai.remember(*now->attack(words.next()));

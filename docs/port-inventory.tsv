@@ -13534,7 +13534,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00417860	12			467	bosses	high	file 467: between 004175FC and 00417980			
 0041786C	156	8		467	bosses	high	file 467: between 004175FC and 00417980	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::end_sound	diggernaut_chase diggernaut_chase_in_play	
 00417908	120	56		467	bosses	high	file 467: between 004175FC and 00417980	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::go_on		
-00417980	108			467	bosses	high	class 007870E8: vtable	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::renew	diggernaut_chase_in_play	
+00417980	108			467	bosses	high	class 007870E8: vtable	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::renew	diggernaut_chase_in_play diggernaut_chase	
 004179EC	548	36		467	bosses	high	file 467: reads its variable 007313C4	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::update_sound	diggernaut_chase diggernaut_chase_in_play	
 00417C10	456	160	fields	467	bosses	high	class 007870E8: fields	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::declare	registrations	
 00417DD8	1988	32		467	bosses	high	file 467: reads its variable 007313BC	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::dig	diggernaut_chase diggernaut_chase_in_play	
@@ -14719,8 +14719,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00442948	80	4	create	477	bosses	high	class 007876D0: create	src/game/world/diggernaut_drills.h CManicMinerBotCrushingDrillsAttack	diggernaut_drills_in_play	
 00442998	4		fields	477	bosses	high	class 007876D0: fields	src/game/world/diggernaut_drills.h CManicMinerBotCrushingDrillsAttack::declare	registrations	
 0044299C	312	32		477	bosses	high	class 007876D0: vtable	src/game/world/diggernaut_drills.cpp CManicMinerBotCrushingDrillsAttack::event_148	diggernaut_drills diggernaut_drills_in_play	
-00442AD4	88			477	bosses	high	class 007876D0: vtable	src/game/world/diggernaut_drills.cpp CManicMinerBotCrushingDrillsAttack::ends	diggernaut_drills_in_play	
-00442B2C	388	16		477	bosses	high	class 007876D0: vtable	src/game/world/diggernaut_drills.cpp CManicMinerBotCrushingDrillsAttack::begins	diggernaut_drills_in_play	
+00442AD4	88			477	bosses	high	class 007876D0: vtable	src/game/world/diggernaut_drills.cpp CManicMinerBotCrushingDrillsAttack::ends	diggernaut_drills_in_play diggernaut_drills	
+00442B2C	388	16		477	bosses	high	class 007876D0: vtable	src/game/world/diggernaut_drills.cpp CManicMinerBotCrushingDrillsAttack::begins	diggernaut_drills_in_play diggernaut_drills	
 00442CB0	56			477	bosses	high	class 007876D0: vtable	src/game/world/diggernaut_drills.cpp CManicMinerBotCrushingDrillsAttack::take_settings	diggernaut_drills diggernaut_drills_in_play	
 00442CE8	44	4		477	bosses	high	class 007876D0: sets its vtable	src/game/world/diggernaut_drills.h CManicMinerBotCrushingDrillsAttack	diggernaut_drills_in_play	
 00442D14	80	4		477	bosses	high	class 007876D0: vtable	src/game/world/diggernaut_drills.h CManicMinerBotCrushingDrillsAttack	diggernaut_drills_in_play	

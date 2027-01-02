@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What the Diggernaut attacks with and in which order, ours (src/game/world/diggernaut_drills.h, diggernaut_ai.h) against the original's: the list of its nine attacks with their presets (0x43FA74), with which action the whipping and the
 turning of its drills and its turning lasers begin (0x5CBEC8, 0x5CBE3C, 0x5CBD90) and the rocks (0x5CBC94) out of what plays and by the side she is on, what they do as they begin and end (0x4435A4, 0x443548, 0x442FB0, 0x442F54), what follows each time an action of theirs has ended (0x443320,
-0x442E1C) with the attack that they go over into (0x3DAFF0, 0x325124, 0x3D94F4), the waves of the drills in the floor (0x44299C), and in which order all are tried (0x3DBFD4, 0x5A1DA8). Of its
+0x442E1C) with the attack that they go over into (0x3DAFF0, 0x325124, 0x3D94F4), the waves of the drills in the floor (0x44299C) and that what shows them goes with the attack (0x442AD4), and in which order all are tried (0x3DBFD4, 0x5A1DA8). Of its
 lasers, the vortex and the rocks only the settings are compared here (`diggernaut_lasers`, `diggernaut_vortex` and `diggernaut_rocks` have the rest).
 
 Stood in for: as in `diggernaut_ai`, and what plays (0x5B3498), who is told of an action's end (0x3519B4) and no longer (0x353148), the start and the end of an attack by its part (0x2E674C, 0x326660), who may attack (0x5E19D4), where a joint
@@ -50,7 +50,7 @@ def sends():
 
 
 STANDS = {0x1E1FF8: plays, 0x5B3498: lambda: now["own"].plays, 0x3519B4: lambda: out.append("listens") or 0, 0x353148: lambda: out.append("no longer") or 0, MAY: lambda: int(guest.arg(0) in now["who"]), ENDS: lambda: out.append("ends") or 0,
-          STARTS: attacks, MAY_START: lambda: 1, 0x1BD000: lambda: 0, 0x36F4A0: sends, 0x1C8540: lambda: 0, 0x19E80C: lambda: now["target"]}
+          STARTS: attacks, MAY_START: lambda: 1, 0x1BD000: lambda: 0, 0x36F4A0: sends, 0x1C8540: lambda: 0, 0x19E80C: lambda: now["target"], 0x1D71EC: lambda: out.append("goes") or 0}
 for each, its in STANDS.items():
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
@@ -153,6 +153,12 @@ class Original(diggernaut_ai.Original):
             guest.put(self.entity + 0x160, self.model)
             guest.call(0x44299C, a + ATTACKS[2][1])
             guest.put(self.entity + 0x160, 0)
+        elif what == "struck":
+            guest.put(ref := room(0xC), 0, 1000, self.other if given[0] == 2 else 0)
+            guest.put(a + ATTACKS[2][1] + 0x14, ref if given[0] else 0)
+            guest.call(0x442AD4, a + ATTACKS[2][1])
+            kept = word(a + ATTACKS[2][1] + 0x14)
+            out.append(f"keeps {int(kept != 0 and word(kept + 8) != 0)}")
         elif what == "done":
             guest.put(guest.GAME + 0x1860, given[0])
             guest.call(0x25794C, a, a + ATTACKS[given[1]][1], 1)
@@ -196,6 +202,8 @@ def requests(rng):
                *(chance() for _ in range(12)))
     for _ in range(5):
         yield "strikes", bits(rng.uniform(1, 200))
+        for shows in range(3):                       # nothing, something gone since, something
+            yield "struck", shows
 
 
 def main():

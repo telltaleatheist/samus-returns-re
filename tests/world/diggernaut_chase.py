@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """The machine that chases Samus in Area 4, ours (src/game/world/diggernaut_chase.h) against the original's: how it begins with the level (0x419480) or by a script (0x416CFC, 0x416DA4), its step (0x4193A8) with
 how fast time goes for it (0x5C5668), its way and the end of a stage (0x41859C, 0x418B74, 0x41745C), the camera's ends (0x4186C0), the camera and the music of the chase (0x418A48), its sound (0x4179EC,
-0x41786C), what its drill meets (0x417DD8, 0x416AF4, 0x419188) with the angles that she is turned to (0x418CB4), where the rock breaks (0x4175FC), and that she is dead or safe (0x4175DC, 0x418B40). Places, tunable
+0x41786C), what its drill meets (0x417DD8, 0x416AF4, 0x419188) with the angles that she is turned to (0x418CB4), where the rock breaks (0x4175FC), and that she is dead or safe (0x4175DC, 0x418B40), and that it is made anew (0x417980). Places, tunable
 numbers and what stands around are drawn; after each request all that the machine keeps is compared, with the camera's ends and each effect.
 
 Stood in for: classes (0x1EB828), who plays (0x1A5654, 0x1D8124), actions, how far they go and their time (0x1E1FF8, 0x1BBCD4, 0x5B3938, 0x5B3584), what the drill touches (0x1BD84C), blocks (0x5B4B04, 0x15D7AC), her
 life, the level's landmarks and cameras (0x59D3D8, 0x1801E8, 0x162564), the music (0x26DAE0, 0x57A988), the blackboard (0x1C5428 and its streams), the checkpoint (0x1802E0), the level's script (0x18406C), the
-effects, sounds (sounds_noted.py), and what every movement does in a step (0x345E24, 0x344458). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+effects, sounds (sounds_noted.py), and what every movement does in a step (0x345E24, 0x344458) and when it is made anew (0x3445B8). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
 import os
@@ -173,7 +173,7 @@ STANDS = {0x1EB828: lambda: int(now["classes"].get(guest.arg(0)) == guest.arg(1)
           0x59D3D8: lambda: now["points"].get(guest.text_at(guest.arg(1)).decode(), 0), 0x1801E8: lambda: now["cameras"].get(guest.text_at(guest.arg(1)).decode(), 0), 0x162564: shows_camera,
           0x1802CC: lambda: now["camera"], 0x18267C: lambda: now["follows"] if guest.arg(1) == guest.name(b"METROID") else 0, 0x26DAE0: lambda: 0,
           0x57A988: lambda: say(f"music {guest.arg(1)} {uc.reg_read(S0 + 1):x}"), 0x1C5428: section, 0x1D1240: seek, 0x1D1230: value, 0x1D1378: keeps, 0x1D42CC: lambda: 0, 0x1D9F34: lambda: guest.new_name(guest.arg(0), b"a"),
-          0x18406C: lambda: say(f"stage {guest.arg(2)} is over {guest.arg(3)}"), 0x344458: lambda: 0, 0x1D6480: lambda: say(f"shown {guest.arg(1)}"), 0x1D73E0: put_at,
+          0x18406C: lambda: say(f"stage {guest.arg(2)} is over {guest.arg(3)}"), 0x344458: lambda: 0, 0x3445B8: lambda: 0, 0x1D6480: lambda: say(f"shown {guest.arg(1)}"), 0x1D73E0: put_at,
           0x1D7200: lambda: guest.put(guest.arg(0) + 0xA4, *guest.words(guest.arg(1), 3)) or 0, 0x1D0E40: begins_stage, 0x19DEA4: lambda: now["drill"] if guest.said(guest.arg(1)) == "Drill" else now["for her"],
           0x1A3BEC: lambda: guest.ALLOCATOR, 0x142AA4: lambda: now["effects"].pop(guest.arg(1)) and 0, 0x2FE4A0: lambda: 0, 0x541FE4: lambda: 0, 0x20EE90: lambda: 0,
           HIT: hit, PUT: lambda: of_effect("at", guest.words(guest.arg(1), 3)), TURN: lambda: 0, SCALE: lambda: 0, ON: lambda: of_effect("on", guest.arg(1)), EMIT: lambda: of_effect("emits", guest.arg(1)),
@@ -283,6 +283,8 @@ class Original:
             guest.put(self.entity + 0xA4, *angles)
             uc.reg_write(S0, delta)
             guest.call(0x418B74, part)
+        elif what == "renew":
+            guest.call(0x417980, part)
         elif what == "away":
             guest.call(0x41745C, part)
         elif what == "step":
@@ -326,12 +328,12 @@ def touch(rng, drill_y, half, whose):
 def requests(rng):
     yield "begin", rng.choice((0, 0, 1, 1, 2)), rng.choice((0, 0, 1, 2, 3, 4, 5)), 1
     for _ in range(60):
-        what = rng.choice(("step",) * 24 + ("goes",) * 3 + ("script", "script", "begin", "safe", "dead"))
+        what = rng.choice(("step",) * 24 + ("goes",) * 3 + ("script", "script", "begin", "safe", "dead", "renew", "renew"))
         if what == "begin":
             yield what, rng.choice((0, 0, 1, 2)), rng.choice((0, 1, 2, 3, 4, 5)), rng.randrange(2)
         elif what == "script":
             yield what, bits(rng.choice((0, 1, 2, 2, 3, -1, 1.7))), rng.randrange(2), rng.randrange(2)
-        elif what in ("safe", "dead"):
+        elif what in ("safe", "dead", "renew"):
             yield (what,)
         elif what == "goes":
             yield what, bits(1 / 30), *(bits(rng.choice((0, 0, rng.uniform(-3, 3)))) for _ in range(3)), *(bits(rng.uniform(-60, 60)) for _ in range(3))
@@ -374,12 +376,13 @@ def main():
                 a, b = set(wanted) - set(got), set(got) - set(wanted)
                 raise SystemExit(f"request {count}: {line}\n  original " + "\n           ".join(sorted(a)) + "\n  ours     " + "\n           ".join(sorted(b)))
             found.update(" ".join(each.split()[:2 if each.startswith(("stage", "camera", "music")) else 1]) for each in wanted if not each.startswith("="))
+            found["anew"] += line[0] == "renew"
             found["spans"] += any(each.startswith("=spans ") for each in wanted)
             found["two spans"] += any(each.startswith("=spans ") and len(each.split()) > 3 for each in wanted)
             if not now["effects"]:                                                           # it is over with it
                 break
             found["over alive"] += any(each.startswith("stage") and each.endswith("1") for each in wanted)
-    for case in ("spans", "two spans", "over alive", "hit", "broken", "keeps", "shown", "goes", "sound", "stops", "camera CAM_ManicMinerBotRun", "camera CAM_Default", "music 3", "music 1", "stage 0", "stage 1", "stage 2"):
+    for case in ("anew", "spans", "two spans", "over alive", "hit", "broken", "keeps", "shown", "goes", "sound", "stops", "camera CAM_ManicMinerBotRun", "camera CAM_Default", "music 3", "music 1", "stage 0", "stage 1", "stage 2"):
         if found[case] < 8:
             raise SystemExit(f"hardly any case of {case}: {found[case]}\n{found}")
     print(f"{count} requests alike: " + ", ".join(f"{number} {what}" for what, number in sorted(found.items())))

@@ -215,6 +215,8 @@ int main() {
             entity.place.take_angles({0, 0, 0}), entity.place.take_angles(in.vector());
             goes = in.vector();
             machine->take_step(delta);
+        } else if (what == "renew") {
+            machine->renew();
         } else if (what == "away") {
             machine->put_away();
         } else if (what == "step") {
