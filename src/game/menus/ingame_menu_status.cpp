@@ -303,6 +303,7 @@ void CIngameMenu::choose_item(BigMenuButton& item) {
 // The new item is the one that is chosen, and stays so.
 void CIngameMenu::enter_new_item() {
     m_message.give_item();
+    m_minimap.pause_wave();
     settle_hud();
     show_page(false);
     m_back.turn_on(true);

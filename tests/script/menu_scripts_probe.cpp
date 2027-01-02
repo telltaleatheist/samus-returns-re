@@ -1735,6 +1735,13 @@ int main() {
             ingame_menu(ingame).color_top({std::stof(part[1]), std::stof(part[2]), std::stof(part[3]), std::stof(part[4])});
         } else if (what == "ingame_press") {
             press_ingame(ingame_menu(ingame), part[1]);
+        } else if (what == "ingame_keeps") {
+            CIngameMenu& menu = ingame_menu(ingame);
+            menu.m_kept_input = CIngameMenu::KeptInput(std::stoi(part[1]));
+            g_game->m_mode_is_asked_for = g_game->m_first_fade.m_rectangle->m_is_fading = false;
+            menu.do_kept_input();
+            if (g_game->m_mode_is_asked_for) std::printf("mode %s\n", g_game->m_mode_asked_for.c_str());
+            show_ingame_kept(menu);
         } else if (what == "ingame_from") {
             ingame_menu(ingame).m_state_before = std::stoi(part[1]);
         } else if (what == "ingame_row") {

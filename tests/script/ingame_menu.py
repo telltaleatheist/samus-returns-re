@@ -85,6 +85,13 @@ def press(button):
     kept()
 
 
+def keeps(number):
+    """What was kept while the menu went from one state to the next, by its number, and what is done with it (0x471904)."""
+    put(menu() + 0x14C, number)
+    call(0x471904, menu())
+    kept()
+
+
 def came_from(state):
     put(menu() + 0x138, state)
 
@@ -181,7 +188,7 @@ def steps(count):
 
 
 ms.COMMANDS.update({"ingame": make, "ingame_go": go, "ingame_from": came_from, "ingame_row": row, "ingame_look": look_at, "ingame_tells": tells, "ingame_others": others,
-                    "ingame_kept": kept, "ingame_steps": steps, "ingame_rest": rest, "ingame_top": color_top, "ingame_press": press})
+                    "ingame_kept": kept, "ingame_steps": steps, "ingame_rest": rest, "ingame_top": color_top, "ingame_press": press, "ingame_keeps": keeps})
 
 
 # Each of the HUD's functions is there for scripts, and one that isn't its own isn't.

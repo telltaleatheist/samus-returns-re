@@ -236,6 +236,7 @@ addresses	0011ED78	first
 addresses	001376A0	first
 addresses	0013FAC8	first
 addresses	0016B604	first
+addresses	0018EDC8	read
 addresses	00198CB4	first
 addresses	001B20A4	first
 addresses	001B2250	first
@@ -1759,7 +1760,6 @@ lengths	0044EA68	first
 lengths	004527C4	first
 lengths	004549D4	first
 lengths	0045648C	first
-lengths	0047281C	first
 lengths	00476F9C	first
 lengths	00478E98	first
 lengths	00479E38	first
@@ -1774,7 +1774,6 @@ lengths	0048DFA4	first
 lengths	0048F0B8	first
 lengths	0048F50C	first
 lengths	00492EDC	first
-lengths	004967E4	first
 lengths	0049B198	first
 lengths	0049CA30	first
 lengths	004A32A8	first
@@ -1787,6 +1786,7 @@ lengths	004CE860	first
 lengths	004D71C8	first
 lengths	004DE568	first
 lengths	004E49FC	first
+lengths	004EBDE8	read
 lengths	004EF33C	first
 lengths	00504E6C	first
 lengths	00509054	first

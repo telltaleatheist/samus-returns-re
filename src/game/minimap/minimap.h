@@ -142,6 +142,9 @@ class Minimap {
     // The Scan Pulse's wave: it goes along with her until it is done or broken off.
     void begin_wave();                                         // not within four squares of the map's edge. @ 0x004E802C
     void move_wave(int32_t column, int32_t row);               // she is there now. @ 0x004E9B5C
+    void pause_wave();                                         // the pause menu opens: what was lit is as it will be, or as it was. @ 0x0050867C, and in 0x0049EF60, 0x0047281C, 0x004967E4
+    void resume_wave();                                        // play goes on: it is sent out anew from where she is, with the clock that it had. @ 0x00492E30, 0x004EBDE8
+    void leave_wave() { m_wave_is_on = false, m_kept_wave_clock = -1; }   // it stays where it is. In 0x0049E3F4
     void wave_is_done();                                       // @ 0x004E7EA8
     void end_wave(bool all_lights);                            // @ 0x004EB7FC
     void stop_wave_clock();                                    // @ 0x004ED9F0
@@ -228,6 +231,8 @@ class Minimap {
     std::vector<std::vector<const MinimapSquare*>> m_pool_rows;   // ours alone: what changes at each step. The original has the squares of each level's pools written out
     size_t m_pool_step = 0;                                    // +0x2B8, how many of those are done
     bool m_wave_is_on = false;                                 // +0x2BC
+    float m_kept_wave_clock = -1;                              // the menu's +0x25D0, while it is open
+    bool m_pulse_is_hidden = false;                            // while the pause menu is open
     bool m_shows_pulse = false;                                // +0x1F4, how far the Scan Pulse reaches
     bool m_pulse_stays = false;                                // +0x1F6, there, and not about her
     int32_t m_pulse_column = 0;                                // +0x1F8, where the last wave went out from
@@ -235,6 +240,7 @@ class Minimap {
     float m_pulse_seconds = 0;                                 // +0x200
 
  private:
+    bool can_send_wave() const;                                // not within four squares of the map's edge
     void look_around(const CEntity& player, float seconds, uint32_t level);
     void see_between(int32_t column, int32_t row);
     void see_corner(int32_t column, int32_t row);

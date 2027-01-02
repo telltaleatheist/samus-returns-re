@@ -282,7 +282,7 @@ def harm(least=None, low=None):
     """The HUD's own step, after the two values are set by hand."""
     at = hud()
     if least is not None:
-        put(at + 0x1EC, bits(least))
+        put(at + 0x1EC, bits(float(least)))
         uc.mem_write(at + 0x1F4, bytes([low]))
     if 0x4FC7AC in im.OWN:
         uc.hook_del(im.OWN.pop(0x4FC7AC))
@@ -675,6 +675,12 @@ def commands():
         if line:
             yield from script(30 + i, line)
         yield "hud_harm", *values
+    yield "hud_harm", -1, 0
+    # Low energy, which nothing in the game sets: its light comes and goes, until she isn't low any more or has more than the least. At the edge of it, and with no number, it goes on.
+    yield "hud_life", 64, 99
+    for least, low, count in ((64, 1, 8), (63.9999, 1, 2), (64, 1, 1), (63.99999, 1, 3), (64, 0, 2), (65, 1, 2), ("nan", 1, 9), ("nan", 0, 2), ("inf", 1, 9), (-1, 1, 2)):
+        for _ in range(count):
+            yield "hud_harm", least, low
     yield "hud_harm", -1, 0
     # Hits: one that she reacts to and its whole time, one in the midst of another, a steady harm's every half second, and both kinds after each other.
     for without_reaction, count in (0, 6), (0, 2), (0, 5), (1, 3), (1, 4), (1, 5), (1, 1), (0, 1), (1, 2), (0, 0), (0, 6):

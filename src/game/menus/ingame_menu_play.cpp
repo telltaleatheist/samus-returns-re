@@ -57,6 +57,7 @@ void CIngameMenu::go_on_to_play() {
 
 // From states 1 and 26: the numbers stand still at what they were to count to. Left out: the map and its hints, the numbers that aren't here.
 void CIngameMenu::enter_hud() {
+    m_minimap.m_pulse_is_hidden = false;              // of 0x005089BC
     m_radar.look(false);
     settle_lock();
     if (m_state_before == kResting || m_state_before == kRide) {
@@ -99,6 +100,7 @@ void CIngameMenu::show_hud_again() {
 // Left out: what becomes of the touch that a widget has hold of (0x00449CF8).
 void CIngameMenu::leave_hud() {
     if (m_next_state == kNewAbilityPage || m_next_state == kNewItemPage) m_message.close();
+    if (m_next_state != kPause) m_minimap.leave_wave();
     g_menus->set_focus(this, false);
 }
 

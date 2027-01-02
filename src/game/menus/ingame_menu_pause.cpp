@@ -143,6 +143,7 @@ void CIngameMenu::enter_pause() {
     g_menus->set_focus(this, false);
     if (m_state_before == kPlay) {
         m_chosen_in_pause = kPauseWorldMap;
+        m_minimap.pause_wave();
         if (const StringId* const shown = g_minimap ? g_minimap->area() : nullptr) m_her_map = *shown;
         m_ability = m_item = nullptr;
     }
@@ -165,6 +166,7 @@ void CIngameMenu::enter_pause() {
 // The map may be that of another area, which was chosen on the map of the world.
 void CIngameMenu::show_her_map() {
     if (m_next_state == kPlay && g_minimap && g_minimap->m_shown) g_minimap->show(String(""), GameObject::blackboard_section_of(g_game->m_scenario), {});
+    if (m_next_state == kPlay) m_minimap.resume_wave();
 }
 
 // Left out: what becomes of the touch that a widget has hold of (0x00449CF8).

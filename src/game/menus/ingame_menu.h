@@ -152,6 +152,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     enum KeptInput : int32_t { kKeptNone = 0, kKeptAccept = 1, kKeptBack = 2, kKeptStart = 3, kKeptL = 9, kKeptR = 10, kKeptRight = 17, kKeptLeft = 18,
                                kKeptUp = 19, kKeptDown = 20, kKeptButtonBefore = 26, kKeptNextButton = 27 };
 
+    void do_kept_input();                                 // @ 0x00471904
     BigMenuButton* item_for(KeptInput way) const;         // where the stick leads from the one that is chosen on it; null: nowhere
 
     int32_t m_state = kResting;       // +0x134
@@ -328,7 +329,6 @@ class CIngameMenu : public CDisplayObjectContainer {
     void press_start();                                   // @ 0x00488C34
     void press_side(bool right);                          // L and R. @ 0x00476C08, 0x00476DD4
     bool is_page_of_things() const { return m_state == kAbilitiesPage || m_state == kStatusPage || m_state == kNewAbilityPage || m_state == kNewItemPage; }
-    void do_kept_input();                                 // @ 0x00471904
     void answer_message(bool yes);                        // once the window that asks is there
     void accept_message() { answer_message(true); }       // @ 0x00479B70
     void decline_message() { answer_message(false); }     // @ 0x0044F824

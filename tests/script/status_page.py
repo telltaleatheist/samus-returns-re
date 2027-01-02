@@ -219,6 +219,18 @@ def commands():
     yield from then(4)
     yield "ingame_press", "l"                                # in the midst of a text, whose sound ends
     yield from then(24)
+    # What was kept as either page came (0x471904), by the numbers of the menu's inputs: here the four ways choose among the things.
+    yield from comes(*OWNED)
+    for state in 9, 8:
+        for number in 1, 2, 3, 9, 10, 17, 18, 19, 20, 26, 27:
+            yield "ingame_go", 7, 0, 1, 0
+            yield "ingame_steps", 2
+            yield "ingame_go", state, 1, 1, 0
+            yield "ingame_steps", 2
+            yield "ingame_keeps", 17 if state == 9 else 20
+            yield "ingame_steps", 3
+            yield "ingame_keeps", number
+            yield from then(4)
     # Where the ways lead, for all, none, each two of a kind of set.
     for owned in ((), OWNED, *(tuple(drawn.sample(OWNED, drawn.randrange(1, len(OWNED)))) for _ in range(250))):
         yield from comes(*owned)

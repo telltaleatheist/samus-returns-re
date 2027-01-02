@@ -111,6 +111,7 @@ void CIngameMenu::show_new_item(bool ability) {
 
 // The new ability is the one that is chosen, and stays so.
 void CIngameMenu::enter_new_ability() {
+    m_minimap.pause_wave();
     show_abilities_page();
     m_back.turn_on(true);
     m_map_right_button.turn_on(true);

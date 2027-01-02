@@ -235,6 +235,8 @@ A list has the squares that light up (+0x154), each with its seconds and whether
 - **A pale square lies over those 81** (0x508A5C, 0x508C7C, 0x18F3F0). It goes with her while the pulse charges, and stays about the square where that ended until the blocks are hidden again. It is white and very faint: within 0.3 seconds it comes to 0.085 of full, goes back and forth
   between that and 0.025, and is gone 11.4 seconds after it began.
 - **Broken off** (0x4EB7FC) they are what they were.
+- **While the pause menu is open** nothing lights up (0x49EF60, 0x50867C): the wave's clock is kept, every light ends and the pale square is hidden. As play goes on the wave is sent out anew from where she is, with that clock (0x492E30, 0x4EBDE8). If anything else comes in place of the HUD (0x49E3F4), such as the page of a new item or ability, the wave is over for good, and the squares that it hadn't come to aren't known. Those two pages would keep the clock as well (0x47281C, 0x4967E4), but there is none left to keep.
+- **As another map is shown** (0x150980, 0x150F94) the lights of the one before stay as they are in it: only the wave's clock is its own.
 
 ## What is left
 
@@ -258,7 +260,9 @@ The sign of the ball that Arachnus leaves is chosen when the camera of his death
 - **`minimap_signs`:** about 180 made-up maps with a made-up blackboard and inventory, shown by both, and then all that can happen to their signs: squares seen and updated, doors, covers, items, blocks, seals, pools and the scripts. After each
   every sign, every way and the blackboard are compared. **`minimap_signs_real`:** the same with the nine maps of the player's dump.
 - **`minimap_pool`:** each of the ten pools goes down twice on the maps of the player's dump, step by step, in 2 to 12 seconds, with what she knows of the map made up: which squares have its color after each step, and with each row what every sign shows.
-- **`minimap_wave`:** the Scan Pulse on made-up maps, step by step: what every square's state is, how it lights up, and the pale square's place, size and alpha.
+- **`minimap_wave`:** the Scan Pulse on made-up maps, step by step: what every square's state is, how it lights up, and the pale square's place, size and alpha. It is also paused, and goes on with or without a step of hers between.
+- **`minimap_shown`:** one map put away and another shown, 200 times on made-up groups of maps: what is kept, what is taken back, and what is over by it. Each condition is met both ways often enough or is named with why not.
+- **`pulse_and_pause_in_play`:** in the first level START is pressed in the midst of a Scan Pulse: the squares wait under the menu and go on after it. The pages of a new item and of a new ability end it for good.
 - **`minimap_drawing`**, **`minimap_drawing_real`:** the color and the picture of every square, the color of every way and sign, and where all of them are, on made-up maps and on the nine of the player's dump, in all states; and her mark's color and place
   as time goes. Then the map goes to a seal or after the camera and back, step by step, while she goes on: where it looks, her mark, and the flash with its size, its color and its place, and whether there is one, until it ends; and the same for a husk, with its picture. Where the light over an ability lies is the original's own number. The pictures' sizes are made up; with them the original works out the places itself.
 - **`metroid_finder`:** some 800 made-up maps with their Metroids, arenas and blackboard: which one is found from where she is, what is written, where the mark is and how it flashes step by step, and that it goes with that Metroid and with no other. **`metroid_finder_real`:** the same with the nine maps of the player's dump.

@@ -208,11 +208,15 @@ class Ours:
         return out
 
     def read_maps(self, group):
-        self.say("read", group)
+        return self.ask("read", group)
+
+    def ask(self, *line):
+        """What it says to that, while it is given the files that it opens."""
+        self.say(*line)
         asked, out = [], []
         while (its := self.program.stdout.readline()) != ".\n":
             if not its:
-                raise SystemExit(f"ours came to an end while it read {asked}")
+                raise SystemExit(f"ours came to an end at {line}, while it read {asked}")
             if its.startswith("open "):
                 asked.append(its[5:-1])
                 self.say(files[asked[-1]].hex() or "-" if asked[-1] in files else "none")

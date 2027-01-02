@@ -184,6 +184,26 @@ def commands():
         yield from everything
         yield "hud_play",
         yield "ingame_steps", 30
+    # Each input that the menu keeps, done in each of its states; the numbers between them are for nothing, or for touches, which ours leaves out. And as the menu still goes to that state, where none is done.
+    yield "pause_knows", 1, 1                                # ours forgot it with the restart
+    for state in 2, 7, 3, 19, 20:
+        for number in 0, 1, 2, 3, 9, 10, 17, 18, 19, 20, 21, 24, 26, 27, 30:
+            if state == 7 and number in (1, 9, 10):          # to the pages, which status_page.py and world_map_page.py have
+                continue
+            yield "ingame_go", 2, 0, 1, 0
+            yield "ingame_steps", 2
+            if state != 2:
+                yield "ingame_go", 7, 1, 1, 0
+                yield "ingame_steps", 2
+            if state not in (2, 7):
+                yield "ingame_go", state, 1, 1, 0
+                yield "ingame_steps", 2
+            if state == 3 and number == 1:                   # the first is the page for the controls, which ours has its own of
+                yield "ingame_row", 1, 1, 0, 1
+            yield "ingame_keeps", number
+            yield "ingame_steps", 3
+            yield "ingame_keeps", number
+            yield "ingame_steps", 24
 
 
 if __name__ == "__main__":

@@ -198,7 +198,7 @@ void CHUD::step_harm(float) {
 
 // Not known to happen in the game; preserved. The light pulses.
 void CHUD::step_low_energy() {
-    if (!m_energy_is_low || !(m_energy - kNear <= m_least_energy)) return choose_harm();
+    if (!m_energy_is_low || m_energy - kNear > m_least_energy) return choose_harm();
     CDisplayObject* const light = harm_light(this);
     if (!light || light->is_fading()) return;
     paint(light, {0.6f, 0.2f, 0.2f, 1});

@@ -207,6 +207,54 @@ int main() {
             map.m_last = nullptr, map.m_last_column = map.m_last_row = Minimap::kNowhere;
             map.m_jumps = map.m_follows_camera = map.m_is_locked = map.m_stays_there = map.m_shows_square = false, map.m_moves_for = map.m_moves_by = 0;
             map.m_mark_column = map.m_mark_row = Minimap::kNowhere, map.m_flashes_for = -1, map.m_flashing = nullptr, map.m_flash_ends = map.m_flash_is_seal = false, sounds = 0;
+        } else if (what == "shown") {                        // which map is shown, of which group
+            const std::string which = words.text();
+            if (which == "begin") {
+                g_game->m_board.clear();
+                map.m_maps.clear(), map.m_shown = nullptr, map.m_group = String("");
+                map.m_pool_rows.clear(), map.m_pool_step = 0;
+            } else if (which == "set") {
+                MinimapScenario& its = map.m_maps.at(words.next());
+                set_states(its, bytes_of(words.text()));
+                const std::vector<uint8_t> pins = bytes_of(words.text());
+                for (size_t i = 0; i < 10; ++i) its.m_pin_columns[i] = pins[i], its.m_pin_rows[i] = pins[10 + i], its.m_pin_kinds[i] = pins[20 + i];
+                its.m_cells_changed = words.next(), its.m_pins_changed = words.next();
+                its.m_lit.clear();
+                for (MinimapCell& each : its.m_cells)
+                    if (each.m_state >= 4) its.light(each, 0.25f, false);
+            } else if (which == "board") {
+                const uint32_t section = map.m_maps.at(words.next()).m_data.m_name.hash();
+                const std::string name = words.text();
+                g_game->m_board.set(section, StringId(name.c_str()), bytes_of(words.text()));
+            } else if (which == "unknown") {
+                const MinimapData& its = map.m_maps.at(words.next()).m_data;
+                g_game->m_board.set(its.m_name.hash(), StringId((std::string(its.m_levels[0].c_str()) + "_discovered").c_str()), false);
+            } else if (which == "now") {
+                map.m_is_locked = words.next(), map.m_wave_is_on = words.next(), map.m_shows_pulse = words.next();
+                map.m_flashes_for = words.real(), map.m_flash_ends = words.next(), map.m_mark_flashes_for = words.real(), map.m_mark_ends = words.next();
+            } else if (which == "find") {
+                const MinimapScenario* const its = map.find(StringId(words.text().c_str()));
+                std::printf("found %d\n", its ? static_cast<int>(its - map.m_maps.data()) : -1);
+            } else {
+                if (which == "show") {
+                    const std::string group = words.text();
+                    map.show(String(group == "-" ? "" : group.c_str()), StringId(words.text().c_str()), ask_for);
+                }
+                if (which == "away") map.put_away();
+                if (which == "keep") map.keep(g_game->m_board);
+                if (which == "back") map.take_back(g_game->m_board);
+                std::printf("shown %d %u %s %d %d %d %x %d %x %d\n", map.m_shown ? static_cast<int>(map.m_shown - map.m_maps.data()) : -1, map.m_shown ? map.m_shown->m_level : 0,
+                            *map.m_group.c_str() ? map.m_group.c_str() : "-", map.m_is_locked, map.m_wave_is_on, map.m_shows_pulse, std::bit_cast<uint32_t>(map.m_flashes_for), map.m_flash_ends,
+                            std::bit_cast<uint32_t>(map.m_mark_flashes_for), map.m_mark_ends);
+                for (const MinimapScenario& its : map.m_maps) {
+                    bool known = false;
+                    const bool is_there = g_game->m_board.get(its.m_data.m_name.hash(), StringId((std::string(its.m_data.m_levels[0].c_str()) + "_discovered").c_str()), &known);
+                    const std::string states = hex_of(states_of(its)), cells = kept_in(g_game->m_board, its, "CellsState");
+                    std::printf("map %s %s %s %d %d %s %s %s\n", its.m_data.m_name.c_str(), states.empty() ? "-" : states.c_str(),
+                                (hex_of(its.m_pin_columns) + hex_of(its.m_pin_rows) + hex_of(its.m_pin_kinds)).c_str(), its.m_cells_changed, its.m_pins_changed, cells.empty() ? "-" : cells.c_str(),
+                                kept_in(g_game->m_board, its, "MarkersState").c_str(), is_there ? known ? "1" : "0" : "-");
+                }
+            }
         } else if (what == "step") {
             const uint32_t moves = words.next(), has_player = words.next(), as_ball = words.next();
             CEntity& player = as_ball ? ball : samus;
@@ -448,6 +496,9 @@ int main() {
             if (which == "done") map.wave_is_done();
             if (which == "ends") map.end_wave(words.next());
             if (which == "stops") map.stop_wave_clock();
+            if (which == "clock") its.m_wave_clock = -1;
+            if (which == "pauses") map.pause_wave();
+            if (which == "resumes") map.resume_wave(), map.m_pulse_is_hidden = false;
             if (which == "steps") {
                 const float seconds = words.real();
                 map.step_lights(seconds);

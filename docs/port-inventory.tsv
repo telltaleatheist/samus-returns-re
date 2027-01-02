@@ -2030,8 +2030,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001501FC	20				gui	weak	related code 0.65, strength 0.8: neighbors	src/game/menus/main_menu_game_file.cpp		
 00150210	1376	12			unknown	none	no evidence	src/game/menus/main_menu_questions.cpp	menu_scripts_of_the_dump	
 00150770	528	44			gui	weak	related code 0.74, strength 1.2: neighbors	src/game/menus/stage_camera.cpp	make_camera_00150770 pictures_on_stages	
-00150980	1556	76			gui	likely	related code 0.94, strength 6.3: callees, callers, neighbors	src/game/minimap/minimap.cpp show	first_level elevator_in_play metroid_finder_in_play	
-00150F94	36				gui	weak	related code 0.77, strength 1.5: neighbors, callees	src/game/minimap/minimap.cpp put_away	elevator_in_play	
+00150980	1556	76			gui	likely	related code 0.94, strength 6.3: callees, callers, neighbors	src/game/minimap/minimap.cpp show	first_level elevator_in_play metroid_finder_in_play minimap_shown	
+00150F94	36				gui	weak	related code 0.77, strength 1.5: neighbors, callees	src/game/minimap/minimap.cpp put_away	elevator_in_play minimap_shown	
 00150FB8	76				gui	weak	related code 0.61, strength 0.7: neighbors			
 00151004	56				gui	weak	related code 0.62, strength 1.6: callers, neighbors			
 0015103C	72	8			unknown	none	no evidence			
@@ -2413,7 +2413,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016B4C0	124	16		952	gui	high	class 0079C9D4: constructor			
 0016B53C	160				gui	weak	related code 0.85, strength 2.5: neighbors, callers			
 0016B5DC	40	4			gui	weak	related code 0.80, strength 2.1: neighbors, callers	src/game/menus/stage.cpp	menu_scripts_of_the_dump	
-0016B604	368	28			gui	likely	related code 0.88, strength 3.3: callees, neighbors	src/game/minimap/minimap.cpp show	first_level elevator_in_play	
+0016B604	368	28			gui	likely	related code 0.88, strength 3.3: callees, neighbors	src/game/minimap/minimap.cpp show	first_level elevator_in_play minimap_shown	
 0016B774	396	4		820	gui	high	file 820: reads its variable 00755E78			
 0016B900	20				unknown	none	no evidence	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_seeing_seal	alpha_dies	0016B914
 0016B914	1136	56			gui	weak	related code 0.70, strength 4.8: callers, neighbors, shared data	src/game/minimap/minimap_signs.cpp flash_seal	minimap_drawing minimap_drawing_real alpha_dies_enough alpha_dies	
@@ -2900,13 +2900,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018E3D4	340				gui	weak	related code 0.77, strength 3.0: neighbors, callers	src/game/menus/send_event.cpp	menu_scripts menu_scripts_of_the_dump	
 0018E528	12	4	returns constant	950	gui	high	file 950: reads its variable 0079C8BC			
 0018E534	2196	52		820	gui	high	file 820: reads its variable 00755EA0			
-0018EDC8	564	8		820	gui	high	file 820: between 0018E534 and 0018F484	src/game/minimap/minimap.cpp show	first_level	
+0018EDC8	564	8		820	gui	high	file 820: between 0018E534 and 0018F484	src/game/minimap/minimap.cpp show	first_level minimap_shown	
 0018EFFC	728	44		820	gui	high	file 820: between 0018E534 and 0018F484			
-0018F2D4	284	8		820	gui	high	file 820: between 0018E534 and 0018F484	src/game/minimap/minimap.cpp put_away	elevator_in_play	
+0018F2D4	284	8		820	gui	high	file 820: between 0018E534 and 0018F484	src/game/minimap/minimap.cpp put_away	elevator_in_play minimap_shown	
 0018F3F0	148	4		820	gui	high	file 820: between 0018E534 and 0018F484	src/game/minimap/minimap_drawing.cpp pulse_place	minimap_wave	
 0018F484	632	40		820	gui	high	file 820: reads its variable 00797EA0	src/game/minimap/minimap_drawing.cpp flash_size	minimap_drawing minimap_drawing_real husk_in_play metroid_finder	
 0018F6FC	568	36		820	gui	high	file 820: reads its variable 00797EC0	src/game/minimap/minimap.cpp Minimap::step_flashes	metroid_finder metroid_finder_real metroid_finder_in_play	
-0018F934	48				unknown	none	no evidence	src/game/minimap/minimap.cpp keep	elevator_in_play	
+0018F934	48				unknown	none	no evidence	src/game/minimap/minimap.cpp keep	elevator_in_play minimap_shown	
 0018F964	16	4			engine	high	read: the default allocator			
 0018F974	248	64			engine	weak	related code 1.00, strength 1.0: neighbors	src/game/resource/resource_manager.cpp		
 0018FA6C	32				unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
@@ -3418,7 +3418,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B0B54	972				gui	likely	related code 0.95, strength 3.7: callers, neighbors	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
 001B0F20	384	12		822	gui	high	class 00797FE8: constructor	src/game/minimap/minimap_scenario.cpp MinimapScenario	minimap minimap_real	
 001B10A0	164	4			gui	likely	related code 1.00, strength 3.3: callers, neighbors			
-001B1144	168	4			gui	weak	related code 0.79, strength 1.7: neighbors, callees	src/game/minimap/minimap_scenario.cpp MinimapScenario::know_scanned		
+001B1144	168	4			gui	weak	related code 0.79, strength 1.7: neighbors, callees	src/game/minimap/minimap_scenario.cpp MinimapScenario::know_scanned	minimap_wave	
 001B11EC	8				gui	likely	related code 1.00, strength 2.0: callers, neighbors			001B11F4
 001B11F4	244	4			gui	likely	related code 0.94, strength 3.9: callers, neighbors	src/game/menus/display_container.cpp	container_add_001B11F4	
 001B12E8	160	8			gui	likely	related code 0.89, strength 3.5: callers, neighbors			
@@ -3427,7 +3427,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B1504	40				gui	likely	related code 1.00, strength 3.4: callers, neighbors	src/game/menus/sprite.cpp	menu_scripts_of_the_dump	
 001B152C	156	12		950	gui	high	class 0079C8BC: constructor	src/game/menus/sprite.h	sprite_new_001B152C	
 001B15C8	12	4	returns constant	820	gui	high	file 820: reads its variable 00797E50			
-001B15D4	192	8			gui	likely	related code 0.93, strength 2.7: callers, neighbors, callees			
+001B15D4	192	8			gui	likely	related code 0.93, strength 2.7: callers, neighbors, callees	src/game/minimap/minimap.cpp show	minimap_shown	
 001B1694	292	8			world	weak	related code 0.60, strength 1.5: callers	src/game/graphics/shared_effects.cpp tint	shared_effects	
 001B17B8	644	20			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
 001B1A3C	28				game-sound	weak	related code 0.72, strength 1.4: callers	src/game/sound/sound_player.cpp stop	sound_player	
@@ -15052,7 +15052,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00471794	4			815	gui	high	file 815: between 004716DC and 00471904	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump, ending_in_play	
 00471798	312	32		815	gui	high	file 815: between 004716DC and 00471904	src/game/menus/ingame_menu_ammo.cpp count_to	hud_of_the_dump seal_in_play	
 004718D0	52			815	gui	high	file 815: between 004716DC and 00471904	src/game/menus/ingame_menu_question.cpp	pause_menu_of_the_dump pause_in_play	00471904
-00471904	2008	144		815	gui	high	file 815: reads its variable 00755560	src/game/menus/ingame_menu.h CIngameMenu::do_kept_input		
+00471904	2008	144		815	gui	high	file 815: reads its variable 00755560	src/game/menus/ingame_menu.h CIngameMenu::do_kept_input	pause_menu_of_the_dump status_page_of_the_dump	
 004720DC	388	28		815	gui	high	file 815: reads its variable 00755560	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump samus_dies	
 00472260	4			815	gui	high	file 815: between 004720DC and 0047281C	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
 00472264	1016	36		815	gui	high	file 815: between 004720DC and 0047281C	src/game/menus/ingame_menu_play.cpp CIngameMenu::change_hud	hud_of_the_dump	
@@ -15260,7 +15260,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00492CD4	16			815	gui	high	file 815: between 00492B2C and 00492CE4	src/game/menus/ingame_menu_status.cpp CIngameMenu::accept_status	new_item_pages_of_the_dump pause_in_play	
 00492CE4	144	20		815	gui	high	file 815: reads its variable 00755564	src/game/menus/ingame_menu_status.cpp CIngameMenu::go_back_status	new_item_pages_of_the_dump pause_in_play	
 00492D74	188	8		815	gui	high	file 815: between 00492CE4 and 00493374	src/game/menus/menu_buttons.cpp MenuButton::turn_on	message_window_of_the_dump	
-00492E30	68	4		815	gui	high	file 815: between 00492CE4 and 00493374			
+00492E30	68	4		815	gui	high	file 815: between 00492CE4 and 00493374	src/game/minimap/minimap.h Minimap::resume_wave	minimap_wave pulse_and_pause_in_play	
 00492E74	104			815	gui	high	file 815: between 00492CE4 and 00493374	src/game/menus/ingame_menu_question.cpp CIngameMenu::step_sure_to_leave	pause_menu_of_the_dump pause_in_play	00492EDC
 00492EDC	1176	48		815	gui	high	file 815: between 00492CE4 and 00493374	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	
 00493374	548	32		815	gui	high	file 815: reads its variable 00755590	src/game/menus/ingame_menu_status.cpp CIngameMenu::type_text	status_page_of_the_dump pause_in_play	
@@ -15355,13 +15355,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049E2A4	312	20		815	gui	high	file 815: reads its variable 00794CC4	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::set_aeion	hud_of_the_dump, drops_in_play	
 0049E3DC	24	4		815	gui	high	file 815: between 0049E2A4 and 0049E4D0	src/game/menus/ingame_menu_counters.cpp CIngameMenu::set_dna	hud_of_the_dump seal_in_play	
 0049E3F4	220	16		815	gui	high	file 815: between 0049E2A4 and 0049E4D0	src/game/menus/ingame_menu_play.cpp CIngameMenu::leave_hud	hud_of_the_dump	
-0049E4D0	224	16		815	gui	high	file 815: reads its variable 007951B8	src/game/menus/ingame_menu_pause.cpp CIngameMenu::leave_pause	pause_menu_of_the_dump pause_in_play	
+0049E4D0	224	16		815	gui	high	file 815: reads its variable 007951B8	src/game/menus/ingame_menu_pause.cpp CIngameMenu::leave_pause	pause_menu_of_the_dump pause_in_play pulse_and_pause_in_play	
 0049E5B0	128			815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu_input.cpp	ingame_menu_of_the_dump	
 0049E630	220	4		815	gui	high	file 815: between 0049E5B0 and 0049E70C	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
 0049E70C	1856	80		815	gui	high	file 815: reads its variable 007556A4	src/game/menus/ingame_menu.h CIngameMenu::enter_hud	hud_of_the_dump	
 0049EE4C	60	8		815	gui	high	file 815: between 0049E70C and 0049EF60	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 0049EE88	216	28		815	gui	high	file 815: between 0049E70C and 0049EF60	src/game/menus/ingame_menu_question.cpp CIngameMenu::leave_sure_to_leave	pause_menu_of_the_dump pause_in_play	
-0049EF60	3384	84		815	gui	high	file 815: reads its variable 007951CC	src/game/menus/ingame_menu_pause.cpp CIngameMenu::enter_pause	pause_menu_of_the_dump pause_in_play status_page_of_the_dump world_map_page_of_the_dump	
+0049EF60	3384	84		815	gui	high	file 815: reads its variable 007951CC	src/game/menus/ingame_menu_pause.cpp CIngameMenu::enter_pause	pause_menu_of_the_dump pause_in_play status_page_of_the_dump world_map_page_of_the_dump pulse_and_pause_in_play	
 0049FC98	64			815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
 0049FCD8	240	28		815	gui	high	file 815: between 0049FC98 and 0049FDC8	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 0049FDC8	2896	32		815	gui	high	class 00794714: constructor			
@@ -15408,7 +15408,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A32A8	248	4			gui	likely	inside the block of GUI code	src/game/menus/sprite_sheet.h SpriteSheet	script_calls	
 004A33A0	140	4			gui	likely	inside the block of GUI code	src/game/menus/symbol_tables.cpp SymbolTables::load		
 004A342C	244	28			gui	likely	inside the block of GUI code	src/game/menus/symbol_tables.cpp SymbolTables::set	script_calls	
-004A3520	60	4			gui	likely	related code 0.92, strength 2.4: callers, neighbors			
+004A3520	60	4			gui	likely	related code 0.92, strength 2.4: callers, neighbors	src/game/minimap/minimap_scenario.cpp MinimapScenario::send_wave	minimap_wave	
 004A355C	52				gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/minimap/minimap_scenario.cpp visit_and_scan_all	minimap minimap_real	
 004A3590	4		fields	952	gui	high	class 0079C9D4: fields			
 004A3594	64		create	819	gui	high	class 00797D48: create			
@@ -15941,7 +15941,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004EB7FC	116	4			gui	likely	inside the block of GUI code	src/game/minimap/minimap.cpp end_wave	minimap_wave	
 004EB870	1252	8			gui	likely	inside the block of GUI code	src/game/minimap/minimap_scenario.cpp take_wave_back	minimap_wave	
 004EBD54	148				gui	likely	inside the block of GUI code	src/game/minimap/minimap_signs.cpp open_way_between	minimap_signs minimap_signs_real	
-004EBDE8	7176	64			gui	likely	related code 1.00, strength 2.3: callers, neighbors, callees			
+004EBDE8	7176	64			gui	likely	related code 1.00, strength 2.3: callers, neighbors, callees	src/game/minimap/minimap.cpp send_wave	minimap_wave pulse_and_pause_in_play	
 004ED9F0	84	4			gui	likely	inside the block of GUI code	src/game/minimap/minimap.cpp stop_wave_clock	minimap_wave	
 004EDA44	1104	12		822	gui	high	class 00797FE8: vtable	src/game/minimap/minimap_scenario.cpp step_lit	minimap_wave	
 004EDE94	112			822	gui	high	file 822: between 004EDA44 and 004EDF04	src/game/minimap/minimap_scenario.cpp MinimapScenario::add_pin	minimap_pins	
@@ -16272,7 +16272,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00506D10	40	4			gui	likely	inside the block of GUI code	src/game/menus/effects.cpp	widget_fourth_effect	
 00506D38	52			820	gui	high	class 00797E50: vtable			
 00506D6C	52			820	gui	high	class 00797E50: vtable			
-00506DA0	104			820	gui	high	file 820: between 00506D6C and 00506E08	src/game/minimap/minimap.cpp find	elevator_in_play	
+00506DA0	104			820	gui	high	file 820: between 00506D6C and 00506E08	src/game/minimap/minimap.cpp find	elevator_in_play minimap_shown	
 00506E08	52			820	gui	high	class 00797E50: vtable			
 00506E3C	64		create	820	gui	high	class 00797E50: create			
 00506E7C	168	4		820	gui	high	class 00797E50: vtable	src/game/minimap/minimap.cpp ~Minimap	elevator_in_play	
@@ -16290,7 +16290,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00508670	4		fields	820	gui	high	class 00797E50: fields			
 00508674	4			820	gui	high	class 00797E50: vtable			
 00508678	4			820	gui	high	class 00797E50: vtable			
-0050867C	96	8		820	gui	high	file 820: between 00508678 and 005086DC			
+0050867C	96	8		820	gui	high	file 820: between 00508678 and 005086DC	src/game/minimap/minimap.h Minimap::pause_wave	minimap_wave pulse_and_pause_in_play	
 005086DC	384	16		820	gui	high	class 00797E50: vtable			
 0050885C	12			820	gui	high	file 820: between 005086DC and 0050899C	src/game/minimap/minimap.h lock	elevator_in_play	
 00508868	92	4		820	gui	high	file 820: between 005086DC and 0050899C			
@@ -16310,7 +16310,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051030C	228			820	gui	high	file 820: between 0051019C and 0051053C	src/game/minimap/minimap_signs.cpp know_doors	minimap_signs minimap_signs_real	
 005103F0	332	4		820	gui	high	file 820: between 0051019C and 0051053C			
 0051053C	368	28		820	gui	high	file 820: reads its variable 00755E78	src/game/minimap/minimap.cpp follow_camera	minimap minimap_real minimap_drawing minimap_drawing_real	
-005106AC	48			820	gui	high	file 820: between 0051053C and 00510748	src/game/minimap/minimap.cpp take_back	elevator_in_play	
+005106AC	48			820	gui	high	file 820: between 0051053C and 00510748	src/game/minimap/minimap.cpp take_back	elevator_in_play minimap_shown	
 005106DC	40	4		820	gui	high	file 820: between 0051053C and 00510748	src/game/minimap/minimap.cpp begin_wave	minimap_wave	
 00510704	68	4		820	gui	high	file 820: between 0051053C and 00510748	src/game/minimap/minimap.cpp go_back_to_her	minimap minimap_real minimap_drawing minimap_drawing_real	
 00510748	580	32		820	gui	high	class 00797E50: vtable	src/game/menus/touch_in_play.cpp touch_map	lower_screen_in_play	

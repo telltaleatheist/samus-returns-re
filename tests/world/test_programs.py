@@ -71,6 +71,7 @@ program("gamma_005_flees", target="gammas_flee_in_play_probe", arguments=["5"], 
 program("missiles_heard_in_play", target="missiles_heard_in_play_probe", needs=["MSR_DUMP"])
 program("phase_drift_in_play", target="phase_drift_in_play_probe", needs=["MSR_DUMP"])
 program("pulse_over_rooms_in_play", target="pulse_over_rooms_in_play_probe", needs=["MSR_DUMP"])
+program("pulse_and_pause_in_play", target="pulse_and_pause_in_play_probe", needs=["MSR_DUMP"])
 program("beam_burst_in_play", target="beam_burst_in_play_probe", needs=["MSR_DUMP"])
 program("ability_statues_in_play", target="ability_statues_in_play_probe", needs=["MSR_DUMP"])
 program("stronger_in_play", target="stronger_in_play_probe", needs=["MSR_DUMP"])
@@ -644,6 +645,8 @@ program("metroid_finder", target="minimap_probe", script="tests/world/metroid_fi
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py", "tests/world/minimap_signs.py", "tests/world/minimap_drawing.py"])
 program("metroid_finder_real", target="minimap_probe", script="tests/world/metroid_finder.py", arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py", "tests/world/minimap_signs.py", "tests/world/minimap_drawing.py", "tools/packs.py"])
+program("minimap_shown", target="minimap_probe", script="tests/world/minimap_shown.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py", "tests/world/minimap_signs.py", "tests/world/branches.py"])
 program("minimap_wave", target="minimap_probe", script="tests/world/minimap_wave.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py"])
 program("minimap_pool", target="minimap_probe", script="tests/world/minimap_pool.py", needs=["MSR_CODE_BIN", "MSR_DUMP"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py", "tests/world/minimap_signs.py", "tools/packs.py"])

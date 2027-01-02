@@ -40,6 +40,7 @@ void Minimap::show(const String& group, const StringId& level, const OpenFile& o
     }
     MinimapScenario* const its = find(level);
     if (m_shown == its) return;
+    if (m_shown) m_is_locked = false, m_shows_pulse = m_shows_pulse && (m_wave_is_on || !*group.c_str());
     put_away();
     m_shown = its;
     m_moves_for = 0, m_moves_by = 1, m_stays_there = false;   // what moved over the map before is over
@@ -54,8 +55,7 @@ void Minimap::show(const String& group, const StringId& level, const OpenFile& o
 }
 
 void Minimap::put_away() {
-    if (!m_wave_is_on) m_shows_pulse = false;
-    if (m_shown) m_shown->end_lights(), m_wave_is_on = false, keep(g_game->m_board);
+    if (m_shown) keep(g_game->m_board);
     m_shown = nullptr;
     pool_is_drained();
     m_flashes_for = -1, m_flashing = nullptr, m_flash_ends = false;
@@ -80,11 +80,14 @@ MinimapScenario* Minimap::find(const StringId& level) {
 
 // --- the Scan Pulse ---
 
-void Minimap::begin_wave() {
-    if (!m_shown) return;
+bool Minimap::can_send_wave() const {
     const auto is_inside = [](int32_t at, int32_t of) { return at > 3 && at < of - 4; };
-    if (!is_inside(m_last_column, m_shown->m_data.m_columns) || !is_inside(m_last_row, m_shown->m_data.m_rows)) return;
-    m_pulse_stays = false, m_shows_pulse = true, m_pulse_seconds = 0;   // @ 0x00508A5C
+    return m_shown && is_inside(m_last_column, m_shown->m_data.m_columns) && is_inside(m_last_row, m_shown->m_data.m_rows);
+}
+
+void Minimap::begin_wave() {
+    if (!can_send_wave()) return;
+    m_pulse_stays = m_pulse_is_hidden = false, m_shows_pulse = true, m_pulse_seconds = 0;   // @ 0x00508A5C
     m_wave_is_on = true;
     m_shown->m_wave_clock = 1;
     m_pulse_column = m_last_column, m_pulse_row = m_last_row;
@@ -96,6 +99,24 @@ void Minimap::move_wave(int32_t column, int32_t row) {
     m_shown->take_wave_back();
     m_pulse_column = column, m_pulse_row = row;
     m_shown->send_wave(column, row);
+    m_shown->settle_lit();
+}
+
+void Minimap::pause_wave() {
+    m_kept_wave_clock = m_shown && m_wave_is_on ? m_shown->m_wave_clock : -1;
+    m_pulse_is_hidden = true;
+    if (m_shown) m_shown->end_lights();
+}
+
+void Minimap::resume_wave() {
+    if (!m_shown || !m_wave_is_on) {
+        m_kept_wave_clock = -1;
+        return;
+    }
+    m_shown->m_wave_clock = m_kept_wave_clock;
+    if (!can_send_wave()) return;
+    m_pulse_column = m_last_column, m_pulse_row = m_last_row;
+    m_shown->send_wave(m_last_column, m_last_row);
     m_shown->settle_lit();
 }
 
@@ -123,7 +144,7 @@ float Minimap::pulse_alpha() const {
     constexpr float kFull = 0.085f, kFaint = 0.025f, kTurns = 0.3f, kRate = 3.333333f, kEnds = 11.1f;
     const float at = m_pulse_seconds;
     const auto mix = [](float from, float to, float share) { return share >= 1 ? to : crt::canonical(crt::canonical(crt::canonical(1 - share) * from) + crt::canonical(to * share)); };
-    if (!m_shows_pulse || !(at > 0)) return 0;
+    if (!m_shows_pulse || m_pulse_is_hidden || !(at > 0)) return 0;
     if (at < kTurns) return mix(0, kFull, crt::canonical(at * kRate));
     if (at > kEnds) return mix(kFull, 0, crt::canonical(crt::canonical(at - kEnds) * kRate));
     return mix(kFull, kFaint, ease(crt::canonical(1 - there_and_back(crt::canonical(crt::canonical(at - kTurns) * kRate)))));
