@@ -114,6 +114,13 @@ def spawn(name, what):
     call(0x38AE3C if what == "enters" else 0x38AF34, POINT, steps.scene["at"])
 
 
+def back(which):
+    """Out of the scenario first, as what puts one back in play does it (0x14428C, 0x1447DC). One taken from the store comes into the scenario with the next step: put back before that, it would
+    come in at rest, and stay in the list when it is deleted with its actor file."""
+    call(0x157370, steps.scene["at"], made[int(which)])
+    out.append(f"back {call(0x163814, word(STORE), made[int(which)])}")
+
+
 def level_goes():
     """As a level is taken down (in 0x1329FC): all that is in it leaves and goes, or is put back; and once more as the scenario itself goes (0x59E5BC)."""
     for last in (0x14428C, 0x116338):
@@ -129,7 +136,7 @@ def end():
 
 
 ASKS = {"new": new, "make": lambda name, needed: call(0x184CE4, word(STORE), actors.actors()[name], int(needed)), "list": make_all,
-        "each": lambda: call(0x14A814, word(STORE)), "take": take, "back": lambda which: out.append(f"back {call(0x163814, word(STORE), made[int(which)])}"),
+        "each": lambda: call(0x14A814, word(STORE)), "take": take, "back": back,
         "used": lambda name: out.append(f"some {call(0x185390, word(STORE), named(name), 1)}"), "forget": lambda name: call(0x184980, word(STORE), named(name), 1),
         "unused": lambda: call(0x185488, word(STORE)), "waiting": lambda: call(0x1447DC, word(GAME)), "let": lambda name: call(0x162FC8, word(actors.ACTORS), named(name)),
         "place": place, "spawn": spawn, "leaves": level_goes, "end": end}

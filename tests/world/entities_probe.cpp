@@ -642,6 +642,7 @@ int main() {
                 if (every.back()) show(*every.back()), std::printf("used %u %d\n", every.back()->mE4, every.back()->is_new);
             } else if (name == "back") {
                 CEntity* const one = every[static_cast<size_t>(std::stoi(more))];
+                scenario->remove(one);
                 const bool done = store->put_back(*one);
                 std::printf("back %d\n", done);
             } else if (name == "used") {
