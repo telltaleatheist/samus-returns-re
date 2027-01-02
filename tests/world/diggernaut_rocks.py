@@ -479,6 +479,13 @@ def requests(rng):
             for _ in range(3):
                 yield "step", a((bits(1 / 30), bits(1 / 60), u(0.001, 0.1))), *wall(), *randoms()
             yield "ended", a(("throws", "throws", "throwsleft", "throwsright", "ends", "relax")), *wall(), *randoms()
+        as_before = rng.getstate()                   # so that what follows is drawn as without these
+        for _ in range(3):                           # its laser burns down after the last wave, and the next would come soon or not
+            yield around(3)
+            yield ("is", bits(a((-1, 0.3, 0.499, 0.5, 0.51, 1, 2.5))), waves, 0, bits(1.0), 0, u(0.001, 0.03), 0, 0, 0, 0, 0, 0, *(bits(each + rng.uniform(-20, 20)) for each in stands), 0, 0, 0)
+            yield "step", bits(1 / 30), *wall(), *randoms()
+            yield "step", bits(1 / 30), *wall(), *randoms()
+        rng.setstate(as_before)
         yield "ends", *wall()
         yield ("made",)
         for _ in range(12):
