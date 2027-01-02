@@ -230,6 +230,9 @@ class Original(diggernaut_ai.Original):
             guest.put(its + 0x14, given[1])
             guest.call(0x4469D4, its, self.told)
             out.append(f"stays {uc.reg_read(guest.R[0]) & 0xFF}, {word(its + 0x14)}")
+        elif what == "goes_off_itself":
+            if given[0] < len(now["bombs"]):
+                uc.mem_write(now["bombs"][given[0]] + 0x2C4, b"\1")
         elif what == "step":
             guest.put(e + 0x12C, self.its_life if given[1] else 0)
             for i, bomb in enumerate(now["bombs"]):
@@ -257,7 +260,7 @@ class Original(diggernaut_ai.Original):
 
 
 def requests(rng):
-    a = rng.choice
+    a, own = rng.choice, random.Random(rng.getstate()[1][0])
     most = lambda yes=8: int(rng.random() * 100 < 100 - yes)   # noqa: E731
 
     def joint():
@@ -284,6 +287,8 @@ def requests(rng):
             yield ("around", most(25), most(), a((0, 0, 0, 1, 1, 2, 4, 5)), most(4), most(4), a((1, 1, 1, 1, 1, 1, 1, 1, 0, 2)), most(4), most(4), *(bits(rng.uniform(-200, 200)) for _ in range(2)), bits(a((0, 30))), bits(rng.uniform(50, 400)), bits(a((0, 0, rng.uniform(-200, 200)))),
                    bits(x), bits(rng.uniform(-300, 300)), 0, bits(x + a((400, -400, 0, rng.uniform(-900, 900), rng.uniform(-900, 900)))), bits(rng.uniform(-300, 300)), 0, *joint())
             for _ in range(rng.randrange(1, 9)):
+                if own.random() < 0.15:              # a bomb of hers on its way
+                    yield "goes_off_itself", own.randrange(3)
                 yield "step", bits(a((1 / 60, 1 / 30, 1 / 30, rng.uniform(0.001, 0.1)))), most()
         for _ in range(2):
             yield "ended", a((*ACTIONS, "l2r", "l2r", "r2l", "r2l", "relax")), rng.randrange(5)
@@ -299,7 +304,7 @@ def main():
     for _ in range(12):
         theirs = Original()
         for line in requests(rng):
-            if line[0] in ("settings", "kinds", "shots", "around", "things"):   # ours has them first: it is asked what the circle touches
+            if line[0] in ("settings", "kinds", "shots", "around", "things", "goes_off_itself"):   # ours has them first: it is asked what the circle touches
                 lasers.send(*line)
                 theirs.do(*line)
                 continue

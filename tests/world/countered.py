@@ -147,13 +147,13 @@ def countered(place, hers, kind, says, starts_, joint_, fail, blow):
             + " by " + " ".join(f"{each:x}" for each in guest.words(own + 0xA4, 3))]
 
 
-def reach(own, hers, in_air, joint_, ready, open_, may, by_hit, can, hangs, kinds, by, state, asked):
+def reach(own, hers, in_air, joint_, ready, open_, may, by_hit, can, hangs, goes_in, kinds, by, state, asked):
     begin()
     its, her, part, settings, mind, table = entity(*own), entity(*hers), room(0xFC), room(0x4C), room(0x900), room(0x200)
     guest.put(part + 8, its)
     guest.put(part + 0xF4, settings)
     uc.mem_write(part + 0x44, bytes([ready]))
-    guest.put(its + 0xF4, bits(-1))
+    guest.put(its + 0xF4, goes_in)
     guest.put(its + 0x16C, mind)
     guest.put(mind, table)
     guest.put(table + 0xD0, MAY_BY_HIT, MAY)
@@ -218,6 +218,9 @@ def flat(values_):
     return [each for value in values_ for each in (flat(value) if isinstance(value, (tuple, list)) else (value,))]
 
 
+GOING = random.Random("how long it is there yet")
+
+
 def draw(rng):
     a = rng.choice
     chance = lambda share: int(rng.random() < share)   # noqa: E731
@@ -242,7 +245,7 @@ def draw(rng):
     ranges = lambda: (*(bits(each) for each in (-1000, -a((100, 200, 600)), -1000, 1000, a((100, 200, 600)), 1000)), chance(0.3), chance(0.15))   # noqa: E731
     kinds = [(a(("samus", "samus", "samus", "other")), a(("one", "two")), a(("-", "third")), chance(0.1), ranges(), ranges()) for _ in range(rng.randrange(1, 4))]
     x, y = (struct.unpack("<f", struct.pack("<I", each))[0] + rng.uniform(-150, 150) for each in own[:2])
-    return what, own, hers, (chance(0.2), chance(0.3)), matrix(rng, x, y) if chance(0.95) else None, chance(0.9), chance(0.9), chance(0.95), chance(0.85), chance(0.95), chance(0.05), kinds, a((0, 1, 1, 1, 2, 2, 3)), a((0, 1, 1, 1, 2)), a((0, 1, 1, 1, 2))
+    return what, own, hers, (chance(0.2), chance(0.3)), matrix(rng, x, y) if chance(0.95) else None, chance(0.9), chance(0.9), chance(0.95), chance(0.85), chance(0.95), chance(0.05), bits(GOING.choice((*12 * (-1,), 0, 2))), kinds, a((0, 1, 1, 1, 2, 2, 3)), a((0, 1, 1, 1, 2)), a((0, 1, 1, 1, 2))
 
 
 def main():

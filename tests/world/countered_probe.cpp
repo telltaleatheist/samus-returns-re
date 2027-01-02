@@ -248,7 +248,7 @@ int main() {
             read_joint(world, words);
             world.grab.m_is_ready = words.next(), open = words.next(), world.mind.lets = words.next(), world.mind.lets_that_hit = words.next();
             world.life.m_state = words.next() ? CLifeComponent::State::kAlive : CLifeComponent::State::kDead;
-            hangs = words.next();
+            hangs = words.next(), world.own.seconds_left = std::bit_cast<float>(words.next());
             world.kinds.m_kinds.clear();
             for (uint32_t left = words.next(); left; --left) {
                 Grab& kind = world.kinds.m_kinds.emplace_back();

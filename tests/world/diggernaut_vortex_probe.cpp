@@ -215,6 +215,8 @@ int main() {
             reach.m_bounds_are_old = true;
             machine.place.put_at(words.place()), hers.place.put_at(words.place());
             body.place([&] { return words.real(); });
+        } else if (what == "goes_off_itself") {
+            if (const uint32_t which = words.next(); which < bombs.size()) bombs[which]->its.m_went_off = true;
         } else if (what == "kinds") {
             kinds.m_kinds.clear();
             for (uint32_t left = words.next(); left; --left) kinds.m_kinds.emplace_back().m_action = StringId(words.text().c_str()), kinds.m_kinds.back().m_seconds = float(kinds.m_kinds.size());
