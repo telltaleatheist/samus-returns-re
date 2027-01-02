@@ -34,6 +34,7 @@
 #include "game/world/entity_store.h"
 #include "game/world/fx_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/item_life.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
@@ -350,7 +351,7 @@ int main() {
             std::printf("burnt %x at", bits(fire.m_burnt_for)), say(shot.place.place()), std::puts("");
             game_entities().m_going.clear(), shot.is_going = false;
         } else if (what == "lands") {
-            const bool on_her = in.next();
+            const uint32_t how = in.next();          // a wall, her, or blocks
             her_life.m_cannot_be_hurt = in.next();
             its.m_spreads = in.next(), its.m_blast_radius = in.real();
             shot.place = {}, shot.place.put_at(in.vector());
@@ -366,10 +367,27 @@ int main() {
                 level.m_space.add(one.collider);
             }
             level.m_space.sort();
-            const bool over = on_her ? fire.hit_entity(touch, hers) : fire.hit_wall(touch);
+            const bool over = how == 1 ? fire.hit_entity(touch, hers) : how == 2 ? fire.hit_blocks(touch) : fire.hit_wall(touch);
             std::printf("over %d burns at", over), say(fire.m_burns_at), std::puts("");
             for (Near& one : {std::ref(near[0]), std::ref(near[1])}) level.m_space.remove(one.collider);
             g_level_shapes = nullptr;
+        } else if (what == "again") {
+            wave.m_follows_shooter = true, wave.m_fades_at = 5, wave.m_ends_at = 6, fire.m_burnt_for = 5, fire.m_burns = true;
+            wave.start(), wave.renew(), fire.renew();
+            std::printf("follows him %d ends %x %x burnt %x burns %d\n", wave.m_follows_shooter, bits(wave.m_fades_at), bits(wave.m_ends_at), bits(fire.m_burnt_for), fire.m_burns);
+        } else if (what == "hit") {
+            CItemLifeComponent life;
+            life.entity = &shot, life.m_most = 100;
+            shot.is_going = in.next();
+            shot.ways[size_t(Way::kLife)] = in.next() ? &life : nullptr;
+            life.m_life = in.real();
+            Hit hit;
+            hit.m_damage = in.real(), hit.m_contact.m_says = in.next(), hit.m_contact.m_at = in.vector(), hit.m_contact.m_toward = in.vector();
+            fire.pre_begin_play();
+            std::printf("it decides %d\n", life.m_rule != nullptr);
+            const bool breaks = fire.breaks(hit);
+            std::printf("breaks %d left %x\n", breaks, bits(life.m_life));
+            shot.is_going = false, shot.ways[size_t(Way::kLife)] = nullptr;
         }
         std::puts("."), std::fflush(stdout);
     }

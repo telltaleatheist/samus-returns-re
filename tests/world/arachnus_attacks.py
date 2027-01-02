@@ -108,6 +108,13 @@ def hurts():
     return say(f"hurts {now['who'].get(guest.arg(1), '?')}")
 
 
+def loses():
+    left, by = real(word(guest.arg(0) + 0x38)), real(uc.reg_read(S0))
+    if by > 0 and left > 0:
+        guest.put(guest.arg(0) + 0x38, bits(max(left - by, 0)))
+    return 0
+
+
 def she_is_hit():
     hit = guest.arg(1)
     return say(f"a hit at {row(guest.words(hit + 0x28, 3))} toward {row(guest.words(hit + 0x34, 3))} says {word(hit + 0x50):x}", 1)
@@ -117,7 +124,7 @@ STANDS = {
     0x1EB828: lambda: int(bool(guest.arg(0))), 0x5E19D4: lambda: now["base"], 0x5DE3A4: wall, 0x5A0714: path_end(1), 0x5A04F4: path_end(0), 0x5A16A0: end_of_path(1), 0x5A2B78: end_of_path(0), 0x1BD000: joint,
     0x1C8540: made, 0x1E9878: part, 0x36B2B0: in_the_way, 0x345E24: lambda: 0, 0x17FF4C: lambda: say(f"'{guest.said(guest.arg(1))}' {guest.arg(2)}"), 0x17F5A0: lambda: say(f"colliders {guest.arg(1)}"),
     0x593180: lambda: say(f"goes in {uc.reg_read(S0):x}"), 0x1D71EC: lambda: shot.update(gone=1) or say("goes"), 0x19E79C: foot, 0x1BD84C: who_is_near, 0x5B6DCC: lambda: 0xFFFF, 0x1337E8: lambda: 0, 0x6A702C: lambda: 0,
-    0x2551E0: lambda: uc.mem_write(guest.arg(0), bytes(uc.mem_read(guest.arg(1), 0x7C))) or guest.arg(0), 0x20EE90: lambda: 0, 0x5A9960: lambda: now["safe"], 0x2C0F78: lambda: say(f"loses {uc.reg_read(S0):x}"),
+    0x2551E0: lambda: uc.mem_write(guest.arg(0), bytes(uc.mem_read(guest.arg(1), 0x7C))) or guest.arg(0), 0x20EE90: lambda: 0, 0x5A9960: lambda: now["safe"], 0x2C0F78: loses, 0x36AA1C: lambda: 0, 0x36A724: lambda: 0, 0x36A7C0: lambda: 0,
     0x5B3498: lambda: guest.new_name(room(4), now["does"].encode()), 0x1E1FF8: lambda: say(f"he plays '{guest.said(guest.arg(1))}' {uc.reg_read(S0):x} {guest.arg(2)}"), 0x1E5460: lambda: 0,
     SHOOTER: lambda: guest.put(guest.arg(0) + 0x178, guest.arg(1)) or 0, READY: lambda: 0, HURTS: hurts, SHOWS: shows, HER_LIFE: she_is_hit, 0x3D2B60: lambda: guest.arg(0), 0x19E928: lambda: room(guest.arg(0)),
     0x1211C4: lambda: 1, 0x125E10: lambda: 1, 0x120904: lambda: 1, 0x1C68AC: lambda: 1, 0x1A9700: lambda: 1, 0x1E2360: order, 0x18F964: lambda: guest.ALLOCATOR, 0x41D88C: lambda: 0,
@@ -306,10 +313,35 @@ class Original:
             now["safe"], now["near"] = safe, [(ref, tuple(map(real, numbers[12 + 2 * i:14 + 2 * i]))) for i, (ref, _, _) in enumerate(self.near)]
             if how:
                 guest.put(guest.STACK_TOP - 64, touch)
-                guest.call(0x354B78, fire, self.her)
+                guest.call((0, 0x354B78, 0x354EF4)[how], fire, self.her)
             else:
                 guest.call(0x354DE8, fire, 0, 0, touch)
             out.append(f"over {uc.reg_read(guest.R[0]) & 0xFF} burns at {row(guest.words(fire + 0x34C, 3))}")
+        elif what == "again":                            # as both are used once more
+            wave, fire = self.shots
+            uc.mem_write(wave + 0x33C, b"\1")
+            guest.put(wave + 0x348, bits(5), bits(6))
+            guest.put(fire + 0x348, bits(5))
+            guest.put(fire + 0x38C, 2)
+            for at, its in ((0x3FC664, wave), (0x3FC6D8, wave), (0x354B3C, fire)):
+                guest.call(at, its)
+            out.append(f"follows him {byte(wave + 0x33C)} ends {row(guest.words(wave + 0x348, 2))} burnt {word(fire + 0x348):x} burns {int(word(fire + 0x38C) != 1)}")
+        elif what == "hit":                              # the life part asks it
+            going, has_life, left, damage, flags, *numbers = given
+            fire, hit, life = self.shots[1], room(0x80), room(0xC0)
+            uc.mem_write(self.shot_entity + 0x40, bytes([going]))
+            guest.put(self.shot_entity + 0x12C, life if has_life else 0)
+            guest.put(life + 0x38, left)
+            guest.put(hit + 4, damage)
+            guest.put(hit + 0x28, *numbers)
+            guest.put(hit + 0x50, flags)
+            guest.call(0x3549CC, fire)
+            rule = guest.words(life + 0xB8, 2)
+            out.append(f"it decides {int(rule == (fire, 0x354A28))}")
+            guest.call(0x354A28, fire, hit)
+            out.append(f"breaks {int(uc.reg_read(guest.R[0]) & 0xFF == 1)} left {word(life + 0x38):x}")
+            uc.mem_write(self.shot_entity + 0x40, b"\0")
+            guest.put(self.shot_entity + 0x12C, 0)
         done = out[:]
         out.clear()
         return done
@@ -348,6 +380,14 @@ def requests(rng):
         up = a((1, 1, 0.99, 0.97, 0, -1))
         yield ("lands", rng.randrange(2), int(rng.random() < 0.1), int(rng.random() < 0.85), bits(radius), *(bits(each) for each in (at_x, at_y, 0, at_x + 3, at_y - 9, 0, math.sqrt(1 - up * up), up, 0, f(-900, 900), f(-900, 900), 0,
                                                                                                                                   at_x + beside(), at_y, at_x, at_y + beside())))
+    rng = random.Random("arachnus_attacks, his shots")
+    a, f = rng.choice, rng.uniform
+    nan = 0x7FC00000
+    yield ("again",)
+    for _ in range(600):
+        yield ("lands", 2, 0, int(rng.random() < 0.8), bits(50), *(bits(f(-900, 900)) for _ in range(6)), *(bits(each) for each in (0, 1, 0)), *(bits(f(-900, 900)) for _ in range(3)), *(bits(each) for each in (0, 0, 9999, 0)))
+        yield ("hit", int(rng.random() < 0.1), int(rng.random() < 0.9), a((bits(0), bits(10), bits(20), bits(20), nan)), a((bits(0), bits(-5), bits(5), bits(10), bits(20), nan)), a((0, 0x20, 0x20, 0xDF)),
+               *(bits(f(-900, 900)) for _ in range(3)), *(bits(a((0, f(-1, 1)))) for _ in range(3)))
 
 
 def main():
@@ -379,7 +419,7 @@ def main():
             found[f"{line[0]} {i} {each}" if line[0] in ("may", "action") else f"{line[0]} {words[0]}{' gone' if line[0] == 'shoots' and words[-2:] == ['gone', '1'] else ''}"] += 1
     cases = [*(f"may {i} may {yes}" for i in range(3) for yes in (0, 1)), *(f"action 0 'attackenergywave{each}'" for each in ("1", "jumpback1", "jumpback2", "jumpback3")),
              *(f"action 1 'attackfiresplash{each}'" for each in ("init", "jumpback1", "jumpback2", "jumpback3")), *(f"action 2 'attackstomp{each}'" for each in ("", "2", "run", "run2")), "begins order", "ends he",
-             "shoots arachnusenergywave", "shoots arachnusfiresplash", "shoots arachnusfiresplash gone", "wave 'wave'", "wave goes", "wave colliders", "met a", "burns hurts", "burns goes", "lands hurts", "lands shows"]
+             "shoots arachnusenergywave", "shoots arachnusfiresplash", "shoots arachnusfiresplash gone", "wave 'wave'", "wave goes", "wave colliders", "met a", "burns hurts", "burns goes", "lands hurts", "lands shows", "hit breaks"]
     for case in cases:
         if found[case] < 30:
             raise SystemExit(f"hardly any case of {case}: {found[case]}\n{found}")

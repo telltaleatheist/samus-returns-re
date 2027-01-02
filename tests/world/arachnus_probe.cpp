@@ -18,14 +18,19 @@
 #include "game/combat/hit.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/file/devices.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/skeleton.h"
 #include "game/lua/script_garbage.h"
+#include "game/minimap/minimap.h"
+#include "game/base/memory_stream.h"
 #include "game/reflection/class.h"
 #include "game/resource/resource_manager.h"
 #include "game/world/action_tags.h"
+#include "game/world/actor_class.h"
+#include "game/world/actor_classes.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/arachnus.h"
@@ -40,6 +45,7 @@
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
+#include "game/world/scenario.h"
 #include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
 
@@ -64,6 +70,197 @@ struct BallLife : Life {
 };
 struct Feet : CArachnusAIComponent {
     void change() { fight_changed(); }
+};
+struct Ball : CArachnusBallAIComponent {
+    void change() { fight_changed(); }
+};
+
+// The file of an actor without parts.
+struct Actors : file::Storage {
+    static std::vector<uint8_t> made(const std::string& path) {
+        MemoryStream to;
+        const auto put = [&to](auto value) { to.write(&value, sizeof value); };
+        const auto text = [&to](const std::string& what) { to.write(what.c_str(), uint32_t(what.size() + 1)); };
+        text("MSAD123"), text(path), text("");
+        put(uint8_t{0});
+        for (int i = 0; i < 9; ++i) put(0.0f);
+        put(uint8_t{0}), put(int32_t{1}), put(int32_t{0});
+        for (const uint8_t each : {1, 0, 0}) put(each);
+        text("Enemies"), put(uint8_t{0}), put(int32_t{0}), put(int32_t{0}), put(int32_t{0});
+        put(int32_t{0}), put(int32_t{0});
+        std::vector<uint8_t> data(to.size());
+        to.move_to(0), to.read(data.data(), to.size());
+        return data;
+    }
+    file::Status read(const std::string& path, std::vector<uint8_t>* out) override { return *out = made(path), file::Status::Ok; }
+    file::Status size(const std::string& path, uint64_t* out) override { return *out = made(path).size(), file::Status::Ok; }
+    file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
+};
+
+// The requests of tests/world/arachnus_pair.py: he on his feet and the ball know each other.
+class Pair {
+ public:
+    Pair(CEntity& feet, CArachnusAIComponent& his_ai, CEntity& ball, Ball& balls_ai, CCharClassArachnusBallAIComponent& balls_settings, CEntity& player, CEntity& spring_ball)
+        : he(feet), his(his_ai), it(ball), its(balls_ai), settings(balls_settings), her(player), prize(spring_ball) {
+        files.add(std::make_unique<file::StorageDevice>(StringId("memory"), &storage))->open();
+        auto part = std::make_unique<CCharClassArachnusAIComponent>();
+        part->set_defaults(), part->name = StringId("AI"), part->component = StringId("CArachnusAIComponent");
+        (new ActorClasses(files))->load(StringId("feet"), "memory:feet")->parts.push_back(std::move(part));
+        input.entity = &her;
+        MinimapData all;
+        all.m_name = all.m_levels[0] = StringId("here"), all.m_square_size = {kSquare, kSquare}, all.m_columns = all.m_rows = 4, all.m_high = {4 * kSquare, 4 * kSquare};
+        for (int i = 0; i < 16; ++i) {
+            MinimapSquare& each = all.m_squares.emplace_back();
+            each.m_column = uint8_t(i % 4), each.m_row = uint8_t(i / 4);
+            each.m_low = {float(i % 4) * kSquare, float(i / 4) * kSquare}, each.m_high = {each.m_low.x + kSquare, each.m_low.y + kSquare};
+            each.m_signs.emplace_back().m_kind = String("a sign");
+        }
+        map.m_maps.emplace_back(std::move(all));
+        g_game->m_scenario = StringId("here");
+    }
+    void run(const std::string& what, Words& in) {
+        he.ways[size_t(Way::kAI)] = &his, it.ways[size_t(Way::kAI)] = &its;
+        if (what == "pair") {
+            knows = in.next(), kind = in.next(), going = in.next(), level = in.next();
+            return;
+        }
+        its.m_other = knows ? EntityHandle(&he) : EntityHandle();
+        he.ways[size_t(Way::kAI)] = kind == 0 ? nullptr : kind == 1 ? static_cast<CComponent*>(&his) : &input;
+        game_entities().m_going.clear();             // where a level that ends leaves him
+        he.is_going = going;
+        Scenario here(game_entities(), StringId("a"), StringId("b"));
+        game_entities().m_scenario = level ? &here : nullptr;
+        const auto is_in_it = [&] { if (!here.m_inside.empty() && here.m_inside.back().get() == &he) std::puts("he is in it 1"); };
+        if (what == "shares") {
+            its.m_fights = in.next(), his.m_fights = in.next();
+            its.change();
+            std::printf("he fights %d\n", his.m_fights);
+        } else if (what == "away") {
+            its.put_away();
+            if (he.is_going && !going) std::puts("he goes 1");
+            std::printf("it knows him %d\n", its.m_other.get() != nullptr);
+            game_entities().m_going.clear();
+        } else if (what == "enters") {
+            its.entered(here), is_in_it();
+        } else if (what == "leaves") {
+            its.left(here), is_in_it();
+        } else if (what == "camera") {
+            its.m_camera = String("arena"), his.m_camera = String("");
+            its.begin_play();
+            if (*his.m_camera.c_str()) std::printf("his camera '%s'\n", his.m_camera.c_str());
+        } else if (what == "point") {
+            it.made_by = StringId("a point"), he.made_by = StringId();
+            its.came_from_point();
+            std::printf("he is of '%s'\n", he.made_by.c_str());
+        } else if (what == "on") {
+            game_entities().m_boss = {};
+            its.turned_on();
+            std::printf("the boss %d\n", game_entities().m_boss.get() == &it);
+        } else if (what == "makes") {
+            const bool named = in.next(), made = in.next();
+            settings.m_other = StringId(!named ? "" : made ? "feet" : "nobody");
+            its.m_other = {}, its.m_is_awake = true;
+            its.renew();
+            const CEntity* const other = its.other();
+            std::printf("awake %d made %d", its.m_is_awake, other != nullptr);
+            if (other) {
+                const auto& ai = static_cast<const CArachnusAIComponent&>(*other->way(Way::kAI));
+                std::printf(" on %d knows it %d stands for another %d", other->on, ai.m_ball.get() == &it, ai.m_placeholder);
+            }
+            std::puts("");
+            settings.m_other = StringId();
+        } else if (what == "forgets") {
+            his.m_attacks_made = int32_t(in.next());
+            his.renew();
+            std::printf("made %d\n", his.m_attacks_made);
+        } else if (what == "attacks") {
+            Ball ball;
+            ball.take_settings(&settings, false);
+            CCharClassArachnusAIComponent own;
+            CArachnusAIComponent feet;
+            feet.take_settings(&own, false);
+            const auto say_all = [](const CAIComponent& of, std::initializer_list<std::pair<const CAttack*, const CCharClassAttack*>> all) {
+                std::printf("attacks %u", of.m_attacks.size());
+                uint32_t i = 0;
+                for (const auto& [attack, its_own] : all) std::printf(" %d %d", of.m_attacks.begin()[i++] == attack, attack->m_its == its_own);
+                std::puts("");
+            };
+            say_all(ball, {{&ball.m_ram, &settings.m_ram}, {&ball.m_jump, &settings.m_jump}, {&ball.m_stomp, &settings.m_stomp}});
+            say_all(feet, {{&feet.m_wave, &own.m_wave}, {&feet.m_fire, &own.m_fire}, {&feet.m_stomp, &own.m_stomp}});
+        } else if (what == "stomps") {
+            static const StringId kWants("WantsLaunchStomp");
+            const uint32_t has = in.next();
+            const bool value = in.next();
+            const uint32_t his_ai = in.next();
+            he.is_going = false;
+            he.ways[size_t(Way::kAI)] = his_ai == 0 ? nullptr : his_ai == 1 ? static_cast<CComponent*>(&his) : &input;
+            its.m_values.clear();
+            if (has == 1) its.m_values.set(CAIComponent::section(), kWants, value);
+            if (has == 2) its.m_values.set(CAIComponent::section(), kWants, int32_t(value));
+            his.m_stomp.m_entity = &he;
+            his.m_stomp.event_148();
+            bool wants = false;
+            its.m_values.get(CAIComponent::section(), kWants, &wants);
+            std::printf("wants to stomp %d\n", wants);
+        } else if (what == "shown") {
+            static const StringId kBeaten("BattleFinished"), kColumn("springballiconX"), kRow("springballiconY");
+            const uint32_t section = name_hash("s020_area2"), has = in.next();
+            const bool value = in.next(), she = in.next(), there = in.next();
+            const uint32_t has_map = in.next(), square = in.next();
+            g_game->m_board.clear();
+            if (has == 1) g_game->m_board.set(section, kBeaten, value);
+            if (has == 2) g_game->m_board.set(section, kBeaten, int32_t(value));
+            game_entities().m_player = she ? EntityHandle(&her) : EntityHandle();
+            her.ways[size_t(Way::kInput)] = &input;
+            input.ignore_all(true, false);
+            g_drawer->m_slanted_view = in.real();
+            CArachnusAIComponent::death_begins();         // which keeps that
+            input.ignore_all(true, false);
+            g_drawer->m_slanted_view = 5;
+            const float x = in.real(), y = in.real();
+            prize.place.put_at({x, y, 0});
+            std::erase(game_entities().m_waiting, &prize);
+            if (there) game_entities().m_waiting.push_back(&prize);
+            g_minimap = has_map == 1 ? nullptr : &map;
+            map.m_shown = has_map == 2 ? nullptr : &map.m_maps[0];
+            // A map without that square has no cell for it, and a cell may be without one.
+            MinimapScenario& shown = map.m_maps[0];
+            shown.m_data.m_levels[0] = StringId(square == 1 ? "elsewhere" : "here");
+            MinimapCell& at = *shown.cell(int32_t(x / kSquare), int32_t(y / kSquare));
+            MinimapSquare* const before = at.m_square;
+            before->m_signs[0].m_has_picture = true, before->m_signs[0].m_is_shown = false;
+            at.m_state = MinimapCell::kBeenThere;
+            if (square == 2) at.m_square = nullptr;
+            CArachnusAIComponent::death_was_shown();
+            at.m_square = before;
+            if (!input.is_input_ignored()) std::puts("she hears nothing 0 0");
+            bool beaten = false;
+            g_game->m_board.get(section, kBeaten, &beaten);
+            if (int32_t column = 0; g_game->m_board.get(section, kColumn, &column)) std::printf("springballiconX %d\n", column);
+            if (int32_t row = 0; g_game->m_board.get(section, kRow, &row)) std::printf("springballiconY %d\n", row);
+            if (before->m_signs[0].m_is_shown) std::puts("updates 1");
+            std::printf("beaten %d slanted %x\n", beaten, bits(g_drawer->m_slanted_view));
+            her.ways[size_t(Way::kInput)] = nullptr;
+        }
+        he.is_going = false, he.ways[size_t(Way::kAI)] = &his;
+        game_entities().m_scenario = nullptr;
+    }
+
+ private:
+    static constexpr float kSquare = 200;
+
+    CEntity& he;
+    CArachnusAIComponent& his;
+    CEntity& it;
+    Ball& its;
+    CCharClassArachnusBallAIComponent& settings;
+    CEntity &her, &prize;
+    CInputComponent input;
+    Minimap map;
+    Actors storage;
+    file::Registry files;
+    bool knows = true, going = false, level = false;
+    uint32_t kind = 1;
 };
 
 }  // namespace
@@ -120,7 +317,7 @@ int main() {
     entity.ways[size_t(Way::kAI)] = &ai;
     auto& others_settings = *new CCharClassArachnusBallAIComponent;
     others_settings.set_defaults(), others_settings.add_attacks();
-    auto& others = *new CArachnusBallAIComponent;
+    auto& others = *new Ball;
     others.take_settings(&others_settings, false);
     others.entity = &other, others.is_enabled = false;
     auto& life = *new Life;
@@ -347,6 +544,11 @@ int main() {
             std::printf("way"), say(chase.m_way), std::puts("");
             const int how = int(chase.run(1.0f / 30));
             std::printf("goal %x\nhow %d\n", bits(chase.m_goal.x), how);
+        }
+        else if (what.starts_with("pair_")) {
+            static Pair pair(entity, ai, other, others, others_settings, hers, left);
+            pair.run(what.substr(5), in);
+            shows = what == "pair_stomps";
         }
         if (shows) {
             for (const auto& [name, its] : {std::pair{"feet", &entity}, std::pair{"ball", &other}, std::pair{"she", &hers}, std::pair{"left", &left}}) {

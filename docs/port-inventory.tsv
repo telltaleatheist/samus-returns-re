@@ -10980,26 +10980,26 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0037D268	16			110	graphics-engine	high	class 00779D3C: vtable			
 0037D278	344	16			unknown	none	no evidence	src/game/world/arachnus.cpp CArachnusAIComponent::attack_ended	arachnus arachnus_in_play	
 0037D3D0	68	4	create	340	bosses	high	class 007826F0: create	src/game/world/arachnus.h	arachnus_in_play	
-0037D414	24			340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::renew	arachnus_in_play	
+0037D414	24			340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::renew	arachnus_in_play arachnus_pair	
 0037D42C	108	4		340	bosses	high	file 340: between 0037D414 and 0037D498	src/game/world/arachnus.cpp CArachnusAIComponent::fight_changed	arachnus arachnus_in_play	
 0037D498	4		fields	340	bosses	high	class 007826F0: fields	src/game/world/arachnus.h CArachnusAIComponent::declare	registrations	
 0037D49C	92			340	bosses	high	file 340: between 0037D498 and 0037D4F8	src/game/world/arachnus.cpp CArachnusAIComponent::spawn_shape	arachnus	
 0037D4F8	1304	48		340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::happened	arachnus arachnus_in_play	
 0037DA10	24			340	bosses	high	file 340: between 0037D4F8 and 0037DBA8	src/game/world/arachnus.h CArachnusAIComponent::order_attacks	gamma_attacks arachnus_in_play	
 0037DA28	384	4		340	bosses	high	file 340: between 0037D4F8 and 0037DBA8	src/game/world/arachnus.cpp CArachnusAIComponent::become_ball	arachnus arachnus_in_play	
-0037DBA8	616	36		340	bosses	high	file 340: reads its variable 00723714	src/game/world/arachnus.cpp CArachnusAIComponent::death_was_shown	arachnus_in_play arachnus	
+0037DBA8	616	36		340	bosses	high	file 340: reads its variable 00723714	src/game/world/arachnus.cpp CArachnusAIComponent::death_was_shown	arachnus_in_play arachnus arachnus_pair	
 0037DE10	2412	184		340	bosses	high	file 340: reads its variable 00723728	src/game/world/arachnus.cpp CArachnusAIComponent::died	arachnus arachnus_in_play	
 0037E77C	360	16		340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::step	arachnus arachnus_in_play	
 0037E8E4	36			340	bosses	high	file 340: between 0037E77C and 0037E908	src/game/world/arachnus.cpp CArachnusAIComponent::met_hit	arachnus	
 0037E908	720	32		340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::begin_play	arachnus arachnus_in_play	
-0037EBD8	204			340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::take_settings	arachnus_attacks arachnus_in_play	
+0037EBD8	204			340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::take_settings	arachnus_attacks arachnus_in_play arachnus_pair	
 0037ECA4	304	8		340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::turned_on	arachnus arachnus_in_play	
 0037EDD4	4			340	bosses	high	file 340: between 0037ECA4 and 0037EDD8	src/game/world/arachnus.h CArachnusAIComponent::hold_ends		
 0037EDD8	104	8		340	bosses	high	class 007826F0: constructor	src/game/world/arachnus.h	arachnus_in_play	
 0037EE40	156	4		340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.h		
 0037EEDC	64	4	create	335	bosses	high	class 00782434: create	src/game/world/arachnus_attacks.h CArachnusStompAttack		
 0037EF1C	4		fields	335	bosses	high	class 00782434: fields	src/game/world/arachnus_attacks.h CArachnusStompAttack::declare	registrations	
-0037EF20	1164	12		335	bosses	high	class 00782434: vtable	src/game/world/arachnus_attacks.cpp CArachnusStompAttack::event_148	arachnus_in_play	
+0037EF20	1164	12		335	bosses	high	class 00782434: vtable	src/game/world/arachnus_attacks.cpp CArachnusStompAttack::event_148	arachnus_in_play arachnus_pair	
 0037F3AC	4			335	bosses	high	class 00782434: vtable	src/game/world/arachnus_attacks.h		
 0037F3B0	4			335	bosses	high	class 00782434: vtable	src/game/world/arachnus_attacks.h		
 0037F3B4	4			335	bosses	high	class 00782434: vtable	src/game/world/arachnus_attacks.h		
@@ -11661,7 +11661,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A2C84	1824	32		324	bosses	high	class 00781E30: vtable	src/game/world/arachnus_ball.cpp CArachnusBallRamAttack::ends	arachnus_ball	
 003A33A4	4			324	bosses	high	class 00781E30: vtable			
 003A33A8	240	12		324	bosses	high	class 00781E30: vtable	src/game/world/arachnus_ball.cpp CArachnusBallRamAttack::begins	arachnus_ball arachnus_in_play	
-003A3498	56			324	bosses	high	class 00781E30: vtable	src/game/world/arachnus_ball.cpp CArachnusBallRamAttack::take_settings	arachnus_in_play	
+003A3498	56			324	bosses	high	class 00781E30: vtable	src/game/world/arachnus_ball.cpp CArachnusBallRamAttack::take_settings	arachnus_in_play arachnus_pair	
 003A34D0	64	8		324	bosses	high	class 00781E30: sets its vtable			
 003A3510	16			324	bosses	high	class 00781E30: vtable			
 003A3520	4			324	bosses	high	class 00781E30: vtable			
@@ -11920,7 +11920,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B18A0	4			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.h		
 003B18A4	4			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.h		
 003B18A8	36	4		323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.cpp CArachnusBallJumpAttack::begins	arachnus_ball arachnus_in_play	
-003B18CC	56			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.cpp CArachnusBallJumpAttack::take_settings	arachnus_in_play	
+003B18CC	56			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.cpp CArachnusBallJumpAttack::take_settings	arachnus_in_play arachnus_pair	
 003B1904	56	8		323	bosses	high	class 00781DA4: sets its vtable	src/game/world/arachnus_ball.h		
 003B193C	16			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.h		
 003B194C	4			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.h		
@@ -12231,26 +12231,26 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C2980	392	12		137	samus	high	class 0077B56C: vtable			
 003C2B08	28			330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::start	arachnus_in_play	
 003C2B24	140	8	create	330	bosses	high	class 00782178: create	src/game/world/arachnus_ball.h	arachnus_in_play	
-003C2BB0	32			330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::renew	arachnus_in_play	003C2BD0
-003C2BD0	680	16		330	bosses	high	file 330: between 003C2BB0 and 003C2EE4	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::make_other	arachnus_in_play	
-003C2E78	108	4		330	bosses	high	file 330: between 003C2BB0 and 003C2EE4	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::fight_changed	arachnus_in_play	
-003C2EE4	96			330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::put_away		
+003C2BB0	32			330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::renew	arachnus_in_play arachnus_pair	003C2BD0
+003C2BD0	680	16		330	bosses	high	file 330: between 003C2BB0 and 003C2EE4	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::make_other	arachnus_in_play arachnus_pair	
+003C2E78	108	4		330	bosses	high	file 330: between 003C2BB0 and 003C2EE4	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::fight_changed	arachnus_in_play arachnus_pair	
+003C2EE4	96			330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::put_away	arachnus_pair	
 003C2F44	1024	28		330	bosses	high	file 330: between 003C2EE4 and 003C3344	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::get_on_feet	arachnus_ball arachnus_in_play	
 003C3344	4		fields	330	bosses	high	class 00782178: fields	src/game/world/arachnus_ball.h CArachnusBallAIComponent::declare	registrations	
 003C3348	68	4		330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::happened	arachnus_ball arachnus_in_play	
-003C338C	52	4		330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::entered	arachnus_in_play	
+003C338C	52	4		330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::entered	arachnus_in_play arachnus_pair	
 003C33C0	24			330	bosses	high	file 330: between 003C338C and 003C33D8	src/game/world/arachnus_ball.h CArachnusBallAIComponent::order_attacks	gamma_attacks arachnus_in_play	
-003C33D8	52	4		330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::left		
+003C33D8	52	4		330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::left	arachnus_pair	
 003C340C	4			330	bosses	high	file 330: between 003C33D8 and 003C3410			
 003C3410	264	28		330	bosses	high	file 330: reads its variable 00722514	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::hits_wall	arachnus_ball arachnus_in_play	
 003C3518	412	32		330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::step	arachnus_ball arachnus_in_play	
 003C36B4	4			330	bosses	high	file 330: between 003C3518 and 003C36B8			
 003C36B8	432	24		330	bosses	high	file 330: reads its variable 00722514	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::met_hit	arachnus_ball	
-003C3868	84			330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::begin_play	arachnus_in_play	
-003C38BC	204			330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::take_settings	arachnus_in_play	
-003C3988	304	8		330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::turned_on	arachnus_in_play	
+003C3868	84			330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::begin_play	arachnus_in_play arachnus_pair	
+003C38BC	204			330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::take_settings	arachnus_in_play arachnus_pair	
+003C3988	304	8		330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::turned_on	arachnus_in_play arachnus_pair	
 003C3AB8	4			330	bosses	high	file 330: between 003C3988 and 003C3AF4			
-003C3ABC	56			330	bosses	high	file 330: between 003C3988 and 003C3AF4	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::came_from_point	arachnus_in_play	
+003C3ABC	56			330	bosses	high	file 330: between 003C3988 and 003C3AF4	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::came_from_point	arachnus_in_play arachnus_pair	
 003C3AF4	116	4		330	bosses	high	class 00782178: vtable			
 003C3B68	76	4	create	325	bosses	high	class 00781EBC: create	src/game/world/arachnus_ball.h		
 003C3BB4	4		fields	325	bosses	high	class 00781EBC: fields	src/game/world/arachnus_ball.h CArachnusBallStompAttack::declare	registrations	
@@ -12260,7 +12260,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C3CBC	4			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
 003C3CC0	4			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
 003C3CC4	4			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
-003C3CC8	56			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.cpp CArachnusBallStompAttack::take_settings	arachnus_in_play	
+003C3CC8	56			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.cpp CArachnusBallStompAttack::take_settings	arachnus_in_play arachnus_pair	
 003C3D00	32	4		325	bosses	high	class 00781EBC: sets its vtable	src/game/world/arachnus_ball.h		
 003C3D20	16			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
 003C3D30	4			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
