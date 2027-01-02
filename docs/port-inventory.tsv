@@ -3285,7 +3285,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A6B24	44				samus	weak	related code 0.82, strength 2.0: neighbors	src/game/graphics/picture_pool.h	picture_pool	
 001A6B50	12	4	returns constant	887	samus	high	file 887: reads its variable 00799E78			
 001A6B5C	536	4			unknown	none	no evidence	src/game/world/sub_areas.h SubAreaSetup	sub_areas sub_areas_real	
-001A6D74	268				unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::keep	sub_area_parts	
+001A6D74	268				unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::keep	sub_area_parts dna_taking	
 001A6E80	808	16			unknown	none	no evidence	src/game/world/sub_area_files.cpp actor_files_of	sub_area_files sub_area_files_real	
 001A71A8	712	4			unknown	none	no evidence			
 001A7470	12				unknown	none	no evidence			
@@ -8517,7 +8517,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DEF1C	216	32		887	samus	high	class 00799E78: sets its vtable	src/game/world/player_movement.cpp	movements movements_real	
 002DEFF4	80	4		887	samus	high	class 00799E78: vtable			
 002DF044	72	4		887	samus	high	class 00799E78: vtable			
-002DF08C	124				samus	weak	related code 0.60, strength 1.9: neighbors, callers	src/game/world/sub_area_parts.cpp	sub_area_parts	
+002DF08C	124				samus	weak	related code 0.60, strength 1.9: neighbors, callers	src/game/world/sub_area_parts.cpp	sub_area_parts dna_taking	
 002DF108	88				unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::hold_camera	sub_area_parts script_calls	
 002DF160	24	4			unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::let_camera_go	sub_area_parts script_calls	
 002DF178	8		create	28	world	high	class 00770B4C: create	src/game/tunables/world_tunables.h CTunableSubAreaManager		
@@ -12182,51 +12182,51 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003BE0E0	60	8		615	bosses	high	class 0078C804: sets its vtable	src/game/world/zeta_fire.h CZetaBouncingFireAttack	registrations	
 003BE11C	116	8		615	bosses	high	class 0078C804: vtable	src/game/world/zeta_fire.h CZetaBouncingFireAttack	registrations	
 003BE190	108	8		615	bosses	high	class 0078C804: vtable	src/game/world/zeta_fire.h CZetaBouncingFireAttack	zeta_fire zeta_fire_in_play	
-003BE1FC	228	12			samus	weak	related code 0.65, strength 2.5: callers, neighbors	src/game/world/dna_taking.cpp CADNScannerUserComponent::end_idle	alpha_dies	
+003BE1FC	228	12			samus	weak	related code 0.65, strength 2.5: callers, neighbors	src/game/world/dna_taking.cpp CADNScannerUserComponent::end_idle	alpha_dies dna_taking	
 003BE2E0	1780	48		137	samus	high	file 137: reads its variable 0077B628	src/game/world/death_scene.cpp find_places	death_scene alpha_dies	
-003BE9D4	516	24		137	samus	high	file 137: reads its variable 0070F180	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_idle	alpha_dies	
+003BE9D4	516	24		137	samus	high	file 137: reads its variable 0070F180	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_idle	alpha_dies dna_taking	
 003BEBD8	64		create	137	samus	high	class 0077B56C: create	src/game/world/dna_taking.h CADNScannerUserComponent		
-003BEC18	376	28		137	samus	high	file 137: reads its variable 0077B628	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_holding_out	alpha_dies	
-003BED90	372	56		137	samus	high	file 137: between 003BEC18 and 003BF278	src/game/world/dna_taking.cpp CADNScannerUserComponent::camera_back	alpha_dies	
-003BEF04	560	16		137	samus	high	file 137: between 003BEC18 and 003BF278	src/game/world/dna_taking.cpp CADNScannerUserComponent::dna_is_there	alpha_dies	
-003BF134	324	44		137	samus	high	file 137: between 003BEC18 and 003BF278	src/game/world/dna_taking.cpp CADNScannerUserComponent::end_taking_in	alpha_dies	
-003BF278	1668	132		137	samus	high	file 137: reads its variable 0077B58C	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_taking_in	alpha_dies	
+003BEC18	376	28		137	samus	high	file 137: reads its variable 0077B628	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_holding_out	alpha_dies dna_taking	
+003BED90	372	56		137	samus	high	file 137: between 003BEC18 and 003BF278	src/game/world/dna_taking.cpp CADNScannerUserComponent::camera_back	alpha_dies dna_taking	
+003BEF04	560	16		137	samus	high	file 137: between 003BEC18 and 003BF278	src/game/world/dna_taking.cpp CADNScannerUserComponent::dna_is_there	alpha_dies dna_taking	
+003BF134	324	44		137	samus	high	file 137: between 003BEC18 and 003BF278	src/game/world/dna_taking.cpp CADNScannerUserComponent::end_taking_in	alpha_dies dna_taking	
+003BF278	1668	132		137	samus	high	file 137: reads its variable 0077B58C	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_taking_in	alpha_dies dna_taking	
 003BF8FC	364	4		137	samus	high	file 137: between 003BF278 and 003BFA68	src/game/world/death_scene.cpp show_death	death_scene alpha_dies	
 003BFA68	540	36		137	samus	high	file 137: reads its variable 0077B628	src/game/world/death_scene.cpp fit_of	death_scene	
 003BFC84	8			137	samus	high	class 0077B56C: vtable			
-003BFC8C	64	4		137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.cpp CADNScannerUserComponent::renew	alpha_dies	
-003BFCCC	36	4		137	samus	high	file 137: between 003BFC8C and 003BFCF0	src/game/world/dna_taking.cpp CADNScannerUserComponent::enter	alpha_dies	
-003BFCF0	364	56		137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.cpp CADNScannerUserComponent::pre_begin_play	alpha_dies	
+003BFC8C	64	4		137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.cpp CADNScannerUserComponent::renew	alpha_dies dna_taking	
+003BFCCC	36	4		137	samus	high	file 137: between 003BFC8C and 003BFCF0	src/game/world/dna_taking.cpp CADNScannerUserComponent::enter	alpha_dies dna_taking	
+003BFCF0	364	56		137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.cpp CADNScannerUserComponent::pre_begin_play	alpha_dies dna_taking	
 003BFE5C	4			137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.h CADNScannerUserComponent::begins_to_play	alpha_dies	
-003BFE60	428	20		137	samus	high	file 137: reads its variable 0077B628	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_holding_out	alpha_dies	
+003BFE60	428	20		137	samus	high	file 137: reads its variable 0077B628	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_holding_out	alpha_dies dna_taking	
 003C000C	8			137	samus	high	file 137: between 003BFE60 and 003C0014			
-003C0014	300	20		137	samus	high	file 137: reads its variable 0070F1A0	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_has_enough	alpha_dies	
+003C0014	300	20		137	samus	high	file 137: reads its variable 0070F1A0	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_has_enough	alpha_dies dna_taking	
 003C0140	340	152	fields	137	samus	high	class 0077B56C: fields	src/game/world/dna_taking.cpp CADNScannerUserComponent::declare	alpha_dies	
-003C0294	348	36		137	samus	high	file 137: reads its variable 0070F17C	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_holding_out	alpha_dies	
-003C03F0	120	12		137	samus	high	file 137: between 003C0294 and 003C0468	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_has_enough	alpha_dies	
+003C0294	348	36		137	samus	high	file 137: reads its variable 0070F17C	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_holding_out	alpha_dies dna_taking	
+003C03F0	120	12		137	samus	high	file 137: between 003C0294 and 003C0468	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_has_enough	alpha_dies dna_taking	
 003C0468	4			137	samus	high	class 0077B56C: vtable			
-003C046C	336	32		137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.cpp CADNScannerUserComponent::happened	alpha_dies alpha_dies_enough	
+003C046C	336	32		137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.cpp CADNScannerUserComponent::happened	alpha_dies alpha_dies_enough dna_taking	
 003C05BC	4			137	samus	high	class 0077B56C: vtable			
 003C05C0	468	28		137	samus	high	file 137: between 003C05BC and 003C0794	src/game/world/death_scene.cpp move_her	death_scene alpha_dies_near	
-003C0794	296	32		137	samus	high	file 137: reads its variable 0070F174	src/game/world/dna_taking.cpp CADNScannerUserComponent::end_seeing_seal	alpha_dies	
-003C08BC	1832	204		137	samus	high	file 137: reads its variable 0077B58C	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_seeing_seal	alpha_dies	
-003C0FE4	616	48		137	samus	high	file 137: reads its variable 0077B58C	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_seeing_seal	alpha_dies	
-003C124C	40			137	samus	high	file 137: between 003C0FE4 and 003C1274	src/game/world/dna_taking.cpp CADNScannerUserComponent::dna_came	alpha_dies	
+003C0794	296	32		137	samus	high	file 137: reads its variable 0070F174	src/game/world/dna_taking.cpp CADNScannerUserComponent::end_seeing_seal	alpha_dies dna_taking	
+003C08BC	1832	204		137	samus	high	file 137: reads its variable 0077B58C	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_seeing_seal	alpha_dies dna_taking	
+003C0FE4	616	48		137	samus	high	file 137: reads its variable 0077B58C	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_seeing_seal	alpha_dies dna_taking	
+003C124C	40			137	samus	high	file 137: between 003C0FE4 and 003C1274	src/game/world/dna_taking.cpp CADNScannerUserComponent::dna_came	alpha_dies dna_taking	
 003C1274	496	32		137	samus	high	file 137: reads its variable 0077B58C	src/game/world/death_scene.cpp death_range	death_scene	
-003C1464	432	24		137	samus	high	file 137: between 003C1274 and 003C1884	src/game/world/dna_taking.cpp seconds_toward	dna alpha_dies	
-003C1614	624	28		137	samus	high	file 137: between 003C1274 and 003C1884	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_for	alpha_dies alpha_dies_near	
+003C1464	432	24		137	samus	high	file 137: between 003C1274 and 003C1884	src/game/world/dna_taking.cpp seconds_toward	dna alpha_dies dna_taking	
+003C1614	624	28		137	samus	high	file 137: between 003C1274 and 003C1884	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_for	alpha_dies alpha_dies_near dna_taking	
 003C1884	176	4		137	samus	high	class 0077B56C: accessor	src/game/world/dna_taking.cpp CADNScannerUserComponent::creature_dies	alpha_dies	
-003C1934	168	12		137	samus	high	file 137: reads its variable 0070F18C	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_dna_is_there	alpha_dies	
+003C1934	168	12		137	samus	high	file 137: reads its variable 0070F18C	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_dna_is_there	alpha_dies dna_taking	
 003C19DC	8		create	137	samus	high	class 0077B608: create	src/game/tunables/world_tunables.h CTunableADNScannerUserComponent		
 003C19E4	1500	572	fields	137	samus	high	class 0077B608: fields	src/game/tunables/world_tunables.cpp CTunableADNScannerUserComponent::declare	registrations	
 003C1FC0	36	4		137	samus	high	class 0077B608: vtable			
 003C1FE4	32	4		137	samus	high	class 0077B608: vtable			
-003C2004	16	4		137	samus	high	file 137: between 003C1FE4 and 003C2014	src/game/world/dna_taking.h CADNScannerUserComponent::let_go	alpha_dies_enough	
+003C2004	16	4		137	samus	high	file 137: between 003C1FE4 and 003C2014	src/game/world/dna_taking.h CADNScannerUserComponent::let_go	alpha_dies_enough dna_taking	
 003C2014	8			137	samus	high	class 0077B56C: accessor	src/game/world/dna_taking.h CADNScannerUserComponent::death_camera_is_over	alpha_dies	
 003C201C	1560	136		137	samus	high	file 137: between 003C2014 and 003C2634	src/game/world/death_scene.cpp play_death_camera	death_scene alpha_dies	
-003C2634	100			137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.cpp CADNScannerUserComponent::step	alpha_dies	
+003C2634	100			137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.cpp CADNScannerUserComponent::step	alpha_dies dna_taking	
 003C2698	260	40		137	samus	high	file 137: reads its variable 0070F190			
-003C279C	468	36		137	samus	high	class 0077B56C: constructor	src/game/world/dna_taking.h CADNScannerUserComponent::CADNScannerUserComponent	alpha_dies	
+003C279C	468	36		137	samus	high	class 0077B56C: constructor	src/game/world/dna_taking.h CADNScannerUserComponent::CADNScannerUserComponent	alpha_dies dna_taking	
 003C2970	16			137	samus	high	class 0077B56C: vtable			
 003C2980	392	12		137	samus	high	class 0077B56C: vtable			
 003C2B08	28			330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::start	arachnus_in_play	
@@ -19314,7 +19314,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BD8E8	636	16			samus	weak	related code 0.64, strength 1.8: callers, neighbors			
 005BDB64	204	8			unknown	none	no evidence	src/game/world/dna_taking.cpp CADNScannerUserComponent::hand	alpha_dies	
 005BDC30	1696	20			samus	likely	related code 0.86, strength 2.0: callers, neighbors	src/game/world/death_scene.cpp has_floor	death_scene	
-005BE2D0	604	52			samus	weak	related code 0.64, strength 3.7: callers, neighbors, shared data	src/game/world/dna_taking.cpp CADNScannerUserComponent::has_enough	alpha_dies	
+005BE2D0	604	52			samus	weak	related code 0.64, strength 3.7: callers, neighbors, shared data	src/game/world/dna_taking.cpp CADNScannerUserComponent::has_enough	alpha_dies dna_taking	
 005BE52C	264	16			samus	likely	related code 0.91, strength 2.0: callers, neighbors	src/game/world/death_scene.cpp has_room_ahead	death_scene	
 005BE634	148	4			samus	weak	related code 0.62, strength 2.0: neighbors	src/game/world/death_scene.cpp is_in_harm	death_scene	
 005BE6C8	512	36			samus	likely	related code 1.00, strength 3.5: callers, shared data, neighbors	src/game/world/death_scene.cpp score_of	death_scene	
@@ -22410,7 +22410,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A78C8	372				samus	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/grapple_beam.cpp CGrappleBeamComponent::step_states	grapple_beam grapple_in_play	
 006A7A3C	4				samus	weak	related code 1.00, strength 1.5: neighbors			
 006A7A40	4				samus	weak	related code 1.00, strength 1.5: neighbors			
-006A7A44	244				samus	likely	related code 0.97, strength 2.7: callers	src/game/world/dna_taking.cpp CADNScannerUserComponent::enter_next	alpha_dies	
+006A7A44	244				samus	likely	related code 0.97, strength 2.7: callers	src/game/world/dna_taking.cpp CADNScannerUserComponent::enter_next	alpha_dies dna_taking	
 006A7B38	372				samus	likely	related code 0.91, strength 2.5: callers, neighbors			
 006A7CAC	96				samus	likely	related code 0.86, strength 2.0: callers, neighbors			
 006A7D0C	4				samus	weak	related code 0.67, strength 1.0: neighbors	src/game/world/diggernaut_ai.h	diggernaut_ai diggernaut_in_play	

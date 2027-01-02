@@ -386,7 +386,7 @@ bool approach_seal(const char* seal, int32_t wants, bool sounds) {
     String now("");
     board.get(game_section().hash(), kSeal, &now);
     int32_t used = 0;
-    if (!*now.c_str()) board.get(section_of_level(), used_dna_of(seal), &used);
+    if (!*now.c_str()) board.get(g_game->m_scenario.hash(), used_dna_of(seal), &used);
     if (!*now.c_str() && used < 1) {
         board.set(game_section().hash(), kSeal, String(seal));
         board.set(game_section().hash(), kLevel, String(g_game->m_scenario.c_str()));

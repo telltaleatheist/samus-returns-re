@@ -672,6 +672,8 @@ program("tutorials", target="tutorials_probe", script="tests/world/tutorials.py"
 program("usables", target="usables_probe", script="tests/world/usables.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("holds", target="holds_probe", script="tests/world/holds.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("pool", target="pool_probe", script="tests/world/pool.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("dna_taking", target="dna_taking_probe", script="tests/world/dna_taking.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/branches.py"])
 program("seal", target="seal_probe", script="tests/world/seal.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/pool.py"])
 program("items", target="items_probe", script="tests/world/items.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("landmarks", target="landmarks_probe", script="tests/world/landmarks.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])

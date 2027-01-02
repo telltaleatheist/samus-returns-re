@@ -930,6 +930,8 @@ add_executable(queen_camera_probe EXCLUDE_FROM_ALL tests/world/queen_camera_prob
 target_link_libraries(queen_camera_probe PRIVATE msr_game)
 add_executable(dna_probe EXCLUDE_FROM_ALL tests/world/dna_probe.cpp)
 target_link_libraries(dna_probe PRIVATE msr_data)
+add_executable(dna_taking_probe EXCLUDE_FROM_ALL tests/world/dna_taking_probe.cpp)
+target_link_libraries(dna_taking_probe PRIVATE msr_game)
 add_executable(boss_camera_probe EXCLUDE_FROM_ALL tests/world/boss_camera_probe.cpp)
 target_link_libraries(boss_camera_probe PRIVATE msr_data)
 add_executable(metroid_camera_probe EXCLUDE_FROM_ALL tests/world/metroid_camera_probe.cpp)

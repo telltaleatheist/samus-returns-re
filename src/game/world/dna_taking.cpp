@@ -272,10 +272,12 @@ void CADNScannerUserComponent::begin_holding_out() {
     static const StringId kHolds("relaxanalogwidedna");
     const Vector2 way = way_to_creature();
     entity->face({0, way.x > 0 ? 0x1.921fb6p+0f : -0x1.921fb6p+0f, 0});
-    point_hand(kHolds, 0.3f, way);
-    m_draws = false;
-    const float seven_tenths = canonical(std::sqrt(canonical(canonical(way.x * way.x) + canonical(way.y * way.y))) * 0.7f);
-    m_near = canonical(seven_tenths * seven_tenths);
+    if (animation_of(*entity)) {
+        point_hand(kHolds, 0.3f, way);
+        m_draws = false;
+        const float seven_tenths = canonical(std::sqrt(canonical(canonical(way.x * way.x) + canonical(way.y * way.y))) * 0.7f);
+        m_near = canonical(seven_tenths * seven_tenths);
+    }
     show(kCatches);
     m_for = 0;
     if (CADNMovementComponent* const dna = dna_movement_of(m_dna.get())) {
@@ -455,7 +457,7 @@ void CADNScannerUserComponent::step_has_enough(float delta) {
     static const StringId kLeft("recievednalastendleft"), kRight("recievednalastendright");
     if (m_goes_in > 0) {
         m_goes_in = canonical(m_goes_in - delta);
-        if (crt::le_or_nan(m_goes_in, 0)) {
+        if (m_goes_in <= 0) {
             m_goes_in = 0;
             if (CAnimationComponent* const plays = animation_of(*entity)) {
                 plays->play(crt::le_or_nan(entity->place.angles().y, 0) ? kLeft : kRight);
