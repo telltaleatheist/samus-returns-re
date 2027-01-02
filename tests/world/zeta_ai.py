@@ -229,7 +229,7 @@ class Original(alpha_ai.Original):
                 now["values"].clear()
                 guest.put(a + 0x810, 0)
             guest.call({"renew": 0x2FBDFC, "preset": 0x2FE12C, "held": 0x2FFFE8, "ends": 0x2FBA60}[what], a)
-            out[:] = self.state()
+            out[:] = self.state() + [f"tells {uc.mem_read(a + 0x224, 1)[0]}"]     # its place of its death, as it is made
         elif what == "step":
             for part, whom in ((0x2B2848, moves), (0x2FF088, a)):
                 uc.reg_write(attack_choice.S0, given[0])

@@ -356,7 +356,7 @@ It turns back (0x444CDC) when its speed goes against the way it wants and isn't 
 
 ## Its life and its death
 
-Its settings name the creature's life ([life.md](life.md)). One whose AI says so (+0x224, on unless a class turns it off) tells its spawn point of its death; else nobody is told (0x2C1CA0).
+Its settings name the creature's life ([life.md](life.md)). One whose AI says so (+0x224, on unless a class turns it off: an Alpha's, a Gamma's, a Zeta's and an Omega's do) tells its spawn point of its death; else nobody is told (0x2C1CA0).
 
 ## What it hears of its actions
 

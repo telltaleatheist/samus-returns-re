@@ -3,6 +3,7 @@
 // nothing either.
 // Then missiles take all its life: its DNA comes out, and once Samus has it the Metroid is counted and the door opens.
 #include "zeta_in_play.h"
+#include "death_told_in_play.h"
 
 #include <cstring>
 
@@ -53,6 +54,7 @@ const char* plays(const CEntity& one) {
 StringId its_class;
 std::string camera_shown;
 bool dna_came = false, early = false;
+DeathTold told;
 Vector3 stood;
 
 const Part kParts[] = {
@@ -150,8 +152,10 @@ const Part kParts[] = {
             int took = 0;
             for (; took < 60 && !it.life->is_dead(); ++took) takes_from(it, kMissile, "core");
             std::printf("  missiles: %d\n", took);
+            told.killed(*it.own);
             check(it.life->is_dead() && its_door_is(Door::kLocked) && counted(its_class) == 0 && took > 5, "missiles kill it; its door is still locked, and nobody counts it yet");
         }
+        told.look();
         if (const char* const file = death_camera()) camera_shown = file;
         if (it && since % 30 == 0) std::printf("  %u: %s, %s at %.0f %.0f\n", since, camera_shown.c_str(), plays(*it.own), double(it.at().x), double(it.at().y));
         if (since % 30 == 0) save("zeta_dies_" + std::to_string(since));
@@ -162,12 +166,14 @@ const Part kParts[] = {
         return true;
     }},
     {"its DNA", 700, [](uint32_t since) {
+        told.look();
         dna_came |= takes().m_dna.get() != nullptr;
         if (since % 60 == 0) save("zeta_dna_" + std::to_string(since));
         if (takes().m_state != Taking::kTakesIn && takes().m_state != Taking::kIdle && takes().m_state != Taking::kSeesSeal) early |= amount("ITEM_ADN") != 0;
         if (takes().m_state != Taking::kIdle || since < 5) return false;
         check(dna_came && !early, "its DNA comes out of it");
         check(amount("ITEM_ADN") == 1 && amount("ITEM_METROID_COUNT") == 1 && counted(its_class) == 1 && std::string(its_class.c_str()) == "Zeta", "she has it, and a Zeta is counted");
+        check(told.with_dna_alone(), "the place where it was made and the detector know of its death only from the DNA");
         return true;
     }},
     {"after it", 200, [](uint32_t since) {
@@ -183,5 +189,5 @@ const std::span<const Part> parts = kParts;
 
 int main() {
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(4000, 21);
+    return play(4000, 22);
 }

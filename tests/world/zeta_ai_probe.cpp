@@ -272,6 +272,7 @@ int main() {
             else if (what == "held") now->ai.hold_ends();
             else now->ai.attack_ended(nullptr);
             show(*now);
+            std::printf("tells %d\n", now->ai.m_tells_point);
         }
         std::puts(".");
         std::fflush(stdout);

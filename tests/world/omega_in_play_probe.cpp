@@ -4,6 +4,7 @@
 // The counter is one to its bite, as it comes; otherwise it is kept from attacks here, which `omega_attacks_in_play` has. The argument is what the random numbers begin with, and
 // moves when she comes and where she stands.
 #include "omega_in_play.h"
+#include "death_told_in_play.h"
 
 #include "game/camera/animated_camera.h"
 #include "game/world/dna_seal.h"
@@ -38,6 +39,7 @@ int32_t counted(const StringId& kind) {
 StringId its_class;
 std::string camera_shown;
 bool dna_came = false;
+DeathTold told;
 
 const Part kParts[] = {
     {"the first seal", 1500, opens_first_seal},
@@ -230,8 +232,10 @@ const Part kParts[] = {
             int took = 0;
             for (; took < 200 && !it.life->is_dead(); ++took) hits(it, kMissile, "chest");
             std::printf("  missiles: %d\n", took);
+            told.killed(*it.own);
             check(it.life->is_dead() && its_door_is(Door::kLocked) && counted(its_class) == 0 && took > 20, "missiles in its open chest kill it; its door is still locked, and nobody counts it yet");
         }
+        told.look();
         if (const char* const file = death_camera()) camera_shown = file;
         if (since % 30 == 0) save("omega_dies_" + std::to_string(since));
         dna_came |= takes().m_dna.get() != nullptr;
@@ -241,9 +245,11 @@ const Part kParts[] = {
         return true;
     }},
     {"its DNA", 700, [](uint32_t since) {
+        told.look();
         dna_came |= takes().m_dna.get() != nullptr;
         if (takes().m_state != Taking::kIdle || since < 5) return false;
         check(dna_came && amount("ITEM_ADN") == 1 && amount("ITEM_METROID_COUNT") == 1 && counted(its_class) == 1 && is(its_class.c_str(), "Omega"), "its DNA comes out of it, she has it, and an Omega is counted");
+        check(told.with_dna_alone(), "the place where it was made and the detector know of its death only from the DNA");
         return true;
     }},
     {"after it", 200, [](uint32_t since) {
@@ -270,5 +276,5 @@ const std::span<const Part> parts = kParts;
 int main(int count, char** words) {
     if (count > 1) first_number = uint32_t(std::strtoul(words[1], nullptr, 10));
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(12000, 31);
+    return play(12000, 32);
 }

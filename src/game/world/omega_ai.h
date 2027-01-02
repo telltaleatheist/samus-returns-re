@@ -62,6 +62,7 @@ class COmegaAIComponent : public CBossAIComponent {
     static void declare(Declare<COmegaAIComponent>& d);              // @ 0x00316BF4
     const CClass* get_class() const override { return &s_class; }
 
+    COmegaAIComponent() { m_tells_point = false; }                   // @ 0x00318FE8
     void take_settings(CCharClassComponent* its, bool its_own) override;   // @ 0x00318CD8
     void renew() override;                                           // @ 0x00316AB4
     void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // none from far off right after its leap, if it can do anything else. @ 0x002584E4

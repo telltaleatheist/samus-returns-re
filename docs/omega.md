@@ -123,7 +123,7 @@ A hit counts by the kind of the collider that it touches (0x5C232C, 0x31879C, 0x
 
 **The hold** after a counter ([smart-objects.md](smart-objects.md)) begins only with a hit in the chest while that is open (0x5AECD0). As she holds it each hit counts, with factors of its own.
 
-**It dies** with a camera from afar or one from near by (0x3ED1D4), then as an Alpha: the DNA comes out, it is counted, the door opens.
+**It dies** with a camera from afar or one from near by (0x3ED1D4), then as an Alpha: the DNA comes out, it is counted, the door opens. As there, only the DNA tells the place where it was made, and the detector, of its end, 118 steps after the last hit (0x31953C).
 
 ## When she stays out of its reach
 

@@ -113,7 +113,7 @@ A hit counts by the kind of the collider that it touches (0x5C03C4, 0x2FF808): i
 
 **As it stands, its core is covered:** a missile from the front goes off its head, a tilted box that moves as it breathes. Some get past it into the open mouth, which takes harm too. One from between its legs hits the core (all tried).
 
-**It dies** with a camera from afar or one from near by, which is the Omega's by the file's name (0x3D5018). Then as for an Alpha: the DNA comes out, it is counted, the door opens.
+**It dies** with a camera from afar or one from near by, which is the Omega's by the file's name (0x3D5018). Then as for an Alpha: the DNA comes out, it is counted, the door opens. Only from the DNA the place where it was made, its arena and the detector hear of its end, 112 steps after the last hit (its AI's +0x224 is off, 0x300224; [alpha.md](alpha.md)).
 
 ## Its glow
 

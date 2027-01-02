@@ -61,6 +61,7 @@ class CZetaAIComponent : public CBossAIComponent,    // +0x00
     static void declare(Declare<CZetaAIComponent>& d);               // @ 0x002FBEF0
     const CClass* get_class() const override { return &s_class; }
 
+    CZetaAIComponent() { m_tells_point = false; }                    // @ 0x00300018
     void take_settings(CCharClassComponent* its, bool its_own) override;   // @ 0x002FFDB0
     void renew() override;                                           // @ 0x002FBDFC
     void begin_play() override;                                      // it looks its arena up. @ 0x002FFAF8
