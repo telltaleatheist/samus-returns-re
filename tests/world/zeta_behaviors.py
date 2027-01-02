@@ -8,7 +8,7 @@ hold: it begins, she pulls and it ends (0x2FE2DC with 0x2FCE20, 0x2FC0C8 with 0x
 
 Stood in for: as in `zeta_ai`, and an action's search and start (0x1BBCD4, 0x1E1FF8), what plays (0x1D83EC, 0x19E888, 0x5B37F8) and how it moves its creature (0x5B3938), the order to its navigation (0x1E2360),
 who is told of an action's end (0x3519B4, 0x353148) or of a step (0x2B90FC, 0x2BA5B8), the tree's step (0x27B414), its collider (0x1EB9FC), a number by its name (0x5A6294) and the writing of a place
-(0x29CBA0), random numbers (0x103580: ours). That Samus lets go of it (0x2C8394) is seen in `zeta_climbs_in_play`. Not run, as ours leaves it out: its balls of fire (0x2FE878) and its burst (+0xBB0).
+(0x29CBA0), random numbers (0x103580: ours). That Samus lets go of it (0x2C8394) is seen in `zeta_climbs_in_play`. It has no balls of fire here as they end (0x2FE878): `zeta_fire` has those.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -19,6 +19,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from branches import Branches  # noqa: E402
 import zeta_ai  # noqa: E402
 from zeta_ai import attack_choice, bits, guest, now, out, room, uc, word  # noqa: E402
 from alpha_ai import byte, real  # noqa: E402
@@ -102,6 +103,10 @@ NODES = {"up": (0x28ED88, 0x23C, 0x28E30C, 0x1B8, 4, {"begin": 0x28ED38, "run": 
          "waits": (0x292F78, 0x44, 0, 0, 0, {"begin": 0x292D18, "run": 0x292A4C, "abort": 0x292BBC, "ends": 0x292BE0})}
 
 
+uc.hook_del(guest.HOOKS.pop(0x2FE878))               # how it is tired no more, which zeta_ai stands in for
+guest.CALLED.pop(0x2FE878)
+
+
 class Original(zeta_ai.Original):
     def __init__(self):
         super().__init__()
@@ -159,7 +164,7 @@ class Original(zeta_ai.Original):
         held = word(a + 0xAB8) if word(a + 0xAB8) != 5 else word(word(a + 0xA8C) + 8)
         out.extend((f"at {now['frame']} of {now['plays']}", f"pushed {w(m + 0x15C, 3)}", f"leaving {w(m + 0x168, 3)}", f"for {w(m + 0x174)}", f"way {w(m + 0x1F8, 3)}", f"look {w(m + 0x204, 3)}",
                     f"speed {w(m + 0x128, 3)}", f"much {w(m + 0x210)}", *now["goes"], f"heard by {hears(up, 0x22C)}{hears(down, 0xA4)}{hears(turns, 0xA4)}{hears(a, 0xBA0)}",
-                    f"held {held} {w(a + 0xB04)} {byte(a + 0xB08)} {w(a + 0xB0C)} {byte(a + 0x1304)} {w(a + 0x1308)} '{guest.said(a + 0xB00)}'",
+                    f"held {held} {w(a + 0xB04)} {byte(a + 0xB08)} {w(a + 0xB0C)} {byte(a + 0x1304)} {w(a + 0x1308)} '{guest.said(a + 0xB00)}'", f"tired {byte(a + 0xBB0)} {w(a + 0xBB4)}",
                     f"up {does(up, 4, 0x1B8)} {byte(up + 0x55)} {byte(a + 0x1A0)} '{guest.said(up + 0x1B8)}'", f"foot {w(up + 0x7C, 3)}", f"end {w(up + 0x88, 3)}", f"climbs to {w(up + 0x70, 3)}",
                     f"down {does(down, 3, 0x54)} '{guest.said(down + 0x54)}'", f"turns {does(turns, 3, 0x54)} '{guest.said(turns + 0x54)}'", f"waits {w(waits + 0x18, 3)}", f"then {w(waits + 0x24, 3)}",
                     f"there {byte(waits + 0x30)}"))
@@ -234,6 +239,9 @@ class Original(zeta_ai.Original):
             if how == "ended" and not uc.reg_read(guest.R[0]):
                 self.forget(its + NODES[which][6])
             self.show()
+        elif what == "tired":
+            uc.mem_write(a + 0xBB0, bytes([given[0]]))
+            guest.put(a + 0xBB4, given[1])
         elif what == "hold":
             how, ended, one, other = given
             guest.new_name(self.other + 0x20, ended.encode())
@@ -339,8 +347,23 @@ def fight(rng, theirs):
             yield what, how, a(("yankfallendleft", "yankfallendright", "yankfall")), one, a((0, 0, 1)) if how == "pulled" else 0
 
 
+def with_tired(rng, lines):
+    """The same, and now and then it is tired after its great attack, for so long yet, or isn't; mostly as Samus pulls at it."""
+    a = rng.choice
+    for line in lines:
+        if line[0] == "hold" and line[1] in ("pulled", "ends", "step") and rng.random() < 0.4:
+            yield "tired", a((1, 1, 1, 0)), bits(a((0, 0.1, 0.99, 1, 1.01, 2, 5)))
+            if line[1] == "pulled" and rng.random() < 0.6:       # a step of a pull that goes on
+                yield "hold", "begins", "-", 0, 0
+                yield "hold", "pulled", "-", 1, 0
+                yield "hold", "step", "-", bits(a((0.1, 0.19, 0.2, 0.3))), 0
+                yield "hold", "pulled", "-", 0, a((0, 1))
+        yield line
+
+
 def main():
-    rng = random.Random("zeta_behaviors")
+    rng, tired = random.Random("zeta_behaviors"), random.Random("tired")
+    ways = Branches(uc, (0x2FC134, 0x2FC15C), (0x2FEACC, 0x2FEAE8), (0x2FF1F4, 0x2FF22C))       # a pull and its end while it is tired, and how long it stays so
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
@@ -354,7 +377,7 @@ def main():
     for _ in range(1000):
         theirs, last = Original(), []
         send("new")
-        for line in fight(rng, theirs):
+        for line in with_tired(tired, fight(rng, theirs)):
             got = send(*line)
             if line[0] == "stores":
                 now["random"][:] = [int(got.pop(0).split()[1], 16)]
@@ -372,6 +395,7 @@ def main():
                  "down abort it is 7", "turns abort it is 3", "she lets go"):
         if found[case] < 15:
             raise SystemExit(f"hardly any case of {case}: {found[case]}")
+    ways.check(20)
     print(f"{count} requests alike, {found['held 2']} while the beam holds it, {found['held 4']} while it lies")
 
 

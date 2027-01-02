@@ -152,6 +152,7 @@ void show() {
     std::printf("heard by %d%d%d%d\n", hears(c.up), hears(c.down), hears(c.turns), hears(c.ai));
     std::printf("held %d %x %d %x %d %x '%s'\n", int(c.ai.m_grapple), bits(c.ai.m_grapple_seconds), c.ai.m_is_dragged, bits(c.ai.m_dragged_for), c.ai.m_fires_up, bits(c.ai.m_fires_up_for),
                 c.ai.m_action_before.c_str());
+    std::printf("tired %d %x\n", c.ai.m_exhausted, bits(c.ai.m_exhausted_for));
     std::printf("up %d %d %d %d '%s'\n", int(c.up.m_does), int(c.up.m_how), c.up.m_were_allowed, c.ai.m1A0, c.up.m_name.c_str());
     say("foot", c.up.m_foot), say("end", c.up.m_end), say("climbs to", c.up.m_look);
     std::printf("down %d %d '%s'\nturns %d %d '%s'\n", int(c.down.m_does), int(c.down.m_how), c.down.m_name.c_str(), int(c.turns.m_does), int(c.turns.m_how), c.turns.m_name.c_str());
@@ -279,6 +280,8 @@ int main() {
             if (which == "down") does(now->down, how, delta, action);
             if (which == "turns") does(now->turns, how, delta, action);
             show();
+        } else if (what == "tired") {
+            now->ai.m_exhausted = words.next(), now->ai.m_exhausted_for = std::bit_cast<float>(words.next());
         } else if (what == "hold") {
             const std::string how = words.text(), ended = words.text();
             const uint32_t one = words.next(), other = words.next();

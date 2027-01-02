@@ -592,7 +592,7 @@ program("diggernaut_vortex", target="diggernaut_vortex_probe", script="tests/wor
 program("diggernaut_rocks", target="diggernaut_rocks_probe", script="tests/world/diggernaut_rocks.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/diggernaut_ai.py", "tests/world/diggernaut_lasers.py", "tests/world/effects_noted.py", "tests/world/sounds_noted.py"])
 program("zeta_behaviors", target="zeta_behaviors_probe", script="tests/world/zeta_behaviors.py", needs=["MSR_CODE_BIN"],
-        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/zeta_ai.py"])
+        files=["tests/world/branches.py", "tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/zeta_ai.py"])
 program("zeta_attacks", target="zeta_attacks_probe", script="tests/world/zeta_attacks.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/zeta_ai.py"])
 program("zeta_fire", target="zeta_fire_probe", script="tests/world/zeta_fire.py", needs=["MSR_CODE_BIN"],
@@ -618,7 +618,7 @@ program("gamma_climb", target="gamma_climb_probe", script="tests/world/gamma_cli
         files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("alpha_ram", target="alpha_ram_probe", script="tests/world/alpha_ram.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py",
-               "tests/collision/space.py", "tests/collision/colliders.py"])
+               "tests/world/branches.py", "tests/collision/space.py", "tests/collision/colliders.py"])
 program("alpha_mines", target="alpha_mines_probe", script="tests/world/alpha_mines.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/alpha_ram.py",
                "tests/collision/space.py", "tests/collision/colliders.py"])

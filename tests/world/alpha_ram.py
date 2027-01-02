@@ -24,6 +24,7 @@ OF_SPACES = {each: space.guest.CALLED[each] for each in space.guest.HOOKS}      
 import alpha_ai  # noqa: E402
 from alpha_ai import attack_choice, bits, byte, guest, now, out, real, room, uc, word  # noqa: E402
 from attack import signed  # noqa: E402
+from branches import Branches  # noqa: E402
 import seen_near  # noqa: E402
 
 RAM, SETTINGS, TRIPLE, TRIPLES, PRESET, S0 = 0x1158, 0x210, 0x12D0, 0x2FC, 0x77C4A0, attack_choice.S0
@@ -186,17 +187,20 @@ class Original(alpha_ai.Original):
         for each in (self.samus, self.ball):
             guest.put(each, table)
             guest.put(each + 8, self.hers)
-        self.wall, self.her_circle, self.own_circle = shapes.colliders[:3]
+        self.wall, self.her_circle, self.own_circle, self.others_circle = shapes.colliders[:4]
         self.handles = {}
         for each in shapes.colliders:
             guest.put(handle := room(12), 0, 1000, each)
             guest.put(each + 4, handle)
             self.handles[each] = handle
         guest.put(self.her_circle + 8, self.her_part)
+        guest.put(self.others_circle + 8, others := room(0x10))
+        guest.put(others + 8, room(0x1C8))
         uc.mem_write(shapes.shape(0) + 0x6C, b"\1")
         for polygon in space.rows(shapes.shape(0) + 0x44, 0x30):
             uc.mem_write(polygon + 0x1D, b"\1")
         guest.call(0x1B44D4, shapes.space(0), self.her_circle)       # the walls are in it already
+        guest.call(0x1B44D4, shapes.space(0), self.others_circle)
         guest.put(self.its_moves + 0x1BC, self.own_circle)
         guest.put(self.entity + 0x19C, room(0x100))
         guest.put(self.entity + 0x190, self.its_part)
@@ -205,7 +209,7 @@ class Original(alpha_ai.Original):
         guest.put(self.ram + 8, self.entity)
         now["action"] = room(0x40)
         everything = All()
-        now["is"] = {each: everything for each in (self.alpha, self.settings, self.ram_settings, self.its_moves, self.her_part, self.samus, self.ball)}
+        now["is"] = {each: everything for each in (others, self.alpha, self.settings, self.ram_settings, self.its_moves, self.her_part, self.samus, self.ball)}
         now["nav"] = {"at": 1, "modes": {kind: collections.defaultdict(lambda: None) for kind in (1, 2)}}
 
     def move(self, collider, x, y):
@@ -282,6 +286,9 @@ class Original(alpha_ai.Original):
             self.move(self.her_circle, *her[:2])
             self.move(self.own_circle, *here[:2])
             uc.mem_write(self.shapes_of_level.space(0) + 0x3C, b"\1")
+        elif what == "another":
+            self.move(self.others_circle, *given)
+            uc.mem_write(self.shapes_of_level.space(0) + 0x3C, b"\1")
         elif what == "layers":
             put_layers(self.alpha, *given)
         elif what == "she":
@@ -319,8 +326,11 @@ class Original(alpha_ai.Original):
         return done
 
 
+MORE = random.Random("what came later")
+
+
 def level(rng):
-    """The corners of a closed floor: flat parts, slopes, steps and holes. And the file with it, with her circle and its own."""
+    """The corners of a closed floor: flat parts, slopes, steps and holes. And the file with it, with her circle, its own shape and another's."""
     a = rng.choice
     x, y = -2000.0, a((0.0, 40.0))
     corners = [(x, y)]
@@ -337,8 +347,11 @@ def level(rng):
     at = lambda *all_of_them: struct.pack(f"<{len(all_of_them)}f", *all_of_them)                   # noqa: E731
     polygons = struct.pack("<I", 1) + struct.pack("<I", len(corners)) + at(0) + b"\1" + b"".join(at(*each) + struct.pack("<I", 1) for each in corners) + at(0, 0, 0, 0) + at(0, 0, 0, 0) + b"\0"
     one = lambda name, layers, kind, data: name + b"\0\0\0" + layers + b"\0\1" + kind + b"\0" + data    # noqa: E731
-    return corners, b"MSCD" + bytes(4) + struct.pack("<I", 1) + b"layer\0" + struct.pack("<I", 3) + one(b"collision", b"GENERIC", b"POLYCOLLECTION2D", at(0, 0, 0) + polygons) + \
-        one(b"her", b"HITTABLE_PLAYER", b"CIRCLE", at(0, 0, 0, a((40, 60)))) + one(b"its", b"CHARACTER_ENEMY", b"CIRCLE", at(0, 0, 0, a((60, 75))))
+    its = one(b"its", b"CHARACTER_ENEMY", b"CIRCLE", at(0, 0, 0, a((60, 75))))
+    if MORE.random() < 0.5:
+        its = one(b"its", b"CHARACTER_ENEMY", b"AABOX2D", at(0, 0, 0, *MORE.choice(((150, 90), (80, 140), (100, 100)))))
+    return corners, b"MSCD" + bytes(4) + struct.pack("<I", 1) + b"layer\0" + struct.pack("<I", 4) + one(b"collision", b"GENERIC", b"POLYCOLLECTION2D", at(0, 0, 0) + polygons) + \
+        one(b"her", b"HITTABLE_PLAYER", b"CIRCLE", at(0, 0, 0, a((40, 60)))) + its + one(b"others", b"HITTABLE_PLAYER", b"CIRCLE", at(0, 0, 0, 40))
 
 
 def requests(rng, corners, triple):
@@ -373,10 +386,13 @@ def requests(rng, corners, triple):
             return "around", how, which, *map(bits, values)
         yield layers_drawn(rng)
         for _ in range(3):
+            part = MORE.choice((0.3, 0.4, 0.5, 0.7, None, None, None))
+            yield "another", *(bits(here[i] * part + her[i] * (1 - part) if part else 9000) for i in (0, 1))
             yield around(there=1)                    # without her the original reads through null as it asks whether it may
             yield ("she",)
             yield ("may",)
             yield ("action",)
+        yield "another", bits(9000), bits(9000)
         yield ("begins",)
         for near in (1, 0.98, 0.98):
             yield around(near)
@@ -387,11 +403,16 @@ def requests(rng, corners, triple):
             yield ("goes",)
         speed = [(foot[i] - here[i]) * 2 for i in (0, 1)] + [0.0]
         for near in sorted((rng.random() for _ in range(6)), reverse=True):
-            yield around(near)
+            yield (there := around(near))
             yield "step", bits(a((1 / 30, 1 / 60, 0.2)))
             if rng.random() < 0.6:
                 nx, ny = a(((0, 1), (1, 0), (-1, 0), (0.6, 0.8), (normal[0], normal[1]), (-0.3, 0.7)))
-                yield "met", *map(bits, (a((-1, 0, 1)), a((-1, 0, 1)), 0, 0 + nx, 0 + ny, 0))
+                yield (met := ("met", *map(bits, (a((-1, 0, 1)), a((-1, 0, 1)), 0, 0 + nx, 0 + ny, 0))))
+                for _ in range(MORE.choice((0, 2, 3))):        # again, hardly farther than it was or a little
+                    there, axis = list(there), MORE.choice((7, 8, 9))
+                    there[axis] = bits(struct.unpack("<f", struct.pack("<I", there[axis]))[0] + MORE.choice((0, 0.05, -0.05, 0.4, -0.4)))
+                    yield tuple(there)
+                    yield met
         if rng.random() < 0.7:
             yield ("past",)
         for _ in range(5):
@@ -399,7 +420,9 @@ def requests(rng, corners, triple):
             yield layers_drawn(rng)
             yield "step", bits(a((1 / 30, 0.2, 0.3)))
             if rng.random() < 0.3:
-                yield "met", *map(bits, (a((-1, 1)), a((-1, 1)), 0, a((1, -1)), 0, 0))
+                yield (met := ("met", *map(bits, (a((-1, 1)), a((-1, 1)), 0, a((1, -1)), 0, 0))))
+                if MORE.random() < 0.5:
+                    yield met                        # it stands already
         for _ in range(4 if triple else 0):          # each of the next ones, if the way is free
             yield around()
             yield ("she",)
@@ -410,6 +433,7 @@ def requests(rng, corners, triple):
 
 def main():
     rng = random.Random("alpha_ram")
+    ways = Branches(uc, (0x37BE94, 0x37BF14), (0x37BFB0, 0x37BFD8), (0x5B7F24, 0x5B7F90))    # whether it still stands where it was; whether it stopped as it braked; who is first on its way
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
@@ -439,6 +463,7 @@ def main():
                  "starts 'attackaerialrammingimpact'", "starts 'relaxes'", "starts 'aircrazyend'", "starts 'attackaerialrammingendloopend'", "goes 1", "goes 2", "shakes 'a", "ball 1", "ball 2", "starts 'attacktripleaerialramminginit'", "rams 1", "rams 2", "rams 3"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found}")
+    ways.check(5)
     print(f"{count} requests alike, {found['may 1']} times it may ram and {found['may 0']} times not; {found['state 4']} times it rams, {found['state 5'] + found['state 6']} it comes out of it")
 
 

@@ -176,7 +176,8 @@ int main() {
     CAnimationComponent &animation = *new CAnimationComponent, &her_animation = *new CAnimationComponent;
     animation.entity = &entity, her_animation.entity = &hers;
     CModelUpdaterComponent& model = *new CModelUpdaterComponent;
-    CCollisionComponent& her_part = *new CCollisionComponent;
+    CCollisionComponent &her_part = *new CCollisionComponent, &others_part = *new CCollisionComponent;
+    others_part.entity = new CEntity;
     model.entity = her_part.entity = &hers;
     const AnimationTreeFile no_file{StringId("made up")};
     AnimationTree& tree = *new AnimationTree(no_file);
@@ -212,6 +213,8 @@ int main() {
             polygons.m_bounds_are_old = true;
             for (Polygon& each : polygons.m_polygons) each.m_bounds_are_old = true;
             now->level.m_walls.begin()[1].m_collider->m_part = &her_part;
+            now->level.m_walls.begin()[3].m_collider->m_part = &others_part;
+            now->level.m_space.add(*now->level.m_walls.begin()[3].m_collider);
             now->moves.has(now->level.m_walls.begin()[2].m_collider.get());
             now->moves.its = &now->moving_settings, now->moves.settings = &now->moving_settings;
             now->moving_settings.flying_relax = StringId("relaxes");
@@ -296,6 +299,10 @@ int main() {
             };
             move(1, her), move(2, here);
             now->level.m_space.m_tree_is_old = true;
+        } else if (what == "another") {
+            Collider& its = *now->level.m_walls.begin()[3].m_collider;
+            const float x = words.real(), y = words.real();
+            its.m_place = place_and_scale({x, y, 0}, {1, 1, 1}), its.m_bounds_are_old = true, now->level.m_space.m_tree_is_old = true;
         } else if (what == "layers") {
             ArenaLayers& its = now->ai.m_layers;
             its.m_shapes.clear();
