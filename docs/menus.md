@@ -1080,7 +1080,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 
 - **The buttons for what she fires** (`ingame_menu_weapons.cpp`) stand at the right of the 3DS's lower screen, one below the other: two of Samus's and, apart from them, the ball's.
   - **Which there are** (0x48AE28): the first gun of each of her three groups of beams; while missiles are readied, her three other guns instead. One that she hasn't is a dark frame without a picture. A gun's picture is `Icon_` and its name.
-  - **When it looks:** as play begins or goes on after a menu, when another gun fires from now on (0x4F888C, told by 0x2A9680, but not as the ball becomes Samus or she the ball), when the Beam Burst begins or ends (0x4F9A28), when she gets the Ice Beam, the Grapple Beam or Super Missiles
+  - **When it looks:** as play begins or goes on after a menu, when another gun fires from now on (0x4F888C, told by 0x2A9680, but not as the ball becomes Samus or she the ball), when the Beam Burst begins or ends (0x4F9A28), when she gets the Wave, Spazer, Plasma, Ice or Grapple Beam or Super Missiles
     (0x4FA29C), and when a script asks (`UpdateWeaponsSelector`).
   - **During the Beam Burst** a fourth, as high as two, takes the place of the first two, with a picture of its own. The third stays.
   - **The lit one** is the gun that fires. It flashes for 0.6 seconds as it is chosen, then comes and goes, as a menu's button does (0x475A00); while the ball plays it stands still.

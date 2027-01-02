@@ -278,7 +278,7 @@ Without that joint it goes by 0, 0, 0. It ends as the effect is given back, or w
 
 **Of other kinds than these nothing is made** (0x2657FC), in ours as in the original. One file asks for one: a Gamma's has three bolts of lightning at its fangs, of kind 5 (`lightning_c2l`, `lightning_c2r`, `lightning_r2l`). The game has no code for them, so nobody sees them. Nor does it know the call `InitVulnerableFX`, which Ridley's file has.
 
-**Left out** of the part, each but `FXForcePool` named in the log once when it comes up: the kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The call `FXForcePool`, which has the blast of the Queen's Power Bomb made ahead, and those that no file has.
+**Left out** of the part, each but `FXForcePool` named in the log once when it comes up: the kinds of events that no actor file has: 49, 54, 74, 84, 120, 121, 127, 129, 131, 192, 228 and 231. The call `FXForcePool`, which has the blast of the Queen's Power Bomb made ahead, and those that no file has.
 The other materials that all share (0x1A3BEC): what lies on what is selected (`selected_hi.bcmdl`, `selected_lo.bcmdl`, 0x267A40).
 
 `fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes, and what hangs again as its model or joint goes elsewhere, twice, and after it has let go. Then 3,840 steps with effects that are kept or go along by themselves: calls, events, scripts, actions with the tag, the part's own step, and what becomes of the entity.

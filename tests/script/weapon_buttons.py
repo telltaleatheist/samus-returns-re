@@ -19,6 +19,7 @@ BEAMS, SECONDS = ("PowerBeam", "IceBeam", "GrappleBeam"), ("Missile", "SuperMiss
 SAMUS, PARTS, HOLDS_PART, GUN_PART = allocate(0x200), allocate(4), allocate(0x2C), allocate(0x180)
 MOVES, NAMED = {"samus": allocate(0x10), "ball": allocate(0x10)}, allocate(0xC)
 GROUPS, SECOND_LIST = allocate(3 * 0x18), allocate(12)
+HEARD = [f"ITEM_WEAPON_{name}" for name in ("WAVE_BEAM", "SPAZER_BEAM", "PLASMA_BEAM", "ICE_BEAM", "GRAPPLE_BEAM", "SUPER_MISSILE_MAX")]   # items that the buttons are looked at for
 GUNS = {name: (allocate(0x1600), allocate(4)) for name in BEAMS + SECONDS}
 BURST = allocate(0x60)                               # the ability, of which its state is asked
 hud.STANDS[0x271014] = lambda: BURST
@@ -110,6 +111,18 @@ def commands():
         yield "weapon_guns", "samus", 0, "110", "1", beam, 0, 0, 0
         yield "weapon_hears", 0
         yield "weapon_steps", count
+    # Each item of itself: the buttons are as without the other beams until the HUD hears of it.
+    # With missiles readied they show those, and as she lets go the gun is another, which is heard, too.
+    for readied in 0, 1:
+        for item in HEARD:
+            for beams in "100", "111":
+                yield "weapon_guns", "samus", readied, beams, "1", 0, 0, 0, 0
+                yield ("weapon_hears", 0) if beams == "100" else ("hud_hears", item)
+                yield "weapon_steps", 2
+            if readied:
+                yield "weapon_guns", "samus", 0, "111", "1", 0, 0, 0, 0
+                yield "weapon_hears", 0
+                yield "weapon_steps", 2
     # The ball, with a third gun, comes and goes; then missiles, with Power Bombs, which blink for the ball.
     for plays, readied, bombs in ("ball", 0, 0), ("ball", 0, 1), ("samus", 0, 1), ("samus", 1, 1), ("ball", 1, 1), ("samus", 1, 1), ("samus", 0, 1), ("samus", 1, 0), ("ball", 1, 0):
         yield "weapon_guns", plays, readied, "111", "10", 1, 0, bombs, 0
@@ -130,7 +143,7 @@ def commands():
         if heard < 3:
             yield "weapon_hears", rng.randrange(2)
         elif heard == 3:
-            yield "hud_hears", rng.choice(("ITEM_WEAPON_ICE_BEAM", "ITEM_WEAPON_GRAPPLE_BEAM", "ITEM_WEAPON_SUPER_MISSILE_MAX", "ITEM_NOTHING"))
+            yield "hud_hears", rng.choice((*HEARD, "ITEM_NOTHING"))
         elif heard == 4:
             yield from hud.script(201, "hud:UpdateWeaponsSelector()")
         else:                                       # a cutscene while they come or go

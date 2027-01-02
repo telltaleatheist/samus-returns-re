@@ -138,7 +138,8 @@ void CHUD::hear_of_item(const ItemChange& change) {
     switch (change.item) {
         case "ITEM_ADN"_name: show_dna(); break;
         case "ITEM_MAX_LIFE"_name: show_energy(false); break;
-        case "ITEM_WEAPON_ICE_BEAM"_name: case "ITEM_WEAPON_GRAPPLE_BEAM"_name: case "ITEM_WEAPON_SUPER_MISSILE_MAX"_name:
+        case "ITEM_WEAPON_WAVE_BEAM"_name: case "ITEM_WEAPON_SPAZER_BEAM"_name: case "ITEM_WEAPON_PLASMA_BEAM"_name: case "ITEM_WEAPON_ICE_BEAM"_name:
+        case "ITEM_WEAPON_GRAPPLE_BEAM"_name: case "ITEM_WEAPON_SUPER_MISSILE_MAX"_name:
             if (m_menu) m_menu->show_weapons(false);
             break;
         default: break;

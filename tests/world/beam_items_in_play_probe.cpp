@@ -79,12 +79,29 @@ bool goes_on(uint32_t since) {
 }
 bool goes_back(uint32_t since) { return since >= 100 && (check(in_hand() == "WaveBeam", "and so at a checkpoint: " + in_hand()), true); }
 
+// A beam that comes while she has missiles readied: they stay in her hand, and as she lets go the new beam is there, on its button, too.
+bool comes_to_missiles(uint32_t since) {
+    const auto held = [](InputEvent event) { dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener.take({kInputR, event, 0.0f, 1.0f}); };
+    static std::string with_missiles;
+    if (since < 60) held(since ? InputEvent::kHeld : InputEvent::kPressed);
+    if (since == 30) {
+        check(guns().uses_second() && in_hand() == "Missile", "with R held she has missiles in her hand: " + in_hand());
+        static_cast<CInventoryComponent*>(who().way(Way::kInventory))->set(StringId("ITEM_WEAPON_SPAZER_BEAM"), 1);
+        script::call("Game.OnPrimaryGunsPropertiesChanged");   // as the script of each thing that she takes does
+    }
+    if (since == 59) with_missiles = in_hand() + ", " + lit();
+    if (since == 60) held(InputEvent::kReleased);
+    if (since < 90) return false;
+    check(with_missiles == "Missile, Icon_Missile", "the Spazer comes, and the missiles stay: " + with_missiles);
+    return check(in_hand() == "SpazerBeam" && lit() == "Icon_SpazerBeam", "and as she lets go the Spazer is in her hand and lit: " + in_hand() + ", " + lit()), true;
+}
+
 const std::vector<Part> kParts = {
     {"to Area 1", 900, level<0>}, {"the Ice Beam", 500, takes<0>}, {"its message is read", 1200, reads<0>},
-    {"to Area 2", 900, level<1>}, {"the Wave Beam", 500, takes<1>}, {"its message is read", 1200, reads<1>}, {"a save", 200, saves}, {"after Continue", 300, goes_on}, {"a checkpoint", 300, goes_back}};
+    {"to Area 2", 900, level<1>}, {"the Wave Beam", 500, takes<1>}, {"its message is read", 1200, reads<1>}, {"a save", 200, saves}, {"after Continue", 300, goes_on}, {"a checkpoint", 300, goes_back}, {"with missiles readied", 200, comes_to_missiles}};
 const std::vector<Part>& parts() { return kParts; }
 void each_step() { life().set_life(life().most(), false); }
 
 }  // namespace
 
-int main() { return play("beam-items", 6000, 1 + 2 * 3 + 5); }
+int main() { return play("beam-items", 6000, 1 + 2 * 3 + 8); }
