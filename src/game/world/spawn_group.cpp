@@ -158,7 +158,10 @@ void CSpawnGroupComponent::player_is(bool inside) {
     for (const EntityHandle& each : m_made)
         if (CEntity* const creature = each.get()) take_away(*creature);
     for (const EntityHandle& each : m_belongings)
-        if (CEntity* const thing = each.get()) game_entities().delete_later(*thing);   // 0x00387E58
+        if (CEntity* const thing = each.get()) {     // 0x00387E58
+            if (CLifeComponent* const life = life_of(*thing); life && !life->is_dead()) life->die(false, false);
+            game_entities().delete_later(*thing);
+        }
     m_made.clear();
     m_belongings.clear();
     m_there = 0;

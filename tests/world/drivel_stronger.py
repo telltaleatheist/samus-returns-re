@@ -116,6 +116,10 @@ class Original(attack_choice.Original):
         guest.put(self.ai + 0x818, 0)
         guest.put(self.ai + 0x28, its)
         guest.put(self.ai + 0x814, its)
+        for register, value in ((guest.R[0], self.ai), (guest.R[1], 1), (guest.R[2], 0), (guest.R[3], word(self.ai))):
+            uc.reg_write(register, value)
+        uc.emu_start(0x3F2CE0, 0x3F2CEC)                    # its own two fields, as it is made
+        self.made = guest.words(self.ai + 0x8DC, 1)[0], byte(self.ai + 0x8E0)
         guest.call(0x4208CC, self.bomb)
         guest.put(self.bomb + 8, self.entity)
         now["is"] = {self.its_attack: (ATTACK_SETTINGS, attack_choice.SETTINGS), self.ai: (AI, 0x79A674), self.moves: (0x7915EC,), self.her_moves: (attack_choice.SAMUS, 0x7915EC), its: (SETTINGS,)}
@@ -152,7 +156,7 @@ class Original(attack_choice.Original):
                 + f" {byte(preset + 0xC)} {byte(preset + 0x40)} {byte(preset + 0x41)} {word(preset + 0x44)} {byte(preset + 0x4C)}",
                 f"{word(its + 0xC)} {word(ai + 0x818)} {int(word(ai + 0x81C) == bomb)} {int(word(bomb + 0xC) == its)} {int(word(bomb + 0x2C) == its)} ai {byte(self.settings + 0x99)} {byte(self.settings + 0x54)} {byte(self.settings + 0x8C)}",
                 f"bomb {x(guest.words(its + 0x8C, 3))} '{guest.said(its + 0x98)}' {x(guest.words(its + 0x9C, 3))} '{guest.said(its + 0xA8)}' drools {x(guest.words(self.settings + 0x124, 3))}",
-                f"flight '{guest.said(self.its_flight + 0x74)}' '{guest.said(self.its_flight + 0x78)}' {byte(self.its_flight + 0x30)}"]
+                f"flight '{guest.said(self.its_flight + 0x74)}' '{guest.said(self.its_flight + 0x78)}' {byte(self.its_flight + 0x30)} made with {self.made[0]} {self.made[1]}"]
 
     def state(self):
         bomb = self.bomb

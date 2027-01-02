@@ -101,7 +101,7 @@ class CDrivelStrongerAIComponent : public CBehaviorTreeAIComponent {
 
     const CCharClassDrivelStrongerAIComponent* m_its_drivel = nullptr;         // +0x8D8
     int32_t m_drools = 0;                            // +0x8DC, how many bombs and clouds of it there are; a bomb that leaves neither harm nor cloud stays counted
-    bool m_drops_at_once = false;                    // +0x8E0, as the last cloud is gone, wherever it is
+    bool m_drops_at_once = true;                     // +0x8E0, as the last cloud is gone, wherever it is
     CDrivelStrongerAcidBombAttack m_bomb;            // +0x8E4
 };
 

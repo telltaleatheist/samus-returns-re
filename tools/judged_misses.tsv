@@ -214,7 +214,6 @@ deeds	00307B88 time	read
 deeds	003560D4 sound	read
 deeds	003659C4 script	read
 deeds	0036C5AC script	read
-deeds	003881E0 script	read
 deeds	003C7C04 script	read
 deeds	00403E9C flash	read
 deeds	004D7B58 sound	read
@@ -1692,6 +1691,7 @@ lengths	002EC514	first
 lengths	002F37F0	first
 lengths	002F8844	first
 lengths	002FAA84	first
+lengths	00300018	read
 lengths	00309C48	first
 lengths	0031F5E0	first
 lengths	00324724	first

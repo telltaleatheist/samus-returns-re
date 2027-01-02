@@ -1,6 +1,6 @@
 # What of the original isn't ported, and why
 
-Of the 5,906 KB of the game's code 1,427 KB aren't counted as ported. On 2027-01-01 each of these 9,336 functions was given one of four kinds, by who asks for it in the end: a function that is ported, a table of a class that ours has, a script of the
+Of the 5,906 KB of the game's code 1,429 KB aren't counted as ported. On 2027-01-01 each of these 9,342 functions was given one of four kinds, by who asks for it in the end: a function that is ported, a table of a class that ours has, a script of the
 cartridge, or nobody. The list of all of them comes from the game's files and isn't in the repo.
 
 | Kind | What | Functions | KB |
@@ -13,7 +13,7 @@ cartridge, or nobody. The list of all of them comes from the game's files and is
 | | Collision, in other functions | 22 | 12.5 |
 | | Lua: its own source | 56 | 9.2 |
 | | The C library | 29 | 7.4 |
-| | Sound: our mixer | 12 | 6.4 |
+| | Sound: our mixer and its streams | 18 | 8.4 |
 | **2. Folded into who calls it** | Small ones, up to 200 bytes: getters, creators, copies of one function for another type | 5,151 | 170.0 |
 | | Larger ones | 419 | 201.0 |
 | **3. Never reached** | Only for scripts that the cartridge never calls | 506 | 238.2 |

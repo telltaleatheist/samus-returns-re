@@ -49,6 +49,14 @@ struct Life : CCharacterLifeComponent {
     HitResult hit(Hit&) override { return {}; }
 };
 
+// Of a thing that belongs to the creatures.
+struct ThingsLife : Life {
+    void die(bool with_action, bool by_player) override {
+        const auto its = std::ranges::find_if(creatures, [this](const auto& each) { return &each->entity == entity; });
+        std::printf("dies %td %d %d\n", its - creatures.begin(), with_action, by_player);
+    }
+};
+
 // Without an actor file there is only the creature's entity, and what the group and the point keep of it.
 struct Point : CSpawnPointComponent {
     CEntity* make() override {
@@ -175,11 +183,19 @@ int main() {
             CSpawnPointComponent& p = point();
             next() ? p.activate() : p.deactivate();
         } else if (what == "dies") {
-            if (!creatures.empty()) {
-                CEntity& creature = creatures[next() % creatures.size()]->entity;
+            std::vector<One*> made;
+            for (const auto& each : creatures)
+                if (!each->entity.made_by.empty()) made.push_back(each.get());
+            if (!made.empty()) {
+                CEntity& creature = made[next() % made.size()]->entity;
                 life_of(creature)->m_state = CLifeComponent::State::kDead;
                 point_of(creature)->died(creature);
             }
+        } else if (what == "belongs") {
+            const uint32_t state = next();
+            CEntity& thing = creatures.emplace_back(std::make_unique<One>("creature", state ? "LIFE" : "THING", state ? std::unique_ptr<CComponent>(std::make_unique<ThingsLife>()) : std::make_unique<CComponent>()))->entity;
+            if (state) life_of(thing)->m_state = static_cast<CLifeComponent::State>(state);
+            its->belongs(thing);
         } else if (what == "call" || what == "call_point") {
             CComponent& part = what == "call" ? static_cast<CComponent&>(*its) : point();
             std::string name, data;

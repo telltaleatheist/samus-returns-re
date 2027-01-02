@@ -136,7 +136,7 @@ int main() {
                         own.m_leaves_path, own.m_same_from_both_sides);
             std::printf("bomb"), say({its.m_above_for, its.m_from_edge, its.m_ahead}), std::printf(" '%s'", its.m_actor.c_str()), say_vector(its.m_offset), std::printf(" '%s' drools %x", its.m_swings.c_str(), own.m_most_drools);
             say({own.m_least_between, own.m_most_between});
-            std::printf("\nflight '%s' '%s' %d\n", its_flight.m_drool.c_str(), its_flight.m_cloud.c_str(), 1);
+            std::printf("\nflight '%s' '%s' %d made with %d %d\n", its_flight.m_drool.c_str(), its_flight.m_cloud.c_str(), 1, now->ai.m_drools, now->ai.m_drops_at_once);
         } else if (what == "around") {
             const uint32_t how = words.next();
             now->frozen.m_state = CFrozenComponent::State(words.next());

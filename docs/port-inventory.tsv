@@ -4177,7 +4177,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E28B8	76	4			sdk	weak	related code 0.82, strength 2.0: neighbors, shared data			
 001E2904	184				sdk	high	same code as A Link Between Worlds 003DC834			
 001E29BC	80				sdk	weak	related code 0.64, strength 2.0: neighbors	src/game/sound/wave_file.cpp read_channel	wave_files wave_files_real	
-001E2A0C	220	12			sdk	high	same code as A Link Between Worlds 003DE328	src/game/sound/sound_player.cpp		
+001E2A0C	220	12			sdk	high	same code as A Link Between Worlds 003DE328			
 001E2AE8	16	4			sdk	weak	related code 0.83, strength 3.7: neighbors, callers, shared data			
 001E2AF8	108				sdk	high	same code as A Link Between Worlds 003E0C30			
 001E2B64	108				sdk	high	same code as A Link Between Worlds 003E1544			
@@ -4320,15 +4320,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E98CC	68				engine	weak	related code 0.69, strength 1.0: neighbors	src/game/world/entity_store.cpp EntityStore::take	entity_store entity_store_real	
 001E9910	584	36		839	engine	high	class 00798904: constructor	src/game/world/entity.h CEntity	entities entities_real entity_lists	
 001E9B58	20				engine	weak	related code 0.69, strength 1.0: neighbors	src/game/sound/sound_player.cpp set_reach	sound_player	
-001E9B6C	196	4			unknown	none	no evidence	src/game/sound/stream_player.cpp		
+001E9B6C	196	4			unknown	none	no evidence			
 001E9C30	160	4			unknown	none	no evidence	src/game/sound/stream_player.cpp end	music	
 001E9CD0	76	4			unknown	none	no evidence			
 001E9D1C	132	4			unknown	none	no evidence			
 001E9DA0	52				unknown	none	no evidence			
 001E9DD4	44	4			unknown	none	no evidence			
-001E9E00	312	8			unknown	none	no evidence	src/game/sound/stream_player.cpp		
+001E9E00	312	8			unknown	none	no evidence			
 001E9F38	44	4			unknown	none	no evidence			
-001E9F64	344	8			graphics-engine	weak	related code 0.62, strength 1.0: neighbors	src/game/sound/stream_player.cpp		
+001E9F64	344	8			graphics-engine	weak	related code 0.62, strength 1.0: neighbors			
 001EA0BC	3456	48		114	graphics-engine	high	class 00779F28: sets its vtable	src/game/graphics/animation_tree.cpp AnimationTree	animation_trees, animation_trees_real	
 001EAE3C	356	8			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/world/take_scene.cpp Take::cast_begins	cutscenes_in_play	
 001EAFA0	224	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::pass_frames	cutscenes_in_play digger_seen_in_play simple_scenes_in_play	
@@ -4552,9 +4552,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F94F4	416				unknown	none	no evidence	src/game/world/entity.cpp take_out	players players_real	
 001F9694	76				unknown	none	no evidence			
 001F96E0	640	4			unknown	none	no evidence			
-001F9960	436	20			unknown	none	no evidence	src/game/sound/stream_player.cpp		
+001F9960	436	20			unknown	none	no evidence			
 001F9B14	320	12			unknown	none	no evidence			
-001F9C54	492				unknown	none	no evidence	src/game/sound/stream_player.cpp		
+001F9C54	492				unknown	none	no evidence			
 001F9E40	284	4			graphics-engine	weak	related code 0.80, strength 2.0: callers, callees	src/game/graphics/animation_tree.cpp AnimationTree::hang_root	animation_trees, animation_trees_real	
 001F9F5C	968	16			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::name_nodes	animation_trees, animation_trees_real	
 001FA324	1556	36		870	world	high	file 870: reads its variable 007997F0	src/game/world/take_scene.cpp Take::take_place	cutscenes_in_play scene_ends_in_play	
@@ -9182,7 +9182,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FFF58	60	6		632	sdk	high	Thumb code: only the libraries have any			
 002FFF94	84			632	crt	high	read: memset to zero			
 002FFFE8	48	4		632	bosses	high	file 632: between 002FFDB0 and 00300018	src/game/world/zeta_ai.cpp CZetaAIComponent::hold_ends	zeta_ai	
-00300018	572	36		632	bosses	high	class 0078D328: constructor	src/game/world/zeta_ai.h	zeta_in_play	
+00300018	572	36		632	bosses	high	class 0078D328: constructor	src/game/world/zeta_ai.h	zeta_ai zeta_in_play	
 00300254	12	6			sdk	high	Thumb code: only the libraries have any			
 00300260	16	6		1141	sdk	high	Thumb code: only the libraries have any			
 00300270	16			632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.h	zeta_in_play	
@@ -11160,7 +11160,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038684C	4			573	bosses	high	class 0078B040: vtable	src/game/world/ridley_attacks.h CRidleyTakeOffAttack	ridley_strikes_in_play	
 00386850	724	4		903	world	high	class 0079A818: vtable			
 00386B24	64		create	903	world	high	class 0079A818: create	src/game/world/spawn_group.h CSpawnGroupComponent		
-00386B64	280			903	world	high	file 903: between 00386B24 and 003871F4	src/game/world/spawn_group.cpp CSpawnGroupComponent::belongs	tsumuri_in_play	
+00386B64	280			903	world	high	file 903: between 00386B24 and 003871F4	src/game/world/spawn_group.cpp CSpawnGroupComponent::belongs	spawns tsumuri_in_play	
 00386C7C	1400	24		903	world	high	file 903: between 00386B24 and 003871F4	src/game/world/spawn_group.cpp CSpawnGroupComponent::creature_died	spawns spawns_in_play	
 003871F4	180	12		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::pre_begin_play	spawns spawns_in_play	
 003872A8	468			903	world	high	file 903: between 003871F4 and 0038747C	src/game/world/spawn_group.cpp CSpawnGroupComponent::add	spawns spawns_in_play	
@@ -11170,7 +11170,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003875F4	268	60	fields	903	world	high	class 0079A818: fields	src/game/world/spawn_group.cpp CSpawnGroupComponent::declare	registrations	
 00387700	1820	64		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::set_scenario_params	spawns spawns_in_play	
 00387E1C	60	4		903	world	high	file 903: between 00387700 and 00387FA8			
-00387E58	64			903	world	high	file 903: between 00387700 and 00387FA8	src/game/world/spawn_group.cpp		
+00387E58	64			903	world	high	file 903: between 00387700 and 00387FA8	src/game/world/spawn_group.cpp CSpawnGroupComponent::player_is	spawns	
 00387E98	272	16		903	world	high	file 903: between 00387700 and 00387FA8	src/game/world/spawn_group.cpp CSpawnGroupComponent::take_away	spawns spawns_in_play	
 00387FA8	56			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::entered	spawns_in_play	
 00387FE0	504	4		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::player_is_reset	spawns spawns_in_play	
@@ -18823,7 +18823,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AD998	12	4	returns constant	907	engine	high	class 0079AA48: vtable			
 005AD9A4	164				bosses	weak	related code 0.70, strength 2.3: callers, neighbors	src/game/world/gamma_valve.cpp CGammaAIComponent::reaches	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 005ADA48	28				bosses	weak	related code 0.67, strength 1.0: neighbors	src/game/world/gamma_ai.h CGammaAIComponent::may_change_path		
-005ADA64	3320	68		422	bosses	high	file 422: reads its variable 00785828	src/game/world/gamma_climb.cpp find_wall		
+005ADA64	3320	68		422	bosses	high	file 422: reads its variable 00785828	src/game/world/gamma_climb.cpp find_wall	gamma_climb	
 005AE75C	44			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.cpp CGammaAIComponent::goes_by_motion_speed	gamma_ai gamma_in_play	
 005AE788	24			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.h CGammaAIComponent::speed_factor		
 005AE7A0	8			422	bosses	high	file 422: between 005ADA64 and 005AE810	src/game/world/gamma_ai.h CGammaAIComponent::may_be_held		
