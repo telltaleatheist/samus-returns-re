@@ -1,6 +1,6 @@
 # The Gamma Metroid
 
-The first one, `Gamma_001`, is in `s025_area2b`. `src/game/world/gamma_ai.h`, `gamma_attacks.h`, `gamma_lightning.h`, `gamma_electric_pulse.h`, `gamma_climb.cpp`, `gamma_movement.h` and `src/game/behavior/gamma_behaviors.h`, over what all Metroids share ([alpha.md](alpha.md)). Tests: `gamma_ai`, `gamma_attacks` and `gamma_lightning` compare with the original, `gamma_in_play`, `gamma_attacks_in_play` and `gamma_lightning_in_play` are the fight in the game.
+The first one, `Gamma_001`, is in `s025_area2b`. `src/game/world/gamma_ai.h`, `gamma_attacks.h`, `gamma_lightning.h`, `gamma_electric_pulse.h`, `gamma_climb.cpp`, `gamma_movement.h` and `src/game/behavior/gamma_behaviors.h`, over what all Metroids share ([alpha.md](alpha.md)). Tests: `gamma_ai`, `gamma_attacks`, `gamma_climb` and `gamma_lightning` compare with the original, `gamma_in_play`, `gamma_attacks_in_play` and `gamma_lightning_in_play` are the fight in the game.
 
 So far it is there, flies, lands, chases Samus along the ground and over walls, takes off again, can be frozen and can be killed. It has all of its attacks: it rams, stings, makes the floor electric, strikes with lightning, sends out pulses and leaves mines.
 
@@ -48,6 +48,8 @@ Landing, taking off and one kind of climbing are attacks of its own, `LANDING`, 
 Any block that breaks or comes back in the level, if it closes a part of the creatures' ways, has it find its path anew ([enemy-movement.md](enemy-movement.md)).
 
 **A wall on its way** (0x5ADA64) counts if it is 200, 300 or 400 high, to within 20, and upright; a drop at the end of its path the same way. It climbs up from 300 before the wall and down from 125 before the edge, to within 5, and goes there first (0x313124). `CLIMB` is for a wall that it can't climb, with Samus hanging on it.
+A wall may be divided in several edges. What lies at its end then is asked of the first edge after the one that it met, also if that is steep too, and not of the one where the wall ends (at 0x5AE1A0). So such a
+wall is sometimes taken for one that it can't climb, or the way down to its feet doesn't count. The Gamma goes by that, and ours does. Test: `gamma_climb`.
 
 **It staggers** on the ground after 300 of damage, at most every 8 seconds, if its action allows that (0x314004).
 

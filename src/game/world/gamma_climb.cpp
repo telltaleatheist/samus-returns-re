@@ -12,6 +12,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/gamma_ai.h"
+#include "game/world/gamma_climb.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
 
@@ -44,8 +45,9 @@ const PolygonsShape* polygons_of(const Touch& touch) { return touch.m_collider ?
 
 bool is_steep(const plane::Edge& edge) { return plane::whole(std::fabs(plane::left_of(plane::minus(edge.to, edge.from)).x)) > kUpright; }
 
-// How high the wall is that an edge belongs to, with the steep ones before and after it, over where it stands. 0 without level ground at its end.
-float height_of(const Polygon& polygon, uint32_t number, float foot) {
+}  // namespace
+
+float wall_height(const Polygon& polygon, uint32_t number, float foot) {
     constexpr float kSame = 0.001f;
     const uint32_t count = plane::edges_of(polygon);
     plane::Edge first = plane::edge_of(polygon, number), last = first;
@@ -55,7 +57,7 @@ float height_of(const Polygon& polygon, uint32_t number, float foot) {
     for (uint32_t i = 0; i < count && is_steep(plane::edge_of(polygon, after)); ++i, after = after == count - 1 ? 0 : after + 1) last = plane::edge_of(polygon, after);
     const auto up = [&](uint32_t of) { const plane::Edge edge = plane::edge_of(polygon, of); return plane::left_of(plane::minus(edge.to, edge.from)).y; };
     const auto looks_down = [](float y) { return uint32_t(plane::whole(y)) > kUprightBelow; };
-    const float up_before = up(before), up_after = up(after);
+    const float up_before = up(before), up_after = up(number == count - 1 ? 0 : number + 1);   // of the next one, steep or not: the original doesn't look again further on
     const float low_first = std::fmin(first.from.y, first.to.y), high_first = std::fmax(first.from.y, first.to.y);
     const float low_last = std::fmin(last.from.y, last.to.y), high_last = std::fmax(last.from.y, last.to.y);
     float height = 0;
@@ -74,6 +76,8 @@ float height_of(const Polygon& polygon, uint32_t number, float foot) {
     }
     return hangs ? canonical(std::fabs(canonical(low_last - foot)) + height) : height;
 }
+
+namespace {
 
 // The nearest to a place that a line from there meets, unless that is a block. False without one.
 bool meets(const Vector3& from, const Vector2& to, NearestTouch& nearest) {
@@ -109,7 +113,7 @@ Found find_wall(const CGammaAIComponent& ai, float side) {
         const Polygon& polygon = shape->m_polygons.begin()[number];
         const plane::Edge edge = plane::edge_of(polygon, corner);
         if (is_steep(edge)) {
-            const int32_t meters = meters_of(height_of(polygon, corner, foot_of(own).y));
+            const int32_t meters = meters_of(wall_height(polygon, corner, foot_of(own).y));
             return {meters ? Wall::kUp : Wall::kTooMuch, meters, far(edge.from.x)};
         }
     }
