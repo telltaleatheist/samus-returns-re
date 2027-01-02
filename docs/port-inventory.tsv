@@ -10913,11 +10913,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00372718	4			129	samus	high	class 0077A768: vtable			
 0037271C	316	64		129	samus	high	class 0077A768: vtable	src/game/world/energy_shield.cpp CAbilityEnergyShield::begin_active	lightning_armor lightning_armor_in_play	
 00372858	220	24		129	samus	high	file 129: reads its variable 0070E440	src/game/world/energy_shield.cpp CAbilityEnergyShield::burst	lightning_armor lightning_armor_in_play	
-00372934	416	24		129	samus	high	file 129: reads its variable 0077AE08	src/game/world/energy_shield.cpp CAbilityEnergyShield::flash	lightning_armor_in_play	
+00372934	416	24		129	samus	high	file 129: reads its variable 0077AE08	src/game/world/energy_shield.cpp CAbilityEnergyShield::flash	lightning_armor_in_play armor_look	
 00372AD4	828	128		129	samus	high	file 129: reads its variable 0070E438	src/game/world/energy_shield.cpp CAbilityEnergyShield::tell	lightning_armor lightning_armor_in_play	
 00372E10	652	440	fields	129	samus	high	class 0077A768: fields	src/game/world/energy_shield.cpp CAbilityEnergyShield	lightning_armor lightning_armor_in_play	
 0037309C	396	20		129	samus	high	file 129: reads its variable 0077A788	src/game/world/energy_shield.cpp CAbilityEnergyShield::stop_push	lightning_armor lightning_armor_in_play	
-00373228	456	32		129	samus	high	file 129: reads its variable 0077AE28	src/game/world/energy_shield.cpp CAbilityEnergyShield::show	lightning_armor_in_play	
+00373228	456	32		129	samus	high	file 129: reads its variable 0077AE28	src/game/world/energy_shield.cpp CAbilityEnergyShield::show	lightning_armor_in_play armor_look	
 003733F0	264	8		129	samus	high	file 129: between 00373228 and 003734F8	src/game/world/energy_shield.cpp CAbilityEnergyShield::price_of_blow	lightning_armor lightning_armor_in_play	
 003734F8	388	36		129	samus	high	file 129: reads its variable 0077A788	src/game/world/energy_shield.cpp CAbilityEnergyShield::stop_electrified	lightning_armor lightning_armor_in_play	
 0037367C	164	12		129	samus	high	file 129: reads its variable 0077A788	src/game/world/energy_shield.cpp CAbilityEnergyShield::cost	lightning_armor lightning_armor_in_play	
@@ -10925,7 +10925,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00373728	27076	17672	fields	129	samus	high	class 0077AD6C: fields	src/game/tunables/ability_tunables.cpp CTunableAbilityEnergyShield::declare	registrations	
 0037A0EC	16			129	samus	high	class 0077AD6C: vtable			
 0037A0FC	4			129	samus	high	class 0077AD6C: vtable			
-0037A100	152	8		129	samus	high	file 129: reads its variable 0070E44C	src/game/world/energy_shield.cpp CAbilityEnergyShield::show_hit	lightning_armor_in_play	
+0037A100	152	8		129	samus	high	file 129: reads its variable 0070E44C	src/game/world/energy_shield.cpp CAbilityEnergyShield::show_hit	lightning_armor_in_play armor_look	
 0037A198	180	76		129	samus	high	file 129: reads its variable 0077A788			
 0037A24C	332	8		129	samus	high	class 0077A768: vtable	src/game/world/energy_shield.cpp CAbilityEnergyShield::step	lightning_armor lightning_armor_in_play	
 0037A398	368	12		129	samus	high	file 129: between 0037A24C and 0037A508	src/game/world/energy_shield.cpp CAbilityEnergyShield::struck	lightning_armor electric_blow_in_play	
@@ -14232,15 +14232,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042F068	4				enemies	weak	related code 0.67, strength 2.0: callers, neighbors			0042F06C
 0042F06C	156	4			enemies	weak	related code 0.72, strength 2.6: callers, neighbors, shared data	src/game/world/baby_creation.cpp CBabyHatchlingCreationComponent::~CBabyHatchlingCreationComponent	baby_in_play	
 0042F108	76	4	create	355	enemies	high	class 00782F4C: create	src/game/world/baby_creation.h CBabyHatchlingCreationComponent	baby_in_play	
-0042F154	352	20		355	enemies	high	class 00782F4C: vtable	src/game/world/baby_creation.cpp CBabyHatchlingCreationComponent::pre_begin_play	baby_in_play	
+0042F154	352	20		355	enemies	high	class 00782F4C: vtable	src/game/world/baby_creation.cpp CBabyHatchlingCreationComponent::pre_begin_play	baby_in_play baby_creation	
 0042F2B4	4			355	enemies	high	class 00782F4C: vtable	src/game/world/baby_creation.h CBabyHatchlingCreationComponent	baby_in_play	0042F2B8
-0042F2B8	408	16		355	enemies	high	file 355: between 0042F2B4 and 0042F450	src/game/world/baby_creation.cpp CBabyHatchlingCreationComponent::show_if_hers	baby_in_play	
+0042F2B8	408	16		355	enemies	high	file 355: between 0042F2B4 and 0042F450	src/game/world/baby_creation.cpp CBabyHatchlingCreationComponent::show_if_hers	baby_in_play baby_creation	
 0042F450	4			355	enemies	high	class 00782F4C: vtable	src/game/world/baby_creation.h CBabyHatchlingCreationComponent	registrations	
 0042F454	160	52	fields	355	enemies	high	class 00782F4C: fields	src/game/world/baby_creation.cpp CBabyHatchlingCreationComponent::declare	registrations	
 0042F4F4	4			355	enemies	high	class 00782F4C: vtable	src/game/world/baby_creation.h CBabyHatchlingCreationComponent	baby_in_play	
 0042F4F8	40			355	enemies	high	class 00782F4C: vtable	src/game/world/baby_creation.cpp CBabyHatchlingCreationComponent::left	baby_in_play	
 0042F520	4			355	enemies	high	class 00782F4C: vtable	src/game/world/baby_creation.h CBabyHatchlingCreationComponent	registrations	
-0042F524	212	12		355	enemies	high	class 00782F4C: accessor	src/game/world/baby_creation.cpp CBabyHatchlingCreationComponent::spawn	baby_in_play	
+0042F524	212	12		355	enemies	high	class 00782F4C: accessor	src/game/world/baby_creation.cpp CBabyHatchlingCreationComponent::spawn	baby_in_play baby_creation	
 0042F5F8	84	4		355	enemies	high	class 00782F4C: vtable	src/game/world/baby_creation.h CBabyHatchlingCreationComponent	registrations	
 0042F64C	132	28	create	635	collision	high	class 0078D58C: create	src/game/world/ai_navigation.h CCharClassAINavigationComponent		
 0042F6D0	416	228	fields	635	collision	high	class 0078D58C: fields	src/game/world/ai_navigation.cpp CCharClassAINavigationComponent::declare	registrations	
@@ -19065,7 +19065,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B7570	12	4	returns constant	590	enemies	high	class 0078BA58: vtable			
 005B757C	12	4	returns constant	640	enemies	high	class 0078D830: vtable			
 005B7588	76	4			samus	weak	related code 0.74, strength 2.8: callers, neighbors	src/game/world/energy_shield.cpp CAbilityEnergyShield::shields	lightning_armor lightning_armor_in_play	
-005B75D4	76	12		129	samus	high	class 0077A768: vtable	src/game/world/energy_shield.cpp CAbilityEnergyShield::color	lightning_armor_in_play	
+005B75D4	76	12		129	samus	high	class 0077A768: vtable	src/game/world/energy_shield.cpp CAbilityEnergyShield::color	lightning_armor_in_play armor_look	
 005B7620	92	4		129	samus	high	file 129: between 005B75D4 and 005B767C	src/game/world/energy_shield.cpp CAbilityEnergyShield::was_just_hit_by	lightning_armor lightning_armor_in_play	
 005B767C	12	4	returns constant	129	samus	high	class 0077AD6C: vtable			
 005B7688	308	12		129	samus	high	file 129: reads its variable 0070E448	src/game/world/energy_shield.cpp CAbilityEnergyShield::reaction_to	lightning_armor lightning_armor_in_play	
