@@ -69,9 +69,9 @@ void make_main_camera() {}
 void let_camera_go() {}
 void make_menu_of_play(ObjectRef&) {}
 void tell_of_metroids() {}
-void take_away_menu_of_play(ObjectRef&) {}
-void stop_cancel_hum() {}
-void unload_all(unsigned) {}                                     // its enter and leave alone do these six
+void take_away_menu_of_play(ObjectRef&) { note("takes the menu away"); }
+void stop_cancel_hum() { note("stops the hum"); }
+void unload_all(unsigned what) { note("unloads %u", what); }     // its enter and leave alone do these six
 bool cutscene_is_playing() { return false; }
 bool cutscene_counts_as_played() { return false; }
 void step_played_cutscene(float) {}
@@ -137,3 +137,46 @@ enters(0x00251748, "IngameMode", "INGAME")
 enters(0x002DA83C, "IntroLogosMode", "INTRO_LOGOS")
 enters(0x00272A70, "LoadingMode", "LOADING")
 enters(0x002A6C70, "CutsceneMode", "CUTSCENE")
+
+
+# --- INGAME is left: for a menu all stays, for the credits its own menu goes, for anything else the level too ---
+MENU = 0x07611800
+LEFT_OUT = (0x13CEE4, 0x523120, 0x26BEE0, 0x37F778, 0x44A1AC, 0x250B04, 0x16CC58, 0x14E320)     # the buttons' state, the focus and the like, which ours has elsewhere
+
+
+def begin_leave(calls, case):
+    begin(calls, case)
+    for at in (0x76F360, 0x76F300, 0x76F290, 0x76F32C):
+        calls.write(at, MUSIC)
+    calls.write(MENU + 8, MENU)                     # a menu is there, for its HUD's hum
+    calls.hud = calls.word(calls.object + 0x5C)
+    calls.write(calls.object + 0x5C, MENU)
+
+
+def stops_hum(calls):
+    calls.write(calls.object + 0x5C, calls.hud)     # as both had it
+    calls.note("stops the hum")
+
+
+def leaves_level(calls):
+    """Before LOADING: the level goes here, with bits of its own. Ours lets it go as the next one is read."""
+    at = calls.there(calls.case.arguments[2]) + 0x310
+    calls.expect("what to unload", calls.word(at), 6)
+    calls.write(at, 0)
+
+
+LEAVES = {**{a: (None, "") for a in LEFT_OUT}, 0x4FC730: stops_hum, 0x132594: leaves_level, 0x24EFA0: lambda calls: calls.note("takes the menu away"),
+          0x10D144: lambda calls: calls.note(f"unloads {calls.word(calls.reg('r0') + 0x310)}")}
+
+
+@differential(0x0025194C, takes=["pointer", "pointer", "pointer"], returns="void", sources=SOURCES, additions=[Calls(LEAVES, at=0x0025194C, before=begin_leave), Names()],
+              glue=GLUE[:GLUE.index('extern "C"')] + """
+extern "C" void ours(game::IngameMode* mode, const String* next, game::GameObject* object) {
+    game::g_game = object;
+    mode->leave(*next);
+    game::g_game = nullptr;
+}
+""")
+def mode_leave_IngameMode_0025194C(rng):
+    for next in "LOADING", "INGAME_MENU", "MAP_MENU", "CREDITS", "MAINMENU", "CUTSCENE", "RECOVERY", "INGAME", "", "loading", "MAP_MENU ":
+        yield Case(Object("IngameMode", m_name=text("INGAME"), m_menu=dict(link_=None)), Object("String", **text(next)), game(m_unload=0))

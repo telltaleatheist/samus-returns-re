@@ -6124,7 +6124,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00250CAC	1872	76			gui	high	read: the in-game menu	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
 002513FC	844	48			gui	weak	related code 0.66, strength 2.0: neighbors, callees	src/game/engine/mode_steps.cpp IngameMode::step	mode_step_IngameMode_002513FC message_window_of_the_dump simple_scenes_in_play	
 00251748	516	88			unknown	none	no evidence	src/game/engine/game_modes.h IngameMode::enter	mode_enter_IngameMode_00251748	
-0025194C	676	80			unknown	none	no evidence	src/game/engine/game_modes.h IngameMode::leave		
+0025194C	676	80			unknown	none	no evidence	src/game/engine/game_modes.h IngameMode::leave	mode_leave_IngameMode_0025194C	
 00251BF0	48	4			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_is_paused_IngameMode_00251BF0	
 00251C20	100	24			lua	weak	related code 0.88, strength 1.5: callers			
 00251C84	608	104			gui	weak	related code 0.80, strength 2.5: callees, neighbors	src/game/menus/ingame_menu.cpp make_menu_of_play		
@@ -6468,7 +6468,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026FAA8	132	8			lua	weak	related code 0.79, strength 1.4: callers	src/game/engine/game_steps.cpp read_save_summaries	files_at_title	
 0026FB2C	860	100			unknown	none	no evidence			
 0026FE88	300	8			unknown	none	no evidence			
-0026FFB4	388	56			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::read_profile_file	new_game_in_play	
+0026FFB4	388	56			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::profile_is_read	new_game_in_play profile_is_read_0026FFB4	
 00270138	224	16			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_back_to_checkpoint	go_back_to_checkpoint_00270138	
 00270218	36				graphics-engine	weak	related code 1.00, strength 1.8: callers			
 0027023C	1088	68			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_back_to	go_back_to_checkpoint_00270138	

@@ -177,3 +177,28 @@ def go_on_with_save_00271264(rng):
         tanks = lambda how: None if how == 0 else [(name, "b", rng.random() < 0.6) for name in SHARED if how == 1 or rng.random() < 0.5]
         yield Case(game(m_menu_of_play=dict(link_=None), m_time_played=10.0, m_board=drawn_board(rng, PLAYER=where[:1]), m_checkpoint_board=drawn_board(rng), m_profile_board=drawn_board(rng, SETTINGS=tanks(settings)),
                         m_saved_board=drawn_board(rng, PLAYER=where, ITEMS=life, GAME=tanks(kept) if kept == 0 else [("TotalPlayTime", "f", 55.5), *tanks(kept)])), Block(bytes(0x28)), answers={"player": [player]}, uses=[ID])
+
+
+REQUEST = PAGE + 0x6000
+
+
+def profile_before(calls, case):
+    """What the original is told of the files that were read: whether that failed, and of the first how many packages it has. What the first's +0x7C names is always "" for a profile."""
+    before(calls, case)
+    calls.set("r1", REQUEST + 0x100)
+    calls.write(REQUEST + 0x124, 0 if calls.given("good") else 7)
+    calls.write(REQUEST + 0x134, REQUEST)
+    calls.write(REQUEST + 0x68, 1 + calls.given("with save"))
+    calls.write(REQUEST + 0x7C, 0)
+
+
+@differential(0x0026FFB4, takes=["pointer", "pointer"], returns="void", **USED,
+              additions=[Calls({0x18406C: lambda calls: calls.note(f"script {calls.text(calls.reg('r0'))}")}, at=0x0026FFB4, before=profile_before), ProgramNames(), Heap()], glue=GLUE + """
+extern "C" void ours(GameObject* g, const void*) {
+    begin(g);
+    g->profile_is_read(given("good") != 0, given("with save") != 0);
+}""")
+def profile_is_read_0026FFB4(rng):
+    for good, with_save, kept, _ in itertools.product((0, 1), (0, 1), (None, [], [("TotalPlayTime", "f", 55.5)], [("TotalPlayTime", "i", 3)]), range(4)):
+        yield Case(game(m_menu_of_play=dict(link_=None), m_time_played=10.0, m_profile=text("profile0"), m_profile_board=drawn_board(rng, SETTINGS=[("Sound", "f", 1.0)]), m_board=drawn_board(rng), m_checkpoint_board=drawn_board(rng), m628=drawn_board(rng),
+                        m_saved_board=drawn_board(rng, GAME=kept, GAME_PROGRESS=rng.choice((None, [("s010_area1_PROGRESS", "i", 7)])))), Block(bytes(0x40)), answers={"good": [good], "with save": [with_save]}, uses=[ID])

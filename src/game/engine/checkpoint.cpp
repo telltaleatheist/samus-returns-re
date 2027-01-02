@@ -145,18 +145,32 @@ void GameObject::save_profile() {
     saving().ask(m_profile, boards, {}, true);
 }
 
-// For a script (0x00228208) it reads the last save too, which isn't ported. A file that can't be read leaves no profile. @ 0x0026C11C, 0x0026FFB4
+// For a script (0x00228208) it reads the last save too, which isn't ported. @ 0x0026C11C
 bool GameObject::read_profile_file(const String& name, bool with_save) {
     saving().finish();
     saving().tell();
     m_profile = name;
     for (Blackboard* const board : {&m_profile_board, &m_board, &m_checkpoint_board, &m_saved_board, &m628}) board->clear();
     Blackboard* const boards[] = {&m_profile_board, &m_saved_board};
-    if (saving().read(name, std::span(boards).first(with_save ? 2 : 1))) return true;
-    m_profile = String("");
-    m_profile_board.clear();
-    m_saved_board.clear();
-    return false;
+    const bool is_read = saving().read(name, std::span(boards).first(with_save ? 2 : 1));
+    profile_is_read(is_read, with_save);
+    return is_read;
+}
+
+// A file that can't be read leaves no profile. With the last save the game now is that one: a new game keeps how far each area ever was from it (GAME_PROGRESS), and its script empties the rest.
+void GameObject::profile_is_read(bool good, bool with_save) {
+    if (!good) {
+        m_profile = String("");
+        for (Blackboard* const board : {&m_profile_board, &m_board, &m_checkpoint_board, &m_saved_board, &m628}) board->clear();
+    } else if (with_save) {
+        script::call("Scenario.OnLoadGameFromSaveData");
+        m_checkpoint_board.copy_from(&m_saved_board);
+        m_board.copy_from(&m_checkpoint_board);
+        if (!m_board.has_section(kGame.hash())) return;
+        float played = 0;
+        m_board.get(kGame.hash(), kPlayTime, &played);
+        m_time_played = played;
+    }
 }
 
 // The gallery and what was won stay with the file; its reserve tanks don't. The save that was in it is set aside once the new game is saved.

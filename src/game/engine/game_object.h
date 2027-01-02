@@ -98,6 +98,7 @@ class GameObject {
     void save_profile();                                             // that alone; the last save stays as the file has it. @ 0x0026C330 with 0
     // Every board is emptied, and the profile's is the file's; `with_save`: the last save, too. @ 0x0026C11C
     bool read_profile_file(const String& name, bool with_save = false);
+    void profile_is_read(bool good, bool with_save);                 // what comes of it. @ 0x0026FFB4
     void start_over(const String& name);                             // as begin_profile, but what the file has of the profile stays. In 0x004A94C0
     bool erase_file(const String& name);                             // a file's saves are set aside; false: they are as they were. @ 0x0026D2C4
     bool copy_file(const String& from, const String& to);            // the same of a copy; what `to` had is set aside. @ 0x0026BF10

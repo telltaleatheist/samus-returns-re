@@ -95,6 +95,7 @@ begins over it. In ours a file with a save of which none is whole says "Damaged 
 In the original each file is read by the thread, and what follows is called when it is done. Ours reads at once.
 
 - **As the title's file is opened** (0x26C11C, then 0x26FFB4) all five boards are emptied, and the profile's is read from its package. If that fails, no profile is chosen.
+- **As a new game is begun over a file** (0x4A94C0) the last save is read with it. Then `Scenario.OnLoadGameFromSaveData` is called, and the save becomes the checkpoint and the game now, with its time. The script of a new game empties all of that but `GAME_PROGRESS`: how far each area ever was, by which the title's gallery shows its images. So those stay with the file, and a new game only adds to them.
 - **As the game starts** (state 34 of the menu) the same is done again, then the mode INGAME is asked for and the last save read (0x26FA3C, 0x270928).
 - **With the save** (0x271264): the seven values of the reserve tanks and amiibo go back from the profile's `SETTINGS` to the save's `GAME`, false where there is none. The save becomes the checkpoint, and the script function
   `Scenario.OnLoadGameFromSaveData` is called. Then (0x27067C) Samus is taken out of the level, the checkpoint becomes the game now, and the rest is what happens after her death too: the checkpoint's level is asked for ([checkpoints.md](checkpoints.md)).

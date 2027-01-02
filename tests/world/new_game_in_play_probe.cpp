@@ -4,16 +4,19 @@
 // program is started afresh on that folder: A leads to the file, and on with it, and she stands there with all of that, on a save station, which lets her go once the music of her arrival would be over.
 // She walks off it and back on, and it saves. A third start leads there again, with what she had then; the test puts her beside a place that fills up
 // missiles, and beside one that fills up energy, and she uses both. At a fourth a new game is begun over it: the title asks twice, and
-// the old save is set aside. The dump is MSR_DUMP's; the folder is made for this.
+// the old save is set aside. How far each area ever was stays, and all else is as in the first new game's own save, which was kept beside the folder. A fifth start goes on with the new game and has that as well. The dump is MSR_DUMP's; the folder is made for this.
 // With MSR_PICTURES, a folder, pictures are saved there: new_game, as the first level is there, ship_use, as the ship fills her up, ship_asks, gone_on, as she waits on the station, station_saves, and refill_0 and refill_1, as each place fills her up.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
+#include <map>
 #include <random>
 #include <set>
 #include <string>
+#include <utility>
 
 #include <unistd.h>
 
@@ -78,7 +81,14 @@ bool stood_still = true;
 const char* const pictures = std::getenv("MSR_PICTURES");
 std::filesystem::path folder;           // the saves'
 std::string later_place;                // the start point of the last save
-bool goes_on = false, again = false, starts_over = false;   // the second start of the program, the third and the fourth
+bool goes_on = false, again = false, starts_over = false, is_last = false;   // the second start of the program, the third, the fourth and the fifth
+constexpr int32_t kSteps1 = 7;          // of Area 1's progress, the old game's: half of them, so two of its image's quarters
+const StringId kProgress("GAME_PROGRESS"), kArea1Progress("s010_area1_PROGRESS"), kGifts("GIFT_BAGS"), kMetroids("ITEM_METROID_COUNT"), kInventory("PLAYER_INVENTORY"), kGame("GAME");
+int32_t progress_of(Blackboard& board) {
+    int32_t steps = 0;
+    if (board.has_section(kProgress.hash())) board.get(kProgress.hash(), kArea1Progress, &steps);
+    return steps;
+}
 constexpr float kEnergy = 57, kMissiles = 11, kEnergyAtStation = 41, kMissilesAtStation = 7;
 const StringId kMissilesNow("ITEM_WEAPON_MISSILE_CURRENT"), kMorphBall("ITEM_MORPH_BALL");
 
@@ -154,6 +164,34 @@ void read_kept(const std::string& name, Kept& kept) {
     kept.is_game = summarize(kept.profile, kept.all, kept.shown);
 }
 
+// Beside the folder: the save that a new game in an empty file begins with.
+std::filesystem::path first_folder() { return folder.string() + ".first"; }
+
+// All of a save but how far each area ever was: each value's bytes by its section and its name. Whether amiibo are unlocked comes from the file's settings, which have it once a game was saved there; false is as good as nothing.
+std::map<std::pair<uint32_t, uint32_t>, std::string> all_else(Blackboard& save) {
+    static const StringId kAmiibo("AMIIBO_MENU_UNLOCKED");
+    bool unlocked = false;
+    if (!save.get(kGame.hash(), kAmiibo, &unlocked)) save.set(kGame.hash(), kAmiibo, false);
+    save.remove(kProgress.hash());
+    MemoryStream to;
+    save.write(nullptr, to);
+    const char *at = reinterpret_cast<const char*>(to.data()), *const end = at + to.place();
+    const auto number = [&at] { uint32_t value; return std::memcpy(&value, at, 4), at += 4, value; };
+    std::map<std::pair<uint32_t, uint32_t>, std::string> all;
+    for (uint32_t sections = number(); sections; --sections) {
+        uint32_t section = 0;
+        for (uint32_t i = 0, count = number(); i < count; ++i) {
+            const uint32_t name = number();
+            const char kind = *at++;
+            const size_t size = kind == 's' ? std::strlen(at) + 1 : kind == 'c' ? 4 + *reinterpret_cast<const uint32_t*>(std::string(at, 4).data()) : kind == 'v' ? 12 : kind == 'b' ? 1 : 4;
+            if (!i) std::memcpy(&section, at, 4);            // its own id comes first
+            all[{section, name}] = kind + std::string(at, size), at += size;
+        }
+    }
+    check(at == end && all.size() > 20, "the save is read to its end: " + std::to_string(all.size()) + " values");
+    return all;
+}
+
 // She is saved at the start point farthest from the ship, with energy and items that she has nowhere else.
 void save_far_away(const CEntity& samus) {
     const ScenarioEntities& level = *game_entities().m_scenario;
@@ -170,6 +208,9 @@ void save_far_away(const CEntity& samus) {
     items->set(kMissilesNow, kMissiles), items->set(kMorphBall, 1);
     g_game->m_board.set(StringId("GAME").hash(), StringId("ITEM_RESERVE_TANK_LIFE_ACTIVE"), true);
     g_game->m_profile_board.set(StringId("SETTINGS").hash(), StringId("GalleryMusicUnlocked"), true);
+    Blackboard& board = g_game->m_board;
+    board.set(kProgress.hash(), kArea1Progress, kSteps1), board.set(kGame.hash(), kArea1Progress, kSteps1), board.set(kInventory.hash(), kMetroids, 5.0f);
+    board.set(kGifts.hash(), StringId("Version"), int32_t{1});
     std::printf("  saved at %s, %.0f from the ship\n", later_place.c_str(), double(most));
     check(most > 3000 && g_game->save(String("far away"), String(later_place.c_str()), true, {}), "she is saved far from the ship");
 }
@@ -263,6 +304,9 @@ void at_step(uint32_t frame) {
         static Kept first;
         read_kept("profile0", first);
         check(first.is_whole && !std::filesystem::exists(folder / "profile0.before"), "the new game is saved once");
+        std::filesystem::create_directories(first_folder());
+        std::filesystem::copy(folder / "profile0", first_folder() / "profile0", std::filesystem::copy_options::recursive);
+        check(progress_of(first.all) == 0, "no area has any progress");
         check(first.is_game && first.start == "StartPoint0" && first.shown.m_energy == 99, "and the title shows that save as a game, at its first start point");
         check(!failed, "each function of a script ended without an error");
         x_before = samus->place.place().x;
@@ -466,16 +510,34 @@ void at_new_start(uint32_t frame) {
     const auto* const items = dynamic_cast<const CInventoryComponent*>(samus->way(Way::kInventory));
     check(seen.contains(18) && seen.contains(39) && seen.contains(40) && seen.contains(41) && seen.contains(35) && !seen.contains(14), "the title warns, asks twice and tells the story");
     check(life_of(*samus)->life() == 99 && items->amount(kMorphBall) == 0, "she begins with nothing of the old game");
+    Blackboard& board = g_game->m_board;
+    int32_t steps = 0;
+    board.get(kGame.hash(), kArea1Progress, &steps);
+    check(progress_of(board) == kSteps1 && steps == 0, "how far Area 1 ever was stays, and this game has nothing of it");
+    check(!board.has_section(kGifts.hash()) && items->amount(kMetroids) == 0 && g_game->m_time_played < 2 * kSettles / 30.0f, "no gift bag, no Metroid and no time of the old game");
+}
+
+// The fifth start: A alone, on with the new game.
+void at_last_start(uint32_t frame) {
+    const GameObject& game = *g_game;
+    const bool in_level = game.m_mode && game.m_mode->m_name == "INGAME";
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), !in_level && frame % kEvery == 0);
+    SDL_UpdateJoysticks();
+    auto* const menu = static_cast<CLowerScreenMenu*>(static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")))->m_menu.get());
+    if (menu && seen.insert(menu->m_state).second && menu->m_state == 18) check(menu->m_slots[0].m_file->m_quarters_won[1] == 2, "the title knows two quarters of Area 1's image");
+    if (!in_level || game.m_scenario_is_loading || !game_entities().m_player.get()) return;
+    check(!seen.contains(35) && progress_of(g_game->m_board) == kSteps1, "and the game that goes on has its steps");
+    request_close();
 }
 
 }  // namespace
 
 // The run asks this one each step what is pressed: here it presses by what it sees.
 msr::MadeUpInput::~MadeUpInput() = default;
-void msr::MadeUpInput::step(uint32_t frame, PcInput&) { starts_over ? at_new_start(frame) : goes_on ? at_later_step(frame) : at_step(frame); }
+void msr::MadeUpInput::step(uint32_t frame, PcInput&) { is_last ? at_last_start(frame) : starts_over ? at_new_start(frame) : goes_on ? at_later_step(frame) : at_step(frame); }
 
 int main(int argc, char** argv) {
-    goes_on = argc > 2, again = argc == 4, starts_over = argc > 4;
+    goes_on = argc > 2, again = argc == 4, starts_over = argc == 5, is_last = argc > 5;
     if (goes_on) later_place = argv[2];
     if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
@@ -509,13 +571,20 @@ int main(int argc, char** argv) {
         MadeUpInput presses{{}};
         run_game(kSteps, input, *files, nullptr, &presses);
         script::on_report = {};
-        if (starts_over) {
-            Kept now, old, before;
+        if (is_last) {
+            check(fell_over.empty(), "no script falls over");
+        } else if (starts_over) {
+            Kept now, old, before, first;
             read_kept("profile0", now), read_kept("profile0.erased-1", old), read_kept("profile0.erased-1.before", before);
             check(now.is_whole && now.is_game && now.start == "StartPoint0" && now.shown.m_energy == 99, "the file has the new game");
             check(old.is_whole && old.start == later_place && old.shown.m_energy == kEnergyAtStation && before.is_whole && before.start == later_place && before.shown.m_energy == kEnergy, "the old one is set aside, with the one before it");
             check(old.shown.m_music_unlocked && old.shown.m_has_energy_tank && now.shown.m_music_unlocked && !now.shown.m_has_energy_tank, "what was won stays with the file, and the reserve tank doesn't");
             check(std::distance(std::filesystem::directory_iterator(folder), {}) == 3, "and nothing else is there");
+            check(progress_of(old.all) == kSteps1 && progress_of(now.all) == kSteps1 && now.shown.m_quarters_won[1] == 2, "how far Area 1 ever was is in the new game's save, too");
+            const auto its = std::exchange(folder, first_folder());
+            read_kept("profile0", first);
+            folder = its;
+            check(first.is_whole && all_else(first.all) == all_else(now.all), "all else in it is as in the save of a new game in an empty file");
         } else if (goes_on) {
             check(level_since > 0, "she is there");
             Kept last;
@@ -536,15 +605,15 @@ int main(int argc, char** argv) {
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
-    const int checks = starts_over ? 7 : again ? 21 : goes_on ? 13 : 24;
+    const int checks = is_last ? 3 : starts_over ? 13 : again ? 21 : goes_on ? 13 : 25;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != checks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     const bool good = right == checks && !wrong;
-    if (good && !starts_over) {
+    if (good && !is_last) {
         std::fflush(stdout);
-        execl(argv[0], argv[0], folder.c_str(), later_place.c_str(), goes_on ? "again" : nullptr, again ? "over" : nullptr, nullptr);   // comes back only if it can't
+        execl(argv[0], argv[0], folder.c_str(), later_place.c_str(), goes_on ? "again" : nullptr, again || starts_over ? "over" : nullptr, starts_over ? "last" : nullptr, nullptr);   // comes back only if it can't
         std::fprintf(stderr, "the program can't be started afresh\n");
     }
-    std::filesystem::remove_all(folder);
-    return good && starts_over ? 0 : 1;
+    std::filesystem::remove_all(folder), std::filesystem::remove_all(first_folder());
+    return good && is_last ? 0 : 1;
 }
