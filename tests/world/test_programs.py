@@ -392,7 +392,7 @@ program("omega_plasma_in_play_3", target="omega_plasma_in_play_probe", needs=["M
 program("omega_stalactites_in_play", target="omega_stalactites_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
 program("omega_stalactites_in_play_2", target="omega_stalactites_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("omega_stalactites_in_play_3", target="omega_stalactites_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
-program("omega_fight_in_play", target="omega_fight_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
+program("omega_fight_in_play", target="omega_fight_in_play_probe", needs=["MSR_DUMP"], arguments=["5"])
 program("omega_fight_in_play_2", target="omega_fight_in_play_probe", needs=["MSR_DUMP"], arguments=["2"])
 program("omega_fight_in_play_3", target="omega_fight_in_play_probe", needs=["MSR_DUMP"], arguments=["3"])
 program("diggernaut_in_play", target="diggernaut_in_play_probe", needs=["MSR_DUMP"], arguments=["1"])
