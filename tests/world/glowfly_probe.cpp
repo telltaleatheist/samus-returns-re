@@ -9,8 +9,10 @@
 #include <sstream>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "crt/arm_float.h"
+#include "game/base/memory_stream.h"
 #include "game/behavior/behaviors.h"
 #include "game/behavior/glowfly_behaviors.h"
 #include "game/behavior/path_behaviors.h"
@@ -19,10 +21,21 @@
 #include "game/combat/hit.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/file/devices.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/screen_point.h"
+#include "game/graphics/shader_list.h"
+#include "game/graphics/shared_effects.h"
+#include "game/lua/lua_state.h"
+#include "game/lua/script_garbage.h"
+#include "game/resource/resource_manager.h"
+#include "game/tunables/enemy_tunables.h"
 #include "game/world/action_tags.h"
+#include "game/world/actor_classes.h"
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
+#include "game/world/attack_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -30,7 +43,9 @@
 #include "game/world/glowfly_ai.h"
 #include "game/world/glowfly_parts.h"
 #include "game/world/level_shapes.h"
+#include "game/world/model_joint.h"
 #include "game/world/player_movement.h"
+#include "game/world/shock_wave.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -73,6 +88,158 @@ struct Creature {                                    // the settings belong to i
     Life life;
 };
 
+// What the light of its burst is told.
+struct Light : EffectObject {
+    Light() { m_on = m_shown = false; }
+    void set_angles(const Vector3&) override {}
+    void set_scale(const Vector3& scale) override { size = scale; }
+    void show_file(resource::Resource*) override {}
+    DrawnItem* item() override { return nullptr; }
+    bool is_model() const override { return true; }
+    Vector3 size{1, 1, 1};
+};
+
+// The file of a wave, which is that part alone.
+struct Actors : file::Storage {
+    static std::vector<uint8_t> made(const std::string& path) {
+        MemoryStream to;
+        const auto put = [&to](auto value) { to.write(&value, sizeof value); };
+        const auto text = [&to](const std::string& what) { to.write(what.c_str(), uint32_t(what.size() + 1)); };
+        text("MSAD123"), text(path), text("");
+        put(uint8_t{0});
+        for (int i = 0; i < 9; ++i) put(0.0f);
+        put(uint8_t{0}), put(int32_t{1}), put(int32_t{0});
+        for (const uint8_t each : {1, 0, 0}) put(each);
+        text("Enemies"), put(uint8_t{0}), put(int32_t{0}), put(int32_t{0}), put(int32_t{1});
+        text("SHOCKWAVE"), text("CShockWaveComponent");
+        put(int32_t{0}), put(0.0f), put(int32_t{0});
+        put(int32_t{0});
+        put(int32_t{0});                             // no actions
+        std::vector<uint8_t> data(to.size());
+        to.move_to(0), to.read(data.data(), to.size());
+        return data;
+    }
+    file::Status read(const std::string& path, std::vector<uint8_t>* out) override { return *out = made(path), file::Status::Ok; }
+    file::Status size(const std::string& path, uint64_t* out) override { return *out = made(path).size(), file::Status::Ok; }
+    file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
+};
+
+// The requests of tests/world/glowfly_burst.py.
+class Burst {
+ public:
+    Burst() {
+        lua::g_state = lua::new_state();             // what is made collects its garbage
+        files.add(std::make_unique<file::StorageDevice>(StringId("memory"), &storage))->open();
+        (new ActorClasses(files))->load(StringId("shockwave"), "memory:wave");
+        pool.m_effects.push_back(new HeldEffect(std::make_unique<Light>(), HeldEffect::kModel | kNoPass));
+        pool.m_effects[0]->m_file = &file;
+        entity.on = true, entity.waits_for_group = false;
+        life.m_state = CLifeComponent::State::kDead;  // its touch is no matter here
+        for (CComponent* const each : {static_cast<CComponent*>(&life), static_cast<CComponent*>(&other)}) each->entity = &entity;
+    }
+    void run(Words& words) {
+        const std::string what = words.text();
+        CGlowflyPuzzleAIComponent ai;
+        if (what == "settings" || what == "burst") radius = words.real();
+        settings.m_burst_radius = radius;
+        ai.take_settings(&settings, false);
+        ai.entity = &entity, entity.ways = {};
+        if (what == "settings") {
+            std::printf("grows %x attacks %u %d its %d 1\n", bits(ai.m_light_grows), ai.m_attacks.size(), ai.m_attacks[0] == &ai.m_explode, ai.m_explode.m_its == &settings.m_explode);
+        } else if (what == "burst") {
+            const uint32_t how = words.next();
+            const float damage = words.real();
+            entity.drift_factor = words.real();
+            entity.place.put_at(words.vector());
+            const Vector3 bomb = words.vector();
+            CTunableCharClassAttackComponent::s_tunable.ridley_tail_pricks_advanced_shockwave = damage;
+            settings.m_damage = String(how & 8 ? kDamage : "");
+            bomb_at = how & 2 && how & 4 ? &bomb : nullptr;
+            ai.m_light_size = 9, ai.m_light_left = 9;
+            draw(how & 1);
+            ai.burst();
+            for (CEntity* const made : game_entities().m_waiting) {
+                const ShockWave& so = static_cast<const CShockWaveComponent&>(*made->part(StringId("SHOCKWAVE"))).m_so;
+                std::printf("wave '%s' %x all %d side %x at %x %x %x %d %x %x %x %x %x effect '%s' %x %x %x %x from %d aeion %d off %d\n", so.m_actor.c_str(), bits(so.m_hit.m_damage), so.m_reaches_all, so.m_side, bits(so.m_at.x),
+                            bits(so.m_at.y), bits(so.m_at.z), so.m_on_floor, bits(so.m_most), bits(so.m_wide), bits(so.m_tilt), bits(so.m_seconds), bits(so.m_stays), so.m_effect.c_str(), bits(so.m_speed), bits(so.m_goes),
+                            bits(so.m_right), bits(so.m_left), so.m_from.get() != nullptr, so.m_aeion.has_value(), so.m_disables_for.has_value());
+            }
+            game_entities().m_waiting.clear();
+            std::printf("bursts %d ", ai.m_bursts);
+            if (how & 1) say(ai);
+            else std::printf("%d\n", ai.m_light != nullptr);
+            bomb_at = nullptr;
+        } else if (what == "light") {
+            const uint32_t how = words.next();
+            ai.m_light_size = words.real(), ai.m_light_grows = words.real(), ai.m_light_left = words.real();
+            entity.ways[size_t(Way::kLife)] = &life;
+            if (how & 2) entity.ways[size_t(Way::kFX)] = &other;
+            draw(how & 1);
+            HeldEffect* const light = shared_effects().take(kLight);
+            if (light) light->set_place({1000, 1000, 1000}), light->set_on(true), light->set_shown(true), light->m_object.set_scale({1, 1, 1}), light->m_object.m_with_scene = true, light->m_object.m_least_speed = 0;
+            ai.m_light = light;
+            ai.step(words.real());
+            if (light && !(pool.m_taken & 1)) std::puts("given back 1");
+            say(ai);
+        } else if (what == "away") {
+            draw(words.next());
+            ai.m_light = shared_effects().take(kLight);
+            const bool had = ai.m_light;
+            ai.put_away();
+            if (had && !(pool.m_taken & 1)) std::puts("given back 1");
+            std::printf("light %d\n", ai.m_light != nullptr);
+        } else if (what == "begin") {
+            const uint32_t how = words.next();
+            CEntity holes[2];
+            for (int i = 0; i < 2; ++i) {
+                const uint32_t hole = how >> 4 * i;
+                const StringId name(i ? "sBurrowName_B" : "sBurrowName");
+                if (hole & 1 && hole & 2) ai.m_values.set(CAIComponent::section(), name, String(i ? "hole1" : "hole0"));
+                else if (hole & 1) ai.m_values.set(CAIComponent::section(), name, 1.0f);
+                holes[i].name = StringId(i ? "hole1" : "hole0");
+                holes[i].place.put_at(words.vector());
+                if (hole & 4) game_entities().m_waiting.push_back(&holes[i]);
+            }
+            ai.begin_play();
+            std::printf("begins %x %x at %x %x %x second %d", bits(ai.m_light_size), bits(ai.m_light_left), bits(ai.m_hole.x), bits(ai.m_hole.y), bits(ai.m_hole.z), ai.m_has_second);
+            if (ai.m_has_second) std::printf(" at %x %x %x", bits(ai.m_second_hole.x), bits(ai.m_second_hole.y), bits(ai.m_second_hole.z));
+            std::puts("");
+            game_entities().m_waiting.clear();
+        }
+        g_shader_list = nullptr, g_frame_drawing = nullptr;
+    }
+    static inline const Vector3* bomb_at = nullptr;
+
+ private:
+    static constexpr const char* kDamage = "fDamageRidleyTailPricksAdvancedShockwave";
+    static inline const StringId kLight{"actors/characters/glowfly/fx/powerarea.bcmdl"};
+
+    void draw(bool light) {                          // without drawing there is none
+        static uint64_t room[2][0x200];
+        g_shader_list = light ? reinterpret_cast<ShaderList*>(room[0]) : nullptr;
+        g_frame_drawing = light ? reinterpret_cast<FrameDrawing*>(room[1]) : nullptr;
+        pool.m_taken = ~1u;
+    }
+    void say(const CGlowflyAIComponent& ai) {
+        HeldEffect& held = *pool.m_effects[0];
+        const auto& its = static_cast<const Light&>(held.m_object);
+        std::printf("light %d %x %x", ai.m_light != nullptr, bits(ai.m_light_size), bits(ai.m_light_left));
+        if (!g_shader_list) return void(std::puts(""));
+        const Vector3 at = its.m_place.place();
+        std::printf(" at %x %x %x size %x %x %x on %d %d by %d %x\n", bits(at.x), bits(at.y), bits(at.z), bits(its.size.x), bits(its.size.y), bits(its.size.z), its.m_on, its.m_shown, its.m_with_scene, bits(its.m_least_speed));
+    }
+
+    resource::Resource file{nullptr, kLight};
+    Actors storage;
+    file::Registry files;
+    EffectPool& pool = *(shared_effects().m_pools[kLight.hash()] = std::make_unique<EffectPool>());
+    CCharClassGlowflyAIComponent settings;
+    float radius = 0;
+    CEntity entity;
+    Life life;
+    CCollisionComponent other;
+};
+
 void say_settings(const CCharClassGlowflyExplodeAttack& its) {
     std::printf("'%s' '%s' %d %d %d %d %d\nnumbers", its.m_name.c_str(), its.m_action.c_str(), int(its.m_flying), its.m_on_screen, its.m_after_pause, its.m_reaches_target, int(its.m_sight));
     for (const float each : {its.m_on_screen_for, its.m_after_begin, its.m_after_2C4, its.m_near_enough, its.m_after_2C8, its.m_after_2CC, its.m_electrified_for, its.m_most_height, its.m_least_distance, its.m_most_distance,
@@ -86,6 +253,9 @@ void say_settings(const CCharClassGlowflyExplodeAttack& its) {
 
 }  // namespace
 
+// In place of the game's, which would need a model's file.
+bool msr::game::place_of_joint(const CEntity&, const StringId& name, Vector3* out) { return Burst::bomb_at && name == StringId("C01_Bomb_Ch") && (*out = *Burst::bomb_at, true); }
+const StringId* msr::game::second_joint(const CEntity&) { return nullptr; }
 // In place of the game's, which would need the actions of a file.
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
 bool msr::game::action_has(const CEntity& entity, const char* tag) { return entity.way(Way::kAnimation) && tags.contains(tag); }
@@ -99,7 +269,7 @@ bool msr::game::is_on_screen(const Vector3&) { return on_screen_now; }
 int main() {
     build_classes();
     crt::set_game_float_mode();
-    g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    g_game = new GameObject;
     CEntity entity, hers;
     CAnimationComponent animation;
     CCollisionComponent colliders;
@@ -121,6 +291,12 @@ int main() {
         Words words{std::istringstream(line)};
         std::string what;
         words.line >> what;
+        if (what == "of_burst") {
+            static Burst burst;
+            burst.run(words);
+            std::puts("."), std::fflush(stdout);
+            continue;
+        }
         CGlowflyPuzzleAIComponent* const ai = now ? &now->ai : nullptr;
         if (what == "new") {
             entity.ways = {}, hers.ways = {};

@@ -10687,18 +10687,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00366F2C	76	4		433	enemies	high	file 433: between 00366EE8 and 00366F78	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::leave_nothing	glowfly_in_play	
 00366F78	284	8		433	enemies	high	class 00785E60: vtable			
 00367094	88	8		433	enemies	high	file 433: between 00366F78 and 003677E4	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::push_begins	glowfly glowfly_in_play	
-003670EC	1784	72		433	enemies	high	file 433: between 00366F78 and 003677E4	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::burst	glowfly_in_play	
+003670EC	1784	72		433	enemies	high	file 433: between 00366F78 and 003677E4	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::burst	glowfly_in_play glowfly_burst	
 003677E4	328	8		433	enemies	high	class 00785E60: vtable			
 0036792C	24			433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::renew	glowfly_in_play	
-00367944	96	8		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::put_away	glowfly_in_play	
+00367944	96	8		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::put_away	glowfly_in_play glowfly_burst	
 003679A4	4		fields	433	enemies	high	class 00785E60: fields	src/game/world/glowfly_ai.h CGlowflyAIComponent::declare	glowfly_in_play	
 003679A8	508	84		433	enemies	high	file 433: reads its variable 0072DAE0	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::burst_at_once	glowfly_in_play glowfly	
 00367BA4	160	12		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::happened	glowfly glowfly_in_play	
 00367C44	364	12		433	enemies	high	file 433: reads its variable 0072DAD4	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::touches_target	glowfly_in_play glowfly	
-00367DB0	420	16		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::step	glowfly_in_play glowfly	
+00367DB0	420	16		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::step	glowfly_in_play glowfly glowfly_burst	
 00367F54	172	12		433	enemies	high	file 433: between 00367DB0 and 00368000	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::on_ground_again	glowfly glowfly_in_play	
-00368000	44	8		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::begin_play	glowfly_in_play	
-0036802C	128	4		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::take_settings	glowfly_in_play	
+00368000	44	8		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::begin_play	glowfly_in_play glowfly_burst	
+0036802C	128	4		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::take_settings	glowfly_in_play glowfly_burst	
 003680AC	80	8		433	enemies	high	class 00785E60: constructor	src/game/world/glowfly_ai.h CGlowflyAIComponent::CGlowflyAIComponent	glowfly_in_play	
 003680FC	220	12		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::~CGlowflyAIComponent	glowfly_in_play	
 003681D8	212	12		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::~CGlowflyAIComponent	glowfly_in_play	
@@ -12627,7 +12627,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D884C	4		fields	437	enemies	high	class 00786084: fields	src/game/world/glowfly_ai.h CGlowflyPuzzleAIComponent::declare	glowfly_in_play	
 003D8850	184			437	enemies	high	file 437: between 003D884C and 003D8CC4	src/game/world/glowfly_ai.cpp CGlowflyPuzzleAIComponent::is_past_hole	glowfly glowfly_in_play	
 003D8908	956	28		437	enemies	high	file 437: between 003D884C and 003D8CC4	src/game/world/glowfly_ai.cpp CGlowflyPuzzleAIComponent::find_path_along_ground	glowfly glowfly_in_play	
-003D8CC4	572	20		437	enemies	high	class 00786084: vtable	src/game/world/glowfly_ai.cpp CGlowflyPuzzleAIComponent::begin_play	glowfly_in_play	
+003D8CC4	572	20		437	enemies	high	class 00786084: vtable	src/game/world/glowfly_ai.cpp CGlowflyPuzzleAIComponent::begin_play	glowfly_in_play glowfly_burst	
 003D8F00	88	4		437	enemies	high	class 00786084: vtable			
 003D8F58	8				bosses	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/diggernaut_ai.h	diggernaut_ai diggernaut_in_play	
 003D8F60	784	24		485	bosses	high	file 485: reads its variable 00733570	src/game/world/diggernaut_ring.cpp CManicMinerBotAIComponent::bomb_laid	diggernaut_ring diggernaut_ring_in_play	
@@ -18233,7 +18233,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059F588	44	4			engine	weak	related code 0.62, strength 2.0: neighbors	src/game/world/energy_shield.cpp armor_gives_back	lightning_armor lightning_armor_in_play	
 0059F5B4	12	4	returns constant	881	engine	high	class 00799BBC: vtable			
 0059F5C0	1184	16		159	enemies	high	class 0077C2FC: vtable	src/game/world/moheek_ai.cpp CRamAttack::may_be_chosen	moheek_ram moheek_in_play	
-0059FA60	280	12		159	enemies	high	class 0077C2FC: vtable	src/game/world/moheek_ai.cpp CRamAttack::carries	moheek_in_play	
+0059FA60	280	12		159	enemies	high	class 0077C2FC: vtable	src/game/world/moheek_ai.cpp CRamAttack::carries	moheek_in_play moheek_ram	
 0059FB78	12	4	returns constant	159	enemies	high	class 0077C2FC: vtable	src/game/world/moheek_ai.h		
 0059FB84	16				enemies	likely	related code 0.94, strength 2.8: vtable, neighbors			
 0059FB94	8				enemies	likely	related code 0.92, strength 2.3: vtable, neighbors			
@@ -19560,7 +19560,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C4D84	12	4	returns constant	148	enemies	high	class 0077BCF8: vtable			
 005C4D90	12	4	returns constant	395	bosses	high	class 007847C4: vtable			
 005C4D9C	12	4	returns constant	397	bosses	high	class 007848DC: vtable			
-005C4DA8	20	4			enemies	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/glowfly_ai.cpp CCharClassGlowflyAIComponent::burst_damage	glowfly_in_play	
+005C4DA8	20	4			enemies	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/glowfly_ai.cpp CCharClassGlowflyAIComponent::burst_damage	glowfly_in_play glowfly_burst	
 005C4DBC	36			431	enemies	high	class 00785D48: vtable	src/game/world/glowfly_ai.cpp CCharClassGlowflyAIComponent::struck	glowfly	
 005C4DE0	12	4	returns constant	431	enemies	high	class 00785D48: vtable			
 005C4DEC	4			438	enemies	high	class 00786110: vtable	src/game/world/gravitt_ai.h	gravitt_claws stronger_in_play	005C4DF0

@@ -7,11 +7,13 @@
 #include <sstream>
 #include <string>
 
+#include "moving_animation.h"
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/shared_effects.h"
 #include "game/world/action_tags.h"
+#include "game/world/actor_actions.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
 #include "game/world/enemy_movement.h"
@@ -81,6 +83,11 @@ int main() {
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     CEntity entity, hers;
     CAnimationComponent animation;
+    ActionGroup actions(StringId("Default"));                          // one action, whose movement is given
+    auto* const set = new ActionSet(StringId("FullBody"), 1, &actions);
+    auto* const action = new Action(1);
+    actions.sets.add(set->name, set);
+    action->set = set, action->seconds = 1, action->frames = 30, action->m04 = Action::kStays, action->m14 = -1, action->events.resize(31);
     LevelShapes level;                               // nothing in it is in the way
     CCharClassEnemyMovement walks;
     walks.along_ground = true;
@@ -135,6 +142,21 @@ int main() {
                 now->ai.m_path.m_points.append({{x, y}, GroundPath::Of::kWall});
             }
             for (uint32_t left = words.next(); left--;) now->ai.m_path.m_lengths.append(words.real());
+        } else if (what == "moves") {                // so far does that action carry it
+            const Vector3 way = words.vector();
+            action->animations.clear();
+            action->animations.add(StringId("Default"), {moving_by(30, way), StringId("")});
+            const Matrix moved = animation.motion(0, 1, action, false, true, kMotionPlace);
+            std::printf("%x %x %x\n", bits(moved.rows[0][3]), bits(moved.rows[1][3]), bits(moved.rows[2][3]));
+        } else if (what == "carries") {
+            const bool plays = words.next();
+            entity.place.take_angles(words.vector());
+            entity.ways[size_t(Way::kAnimation)] = plays ? &animation : nullptr;
+            action->name = now->settings.m_ram.m_action;
+            if (!set->actions.find(action->name)) set->actions.add(action->name, action);
+            animation.m_actions = &actions;
+            std::printf("carries %x\n", bits(now->ram.CRamAttack::carries()));
+            animation.m_actions = nullptr;
         } else if (what == "may") {
             AttackAsked asked{.m_own = &entity, .m_done = &now->ai.m_done};
             asked.m_far = asked.m_near = words.real();

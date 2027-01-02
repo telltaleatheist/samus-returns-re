@@ -2,7 +2,7 @@
 """The attacks of a moheek, ours (src/game/world/moheek_ai.h) against the original's: the settings (0x3FF15C, 0x35E108), that its AI has them (0x337620 with 0x24AE74 and 0x3960E8), whether it may
 electrify its ground (0x5BACF0: not while another is at it), whether it may ram (0x59F5C0 with 0x5E19D4, which `attack_choice` draws, and the way along its path, 0x5A23B8, which `crawl` does), and where it goes on to while it does (0x24ACBC). Places, paths with corners of all kinds, and the settings are drawn, NaN among them.
 
-Stood in for: what `hornoad_jump` names, how far the action carries it (0x59FA60: a drawn number; ours is tried in play), and whether it sees its target (0x5A39D4), which `crawl` does.
+Stood in for: what `hornoad_jump` names, how far the action carries it (0x59FA60: a drawn number, until that is compared by itself at the end, where the action's movement, 0x5B3938, is given), and whether it sees its target (0x5A39D4), which `crawl` does.
 Not in it: what the electric attack does, which `electric_ground` has, and whether one that is seen from the side may ram: that one looks along its path in a way of its own (0x5B30E8), which `side_steps` has.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hornoad_jump  # noqa: E402
 from hornoad_jump import NAN, PRESET, S0, attack_choice, bits, byte, guest, now, out, room, uc, word  # noqa: E402
 
+CARRIES = 0x59FA60
 NAMES = {0x7082D8: b"fDirX", 0x708A64: b"Params", 0x708354: b"FullBody"}
 MOVES, SIDE, AI, RAM, ELECTRIC, SHARED = 0x799CD4, 0x791754, 0x787FE8, 0x77BE10, 0x77BBE0, 0x76F218
 found = collections.Counter()
@@ -27,7 +28,20 @@ def carries():
     return 0
 
 
-for each, its in {0x59FA60: carries, 0x5A39D4: lambda: now["sees"]}.items():
+def finds():
+    if guest.said(guest.arg(1)) != "FullBody" or guest.said(guest.arg(2)) != guest.said(now["ram"] + 0x20) or guest.arg(3):
+        raise SystemExit(f"it looks for '{guest.said(guest.arg(2))}' of '{guest.said(guest.arg(1))}'")
+    guest.put(its := room(0x40), *[bits(1)] * 16)
+    return its
+
+
+def motion():
+    x, y, z = now["moves"]
+    guest.put(word(uc.reg_read(guest.arm.UC_ARM_REG_SP) + 4), bits(1), 0, 0, x, 0, bits(1), 0, y, 0, 0, bits(1), z, 0, 0, 0, bits(1))
+    return 0
+
+
+for each, its in {CARRIES: carries, 0x5A39D4: lambda: now["sees"]}.items():
     guest.CALLED[each] = its
     guest.HOOKS[each] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
 
@@ -132,6 +146,14 @@ class Original(attack_choice.Original):
             uc.mem_write(word(SHARED) + 0x164, bytes([given[2]]))
             guest.call(0x5BACF0, self.electric, asked, 0)
             out.append(f"electrifies {uc.reg_read(guest.R[0]) & 0xFF}")
+        elif what == "carries":
+            plays, *angles = given
+            guest.put(entity + 0xA4, *angles)
+            guest.put(entity + 0xBC, 7)
+            guest.put(entity + 0x15C, self.animations[0] if plays else 0)
+            now["ram"] = self.settings + 0x1B8
+            guest.call(CARRIES, ram)
+            out.append(f"carries {uc.reg_read(S0):x}")
         elif what == "step":
             guest.call(0x24ACBC, ram, entity)
         done = out[:]
@@ -201,10 +223,28 @@ def main():
             found.update([line[0]] + [each[:9] if each[:5] == "order" else each for each in wanted])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
+    uc.hook_del(guest.HOOKS.pop(CARRIES))
+    for at, its in {0x1BBCD4: finds, 0x5B3938: motion}.items():
+        if at in guest.HOOKS:
+            uc.hook_del(guest.HOOKS.pop(at))
+        guest.CALLED[at] = its
+        guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+    rng = random.Random("how far it carries")
+    for _ in range(400):
+        now["moves"] = [int(each, 16) for each in send("moves", *(bits(rng.choice((0.0, 0.0, rng.uniform(-400, 400)))) for _ in range(3)))[0].split()]
+        line = "carries", int(rng.random() < 0.9), *(bits(rng.choice((0.0, math.pi / 2, -math.pi / 2, rng.uniform(-3, 3)))) for _ in range(3))
+        wanted, got = theirs.do(*line), send(*line)
+        found["carried"] += wanted not in (["carries 0"], ["carries bf800000"])
+        found["it plays nothing"] += wanted == ["carries bf800000"]
+        if wanted != got:
+            raise SystemExit(f"{line}, moves {now['moves']}\n  original {wanted}\n  ours     {got}")
+    for case in ("carried", "it plays nothing"):
+        if found[case] < 20:
+            raise SystemExit(f"hardly any case of {case}: {found}")
     for case in ("may 0", "may 1", "order 1 a", "electrifies 0", "electrifies 1"):
         if found[case] < 100:
             raise SystemExit(f"hardly any case of {case}: {found}")
-    print(f"{count} requests alike, {found['may 1']} of {found['may']} may ram, {found['order 1 a']} times on its way, {found['electrifies 1']} of {found['electrifies']} may electrify")
+    print(f"{count} requests alike, {found['may 1']} of {found['may']} may ram, {found['order 1 a']} times on its way, {found['electrifies 1']} of {found['electrifies']} may electrify; {found['carried']} ways of its action alike")
 
 
 if __name__ == "__main__":

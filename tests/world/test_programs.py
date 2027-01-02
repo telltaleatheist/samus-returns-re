@@ -523,6 +523,9 @@ program("tsumuri", target="tsumuri_probe", script="tests/world/tsumuri.py", need
 program("glowfly", target="glowfly_probe", script="tests/world/glowfly.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/branches.py", "tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/tsumuri.py"])
+program("glowfly_burst", target="glowfly_probe", script="tests/world/glowfly_burst.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/branches.py", "tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+               "tests/world/tsumuri.py", "tests/world/glowfly.py"])
 program("tsumuri_trail", target="tsumuri_trail_probe", script="tests/world/tsumuri_trail.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/branches.py", "tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/tsumuri.py"])

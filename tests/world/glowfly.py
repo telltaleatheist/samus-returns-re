@@ -5,7 +5,7 @@ a blow (0x5C4DBC), whether it freezes (0x3B7590), which action it walks with (0x
 (0x28FE2C) and its action after a hit (0x28D204, 0x28D038). And when its bomb's touch sets it off at once (0x367DB0, 0x367C44, 0x3679A8), each condition of that both ways often enough (branches.py). Paths, places, angles, times and actions are drawn. Of a place none is a NaN, as the original then never ends.
 
 Stood in for: what `tsumuri` names, whether it sees its target (0x5A39D4) or has an action (0x203F64), that action's frame (0x1D8444), its burst (0x3670EC: that it does), its turn (0x2BC504), the way along the ground itself (0x2590FC),
-a value by its name (0x5A5E88), and what others do about the same: 0x258084, 0x2F3530, 0x3B0AE4. The burst's wave and light, its drop, its effects and how it finds its holes: `glowfly_in_play`. Whether two shapes touch (0x1FBB34) is drawn.
+a value by its name (0x5A5E88), and what others do about the same: 0x258084, 0x2F3530, 0x3B0AE4. The burst's wave and light, and which holes there are: `glowfly_burst`; its drop and its effects: `glowfly_in_play`. Whether two shapes touch (0x1FBB34) is drawn.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
