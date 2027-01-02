@@ -80,6 +80,7 @@ bool CIngameMenu::open_page_of_map(StateNumber page) {
     go_to_state(page, true, true, true);
     set_alpha(m_top_fade.get(), 0.8f);        // as leaving play has it in the end
     m_is_changing = m_goes_by_a = true;       // it comes as it does from the pause menu
+    g_game->change_mode();                   // as at the end of START's own step: play has no step more, in which she could die
     return true;
 }
 

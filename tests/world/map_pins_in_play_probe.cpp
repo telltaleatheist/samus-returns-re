@@ -156,6 +156,10 @@ void other_letters() {
 
 constexpr Does kPin = Does::kPin, kRemove = Does::kRemove, kRemoveAll = Does::kRemoveAll;
 
+float clock_then = 0;                                // as the whole map was open
+// Death in a step between the map and the page put the menu to rest under the menus' mode, for good.
+void play_waited(const std::string& button) { check(g_game->m_game_time == clock_then, button + ": play has no step more before the page"); }
+
 const std::vector<Part>& all_parts() {
     static uint32_t waited = 0;
     static const auto for_steps = [](uint32_t count) { return [count] { return ++waited > count ? (waited = 0, true) : false; }; };
@@ -249,12 +253,14 @@ const std::vector<Part>& all_parts() {
         {"nothing unseen", {"y"}, for_steps(3), [] {
              check(!hidden.empty() && g_map_view->lit_kind() == 0, "and none that lies where she hasn't been");
              for (size_t i = 0; i < hidden.size(); ++i) hidden[i]->m_state = states[i];
+             clock_then = g_game->m_game_time;
          }},
-        {"what she has", {"r"}, [] { return is_in(CIngameMenu::kStatusPage); }, [] { check(!g_map_view->is_open() && g_game->m_mode->m_name == "MAP_MENU", "R opens the menu's page of what she has"); }},
+        {"what she has", {"r"}, [] { return is_in(CIngameMenu::kStatusPage); }, [] { check(!g_map_view->is_open() && g_game->m_mode->m_name == "MAP_MENU", "R opens the menu's page of what she has"), play_waited("R"); }},
         {"back to the map", {"b"}, [] { return g_map_view->is_open(); }, [] { check(menu().m_state == CIngameMenu::kPlay && cursor_is_at(0, 0) && stands(), "B there leads back to the map"); }},
         {"once more", {"r"}, [] { return is_in(CIngameMenu::kStatusPage); }, [] { check(!g_map_view->is_open(), "from which R opens it again"); }},
         {"and to her", {"b", "b"}, plays, [] { check(!g_map_view->is_open() && stands(), "B, and B on the map: she plays on"); }},
-        {"the planet", {"map", "x"}, [] { return is_in(CIngameMenu::kWorldMapPage); }, [] { check(!g_map_view->is_open(), "X opens the menu's map of the world"); }},
+        {"the map again", {"map"}, [] { return g_map_view->is_open(); }, [] { clock_then = g_game->m_game_time; }},
+        {"the planet", {"x"}, [] { return is_in(CIngameMenu::kWorldMapPage); }, [] { check(!g_map_view->is_open(), "X opens the menu's map of the world"), play_waited("X"); }},
         {"back from it", {"b"}, [] { return g_map_view->is_open(); }, [] {
              check(cursor_is_at(0, 0) && is_hers(), "B there: the map");
              keep_as_known(other_map()->m_data.m_name, other_map()->m_data.m_levels[0]);
@@ -362,7 +368,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 57;
+    constexpr int kChecks = 59;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;
