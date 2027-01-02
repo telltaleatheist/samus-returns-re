@@ -6468,7 +6468,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026FAA8	132	8			lua	weak	related code 0.79, strength 1.4: callers	src/game/engine/game_steps.cpp read_save_summaries	files_at_title	
 0026FB2C	860	100			unknown	none	no evidence			
 0026FE88	300	8			unknown	none	no evidence			
-0026FFB4	388	56			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::profile_is_read	new_game_in_play profile_is_read_0026FFB4	
+0026FFB4	388	56			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::profile_is_read	new_game_in_play profile_is_read_0026FFB4 menu_scripts_of_the_dump	
 00270138	224	16			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_back_to_checkpoint	go_back_to_checkpoint_00270138	
 00270218	36				graphics-engine	weak	related code 1.00, strength 1.8: callers			
 0027023C	1088	68			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_back_to	go_back_to_checkpoint_00270138	

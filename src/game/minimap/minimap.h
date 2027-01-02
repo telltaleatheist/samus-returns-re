@@ -231,8 +231,8 @@ class Minimap {
     std::vector<std::vector<const MinimapSquare*>> m_pool_rows;   // ours alone: what changes at each step. The original has the squares of each level's pools written out
     size_t m_pool_step = 0;                                    // +0x2B8, how many of those are done
     bool m_wave_is_on = false;                                 // +0x2BC
-    float m_kept_wave_clock = -1;                              // the menu's +0x25D0, while it is open
-    bool m_pulse_is_hidden = false;                            // while the pause menu is open
+    float m_kept_wave_clock = -1;                              // ours alone: what the original's menu keeps at its +0x25D0 while it is open
+    bool m_pulse_is_hidden = false;                            // ours alone: the pause menu is open
     bool m_shows_pulse = false;                                // +0x1F4, how far the Scan Pulse reaches
     bool m_pulse_stays = false;                                // +0x1F6, there, and not about her
     int32_t m_pulse_column = 0;                                // +0x1F8, where the last wave went out from

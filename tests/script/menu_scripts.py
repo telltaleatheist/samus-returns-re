@@ -430,7 +430,8 @@ TANKS = [f"ITEM_RESERVE_TANK_{tank}_{what}" for tank in ("LIFE", "SPECIAL_ENERGY
 
 
 def file_is_read(number, first_tank):
-    """The game's boards as 0x0026C11C leaves them for a file with a game: all empty but the profile's and the last save. The reserve tanks from that one on are there."""
+    """The game's boards as 0x0026C11C leaves them for a file with a game: all empty but the profile's and the last save. The reserve tanks from that one on are there.
+    Then what 0x0026C11C has the end of the reading call (+0x3BC), from 0x00116CB0 at 0x004A9964: 0x0026FFB4, which makes the last save the game now."""
     game = word(GAME)
 
     def has(board, section, name, function, value):
@@ -447,6 +448,12 @@ def file_is_read(number, first_tank):
     for tank in TANKS[first_tank:]:
         has(0x428, "SETTINGS", tank, 0x1DB19C, 1)
     has(0x5A8, "GAME", "Left", 0x1DB444, 7)
+    request, packages = allocate(0x40), allocate(0x80)
+    put(request + 0x24, 0)                                         # it went well
+    put(request + 0x34, packages)
+    put(packages + 0x68, 2)                                        # the settings and the save
+    put(packages + 0x7C, 0)
+    call(0x26FFB4, game, request)
 
 
 def game_begins(number, difficulty, mode, over=0, first_tank=0):
