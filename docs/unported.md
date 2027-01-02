@@ -41,12 +41,12 @@ Whole functions, and parts of ported ones, the most noticeable first.
 
 Some eight seconds, after any change to the code. Six nets hold the original's code against ours without running either, and only rows that weren't judged before are named. None proves that a function is right. They name what to read.
 
-1. **Tables:** each function in a class's table that differs from its base's, against what our class overrides. 4,877 pairs, 197 to look at. It found the order of an Alpha's attacks and a Gamma's own answer, which are ported now.
-2. **Deeds:** each call that is seen, heard or told to a script, against what our function reaches in three steps. 1,014 pairs, 39 to look at.
-3. **Addresses:** ported functions whose address stands at none of our definitions. 1,752, 83 of which call something that is seen or heard.
-4. **Names:** the texts that a function asks by, against those in the files of ours that stand for it. 7,108, and 1,280 aren't there: many are put together in ours, or are in another file. The 174 that are in none of our files at all were read and looked up on the cartridge (2027-01-01). Nothing that a player could miss is among them. Most are in none of its files: what asks a file by them gets no answer there, and others are only names within the code, for which ours has numbers or nothing. Of the rest ours puts some together from pieces, such as a climb's name, and some the original keeps and never uses. Three belong to the loading screen, which ours leaves out.
+1. **Tables:** each function in a class's table that differs from its base's, against what our class overrides. 4,877 pairs, 191 to look at. It found the order of an Alpha's attacks, a Gamma's own answer and the beam that is in her hand as she gets it, which are ported now.
+2. **Deeds:** each call that is seen, heard or told to a script, against what our function reaches in three steps. 1,017 pairs, 39 to look at.
+3. **Addresses:** ported functions whose address stands at none of our definitions. 1,743, 84 of which call something that is seen or heard.
+4. **Names:** the texts that a function asks by, against those in the files of ours that stand for it. 7,117, and 1,281 aren't there: many are put together in ours, or are in another file. The 174 that are in none of our files at all were read and looked up on the cartridge (2027-01-01). Nothing that a player could miss is among them. Most are in none of its files: what asks a file by them gets no answer there, and others are only names within the code, for which ours has numbers or nothing. Of the rest ours puts some together from pieces, such as a climb's name, and some the original keeps and never uses. Three belong to the loading screen, which ours leaves out.
 5. **Lengths:** ported functions of which ours is empty or far shorter. 228 to look at; ten were counted as ported and are empty.
-6. **Stored:** functions that the game keeps, to call them later: one that hears of a hit or of a new item, a step of a state, an answer to a touch. 1,371, of which the 519 that aren't counted as ported are to look at. Most are helpers: what makes, copies or ends a thing.
+6. **Stored:** functions that the game keeps, to call them later: one that hears of a hit or of a new item, a step of a state, an answer to a touch. 1,371, of which the 518 that aren't counted as ported are to look at. Most are helpers: what makes, copies or ends a thing.
    It names both misses that were found by hand before: the HUD's answer to a hit (0x4F7804), on the sources before it was ported, and that a new beam is put in use as Samus gets it (0x2ABDF0). Both are ported now.
    Of the menus' it names the touches and the pages that ours does in its own way or leaves out. Two sorts hear of something and do nothing: what guides a creature's way (0x3A1840, 0x3A1BC0), as all four of its ways answer with an empty function, and a DNA's hanging on a joint of the one that left it (0x546BB4, 0x38C364), as nothing found gives it the joint's name.
 
@@ -55,10 +55,10 @@ Some eight seconds, after any change to the code. Six nets hold the original's c
 | Word | What it means |
 |---|---|
 | `missing` | it is missing. None now: what is in the list above are whole functions, which aren't among these rows |
-| `read` | both codes were read, and nothing is missing: all of the deeds. Of the stored ones the original's was read, and what it leads to looked up in ours. Of the 171 texts that are nowhere in our files the place that asks was read, not all of its function, and nothing is missing there |
-| `left-out` | left out on purpose, with its reason in [left-out.md](left-out.md) |
+| `read` | both codes were read, and nothing is missing: all of the deeds, tables, addresses and lengths that aren't left out (2027-01-02). Of the long functions of the lengths' net the calls, constants and written fields were held against ours, not each instruction; three of them (0x45648C, 0x4B2FA0, 0x509054) a comparison runs whole. Of the stored ones the original's was read, and what it leads to looked up in ours. Of the 171 texts that are nowhere in our files the place that asks was read, not all of its function, and nothing is missing there |
+| `left-out` | left out on purpose, with its reason in [left-out.md](left-out.md), classes that no file asks for among them |
 | `helper` | of the stored ones: its code only makes, copies, ends or compares something, or goes on to another function at once. Some were told by their shape: they set a class's table, or end a class's names |
-| `first` | it stood there when the list was made (2027-01-01). **Nobody vouches for it:** some were looked at by their names alone, others not at all |
+| `first` | it stood there when the list was made (2027-01-01). **Nobody vouches for it:** some were looked at by their names alone, others not at all. Only texts that are in another file of ours, or put together there, still have it |
 
 `--all` shows them, too. `--judge read KEY` gives a row its word, a judged one too, and drops those that don't turn up any more, so that they are named if they come back. `--root DIR` takes the sources of another version: on the one before the Alpha's order and the Gamma's answer were ported it names both.
 

@@ -54,5 +54,12 @@ Looked for on 2027-01-01, as every note of ours was gone through that says what 
 | 0x1E4958, the music's keeper +0x3C | a piece that begins while the music is held waits as well | music is held only as a level loads, which takes no time here, and by 0x235DEC, which no script calls |
 | 0x1BCE0C | the level's listener is told of each block that stands again | the three lessons that can listen do nothing then |
 | 0x271AC4 | once the save is read, a menu written as a script is told (`msemenu_start`) | the title's menu is in the code, and reads the three files by itself. That no one sees the script's menu is taken from that, not traced |
+| `CMovementComponent`, table +0x74 | it hears of the events 5, 9, 10, 40, 118, 137 and 154 | none of them is in an actor file |
+| `CCameraComponent`, table +0x6C | scripts call it by names | one script has such a call, `ChangeCameraMode`, for a camera that got no controller, and it always gets one |
+| `CBombMovement`, table +0x58, +0x5C | the bombs in play are kept in a list (0x7931C4) | only its own destructors use it |
+| `CGrabComponent`, table +0x44, +0x6C | a list of such parts (0x79AD0C), and its settings' class `GrabbedCharClass` | only the part itself reads the one, and no file asks for the other |
+| `CFactionComponent`, table +0x58, +0x5C | lists of actors by whose side they are on | only the shock wave reads them (0x36FBBC) |
+| 0x2A6C70, 0x120140, 0x14A788, 0x149C54 | the mode CUTSCENE, in which a scene plays alone, and the director that puts several in a row | of the scripts only the makers' menu (`msemenu`) asks for them |
+| 0x3DF318 | with the Diggernaut's settings goes one use of its laser's effect that is kept ready | only memory |
 
 The debug menu and its functions for scripts are left out as well. In `src/game/script/natives_game.cpp` and its like every function that scripts could call stands with its address; one without a function of ours isn't ported.
