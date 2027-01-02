@@ -355,7 +355,7 @@ void Cutscenes::pass_over() {
     while (m_plays && !m_take.is_played()) {
         const Take take = m_take;
         m_is_skipping = take.m_can_be_skipped;
-        log_once("A cutscene is passed over, as nothing plays it yet: " + std::string(take.m_name.c_str()));
+        log_once("A cutscene is passed over, as it isn't one of those that are played: " + std::string(take.m_name.c_str()));
         if (take.has_cast()) {
             game_entities().settle();                // in 0x002ED2E8, between two takes: the one that plays now is found
             m_take.pass();

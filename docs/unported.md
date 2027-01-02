@@ -37,13 +37,26 @@ Whole functions, and parts of ported ones, the most noticeable first.
 
 ## How misses are found by machine
 
-Each of these compares the original's code with ours without running either. None proves that a function is right. They name what to read.
+    MSR_CODE_BIN=path/to/code.bin python3 tools/find_misses.py
 
-1. **Tables:** each function in a class's table that differs from its base's, against what our class overrides. 4,877 pairs, 355 to look at. It found the order of an Alpha's attacks and a Gamma's own answer, which are ported now.
-2. **Deeds:** each call that is seen, heard or told to a script, against what our function reaches in three steps. 1,016 pairs, 57 to look at.
-3. **Addresses:** ported functions whose address stands at none of our definitions. 1,780, 95 of which do something that is seen or heard.
-4. **Names:** the texts that a function asks by, against those of ours.
-5. **Lengths:** ported functions of which ours is empty or far shorter. 219 to look at; ten were counted as ported and are empty.
-6. **Calls:** each call, against the calls of ours. 25,641; too many that differ only in how ours is cut, so this is for reading one function.
+Some eight seconds, after any change to the code. Five nets hold the original's code against ours without running either, and only rows that weren't judged before are named. None proves that a function is right. They name what to read.
+
+1. **Tables:** each function in a class's table that differs from its base's, against what our class overrides. 4,877 pairs, 197 to look at. It found the order of an Alpha's attacks and a Gamma's own answer, which are ported now.
+2. **Deeds:** each call that is seen, heard or told to a script, against what our function reaches in three steps. 1,014 pairs, 39 to look at.
+3. **Addresses:** ported functions whose address stands at none of our definitions. 1,752, 83 of which call something that is seen or heard.
+4. **Names:** the texts that a function asks by, against those in the files of ours that stand for it. 7,113, and 1,284 aren't there: many are put together in ours, or are in another file.
+5. **Lengths:** ported functions of which ours is empty or far shorter. 228 to look at; ten were counted as ported and are empty.
+
+**The rows already judged** are in `tools/judged_misses.tsv`, each with a word:
+
+| Word | What it means |
+|---|---|
+| `read` | both codes were read, and nothing is missing: all of the deeds |
+| `missing` | it is missing, and in the list above. None now: what is above are whole functions |
+| `first` | it stood there when the list was made (2027-01-01). **Nobody vouches for it:** some were looked at by their names alone, others not at all |
+
+`--all` shows them, too. `--judge read KEY` keeps a row with a word, and drops those that don't turn up any more, so that they are named if they come back. `--root DIR` takes the sources of another version: on the one before the Alpha's order and the Gamma's answer were ported it names both.
+
+Each call against the calls of ours was tried as well: 25,641, too many that differ only in how ours is cut, so that is for reading one function.
 
 The tables of classes that have no name in the game aren't in the first, nor what a function does with a number: there only a comparison with the original's code helps, or reading.
