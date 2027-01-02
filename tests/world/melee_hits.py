@@ -10,6 +10,7 @@ pushed are compared.
 Stood in for: what her collider touches (0x1BD84C) and that it is found (0x19DEA4), the action's tags (0x1ED38C, 0x5B33F8, 0x5B34D0), the start of an action (0x1E1FF8) and whether there is one
 (0x203F64), what a class is (0x1EB828), the hit on a thing (its life part's vtable +0x8C), the gun's charge (0x2ABAB4: that it is asked for), and of a creature's
 movement that it turns to her and how it stands (its vtable +0x124, +0x128, which `ground_steps` has). A frozen one loses all its life by the blow. That a creature that isn't frozen takes a hit (its AI's vtable +0xE8), and the scripts that sound (0x20F0F0), are compared as they are asked for. Her cannon is where nothing is, as she has no model. Left out: a boss that holds against it (0x5ACD34), swarms, what the lock does with the camera (0x2A1370, of which whom it is told is kept).
+Whether a blow counters an attack (0x5ACD34) is always no here: `countered` has it.
 The effect of a blow (0x1A058C) is compared as it is asked for, without what the creature's action adds to its angle (0x353E4C, which `actions` has) or a joint of its model.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -37,7 +38,7 @@ NAMES = {0x70858C: b"Ignore Melee Hit", 0x708354: b"FullBody", 0x707E60: b"Attac
          0x70E194: b"system/fx/generic/energyblock.bcptl", 0x70E198: b"system/fx/generic/block.bcptl", 0x70815C: b"DC_Shot", 0x70E1E8: b"system/fx/hits/melee.bcptl",
          0x70E1EC: b"system/fx/generic/energyblock.bcptl", 0x70E1F0: b"system/fx/hits/meleesuc.bcptl", 0x70E1F4: b"system/fx/generic/energyblocksuc.bcptl"}
 HERS = ("Hang", "Allow Crazy", "Melee Damage", "Melee")
-THEIRS = ("Ignore Melee Hit", "Allow Crazy", "Flying", "Ignore Crazy", "Ignore Push", "Crazy", "Attack", "Cant Be Blocked With Melee")
+THEIRS = ("Ignore Melee Hit", "Allow Crazy", "Flying", "Ignore Crazy", "Ignore Push", "Crazy", "Attack", "Cant Be Blocked With Melee", "Attack Fail Action")
 ACTIONS = ("leftcrazyinit", "rightcrazyinit", "crazyinit", "crazy", "leftcrazypush", "rightcrazypush", "crazypush", "leftpushshort", "rightpushshort", "pushshort", "leftpush", "rightpush", "push")
 SAYS, IN_AIR, HAS_BACK, LOCKS, NO_SAMUS, HAS_ACTION, KEEPS, GUN, NO_AIM, LOCKED, ELECTRIC, HAS_ARMOR, ARMOR_ON, ARMOR_WAS_ON = (1 << i for i in range(14))
 AI, ALIVE_AI, IS_THING, DEAD, OPEN, NO_MOVEMENT, NO_LIFE, HANGING, NO_BODY, MARKED, CALLED_BODY, NO_ACTIONS, UNBLOCKED, FLAG, FROZEN, OPEN_TO_ELECTRIC, SWARM = (1 << i for i in range(17))
@@ -157,7 +158,7 @@ def hit():
 
 
 STANDS = {each: lambda: 0 for each in (0x5ACD34, 0x20EE90, 0x19DFBC, 0x1BD000, NOTHING_DONE)} | {
-    0x1ED38C: lambda: int(bool(tag_of(guest.arg(0), guest.said(guest.arg(1))))), 0x5B33F8: lambda: now["says"], 0x5B34D0: lambda: uc.mem_write(guest.arg(3), b"\1") or 1,
+    0x5ACD34: lambda: found.update(["one whose attack isn't countered"]) or 0, 0x1ED38C: lambda: int(bool(tag_of(guest.arg(0), guest.said(guest.arg(1))))), 0x5B33F8: lambda: now["says"], 0x5B34D0: lambda: uc.mem_write(guest.arg(3), b"\1") or 1,
     0x1E1FF8: starts, 0x1D83EC: action_of, 0x5B3938: way, 0x203F64: lambda: there_is(now["animations"].index(guest.arg(0)), guest.said(guest.arg(1))),
     0x1EB828: lambda: int((guest.arg(0), guest.arg(1)) in now["kinds"]), 0x19DEA4: its_collider, 0x5B51F8: marked, 0x1BD84C: touched, 0x2ABAB4: lambda: now.update(charged=True) or 1,
     0x353E4C: lambda: guest.put(guest.arg(0), *[0] * 24) or 0, 0x1A058C: effect,
@@ -378,7 +379,7 @@ def a_blow(rng):                                 # blocked without a movement of
 
 
 def main():
-    rng = random.Random("blows")
+    rng, attacks = random.Random("blows"), random.Random("who attacks")
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
@@ -393,6 +394,8 @@ def main():
         send("new")
         for _ in range(2):                       # the second one doesn't strike whom the first did
             line = a_blow(rng)
+            for i in range(4):
+                line[12 + 12 * i] |= 256 * (attacks.random() < 0.06)
             wanted, got = theirs.blow(*line), send("blow", *line)
             found["blows"] += 1
             for each in wanted:
@@ -414,7 +417,7 @@ def main():
             found["not kept off"] += wanted[0] == "keeps 0"
             if wanted != got:
                 raise SystemExit(f"turn {turn}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("plays 0 'wins'", "plays 0 'winsback'", "plays 0 'meleefail'", "plays 0 'meleehangfail'", "a", *(f"plays its '{each}'" for each in ACTIONS), "hits on things", "hits on frozen ones", "struck someone", "blocked by one", "to strike again at once", "strikes back", "kept off", "not kept off", "strikes one that touches", "electric hits", "thrown away by her", "the armor strikes", "swarm", "brought to her height", "pushed by an electric one", *(f"{each}.bcptl" for each in ("melee", "meleesuc", "energyblock", "energyblocksuc", "block"))):
+    for each in ("one whose attack isn't countered", "plays 0 'wins'", "plays 0 'winsback'", "plays 0 'meleefail'", "plays 0 'meleehangfail'", "a", *(f"plays its '{each}'" for each in ACTIONS), "hits on things", "hits on frozen ones", "struck someone", "blocked by one", "to strike again at once", "strikes back", "kept off", "not kept off", "strikes one that touches", "electric hits", "thrown away by her", "the armor strikes", "swarm", "brought to her height", "pushed by an electric one", *(f"{each}.bcptl" for each in ("melee", "meleesuc", "energyblock", "energyblocksuc", "block"))):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(", ".join(f"{count} {what}" for what, count in found.items()))

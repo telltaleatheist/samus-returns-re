@@ -199,7 +199,8 @@ class Original(shapes.Original):
         return None
 
 
-NAMES = b"None", b"alpha", b"metroid", b"queen", b"zetaevolved", b"autoad", b"hornoad", b"", b"queendoor"
+NAMES = b"None", b"alpha", b"metroid", b"queen", b"zetaevolved", b"autoad", b"hornoad", b"", b"queendoor", b"alphaevolved", b"alphanewborn", b"gamma", b"gammaevolved", b"zeta", b"omega", b"omegaevolved"
+METROIDS = [name for name in NAMES if name.startswith((b"alpha", b"gamma", b"zeta", b"omega")) or name in (b"queen", b"metroid")]      # a beam may do more to these
 CHARACTER, THING, DEAD, GOING, NOT_MET, HAS_AI = 1, 2, 4, 8, 16, 32
 HURT, UNMET = guest.RETURN + 0x904, guest.RETURN + 0x908
 told = []
@@ -234,6 +235,7 @@ def hurt():
     guest.put(hit + 0x24, 7)
     uc.mem_write(hit + 0x2C, floats(struct.unpack("<f", uc.mem_read(hit + 0x2C, 4))[0] + 1))
     found["hurt", f"answers {word(life + 0xB8)}"] += 1
+    found["one is hit", guest.said(word(word(life + 8) + 0x5C) + 0x38).encode()] += 1
     return word(life + 0xB8)
 
 
@@ -280,7 +282,7 @@ def hurts(rng):
                 if not both.original.flying():
                     break
             both.do("E")
-    if min(found["hurt", f"answers {each}"] for each in (0, 1, 2, 7, 8, 9, 12)) < 50:
+    if min(found["hurt", f"answers {each}"] for each in (0, 1, 2, 7, 8, 9, 12)) < 50 or min(found["one is hit", each] for each in METROIDS) < 10:
         raise SystemExit(f"hardly any case of an answer: {found}")
 
 

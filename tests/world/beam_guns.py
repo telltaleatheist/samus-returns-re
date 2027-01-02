@@ -6,7 +6,7 @@ four actions; every shot that this makes is compared bit by bit, also those that
 
 Shots of the Beam Burst too: which of a pattern's places they leave from (0x41BDC0, 0x41BF90), what is drawn for that, and that the camera shakes.
 
-Stood in for: the camera (0x26EFC0), that her scripts are told (0x20F0F0), the sound of a wall (each gun's +0x74), her model (she has none, so shots
+Stood in for: the camera (0x26EFC0), that her scripts are told (0x20F0F0: what they hear is compared), the sound of a wall (each gun's +0x74), her model (she has none, so shots
 leave from her place), and what shots.py names. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
 import os
@@ -25,7 +25,17 @@ FIELDS = (0x4C, 0x38, 0x3C, 0x48, 0x64), (0x40, 0x38, 0x3C, 0x58, 0x5C), (0x4C, 
     (0x54, 0x40, 0x44, 0x50, 0x6C, 0x70, 0x74, 0x7C, 0x80, 0x84, 0x38), (0x50, 0x3C, 0x40, 0x4C, 0x68, 0x6C, 0x70, 0x78, 0x7C, 0x80, 0x38)
 SHAKES = {2: 0x70, 3: 0x78, 4: 0x74}                                # and the name of how the camera shakes
 shaken = []
+MAY = 8                                                            # the gun can have a charge
 NODE = 0x77A1A8                                                    # the class of her upper half in the animation tree
+
+
+def tells():
+    """Her script hears of a shot: whether it was a charged one, and of the last three beams whether it is of a burst."""
+    beam = space.now.fires
+    of_burst = [word(uc.reg_read(guest.arm.UC_ARM_REG_SP))] if beam >= 2 else []
+    shaken.append("tells" + bits(guest.arg(3), *of_burst))
+    found[NAMES[beam], f"tells of a charge {guest.arg(3)}"] += 1
+    return 0
 
 
 def shakes():
@@ -34,7 +44,7 @@ def shakes():
     return 0
 
 
-for at, its in {0x1337E8: lambda: 0, 0x26EFC0: shakes, 0x20F0F0: lambda: 0, **{each: lambda: 0 for each in (0x2AFA18, 0x24EA68, 0x2785B8, 0x2C2878, 0x2CD940)}}.items():
+for at, its in {0x1337E8: lambda: 0, 0x26EFC0: shakes, 0x20F0F0: tells, **{each: lambda: 0 for each in (0x2AFA18, 0x24EA68, 0x2785B8, 0x2C2878, 0x2CD940)}}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
@@ -76,11 +86,13 @@ class Original(shots.Original):
         for i in range(MOST):
             uc.mem_write(word(self.shots) + SHOT * i + 0xBC, floats(-1))
         guest.put(self.given, 2 if b & THREE else 0, bool(b & CHARGED))
+        uc.mem_write(self.guns[which] + 0x40, bytes([bool(b & MAY)]))
+        self.fires, space.now = which, self
         guest.call(0x2B07D0 if which == 0 else word(word(self.guns[which]) + 0x18), self.guns[which], self.given)
         fires = uc.reg_read(guest.R[0])
         guest.call(0x103581)
         lines = [*shaken, "fires" + bits(fires, uc.reg_read(guest.R[0]))]
-        found[NAMES[which], "shakes"] += len(shaken)
+        found[NAMES[which], "shakes"] += sum(each.startswith("shakes") for each in shaken)
         shaken.clear()
         its_shots = 0
         for i in range(MOST):
@@ -89,7 +101,7 @@ class Original(shots.Original):
                 lines += [self.shot(i), "told" + bits(*words(at + 8, 2), *words(at + 0x10, 3))]
                 its_shots += 1
                 found[NAMES[which], "flies" if i in self.flying() else "ends at once"] += 1
-        found[NAMES[which], f"makes {its_shots}" + " in a burst" * (b == THREE | CHARGED)] += 1
+        found[NAMES[which], f"makes {its_shots}" + " in a burst" * (b & (THREE | CHARGED) == THREE | CHARGED)] += 1
         return lines
 
 
@@ -97,6 +109,7 @@ space.Original = Original
 
 
 def main(rng):
+    may = random.Random("which may have a charge")
     for turn in range(20):
         both = shots.walls(rng, (300, 0, 200, 900), (0, -700, 2000, 200))
         for i in range(2):
@@ -111,10 +124,11 @@ def main(rng):
             beam = rng.randrange(5)
             how = rng.choice((0, 0, CHARGED, THREE, *[THREE | CHARGED] * 4))
             numbers = struct.pack("<I", rng.randrange(1 << 20)) + floats(*(rng.choice((1, rng.uniform(0, 90))) for _ in FIELDS[beam][1:]))
-            both.do("z", beam, rng.randrange(7), how, floats(rng.choice((-1, 1)) * math.pi / 2) + struct.pack("<I", rng.randrange(1 << 32)) + numbers)
+            both.do("z", beam, rng.randrange(7), how | MAY * (may.random() < 0.6), floats(rng.choice((-1, 1)) * math.pi / 2) + struct.pack("<I", rng.randrange(1 << 32)) + numbers)
             both.do("E")
     lone = [(name, each) for name in NAMES for each in ("flies", "ends at once", "makes 0")] + [(name, "makes 1") for name in NAMES] + [(name, "makes 3") for name in NAMES[3:]] + \
-        [(name, f"makes {i} in a burst") for name in ("power", "wave") for i in (0, 1)] + [(name, f"makes {i} in a burst") for name in NAMES[3:] for i in (0, 1, 2)] + [(name, "shakes") for name in ("wave", "plasma")]
+        [(name, f"makes {i} in a burst") for name in ("power", "wave") for i in (0, 1)] + [(name, f"makes {i} in a burst") for name in NAMES[3:] for i in (0, 1, 2)] + [(name, "shakes") for name in ("wave", "plasma")] + \
+        [(name, f"tells of a charge {i}") for name in NAMES for i in (0, 1)]
     if few := [each for each in lone if found[each] < 3]:
         raise SystemExit(f"hardly any case of {few}: {dict(found)}")
 

@@ -30,6 +30,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
+#include "game/world/level_shapes.h"
 #include "game/world/fire_component.h"
 #include "game/world/fx_component.h"
 #include "game/world/grapple_beam.h"
@@ -40,6 +41,8 @@
 #include "game/world/script_component.h"
 #include "panels_noted.h"
 #include "tanks_noted.h"
+
+#include <optional>
 
 extern "C" {
 #include "lauxlib.h"
@@ -81,6 +84,36 @@ struct Model : CComponent {
 struct Gun : CGunComponent {
     using CGunComponent::hold_charge;
 };
+// Her action has one tag, or none.
+struct Acts {
+    CAnimatedNode node;
+    ActionGroup group{StringId("Default")};
+    ActionSet set{StringId(""), 1, &group};
+    Action action{0};
+    CAnimationComponent plays;
+    Acts() {
+        ActionCall& call = action.calls.emplace_back();
+        call.name = StringId("Gun Unpossess Check Cant Fire"), call.whole = true, call.spans.emplace_back();
+        action.set = &set, node.m_runs = true, node.m_playing.m28 = &action;
+        plays.m_tree = new AnimationTree(AnimationTreeFile{StringId("made up")});   // the part deletes it
+        plays.m_tree->m_animated.push_back(&node);
+    }
+};
+
+// A wall all around where a missile leaves.
+struct Wall {
+    LevelShapes level;
+    Collider box;
+    explicit Wall(const Vector3& at) {
+        auto its = std::make_unique<BoxShape>();
+        its->m_least = {at.x - 8, at.y - 8}, its->m_most = {at.x + 8, at.y + 8};
+        box.m_shape = std::move(its), box.set_layers(0xFFFF), box.m_whose = Whose::kLevels, box.m8A = box.m_in_tree = true;
+        level.m_space.add(box), level.m_space.sort();
+        g_level_shapes = &level;
+    }
+    ~Wall() { g_level_shapes = nullptr; }
+};
+
 struct Two {
     CEntity her, other;
     CInventoryComponent hers, others;
@@ -228,6 +261,8 @@ int main() {
     tree.m_by_name.add(StringId("Top"), &top);
     std::unique_ptr<Two> two;
     Blackboard kept;
+    Acts& acts = *new Acts;                          // these stay to the end, too
+    CAnimationComponent& of_shot = *new CAnimationComponent;
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream words(line);
         std::string what, name, type, item;
@@ -307,7 +342,15 @@ int main() {
             CFXComponent effects;
             effects.entity = &flown, effects.m_kept.push_back({.m_effect = &trail, .m_name = StringId("trail")});
             CComponent* const own = std::exchange(flown.ways[static_cast<size_t>(Way::kFX)], &effects);
+            bool at_wall = false;
+            words >> std::dec >> at_wall;
+            std::optional<Wall> wall;
+            if (at_wall) wall.emplace(two->her.place.place()), static_cast<CMissileMovement*>(flown.way(Way::kMovement))->m_layers = 1;
+            CComponent* const plays_own = std::exchange(flown.ways[static_cast<size_t>(Way::kAnimation)], at_wall ? &of_shot : nullptr);
             const bool left = two->gun.m_second->fire({});
+            if (at_wall) wall.reset(), static_cast<CMissileMovement*>(flown.way(Way::kMovement))->m_layers = 0;
+            flown.ways[static_cast<size_t>(Way::kAnimation)] = plays_own;
+            if (std::exchange(flown.is_going, false)) called += " deleted", std::erase(game_entities().m_going, &flown);
             flown.ways[static_cast<size_t>(Way::kFX)] = own, effects.m_kept.clear();
             two->model.has_joints = true;
             two->her.ways[static_cast<size_t>(Way::kAnimation)] = two->her.ways[static_cast<size_t>(Way::kAim)] = nullptr;
@@ -316,7 +359,7 @@ int main() {
             if (left) {
                 const auto& its = *static_cast<const CMissileMovement*>(shot.way(Way::kMovement));
                 std::printf("shot %d", its.m_shooter.get() == &two->her);
-                const Vector3 at = shot.place.place();
+                const Vector3 at = at_wall ? Vector3{} : shot.place.place();   // where it met the wall is missiles_among_shapes's
                 for (const Vector3& v : {at, shot.place.angles(), its.way, its.m_added_speed, its.m_shooter_was_at}) std::printf(" %x %x %x", std::bit_cast<uint32_t>(v.x), std::bit_cast<uint32_t>(v.y), std::bit_cast<uint32_t>(v.z));
                 std::printf(" %x %x %x %x %x\n", its.m_breaks, std::bit_cast<uint32_t>(its.m_hit.m_damage), its.m_hit.m_kinds, std::bit_cast<uint32_t>(its.m_hit.m6C), std::bit_cast<uint32_t>(its.m_hit.m70));
                 store.put_back(shot);
@@ -384,6 +427,17 @@ int main() {
             CFireComponent& asked = *two->gun.m_fire;
             asked.m_gun = nullptr;
             two->gun.end_charge_by_action(fires);
+            if (asked.m_gun) std::printf("asks %d %d %d %d %d\n", asked.m_gun == two->gun.m_gun, asked.m_second, asked.m_how.m_kind, asked.m_how.m_charged, asked.m_how.m5);
+            else std::puts("asks nothing");
+        } else if (what == "puts_down") {
+            bool second = false, lets = false;
+            words >> second >> lets;
+            CFireComponent& asked = *two->gun.m_fire;
+            asked.m_gun = nullptr;
+            acts.node.m_runs = lets;
+            two->her.ways[static_cast<size_t>(Way::kAnimation)] = &acts.plays;
+            two->gun.use_second(second);
+            two->her.ways[static_cast<size_t>(Way::kAnimation)] = nullptr;
             if (asked.m_gun) std::printf("asks %d %d %d %d %d\n", asked.m_gun == two->gun.m_gun, asked.m_second, asked.m_how.m_kind, asked.m_how.m_charged, asked.m_how.m5);
             else std::puts("asks nothing");
         } else if (what == "stops") {

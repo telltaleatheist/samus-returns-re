@@ -303,6 +303,11 @@ int hears_where(lua_State* L) {
     for (int i = 2; i <= lua_gettop(L); ++i) say(float(lua_tonumber(L, i)));
     return said += "\n", 0;
 }
+int hears_shot(lua_State* L) {                           // of a gun that fires: what it is told are yes or no
+    said += "tells";
+    for (int i = 2; i <= lua_gettop(L); ++i) say(uint32_t(lua_toboolean(L, i)));
+    return said += "\n", 0;
+}
 void make_scripts() {
     lua_State* const L = lua::g_state;
     const auto add = [L](const char* whose, const char* says, std::initializer_list<const char*> functions) {
@@ -312,6 +317,7 @@ void make_scripts() {
     };
     add("Shooter", "the shooter's ", {"OnProjectileEntityCollision", "OnProjectileScenarioCollision"});
     add("Ball", "its own ", {"OnDestroy"});
+    lua_getglobal(L, "Shooter"), lua_pushcfunction(L, hears_shot), lua_setfield(L, -2, "OnShot"), lua_pop(L, 1);
 }
 
 // A missile, or the plain one that it derives from, with a collider of its own that is in no space.
@@ -458,7 +464,7 @@ int main() {
             case 'l': c->set_layers(static_cast<uint16_t>(step.a)); continue;
             case 'W': c->m_whose = Whose(step.a), c->m_part = c->m_whose == Whose::kEntitys ? &parts[step.b] : nullptr; continue;
             case 'L': {                                           // it is a creature's; a, bits: a character, a thing, dead, going, not met; b: its class's name
-                static constexpr const char* kNames[] = {"None", "alpha", "metroid", "queen", "zetaevolved", "autoad", "hornoad", "", "queendoor"};
+                static constexpr const char* kNames[] = {"None", "alpha", "metroid", "queen", "zetaevolved", "autoad", "hornoad", "", "queendoor", "alphaevolved", "alphanewborn", "gamma", "gammaevolved", "zeta", "omega", "omegaevolved"};
                 auto& its = creatures[step.which];
                 if (!its) its = std::make_unique<Creature>();
                 CLifeComponent& life = step.a & 2 ? static_cast<CLifeComponent&>(its->thing) : its->character;
@@ -503,7 +509,7 @@ int main() {
                 say_shot(uint32_t(shot - g_shots.m_shots.data()), *shot);
                 break;
             }
-            case 'z': {                                           // a gun fires; which: the beam's; a: where she aims; b, bits: in the Beam Burst, charged. Then a seed and its numbers
+            case 'z': {                                           // a gun fires; which: the beam's; a: where she aims; b, bits: in the Beam Burst, charged, 8: it can have a charge. Then a seed and its numbers
                 static Aiming& aiming = *new Aiming;
                 CEntity& her = shooter->entity;
                 aiming.top.m_aims = uint8_t(step.a), aiming.aim.entity = &her;
@@ -528,7 +534,7 @@ int main() {
                     case Beam::kPlasma: make((CPlasmaBeamGun*)nullptr), read_numbers(CTunablePlasmaBeam::s_tunable), CTunablePlasmaBeam::s_tunable.perpendicular_offset = read_one<float>(); break;
                     case Beam::kSpazer: make((CSpazerBeamGun*)nullptr), read_numbers(CTunableSpazerBeam::s_tunable), CTunableSpazerBeam::s_tunable.perpendicular_offset = read_one<float>(); break;
                 }
-                gun->m_entity = &her;
+                gun->m_entity = &her, gun->m_charges = step.b & 8, gun->m_tells = StringId("OnShot");
                 for (Shot& shot : g_shots.m_shots) shot.m_seconds = -1;   // which are new
                 const bool fires = gun->fire({step.b & 1 ? 2 : 0, (step.b & 2) != 0});
                 said += "fires", say(uint32_t(fires)), say(uint32_t(crt::random())), said += "\n";   // and whether as many numbers were drawn

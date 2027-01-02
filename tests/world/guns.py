@@ -37,6 +37,7 @@ asked, found, at_rest, ball_part, shot, = [""], collections.Counter(), [0], [0],
 NODE, NODES_CLASS = 0x77A1A8, guest.RETURN + 0xA00                # the class of her upper half in the animation tree, and what says that it is of it
 shown = dict.fromkeys(PARTS, 1)
 bits = lambda value: struct.unpack("<I", struct.pack("<f", value))[0]
+KEEPS = 0x749E20                                   # "Gun Unpossess Check Cant Fire"
 byte = lambda at: uc.mem_read(at, 1)[0]
 
 
@@ -75,6 +76,7 @@ def change():
     return 0
 
 
+keeps, ends = [0], [0]                            # whether her action lets a charge end as its gun is put away, and whether what is fired ends at a wall before the gun
 said_shot = [0]                                          # an event's "Shot"
 for each in (0x1D1240, 0x1D1318):                       # texts out of a stream: here the original's own
     uc.hook_del(guest.HOOKS.pop(each))
@@ -83,8 +85,8 @@ for at, its in {0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1BEDB4: lambda
                 0x1E15D8: lambda: {b"CPowerBeamGun": RECORDS[0], b"CMissileGun": MISSILES[0], b"CSuperMissileGun": SUPER, b"CGrappleBeamGun": GRAPPLE}.get(asked[0], 0), 0x1C895C: amount, 0x271014: lambda: 0, 0x18406C: lambda: called.append(guest.text_at(guest.arg(0)).decode().split(".")[-1]) or 0,
                 0x20F0F0: tells, 0x1300C8: lambda: loading[0], 0x39992C: lambda: 0, 0x39983C: lambda: 0, 0x397EFC: lambda: 0, 0x6B2838: lambda: 0,
                 0x51A7C0: lambda: 0, 0x51B248: lambda: 0, 0x3300CC: lambda: at_rest[0], 0x553F20: lambda: shown.__setitem__(guest.said(guest.arg(1)), guest.arg(2)) or 0, 0x163ACC: lambda: guest.arg(0),
-                0x1A9FE0: lambda: change(), 0x1F452C: lambda: 0, 0x270C60: lambda: 0, 0x1E9878: lambda: shot[1] if guest.arg(0) == shot[0] else ball_part[0], 0x1C8540: lambda: shot[0], 0x2DC0A8: lambda: 0, 0x26A488: lambda: 0, 0x19E630: lambda: 0, 0x1A4D30: lambda: guest.GAME + 0x2000 - 0x2400,
-                0x2AC270: lambda: 0, 0x2A94F0: lambda: 0, 0x51A8AC: lambda: 0, 0x6AB71C: lambda: 0, 0x5CC460: lambda: int(guest.arg(1) == 1 and byte(guest.arg(0) + 0x40) and any(item == "ITEM_WEAPON_CHARGE_BEAM" and amount for (_, item), amount in amounts.items())), 0x1ED38C: lambda: 0, 0x1ED304: lambda: 0, NODES_CLASS: lambda: NODE,
+                0x1A9FE0: lambda: change(), 0x1F452C: lambda: 0, 0x270C60: lambda: 0, 0x1E9878: lambda: shot[1] if guest.arg(0) == shot[0] else ball_part[0], 0x1C8540: lambda: shot[0], 0x2DC0A8: lambda: ends[0], 0x593378: lambda: 0, 0x1D71EC: lambda: called.append("deleted") or 0, 0x1ED38C: lambda: int(keeps[0] and guest.arg(1) == KEEPS), 0x26A488: lambda: 0, 0x19E630: lambda: 0, 0x1A4D30: lambda: guest.GAME + 0x2000 - 0x2400,
+                0x2AC270: lambda: 0, 0x2A94F0: lambda: 0, 0x51A8AC: lambda: 0, 0x6AB71C: lambda: 0, 0x5CC460: lambda: int(guest.arg(1) == 1 and byte(guest.arg(0) + 0x40) and any(item == "ITEM_WEAPON_CHARGE_BEAM" and amount for (_, item), amount in amounts.items())), 0x1ED304: lambda: 0, NODES_CLASS: lambda: NODE,
                 0x2AF76C: lambda: 0, 0x2AF958: lambda: 0, 0x57D830: lambda: 0, 0x6C0B78: lambda: uc.mem_write(guest.arg(2), bytes(said_shot)) or 1}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
@@ -213,7 +215,7 @@ class Original:
         shooter = word(at + 0x178)
         found["trails that got a color"] += len(colors)
         return [f"fires {left}"] + [f"trail {each}" for each in colors] + [f"shot {int(shooter != 0 and word(shooter + 8) == self.entity)} " + " ".join(f"{each:x}" for each in (
-            *(word(entity + 0x70 + 0x10 * i) for i in range(3)), *words(entity + 0xA4, 3), *words(at + 0x30, 3), *words(at + 0x17C, 3), *words(at + 0x2E0, 3), word(at + 0x284), word(at + 0x208), word(at + 0x268), *words(at + 0x270, 2)))] * left
+            *(0 if ends[0] else word(entity + 0x70 + 0x10 * i) for i in range(3)), *words(entity + 0xA4, 3), *words(at + 0x30, 3), *words(at + 0x17C, 3), *words(at + 0x2E0, 3), word(at + 0x284), word(at + 0x208), word(at + 0x268), *words(at + 0x270, 2)))] * left
 
     def grapple(self):
         """The Grapple Beam's gun, or 0."""
@@ -309,6 +311,18 @@ def main():
         for _ in range(14 if has else 0):                    # she holds something, or is held, as she has a charge
             at = grabs.randrange(first + 1, len(steps))
             steps[at:at] = [("has", HERS, "ITEM_WEAPON_CHARGE_BEAM", 1), ("charges", grabs.choice(names)), ("charges", names[0]), ("select", names[0]), ("grabs", grabs.randrange(3), int(grabs.random() < 0.8), int(grabs.random() < 0.3)), ("charge", bits(grabs.choice((0.3, 1.2))), 0, 0), ("may_charge", int(grabs.random() < 0.8)), ("has", HERS, "ITEM_WEAPON_CHARGE_BEAM", 0), ("grabs", 0, 1, 1)]
+        more = random.Random(f"more {turn}")
+        for _ in range(16 if has else 0):                    # a charge as the other gun is taken
+            at = more.randrange(first + 1, len(steps))
+            steps[at:at] = [("has", HERS, "ITEM_WEAPON_CHARGE_BEAM", 1), ("charges", names[0]), ("select", names[0]), ("there", 9, 2),
+                            ("has", HERS, "left", 9), ("has", HERS, "one", 1), ("has", HERS, "two", 1), ("use", 0, 0),
+                            ("charge", bits(more.choice((0, 0.3, 0.6, 1.2, 2))), int(more.random() < 0.2), int(more.random() < 0.3)), ("puts_down", int(more.random() < 0.8), int(more.random() < 0.6))]
+        for _ in range(10 if has else 0):                    # what is fired as she holds someone or is held, or at a wall
+            at = more.randrange(first + 1, len(steps))
+            where = [bits(more.uniform(-900, 900)) for _ in range(9)]
+            where[7] = more.randrange(1 << 16)
+            steps[at:at] = [("has", HERS, "left", 9), ("has", HERS, "left_too", 9), ("has", HERS, "two", 1), ("has", HERS, "one", 1), ("there", 9, 2), ("grabs", more.randrange(3), 0, 0),
+                            ("fire", *where, more.randrange(6), bits(more.choice((-1.5, 1.5))), int(more.random() < 0.5)), ("grabs", 0, 0, 0)]
         for step in steps:
             what, *given = step
             if what in ("count", "fire") and not has:              # the original reads through null without an inventory
@@ -359,8 +373,11 @@ def main():
                 found["another gun after the last one"] += word(theirs.part + 0xA0) != gun
                 mine = send(what)
             elif what == "fire":
-                flew = theirs.fire(given)
+                ends[0] = given[11] if len(given) > 11 else 0
+                flew = theirs.fire(given[:11])
                 mine = send(what, *(f"{each:x}" for each in given))
+                found["a missile ends at a wall before the gun"] += "deleted" in called
+                found["a missile leaves while she holds or is held"] += any(word(theirs.holds + at) for at in (0x38, 0x3C)) and len(flew) > 1
                 found["missiles that leave", ("ahead", "up", "on a slant up", "ahead", "on a slant down", "down", "nowhere")[given[9]]] += len(flew) - 1
             elif what == "hear":
                 deaf, *messages = given
@@ -434,6 +451,17 @@ def main():
                 asks = [f"asks {int(word(theirs.fires + 0x30) == word(theirs.part + 0x9C) != 0)} {byte(theirs.fires + 0x34)} {word(theirs.fires + 0x38)} {byte(theirs.fires + 0x3C)} {byte(theirs.fires + 0x3D)}" if word(theirs.fires + 0x30) else "asks nothing"]
                 found["a full charge that her action lets go"] += asks != ["asks nothing"]
                 mine = send(what, *given)
+            elif what == "puts_down":                    # the second gun is taken, or put away; whether her action has the tag
+                guest.put(theirs.fires + 0x30, 0)
+                keeps[0] = given[1]
+                shoots = guest.HOOKS.pop(0x2AC270)       # a charge that ends may fire
+                uc.hook_del(shoots)
+                guest.call(0x2A8C14, theirs.part, given[0], 0)
+                guest.HOOKS[0x2AC270] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x2AC270, end=0x2AC270)
+                keeps[0] = 0
+                asks = [f"asks {int(word(theirs.fires + 0x30) == word(theirs.part + 0x9C) != 0)} {byte(theirs.fires + 0x34)} {word(theirs.fires + 0x38)} {byte(theirs.fires + 0x3C)} {byte(theirs.fires + 0x3D)}" if word(theirs.fires + 0x30) else "asks nothing"]
+                found["a gun put down, " + ("her action ends the charge" if given[1] else "she fires it") + (": it leaves" if asks != ["asks nothing"] else "")] += 1
+                mine = send(what, *given)
             elif what == "stops":
                 guest.call(0x2AA8C8, theirs.part, 1)
                 mine = send("stops")
@@ -444,13 +472,13 @@ def main():
             said = theirs.lines()
             if what == "fire":                           # what the shot was comes before what the part is
                 said = flew + said
-            elif what == "lets_go":
+            elif what in ("lets_go", "puts_down"):
                 said = asks + said
             if mine != said:
                 sys.exit(f"turn {turn}, {step}: differs\n  before " + "\n         ".join(before) + "\n  theirs " + "\n         ".join(said) + "\n  ours   " + "\n         ".join(mine))
             if what == "fire":
                 said = said[len(flew):]
-            elif what == "lets_go":
+            elif what in ("lets_go", "puts_down"):
                 said = said[1:]
             found[what] += 1
             if what not in ("has", "there"):

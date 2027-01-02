@@ -224,7 +224,8 @@ bool msr::game::action_has(const CEntity& entity, const char* tag) {
     if (!entity.way(Way::kAnimation)) return false;
     for (const auto& each : *all)
         if (&each->entity == &entity) return (its == "Ignore Melee Hit" && each->tags & 1) || (its == "Allow Crazy" && each->tags & 2) || (its == "Flying" && each->tags & 4) || (its == "Ignore Crazy" && each->tags & 8) ||
-                                             (its == "Ignore Push" && each->tags & 16) || (its == "Crazy" && each->tags & 32) || (its == "Attack" && each->tags & 64) || (its == "Cant Be Blocked With Melee" && each->tags & 128);
+                                             (its == "Ignore Push" && each->tags & 16) || (its == "Crazy" && each->tags & 32) || (its == "Attack" && each->tags & 64) || (its == "Cant Be Blocked With Melee" && each->tags & 128) ||
+                                             (its == "Attack Fail Action" && each->tags & 256);
     return false;
 }
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) {
