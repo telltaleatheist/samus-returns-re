@@ -381,7 +381,7 @@ bool CPlayerLifeComponent::begin_end() {
     return mode;
 }
 
-// Left out: "OnRevived" of her own script (0x0020F0F0), which asks for a function that no level has.
+// Left out: "OnRevived" of her own script (0x0020F0F0). It only asks the level for "OnPlayerRevived", which no level has.
 void CPlayerLifeComponent::revived() { tell_scripts("guicallbacks.OnPlayerRevived"); }
 
 }  // namespace msr::game

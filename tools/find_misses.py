@@ -111,6 +111,10 @@ class Original:
                     for r in (0, 1, 2, 3, 12): known.pop(r, None)
                     if kept: known[0] = kept
                 continue
+            if kind & 0xE1 == 0x81:                                                # a load of several words
+                for r in range(16):
+                    if word >> r & 1: known.pop(r, None)
+                continue
             if kind & 0xC0 == 0x40 and not word >> 25 & 1:                       # a load or store of a word or byte
                 offset = word & 0xFFF if kind & 8 else -(word & 0xFFF)
                 if not kind & 1: continue
@@ -397,7 +401,7 @@ def main():
         if given.judge:
             word, *those = given.judge
             for key in gone: del judged[net, key]
-            judged.update({(net, key): word for key, _ in fresh if not those or key in those})
+            judged.update({(net, key): word for key, _ in (rows if those else fresh) if not those or key in those})
         new += len(fresh)
     if given.judge: write_judged(judged)
     return int(new > 0 and not given.judge)

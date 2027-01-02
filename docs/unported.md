@@ -44,18 +44,19 @@ Some eight seconds, after any change to the code. Five nets hold the original's 
 1. **Tables:** each function in a class's table that differs from its base's, against what our class overrides. 4,877 pairs, 197 to look at. It found the order of an Alpha's attacks and a Gamma's own answer, which are ported now.
 2. **Deeds:** each call that is seen, heard or told to a script, against what our function reaches in three steps. 1,014 pairs, 39 to look at.
 3. **Addresses:** ported functions whose address stands at none of our definitions. 1,752, 83 of which call something that is seen or heard.
-4. **Names:** the texts that a function asks by, against those in the files of ours that stand for it. 7,113, and 1,284 aren't there: many are put together in ours, or are in another file.
+4. **Names:** the texts that a function asks by, against those in the files of ours that stand for it. 7,108, and 1,280 aren't there: many are put together in ours, or are in another file. The 174 that are in none of our files at all were read and looked up on the cartridge (2027-01-01). Nothing that a player could miss is among them. Most are in none of its files: what asks a file by them gets no answer there, and others are only names within the code, for which ours has numbers or nothing. Of the rest ours puts some together from pieces, such as a climb's name, and some the original keeps and never uses. Three belong to the loading screen, which ours leaves out.
 5. **Lengths:** ported functions of which ours is empty or far shorter. 228 to look at; ten were counted as ported and are empty.
 
 **The rows already judged** are in `tools/judged_misses.tsv`, each with a word:
 
 | Word | What it means |
 |---|---|
-| `read` | both codes were read, and nothing is missing: all of the deeds |
 | `missing` | it is missing, and in the list above. None now: what is above are whole functions |
+| `read` | both codes were read, and nothing is missing: all of the deeds. Of the 171 texts that are nowhere in our files the place that asks was read, not all of its function, and nothing is missing there |
+| `left-out` | left out on purpose, with its reason in [left-out.md](left-out.md) |
 | `first` | it stood there when the list was made (2027-01-01). **Nobody vouches for it:** some were looked at by their names alone, others not at all |
 
-`--all` shows them, too. `--judge read KEY` keeps a row with a word, and drops those that don't turn up any more, so that they are named if they come back. `--root DIR` takes the sources of another version: on the one before the Alpha's order and the Gamma's answer were ported it names both.
+`--all` shows them, too. `--judge read KEY` gives a row its word, a judged one too, and drops those that don't turn up any more, so that they are named if they come back. `--root DIR` takes the sources of another version: on the one before the Alpha's order and the Gamma's answer were ported it names both.
 
 Each call against the calls of ours was tried as well: 25,641, too many that differ only in how ours is cut, so that is for reading one function.
 

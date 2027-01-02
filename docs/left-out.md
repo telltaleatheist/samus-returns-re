@@ -3,7 +3,7 @@
 What the original has in its code and the game never shows. All of it was looked for on 2027-01-01: in the code by who calls it, in the cartridge's files and scripts by its name. Each is kept here for who wants to port it for preservation. What is
 missing and could be noticed isn't here, but under "Left out" in the page of its subject.
 
-Left out on purpose, and seen: the loading screen at an elevator ([menus.md](menus.md)).
+Left out on purpose, and seen: the loading screen at an elevator ([menus.md](menus.md)), and the one that can stand there while a cutscene's files are read (0x19C5C8), which in ours takes no time to speak of. With it goes its drawer's half second of changing color as a level starts ("ACTIVATE_FADE_IN", 0x5914A0 and 0x590E24).
 
 ## The rumble
 
