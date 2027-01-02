@@ -41,7 +41,7 @@ void set_camera(Drawer&, const CameraView&) {}
 void clear_screen(Drawer&) {}
 void set_clear_color(Drawer&, const float (&)[3]) {}
 void choose_screen(uint32_t) {}
-void draw_world(Drawer&, const CameraView&, const PassView&, const msr::List<DrawnLight*>&, DrawnItem* const*, uint32_t) {}
+void draw_world(Drawer&, const CameraView&, const PassView&, const msr::List<DrawnLight*>&, const msr::List<DrawnItem*>&, DrawnItem* const*, uint32_t) {}
 void find_seen_large_items(const CameraView*) {}
 void SmallItemPool::find_seen(const CameraView*) {}
 void SmallItemPool::end_layer() {}

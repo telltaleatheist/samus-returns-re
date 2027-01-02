@@ -17852,7 +17852,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00589AF4	92	4			graphics-engine	likely	related code 0.92, strength 2.4: callers, neighbors	src/game/graphics/flat_pass.cpp	flat_pass_0058F2C4	
 00589B50	12				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/world_drawer.cpp	world_drawer_draws_00590608	
 00589B5C	76	12			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
-00589BA8	924	52		83	graphics-engine	high	file 83: reads its variable 0070AEB8			
+00589BA8	924	52		83	graphics-engine	high	file 83: reads its variable 0070AEB8	src/game/graphics/flat_pass.cpp draw_depth_alone	draw_depth_alone_00589BA8	
 00589F44	640	12			graphics-engine	likely	related code 1.00, strength 4.0: callers, neighbors, shared data			
 0058A1C4	76				graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/graphics/world_entries.cpp	draw_world_0058F59C	
 0058A210	192				graphics-engine	likely	related code 0.89, strength 3.6: callees, neighbors	src/game/graphics/picture_effects.cpp	draw_bloom_0058FEF8 draw_phase_drift_00590140	
@@ -17885,7 +17885,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058C9F4	436	8			graphics-engine	weak	related code 0.77, strength 1.5: neighbors	src/game/graphics/world_entries.cpp	draw_world_0058F59C	
 0058CBA8	520	8			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/world_entries.cpp	draw_world_0058F59C	
 0058CDB0	124				graphics-engine	likely	related code 0.91, strength 2.9: callees, callers	src/game/graphics/flat_pass.cpp	reset_drawing_0058CDB0 flat_pass_0058F2C4	
-0058CE2C	420	8			graphics-engine	likely	related code 0.91, strength 2.0: callers, callees	src/game/graphics/flat_pass.cpp draw_items		
+0058CE2C	420	8			graphics-engine	likely	related code 0.91, strength 2.0: callers, callees	src/game/graphics/flat_pass.cpp draw_items	draw_world_0058F59C	
 0058CFD0	400	8			graphics-engine	likely	related code 0.95, strength 3.7: callees, callers	src/game/graphics/flat_pass.cpp	flat_pass_0058F2C4	
 0058D160	88	4			graphics-engine	likely	related code 0.93, strength 2.9: neighbors, callers			
 0058D1B8	108				graphics-engine	likely	related code 1.00, strength 4.5: callees, neighbors, callers			
@@ -17946,7 +17946,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058F598	4				graphics-engine	weak	related code 1.00, strength 1.3: neighbors			
 0058F59C	356	8		1042	graphics-engine	high	file 1042: reads its variable 00765FCC	src/game/graphics/world_entries.cpp	draw_world_0058F59C	
 0058F700	460	16		1042	graphics-engine	high	file 1042: between 0058F59C and 00590140	src/game/graphics/world_drawer.cpp	world_drawer_draws_00590608	
-0058F8CC	1204			1042	graphics-engine	high	file 1042: between 0058F59C and 00590140	src/game/graphics/world_drawer.h WorldItemDrawer::sort_items		
+0058F8CC	1204			1042	graphics-engine	high	file 1042: between 0058F59C and 00590140	src/game/graphics/world_drawer.h WorldItemDrawer::sort_items	world_drawer_draws_00590608	
 0058FD80	8			1042	graphics-engine	high	file 1042: between 0058F59C and 00590140	src/game/graphics/surroundings_drawing.cpp	set_world_fog_reach_00155454	
 0058FD88	8			1042	graphics-engine	high	file 1042: between 0058F59C and 00590140	src/game/graphics/surroundings_drawing.cpp	turn_world_fog_001B73A8	
 0058FD90	360			1042	graphics-engine	high	file 1042: between 0058F59C and 00590140	src/game/graphics/picture_effects.cpp	draw_bloom_0058FEF8	

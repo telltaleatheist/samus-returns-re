@@ -5,6 +5,7 @@
 
 #include "crt/arm_float.h"
 #include "game/graphics/beside_view.h"
+#include "game/graphics/cover_in_pass.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_pass.h"
@@ -45,11 +46,19 @@ void WorldItemDrawer::draw(const PassLook& look, const CameraView* view, DrawnIt
     draw_pass(look);
 }
 
+static bool writes_depth_over_models(const DrawnItem& item) {
+    if (item.m_kind != kEffectItem || item.m_part != CoverItem::kPart || !item.m_holder) return false;
+    const Material* const material = reinterpret_cast<const CoverItem*>(item.m_holder)->m_cover.m_material;
+    return material && material->m_state.depth_write;   // FIX (A): the original reads through null
+}
+
 void WorldItemDrawer::sort_items(DrawnItem* const* items, uint32_t count) {
     m_lights.clear();
     m_drawn.clear();
+    m_depth_first.clear();
     for (uint32_t i = 0; i < count; ++i) {
-        if (items[i]->m_kind == kModelItem || items[i]->m_kind == kBillboardItem || items[i]->m_kind == kEffectItem) m_drawn.append(items[i]);
+        if (writes_depth_over_models(*items[i])) m_depth_first.append(items[i]);
+        else if (items[i]->m_kind == kModelItem || items[i]->m_kind == kBillboardItem || items[i]->m_kind == kEffectItem) m_drawn.append(items[i]);
         if (items[i]->m_kind == kLightItem) m_lights.append(reinterpret_cast<DrawnLight*>(items[i]->m_holder));
     }
 }
@@ -74,7 +83,7 @@ void WorldItemDrawer::draw_pass(const PassLook& look) {
 
     PassView view = m_picture_view;
     if (m_screen != 1) view.m_width += 2 * g_points_beside;
-    draw_world(drawer, *m_camera, view, m_lights, m_drawn.begin(), m_drawn.size());
+    draw_world(drawer, *m_camera, view, m_lights, m_depth_first, m_drawn.begin(), m_drawn.size());
 
     if (m_effects_on && m_bloom_on) g_picture_effects.draw_bloom(drawer, m_bloom_color, m_color_factor);
     if (m_effects_on && m_phase_drift_on) g_picture_effects.draw_phase_drift(drawer);

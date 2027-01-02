@@ -175,8 +175,8 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 2. **The camera** goes to the drawer when it changes (0x58A758): the view and the projection. What else that function does is for the two eyes. The projection goes through the 3DS's library even without 3D: it takes the six sides out of the matrix, makes it anew from them
    and turns it for a screen that lies on its side (0x21B650, 0x21B438, 0x21F03C). The differences in rounding are part of the result, so ours does the same steps.
    With +0xCEBD on, the camera stands at x and y 0 and every mesh is shifted the other way; who sets that: not checked.
-3. **The items are parted by kind** (0x58F8CC): models, lights, and models with a stencil number, which have a list of their own.
-4. **The clear, then the lights** (0x58F59C, 0x58D354): the first ones in the list with a strength above 0, at most 7, and at most as many as the drawer allows (+0x8BBC; who sets it: not checked). Those of the vertex kind have a list of their own, for 6.
+3. **The items are parted by kind** (0x58F8CC): things to draw, lights, and the materials over models that write depth (0x2000, the material's +0xBB), which have a list of their own.
+4. **The clear, then that list, then the lights** (0x58F59C, 0x589BA8, 0x58D354). The list is drawn without colors, so only its depth is left. It stays among the items, and comes up once more with the solid ones, where nothing of it is nearer than what is there ([effects.md](effects.md), "A material over other models"). The lights: the first ones in the list with a strength above 0, at most 7, and at most as many as the drawer allows (+0x8BBC; who sets it: not checked). Those of the vertex kind have a list of their own, for 6.
 5. **One item for each node that shows** (0x5893F8), by its material: solid or see-through. All the small pictures of one kind (0x800) are one item together, when at least one was given.
 6. **Order** (0x58C9F4, 0x58CBA8, 0x5DF898): a key of 32 bits. For solid ones it is the shader's number and the material's, so that few settings change; for see-through ones a number each material has, then the distance, the farthest first.
    The distance is coarse: 1,000 and a hundredth of the real one, in tens: things less than about 1,000 apart often have the same key.
@@ -195,8 +195,7 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 **What isn't ported of it:**
 
 - **The picture between.** The original draws the world into a picture of its own, puts its effects on that and then puts it on the screen (0x590898). Ours draws straight to the screen and puts the effects on what is there: "The finished picture".
-- **Models with a stencil number**, which are drawn before all others.
-- **Other kinds of item:** 0x20 and 0x1000 are dropped by ours where the original takes them (0x58F8CC, 0x5893F8), and so are the things of the small pool (0x589F44, 0x58A4BC).
+- **Other kinds of item:** 0x1000 is dropped by ours where the original takes it (0x5893F8), and so are the things of the small pool (0x589F44, 0x58A4BC).
 - **A dark blue background** in place of any other when the drawer's +0xCEB6 is set. Who sets it: not checked.
 
 ### The finished picture
@@ -355,7 +354,7 @@ with the farther one last. Then the sky's and the ground's color. The program's 
 So as far as was found, the game never has it on. `own_light_test.cpp` draws two models with it off and on.
 
 **Other ways of drawing:** no light at all is chosen while the drawer's byte at +0x89E4 isn't 0 (0x58D39C). It is the way of drawing, one of eight, which 0x589BA8 sets. Only two places call that: the drawer's reset, with 0 (0x58CDB0), and the world's pass
-with 6 (0x58F59C), for models with a stencil number: those are drawn first into the depth alone, without colors, textures or blending. It is 0 again before the lights are chosen. What the others are for: nothing calls them. None of it is ported.
+with 6 (0x58F59C), for the materials over models that write depth: those are drawn first, into the depth alone. It is 0 again before the lights are chosen. These two are ported (`draw_depth_alone`). What the others are for: nothing calls them.
 
 **A room's lights** come from its files: [scenery.md](scenery.md), "The lights".
 

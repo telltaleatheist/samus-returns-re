@@ -107,6 +107,29 @@ void set_flat(Drawer& drawer, bool on, bool always) {
     set_mix_color(1, 255, 0, 0, 0);
 }
 
+void draw_depth_alone(Drawer& drawer, bool on) {
+    Shader* none = nullptr;
+    choose_shader(drawer, g_shader_list ? g_shader_list->m_current : none, nullptr, g_told);
+    if (!on) set_color_writes(true);
+    set_cull(3);
+    set_stencil(false);
+    if (on) {
+        set_color_writes(false);
+        set_blend(false);
+        set_depth_test(true);
+        set_depth_write(true);
+        set_alpha_test(false);
+        set_stencil(false);
+        set_depth_compare(4);
+        for (int unit = 0; unit < 3; ++unit) set_texture(unit, nullptr);
+        for (int unit = 0; unit < 3; ++unit) set_texture_on(unit, false);
+        set_cull(3);
+    } else {
+        set_alpha_compare(0);
+    }
+    drawer.m_sets_materials = drawer.m_draws_nodes = true;
+}
+
 static void draw_over_wider_view(Drawer& drawer, ScreenPicture& picture) {
     add_viewport({0, 0, kTopLength + 2 * g_points_beside, 240});
     draw_screen_picture(drawer, picture);

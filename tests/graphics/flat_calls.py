@@ -5,9 +5,9 @@ SOURCES = [f"src/game/graphics/{name}.cpp" for name in ("flat_pass", "item_drawe
 HEADERS = "".join(f'#include "game/graphics/{name}.h"\n' for name in (
     "color_mixing", "draw", "draw_state", "flat_items", "flat_pass", "fog", "item_drawer", "pixel_settings", "program_choice", "shader_list", "texture_units"))
 
-SWITCHES = {0x170884: "blend", 0x170960: "alpha_test", 0x1708F0: "cull", 0x170990: "depth_test", 0x170B90: "depth_compare", 0x170B1C: "depth_write",
+SWITCHES = {0x170884: "blend", 0x170960: "alpha_test", 0x1708F0: "cull", 0x170990: "depth_test", 0x170B90: "depth_compare", 0x170B1C: "depth_write", 0x549B20: "stencil", 0x549E6C: "alpha_compare",
             0x1707C8: "blend_equation", 0x1708B4: "color_writes", 0x193AB8: "fog"}
-NUMBERS = {"cull", "depth_compare", "blend_equation"}     # the others are on or off
+NUMBERS = {"cull", "alpha_compare", "depth_compare", "blend_equation"}     # the others are on or off
 UNITS = {0x17140C: "wrap_t", 0x171474: "wrap_s", 0x1714DC: "magnify", 0x171534: "minify"}
 PLAIN = {0x1934F8: "drop_kept_textures", 0x192D74: "drop_kept_state", 0x170D98: "settle_target", 0x152B50: "take_viewport", 0x54A10C: "restart_settings"}
 
@@ -170,6 +170,10 @@ def settled(calls):
     return picture + 0xE8
 
 
+def texture(unit):
+    return lambda calls: calls.note(f"texture {unit} {calls.word(calls.reg('r0') + 0x10) & 0xFFFF if calls.reg('r0') else -1}") or 1
+
+
 REQUEST = 0x0070B094
 HUD_NAME, HUD_TEXT = 0x0070AEB4, 0x00615130
 NOTHING = lambda calls: 0
@@ -180,7 +184,7 @@ ORIGINAL = {
     0x1709C0: said("blend_factors %d %d", "r0", "r1"), 0x171C8C: mix_color, 0x1B4D24: row, 0x1D95E4: found, 0x1750BC: shader, 0x1BDC8C: NOTHING,
     0x549DA8: said("screen %d", "r0"), 0x152B78: said("viewport %u %u %u %u", "r0", "r1", "r2", "r3"), 0x1B4760: said("depth_range %08X %08X %08X", "s0", "s1", "s2"),
     0x17AB90: clock, 0x5DF478: settled, 0x5899DC: said("draw_item %d", "r1"),
-    0x54A51C: lambda calls: calls.note(f"texture 0 {calls.word(calls.reg('r0') + 0x10) & 0xFFFF if calls.reg('r0') else -1}") or 1,
+    0x54A51C: texture(0), 0x54A5DC: texture(1), 0x54A69C: texture(2),
     0x19395C: lambda calls: calls.note(f"matrix {calls.byte(calls.reg('r1') + 2)} {calls.word(calls.reg('r2')):08X}") or 0,
     0x1B49C4: lambda calls: calls.note(f"vertices {calls.word(calls.reg('r0') + 4)}") or 0, 0x1B4830: lambda calls: calls.note(f"indices {calls.word(calls.reg('r0') + 12)}") or 0,
     0x58BFA0: item("picture"), 0x58B3E0: item("sprite"), 0x58B7D0: item("text"), 0x17A320: filled,

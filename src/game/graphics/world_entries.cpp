@@ -241,11 +241,20 @@ void draw_see_through(Drawer& drawer, WorldEntries& entries) {
     draw_in_order(drawer, entries);
 }
 
-void draw_world(Drawer& drawer, const CameraView& camera, const PassView& view, const List<DrawnLight*>& lights, DrawnItem* const* items, uint32_t count) {
+void draw_world(Drawer& drawer, const CameraView& camera, const PassView& view, const List<DrawnLight*>& lights, const List<DrawnItem*>& depth_first, DrawnItem* const* items,
+                uint32_t count) {
     begin_view(drawer, view);
     g_world_entries.clear();
     clear_screen(drawer);
     const KeptBeside kept(items, count, g_large_items ? g_large_items->m_seen : nullptr, g_large_items ? g_large_items->m_seen_count : 0, g_large_items ? g_large_items->m_beside_count : 0);
+    if (depth_first.size() != 0) {
+        draw_depth_alone(drawer, true);
+        set_camera(drawer, camera);
+        for (const DrawnItem* const each : depth_first)   // 0x0058A2D0
+            if (each->m_part) g_world_entries.add(*each, camera);
+        draw_solid(drawer, g_world_entries);              // 0x0058CE2C
+        draw_depth_alone(drawer, false);
+    }   // they stay among the entries, and are drawn once more with the solid ones: nothing of them is nearer then
     set_camera(drawer, camera);
     choose_lights(drawer, lights, g_told);
     for (uint32_t i = 0; i < count; ++i)   // 0x0058A1C4

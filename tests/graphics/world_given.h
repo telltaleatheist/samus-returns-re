@@ -3,6 +3,7 @@
 #pragma once
 #include <cstdint>
 
+#include "game/base/list.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/world_entries.h"
 
@@ -15,6 +16,7 @@ struct MaterialGiven {
     uint32_t m_group;                // +0x64
     uint32_t m_flags;                // +0x74
     uint32_t m_number;               // +0xA4
+    uint8_t m_depth_write;           // +0xBB, only of one over models
 };
 struct PartGiven { const void* m_indices; };   // +0x04
 struct MeshGiven {
@@ -68,8 +70,10 @@ struct SeenGiven {                   // one of the large pool's
     Matrix m_place;                  // +0x04
 };
 
+// Ours of an item with a material over models, by its number.
+game::DrawnItem* cover_of(const game::DrawnItem& item, uint32_t which);
 // The items' m_drawn are ModelGiven.
-void draw_given(game::Drawer& drawer, const game::CameraView& camera, const game::PassView& view, game::DrawnItem* const* items, uint32_t count,
+void draw_given(game::Drawer& drawer, const game::CameraView& camera, const game::PassView& view, game::DrawnItem* const* items, uint32_t count, const List<game::DrawnItem*>* depth_first = nullptr,
                 const SeenGiven* const* seen = nullptr, uint32_t seen_count = 0);
 
 }  // namespace msr

@@ -50,7 +50,7 @@ Made<LargeItemPool> pool;
 
 LargeItemPool* msr::game::g_large_items = &*pool;
 
-void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& view, DrawnItem* const* items, uint32_t count, const SeenGiven* const* seen, uint32_t seen_count) {
+void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& view, DrawnItem* const* items, uint32_t count, const List<DrawnItem*>* depth_first, const SeenGiven* const* seen, uint32_t seen_count) {
     static Made<Shader> shaders[600];
     static Made<Material> materials[600];
     static Made<ObjectMesh> meshes[600];
@@ -61,7 +61,6 @@ void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& v
     static Made<BillboardItem> pictures[16];
     static Made<ParticleSystem> effects[16];
     static Made<EffectItem> effect_items[16];
-    static Made<CoverItem> covers[16];
     static DrawnItem effect_ones[16];
     DrawnItem* ones[16];
     const auto node_of = [&](const NodeGiven& node) {
@@ -90,13 +89,7 @@ void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& v
             continue;
         }
         if (items[i]->m_kind == kEffectItem && items[i]->m_part == CoverItem::kPart) {
-            const auto& given = *reinterpret_cast<const CoverGiven*>(items[i]->m_holder);
-            Material& m = *materials[used++];
-            m.m_mix[0] = given.m_material->m_color->m_parts, m.m_state.flags = given.m_material->m_flags, m.m_number = given.m_material->m_number;
-            CoverItem& ours = *covers[i];
-            ours.m_kind = kEffectItem, ours.m_part = CoverItem::kPart, ours.m_holder = reinterpret_cast<ItemHolder*>(&ours);
-            ours.m_cover.m_material = &m, ours.m_cover.m_covered.resize(given.m_count);
-            ones[i] = &ours;
+            ones[i] = cover_of(*items[i], i);
             continue;
         }
         if (items[i]->m_kind == kEffectItem) {
@@ -122,6 +115,9 @@ void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& v
         *ones[i] = *items[i];
         make(i, static_cast<const ModelGiven*>(items[i]->m_holder->m_drawn));
     }
+    List<DrawnItem*> first;
+    if (depth_first)
+        for (const DrawnItem* const each : *depth_first) first.append(cover_of(*each, 16 + first.size()));
     if (seen) {
         std::map<const OwnerGiven*, uint32_t> owners;
         std::vector<PoolItem> places(seen_count);
@@ -133,11 +129,11 @@ void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& v
             all.push_back(&places[i]);
         }
         g_large_items->m_seen = all.data(), g_large_items->m_seen_count = seen_count;
-        draw_world(drawer, camera, view, List<DrawnLight*>(), ones, count);
+        draw_world(drawer, camera, view, List<DrawnLight*>(), first, ones, count);
         g_large_items->m_seen_count = 0;
         for (uint32_t i = 0; i < seen_count; ++i)
             if (drawer.m_object_place == &places[i].m_place) drawer.m_object_place = &seen[i]->m_place;
         return;
     }
-    draw_world(drawer, camera, view, List<DrawnLight*>(), ones, count);
+    draw_world(drawer, camera, view, List<DrawnLight*>(), first, ones, count);
 }

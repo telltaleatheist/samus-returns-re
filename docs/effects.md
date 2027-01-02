@@ -310,10 +310,12 @@ It fades by the fourth number of each material's first color, and begins with wh
 What a dying creature dissolves in: a file with a model of which only the first material counts (`src/game/graphics/cover_in_pass.h`; the original's object is made by 0x1B6EA4, its functions are at 0x6E8668). It is laid on models that are there already, whole or only on the meshes
 of some names (0x212C44, 0x21C1C4), and taken off again (0x209B04), or off all as it is switched off. It has no place and no particles, and fades by the fourth number of its first color.
 
-- **How it is drawn** (`src/game/graphics/model_cover.h`, 0x58DA7C): each mesh of its models once more, where the model stands, in the one material. It comes before everything else that is solid, or before all that is see-through, by what the material is. With
+- **How it is drawn** (`src/game/graphics/model_cover.h`, 0x58DA7C): each mesh of its models once more, where the model stands, in the one material. One that writes no depth comes before everything else that is solid, or before all that is see-through, by what the material is. With
   less than 0.001 in all four numbers of its first color it isn't drawn (0x5893F8). A model that is gone is taken off then.
 - **How a creature dissolves:** a material that writes depth, as `disolve.bcmdl` does, has its models' own materials changed as long as it lies on them: they write no depth and are drawn only where the depth is just what is there. The material leaves depth where its texture's alpha
   is enough, more or less of it as it fades, and the model shows there alone. At 1 the model is whole, at 0 it is gone.
+  Such a material is drawn before everything else and without its color (0x58F8CC, 0x58F59C; [graphics.md](graphics.md), "The world's pass"). Where a part of the model is cut out by its own texture, or see-through, the color that the screen was cleared to shows as long as it dissolves, as what is
+  behind it is farther away than that depth. In Area 1 that is the fog's bright purple, at the edges of a gullugg's wings. Of the 51 models whose actor files let them dissolve, 4 have parts that are cut out and 6 have see-through ones.
 - **One that writes no depth**, such as `sedisolve.bcmdl`, is itself drawn only where the depth is just the model's: a glow over it.
 - **On a graphics card of today** the depth is just the same both times when both vertex programs work it out alike. Ours are marked so that they have to (docs/renderer.md, "The same place in every program"), and in the test's picture on a Mac every point agrees. Pictures on Windows and Linux: not checked.
 

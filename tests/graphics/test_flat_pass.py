@@ -31,6 +31,18 @@ def set_flat_00155A08(rng):
         yield Case(drawer(rng, m_flat=was), on, always, uses=around(rng))
 
 
+def another_way(calls, case):
+    """The original does nothing for the way it draws in already."""
+    calls.uc.mem_write(calls.reg("r0") + 0x89E4, bytes([6 - calls.reg("r1")]))
+
+
+@differential(0x00589BA8, takes=["pointer", "u32"], returns="void", sources=SOURCES, additions=[Calls(ORIGINAL, at=0x00589BA8, before=another_way)],
+              glue=GLUE + 'extern "C" void ours(Drawer* p, uint32_t way) { Shaders shaders; draw_depth_alone(*p, way == 6); }')
+def draw_depth_alone_00589BA8(rng):
+    for way, sets, draws in itertools.product((6, 0), (0, 1), (0, 1)):
+        yield Case(drawer(rng, m_sets_materials=sets, m_draws_nodes=draws), way, uses=around(rng))
+
+
 @flat(0x0058D224, "begin_view(*p, *view)", ["pointer"], "Drawer* p, const PassView* view")
 def begin_view_0058D224(rng):
     for fog, end, scale in ((0, 0.5, 1.0), (1, 0.5, 1.0), (1, 0.3, 0.7), (1, 0.0, 1.0), (1, -0.0, 3.0), (1, bits(0x7FC00001), 1.0)):

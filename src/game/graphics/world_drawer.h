@@ -23,7 +23,7 @@ class WorldItemDrawer : public ItemDrawer {
 
     List<DrawnLight*> m_lights{0, 10};        // +0x04, those among its items
     List<DrawnItem*> m_drawn{0, 10};          // +0x1C, those to draw
-    // +0x34 not kept, 24 bytes: those with a stencil number, which are drawn before all others
+    List<DrawnItem*> m_depth_first{0, 10};    // +0x34, materials over models that write depth: into the depth alone, before all others
     Drawer* m_drawer = nullptr;               // +0x4C, from start() on
     const CameraView* m_camera = nullptr;     // +0x50, while it draws
     // +0x54 not kept, 24 bytes: a copy of one of the next two
@@ -48,7 +48,7 @@ class WorldItemDrawer : public ItemDrawer {
     // +0xAEA not kept, 2 bytes: only copied in what was read
 
  private:
-    void sort_items(DrawnItem* const* items, uint32_t count);   // @ 0x0058F8CC, for models and lights
+    void sort_items(DrawnItem* const* items, uint32_t count);   // @ 0x0058F8CC
     void draw_pass(const PassLook& look);                       // @ 0x0058F700 and 0x00590898, without the effects
 };
 

@@ -583,7 +583,9 @@ void dissolve(CEntity& samus) {
     const size_t more = keeper.told.size() - draws;
     const auto covered = where_covered() - equal_before;
     std::printf("the material is drawn in %zu draws, and %ld of hers go by it\n", more, long(covered));
-    check(more > 3 && size_t(covered) == more, "a material lies over Samus: each of her meshes is drawn in it once more, and then only where it was");
+    const auto without_color = std::ranges::count_if(keeper.told, [](const Told& one) { return !one.settings.depth.color_mask; });
+    check(more > 6 && size_t(covered) * 2 == more, "a material lies over Samus: each of her meshes is drawn in it twice more, and then only where it was");
+    check(without_color == covered && !keeper.told.front().settings.depth.color_mask, "the first time before all else, and without its color");
     cover.fade_to(0.0f, 1.0f, 1.0f, false, false);
     cover.step(0.5f);
     const gfx::Image half = shows("dissolves_1");
@@ -722,7 +724,7 @@ int main() {
         run_game(kLast + 1, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
-    const int wanted = pictures ? 103 : 80;
+    const int wanted = pictures ? 104 : 81;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != wanted || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == wanted && !wrong ? 0 : 1;
