@@ -1682,6 +1682,8 @@ add_executable(phase_drift_probe EXCLUDE_FROM_ALL tests/world/phase_drift_probe.
 target_link_libraries(phase_drift_probe PRIVATE msr_game)
 add_executable(abilities_probe EXCLUDE_FROM_ALL tests/world/abilities_probe.cpp)
 target_link_libraries(abilities_probe PRIVATE msr_game)
+add_executable(pulse_shows_probe EXCLUDE_FROM_ALL tests/world/pulse_shows_probe.cpp)
+target_link_libraries(pulse_shows_probe PRIVATE msr_game)
 add_executable(melee_probe EXCLUDE_FROM_ALL tests/world/melee_probe.cpp)
 target_link_libraries(melee_probe PRIVATE msr_game)
 add_executable(melee_hits_probe EXCLUDE_FROM_ALL tests/world/melee_hits_probe.cpp)

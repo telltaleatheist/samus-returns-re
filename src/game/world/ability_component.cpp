@@ -106,9 +106,9 @@ void CAbilityComponent::prepare() {
 void CAbilityComponent::stops_playing(CEntity* next) {
     hear_of(next);
     for (const auto& each : m_abilities) each->stops_playing(next);
-    if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX)); effects && effects->effect(her_effect())) {
-        effects->activate(her_effect(), false, false);
-        effects->enable(her_effect(), false, true);
+    if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX)); effects && effects->effect(kWeakens)) {
+        effects->activate(kWeakens, false, false);
+        effects->enable(kWeakens, false, true);
     }
 }
 

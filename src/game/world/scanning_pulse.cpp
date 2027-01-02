@@ -247,7 +247,7 @@ void CAbilityScanningPulse::find_blocks() {
         if (is_near(block) && m_blocks.size() < kMostBlocks) m_blocks.push_back(&block);
     };
     if (const SubAreaState* const now = g_sub_areas ? g_sub_areas->now() : nullptr; now && g_level_blocks)
-        if (const StringId group = now->group_of(kBlocksPart); !group.empty())
+        if (const StringId group = group_of_part(*now->m_area, now->setup(), kBlocksPart); !group.empty())
             if (const Blocks::Groups* const its = g_level_blocks->find(group))
                 for (const BlockGroup* const each : *its)
                     for (const Block& block : each->m_blocks)

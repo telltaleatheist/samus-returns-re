@@ -132,6 +132,8 @@ int main() {
     CInventoryComponent* items = nullptr;
     CSpecialEnergyComponent* aeion = nullptr;
     CAbilityComponent* part = nullptr;
+    CInputComponent* ball_input = nullptr;
+    CEntity* ball = nullptr;
     Looks *hers = nullptr, *its_own = nullptr;
     CGrabComponent* holds = nullptr;
     CMorphBallMovement* rolls = nullptr;
@@ -141,6 +143,7 @@ int main() {
         words >> what >> std::hex;
         const auto next = [&words] { uint32_t value = 0; words >> value; return value; };
         const auto real = [&next] { return std::bit_cast<float>(next()); };
+        int answer = -1;
         if (what == "places") {                      // which of the pulse's blocks are still there, 1 for one that is
             static const Block kBlock{};
             std::string taken;
@@ -167,7 +170,8 @@ int main() {
             entity->ways[size_t(Way::kGrab)] = holds, entity->ways[size_t(Way::kMorphBallMovement)] = rolls;
             aeion->settings = &aeion_settings, part->settings = &ability_settings;
             aeion->m_most = aeion->m_amount = 1000;
-            auto* const ball = new CEntity;
+            ball = new CEntity, ball_input = new CInputComponent;
+            ball_input->entity = ball, ball->ways[size_t(Way::kInput)] = ball_input;
             ball->on = true, ball->waits_for_group = false;
             hers = new Looks(*entity), its_own = new Looks(*ball);
             game_entities().m_player = game_entities().m_first_player = EntityHandle(entity), game_entities().m_second_player = EntityHandle(ball);
@@ -200,6 +204,21 @@ int main() {
         } else if (what == "unlock") {
             CAbility& its = *part->m_abilities[next()];
             its.unlock(next());
+        } else if (what == "script") {
+            static constexpr const char* kNames[] = {"ScanningPulse", "EnergyWave", "Nothing"};
+            std::string way;
+            words >> way;
+            const char* const name = kNames[next()];
+            const uint32_t first = next(), second = next();
+            if (way == "unlock") part->unlock_ability(name, first);
+            else answer = way == "active" ? part->is_ability_active(name) : way == "has" ? part->has_any_ability() : part->choose_ability(name, first, second);
+        } else if (what == "available") {
+            CAbility& its = *part->m_abilities[next()];
+            its.make_available(next());
+        } else if (what == "prepares") {
+            part->prepare();
+        } else if (what == "changes") {
+            part->stops_playing(next() ? ball : entity);
         } else if (what == "step") {
             ignores = next(), input->m_is_deaf = next(), g_game->m_scenario_is_loading = next(), g_game->m13CC = next();
             const float delta = real();
@@ -232,7 +251,10 @@ int main() {
         const auto& pulse = static_cast<const CAbilityScanningPulse&>(*p.m_abilities[0]);
         std::printf("pulse %x %x %x\n", bits(pulse.m_left), bits(pulse.m_shows_for), bits(pulse.m_screams_in));
         say_tanks();
-        std::printf("seen"), hers->say(), its_own->say(), std::printf(" %d %d\n", !holds->m_ability_before.empty(), !rolls->m_ability_before.empty());
+        std::printf("seen"), hers->say(), its_own->say(), std::printf(" %d %d heard", !holds->m_ability_before.empty(), !rolls->m_ability_before.empty());
+        for (const CInputComponent* const each : {input, ball_input}) std::printf(" %d", int(std::ranges::count(each->m_hearers, &part->m_hears)));
+        std::puts("");
+        if (what == "script") std::printf("answer %d %d\n", answer >= 0, std::max(answer, 0));
         std::istringstream asked(std::exchange(sounds_asked, {}));
         for (std::string its; std::getline(asked, its);)
             if (its.find("scream") != std::string::npos || its.find("no_energy") != std::string::npos || its.find("autoad_deactiv_cannot") != std::string::npos) std::puts(its.c_str());

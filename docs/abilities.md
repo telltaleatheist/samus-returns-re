@@ -28,7 +28,7 @@ Which it should be is found anew (0x5946A4) when she gets or loses the item, and
 
 - **As the wave takes Aeion,** a tenth of a second later a glow runs over her within a second, `sedisolve.bcmdl`, and sparks fly off her to the side that the wave went to (0x266B14, "sedisolvepartl" and "sedisolvepartr"). There is a glow for each side, too.
   It lies on her until she goes to another place or becomes the ball, though by then it has run through: what would take it off asks whether its material is still "alive", and a material always is (0x2691B4).
-- **As it takes her abilities,** a burst (0x306BC0, "sedebuf"). 0.4 seconds later something stays on her (0x2668FC, "sedebufpart"), and the ball's model has a shell of its own shown, "C01_SPEnergy", which only the ball's three models have.
+- **As it takes her abilities,** a burst (0x306BC0, "sedebuf"). 0.4 seconds later something stays on her (0x2668FC, "sedebufpart"), and the ball's model has a shell of its own shown, "C01_SPEnergy", which only the ball's three models have. The burst ends as she becomes the ball (0x305BBC).
 - **In the HUD** the cross of her abilities shakes for half a second, and the bar if it still shows in red what she lost (0x4F8900, 0x46AA94).
 - **As they come back,** another burst, "sereset" (0x307788), and the rest goes off. In another place, or as she begins anew, it goes off without it.
 - **As she becomes the ball or stands up** it goes on on that one (0x267434). The glow would go over, too. But the ball isn't in play yet at that moment, and so gets none (0x1E0E34).
@@ -49,7 +49,7 @@ Which it should be is found anew (0x5946A4) when she gets or loses the item, and
 
 1. **It charges** for `charging_time`, with an effect about her that grows to its size (0x38DCFC, 0x38DBD8), half as large for the ball. It can be broken off by the button. The wave on the map begins here ([minimap.md](minimap.md), "The Scan Pulse").
 2. **It goes off** (0x38D850): the Aeion is taken, her script's `OnAbilitySPBegin` sounds, an effect begins where she is and another goes along with her, and the hidden blocks are shown. The wave lasts as long as the script said; the one on her stops giving birth to particles while she is further than `discovered_tiles_distance` from where it began (0x38EE3C).
-3. **The blocks stay shown** for `discovered_tiles_time` from the start, over all that is in front of them, and come and go in 0.3 seconds.
+3. **The blocks stay shown** for `discovered_tiles_time` from the start, over all that is in front of them, and come and go in 0.3 seconds. As she comes into another sub-area meanwhile, those of the one before go out at once (0x3A80B0) and the ones there begin. Only where there are none to show do the old ones stay until the pulse ends, in the original too (0x38E15C).
 4. **A Metroid that is near screams** meanwhile (0x4A48E0): [radar.md](radar.md).
 
 **Which blocks** (0x5B959C): of the sub-area's group those that something still covers, but not those that break by weight; and in the whole level those that hide an item, covered or not. All within the distance to each side of where she was, not as the crow flies (0x1D8564). A block that breaks or is uncovered meanwhile goes out.
