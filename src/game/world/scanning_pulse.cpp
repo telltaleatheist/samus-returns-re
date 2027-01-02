@@ -266,7 +266,7 @@ void CAbilityScanningPulse::show_blocks() {
         m_sound = begin_sound({.file = kShows, .volume = 0.6f, .repeats = true});
     PictureGroup* const all = pictures();
     if (!all) return;
-    all->turn(true);
+    all->reset(), all->turn(true);
     for (size_t i = 0; i < m_blocks.size(); ++i) {
         all->m_pictures[i].fade(kFades, first_color().all, full_color().all, true, false);
         show(all->m_pictures[i], *m_blocks[i]);
@@ -347,7 +347,7 @@ void CAbilityScanningPulse::end_loop() {
 
 void CAbilityScanningPulse::drop_blocks() {
     m_blocks.clear();
-    if (PictureGroup* const all = pictures()) all->turn(false);
+    if (PictureGroup* const all = pictures()) all->reset(), all->turn(false);
 }
 
 void CAbilityScanningPulse::left() {

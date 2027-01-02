@@ -215,10 +215,7 @@ void CBillboardComponent::pre_begin_play() {
 void CBillboardComponent::renew() {
     CComponent::renew();
     for (BillboardGroup& each : m_groups) each.reset();
-    if (PictureGroup* const all = pictures()) {
-        if (all->m_held) all->m_held->m_object.set_on(false);
-        for (PooledPicture& each : all->m_pictures) each.reset();   // 0x003A80B0
-    }
+    if (PictureGroup* const all = pictures()) all->reset();
     m_shown_before = 0xFFFFFFFF;
 }
 

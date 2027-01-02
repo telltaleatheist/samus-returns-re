@@ -254,6 +254,11 @@ void PictureGroup::turn(bool to_on) {
     m_on = to_on;
 }
 
+void PictureGroup::reset() {
+    if (m_held) m_held->m_object.set_on(false);
+    for (PooledPicture& each : m_pictures) each.reset();
+}
+
 int32_t PicturePool::add(const StringId& texture, const PictureGroupSettings& settings) {
     if (settings.m_count == 0 || texture.empty() || settings.m_columns == 0 || settings.m_rows == 0) return -1;
     auto made = std::make_unique<PictureGroup>();

@@ -151,6 +151,7 @@ struct PictureGroup {
 
     void step(float delta);              // in 0x003A8108
     void turn(bool to_on);               // seen and stepped, or not. In 0x003C8EEC
+    void reset();                        // all of them, and out of sight. @ 0x003A80B0
 
     int32_t m_id = -1;                           // +0x00
     std::vector<PooledPicture> m_pictures;       // +0x08

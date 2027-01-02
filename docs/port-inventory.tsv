@@ -11285,10 +11285,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038DDE0	116			132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp begins_to_play		
 0038DE54	232	8		132	samus	high	file 132: between 0038DDE0 and 0038DF3C	src/game/world/scanning_pulse.cpp ~CAbilityScanningPulse		
 0038DF3C	4		fields	132	samus	high	class 0077B198: fields			
-0038DF40	412	20		132	samus	high	file 132: between 0038DF3C and 0038E0DC	src/game/world/scanning_pulse.cpp hide	abilities, pulse_in_first_level	
+0038DF40	412	20		132	samus	high	file 132: between 0038DF3C and 0038E0DC	src/game/world/scanning_pulse.cpp hide	abilities, pulse_in_first_level pulse_over_rooms_in_play	
 0038E0DC	112			132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp stops_playing		
 0038E14C	16			132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.h renew	abilities, pulse_in_first_level	
-0038E15C	1096	96		132	samus	high	file 132: reads its variable 0077B1FC	src/game/world/scanning_pulse.cpp show_blocks	pulse_in_first_level	
+0038E15C	1096	96		132	samus	high	file 132: reads its variable 0077B1FC	src/game/world/scanning_pulse.cpp show_blocks	pulse_in_first_level pulse_over_rooms_in_play	
 0038E5A4	276	8		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp left	pulse_in_first_level	
 0038E6B8	8		create	132	samus	high	class 0077B238: create	src/game/tunables/samus_tunables.h CTunableAbilityScanningPulse		
 0038E6C0	1456	516	fields	132	samus	high	class 0077B238: fields	src/game/tunables/samus_tunables.cpp CTunableAbilityScanningPulse::declare	registrations	
@@ -11753,7 +11753,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A7C84	360	80		759	world	high	file 759: between 003A7B98 and 003A7DEC	src/game/world/recharge_components.cpp	usables, new_game_in_play	
 003A7DEC	52	4		759	world	high	class 00792828: vtable	src/game/world/recharge_components.cpp	usables, new_game_in_play	
 003A7E20	656				graphics-engine	weak	related code 0.65, strength 1.8: callers, neighbors			
-003A80B0	88				unknown	none	no evidence	src/game/world/billboard_component.cpp CBillboardComponent::renew	swarm_controller parabites_in_play	
+003A80B0	88				unknown	none	no evidence	src/game/world/billboard_component.cpp CBillboardComponent::renew	swarm_controller parabites_in_play pulse_over_rooms_in_play	
 003A8108	152				unknown	none	no evidence	src/game/graphics/picture_pool.cpp PicturePool::step	picture_pool	
 003A81A0	64	4		921	graphics-engine	high	class 0079B45C: vtable	src/game/world/model_component.cpp CModelUpdaterComponent::turned_off	model_component model_component_real	
 003A81E0	40			921	graphics-engine	high	class 0079B45C: vtable	src/game/world/model_component.cpp CModelUpdaterComponent::set_visible	model_component model_component_real	
