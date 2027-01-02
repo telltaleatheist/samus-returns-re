@@ -1686,6 +1686,8 @@ add_executable(spin_attack_probe EXCLUDE_FROM_ALL tests/world/spin_attack_probe.
 target_link_libraries(spin_attack_probe PRIVATE msr_game)
 add_executable(grapple_beam_probe EXCLUDE_FROM_ALL tests/world/grapple_beam_probe.cpp)
 target_link_libraries(grapple_beam_probe PRIVATE msr_game)
+add_executable(few_parts_probe EXCLUDE_FROM_ALL tests/world/few_parts_probe.cpp)
+target_link_libraries(few_parts_probe PRIVATE msr_game)
 add_executable(grapple_begins_probe EXCLUDE_FROM_ALL tests/world/grapple_begins_probe.cpp)
 target_link_libraries(grapple_begins_probe PRIVATE msr_game)
 add_executable(samus_pulls_probe EXCLUDE_FROM_ALL tests/world/samus_pulls_probe.cpp)

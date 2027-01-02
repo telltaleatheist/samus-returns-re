@@ -244,3 +244,53 @@ def go_on_from_save_0026FA3C(rng):
         yield Case(game(m_menu_of_play=dict(link_=None), m_time_played=10.0, m_profile=text(rng.choice(("profile0", "profile2"))), m_board=drawn_board(rng, PLAYER=where[:1]), m_checkpoint_board=drawn_board(rng),
                         m_profile_board=drawn_board(rng, SETTINGS=tanks), m_saved_board=drawn_board(rng, PLAYER=where, ITEMS=[("ITEM_MAX_LIFE", "f", 199.0)], GAME=[("TotalPlayTime", "f", 55.5)])),
                    rng.randrange(2), answers={"player": [player], "good": [good], "read": [good, 0]}, uses=[ID])
+
+
+def reads_profile(calls):
+    """0x002F722C, as above, but the game's step calls 0x0026FFB4 then; and it may take more boards than one."""
+    stack = calls.reg("sp")
+    boards = calls.word(stack)
+    calls.expect("kind of request", calls.reg("r1"), 2)
+    calls.expect("end of the request", calls.word(stack + 8), 0x2710F4)
+    calls.expect("what the game's step then calls", (calls.word(calls.object + 0x3B8), calls.word(calls.object + 0x3BC)), (calls.object, 0x26FFB4))
+    which = {calls.object + 0x428: " the profile's", calls.object + 0x5A8: " the saved board"}
+    into, row = "", calls.word(boards + 8)
+    for _ in range(calls.word(boards + 4)):
+        into += which.get(calls.word(row), " another")
+        row = calls.word(row + 4)
+    calls.note(f"reads {calls.string(calls.reg('r2'))} into{into}")
+    return calls.given("good")
+
+
+ENDED = [None]                                       # the case whose file has been read
+
+
+def then_profile_is_read(calls):
+    """As it is about to return: what the game's step does once the file is there, which comes back to here."""
+    if calls.case is ENDED[0]:
+        return calls.RUN
+    ENDED[0] = calls.case
+    calls.write(calls.object + 0x3B8, 0xA5A5A5A5, 0xA5A5A5A5)    # what it is to call, which ours doesn't keep
+    calls.set("r0", calls.object)
+    calls.set("r1", REQUEST + 0x100)
+    calls.write(REQUEST + 0x124, 0 if calls.given("good") else 7)
+    calls.write(REQUEST + 0x134, REQUEST)
+    calls.write(REQUEST + 0x68, 1 + calls.given("with save"))
+    calls.write(REQUEST + 0x7C, 0)
+    calls.set("lr", 0x26C310)
+    calls.set("pc", 0x26FFB4)
+    return calls.RUN
+
+
+@differential(0x0026C11C, takes=["pointer", "pointer", "u32", "u32"], returns="u32", **USED,
+              additions=[Calls({**SAVING, 0x2F722C: reads_profile, 0x2FD658: lambda calls: 0, 0x16EAAC: lambda calls: 0, 0x26C310: then_profile_is_read,
+                                0x18406C: lambda calls: calls.note(f"script {calls.text(calls.reg('r0'))}")}, at=0x0026C11C, before=before), ProgramNames(), Heap()], glue=GLUE + """
+extern "C" uint32_t ours(GameObject* g, const String* name, uint32_t with_save, uint32_t) {
+    begin(g);
+    return g->read_profile_file(*name, with_save != 0);
+}""")
+def read_profile_file_0026C11C(rng):
+    for good, with_save, before_it, _ in itertools.product((0, 1), (0, 1), ("", "profile0", "profile2"), range(4)):
+        yield Case(game(m_menu_of_play=dict(link_=None), m_time_played=10.0, m_profile=text(before_it), m_profile_board=drawn_board(rng, SETTINGS=[("Sound", "f", 1.0)]), m_board=drawn_board(rng, GAME=[("TotalPlayTime", "f", 7.5)]),
+                        m_checkpoint_board=drawn_board(rng), m628=drawn_board(rng), m_saved_board=drawn_board(rng, GAME=rng.choice((None, [("TotalPlayTime", "f", 55.5)])))),
+                   Object("String", **text("profile1")), with_save, 0, answers={"good": [good, good], "with save": [with_save]}, uses=[ID])

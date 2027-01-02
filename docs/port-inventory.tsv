@@ -3059,7 +3059,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00199BD0	124	8			unknown	none	no evidence			
 00199C4C	20				unknown	none	no evidence			
 00199C60	52				unknown	none	no evidence			
-00199C94	968	20			unknown	none	no evidence	src/game/graphics/camera_animation.cpp KeptCameraAnimation::load		
+00199C94	968	20			unknown	none	no evidence	src/game/graphics/camera_animation.cpp KeptCameraAnimation::load	camera_files	
 0019A05C	48	4			unknown	none	no evidence	src/game/graphics/animation.cpp set	models_in_scene	
 0019A08C	20				unknown	none	no evidence	src/game/graphics/animation.h	models_in_scene	
 0019A0A0	516	8			unknown	none	no evidence			
@@ -6422,7 +6422,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026BBC4	796	16		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::~CFXComponent		
 0026BEE0	48	12			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/engine/game_object.cpp	game_keep_speed_0026BEE0	
 0026BF10	524	20			gui	weak	related code 0.75, strength 1.5: callers	src/game/engine/checkpoint.cpp	files_at_title	
-0026C11C	532	20			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::read_profile_file	new_game_in_play	
+0026C11C	532	20			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::read_profile_file	new_game_in_play read_profile_file_0026C11C	
 0026C330	908	52			gui	weak	related code 0.65, strength 2.3: callers	src/game/engine/checkpoint.cpp GameObject::keep_new_game	new_game_in_play, credits_names, ending_in_play, ways_to_play_in_play	
 0026C6BC	104	8			lua	weak	related code 0.88, strength 1.5: callers	src/game/engine/game_object.cpp	game_set_speed_for_0026C6BC	
 0026C724	1584	96			graphics-engine	weak	related code 0.67, strength 3.0: callees, neighbors	src/game/camera/camera_component.cpp make_camera_entity	camera	
@@ -7111,7 +7111,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028CC5C	248	16		625	bosses	high	class 0078CD7C: vtable	src/game/behavior/zeta_behaviors.h	registrations	
 0028CD54	92	8	create	274	enemies	high	class 00780144: create	src/game/behavior/value_behaviors.h CEntityExistsCondition		
 0028CDB0	132	56	fields	274	enemies	high	class 00780144: fields	src/game/behavior/value_behaviors.cpp CEntityExistsCondition::declare	glowfly_in_play registrations	
-0028CE34	300	16		274	enemies	high	file 274: between 0028CDB0 and 0028CF60	src/game/behavior/value_behaviors.cpp CEntityExistsCondition::holds	glowfly_in_play	
+0028CE34	300	16		274	enemies	high	file 274: between 0028CDB0 and 0028CF60	src/game/behavior/value_behaviors.cpp CEntityExistsCondition::holds	glowfly_in_play few_parts	
 0028CF60	48	8		274	enemies	high	class 00780144: sets its vtable			
 0028CF90	44	4		274	enemies	high	class 00780144: vtable			
 0028CFBC	124	8	create	168	enemies	high	class 0077C7E8: create	src/game/behavior/behaviors.h CSetAnimationForImpact		
@@ -10411,7 +10411,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003514F4	72			922	graphics-engine	high	file 922: between 00351470 and 0035156C	src/game/graphics/action_clock.cpp CAnimatedNode::Playing::begun	actions samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
 0035153C	48	4		922	graphics-engine	high	file 922: between 00351470 and 0035156C	src/game/world/animation_component.cpp CAnimationComponent::set_default	actions, actions_real samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
 0035156C	108	8		922	graphics-engine	high	class 0079B8E8: accessor	src/game/world/animation_component.cpp CAnimationComponent::set_default_loop	actions	
-003515D8	356	8		922	graphics-engine	high	class 0079B8E8: vtable	src/game/world/animation_component.h CAnimationComponent::prepare		
+003515D8	356	8		922	graphics-engine	high	class 0079B8E8: vtable	src/game/world/animation_component.h CAnimationComponent::prepare	few_parts	
 0035173C	224	12		922	graphics-engine	high	class 0079B8E8: vtable	src/game/world/animation_component.cpp CAnimationComponent::renew	actions actions_real	
 0035181C	4			922	graphics-engine	high	class 0079B8E8: vtable	src/game/world/animation_component.h CAnimationComponent::begins_to_play		
 00351820	404	108	fields	922	graphics-engine	high	class 0079B8E8: fields	src/game/world/animation_component.h CAnimationComponent		
@@ -13278,7 +13278,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0040480C	52	4		724	samus	high	file 724: between 00404068 and 00404840	src/game/engine/credits_scenes.cpp	credits_scenes	
 00404840	84	4	create	724	samus	high	class 007913CC: create	src/game/world/samus_model.h CSamusModelUpdaterComponent	samus_model	
 00404894	140	12		724	samus	high	file 724: reads its variable 007913CC	src/game/world/samus_model.cpp model_changed	samus_model	
-00404920	908	36		724	samus	high	file 724: between 00404894 and 00404DE0	src/game/world/samus_model.cpp CSamusModelUpdaterComponent::mix_suit_colors	samus_in_play lightning_armor_in_play	
+00404920	908	36		724	samus	high	file 724: between 00404894 and 00404DE0	src/game/world/samus_model.cpp CSamusModelUpdaterComponent::mix_suit_colors	samus_in_play lightning_armor_in_play few_parts	
 00404CAC	308	40		724	samus	high	file 724: between 00404894 and 00404DE0	src/game/world/samus_model.cpp choose_model	samus_model	
 00404DE0	184	76	fields	724	samus	high	class 007913CC: fields	src/game/world/samus_model.cpp declare	registrations	
 00404E98	12			724	samus	high	class 007913CC: vtable	src/game/world/samus_model.h player_is_reset	samus_model	
@@ -15288,7 +15288,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00498078	356	36		815	gui	high	file 815: reads its variable 00755574	src/game/menus/ingame_menu_abilities.cpp CIngameMenu::go_to_ability	new_item_pages_of_the_dump pause_in_play	
 004981DC	728			815	gui	high	file 815: between 00498078 and 00498900			
 004984B4	68	8		815	gui	high	file 815: between 00498078 and 00498900	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::show_aeion_at_once	hud_of_the_dump	
-004984F8	792	16		815	gui	high	file 815: between 00498078 and 00498900	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::fill_aeion	items_in_play	
+004984F8	792	16		815	gui	high	file 815: between 00498078 and 00498900	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::fill_aeion	items_in_play few_parts	
 00498810	44	8		815	gui	high	file 815: between 00498078 and 00498900	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::grow_aeion_as_ever	hud_of_the_dump reserve_tanks_of_the_dump	
 0049883C	160	8		815	gui	high	file 815: between 00498078 and 00498900	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::bring_aeion_back	hud_of_the_dump	
 004988DC	36	8		815	gui	high	file 815: between 00498078 and 00498900	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::bring_aeion_back	hud_of_the_dump	

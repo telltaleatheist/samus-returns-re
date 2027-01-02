@@ -318,6 +318,8 @@ program("phase_drift", target="phase_drift_probe", script="tests/world/phase_dri
         files=[*TANKS_NOTED, "tests/world/branches.py", "tests/harness/original.py", *(f"tests/world/{each}" for each in ("sub_areas.py", "life.py", "abilities.py", "panels_noted.py", "sounds_noted.py", "sounds_noted.h"))])
 program("beam_burst", target="beam_burst_probe", script="tests/world/beam_burst.py", needs=["MSR_CODE_BIN"], files=[*TANKS_NOTED, "tests/harness/original.py", *(f"tests/world/{each}.py" for each in ("sub_areas", "guns", "sounds_noted"))])
 program("grapple_beam", target="grapple_beam_probe", script="tests/world/grapple_beam.py", needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
+program("few_parts", target="few_parts_probe", script="tests/world/few_parts.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/branches.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("grapple_begins", target="grapple_begins_probe", script="tests/world/grapple_begins.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/branches.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("samus_pulls", target="samus_pulls_probe", script="tests/world/samus_pulls.py", needs=["MSR_CODE_BIN"], files=["tests/world/grapple_beam.py", *UNCOUNTED_FILES])

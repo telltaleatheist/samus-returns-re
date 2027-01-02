@@ -75,7 +75,9 @@ Saving& saving() {
 void Saving::finish() { told_saving("waits for a save"); }
 void Saving::tell() { told_saving("tells of it"); }
 bool Saving::read(const String& profile, std::span<Blackboard* const> boards) {
-    told_saving((std::string("reads ") + profile.c_str() + (boards.size() == 1 && boards[0] == &its_game().m_saved_board ? " into the saved board" : " into others")).c_str());
+    std::string into = " into";
+    for (const Blackboard* const each : boards) into += each == &its_game().m_saved_board ? " the saved board" : each == &its_game().m_profile_board ? " the profile's" : " another";
+    told_saving((std::string("reads ") + profile.c_str() + into).c_str());
     return is_save_good();
 }
 bool Saving::erase(const String&) { std::abort(); }
