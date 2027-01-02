@@ -3342,7 +3342,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AB1DC	28				world	weak	related code 0.71, strength 2.5: callers, neighbors			
 001AB1F8	2928	32		830	world	high	file 830: reads its variable 00756F74	src/game/world/kept_blocks.cpp Blocks::keep	keep_blocks_001AB1F8 samus_dies	
 001ABD68	12	4	returns constant	921	graphics-engine	high	file 921: reads its variable 0079B45C			
-001ABD74	464	28			unknown	none	no evidence	src/game/world/pickable_component.cpp CPickableItemComponent::uncover	items_in_play items	
+001ABD74	464	28			unknown	none	no evidence	src/game/world/pickable_component.cpp CPickableItemComponent::uncover	items_in_play items area_items_in_play	
 001ABF44	20				world	weak	related code 0.80, strength 2.0: callers, neighbors			
 001ABF58	2496	24			unknown	none	no evidence	src/game/world/level_sounds.cpp read_area_shape	level_sounds level_sounds_real	
 001AC918	836	36			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp stand	scenario_list scenario_list_real level_real	
@@ -5687,7 +5687,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023D370	652	16			lua	high	in the script function table 006C6BE8			
 0023D5FC	332	24			lua	high	in the script function table 006C6BE8			
 0023D748	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
-0023D750	244	92			unknown	none	no evidence	src/game/menus/file_summary.cpp		
+0023D750	244	92			unknown	none	no evidence	src/game/menus/file_summary.cpp	area_items_in_play	
 0023D844	108	8			lua	high	in the script function table 006C6B3C	src/game/script/game_functions.cpp set_default_blackboard_package	script_calls	
 0023D8B0	52	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp end_melee_reminder	creature_scenes_in_play	
 0023D8E4	224	28			lua	high	in the script function table 006C7E18			
@@ -11803,24 +11803,24 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003AC558	56			510	bosses	high	class 00788AD8: vtable	src/game/world/omega_stalactites.cpp COmegaPlasmaPoolAttack::take_settings	omega_stalactites_in_play	
 003AC590	60	8		510	bosses	high	class 00788AD8: sets its vtable	src/game/world/omega_stalactites.h COmegaPlasmaPoolAttack	omega_stalactites_in_play	
 003AC5CC	16			510	bosses	high	class 00788AD8: vtable	src/game/world/omega_stalactites.h COmegaPlasmaPoolAttack	omega_stalactites_in_play	
-003AC5DC	416	92			unknown	none	no evidence	src/game/world/pickable_component.cpp CPickableItemComponent::taken	items items_in_play	
-003AC77C	1608	92			world	high	read: picking up an ability	src/game/world/pickable_component.cpp CPickableItemComponent::give	items items_in_play	
+003AC5DC	416	92			unknown	none	no evidence	src/game/world/pickable_component.cpp CPickableItemComponent::taken	items items_in_play area_items_in_play	
+003AC77C	1608	92			world	high	read: picking up an ability	src/game/world/pickable_component.cpp CPickableItemComponent::give	items items_in_play area_items_in_play	
 003ACDC4	64		create	733	world	high	class 00791984: create	src/game/world/pickable_component.h	registrations	
-003ACE04	472	32		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::pre_begin_play	items items_in_play	
-003ACFDC	132			733	world	high	file 733: between 003ACE04 and 003AD074	src/game/world/pickable_component.cpp CPickableItemComponent::give_and_go	items items_in_play	
+003ACE04	472	32		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::pre_begin_play	items items_in_play area_items_in_play	
+003ACFDC	132			733	world	high	file 733: between 003ACE04 and 003AD074	src/game/world/pickable_component.cpp CPickableItemComponent::give_and_go	items items_in_play area_items_in_play	
 003AD060	20			733	world	high	file 733: between 003ACE04 and 003AD074	src/game/world/pickable_component.cpp CPickableItemComponent::give_once	items_in_play	
 003AD074	28	4		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::renew	items	
-003AD090	380	24		733	world	high	file 733: between 003AD074 and 003AD210	src/game/world/pickable_component.cpp CPickableItemComponent::take_item	items items_in_play	
+003AD090	380	24		733	world	high	file 733: between 003AD074 and 003AD210	src/game/world/pickable_component.cpp CPickableItemComponent::take_item	items items_in_play area_items_in_play	
 003AD20C	4			733	world	high	file 733: between 003AD074 and 003AD210	src/game/world/pickable_component.h CPickableItemComponent::go		
 003AD210	232	100	fields	733	world	high	class 00791984: fields	src/game/world/pickable_component.cpp CPickableItemComponent::declare	registrations	
-003AD2F8	436	40		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::set_scenario_params	items_in_play items	
-003AD4AC	224	8		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::entered	items items_in_play	
-003AD58C	724	12		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::player_is_reset	items items_in_play	
-003AD860	72			733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::left	items items_in_play	
+003AD2F8	436	40		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::set_scenario_params	items_in_play items area_items_in_play	
+003AD4AC	224	8		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::entered	items items_in_play area_items_in_play	
+003AD58C	724	12		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::player_is_reset	items items_in_play area_items_in_play	
+003AD860	72			733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::left	items items_in_play area_items_in_play	
 003AD8A8	60	4		733	world	high	file 733: between 003AD860 and 003AD968	src/game/world/pickable_component.cpp CPickableItemComponent::player_has_it	items items_in_play	
 003AD8E4	132	20		733	world	high	file 733: between 003AD860 and 003AD968	src/game/world/pickable_component.cpp CPickableItemComponent::pre_begin_play	items items_in_play	
-003AD968	172	4		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::step	items items_in_play	
-003ADA14	32	4		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::begin_play	items_in_play	
+003AD968	172	4		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::step	items items_in_play area_items_in_play	
+003ADA14	32	4		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::begin_play	items_in_play area_items_in_play	
 003ADA34	380	32		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::call	items	
 003ADBB0	440	24		733	world	high	file 733: between 003ADA34 and 003ADD68	src/game/world/pickable_component.cpp CPickableItemComponent::take_item	items items_in_play	
 003ADD68	236	20		733	world	high	class 00791984: constructor	src/game/world/pickable_component.h	items items_in_play	
@@ -13054,7 +13054,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F8844	296	12		59	engine	high	file 59: reads its variable 00709518			
 003F896C	152	8		59	engine	high	file 59: reads its variable 00709518			
 003F8A04	404	40		857	engine	high	file 857: reads its variable 0079931C			
-003F8B98	3068	284		857	engine	high	file 857: between 003F8A04 and 003F9794	src/game/menus/file_summary.cpp summarize	summarize_003F8B98, files_at_title	
+003F8B98	3068	284		857	engine	high	file 857: between 003F8A04 and 003F9794	src/game/menus/file_summary.cpp summarize	summarize_003F8B98, files_at_title area_items_in_play	
 003F9794	420	8		857	engine	high	file 857: reads its variable 0079931C			
 003F9938	404	8		857	engine	high	file 857: reads its variable 0079931C	src/game/engine/saving.cpp Saving::read	saves	
 003F9ACC	336	8		857	engine	high	file 857: reads its variable 0079931C	src/game/engine/saving.cpp Saving::write	saves, new_game_in_play	
@@ -18219,7 +18219,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059DAFC	4		fields	934	world	high	class 0079BF74: fields			
 0059DB00	236	44		934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/combat/shots.cpp is_metroid	gamma_004_flees gamma_005_flees gamma_007_flees spawns	
 0059DBEC	56			934	world	high	file 934: between 0059DAFC and 0059DDC8		spawns	
-0059DC24	172			934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/world/pickable_component.cpp CPickableItemComponent::stop_hiding	items items_in_play	
+0059DC24	172			934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/world/pickable_component.cpp CPickableItemComponent::stop_hiding	items items_in_play area_items_in_play	
 0059DCD0	192			934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/world/spawn_group.cpp ~CSpawnGroupComponent		
 0059DD90	56			934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/world/level_shapes.cpp		
 0059DDC8	2020	52		934	world	high	class 0079BF74: constructor			
@@ -19862,7 +19862,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CB910	20				gui	likely	related code 1.00, strength 2.0: neighbors	src/game/menus/effects.cpp	effect_is_over_MoveEffect_005CB910	
 005CB924	16	4			gui	likely	related code 1.00, strength 2.5: neighbors, shared data	src/game/menus/effects.cpp	effect_move_004A80D0	
 005CB934	64				gui	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/minimap/map_files.cpp square	minimap minimap_real	
-005CB974	360	8			unknown	none	no evidence	src/game/minimap/minimap_signs.cpp count_items	minimap_signs minimap_signs_real	
+005CB974	360	8			unknown	none	no evidence	src/game/minimap/minimap_signs.cpp count_items	minimap_signs minimap_signs_real area_items_in_play	
 005CBADC	12	4	returns constant	944	gui	high	class 0079C498: vtable			
 005CBAE8	8			816	gui	high	class 00795A94: vtable			
 005CBAF0	12	4	returns constant	816	gui	high	class 00795A94: vtable			

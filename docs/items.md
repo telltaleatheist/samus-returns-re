@@ -58,6 +58,18 @@ That script stops the game and lets it go on after half a second, by the menus' 
 
 `CPickableSpringBallComponent` (0x791A10) differs as she comes into the level or back to a checkpoint (0x41A930): it isn't there once she has one, and lies at `SpringBallPosition` in the level's section, if that is kept.
 
+## All of them
+
+Seventeen levels have 152 tanks. Two of them are in both levels of the surface, under one section, so there are 150, as the title's percentage counts (0x23D750). The 21 abilities count for nothing.
+
+**Looked at on 2027-01-02**, in the game itself and without a window, from a save with all abilities and the Baby, before Ridley:
+
+- **Each can be taken, and the file reaches 100 percent.** In one go through all levels, with Samus put on each tank and the block before it broken by a call: each has its message, counts once and is known as taken, on the map too. None is there again in its level afterwards, nor in the four levels looked at after a save. The title says 100.0 percent, and ten pictures of the gallery are whole; the last one comes once the tenth was seen ([menus.md](menus.md)).
+- **Each can be reached, at least for the last stretch.** By buttons alone, from ground near it: past blocks of most kinds, the Baby's crystals, fans, blocks to pull and floors of weight blocks, which the Phase Drift holds. That ground was sometimes past the last obstacle but one, so this isn't the whole way from a save station. Seven were in the save, from the whole game's way.
+- **What she gets too early counts already.** A Super Missile or Power Bomb tank before the weapon itself makes the amount negative (0x3AC77C), and the weapon adds that to its own.
+
+Not looked at apart: which tanks lie in heat or in water, and each kind of door on the way.
+
 ## Left out
 
 - Nothing that is known. The pause menu's page for items, to which an ability's message leads, is in [menus.md](menus.md).
@@ -70,4 +82,5 @@ An Aeion ability is chosen as she takes an item, when none is in use (0x308ED4):
 
 - `items`: the item's part, the suit's, the Spring Ball's and that of the sphere against the original's, 46,392 requests: what a file gives, places at the border of each other's box, taking, giving, what is kept and what is reset.
 - `varia_suit_in_play`: heat hurts her; the sphere, the suit, the white picture, where the cutscene ends, her model, the checkpoint; and the heat does nothing. `gravity_suit_in_play`: the sphere, the suit, its cutscene, her model. `landmarks`: how a script puts someone at a landmark, against the original.
+- `area_items_in_play`: the twelve tanks of Area 7, which is one level, one after another: the message, the amount, the count, the map's count, and the gallery's picture of the area whole with the last one. None is there again after another level and after a save. She is put on each, and a block before one is hit by what breaks it, so it says nothing about the way there.
 - `items_in_play`: in the first level, by stick and button: the sphere, the Morph Ball and the passage below, a missile and an energy tank with the HUD, one behind a block, the Charge Beam and `Door004`; back at the checkpoint, and after a save.

@@ -173,5 +173,5 @@ They were won by playing (`play`), one for every half hour: nine in the whole ga
 - A person's hands on a real controller, and how hard it is.
 - One game from the start to the end without a break: each piece begins from the save of the first time and not from the one that the piece before it made.
 - What came after dfec129b, as the attacks that an Omega, a Zeta and Ridley choose anew.
-- A hundred percent, and the corners that this way leaves out.
+- The corners that this way leaves out. Each tank in them was taken, but not on one way through the game: [items.md](items.md), "All of them".
 - Hard Mode and Fusion Mode but for the pieces above.

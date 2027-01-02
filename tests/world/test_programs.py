@@ -74,6 +74,7 @@ program("pulse_over_rooms_in_play", target="pulse_over_rooms_in_play_probe", nee
 program("pulse_and_pause_in_play", target="pulse_and_pause_in_play_probe", needs=["MSR_DUMP"])
 program("beam_burst_in_play", target="beam_burst_in_play_probe", needs=["MSR_DUMP"])
 program("beam_items_in_play", target="beam_items_in_play_probe", needs=["MSR_DUMP"])
+program("area_items_in_play", target="area_items_in_play_probe", needs=["MSR_DUMP"])
 program("ability_statues_in_play", target="ability_statues_in_play_probe", needs=["MSR_DUMP"])
 program("stronger_in_play", target="stronger_in_play_probe", needs=["MSR_DUMP"])
 program("gamma_007_flees", target="gammas_flee_in_play_probe", arguments=["7"], needs=["MSR_DUMP"])
