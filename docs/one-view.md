@@ -14,7 +14,7 @@ The game knows nothing of it: it draws both screens as before, and touches neith
 | an elevator's ride | the map of the world | the upper right corner, on a dark ground of its own; smaller than `ride_size` where the question before the ride would lie under it, and then as small until the ride's end |
 | the program's start, a level that loads | all of it | the middle. No level of ours takes a step to load, so nothing of it is seen |
 
-- **The HUD can be ours:** `[view] new_hud = true` draws the same things in two corners in place of the 3DS's parts: [new-hud.md](new-hud.md).
+- **The HUD is ours by default:** `[view] new_hud = true` draws the same things in two corners in place of the 3DS's parts: [new-hud.md](new-hud.md).
 - **Messages** are on the upper screen in the original too, so nothing is done for them.
 - **The lower screen's own background** would hide the whole view. It isn't seen (`Background`, `BackgroundLogo`; in play by `m_ground_unseen`), and the view is darkened in its place, coming and going in a quarter of a second.
 - **The small map** is a part of its own: [map-view.md](map-view.md).

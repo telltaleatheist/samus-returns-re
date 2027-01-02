@@ -76,11 +76,11 @@ constexpr const char* kViewSection =
     "# true: energy, missiles, Aeion, and the counters of DNA and Metroids are seen while you play. false: they aren't.\n"
     "hud = true\n"
     "# false: these as the 3DS draws them, all in the upper left corner. true: the new ones, drawn by this program; [new_hud] says how they look.\n"
-    "new_hud = false\n"
+    "new_hud = true\n"
     "# true: drawn sharper than on the 3DS, each kind of surface gets a small program of its own on the graphics card, which is much faster. They are made while you play. false: one program draws them all.\n"
     "own_programs = true\n"
     "# true: letters and the signs of buttons in the game's menus and messages are as sharp as your window, in a font that is much like the 3DS's. false: they are the 3DS's own, made larger.\n"
-    "sharp_letters = false\n";
+    "sharp_letters = true\n";
 constexpr const char* kNewHudTable = "new_hud";
 constexpr const char* kNewHudSection =
     "\n"

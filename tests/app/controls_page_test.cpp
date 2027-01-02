@@ -526,9 +526,9 @@ void the_settings(const std::string& folder, const Strings& strings) {
     CHECK(menu.display[1].choose(4).empty() && drawn == std::vector<int>{9} && menu.display[1].current() == 4);
     for (size_t i = 2; i < 5; ++i) {
         const int had = menu.display[i].current();
-        CHECK(had == (i == 4) && !menu.display[i].choose(!had).empty() && menu.display[i].current() == !had);
+        CHECK(had == 1 && !menu.display[i].choose(!had).empty() && menu.display[i].current() == !had);
     }
-    CHECK(text_of(file) == "[game]\ndump = 'C:\\games\\mine.3ds'\nlanguage = 'dutch'\n[view]\nwide = false\nsharp_letters = true\nnew_hud = true\nfull_screen = true\nhud_size = 100\nsharpness = 9  # mine\n[keyboard]\na = ['P']\n");
+    CHECK(text_of(file) == "[game]\ndump = 'C:\\games\\mine.3ds'\nlanguage = 'dutch'\n[view]\nwide = false\nsharp_letters = false\nnew_hud = false\nfull_screen = true\nhud_size = 100\nsharpness = 9  # mine\n[keyboard]\na = ['P']\n");
 
     menu.reset = [&] {
         if (!reset_settings(file)) return false;
@@ -545,7 +545,7 @@ void the_settings(const std::string& folder, const Strings& strings) {
     CHECK(read().view.hud_size == 100);                            // it asks first
     program.tap(SDL_SCANCODE_UP), program.tap(SDL_SCANCODE_RETURN);
     const Settings fresh = read();
-    CHECK(fresh.dump == "C:\\games\\mine.3ds" && fresh.language == 8 && fresh.view.hud_size == ViewSettings{}.hud_size && fresh.view.sharpness == 0 && fresh.view.wide && !fresh.view.new_hud && !fresh.view.full_screen);
+    CHECK(fresh.dump == "C:\\games\\mine.3ds" && fresh.language == 8 && fresh.view.hud_size == ViewSettings{}.hud_size && fresh.view.sharpness == 0 && fresh.view.wide && fresh.view.new_hud && fresh.view.sharp_letters && !fresh.view.full_screen);
     CHECK(program.page->took_new_controls() && program.input.in_use().keys[kA] == Names{"L"});
     program.open_or_close();
     program.page->open();
@@ -553,7 +553,7 @@ void the_settings(const std::string& folder, const Strings& strings) {
     for (const SDL_Scancode each : kAllKeys) program.tap(each);
     program.open_or_close();
     const Settings after = read();
-    CHECK(after.controls.keys[kB] == Names{"Space"} && after.dump == fresh.dump && after.language == 8 && after.view.sharpness == 0 && after.view.wide && !after.view.new_hud && !after.view.sharp_letters);
+    CHECK(after.controls.keys[kB] == Names{"Space"} && after.dump == fresh.dump && after.language == 8 && after.view.sharpness == 0 && after.view.wide && after.view.new_hud && after.view.sharp_letters);
     CHECK(std::filesystem::remove_all(folder + "Backups") > 1);    // the kit's copy of what was there
 }
 

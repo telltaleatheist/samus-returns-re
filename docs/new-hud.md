@@ -1,6 +1,6 @@
 # The new HUD
 
-What Samus has, drawn by us in two corners of the view, and a small map in a third, in place of the 3DS's parts ([one-view.md](one-view.md)). `[view] new_hud = true` in [config.md](config.md) brings it; without that nothing of it runs. It reads the game and changes nothing there.
+What Samus has, drawn by us in two corners of the view, and a small map in a third, in place of the 3DS's parts ([one-view.md](one-view.md)). It is there by default; with `[view] new_hud = false` in [config.md](config.md) nothing of it runs. It reads the game and changes nothing there.
 
 | corner | what | from |
 |---|---|---|

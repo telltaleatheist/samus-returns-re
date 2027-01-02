@@ -44,7 +44,7 @@ fails instead of writing among a player's files.
 | `[view] full_screen` | `false` | `true`: the game fills the whole screen. `false`: it is in a window. Alt + Enter changes it at any moment, and on a Mac Cmd + Ctrl + F and the window's green button too; so does DISPLAY in the setup menu. The way it is left is kept here ([renderer.md](renderer.md), "The whole screen") |
 | `[view] wide` | `true` | with one view: it is as wide as 16 to 9, with a little more of the world at both sides ([wide-view.md](wide-view.md)). `false`: 5 to 3, as on the 3DS |
 | `[view] hud` | `true` | energy, missiles, Aeion, and the counters of DNA and Metroids are seen while you play |
-| `[view] new_hud` | `false` | `false`: these as the 3DS draws them. `true`: the new ones, drawn by this program in two corners ([new-hud.md](new-hud.md)); `hud_size`, `hud_across` and `hud_down` then count for nothing |
+| `[view] new_hud` | `true` | `false`: these as the 3DS draws them. `true`: the new ones, drawn by this program in two corners ([new-hud.md](new-hud.md)); `hud_size`, `hud_across` and `hud_down` then count for nothing |
 | `[view] hud_size` | 75 | how large they are, in percent of their size on the 3DS beside a view as high, 25 to 200 |
 | `[view] hud_across`, `hud_down` | 1, 2 | how far they are from the view's left and upper edges, in percent, 0 to 95 |
 | `[view] menu_size` | 100 | how high a menu is, in percent of the view's height, 25 to 100 |
@@ -56,7 +56,7 @@ fails instead of writing among a player's files.
 | `[view] ride_across`, `ride_down` | 2, 3 | how far that map is from the view's right and upper edges, in percent, 0 to 95 |
 | `[view] sharpness` | 0 | how sharp the game is drawn: so many pixels for each of the 3DS's, across and down, up to 12. 0: as many as the window has room for. That is 4 at most when the game starts, and up to 9 some seconds later if the graphics card has the time; fewer if it is too slow. 1: as on the 3DS, and made larger. 9 fills a 4K screen, and needs a fast card ([renderer.md](renderer.md), "How sharp") |
 | `[view] own_programs` | `true` | `true`: where the game is drawn sharper than on the 3DS, each kind of surface gets a small program of its own on the graphics card, made while you play, and the card needs far less time. `false`: one program draws them all. The pictures are the same but for a single pixel now and then ([renderer.md](renderer.md), "Programs of their own") |
-| `[view] sharp_letters` | `false` | `true`: letters and the signs of buttons in the game's menus and messages are as sharp as your window, in a font that is much like the 3DS's. `false`: they are the 3DS's own, made larger ([texts.md](texts.md), "Sharp letters") |
+| `[view] sharp_letters` | `true` | `true`: letters and the signs of buttons in the game's menus and messages are as sharp as your window, in a font that is much like the 3DS's. `false`: they are the 3DS's own, made larger ([texts.md](texts.md), "Sharp letters") |
 | `[view] ride_ground` | 55 | how much its background hides of the view, in percent, 0 to 100 |
 | `[new_hud] motion` | `true` | parts of the new HUD move ([new-hud.md](new-hud.md), "What moves"). `false`: it stands still, and only the red of a hit comes and goes |
 | `[new_hud] size` | 80 | how large the new HUD is, in percent of its design, 40 to 150 |

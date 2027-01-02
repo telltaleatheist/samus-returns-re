@@ -82,7 +82,7 @@ python3 -m fontTools.subset Jura-Medium.ttf --unicodes="U+0020-A8FF,U+A930-FFFF"
 
 ### Sharp letters
 
-With `[view] sharp_letters = true` ([config.md](config.md)) the letters in menus, messages, lessons and the credits are as sharp as the window. Off is the default, and then nothing of this runs.
+With `[view] sharp_letters = true` ([config.md](config.md)) the letters in menus, messages, lessons and the credits are as sharp as the window. That is the default. With `false` nothing of this runs.
 
 - **Only the picture of the letters is another.** The four fonts share one texture. A finer one with the same layout, n by n pixels for each of its own, is read in its place wherever it is drawn with (`GameWindow::lend_letters`). Where a letter stands, how wide it is, its color, fading, clipping
   and the lines that come letter by letter are the game's as before, and no line breaks elsewhere. Our own pages that write in the game's font get it too.
