@@ -134,18 +134,24 @@ class Original(lands.Original):
             guest.call(NODES[self.kind][3][what], self.node, 2)
             if what == "run":
                 out.append(f"is {uc.reg_read(guest.R[0])}")
-            a = self.gamma
-            out.append("goes " + " ".join(name + " " + ("-" if its is None else " ".join(f"{each:x}" for each in its)) for name, its in now["goes"].items()))
-            out.append(f"its {word(a + 0xD30)} {byte(a + 0xCEC)} {byte(a + 0xCD4)} {word(a + 0xCD0):x} drawn {1 - len(now['random'])}")
+            self.tell()
+        self.tell_node(kind)
+        done = out[:]
+        out.clear()
+        return done
+
+    def tell(self):
+        a = self.gamma
+        out.append("goes " + " ".join(name + " " + ("-" if its is None else " ".join(f"{each:x}" for each in its)) for name, its in now["goes"].items()))
+        out.append(f"its {word(a + 0xD30)} {byte(a + 0xCEC)} {byte(a + 0xCD4)} {word(a + 0xCD0):x} drawn {1 - len(now['random'])}")
+
+    def tell_node(self, kind):
         n = self.node
         if kind == "chase":
             out.append("node " + " ".join(f"{word(n + each):x}" for each in (*range(0x18, 0x34, 4), *range(0x3C, 0x4C, 4))))
         else:
             does = word(n + 0x70) if word(n + 0x70) != 5 else word(word(n + 0x44) + 8) if word(n + 0x44) else 1
             out.append("node " + " ".join(f"{word(n + each):x}" for each in range(0x18, 0x30, 4)) + f" {byte(n + 0x30)} {word(n + 0x34)} {word(n + 0x38)} {does}")
-        done = out[:]
-        out.clear()
-        return done
 
 
 def level(rng):

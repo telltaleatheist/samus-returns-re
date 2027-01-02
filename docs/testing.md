@@ -123,7 +123,7 @@ hook that every test gets makes every test due when it changes.
 ## Did the cases reach every branch?
 
 `tests/world/branches.py` counts, while the original's function runs under Unicorn, how often each instruction with a condition holds and doesn't: branches, and the moves, compares and loads that only a condition lets happen. At the
-end the test fails for each that went one of its ways hardly ever, unless it is named with a reason (`NEVER`). So a comparison that passes has had cases on both sides of each decision. `gamma_state`, `gamma_lands` and `gamma_goes` use it.
+end the test fails for each that went one of its ways hardly ever, unless it is named with a reason (`NEVER`). So a comparison that passes has had cases on both sides of each decision. `gamma_state`, `gamma_lands`, `gamma_goes` and `gamma_chase` use it.
 
 ## Both processors
 

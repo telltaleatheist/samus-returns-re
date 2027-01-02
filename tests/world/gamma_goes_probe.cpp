@@ -1,4 +1,4 @@
-// How a Gamma gets on along the ground, on the requests of tests/world/gamma_goes.py, which has the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
+// How a Gamma gets on along the ground, on the requests of tests/world/gamma_goes.py and gamma_chase.py, which have the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -22,8 +22,10 @@
 #include "game/reflection/class.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_actions.h"
+#include "game/world/ai_attack_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
+#include "game/world/attack.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gamma_ai.h"
@@ -38,7 +40,7 @@ using namespace msr::game;
 namespace {
 
 enum Has { kNavigation, kTarget, kAnimation, kMovement, kCollider, kHerMovement, kHerCollider };
-enum Flag { kClimbing, kTurns, kTurning, kFrozen, kReached, kSees, kHerInAir, kFloorBlocks, kRockBlocks, kAI };
+enum Flag { kClimbing, kTurns, kTurning, kFrozen, kReached, kSees, kHerInAir, kFloorBlocks, kRockBlocks, kAI, kWantsToFlee, kWantsAValve };
 
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 
@@ -51,6 +53,11 @@ struct Words {
 
 struct Moves : CGammaMovement {
     void has(Collider* one) { m_usual = one; }
+    using CGammaMovement::walking_action;
+};
+struct Strike : CAttack {
+    void distances(int32_t, float* of_least, float* of_most) const override { *of_least = least, *of_most = most; }
+    float least = 0, most = 0;
 };
 struct Samus : CSamusMovement {
     void has(Collider* one) { m_usual = one; }
@@ -70,6 +77,7 @@ struct Creature {
 
 uint32_t flags = 0;
 bool is(Flag what) { return flags >> what & 1; }
+std::string plays;                                   // that action
 std::vector<int32_t> drawn;                          // what comes next of random numbers
 const CEntity* she = nullptr;
 
@@ -92,7 +100,7 @@ bool msr::game::action_has(const CEntity& who, const char* tag) { return &who !=
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
 bool msr::game::start_action(const CEntity&, const char* name, uint32_t with, int32_t) { return std::printf("plays %s %u\n", name, with), true; }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
-bool msr::game::plays_action(const CEntity&, const char*) { return false; }
+bool msr::game::plays_action(const CEntity&, const char* name) { return !plays.empty() && plays == name; }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
@@ -114,6 +122,11 @@ int main() {
     node.m_tree = &tree, node.m_runs = true;
     tree.m_animated.push_back(&node);
     animation.m_tree = &tree;
+    CAIAttackComponent& part = *new CAIAttackComponent;
+    Strike &chosen = *new Strike, &under_way = *new Strike;
+    part.entity = &entity;
+    CCharClassGammaMovement& walks = *new CCharClassGammaMovement;
+    StringId* const names[] = {&walks.frozen_relax, &walks.frozen_front, &walks.frozen_back, &walks.frozen_front_begins, &walks.frozen_back_begins, &walks.frozen_front_ends, &walks.frozen_back_ends};
     std::unique_ptr<Creature> now;
     std::unique_ptr<CGammaChaseTargetAction> chase;
     std::unique_ptr<CGammaFleeAction> flees;
@@ -150,6 +163,41 @@ int main() {
             } else if (what == "is") {
                 flees->m_way.x = in.real(), flees->m_way.y = in.real(), flees->m_way.z = in.real();
                 flees->m_climbs = int32_t(in.next()), flees->m_most_climbs = int32_t(in.next());
+            } else if (what == "with") {
+                auto& n = *chase;
+                n.m_least = in.real(), n.m_most = in.real(), n.m_near = in.real(), n.m_stands_before_end = in.real();
+                n.m_keeps_look = in.next(), n.m_goes_anyway = in.next(), n.m_lets_jump_over = in.next(), n.m_does = CChaseTargetAction::Does(in.next());
+                entity.mC0 = in.real();
+                const uint32_t attacks = in.next();
+                chosen.least = in.real(), chosen.most = in.real(), under_way.least = in.real(), under_way.most = in.real();
+                ai.m_chosen = attacks & 1 ? &chosen : nullptr, part.m_attack = attacks & 2 ? &under_way : nullptr;
+                entity.ways[size_t(Way::kAIAttack)] = attacks & 4 ? &part : nullptr;
+            } else if (what == "walks") {
+                const uint32_t has = in.next();
+                flags = in.next();
+                entity.ways[size_t(Way::kAI)] = is(kAI) ? &ai : nullptr, entity.ways[size_t(Way::kAnimation)] = has >> kAnimation & 1 ? &animation : nullptr;
+                ai.m_is_frozen = is(kFrozen);
+                moves.shows = uint8_t(in.next()), moves.how_much = in.real(), moves.way.x = in.real(), moves.look.x = in.real();
+                if (!is(kFrozen) || !is(kAI)) moves.how_much = 0;             // as other enemies, of which ground_steps has the rest
+                const uint32_t empty = in.next(), there = in.next(), playing = in.next();
+                ActionGroup actions(StringId("Default"));
+                auto* const set = new ActionSet(StringId("FullBody"), 8, &actions);
+                actions.sets.add(set->name, set);
+                for (uint32_t i = 0; i < 7; ++i) {
+                    const StringId name(("n" + std::to_string(i)).c_str());
+                    *names[i] = empty >> i & 1 ? StringId("") : name;
+                    if (!(there >> i & 1)) continue;
+                    auto* const one = new Action(1);
+                    one->set = set, one->name = name;
+                    set->actions.add(name, one);
+                }
+                plays = playing < 7 ? "n" + std::to_string(playing) : "";
+                animation.m_actions = &actions, moves.its = &walks;
+                const std::string name = moves.walking_action().name.c_str();
+                animation.m_actions = nullptr;
+                if (name.empty() || (name.size() == 2 && name[0] == 'n')) std::printf("shows '%s' %d\n", name.c_str(), moves.shows);
+                else std::puts("as other enemies");
+                plays.clear();
             } else {
                 const uint32_t has = in.next();
                 const auto there = [has](Has one) { return bool(has >> one & 1); };
@@ -183,7 +231,7 @@ int main() {
                 node.m_playing.m28 = is(kTurning) ? &turns : &others;
                 entity.place = {}, hers.place = {};
                 entity.place.put_at({x, y, 0}), entity.place.take_angles({0, angle, 0}), hers.place.put_at({her_x, her_y, 0});
-                ai.m_is_frozen = is(kFrozen), ai.m_reached = is(kReached), ai.m_sees_target = is(kSees), ai.m_begins_to_thaw = false, ai.m_thaws_on_ground = true;
+                ai.m_is_frozen = is(kFrozen), ai.m_reached = is(kReached), ai.m_sees_target = is(kSees), ai.m_wants_to_flee = is(kWantsToFlee), ai.m_wants_a_valve = is(kWantsAValve), ai.m_begins_to_thaw = false, ai.m_thaws_on_ground = true;
                 ai.m_climb = CGammaAIComponent::Climb::kNothing;
                 level.m_walls.begin()[0].m_collider->m_whose = is(kFloorBlocks) ? Whose::kBlocks : Whose::kLevels, level.m_walls.begin()[2].m_collider->m_whose = is(kRockBlocks) ? Whose::kBlocks : Whose::kLevels;
                 NavigationOrder none;
@@ -193,6 +241,19 @@ int main() {
                 if (what == "run") {
                     const int how = int(its->run(1 / 30.0f));
                     std::printf("is %d\n", how);
+                }
+                if (what == "only") {
+                    const int how = int(chase->CChaseTargetAction::run(1 / 30.0f));
+                    std::printf("is %d\n", how);
+                }
+                if (what == "asks") {
+                    CGammaIsFrozenCondition frozen;
+                    CGammaWantsFleeCondition flee;
+                    CGammaWantsGotoValveCondition valve;
+                    CGammaWantsUnfrozenAction thaws;
+                    frozen.m_entity = flee.m_entity = valve.m_entity = thaws.m_entity = &entity;
+                    std::printf("holds %d %d %d\n", frozen.holds(), flee.holds(), valve.holds());
+                    thaws.begin();
                 }
                 if (what == "ends") its->ends(BehaviorStatus::kRunning);
                 const auto& mode = dynamic_cast<const StandingMode&>(*navigation.mode());

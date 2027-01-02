@@ -98,8 +98,8 @@ void CChaseTargetAction::find_distances(CAIComponent& ai, const CAttack* attack)
     float least = 0, most = 0;
     ai.own()->chase_distances(*m_entity, &least, &most);
     const auto by_class = [&] {
-        m_goes_least = m_least < 0 ? least : m_least;
-        m_goes_most = m_most < 0 ? most : m_most;
+        m_goes_least = m_least >= 0 ? m_least : least;
+        m_goes_most = m_most >= 0 ? m_most : most;
     };
     by_class();
     if (!attack) return;
@@ -125,7 +125,9 @@ bool CChaseTargetAction::jumps_over(const CAIComponent& ai, const CEntity& targe
     const Vector2 there = plane::xy(target.place.place());
     for (uint32_t i = 0; i < ai.m_path.lines(); ++i) {
         const GroundPath::Line line = ai.m_path.line(i);
-        const float up = plane::dot(plane::left_of(plane::minus(line.to, line.from)), plane::over_length(plane::minus(there, line.from)));
+        Vector2 from = plane::minus(there, line.from);
+        if (const float length = canonical(std::sqrt(canonical(plane::dot(from, from)))); length != 0) from = {canonical(from.x * canonical(1.0f / length)), canonical(from.y * canonical(1.0f / length))};
+        const float up = plane::dot(plane::left_of(plane::minus(line.to, line.from)), from);
         if (up > 0 && line.from.x <= canonical(there.x + half) && canonical(there.x - half) <= line.to.x) return true;
     }
     return false;
