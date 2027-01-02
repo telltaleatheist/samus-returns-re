@@ -666,6 +666,8 @@ program("pulse_shows", target="pulse_shows_probe", script="tests/world/pulse_sho
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/branches.py", "tests/world/sounds_noted.py", "tests/world/sounds_noted.h"])
 program("cutscene_waits", target="cutscene_waits_probe", script="tests/world/cutscene_waits.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/branches.py"])
+program("take_scene", target="take_scene_probe", script="tests/world/take_scene.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/branches.py"])
 program("abilities", target="abilities_probe", script="tests/world/abilities.py", needs=["MSR_CODE_BIN"],
         files=[*TANKS_NOTED, "tests/world/branches.py", "tests/harness/original.py", "tests/world/panels_noted.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/sounds_noted.py", "tests/world/sounds_noted.h"])
 program("melee_hits", target="melee_hits_probe", script="tests/world/melee_hits.py", needs=["MSR_CODE_BIN"],

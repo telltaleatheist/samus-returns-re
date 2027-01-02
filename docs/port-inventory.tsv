@@ -1848,7 +1848,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013FF60	40				unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 0013FF88	40				graphics-engine	weak	related code 0.82, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 0013FFB0	4				unknown	none	no evidence			
-0013FFB4	1420	44			world	weak	related code 0.71, strength 2.1: neighbors, callers, shared data	src/game/world/take_scene.cpp Take::end	cutscenes_in_play simple_scenes_in_play scene_sounds_in_play	
+0013FFB4	1420	44			world	weak	related code 0.71, strength 2.1: neighbors, callers, shared data	src/game/world/take_scene.cpp Take::end	cutscenes_in_play simple_scenes_in_play scene_sounds_in_play take_scene	
 00140540	168	12		850	world	high	class 00798EF8: constructor	src/game/world/flying_drops.h FlyingDrop	flying_drops	
 001405E8	72	4		850	world	high	class 00798EF8: vtable			
 00140630	112				world	weak	related code 0.69, strength 1.0: neighbors	src/game/world/scenario_entities.cpp settle	entity_steps entity_steps_real level_real	
@@ -3598,8 +3598,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BA174	116	4			game-sound	weak	related code 0.67, strength 1.3: callers	src/game/sound/voice_settings.cpp set_voice_volume	sound_player music	
 001BA1E8	272	12			game-sound	weak	related code 0.77, strength 1.7: callers	src/game/sound/voice_settings.cpp set_voice_sides	sound_player music	
 001BA2F8	252	8			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::play_again	actions, actions_real	
-001BA3F4	1920	112			unknown	none	no evidence	src/game/world/take_scene.cpp Take::begin	cutscenes_in_play simple_scenes_in_play	
-001BAB74	1572	48		870	world	high	file 870: reads its variable 00799748	src/game/world/take_scene.cpp Take::step	cutscene_takes cutscenes_in_play simple_scenes_in_play scene_sounds_in_play	
+001BA3F4	1920	112			unknown	none	no evidence	src/game/world/take_scene.cpp Take::begin	cutscenes_in_play simple_scenes_in_play take_scene	
+001BAB74	1572	48		870	world	high	file 870: reads its variable 00799748	src/game/world/take_scene.cpp Take::step	cutscene_takes cutscenes_in_play simple_scenes_in_play scene_sounds_in_play take_scene	
 001BB198	136	8			world	weak	related code 0.75, strength 1.3: neighbors			
 001BB220	60				world	weak	related code 0.69, strength 1.0: neighbors	src/game/world/cutscene.cpp weapons_go_on_or_end	queen_inside_in_play	
 001BB25C	332	40			world	weak	related code 0.72, strength 2.9: shared data, neighbors, callees	src/game/world/start_point.cpp nearest_start_point	samus_dies	
@@ -4020,12 +4020,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D7734	152	16			unknown	none	no evidence	src/game/sound/stream_player.cpp fade	music	
 001D77CC	128	4			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::named	actions, actions_real samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
 001D784C	116				graphics-engine	weak	related code 0.77, strength 0.9: callers	src/game/graphics/animation_tree.cpp AnimationTree::belong_to	tree_steps, tree_steps_real, actions, actions_real samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
-001D78C0	656	20			unknown	none	no evidence	src/game/world/take_scene.cpp Take::cast_begins	cutscenes_in_play	
-001D7B50	288				world	weak	related code 0.92, strength 1.5: callers	src/game/world/take_scene.cpp Take::step_other	cutscenes_in_play digger_seen_in_play	
+001D78C0	656	20			unknown	none	no evidence	src/game/world/take_scene.cpp Take::cast_begins	cutscenes_in_play take_scene	
+001D7B50	288				world	weak	related code 0.92, strength 1.5: callers	src/game/world/take_scene.cpp Take::step_other	cutscenes_in_play digger_seen_in_play take_scene	
 001D7C70	624	12			world	weak	related code 1.00, strength 1.5: callers			
-001D7EE0	140				unknown	none	no evidence	src/game/world/take_scene.cpp Take::hand_over	cutscenes_in_play digger_seen_in_play	
+001D7EE0	140				unknown	none	no evidence	src/game/world/take_scene.cpp Take::hand_over	cutscenes_in_play digger_seen_in_play take_scene	
 001D7F6C	220				unknown	none	no evidence	src/game/world/scenario_entities.cpp add	entity_steps entity_steps_real level_real	
-001D8048	88				world	weak	related code 0.88, strength 1.5: callers	src/game/world/take_scene.cpp Take::step	scene_sounds_in_play	
+001D8048	88				world	weak	related code 0.88, strength 1.5: callers	src/game/world/take_scene.cpp Take::step	scene_sounds_in_play take_scene	
 001D80A0	24	4			unknown	none	no evidence	src/game/graphics/scene_layers.cpp leave_out_things	samus_dies	
 001D80B8	108				unknown	none	no evidence	src/game/world/actor_actions.cpp ActionGroup::set_named	actor_files, actor_files_real samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
 001D8124	60				unknown	none	no evidence	src/game/world/entity_lists.h is_a_player	scenario_list scenario_list_real level_real	
@@ -4330,9 +4330,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E9F38	44	4			unknown	none	no evidence			
 001E9F64	344	8			graphics-engine	weak	related code 0.62, strength 1.0: neighbors			
 001EA0BC	3456	48		114	graphics-engine	high	class 00779F28: sets its vtable	src/game/graphics/animation_tree.cpp AnimationTree	animation_trees, animation_trees_real samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
-001EAE3C	356	8			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/world/take_scene.cpp Take::cast_begins	cutscenes_in_play	
-001EAFA0	224	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::pass_frames	cutscenes_in_play digger_seen_in_play simple_scenes_in_play	
-001EB080	880	36			unknown	none	no evidence	src/game/world/take_scene.cpp Take::bind	cutscenes_in_play	
+001EAE3C	356	8			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/world/take_scene.cpp Take::cast_begins	cutscenes_in_play take_scene	
+001EAFA0	224	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::pass_frames	cutscenes_in_play digger_seen_in_play simple_scenes_in_play take_scene	
+001EB080	880	36			unknown	none	no evidence	src/game/world/take_scene.cpp Take::bind	cutscenes_in_play take_scene	
 001EB3F0	188				unknown	none	no evidence	src/game/world/scenario_entities.cpp ScenarioEntities::add_later	entity_store entity_store_real	
 001EB4AC	892	28			samus	weak	related code 0.66, strength 0.9: callers	src/game/world/player_change.cpp find_room_for_samus	player_changes	
 001EB828	44				unknown	none	no evidence	src/game/reflection/class.cpp	bombs guns queen_ai queen_arcs queen_attacks queen_balls queen_strikes samus_aims samus_hangs samus_jumps samus_shoots samus_walks spin_attack	
@@ -4557,7 +4557,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F9C54	492				unknown	none	no evidence			
 001F9E40	284	4			graphics-engine	weak	related code 0.80, strength 2.0: callers, callees	src/game/graphics/animation_tree.cpp AnimationTree::hang_root	animation_trees, animation_trees_real samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
 001F9F5C	968	16			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::name_nodes	animation_trees, animation_trees_real samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
-001FA324	1556	36		870	world	high	file 870: reads its variable 007997F0	src/game/world/take_scene.cpp Take::take_place	cutscenes_in_play scene_ends_in_play	
+001FA324	1556	36		870	world	high	file 870: reads its variable 007997F0	src/game/world/take_scene.cpp Take::take_place	cutscenes_in_play scene_ends_in_play take_scene	
 001FA938	12	4	returns constant	934	world	high	file 934: reads its variable 0079BF74			
 001FA944	80	4			world	weak	related code 0.64, strength 1.0: neighbors	src/game/world/triggered_action.cpp TriggeredAction::carry_out		
 001FA994	60				graphics-engine	weak	related code 0.75, strength 1.5: callers			
@@ -4647,7 +4647,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020291C	276	4			lua	weak	related code 0.69, strength 1.0: neighbors	src/game/world/actor_actions.cpp ActionEvent::read	actor_files, actor_files_real	
 00202A30	12				unknown	none	no evidence	src/game/world/actor_actions.h Span	actor_files, actor_files_real samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
 00202A3C	252				unknown	none	no evidence	src/game/world/actor_actions.h Span	actor_files, actor_files_real	
-00202B38	104	8			unknown	none	no evidence	src/game/world/take_scene.cpp Take::take_place	scene_ends_in_play	
+00202B38	104	8			unknown	none	no evidence	src/game/world/take_scene.cpp Take::take_place	scene_ends_in_play take_scene	
 00202BA0	108	12			world	weak	related code 0.88, strength 1.5: callers	src/game/world/fx_component.cpp CFXComponent::end_struck	fx_component cutscenes_in_play	
 00202C0C	72				unknown	none	no evidence			
 00202C54	100	12			world	weak	related code 1.00, strength 1.5: callers			
@@ -18172,7 +18172,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059BF7C	28	4			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::clear	tree_steps, tree_steps_real	
 0059BF98	292				bosses	weak	related code 0.62, strength 1.0: neighbors	src/game/graphics/animation_nodes.cpp CAnimatedNode::action_ended	actions actions_real samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
 0059C0BC	132	4			bosses	likely	related code 0.87, strength 3.2: callers	src/game/graphics/animation_tree.cpp AnimationTree::control	gamma_lightning gamma_lightning_in_play ridley_fire	
-0059C140	28				unknown	none	no evidence	src/game/world/take_scene.cpp Take::skip	cutscene_skips_in_play	
+0059C140	28				unknown	none	no evidence	src/game/world/take_scene.cpp Take::skip	cutscene_skips_in_play take_scene	
 0059C15C	272				graphics-engine	likely	related code 1.00, strength 3.0: callers, callees, neighbors	src/game/graphics/animation_tree.cpp AnimationTree::step	actions actions_real samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
 0059C26C	16				graphics-engine	likely	related code 0.86, strength 4.8: neighbors, vtable, callees			
 0059C27C	8			893	graphics-engine	high	class 0079A238: vtable	src/game/camera/camera_fx.h CCameraFX::over	camera_shakes	
@@ -18195,9 +18195,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059C7E4	60	8			world	weak	related code 0.69, strength 1.0: neighbors			
 0059C820	4				unknown	none	no evidence			
 0059C824	268	4			unknown	none	no evidence			
-0059C930	368	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::show_actor	simple_scenes_in_play	
+0059C930	368	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::show_actor	simple_scenes_in_play take_scene	
 0059CAA0	32	4			unknown	none	no evidence			
-0059CAC0	520	28			world	weak	related code 0.61, strength 1.1: neighbors, callees, shared data	src/game/world/take_scene.cpp Take::skip	arrival_in_play cutscene_skips_in_play digger_seen_in_play scene_ends_in_play	
+0059CAC0	520	28			world	weak	related code 0.61, strength 1.1: neighbors, callees, shared data	src/game/world/take_scene.cpp Take::skip	arrival_in_play cutscene_skips_in_play digger_seen_in_play scene_ends_in_play take_scene	
 0059CCC8	56	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::counts_as_played	message_window_of_the_dump simple_scenes_in_play	
 0059CD00	84	8			world	weak	related code 0.69, strength 1.0: neighbors			
 0059CD54	64		create	850	world	high	class 00798EF8: create			

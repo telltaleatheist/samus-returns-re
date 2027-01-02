@@ -276,11 +276,12 @@ void Take::step_other(TakeActor& actor, float delta) {
 void Take::take_place(TakeActor& actor) {
     CEntity& other = *actor.m_stands_for.get();
     CAnimationComponent *const plays = animation_of(other), *const actors = animation_of(*actor.m_plays->m_entity);
-    if (!plays || !actors || actor.m_after.empty() || actor.m_joint.empty()) return;
+    if (!plays || actor.m_after.empty() || actor.m_joint.empty()) return;
     Matrix joint = scale_matrix(1, 1, 1), at_end = joint;
     if (!has_action(other, actor.m_after.c_str()) ||
         !plays->joint_in(canonical(static_cast<float>(actor.m_after_frame) * kFrame), plays->find_for_joint(actor.m_after, actor.m_joint), actor.m_joint, &joint, false))
         return;
+    if (!actors) return;
     static const StringId kFullBody(kBody);
     const Action* const action = actors->find_action(kFullBody, actor.m_action, false);
     if (!action) return;                             // FIX (A): the original reads through null
@@ -411,9 +412,12 @@ void Take::show_actor(const String& like, bool seen, bool animates_again) {
         if (!meant && &each != main() && is_meant(each)) meant = &each;
     if (!meant && main() && is_meant(*main())) meant = main();
     if (!meant) return;
-    for (const Way which : {Way::kModelUpdater, Way::kFX})
-        if (CComponent* const part = meant->m_plays->m_entity->way(which)) part->set_visible(seen);
-    if (animates_again) animate_materials_again(*meant->m_plays->m_entity);
+    const CEntity& its = *meant->m_plays->m_entity;
+    if (CModelUpdaterComponent* const model = model_of(its); model && model->m_held) {
+        model->set_visible(seen);
+        if (animates_again) animate_materials_again(its);
+    }
+    if (CComponent* const effects = its.way(Way::kFX)) effects->set_visible(seen);
 }
 
 // Left out: the ear goes to 0, 0, 0 after a take with "cutscenes/cs" in its name (+0x1D4, 0x0017621C), which no take of the cartridge has.
