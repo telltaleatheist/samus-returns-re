@@ -9,7 +9,7 @@ Of a ball in its Spider Boost whoever hits it is hit back: with what, and what b
 Stood in for: the action's tags (0x1ED38C), that she plays "crouch2mb" (0x19E888), that she is asked to become the ball (0x1F2074), the inventory's own work (0x1A9FE0, 0x1C895C, 0x368CD8), her movement's stop and its changes of ground, whether it
 keeps her angles, the turning itself (0x1D7200), what the gun gives up (0x2AB1A0), the start of an action (0x1E1FF8), the materials that get the colors (0x404920), a script's call (0x18406C), whether the mode INGAME is there (0x1A5608) and what her movement does when she dies or lives again. Her
 Reserve Tank of energy (0x382A18) is as tanks_noted.py has it: it fills her up within the hit, so that all that follows in it finds her alive. What a blow of hers keeps off is asked (0x3099DC), and that the blow answers then is only noted
-(0x308D14): `melee_hits` has both. Left out, as in ours: her abilities (0x5A99A4, 0x270C60, 0x2711DC), the ball (0x19E888; and 0x1BECA4, which ours has and nothing here checks),
+(0x308D14): `melee_hits` has both. Not compared here, though ours has it: her abilities (0x5A99A4, 0x270C60, 0x2711DC), the ball (0x19E888; and 0x1BECA4),
 the camera's shaking (0x26EFC0), whoever else is told,
 and of her death the gun's charge (0x2A7CE4), what is shown of it (0x24F68C) and a boss's lists (0x3A3984). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections

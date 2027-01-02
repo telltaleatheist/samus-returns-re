@@ -169,7 +169,7 @@ A counter ([melee.md](melee.md), "A counter against a boss") only makes the crea
 - **Meanwhile** she can fire: each shot but those of kind 2 shakes the camera toward the other, with the effect that the creature's file names (0x2BFEBC). A hit anywhere on it counts, with factors of its own ([alpha.md](alpha.md), "Held after a counter").
 - **She has one ability alone** (0x2BF4B4). The Phase Drift and the Scan Pulse can't be used in any hold. In one that ends her shots (+0x17 of the hold; a thing's never does), she has the Beam Burst, as with a Gamma, or
   by another byte (+0x18) the Lightning Armor, and that one is chosen for her. With the Lightning Armor she can't charge her gun either (0x5A9388). As the hold ends, however it does, all may be used again and the
-  ability that she had chosen before is chosen again (0x2C03F8), unless she has chosen another meanwhile (0x2BE470); and with no Aeion at all each that is on goes off.
+  ability that she had chosen before is chosen again (0x2C03F8), unless she has chosen one meanwhile, used one or turned it off, or all went off, as when she dies ([abilities.md](abilities.md)); and with no Aeion at all each that is on goes off.
 - **It ends early** when she is hurt so that she plays an action for it, or dies (0x38493C, 0x383D14). The AIs are told of the beginning and the end (vtable +0xD8, +0xDC).
 
 - **Room for a Zeta's scene** (0x2BE538): event 88 of the action has both pushed to the middle of its arena, or "OffsetX" past it to where the Zeta looks, in "Time" seconds. Only when the one that leads is a Zeta.

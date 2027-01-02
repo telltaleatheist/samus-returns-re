@@ -5,7 +5,7 @@ among them.
 
 Stood in for: the start of an action (0x1E1FF8), the model's colors (0x5E0E30, 0x5860A4, 0x5863D0) and parts (0x553F20), a part turned on or off (0x17F5A0), an entity that goes
 (0x1D71EC), the blackboard's section (0x1C5428) and what is written there (0x3C68CC), where it was made (0x2C1144), the action's tags (0x1ED38C), who plays (0x1A5654), the colliders
-going out (0x35EF70). What is heard is compared as both ask for it (sounds_noted.py). Left out, as in ours: the map (0x1AE614), and what its effects part
+going out (0x35EF70). What is heard is compared as both ask for it (sounds_noted.py). Not compared here, though ours has it: the map (0x1AE614), and what its effects part
 makes of a hit (0x588DAC, 0x212C44, 0x209B04) and of being told to dissolve (0x266F50), but for the seconds. What every life part does besides is tests/world/life.py's. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os

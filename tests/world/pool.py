@@ -3,7 +3,7 @@
 (0x3A79AC, 0x3A79EC, 0x3A7A94, 0x1732E0, by the entity's own 0x1B9B64), drained and filled (0x3A7340, 0x3A72A4) and stepped (0x3A755C). Compared after each: which scripts are called with what, all that the part keeps, where the pool is, whether its model is there, and what the
 blackboard has, which is the original's own (0x114D0C, 0x1C5428, 0x3A7078, 0x1A0A18).
 
-Stood in for: the scripts (0x18406C), the checkpoint (0x1802E0), and the model's own part of being shown, on and put somewhere (0x17334C, 0x173314, 0x154F18, 0x1733B0). Left out, as in ours: the map (0x16BF5C, 0x509054), what the lower screen's menu is told (0x480BD8, 0x478138). Run by the test ledger
+Stood in for: the scripts (0x18406C), the checkpoint (0x1802E0), and the model's own part of being shown, on and put somewhere (0x17334C, 0x173314, 0x154F18, 0x1733B0). Not compared here, though ours has it: the map (0x16BF5C, 0x509054), what the lower screen's menu is told (0x480BD8, 0x478138). Run by the test ledger
 (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os

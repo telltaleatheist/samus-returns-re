@@ -5,7 +5,7 @@ its trail as the action switches it (0x3061EC). After each step all that the par
 asked for are compared. By the game's own number a blow costs no Aeion by itself; here it has one, so that it shows.
 
 Stood in for: the action's tags (0x1ED38C), whether an action plays (0x19E888, 0x1BECA4) and its start (0x1E1FF8), who plays and that Samus takes the ball's place (0x1A52D8), room
-for her (0x1EB4AC), what a class is (0x1EB828), and that her colliders are as in their file (0x35FFF0). Left out, as in ours: whom the blow hits (0x304934), all of the
+for her (0x1EB4AC), what a class is (0x1EB828), and that her colliders are as in their file (0x35FFF0). Not compared here, though ours has it: whom the blow hits (0x304934), all of the
 abilities, the gun's charge (0x2A7CE4), the Grapple Beam (0x2C8394), and the aim (0x2A181C, 0x29EB7C). That a trail starts anew when it is switched (0x1C5C40) is only seen in the original.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections

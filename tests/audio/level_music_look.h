@@ -54,6 +54,8 @@ bool call_of_level(const std::string& what) {
         choose_level_music(area, setup, number() != 0);
     } else if (what == "hold") {
         hold_level_music(number() != 0);
+    } else if (what == "scenery") {
+        drop_hold_of_surrounding_sounds(), drop_hold_of_level_music();   // as turn_scenery_on of level_loading_steps.cpp has it
     } else if (what == "again") {
         if (!begin_level_music_again()) stop_music(kAllMusic & ~(1u << kLoading), kNorWaiting, 0);   // as sound_there.cpp has it
     } else if (what == "dark") {

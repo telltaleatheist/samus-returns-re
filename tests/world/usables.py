@@ -7,7 +7,7 @@ for the two places that fill up only her ammunition or only her energy (0x3A22EC
 
 Stood in for: what the player has of life and items (0x145114's last call, 0x1C895C, 0x1A9FE0), filling her Aeion (0x3BC410; special_energy compares that), the ship's music, that the game is saved (0x26F074; of a station's under which names), after which the ship's
 original's use is ended by the test as ours does by itself, the player's input (0x145164), the actions (0x1E1FF8, 0x203F64, 0x19E888), scripts (0x20F0F0, 0x18406C), the smart object it belongs to, and the
-blackboard's section (0x1C5428). What is heard is compared as both ask for it (sounds_noted.py). That the gun's charge ends (0x2A7CE4), the camera's file stops (0x1344BC) what the lower screen is told (0x480BD8, 0x470424, 0x49ADC8, and of Reserve Tanks 0x49C9F8, 0x49BAF4, 0x49D358), and an elevator's music and map (0x172CA4, 0x365CF4, 0x508660, 0x50885C, 0x270EA8), which ours leaves out, isn't compared. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+blackboard's section (0x1C5428). What is heard is compared as both ask for it (sounds_noted.py). That the gun's charge ends (0x2A7CE4), the camera's file stops (0x1344BC), what the lower screen is told (0x480BD8, 0x470424, 0x49ADC8, and of Reserve Tanks 0x49C9F8, 0x49BAF4, 0x49D358), and an elevator's music and map (0x172CA4, 0x365CF4, 0x508660, 0x50885C, 0x270EA8) isn't compared here, though ours has it. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path

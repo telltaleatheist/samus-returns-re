@@ -1,5 +1,5 @@
 // The game itself, without a window, with a Gamma Metroid that Samus gets hold of: the first one of Area 2. The test has it open to her as after a blow that she struck back; the missile that begins it comes from the keyboard.
-// Her abilities but one can't be used meanwhile, and the one that she had chosen is chosen again afterwards, also when she dies in the hold.
+// Her abilities but one can't be used meanwhile, and the one that she had chosen is chosen again afterwards. When she dies in the hold it is not: all go off before she is let go (0x383D44, 0x383D6C).
 // The hold has a camera's file of its own around the Gamma, another one by a wall that it can't climb, and she has her camera back after both.
 #include "gamma_in_play.h"
 
@@ -78,7 +78,7 @@ bool holds(uint32_t since, const char* file, const char* picture, bool dies) {
     if (dies && since == 60) {
         life_of(her())->die(true, false);
         std::printf("  now \"%s\", and%s\n", chosen().c_str(), usable().c_str());
-        check(!grab_of(*it.own)->is_in_grab() && chosen() == "ScanningPulse" && usable().size() > 50, "she dies, the hold is over, and the one from before is hers again");
+        check(!grab_of(*it.own)->is_in_grab() && chosen() == has && usable().size() > 50, "she dies, the hold is over, and she keeps the ability that she had in it");
         check(around > 40 && other == 0, std::string("until then the camera went around it by ") + file);
         return true;
     }
@@ -107,7 +107,7 @@ const Part kParts[] = {
         check(file_around(*it.own).empty(), "the camera is hers again");
         return true;
     }},
-    {"she gets hold of it by a wall", 2400, [](uint32_t since) { return gets_hold(since, -5400); }},
+    {"she gets hold of it by a wall", 2400, [](uint32_t since) { return since ? void() : chooses_scan(), gets_hold(since, -5400); }},
     {"the hold by a wall", 400, [](uint32_t since) { return holds(since, kByWall, "gamma_grip_wall", true); }},
 };
 const std::span<const Part> parts = kParts;

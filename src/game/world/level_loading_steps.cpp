@@ -506,6 +506,7 @@ void take_players_out_of_scenario() {
 void reset_player() { reset_players(game_entities(), g_game->m_board); }
 void turn_scenery_on() {
     sub_areas->turn_scenery_on();
+    drop_hold_of_surrounding_sounds(), drop_hold_of_level_music();
     const float black[3] = {0, 0, 0};
     g_game->m_first_fade.fade_in(0.033f, 1.0f, 0.25f, black);
 }

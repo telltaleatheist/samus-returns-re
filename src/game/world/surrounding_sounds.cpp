@@ -99,6 +99,8 @@ void hold_surrounding_sounds(bool held) {
     of.is_held = held;
 }
 
+void drop_hold_of_surrounding_sounds() { g_surrounding_sounds.is_held = false, g_surrounding_sounds.waits = nullptr; }
+
 void begin_surrounding_sound_again() {
     if (const SurroundingSound* const its = g_surrounding_sounds.now) begin(its->m_file, its->m_how);
     else silence(3);

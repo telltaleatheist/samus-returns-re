@@ -115,6 +115,8 @@ void hold_level_music(bool held) {
     of.is_held = held;
 }
 
+void drop_hold_of_level_music() { g_level_music.is_held = false, g_level_music.waits = nullptr; }
+
 void end_music_before(const StringId& area, const StringId& setup) {
     if (g_level_music.is_held) return;
     const MusicOfArea* const its = music_of(area, setup);

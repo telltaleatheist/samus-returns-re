@@ -146,6 +146,10 @@ class Original:
             for each in EFFECTS:
                 guest.put(at := room(4), table)
                 now["effects"][effects, each] = {"at": at, "on": 0, "emits": 0, "scene": 1, "speed": bits(-1)}
+        self.remembers = []                                 # the ability that a hold, and the Queen's inside, go back to
+        for slot, size, at in ((0x184, 0x200, 0xF8), (0x154, 0x500, 0x4DC)) if self.WITH_EFFECTS else ():
+            guest.put(self.entity + slot, each := room(size))
+            self.remembers.append(each + at)
         self.abilities = []
         for its, size, begins, slot in ((PULSE, 0x260, 0x38F9E4, 0x38F61C), (WAVE, 0x140, 0x594918, 0x5948CC)):
             kind, one = room(0x18), room(size)
@@ -171,7 +175,7 @@ class Original:
     def seen(self):
         """What is seen of her and of the ball as her abilities are taken and come back."""
         return ["seen" + "".join(f" {word(effects + 0xA0):x} {now['shells'][model]}" + "".join(
-            f" {its['on']}{its['emits']}{its['scene']} {its['speed']:x}" for its in (now["effects"][effects, each] for each in EFFECTS)) for effects, model in self.looks)] if self.looks else []
+            f" {its['on']}{its['emits']}{its['scene']} {its['speed']:x}" for its in (now["effects"][effects, each] for each in EFFECTS)) for effects, model in self.looks) + "".join(f" {int(word(at) != word(0x7049F8))}" for at in self.remembers)] if self.looks else []
 
     def state(self, one):
         return word(one + 0x3C) if word(one + 0x3C) != 7 else word(word(one + 0x10) + 8)
@@ -180,6 +184,8 @@ class Original:
         sounds_noted.asked.clear()
         now["scripts"].clear()
         part = self.part
+        for at in self.remembers:
+            guest.new_name(at, b"EnergyWave")
         if what == "item":
             amounts[ITEMS[(PULSE, WAVE)[given[0]]].decode()] = bits(given[1])
         elif what == "aeion":
@@ -299,8 +305,9 @@ def main():
             for said in wanted[6:-1]:
                 found[said.split(" ")[1] if said.startswith("script") else said.split(" ")[3]] += 1
             found["refused"] += wanted[0].split(" ")[2] == "1"
+            found["button forgets"] += line[0] == "step" and not {0x200, 0x400} & set(line[7::3]) and wanted[5].endswith(" 0 0")
             before, now["shows"] = states, wanted[3].split(" ")[2] != "0"
-    for each in ("pulse 2", "pulse 3", "pulse 4", "pulse 5", "pulse 6", "wave 4", "wave 6", "refused", "disabled", "weak", "screams", "OnAbilityTypeChanged", "OnAbilitySPBegin",
+    for each in ("pulse 2", "pulse 3", "pulse 4", "pulse 5", "pulse 6", "wave 4", "wave 6", "refused", "button forgets", "disabled", "weak", "screams", "OnAbilityTypeChanged", "OnAbilitySPBegin",
                  "actors/samus/no_energy.wav", "actors/autoad/autoad_deactiv_cannot.wav"):
         if found[each] < 3:
             raise SystemExit(f"hardly any case of {each}: {found}")

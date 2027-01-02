@@ -66,6 +66,7 @@ bool read_level_music(data::Bytes) { return true; }
 void choose_level_music(const StringId&, const StringId&, bool) {}
 bool begin_level_music_again() { return std::printf("again \n"), true; }
 void hold_level_music(bool held) { std::printf(" music %d\n", held); }
+void drop_hold_of_level_music() {}
 void end_music_before(const StringId&, const StringId&) {}
 void fights_boss(const CEntity&) {}
 void fights_nobody() {}
@@ -78,6 +79,7 @@ void forget_surrounding_sounds() {}
 bool read_surrounding_sounds(data::Bytes) { return true; }
 void choose_surrounding_sound(const StringId&, bool) {}
 void hold_surrounding_sounds(bool held) { std::printf("holds sounds %d", held); }   // and then the music
+void drop_hold_of_surrounding_sounds() {}
 void begin_surrounding_sound_again() { std::printf("surroundings again \n"); }
 void end_surrounding_sound(bool at_once) { std::printf("surroundings end %d\n", at_once); }
 void turn_surrounding_sounds(bool on) { std::printf("surroundings on %d\n", on); }

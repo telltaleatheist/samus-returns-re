@@ -41,6 +41,7 @@ Which it should be is found anew (0x5946A4) when she gets or loses the item, and
 - **Held** until `hold_to_complete_deactivating_all`, it turns all off, if she has two or more (0x307A68).
 - **Only the D-pad or the arrow keys choose** in play; no touch of the lower screen does. One that she just took is chosen at once: the script that all levels share asks for it.
 - All go off when she dies or is set up anew (0x3080C0, 0x30771C), and when a script forbids abilities (the game's +0x13CC).
+- A hold and the Queen's inside choose an ability for her and go back to the earlier one afterwards. They don't if in the meantime she chooses one, also the same again (0x305E14, 0x307364), turns one on or off by the button (0x3092A0), or all go off (0x3080C0, also if none was on): each forgets the earlier one.
 
 ## The Scan Pulse
 

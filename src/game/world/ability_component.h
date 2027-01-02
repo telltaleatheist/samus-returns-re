@@ -63,6 +63,7 @@ class CAbilityComponent : public CComponent {
 
     CAbility* ability(const StringId& name) const;                   // null: she can't have it. @ 0x001C84BC
     void choose(CAbility* next, bool tells);                         // null: none. @ 0x00305E14
+    void forget_ability_before();
     void choose_if_there(const StringId& name);                      // @ 0x00306054
     void let_use(const StringId& name, bool may);                    // that one, and that it is chosen. 0x003084C0 and 0x00308480
     void go_back_to(StringId& before);                               // that one is chosen again, if any, and forgotten. Without Aeion all are off. In 0x002C02BC and as the Queen lets her out

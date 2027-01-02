@@ -75,7 +75,7 @@ By its name, and nothing without one of that name:
 
 ## Left out
 
-- 0x145B90 also clears seven numbers of the surroundings (+0x1E4 to +0x1F0), which ours doesn't have.
+- 0x145B90 also drops a hold of the look (+0x1E4, +0x1E8), which ours doesn't have: [left-out.md](left-out.md). A hold of the level's music or of its surrounding sounds is dropped there as in the original.
 - The size of the console's lists: the original stops for ever at a list that it can't make larger. Ours grows them.
 
 **Tests:** `scenery` (made-up files, models and lights through 0x195EA4, 0x1B749C, 0x57E05C, 0x1D4D24, 0x1D4E18, 0x1B9958, 0x1E8F58, 0x581F94, 0x582298 and 0x173608), `scenery_real` (the player's 20 files read to their last byte, with the 20 files of lights, and two of them gone through as the made-up ones),

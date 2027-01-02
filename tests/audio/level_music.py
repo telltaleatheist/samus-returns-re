@@ -5,7 +5,7 @@ from drawn .bmses files a sound is chosen, held, begun again, ended and turned o
 scenes come that begin and end music and long files, or hold and begin again what is the level's (67, 68, 82, 233, 237, 244, 245). After each call everything
 that is kept of it is compared, and all that music.py compares.
 
-The original runs whole: 0x164B60, 0x1646B0, 0x365BCC, 0x365CF4, 0x26DAE0, the part of 0x15E008 that is the music's, 0x1657E0, 0x16477C, 0x1BCEF0, 0x1BCF10, 0x365CA4,
+The original runs whole: 0x164B60, 0x1646B0, 0x365BCC, 0x145B90 (as a level's loading ends), 0x365CF4, 0x26DAE0, the part of 0x15E008 that is the music's, 0x1657E0, 0x16477C, 0x1BCEF0, 0x1BCF10, 0x365CA4,
 0x357854 for those actions (what they are given is told to it: `callbacks` has how that is read), and what music.py runs. Stood in for as in music.py. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
@@ -29,6 +29,8 @@ put("I", STREAM_TABLE + 0x28, callable_at(read))
 
 
 VALUES, ENTRIES, TEXTS, EVENT, CALLBACKS, CUTSCENES = (allocate(size) for size in (0x60, 0x100, 0x200, 0x10, 0x30, 0xC64))
+SUB_AREAS = allocate(0x1C8)                                  # without the switch that has all their scenery at once
+stand_in(0x15C8F8, lambda *_: 0)                              # the picture comes back
 given_now = {}
 
 
@@ -102,6 +104,8 @@ def original(words):
         call(0x1646B0, LEVEL_MUSIC, name_at(rest[0]), name_at(rest[1]), int(rest[2]))
     elif what == "hold":
         call(0x365BCC, LEVEL_MUSIC, 0, get("B", LEVEL_MUSIC + 0x1E6), int(rest[0]))
+    elif what == "scenery":
+        call(0x145B90, SUB_AREAS)
     elif what == "again":
         call(0x365CF4, LEVEL_MUSIC)
     elif what == "dark":
@@ -178,6 +182,8 @@ class Draw(music.Draw):
 
     def of_surroundings(self):
         rng, kind = self.rng, self.rng.random()
+        if kind < 0.12:
+            return "scenery"
         if kind < 0.65:
             return f"sound {rng.choice(SOUNDS + ['w_none'])} {int(rng.random() < 0.2)}"
         if kind < 0.75:
@@ -222,7 +228,9 @@ class Draw(music.Draw):
             return f"dark {area} {setup}"
         if kind < 0.8:
             return f"kind {rng.choice(KINDS)}"
-        if kind < 0.84:
+        if kind < 0.81:
+            return "scenery"
+        if kind < 0.85:
             return "level " + self.level().hex()
         return super().goes_on()
 
@@ -255,7 +263,7 @@ def main():
     tell("limits " + limits.hex())
     lines = [f"file sounds/{name[:-4]}.bcwav {music.drawn(draw.rng, 2, 2, 40012, 400_000).hex()}" for name in music.FILES]
     lines += ["pieces " + draw.pieces().hex(), "level " + draw.level().hex(), "surroundings " + draw.surroundings().hex()]
-    seen = {"chosen": 0, "silent": 0, "waited": 0, "ended in the dark": 0, "sounds changed": 0, "sounds together": 0, "after another": 0, "sounds waited": 0}
+    seen = {"chosen": 0, "silent": 0, "waited": 0, "ended in the dark": 0, "sounds changed": 0, "sounds together": 0, "after another": 0, "sounds waited": 0, "music's holds dropped": 0, "sounds' holds dropped": 0}
     before = None
     for count in range(CALLS):
         line = lines[count] if count < len(lines) else draw.call()
@@ -277,6 +285,9 @@ def main():
             seen["waited"] += now != before[0] and " held 1" in now
         seen["ended in the dark"] += line.startswith("dark") and places != before[1]
         its = rest[0].split()
+        if before and line == "scenery":
+            seen["music's holds dropped"] += " held 1" in before[0]
+            seen["sounds' holds dropped"] += before[2][5] == "1"
         if line.startswith("surroundings"):
             entries = {each.split()[1]: each.split() for each in said if each.startswith("surroundings")}
         if before and line.startswith("sound ") and its[1] != before[2][1]:

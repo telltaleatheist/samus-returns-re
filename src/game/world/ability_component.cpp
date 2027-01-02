@@ -238,19 +238,27 @@ bool CAbilityComponent::has_any_ability() {
 bool CAbilityComponent::choose_ability(const char* name, bool sounds, bool tells) {
     CAbility* const its = ability(StringId(name));
     if (!its || !its->m_can_be_chosen || !its->is_unlocked()) return false;
-    if (its == m_chosen) return true;
+    const bool is_another = its != m_chosen;
     choose(its, tells);
-    if (sounds) call_script("OnAbilityTypeChanged");
+    if (sounds && is_another) call_script("OnAbilityTypeChanged");
     return true;
 }
 
-// Neither a hold nor the Queen's inside goes back afterwards to the one from before it.
+// Neither a hold nor the Queen's inside goes back afterwards to the one from before it. For choosing 0x002BE470 and 0x0033DD6C,
+// for turning on 0x002BFD5C and 0x00341224, for turning off 0x002BFD6C and 0x00341ACC,
+// for turning all off 0x002BF110 and 0x00340928, all alike.
+void CAbilityComponent::forget_ability_before() {
+    if (CGrabComponent* const holds = grab_of(*entity)) holds->m_ability_before = StringId("");
+    if (auto* const ball = dynamic_cast<CMorphBallMovement*>(entity->way(Way::kMorphBallMovement))) ball->m_ability_before = StringId("");
+}
+
+// Also if this one was chosen already.
 void CAbilityComponent::choose(CAbility* next, bool tells) {
-    if ((next && !next->is_unlocked()) || next == m_chosen) return;
+    if (next && !next->is_unlocked()) return;
+    const bool is_another = next != m_chosen;
     m_chosen = next;
-    if (tells) script::call("guicallbacks.OnSelectedAbilityChanged", {entity->name.c_str(), next ? next->m_kind->m_name.c_str() : ""});
-    if (CGrabComponent* const holds = grab_of(*entity)) holds->m_ability_before = StringId("");                                                        // 0x002BE470
-    if (auto* const ball = dynamic_cast<CMorphBallMovement*>(entity->way(Way::kMorphBallMovement))) ball->m_ability_before = StringId("");                      // 0x0033DD6C
+    if (tells && is_another) script::call("guicallbacks.OnSelectedAbilityChanged", {entity->name.c_str(), next ? next->m_kind->m_name.c_str() : ""});
+    forget_ability_before();
 }
 
 void CAbilityComponent::choose_if_there(const StringId& name) {
@@ -282,10 +290,10 @@ void CAbilityComponent::choose_any() {
 
 void CAbilityComponent::turn_all_off(bool in_any_case) {
     const auto are_on = std::ranges::count_if(m_abilities, [](const auto& each) { return each->is_on(); });
-    if (!are_on) return;
     for (const auto& each : m_abilities)
-        if (in_any_case || each->can_be_turned_off()) each->turn_off(are_on <= 1);
+        if (are_on && (in_any_case || each->can_be_turned_off())) each->turn_off(are_on <= 1);
     if (are_on > 1) show_effect({1, 1, 1, 1});
+    forget_ability_before();                                 // also if none was on
 }
 
 void CAbilityComponent::use_aeion(float amount) {
@@ -385,7 +393,7 @@ void CAbilityComponent::release_button() {
     constexpr float kLeast = 0x1.4f8b58p-17f;                // 1e-5
     if (!(CTunableAbilityComponent::s_tunable.hold_to_start_deactivating_all > m_button_seconds) || !m_chosen) return;
     if (m_chosen->is_on()) {
-        if (m_chosen->can_be_turned_off()) m_chosen->turn_off(true);
+        if (m_chosen->can_be_turned_off()) m_chosen->turn_off(true), forget_ability_before();
         else show_refusal(false, true), refuse();
         return;
     }
@@ -393,7 +401,7 @@ void CAbilityComponent::release_button() {
     if (!aeion) return;                                      // FIX (A): the original reads through null
     static const StringId kScanPulse("ScanningPulse");       // which costs all at once, and what is in her Reserve Tank doesn't count for it here
     if ((m_chosen->m_kind->m_name == kScanPulse ? aeion->amount() : aeion_with_tank(*aeion)) < std::max(m_chosen->m_cost, kLeast)) return show_refusal(true, false);
-    if (m_chosen->can_be_turned_on()) m_chosen->turn_on();
+    if (m_chosen->can_be_turned_on()) m_chosen->turn_on(), forget_ability_before();
     else show_refusal(false, false), refuse();
 }
 

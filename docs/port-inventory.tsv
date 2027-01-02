@@ -644,7 +644,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001112F0	20	4			sdk	likely	related code 1.00, strength 2.2: callers, shared data, neighbors			
 00111304	292	36			sdk	weak	related code 0.69, strength 1.0: neighbors			
 00111428	860	104			engine	weak	related code 0.83, strength 2.5: callers, callees	src/game/menus/menu_manager.cpp	menu_manager_start_00111428	
-00111784	1812	60			engine	weak	related code 0.82, strength 1.5: callers	src/game/menus/menu_manager.h MenuManager::MenuManager		
+00111784	1812	60			engine	weak	related code 0.82, strength 1.5: callers	src/game/menus/menu_manager.h MenuManager::MenuManager	menu_manager_new_00111784	
 00111E98	1720	20			unknown	none	no evidence	src/game/menus/menu_manager.h MenuManager::~MenuManager		
 00112550	220	44			unknown	none	no evidence			
 0011262C	956	192			engine	weak	related code 0.91, strength 1.7: callers, neighbors	src/game/file/pack_manager.cpp	file_devices device_requests	
@@ -1935,7 +1935,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001458E4	60	4			unknown	none	no evidence			
 00145920	588	56			world	high	read: goes into a sub-area	src/game/world/sub_area_parts.cpp enter	sub_area_parts	
 00145B6C	36				world	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/world/level_loading_steps.cpp drop_sub_areas		
-00145B90	408	24			world	likely	related code 1.00, strength 3.2: neighbors, callers, callees	src/game/world/level_loading_steps.cpp turn_scenery_on		
+00145B90	408	24			world	likely	related code 1.00, strength 3.2: neighbors, callers, callees	src/game/world/level_loading_steps.cpp turn_scenery_on	level_music	
 00145D28	816	24		28	world	high	file 28: reads its variable 00770B0C	src/game/world/faded_crossing.cpp SubAreas::step_faded	sub_area_parts samus_in_play dark_crossing_in_play	
 00146058	636	16		28	world	high	file 28: between 00145D28 and 001462D4	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 001462D4	44	8		28	world	high	file 28: reads its variable 00705AA0	src/game/world/level_loading_steps.cpp turn_loose_actors_on	title_in_play level_in_play	
@@ -2200,7 +2200,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00157320	80	8			world	weak	related code 0.75, strength 1.5: callers	src/game/world/level_loading_steps.cpp read_level_ways		
 00157370	76				unknown	none	no evidence	src/game/world/scenario_entities.cpp remove	entity_steps entity_steps_real level_real	
 001573BC	1364	16			collision	high	read: reads a level's collision	src/game/world/level_shapes.cpp	collision_spaces	
-00157910	48				world	high	read: reads a level's actors	src/game/world/level_loading_steps.cpp read_level_actors		
+00157910	48				world	high	read: reads a level's actors	src/game/world/level_loading_steps.cpp read_level_actors	level_real scenario_list scenario_list_real	
 00157940	48				world	likely	related code 0.91, strength 3.5: callers, neighbors, callees	src/game/world/level_loading_steps.cpp read_placed_sounds	sounds_in_play	
 00157970	68	8			world	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/world/level_loading_steps.cpp restore_level_things	gamma_004_flees gamma_005_flees gamma_007_flees	
 001579B4	716	12			world	weak	related code 0.70, strength 2.3: callers, neighbors			
@@ -2209,7 +2209,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00158234	740	4			world	weak	related code 0.62, strength 1.3: callers, neighbors	src/game/world/scenario.cpp ~Scenario	scenario_list scenario_list_real level_real	
 00158518	228	4			world	weak	related code 0.80, strength 2.4: callees, callers, neighbors	src/game/world/scenario.cpp ~Scenario	scenario_list scenario_list_real level_real	
 001585FC	24	4			unknown	none	no evidence			
-00158614	1832	52		934	world	high	class 0079BF74: sets its vtable	src/game/world/level_loading_steps.h make_scenario		
+00158614	1832	52		934	world	high	class 0079BF74: sets its vtable	src/game/world/level_loading_steps.h make_scenario	scenario_list scenario_list_real	
 00158D3C	28				unknown	none	no evidence			
 00158D58	20				unknown	none	no evidence			
 00158D6C	32	4		35	graphics-engine	high	file 35: reads its variable 007716DC	src/game/minimap/minimap.cpp look_around	minimap minimap_real	
@@ -2312,7 +2312,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015DDD4	12				world	weak	related code 0.73, strength 1.2: neighbors			
 0015DDE0	552	48		28	world	high	file 28: reads its variable 00705AA4	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0015E008	948	44		28	world	high	file 28: between 0015DDE0 and 0015E3BC	src/game/world/faded_crossing.cpp SubAreas::cross_faded	sub_area_parts samus_in_play dark_crossing_in_play	
-0015E3BC	260	16		28	world	high	file 28: reads its variable 00705A90	src/game/world/level_loading_steps.cpp enter_surroundings		
+0015E3BC	260	16		28	world	high	file 28: reads its variable 00705A90	src/game/world/level_loading_steps.cpp enter_surroundings	sub_area_parts	
 0015E4C0	468	52		28	world	high	file 28: between 0015E3BC and 0015E808	src/game/world/sub_area_parts.cpp SubAreas::cross_smoothly	sub_area_parts samus_in_play	
 0015E694	372	28		28	world	high	file 28: between 0015E3BC and 0015E808	src/game/world/sub_area_files.cpp SubAreas::drop_twins	sub_area_files sub_area_files_real	
 0015E808	2124	20		28	world	high	file 28: reads its variable 00705AA0	src/game/world/loose_actors.cpp gather_loose_actors	scenario_list scenario_list_real	
@@ -2651,7 +2651,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00179C7C	172	4		934	world	high	file 934: between 00178FCC and 00179D28			
 00179D28	328	16		934	world	high	file 934: reads its variable 007608B4	src/game/world/level_shapes.cpp	collision_spaces	
 00179E70	44				world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/level_loading_steps.cpp settle_level_shapes	title_in_play level_in_play	
-00179E9C	160	12			world	weak	related code 0.78, strength 3.4: neighbors, callers	src/game/world/level_loading_steps.cpp light_husk		
+00179E9C	160	12			world	weak	related code 0.78, strength 3.4: neighbors, callers	src/game/world/level_loading_steps.cpp light_husk	light_chosen_husk_00335B40	
 00179F3C	996	176			world	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/world/blocks.cpp block_kind_of	blocks blocks_real	
 0017A320	1080	36			graphics-engine	weak	related code 0.65, strength 1.8: callers	src/game/graphics/flat_pass.cpp clear		
 0017A758	100	4			unknown	none	no evidence	src/game/menus/menu_touch.cpp	menu_scripts	
@@ -4337,7 +4337,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EB4AC	892	28			samus	weak	related code 0.66, strength 0.9: callers	src/game/world/player_change.cpp find_room_for_samus	player_changes	
 001EB828	44				unknown	none	no evidence	src/game/reflection/class.cpp		
 001EB854	292	32			unknown	none	no evidence	src/game/world/blocks.cpp place_of_model	blocks blocks_real	
-001EB978	92				unknown	none	no evidence	src/game/world/samus_movement.h CSamusMovement::hangs_at		
+001EB978	92				unknown	none	no evidence	src/game/world/samus_movement.h CSamusMovement::hangs_at	blocks	
 001EB9D4	36	4			unknown	none	no evidence	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
 001EB9F8	4				unknown	none	no evidence	src/game/world/player_movement.h	triggers	001EB9FC
 001EB9FC	64				unknown	none	no evidence	src/game/world/character_movement.cpp	movements movements_real	
@@ -6123,7 +6123,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00250CA4	8				gui	weak	related code 1.00, strength 1.5: neighbors	src/game/engine/game_modes.cpp		
 00250CAC	1872	76			gui	high	read: the in-game menu	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
 002513FC	844	48			gui	weak	related code 0.66, strength 2.0: neighbors, callees	src/game/engine/mode_steps.cpp IngameMode::step	mode_step_IngameMode_002513FC message_window_of_the_dump simple_scenes_in_play	
-00251748	516	88			unknown	none	no evidence	src/game/engine/game_modes.h IngameMode::enter		
+00251748	516	88			unknown	none	no evidence	src/game/engine/game_modes.h IngameMode::enter	mode_enter_IngameMode_00251748	
 0025194C	676	80			unknown	none	no evidence	src/game/engine/game_modes.h IngameMode::leave		
 00251BF0	48	4			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_is_paused_IngameMode_00251BF0	
 00251C20	100	24			lua	weak	related code 0.88, strength 1.5: callers			
@@ -6375,7 +6375,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002648E0	4		fields	379	enemies	high	class 00783DC8: fields			
 002648E4	16			379	enemies	high	class 00783DC8: vtable			
 002648F4	8			913	graphics-engine	high	class 0079AEA8: vtable			
-002648FC	2268	76		913	graphics-engine	high	file 913: between 002648F4 and 002651D8	src/game/world/fx_component.h CFXComponent::put		
+002648FC	2268	76		913	graphics-engine	high	file 913: between 002648F4 and 002651D8	src/game/world/fx_component.h CFXComponent::put	fx_component	
 002651D8	868	40		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::turned_off	fx_component	
 0026553C	8			913	graphics-engine	high	file 913: between 002651D8 and 00265544			
 00265544	192			913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::set_visible	fx_component	
@@ -6403,7 +6403,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00267704	376	24		913	graphics-engine	high	file 913: between 00267580 and 0026787C			
 0026787C	440	128	fields	913	graphics-engine	high	class 0079AEA8: fields	src/game/world/fx_component.cpp CFXComponent::declare	registrations	
 00267A34	328	8		913	graphics-engine	high	file 913: between 0026787C and 00267B7C			
-00267B7C	5412	200		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.h CFXComponent::happened		
+00267B7C	5412	200		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.h CFXComponent::happened	fx_component	
 002690A0	176	4		913	graphics-engine	high	class 0079AEA8: accessor	src/game/world/fx_component.cpp CFXComponent::set_all_active	fx_component	
 00269150	64	8		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::entered	fx_component	
 00269190	36			913	graphics-engine	high	file 913: between 00269150 and 002691B4			
@@ -6414,7 +6414,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026A470	24			913	graphics-engine	high	class 0079AEA8: vtable			
 0026A488	20			913	graphics-engine	high	file 913: between 0026A470 and 0026A49C	src/game/world/fx_component.h CFXComponent::effect	effect_in_level	
 0026A49C	332	4		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::turned_on	fx_component	
-0026A5E8	4412	224		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.h CFXComponent::call		
+0026A5E8	4412	224		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.h CFXComponent::call	fx_component	
 0026B724	8			913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::put_away	fx_component	0026B72C
 0026B72C	792	24		913	graphics-engine	high	file 913: between 0026B724 and 0026BA44	src/game/world/fx_component.cpp CFXComponent::give_back		
 0026BA44	368	24		913	graphics-engine	high	class 0079AEA8: constructor	src/game/world/fx_component.h CFXComponent	registrations fx_component	
@@ -6523,8 +6523,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00272718	4				unknown	none	no evidence			
 0027271C	584	52			unknown	none	no evidence			
 00272964	80	4			lua	weak	related code 0.88, strength 1.5: callers			
-002729B4	188	20			unknown	none	no evidence	src/game/engine/game_modes.h LoadingMode::step		
-00272A70	140	20			unknown	none	no evidence	src/game/engine/game_modes.h LoadingMode::enter		
+002729B4	188	20			unknown	none	no evidence	src/game/engine/game_modes.h LoadingMode::step	mode_step_LoadingMode_002729B4	
+00272A70	140	20			unknown	none	no evidence	src/game/engine/game_modes.h LoadingMode::enter	mode_enter_LoadingMode_00272A70	
 00272AFC	216	12			unknown	none	no evidence			
 00272BD4	8				unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_is_paused_LoadingMode_00272BD4	
 00272BDC	116	12			unknown	none	no evidence			
@@ -7676,7 +7676,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029ECA8	64		create	138	samus	high	class 0077B694: create	src/game/world/aim_component.cpp CAimComponent::CAimComponent	registrations	
 0029ECE8	96	4		138	samus	high	file 138: between 0029ECA8 and 0029F244	src/game/world/aim_component.cpp CAimComponent::gun_fired	samus_shoots samus_shoots_in_first_level	
 0029ED48	600	32		138	samus	high	file 138: between 0029ECA8 and 0029F244	src/game/world/aim_component.cpp CAimComponent::hear_input	samus_aims samus_aims_in_first_level	
-0029EFA0	196	8		138	samus	high	file 138: between 0029ECA8 and 0029F244	src/game/world/aim_component.h AutoAim		
+0029EFA0	196	8		138	samus	high	file 138: between 0029ECA8 and 0029F244	src/game/world/aim_component.h AutoAim	samus_walks	
 0029F064	72			138	samus	high	file 138: between 0029ECA8 and 0029F244	src/game/world/samus_grapple.cpp CSamusMovement::end_pull	samus_pulls grapple_in_play	0029F0AC
 0029F0AC	140			138	samus	high	file 138: between 0029ECA8 and 0029F244	src/game/world/aim_component.cpp CAimComponent::turn_off	samus_pulls grapple_in_play	
 0029F138	240	36		138	samus	high	file 138: between 0029ECA8 and 0029F244			
@@ -7793,8 +7793,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A6570	124	4			unknown	none	no evidence	src/game/engine/game_modes.cpp	game_step_0010C688	
 002A65EC	568	64			unknown	none	no evidence			
 002A6824	184	52			lua	weak	related code 0.85, strength 1.9: callers			
-002A68DC	916	136			unknown	none	no evidence	src/game/engine/game_modes.h CutsceneMode::step		
-002A6C70	424	84			unknown	none	no evidence	src/game/engine/game_modes.h CutsceneMode::enter		
+002A68DC	916	136			unknown	none	no evidence	src/game/engine/game_modes.h CutsceneMode::step	mode_step_CutsceneMode_002A68DC	
+002A6C70	424	84			unknown	none	no evidence	src/game/engine/game_modes.h CutsceneMode::enter	mode_enter_CutsceneMode_002A6C70	
 002A6E18	292	20			unknown	none	no evidence			
 002A6F3C	8				unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_is_paused_CutsceneMode_002A6F3C	
 002A6F44	1036	104			unknown	none	no evidence			
@@ -7886,7 +7886,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002AE31C	880	72			lua	weak	related code 0.82, strength 1.5: callers			
 002AE68C	1968	72			gui	weak	related code 0.76, strength 2.0: callees, neighbors	src/game/menus/main_menu.cpp	menu_scripts	
 002AEE3C	384	52			unknown	none	no evidence	src/game/menus/main_menu.cpp	menu_scripts	
-002AEFBC	248	12			unknown	none	no evidence	src/game/engine/game_modes.h MainMenuMode::step		
+002AEFBC	248	12			unknown	none	no evidence	src/game/engine/game_modes.h MainMenuMode::step	mode_step_MainMenuMode_002AEFBC	
 002AF0B4	904	132			unknown	none	no evidence	src/game/engine/main_menu_mode.cpp	menu_scripts_of_the_dump	
 002AF43C	280	32			unknown	none	no evidence	src/game/engine/main_menu_mode.cpp	menu_scripts_of_the_dump	
 002AF554	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
@@ -8101,7 +8101,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002BDFD0	364	8		910	enemies	high	file 910: between 002BDF90 and 002BE480	src/game/world/grab_component.cpp CGrabComponent::hold	holds elevator_in_play	
 002BE13C	396	16		910	enemies	high	file 910: between 002BDF90 and 002BE480	src/game/world/grab_component.cpp CGrabComponent::play	holds elevator_in_play	
 002BE2C8	424	16		910	enemies	high	file 910: between 002BDF90 and 002BE480	src/game/world/grab_component.cpp CGrabComponent::place_at	holds elevator_in_play	
-002BE470	16	4		910	enemies	high	file 910: between 002BDF90 and 002BE480	src/game/world/ability_component.cpp CAbilityComponent::choose	holds	
+002BE470	16	4		910	enemies	high	file 910: between 002BDF90 and 002BE480	src/game/world/ability_component.cpp CAbilityComponent::forget_ability_before	holds abilities	
 002BE480	184	104	fields	910	enemies	high	class 0079ACEC: fields	src/game/world/grab_component.cpp CGrabComponent::declare	registrations	
 002BE538	788	28		910	enemies	high	class 0079ACEC: vtable	src/game/world/grab_component.cpp CGrabComponent::happened	holds zeta_attacks_in_play	
 002BE84C	888	20		910	enemies	high	file 910: reads its variable 0079AD24	src/game/world/grab_component.cpp CGrabComponent::follow	holds elevator_in_play	
@@ -8111,11 +8111,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002BEF54	52			910	enemies	high	file 910: between 002BEC74 and 002BEF88	src/game/world/ridley_ai.cpp CRidleyAttackComponent::hurt	ridley_ai ridley_grab_in_play	
 002BEF88	252	4		910	enemies	high	class 0079ACEC: vtable	src/game/world/grab_component.cpp CGrabComponent::left	holds	
 002BF084	140	36		910	enemies	high	file 910: between 002BEF88 and 002BF120			
-002BF110	16	4		910	enemies	high	file 910: between 002BEF88 and 002BF120			
+002BF110	16	4		910	enemies	high	file 910: between 002BEF88 and 002BF120	src/game/world/ability_component.cpp CAbilityComponent::forget_ability_before	abilities	
 002BF120	2524	96		910	enemies	high	file 910: reads its variable 0079AD30	src/game/world/grab_component.cpp CGrabComponent::begin	holds elevator_in_play baby_waits_in_play	
 002BFAFC	608	28		910	enemies	high	file 910: reads its variable 0079ACEC	src/game/world/grab_component.cpp CGrabComponent::collide	holds	
-002BFD5C	16	4		910	enemies	high	file 910: between 002BFAFC and 002C0060			
-002BFD6C	16	4		910	enemies	high	file 910: between 002BFAFC and 002C0060			
+002BFD5C	16	4		910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/ability_component.cpp CAbilityComponent::forget_ability_before	abilities	
+002BFD6C	16	4		910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/ability_component.cpp CAbilityComponent::forget_ability_before	abilities	
 002BFD7C	140	12		910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/grab_component.cpp CGrabComponent::end_ready	alpha_grip	
 002BFE08	180			910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/grab_component.cpp CGrabComponent::died_of		
 002BFEBC	420	16		910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/grab_component.cpp CGrabComponent::shake_by_shot	alpha_grip	
@@ -8386,7 +8386,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D6750	16			689	samus	high	class 0078FA18: vtable			
 002D6760	4			689	samus	high	class 0078FA18: vtable	src/game/combat/guns.h CGrappleBeamGun::declare		
 002D6764	268	4		689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::fire	grapple_beam grapple_in_play	
-002D6870	68			689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.h CGrappleBeamGun::turns		
+002D6870	68			689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.h CGrappleBeamGun::turns	grapple_beam	
 002D68B4	192	8		689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::step_in_use	guns grapple_in_play grapple_beam	
 002D6974	156	4		689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::landed	grapple_beam	
 002D6A10	4			689	samus	high	class 0078F9B8: vtable			
@@ -9315,7 +9315,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00305D34	20	2		128	sdk	high	Thumb code: only the libraries have any			
 00305D48	108	4		128	samus	high	class 0077A658: accessor	src/game/world/ability_component.cpp unlock_ability		
 00305DB4	96	6		128	sdk	high	Thumb code: only the libraries have any			
-00305E14	296	52		128	samus	high	file 128: between 00305D48 and 003060D0	src/game/world/ability_component.h CAbilityComponent::choose		
+00305E14	296	52		128	samus	high	file 128: between 00305D48 and 003060D0	src/game/world/ability_component.h CAbilityComponent::choose	abilities	
 00305F3C	8			128	sdk	high	Thumb code: only the libraries have any			
 00305F44	56	4		128	sdk	high	Thumb code: only the libraries have any			
 00305F7C	60			128	sdk	high	Thumb code: only the libraries have any			
@@ -9367,7 +9367,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00307608	20	2			sdk	high	Thumb code: only the libraries have any			
 0030761C	132	4		128	samus	high	class 0077A658: accessor	src/game/world/ability_component.cpp choose_ability		
 003076A0	124	10		128	sdk	high	Thumb code: only the libraries have any			
-0030771C	108			128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp player_is_reset		00307788
+0030771C	108			128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp player_is_reset	abilities	00307788
 00307788	284	12		128	samus	high	file 128: reads its variable 0070E1C0	src/game/world/ability_component.cpp CAbilityComponent::show_weakness	abilities autoad_in_play	
 003078A4	16	4		128	sdk	high	Thumb code: only the libraries have any			
 003078B4	96	12		128	sdk	high	Thumb code: only the libraries have any			
@@ -10125,7 +10125,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0033D5F4	464	136		725	samus	high	file 725: between 0033D5AC and 0033D7C4	src/game/world/spider_ball.cpp find_oil	spider_ball	
 0033D7C4	1072	20		725	samus	high	file 725: reads its variable 00791458	src/game/world/ball_movement.cpp move_through_level	ball_in_level spider_ball	
 0033DBF4	376	24		725	samus	high	file 725: reads its variable 0079150C	src/game/world/spider_ball.cpp slide_on_oil	spider_ball	
-0033DD6C	20	4		725	samus	high	file 725: between 0033DBF4 and 0033DF50	src/game/world/ability_component.cpp CAbilityComponent::choose	queen_mouth	
+0033DD6C	20	4		725	samus	high	file 725: between 0033DBF4 and 0033DF50	src/game/world/ability_component.cpp CAbilityComponent::forget_ability_before	queen_mouth abilities	
 0033DD80	464	136		725	samus	high	file 725: between 0033DBF4 and 0033DF50	src/game/world/spider_ball.cpp find_oil	spider_ball	
 0033DF50	1828	1064	fields	725	samus	high	class 00791458: fields	src/game/world/ball_movement.cpp declare	registrations spider_ball	
 0033E674	444	12		725	samus	high	file 725: between 0033DF50 and 0033F3E0	src/game/world/ball_movement.cpp ask_to_go	ball_rolls spider_ball	
@@ -10146,7 +10146,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034034C	300	28		725	samus	high	file 725: reads its variable 0074D568	src/game/world/spider_ball_look.cpp splash_oil	spider_ball	
 00340478	496	120		725	samus	high	file 725: between 0034034C and 00340BDC	src/game/world/ball_movement.cpp air_changed	samus_heard_in_play ball_rolls spider_ball moves_in_water	
 00340668	704	8		725	samus	high	file 725: between 0034034C and 00340BDC	src/game/world/spider_ball.cpp goes_on_to	spider_ball	
-00340928	20	4		725	samus	high	file 725: between 0034034C and 00340BDC			
+00340928	20	4		725	samus	high	file 725: between 0034034C and 00340BDC	src/game/world/ability_component.cpp CAbilityComponent::forget_ability_before	abilities	
 0034093C	672	24		725	samus	high	file 725: between 0034034C and 00340BDC	src/game/world/ball_movement.cpp CMorphBallMovement::thrown	ball_rolls ball_in_level ball_in_play spider_ball	
 00340BDC	8		create	725	samus	high	class 007914C8: create	src/game/tunables/samus_tunables.h CTunableMorphBallMovement		
 00340BE4	984	240	fields	725	samus	high	class 007914C8: fields	src/game/tunables/samus_tunables.cpp CTunableMorphBallMovement::declare	registrations	
@@ -10154,13 +10154,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00340FCC	4			725	samus	high	class 007914C8: vtable			
 00340FD0	32			725	samus	high	file 725: between 00340FCC and 00341238	src/game/world/ball_movement.cpp CMorphBallMovement::ground_changed	moves_in_water spider_ball	
 00340FF0	564	4		725	samus	high	file 725: between 00340FCC and 00341238	src/game/world/spider_ball.cpp ride_along	spider_ball	
-00341224	20	4		725	samus	high	file 725: between 00340FCC and 00341238			
+00341224	20	4		725	samus	high	file 725: between 00340FCC and 00341238	src/game/world/ability_component.cpp CAbilityComponent::forget_ability_before	abilities	
 00341238	376	4		725	samus	high	file 725: reads its variable 007914E8	src/game/world/spider_ball.cpp hold	spider_ball	
 003413B0	172	8		725	samus	high	file 725: between 00341238 and 00341EC8			
 0034145C	268			725	samus	high	file 725: between 00341238 and 00341EC8	src/game/world/spider_boost.cpp make_room	spider_ball	
 00341568	284			725	samus	high	file 725: between 00341238 and 00341EC8	src/game/world/spider_ball.cpp push_out_of_corner	spider_ball	
 00341684	1096	28		725	samus	high	file 725: between 00341238 and 00341EC8	src/game/world/spider_boost.cpp stop_flight	spider_ball spider_boost_in_play	
-00341ACC	20	4		725	samus	high	file 725: between 00341238 and 00341EC8			
+00341ACC	20	4		725	samus	high	file 725: between 00341238 and 00341EC8	src/game/world/ability_component.cpp CAbilityComponent::forget_ability_before	abilities	
 00341AE0	952	36		725	samus	high	file 725: between 00341238 and 00341EC8	src/game/world/ball_movement.cpp done	ball_in_level spider_ball	
 00341E98	40			725	samus	high	file 725: between 00341238 and 00341EC8	src/game/world/spider_ball.cpp flattest	ball_in_level spider_ball	
 00341EC0	8			725	samus	high	file 725: between 00341238 and 00341EC8			
@@ -11770,7 +11770,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A880C	108	8		921	graphics-engine	high	class 0079B45C: accessor	src/game/world/model_component.cpp CModelUpdaterComponent::set_place_offset	model_component model_component_real	
 003A8878	60	4		921	graphics-engine	high	class 0079B45C: vtable	src/game/world/model_component.cpp CModelUpdaterComponent::call	model_component model_component_real	
 003A88B4	704	40		921	graphics-engine	high	file 921: between 003A8878 and 003A8B74			
-003A8B74	1980	56		921	graphics-engine	high	class 0079B45C: vtable	src/game/world/model_component.h CModelUpdaterComponent::happened		
+003A8B74	1980	56		921	graphics-engine	high	class 0079B45C: vtable	src/game/world/model_component.h CModelUpdaterComponent::happened	callbacks	
 003A9330	260	4		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48	src/game/world/model_component.cpp TextureFolders	model_component model_component_real	
 003A9434	428	56		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48	src/game/world/model_component.cpp TextureFolders	model_component model_component_real	
 003A95E0	276	12		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48	src/game/world/texture_folders.h TextureFolders	samus_model model_component	
@@ -12418,20 +12418,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003CB7B0	76	8		751	world	high	class 007923CC: vtable	src/game/world/tutorial_component.h ~CTutorialAimingComponent	tutorials	
 003CB7FC	164	8			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotGrowth::size	shot_pictures beams_in_play	
 003CB8A0	4			131	samus	high	class 0077B060: vtable			
-003CB8A4	180	28		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::end_active		
-003CB958	600	40		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::step_active		
+003CB8A4	180	28		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::end_active	phase_drift	
+003CB958	600	40		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::step_active	phase_drift	
 003CBBB0	112	8	create	131	samus	high	class 0077B060: create			
 003CBC20	4			131	samus	high	class 0077B060: vtable			
-003CBC24	84	24		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::begin_active		
-003CBC78	40			131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::begin_unavailable		
-003CBCA0	344	8		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::prepare		
+003CBC24	84	24		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::begin_active	phase_drift	
+003CBC78	40			131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::begin_unavailable	phase_drift	
+003CBCA0	344	8		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::prepare	phase_drift	
 003CBDF8	4		fields	131	samus	high	class 0077B060: fields			
-003CBDFC	20	4		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::renew		
+003CBDFC	20	4		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::renew	phase_drift	
 003CBE10	8		create	131	samus	high	class 0077B0F4: create	src/game/tunables/samus_tunables.h CTunableAbilityPhaseDisplacement		
 003CBE18	1396	416	fields	131	samus	high	class 0077B0F4: fields	src/game/tunables/samus_tunables.cpp CTunableAbilityPhaseDisplacement::declare	registrations	
 003CC38C	16			131	samus	high	class 0077B0F4: vtable			
 003CC39C	4			131	samus	high	class 0077B0F4: vtable			
-003CC3A0	100	4		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::step		
+003CC3A0	100	4		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::step	phase_drift	
 003CC404	4			131	samus	high	class 0077B060: vtable			
 003CC408	16			131	samus	high	class 0077B060: vtable			
 003CC418	328	16		131	samus	high	class 0077B060: vtable			
@@ -13265,10 +13265,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004031EC	100	8		723	graphics-engine	high	class 00791340: constructor	src/game/world/samus_model.h CMultiModelUpdaterComponent	samus_model	
 00403250	16			723	graphics-engine	high	class 00791340: vtable	src/game/world/samus_model.cpp ~CMultiModelUpdaterComponent	samus_model	
 00403260	532	8		723	graphics-engine	high	class 00791340: vtable	src/game/world/samus_model.cpp ~CMultiModelUpdaterComponent	samus_model	
-00403474	184	12			samus	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/phase_drift.h CPhaseDisplacementComponent::go_on		
+00403474	184	12			samus	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/phase_drift.h CPhaseDisplacementComponent::go_on	phase_drift	
 0040352C	160	16	create	134	samus	high	class 0077B344: create	src/game/world/phase_drift.h CPhaseDisplacementComponent		
 004035CC	1864	196		134	samus	high	file 134: between 0040352C and 00403D14			
-00403D14	64	16		134	samus	high	class 0077B344: vtable	src/game/world/phase_drift.h CPhaseDisplacementComponent::mode_changed		
+00403D14	64	16		134	samus	high	class 0077B344: vtable	src/game/world/phase_drift.h CPhaseDisplacementComponent::mode_changed	phase_drift	
 00403D54	96	64	fields	134	samus	high	class 0077B344: fields	src/game/world/phase_drift.h CPhaseDisplacementComponent::declare		
 00403DB4	96	12		134	samus	high	file 134: between 00403D54 and 00403E9C	src/game/world/phase_drift.cpp	phase_drift	
 00403E14	136	20		134	samus	high	file 134: between 00403D54 and 00403E9C	src/game/world/phase_drift.cpp	phase_drift	
@@ -14939,7 +14939,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044C8F0	696	16			gui	weak	related code 0.82, strength 2.3: neighbors, callers, shared data	src/game/text/fonts.cpp	font_requests	
 0044CBA8	136	36			gui	likely	related code 1.00, strength 2.5: vtable			
 0044CC30	24	4			gui	likely	related code 1.00, strength 2.7: vtable, neighbors			
-0044CC48	964	20			gui	likely	related code 1.00, strength 16.7: callees, vtable, callers	src/game/menus/ingame_menu.h CIngameMenu::step_hud		
+0044CC48	964	20			gui	likely	related code 1.00, strength 16.7: callees, vtable, callers	src/game/menus/ingame_menu.h CIngameMenu::step_hud	hud_of_the_dump	
 0044D00C	180	4			gui	likely	related code 1.00, strength 3.1: vtable, callees, neighbors	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 0044D0C0	1268	32			gui	likely	related code 1.00, strength 2.2: callers, neighbors, callees			
 0044D5B4	2212	88			gui	likely	related code 1.00, strength 5.0: vtable, shared data, neighbors	src/game/menus/ingame_menu_pause.cpp CIngameMenu::enter_restart_at_save	pause_menu_of_the_dump pause_in_play	
@@ -15004,7 +15004,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00455BE8	144	20		815	gui	high	file 815: reads its variable 00755564			
 00455C78	1916	52		815	gui	high	file 815: between 00455BE8 and 0045648C			
 004563F4	152	4		815	gui	high	file 815: between 00455BE8 and 0045648C			
-0045648C	81608	8860		815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu.h CIngameMenu::on_start		
+0045648C	81608	8860		815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu.h CIngameMenu::on_start	message_window_of_the_dump ride_state_of_the_dump	
 0046A354	1856	108		815	gui	high	file 815: reads its variable 0079530C	src/game/menus/ingame_menu_ride.cpp enter_ride	ride_state_of_the_dump elevator_in_play	
 0046AA94	196	24		815	gui	high	file 815: between 0046A354 and 0046B470	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::shake_abilities	hud_of_the_dump autoad_in_play	
 0046AB58	2328	96		815	gui	high	file 815: between 0046A354 and 0046B470	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
@@ -15358,7 +15358,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049E4D0	224	16		815	gui	high	file 815: reads its variable 007951B8	src/game/menus/ingame_menu_pause.cpp CIngameMenu::leave_pause	pause_menu_of_the_dump pause_in_play	
 0049E5B0	128			815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu_input.cpp	ingame_menu_of_the_dump	
 0049E630	220	4		815	gui	high	file 815: between 0049E5B0 and 0049E70C	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
-0049E70C	1856	80		815	gui	high	file 815: reads its variable 007556A4	src/game/menus/ingame_menu.h CIngameMenu::enter_hud		
+0049E70C	1856	80		815	gui	high	file 815: reads its variable 007556A4	src/game/menus/ingame_menu.h CIngameMenu::enter_hud	hud_of_the_dump	
 0049EE4C	60	8		815	gui	high	file 815: between 0049E70C and 0049EF60	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 0049EE88	216	28		815	gui	high	file 815: between 0049E70C and 0049EF60	src/game/menus/ingame_menu_question.cpp CIngameMenu::leave_sure_to_leave	pause_menu_of_the_dump pause_in_play	
 0049EF60	3384	84		815	gui	high	file 815: reads its variable 007951CC	src/game/menus/ingame_menu_pause.cpp CIngameMenu::enter_pause	pause_menu_of_the_dump pause_in_play status_page_of_the_dump world_map_page_of_the_dump	
@@ -16082,7 +16082,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F6DB4	56			945	gui	high	file 945: between 004F6D60 and 004F6EE4			
 004F6DEC	236	4		945	gui	high	file 945: between 004F6D60 and 004F6EE4			
 004F6ED8	12			945	gui	high	file 945: between 004F6D60 and 004F6EE4	src/game/world/ability_component.cpp see_whether_allowed	abilities	
-004F6EE4	2336	360		945	gui	high	class 0079C574: vtable	src/game/menus/hud.h CHUD::call		
+004F6EE4	2336	360		945	gui	high	class 0079C574: vtable	src/game/menus/hud.h CHUD::call	hud_of_the_dump weapon_buttons_of_the_dump	
 004F7804	840	140		945	gui	high	file 945: reads its variable 0079C63C	src/game/menus/hud.cpp CHUD::show_hit	hud_of_the_dump hit_seen_in_play	
 004F7B4C	380	68		945	gui	high	file 945: between 004F7804 and 004F7CC8	src/game/menus/hud.cpp CHUD::show_dna	hud_of_the_dump seal_in_play	
 004F7CC8	4		fields	945	gui	high	class 0079C574: fields	src/game/menus/hud.h CHUD		
@@ -16106,15 +16106,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F9A28	40			945	gui	high	file 945: between 004F9744 and 004FA3D0	src/game/menus/hud.cpp on_start	weapon_buttons_of_the_dump	
 004F9A50	20			945	gui	high	file 945: between 004F9744 and 004FA3D0	src/game/menus/hud.cpp CHUD::on_start	hud_of_the_dump, drops_in_play	
 004F9A64	2104	56		945	gui	high	file 945: between 004F9744 and 004FA3D0	src/game/menus/hud.cpp CHUD::show_ammo	hud_of_the_dump, drops_in_play	
-004FA29C	308	36		945	gui	high	file 945: between 004F9744 and 004FA3D0	src/game/menus/hud.h CHUD::hear_of_item		
+004FA29C	308	36		945	gui	high	file 945: between 004F9744 and 004FA3D0	src/game/menus/hud.h CHUD::hear_of_item	hud_of_the_dump weapon_buttons_of_the_dump	
 004FA3D0	1080	44		945	gui	high	file 945: reads its variable 0079C600	src/game/menus/hud.cpp step_ability_signs	pulse_in_first_level	
 004FA808	2388	204		945	gui	high	file 945: between 004FA3D0 and 004FB1E8	src/game/menus/hud.cpp find_ability_signs	pulse_in_first_level	
 004FB15C	140	20		945	gui	high	file 945: between 004FA3D0 and 004FB1E8	src/game/menus/hud.cpp CHUD::show_aeion	hud_of_the_dump, drops_in_play	
 004FB1E8	5268	32		945	gui	high	class 0079C574: vtable	src/game/menus/hud.h CHUD::on_start		
 004FC67C	180	4		945	gui	high	file 945: between 004FB1E8 and 004FC7AC	src/game/menus/hud.cpp CHUD::choose_harm	hud_of_the_dump	
 004FC730	124	4		945	gui	high	file 945: between 004FB1E8 and 004FC7AC	src/game/menus/hud.cpp stop_cancel_hum	message_window_of_the_dump reserve_tanks_of_the_dump phase_drift_in_play	
-004FC7AC	232	12		945	gui	high	class 0079C574: vtable	src/game/menus/hud.h CHUD::step		
-004FC894	2992	248		945	gui	high	class 0079C574: vtable	src/game/menus/hud.h CHUD::on_entered		
+004FC7AC	232	12		945	gui	high	class 0079C574: vtable	src/game/menus/hud.h CHUD::step	hud_of_the_dump	
+004FC894	2992	248		945	gui	high	class 0079C574: vtable	src/game/menus/hud.h CHUD::on_entered	hud_of_the_dump	
 004FD444	576	48		945	gui	high	class 0079C574: constructor			
 004FD684	16			945	gui	high	class 0079C574: vtable			
 004FD694	1176	16		945	gui	high	class 0079C574: vtable	src/game/menus/hud.h CHUD::~CHUD		
@@ -19359,7 +19359,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BFB60	12	4	returns constant	536	bosses	high	class 00789B30: vtable			
 005BFB6C	12	4	returns constant	751	world	high	class 007923CC: vtable	src/game/world/tutorial_component.h CTutorialAimingComponent::get_class	tutorials scripts_in_play	
 005BFB78	76	12		131	samus	high	class 0077B060: vtable	src/game/world/phase_drift.h CAbilityPhaseDisplacement::color		
-005BFBC4	412	52		131	samus	high	file 131: between 005BFB78 and 005BFD60	src/game/world/phase_drift.h CAbilityPhaseDisplacement::price_now		
+005BFBC4	412	52		131	samus	high	file 131: between 005BFB78 and 005BFD60	src/game/world/phase_drift.h CAbilityPhaseDisplacement::price_now	phase_drift	
 005BFD60	12	4	returns constant	131	samus	high	class 0077B0F4: vtable			
 005BFD6C	12	4	returns constant	131	samus	high	class 0077B060: vtable			
 005BFD78	104			304	bosses	high	class 00781190: vtable	src/game/world/aerial_ramming.cpp CAlphaAerialRammingAttack::may_be_chosen	alpha_ram layers_in_play layers_in_play_other	
@@ -21177,7 +21177,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E9D30	460	56	initializer	80	unknown	none	no evidence			
 005E9EFC	228	24	initializer	974	graphics-engine	high	initializer of file 974			
 005E9FE0	612	112	initializer	20	graphics-engine	high	initializer of file 20			
-005EA244	648	128	initializer	839	engine	high	initializer of file 839	src/game/world/entity_for_scripts.cpp s_class		
+005EA244	648	128	initializer	839	engine	high	initializer of file 839	src/game/world/entity_for_scripts.cpp s_class	registrations	
 005EA4CC	496	68	initializer	1113	unknown	none	no evidence			
 005EA6BC	240	24	initializer	1128	unknown	none	no evidence			
 005EA7AC	576	96	initializer	263	enemies	high	initializer of file 263	src/game/behavior/behaviors.cpp s_class		
@@ -21188,7 +21188,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005EAE04	348	60	initializer	294	enemies	high	initializer of file 294	src/game/behavior/composites.cpp s_class		
 005EAF60	228	24	initializer	1054	graphics-engine	high	initializer of file 1054			
 005EB044	412	32	initializer	1023	graphics-engine	high	initializer of file 1023			
-005EB1E0	568	88	initializer	950	gui	high	initializer of file 950	src/game/menus/sprite.cpp s_class		
+005EB1E0	568	88	initializer	950	gui	high	initializer of file 950	src/game/menus/sprite.cpp s_class	registrations	
 005EB418	148	28	initializer	18	engine	high	initializer of file 18			
 005EB4AC	432	44	initializer	75	unknown	none	no evidence			
 005EB65C	268	48	initializer	958	sdk	high	same code as A Link Between Worlds 005936CC			
@@ -21196,7 +21196,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005EB84C	632	128	initializer	902	enemies	high	initializer of file 902	src/game/world/ai_states.cpp s_class		
 005EBAC4	576	96	initializer	127	samus	high	initializer of file 127			
 005EBD04	496	68	initializer	827	unknown	none	no evidence			
-005EBEF4	624	120	initializer	686	samus	high	initializer of file 686	src/game/combat/guns.cpp s_class		
+005EBEF4	624	120	initializer	686	samus	high	initializer of file 686	src/game/combat/guns.cpp s_class	registrations	
 005EC164	244	28	initializer	957	unknown	none	no evidence			
 005EC258	240	24	initializer	1127	unknown	none	no evidence			
 005EC348	796	188	initializer	687	samus	high	class 0078F8A0: sets its vtable			
@@ -21218,7 +21218,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005ED9A4	496	68	initializer	1129	unknown	none	no evidence			
 005EDB94	500	72	initializer	848	unknown	none	no evidence			
 005EDD88	324	60	initializer	837	world	high	initializer of file 837			
-005EDECC	96	32	initializer	862	engine	high	initializer of file 862	src/game/tunables/tunable.cpp s_class		
+005EDECC	96	32	initializer	862	engine	high	initializer of file 862	src/game/tunables/tunable.cpp s_class	registrations	
 005EDF2C	96	24	initializer	1134	sdk	high	initializer of file 1134			
 005EDF8C	92	16	initializer	962	sdk	high	initializer of file 962			
 005EDFE8	492	64	initializer	874	unknown	none	no evidence			
@@ -21226,7 +21226,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005EE2B8	40	12	initializer	1139	sdk	high	same code as A Link Between Worlds 0059A414			
 005EE2E0	552	100	initializer	111	graphics-engine	likely	initializer of file 111			
 005EE508	620	104	initializer	234	enemies	high	initializer of file 234	src/game/behavior/base_condition.cpp s_class		
-005EE774	576	96	initializer	893	graphics-engine	high	initializer of file 893	src/game/camera/camera_fx.cpp s_class		
+005EE774	576	96	initializer	893	graphics-engine	high	initializer of file 893	src/game/camera/camera_fx.cpp s_class	registrations	
 005EE9B4	320	56	initializer	833	collision	high	initializer of file 833			
 005EEAF4	676	144	initializer	870	world	high	class 00799788: sets its vtable			
 005EED98	20	4	initializer	861	engine	likely	initializer of file 861			
@@ -21259,8 +21259,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005F0CF4	244	28	initializer	1092	unknown	none	no evidence			
 005F0DE8	360	72	initializer	115	graphics-engine	high	initializer of file 115			
 005F0F50	228	24	initializer	973	graphics-engine	high	initializer of file 973			
-005F1034	580	100	initializer	938	engine	high	initializer of file 938	src/game/world/actor_class.cpp s_class		
-005F1278	580	100	initializer	881	engine	high	initializer of file 881	src/game/world/component.cpp s_class		
+005F1034	580	100	initializer	938	engine	high	initializer of file 938	src/game/world/actor_class.cpp s_class	registrations	
+005F1278	580	100	initializer	881	engine	high	initializer of file 881	src/game/world/component.cpp s_class	registrations	
 005F14BC	348	60	initializer	235	enemies	high	initializer of file 235	src/game/behavior/composites.cpp s_class		
 005F1618	348	60	initializer	292	enemies	high	initializer of file 292	src/game/behavior/composites.cpp s_class		
 005F1774	20	4	initializer	2	engine	likely	initializer of file 2			
@@ -21289,7 +21289,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005F346C	96	16	initializer	961	sdk	high	same code as A Link Between Worlds 005A39C8			
 005F34CC	348	60	initializer	232	enemies	high	initializer of file 232	src/game/behavior/behaviors.cpp s_class		
 005F3628	244	28	initializer	865	engine	high	initializer of file 865			
-005F371C	628	124	initializer	890	graphics-engine	high	initializer of file 890	src/game/camera/camera_controller.cpp s_class		
+005F371C	628	124	initializer	890	graphics-engine	high	initializer of file 890	src/game/camera/camera_controller.cpp s_class	registrations	
 005F3990	244	28	initializer	1071	unknown	none	no evidence			
 005F3A84	500	72	initializer	40	unknown	none	no evidence			
 005F3C78	244	28	initializer	1175	graphics-engine	high	initializer of file 1175			
@@ -21297,15 +21297,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005F3FB4	348	60	initializer	192	enemies	high	initializer of file 192	src/game/behavior/behaviors.h CGotoAction		
 005F4110	892	236	initializer	692	samus	high	class 0078FCAC: sets its vtable			
 005F448C	632	128	initializer	203	enemies	high	initializer of file 203	src/game/behavior/behaviors.cpp s_class		
-005F4704	14564	5396	initializer	815	gui	high	initializer of file 815	src/game/menus/ingame_menu.cpp s_class		
+005F4704	14564	5396	initializer	815	gui	high	initializer of file 815	src/game/menus/ingame_menu.cpp s_class	registrations	
 005F7FE8	696	148	initializer	929	gui	likely	initializer of file 929			
-005F82A0	632	128	initializer	266	samus	high	initializer of file 266	src/game/behavior/boss_behaviors.h CIsGrappled		
+005F82A0	632	128	initializer	266	samus	high	initializer of file 266	src/game/behavior/boss_behaviors.h CIsGrappled	registrations	
 005F8518	496	68	initializer	867	unknown	none	no evidence			
 005F8708	496	68	initializer	1088	unknown	none	no evidence			
 005F88F8	748	164	initializer	694	samus	high	class 0078FE3C: sets its vtable			
 005F8BE4	20	4	initializer	12	engine	likely	initializer of file 12			
-005F8BF8	864	264	initializer	851	samus	high	initializer of file 851	src/game/world/player_info.cpp s_class		
-005F8F58	572	92	initializer	698	samus	high	initializer of file 698	src/game/combat/guns.cpp s_class		
+005F8BF8	864	264	initializer	851	samus	high	initializer of file 851	src/game/world/player_info.cpp s_class	registrations	
+005F8F58	572	92	initializer	698	samus	high	initializer of file 698	src/game/combat/guns.cpp s_class	registrations	
 005F9194	632	128	initializer	540	bosses	high	initializer of file 540	src/game/world/queen_combos.cpp s_class		
 005F940C	580	100	initializer	160	enemies	high	initializer of file 160			
 005F9650	428	40	initializer	91	graphics-engine	high	initializer of file 91			
@@ -21331,7 +21331,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005FB728	636	132	initializer	901	enemies	high	initializer of file 901	src/game/world/ai_states.cpp s_class		
 005FB9A4	500	72	initializer	1059	graphics-engine	high	initializer of file 1059			
 005FBB98	288	44	initializer	988	graphics-engine	high	initializer of file 988			
-005FBCB8	364	76	initializer	117	graphics-engine	high	initializer of file 117	src/game/graphics/animation_nodes.cpp s_class		
+005FBCB8	364	76	initializer	117	graphics-engine	high	initializer of file 117	src/game/graphics/animation_nodes.cpp s_class	registrations	
 005FBE24	228	24	initializer	999	graphics-engine	high	initializer of file 999			
 005FBF08	1064	312	initializer	926	gui	high	class 0079BBAC: sets its vtable			
 005FC330	20	4	initializer	971	graphics-engine	high	initializer of file 971			
@@ -21339,7 +21339,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005FC358	240	24	initializer	1083	unknown	none	no evidence			
 005FC448	500	72	initializer	1104	unknown	none	no evidence			
 005FC63C	584	104	initializer	379	enemies	high	initializer of file 379			
-005FC884	1344	504	initializer	913	graphics-engine	high	initializer of file 913	src/game/world/fx_component.cpp s_class		
+005FC884	1344	504	initializer	913	graphics-engine	high	initializer of file 913	src/game/world/fx_component.cpp s_class	registrations	
 005FCDC4	20	4	initializer	11	engine	likely	initializer of file 11			
 005FCDD8	1552	560	initializer	23	game-sound	high	class 007708BC: sets its vtable			
 005FD3E8	636	132	initializer	399	bosses	high	initializer of file 399	src/game/world/gamma_attacks.cpp s_class		
@@ -21348,7 +21348,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005FDB28	584	104	initializer	262	enemies	high	initializer of file 262	src/game/behavior/target_conditions.cpp s_class		
 005FDD70	500	72	initializer	841	engine	likely	initializer of file 841			
 005FDF64	552	100	initializer	1114	unknown	none	no evidence			
-005FE18C	644	188	initializer	866	graphics-engine	high	initializer of file 866	src/game/world/scenario.cpp s_class		
+005FE18C	644	188	initializer	866	graphics-engine	high	initializer of file 866	src/game/world/scenario.cpp s_class	registrations	
 005FE410	496	68	initializer	849	unknown	none	no evidence			
 005FE600	652	116	initializer	1086	gui	high	initializer of file 1086			
 005FE88C	624	112	initializer	821	gui	high	initializer of file 821			
@@ -21377,13 +21377,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006012F0	796	176	initializer	873	unknown	none	no evidence			
 0060160C	240	24	initializer	1097	unknown	none	no evidence			
 006016FC	1480	412	initializer	138	samus	high	class 0077B75C: sets its vtable			
-00601CC4	396	84	initializer	114	graphics-engine	high	initializer of file 114	src/game/graphics/animation_nodes.cpp s_class		
-00601E50	636	132	initializer	109	graphics-engine	high	initializer of file 109	src/game/graphics/animation_nodes.cpp s_class		
+00601CC4	396	84	initializer	114	graphics-engine	high	initializer of file 114	src/game/graphics/animation_nodes.cpp s_class	registrations	
+00601E50	636	132	initializer	109	graphics-engine	high	initializer of file 109	src/game/graphics/animation_nodes.cpp s_class	registrations	
 006020CC	672	140	initializer	1108	world	high	class 007C4D14: sets its vtable			
 0060236C	636	132	initializer	173	enemies	high	initializer of file 173	src/game/behavior/behaviors.cpp s_class		
 006025E8	584	104	initializer	161	enemies	high	initializer of file 161	src/game/world/attack_settings.cpp s_class		
 00602830	584	104	initializer	301	enemies	high	initializer of file 301	src/game/behavior/behavior_tree.cpp s_class		
-00602A78	928	164	initializer	775	samus	high	initializer of file 775	src/game/world/bomb_movement.cpp s_class		
+00602A78	928	164	initializer	775	samus	high	initializer of file 775	src/game/world/bomb_movement.cpp s_class	registrations	
 00602E18	636	132	initializer	154	enemies	high	initializer of file 154	src/game/world/charge_attack.cpp s_class		
 00603094	520	120	initializer	62	game-sound	high	initializer of file 62			
 0060329C	500	72	initializer	927	gui	likely	initializer of file 927			
@@ -21393,7 +21393,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00603958	64	20	initializer	1029	graphics-engine	high	initializer of file 1029			
 00603998	500	72	initializer	1119	unknown	none	no evidence			
 00603B8C	62280	27884	initializer	46	engine	high	initializer of file 46			
-00612ED4	820	220	initializer	691	samus	high	initializer of file 691	src/game/world/gun_component.cpp s_class		
+00612ED4	820	220	initializer	691	samus	high	initializer of file 691	src/game/world/gun_component.cpp s_class	registrations	
 00613208	20	4	initializer	3	engine	likely	initializer of file 3			
 0061321C	584	104	initializer	278	enemies	high	initializer of file 278			
 00613464	572	92	initializer	952	gui	high	initializer of file 952			
@@ -21412,7 +21412,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00615404	436	48	initializer	1048	graphics-engine	high	initializer of file 1048			
 006155B8	436	48	initializer	1050	graphics-engine	high	initializer of file 1050			
 0061576C	496	68	initializer	95	graphics-engine	high	initializer of file 95			
-0061595C	576	96	initializer	700	samus	high	initializer of file 700	src/game/combat/guns.cpp s_class		
+0061595C	576	96	initializer	700	samus	high	initializer of file 700	src/game/combat/guns.cpp s_class	registrations	
 00615B9C	500	72	initializer	31	unknown	none	no evidence			
 00615D90	228	24	initializer	69	unknown	none	no evidence			
 00615E74	428	40	initializer	74	unknown	none	no evidence			
@@ -21420,7 +21420,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00616104	1000	280	initializer	633	bosses	high	initializer of file 633	src/game/world/zeta_movement.cpp s_class		
 006164EC	104	24	initializer	1137	sdk	high	initializer of file 1137			
 00616554	28	4	initializer	1194	sdk	high	initializer of file 1194			
-00616570	580	100	initializer	135	graphics-engine	high	initializer of file 135	src/game/camera/dna_camera.cpp s_class		
+00616570	580	100	initializer	135	graphics-engine	high	initializer of file 135	src/game/camera/dna_camera.cpp s_class	registrations	
 006167B4	288	44	initializer	1060	graphics-engine	high	initializer of file 1060			
 006168D4	352	64	initializer	233	enemies	high	initializer of file 233	src/game/behavior/base_condition.cpp s_class		
 00616A34	244	28	initializer	1132	unknown	none	no evidence			
@@ -21430,12 +21430,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00616E78	1296	428	initializer	1093	world	high	initializer of file 1093			
 00617388	240	24	initializer	1099	unknown	none	no evidence			
 00617478	228	24	initializer	1000	graphics-engine	high	initializer of file 1000			
-0061755C	576	96	initializer	943	gui	high	initializer of file 943	src/game/menus/display_object.cpp s_class		
+0061755C	576	96	initializer	943	gui	high	initializer of file 943	src/game/menus/display_object.cpp s_class	registrations	
 0061779C	1492	520	initializer	677	world	high	class 0078F0C0: sets its vtable			
-00617D70	640	136	initializer	883	engine	high	initializer of file 883	src/game/world/dummy_movement.h CDummyMovement		
+00617D70	640	136	initializer	883	engine	high	initializer of file 883	src/game/world/dummy_movement.h CDummyMovement	registrations	
 00617FF0	732	180	initializer	884	enemies	high	initializer of file 884	src/game/world/enemy_movement.cpp s_class		
 006182CC	228	24	initializer	7	engine	likely	initializer of file 7			
-006183B0	640	136	initializer	688	graphics-engine	high	initializer of file 688	src/game/world/fire_component.cpp s_class		
+006183B0	640	136	initializer	688	graphics-engine	high	initializer of file 688	src/game/world/fire_component.cpp s_class	registrations	
 00618630	452	48	initializer	994	graphics-engine	high	initializer of file 994			
 006187F4	880	232	initializer	424	bosses	high	initializer of file 424	src/game/world/gamma_movement.cpp s_class		
 00618B64	704	144	initializer	910	enemies	high	initializer of file 910	src/game/world/grab_component.cpp s_class		
@@ -21444,7 +21444,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006192E4	64	20	initializer	1160	graphics-engine	high	initializer of file 1160			
 00619324	288	44	initializer	1161	graphics-engine	high	initializer of file 1161			
 00619444	764	172	initializer	695	samus	high	class 0078FF70: sets its vtable			
-00619740	1168	376	initializer	739	samus	high	initializer of file 739	src/game/world/samus_movement.cpp s_class		
+00619740	1168	376	initializer	739	samus	high	initializer of file 739	src/game/world/samus_movement.cpp s_class	registrations	
 00619BD0	640	136	initializer	167	enemies	high	initializer of file 167	src/game/behavior/behaviors.cpp s_class		
 00619E50	472	60	initializer	78	unknown	none	no evidence			
 0061A028	20	4	initializer	63	unknown	none	no evidence			
@@ -21455,11 +21455,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0061A734	104	40	initializer	108	enemies	high	initializer of file 108	src/game/world/ai_states.cpp s_class		
 0061A79C	272	36	initializer	1057	graphics-engine	high	initializer of file 1057			
 0061A8AC	556	104	initializer	1058	graphics-engine	high	initializer of file 1058			
-0061AAD8	636	132	initializer	643	game-sound	high	initializer of file 643	src/game/world/audio_component.cpp s_class		
+0061AAD8	636	132	initializer	643	game-sound	high	initializer of file 643	src/game/world/audio_component.cpp s_class	registrations	
 0061AD54	436	48	initializer	77	unknown	none	no evidence			
 0061AF08	364	76	initializer	116	graphics-engine	high	initializer of file 116			
 0061B074	712	160	initializer	660	bosses	high	initializer of file 660	src/game/camera/boss_camera.cpp s_class		
-0061B33C	580	100	initializer	898	graphics-engine	high	initializer of file 898	src/game/camera/camera_fx.cpp s_class		
+0061B33C	580	100	initializer	898	graphics-engine	high	initializer of file 898	src/game/camera/camera_fx.cpp s_class	registrations	
 0061B580	240	24	initializer	1098	unknown	none	no evidence			
 0061B670	244	28	initializer	1123	unknown	none	no evidence			
 0061B764	244	28	initializer	1014	graphics-engine	high	initializer of file 1014			
@@ -21469,16 +21469,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0061BD2C	640	136	initializer	197	enemies	high	initializer of file 197	src/game/behavior/path_behaviors.cpp s_class		
 0061BFAC	752	176	initializer	689	samus	high	class 0078FA18: sets its vtable			
 0061C29C	684	156	initializer	453	enemies	high	initializer of file 453	src/game/world/gunzoo.cpp s_class	registrations	
-0061C548	584	104	initializer	794	samus	high	initializer of file 794	src/game/world/homing_movement.h CHomingMovement		
+0061C548	584	104	initializer	794	samus	high	initializer of file 794	src/game/world/homing_movement.h CHomingMovement	registrations	
 0061C790	496	68	initializer	928	gui	likely	initializer of file 928			
-0061C980	636	132	initializer	706	samus	high	initializer of file 706	src/game/world/input_component.cpp s_class		
+0061C980	636	132	initializer	706	samus	high	initializer of file 706	src/game/world/input_component.cpp s_class	registrations	
 0061CBFC	500	72	initializer	930	gui	likely	initializer of file 930			
 0061CDF0	496	68	initializer	655	enemies	likely	initializer of file 655			
 0061CFE0	1108	288	initializer	1087	gui	high	initializer of file 1087			
-0061D434	628	124	initializer	693	samus	high	initializer of file 693	src/game/combat/guns.cpp s_class		
+0061D434	628	124	initializer	693	samus	high	initializer of file 693	src/game/combat/guns.cpp s_class	registrations	
 0061D6A8	500	72	initializer	26	unknown	none	no evidence			
 0061D89C	536	72	initializer	106	collision	high	initializer of file 106			
-0061DAB4	364	76	initializer	118	graphics-engine	high	initializer of file 118	src/game/graphics/animation_nodes.cpp s_class		
+0061DAB4	364	76	initializer	118	graphics-engine	high	initializer of file 118	src/game/graphics/animation_nodes.cpp s_class	registrations	
 0061DC20	244	28	initializer	1016	graphics-engine	high	initializer of file 1016			
 0061DD14	796	196	initializer	887	samus	high	class 00799EDC: sets its vtable			
 0061E030	20	4	initializer	1013	graphics-engine	high	initializer of file 1013			
@@ -21493,26 +21493,26 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0061EDB4	636	132	initializer	925	engine	high	initializer of file 925			
 0061F030	636	132	initializer	806	enemies	high	initializer of file 806	src/game/world/trail_collision.cpp s_class		
 0061F2AC	500	72	initializer	29	unknown	none	no evidence			
-0061F4A0	668	140	initializer	810	samus	high	initializer of file 810	src/game/world/projectile_movement.cpp s_class		
+0061F4A0	668	140	initializer	810	samus	high	initializer of file 810	src/game/world/projectile_movement.cpp s_class	registrations	
 0061F73C	636	132	initializer	614	bosses	high	initializer of file 614	src/game/world/zeta_attacks.h CZetaBiteAttack	registrations	
 0061F9B8	740	164	initializer	620	bosses	high	initializer of file 620	src/game/world/zeta_attacks.h CZetaJumpAttack	registrations	
 0061FC9C	500	72	initializer	871	unknown	none	no evidence			
 0061FE90	496	68	initializer	1176	graphics-engine	high	initializer of file 1176			
 00620080	496	68	initializer	1169	graphics-engine	high	initializer of file 1169			
-00620270	368	80	initializer	112	graphics-engine	high	initializer of file 112	src/game/graphics/animation_nodes.cpp s_class		
-006203E0	368	80	initializer	113	graphics-engine	high	initializer of file 113	src/game/graphics/animation_nodes.cpp s_class		
+00620270	368	80	initializer	112	graphics-engine	high	initializer of file 112	src/game/graphics/animation_nodes.cpp s_class	registrations	
+006203E0	368	80	initializer	113	graphics-engine	high	initializer of file 113	src/game/graphics/animation_nodes.cpp s_class	registrations	
 00620550	288	44	initializer	1106	unknown	none	no evidence			
 00620670	152	48	initializer	1067	unknown	none	no evidence			
 00620708	908	260	initializer	906	enemies	high	initializer of file 906	src/game/world/attack_component.cpp s_class		
 00620A94	1332	484	initializer	302	bosses	high	initializer of file 302	src/game/world/boss_ai.cpp s_class		
 00620FC8	400	36	initializer	70	unknown	none	no evidence			
 00621158	20	4	initializer	996	graphics-engine	high	initializer of file 996			
-0062116C	704	176	initializer	35	graphics-engine	high	initializer of file 35	src/game/camera/camera_component.cpp s_class		
+0062116C	704	176	initializer	35	graphics-engine	high	initializer of file 35	src/game/camera/camera_component.cpp s_class	registrations	
 0062142C	640	136	initializer	144	enemies	high	initializer of file 144	src/game/world/attack_settings.cpp s_class		
 006216AC	240	24	initializer	1100	unknown	none	no evidence			
 0062179C	600	112	initializer	39	world	high	initializer of file 39			
 006219F4	640	136	initializer	667	enemies	high	initializer of file 667	src/game/world/damage_component.cpp s_class		
-00621C74	584	104	initializer	668	graphics-engine	high	initializer of file 668	src/game/camera/death_camera.h CDeathCameraCtrl		
+00621C74	584	104	initializer	668	graphics-engine	high	initializer of file 668	src/game/camera/death_camera.h CDeathCameraCtrl	registrations	
 00621EBC	640	136	initializer	184	enemies	high	initializer of file 184	src/game/behavior/behaviors.h CDoNothingAction		
 0062213C	244	28	initializer	1084	unknown	none	no evidence			
 00622230	52	12	initializer	10	engine	likely	initializer of file 10			
@@ -21522,10 +21522,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00622AA0	588	108	initializer	277	enemies	high	initializer of file 277	src/game/behavior/swarm_behaviors.cpp s_class		
 00622CEC	640	136	initializer	279	enemies	high	initializer of file 279	src/game/behavior/path_behaviors.h CIsTargetInFront		
 00622F6C	536	76	initializer	933	gui	high	initializer of file 933			
-00623184	20076	11852	initializer	818	gui	high	initializer of file 818	src/game/menus/main_menu.cpp s_class		
-00627FF0	684	156	initializer	719	graphics-engine	high	initializer of file 719	src/game/camera/melee_camera.cpp s_class		
+00623184	20076	11852	initializer	818	gui	high	initializer of file 818	src/game/menus/main_menu.cpp s_class	registrations	
+00627FF0	684	156	initializer	719	graphics-engine	high	initializer of file 719	src/game/camera/melee_camera.cpp s_class	registrations	
 0062829C	812	196	initializer	822	gui	high	class 00798044: sets its vtable			
-006285C8	640	136	initializer	791	samus	high	initializer of file 791	src/game/world/projectile_movement.cpp s_class		
+006285C8	640	136	initializer	791	samus	high	initializer of file 791	src/game/world/projectile_movement.cpp s_class	registrations	
 00628848	640	136	initializer	496	enemies	high	initializer of file 496	src/game/world/moto_ai.cpp s_class		
 00628AC8	640	136	initializer	505	bosses	high	initializer of file 505	src/game/world/omega_attacks.h COmegaBiteAttack		
 00628D48	908	236	initializer	506	bosses	high	initializer of file 506	src/game/world/omega_attacks.h COmegaClawAttack		
@@ -21539,20 +21539,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00629CE0	708	156	initializer	852	samus	high	class 00799078: sets its vtable			
 00629FA4	500	72	initializer	45	engine	likely	initializer of file 45			
 0062A198	244	28	initializer	858	engine	likely	initializer of file 858			
-0062A28C	640	136	initializer	909	engine	high	initializer of file 909	src/game/world/script_component.h CScriptComponent		
+0062A28C	640	136	initializer	909	engine	high	initializer of file 909	src/game/world/script_component.h CScriptComponent	registrations	
 0062A50C	20	4	initializer	1155	graphics-engine	high	initializer of file 1155			
 0062A520	492	64	initializer	1090	unknown	none	no evidence			
 0062A70C	588	108	initializer	229	enemies	high	initializer of file 229			
 0062A958	764	180	initializer	702	samus	high	class 007905C0: sets its vtable			
 0062AC54	588	108	initializer	924	engine	high	initializer of file 924			
 0062AEA0	64	20	initializer	1032	graphics-engine	high	initializer of file 1032			
-0062AEE0	636	132	initializer	767	world	high	initializer of file 767	src/game/world/usable_component.cpp s_class		
+0062AEE0	636	132	initializer	767	world	high	initializer of file 767	src/game/world/usable_component.cpp s_class	registrations	
 0062B15C	2708	1040	initializer	632	bosses	high	class 0078D388: sets its vtable			
 0062BBF0	244	28	initializer	856	unknown	none	no evidence			
 0062BCE4	2240	792	initializer	128	samus	high	class 0077A6DC: sets its vtable			
 0062C5A4	1344	444	initializer	319	bosses	high	initializer of file 319	src/game/world/alpha_ai.cpp s_class		
 0062CAE4	460	56	initializer	1165	graphics-engine	high	initializer of file 1165			
-0062CCB0	848	224	initializer	658	samus	high	initializer of file 658	src/game/world/bomb_fan.h CBombFanComponent		
+0062CCB0	848	224	initializer	658	samus	high	initializer of file 658	src/game/world/bomb_fan.h CBombFanComponent	registrations	
 0062D000	608	108	initializer	37	unknown	none	no evidence			
 0062D260	500	72	initializer	834	collision	likely	initializer of file 834			
 0062D454	20	4	initializer	882	engine	likely	initializer of file 882			
@@ -21560,7 +21560,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0062D5B4	496	68	initializer	38	unknown	none	no evidence			
 0062D7A4	436	48	initializer	984	graphics-engine	high	initializer of file 984			
 0062D958	588	108	initializer	303	enemies	high	initializer of file 303			
-0062DBA4	812	160	initializer	907	engine	high	initializer of file 907	src/game/world/faction_component.cpp s_class		
+0062DBA4	812	160	initializer	907	engine	high	initializer of file 907	src/game/world/faction_component.cpp s_class	registrations	
 0062DED0	1208	56	initializer	1001	graphics-engine	high	initializer of file 1001			
 0062E388	716	188	initializer	190	enemies	high	initializer of file 190	src/game/behavior/behaviors.cpp s_class		
 0062E654	2280	836	initializer	422	bosses	high	initializer of file 422	src/game/world/gamma_ai.cpp s_class		
@@ -21569,7 +21569,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0062F43C	644	140	initializer	193	enemies	high	initializer of file 193	src/game/behavior/goto_behaviors.h CGotoBlcPosAction		
 0062F6C0	640	136	initializer	199	enemies	high	initializer of file 199	src/game/behavior/goto_behaviors.cpp s_class		
 0062F940	360	72	initializer	246	enemies	high	initializer of file 246	src/game/behavior/swarm_behaviors.cpp s_class		
-0062FAA8	588	108	initializer	121	graphics-engine	high	initializer of file 121	src/game/graphics/animation_nodes.cpp s_class		
+0062FAA8	588	108	initializer	121	graphics-engine	high	initializer of file 121	src/game/graphics/animation_nodes.cpp s_class	registrations	
 0062FCF4	108	44	initializer	954	gui	high	initializer of file 954			
 0062FD60	488	60	initializer	995	graphics-engine	high	initializer of file 995			
 0062FF48	500	72	initializer	859	engine	likely	initializer of file 859			
@@ -21620,7 +21620,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006373FC	684	156	initializer	455	enemies	high	initializer of file 455	src/game/world/halzyn_ai.h CHalzynStompAttack		
 006376A8	640	136	initializer	461	enemies	high	initializer of file 461	src/game/world/hornoad_stronger_ai.h CHornoadSpitAttack		
 00637928	588	108	initializer	276	enemies	high	initializer of file 276	src/game/behavior/swarm_behaviors.cpp s_class		
-00637B74	640	136	initializer	715	world	high	initializer of file 715	src/game/world/item_life.cpp s_class		
+00637B74	640	136	initializer	715	world	high	initializer of file 715	src/game/world/item_life.cpp s_class	registrations	
 00637DF4	716	136	initializer	846	world	high	class 00798D28: sets its vtable			
 006380C0	496	68	initializer	868	unknown	none	no evidence			
 006382B0	20	4	initializer	1154	graphics-engine	high	initializer of file 1154			
@@ -21629,12 +21629,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006386D0	496	68	initializer	1173	graphics-engine	high	initializer of file 1173			
 006388C0	684	144	initializer	490	enemies	high	initializer of file 490	src/game/world/moheek_ai.cpp s_class		
 00638B6C	1408	572	initializer	725	samus	high	class 007914C8: sets its vtable			
-006390EC	636	132	initializer	886	engine	high	initializer of file 886	src/game/world/movement.cpp s_class		
+006390EC	636	132	initializer	886	engine	high	initializer of file 886	src/game/world/movement.cpp s_class	registrations	
 00639368	500	72	initializer	860	engine	likely	initializer of file 860			
 0063955C	52	12	initializer	13	engine	likely	initializer of file 13			
 00639590	240	24	initializer	1156	graphics-engine	high	initializer of file 1156			
-00639680	588	108	initializer	732	world	high	initializer of file 732	src/game/world/pickable_component.cpp s_class		
-006398CC	752	176	initializer	778	samus	high	initializer of file 778	src/game/world/bomb_movement.cpp s_class		
+00639680	588	108	initializer	732	world	high	initializer of file 732	src/game/world/pickable_component.cpp s_class	registrations	
+006398CC	752	176	initializer	778	samus	high	initializer of file 778	src/game/world/bomb_movement.cpp s_class	registrations	
 00639BBC	20	4	initializer	1003	graphics-engine	high	initializer of file 1003			
 00639BD0	228	24	initializer	1004	graphics-engine	high	initializer of file 1004			
 00639CB4	428	40	initializer	1039	graphics-engine	high	initializer of file 1039			
@@ -21651,35 +21651,35 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0063B630	360	72	initializer	297	enemies	high	initializer of file 297	src/game/behavior/composites.cpp s_class		
 0063B798	460	52	initializer	1149	graphics-engine	high	initializer of file 1149			
 0063B964	240	24	initializer	1130	unknown	none	no evidence			
-0063BA54	584	104	initializer	752	world	high	initializer of file 752	src/game/world/tutorial_component.h CTutorialComponent		
+0063BA54	584	104	initializer	752	world	high	initializer of file 752	src/game/world/tutorial_component.h CTutorialComponent	registrations	
 0063BC9C	552	100	initializer	32	unknown	none	no evidence			
 0063BEC4	492	64	initializer	1110	unknown	none	no evidence			
 0063C0B0	988	316	initializer	617	bosses	high	initializer of file 617	src/game/world/zeta_fire.h CZetaFireArcAttack	registrations	
 0063C48C	440	48	initializer	959	sdk	high	initializer of file 959			
 0063C644	432	44	initializer	872	unknown	none	no evidence			
 0063C7F4	56	12	initializer	1183	sdk	high	same code as A Link Between Worlds 005EBB54			
-0063C82C	676	148	initializer	889	graphics-engine	high	initializer of file 889	src/game/camera/animated_camera.cpp s_class		
-0063CAD0	644	140	initializer	922	graphics-engine	high	initializer of file 922	src/game/world/animation_component.cpp s_class		
+0063C82C	676	148	initializer	889	graphics-engine	high	initializer of file 889	src/game/camera/animated_camera.cpp s_class	registrations	
+0063CAD0	644	140	initializer	922	graphics-engine	high	initializer of file 922	src/game/world/animation_component.cpp s_class	registrations	
 0063CD54	640	136	initializer	773	bosses	high	initializer of file 773	src/game/world/arachnus_shots.cpp s_class		
-0063CFD4	588	108	initializer	642	game-sound	high	initializer of file 642	src/game/world/area_components.cpp s_class		
-0063D220	588	108	initializer	923	game-sound	high	initializer of file 923	src/game/world/area_components.h CAreaSoundComponent		
+0063CFD4	588	108	initializer	642	game-sound	high	initializer of file 642	src/game/world/area_components.cpp s_class	registrations	
+0063D220	588	108	initializer	923	game-sound	high	initializer of file 923	src/game/world/area_components.h CAreaSoundComponent	registrations	
 0063D46C	588	108	initializer	352	enemies	high	initializer of file 352	src/game/world/autrack_ai.cpp s_class		
 0063D6B8	460	56	initializer	1166	graphics-engine	high	initializer of file 1166			
-0063D884	588	108	initializer	646	graphics-engine	high	initializer of file 646	src/game/world/billboard_component.cpp s_class		
+0063D884	588	108	initializer	646	graphics-engine	high	initializer of file 646	src/game/world/billboard_component.cpp s_class	registrations	
 0063DAD0	288	44	initializer	989	graphics-engine	high	initializer of file 989			
 0063DBF0	588	108	initializer	828	world	high	initializer of file 828			
-0063DE3C	892	220	initializer	908	engine	high	initializer of file 908	src/game/world/callbacks_component.cpp s_class		
-0063E1B8	660	140	initializer	661	graphics-engine	high	initializer of file 661	src/game/camera/boundary_camera.cpp s_class		
-0063E44C	584	104	initializer	896	graphics-engine	high	initializer of file 896	src/game/camera/camera_fx.cpp s_class		
+0063DE3C	892	220	initializer	908	engine	high	initializer of file 908	src/game/world/callbacks_component.cpp s_class	registrations	
+0063E1B8	660	140	initializer	661	graphics-engine	high	initializer of file 661	src/game/camera/boundary_camera.cpp s_class	registrations	
+0063E44C	584	104	initializer	896	graphics-engine	high	initializer of file 896	src/game/camera/camera_fx.cpp s_class	registrations	
 0063E694	640	136	initializer	238	enemies	high	initializer of file 238	src/game/behavior/behaviors.cpp s_class		
-0063E914	332	68	initializer	939	engine	high	initializer of file 939	src/game/world/actor_class.cpp s_class		
+0063E914	332	68	initializer	939	engine	high	initializer of file 939	src/game/world/actor_class.cpp s_class	registrations	
 0063EA60	588	108	initializer	150	enemies	high	initializer of file 150	src/game/world/moheek_ai.h CCharClassRamAttack		
-0063ECAC	640	136	initializer	704	collision	high	initializer of file 704	src/game/world/collision_component.cpp s_class		
+0063ECAC	640	136	initializer	704	collision	high	initializer of file 704	src/game/world/collision_component.cpp s_class	registrations	
 0063EF2C	588	108	initializer	175	enemies	high	initializer of file 175			
 0063F178	244	28	initializer	1178	graphics-engine	high	initializer of file 1178			
 0063F26C	700	148	initializer	669	world	high	class 0078EBE8: sets its vtable			
 0063F528	1024	304	initializer	915	enemies	high	class 0079B01C: sets its vtable			
-0063F928	640	136	initializer	782	samus	high	initializer of file 782	src/game/world/homing_movement.cpp s_class		
+0063F928	640	136	initializer	782	samus	high	initializer of file 782	src/game/world/homing_movement.cpp s_class	registrations	
 0063FBA8	496	68	initializer	21	unknown	none	no evidence			
 0063FD98	228	24	initializer	854	unknown	none	no evidence			
 0063FE7C	496	68	initializer	855	unknown	none	no evidence			
@@ -21696,7 +21696,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006417D8	640	136	initializer	447	enemies	high	initializer of file 447	src/game/world/gullugg_ai.cpp s_class		
 00641A58	588	108	initializer	464	enemies	high	initializer of file 464	src/game/world/hornoad_ai.cpp s_class		
 00641CA4	640	136	initializer	158	enemies	high	initializer of file 158	src/game/world/init_selector_attack.h CInitSelectorAttack		
-00641F24	588	108	initializer	911	samus	high	initializer of file 911	src/game/world/inventory_component.cpp s_class		
+00641F24	588	108	initializer	911	samus	high	initializer of file 911	src/game/world/inventory_component.cpp s_class	registrations	
 00642170	588	108	initializer	281	enemies	high	initializer of file 281			
 006423BC	720	168	initializer	488	bosses	high	initializer of file 488	src/game/world/larva_ai.cpp s_class		
 0064268C	496	68	initializer	1089	unknown	none	no evidence			
@@ -21710,7 +21710,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00643A84	552	100	initializer	1082	samus	high	initializer of file 1082			
 00643CAC	436	48	initializer	1049	graphics-engine	high	initializer of file 1049			
 00643E60	640	136	initializer	204	enemies	high	initializer of file 204	src/game/behavior/path_behaviors.cpp s_class		
-006440E0	640	136	initializer	742	world	high	initializer of file 742	src/game/world/shock_wave.h CShockWaveComponent		
+006440E0	640	136	initializer	742	world	high	initializer of file 742	src/game/world/shock_wave.h CShockWaveComponent	registrations	
 00644360	640	136	initializer	805	enemies	high	initializer of file 805	src/game/world/omega_stalactites.h CStalactiteMovement		
 006445E0	640	136	initializer	165	enemies	high	initializer of file 165	src/game/world/charge_attack.cpp s_class		
 00644860	640	136	initializer	590	enemies	high	initializer of file 590	src/game/world/tsumuri_ai.cpp s_class		
@@ -21726,14 +21726,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006463D0	460	56	initializer	1051	graphics-engine	high	initializer of file 1051			
 0064659C	500	72	initializer	1107	unknown	none	no evidence			
 00646790	244	28	initializer	829	world	high	initializer of file 829			
-00646884	588	108	initializer	894	graphics-engine	high	initializer of file 894	src/game/camera/camera_fx.cpp s_class		
+00646884	588	108	initializer	894	graphics-engine	high	initializer of file 894	src/game/camera/camera_fx.cpp s_class	registrations	
 00646AD0	500	72	initializer	36	unknown	none	no evidence			
 00646CC4	592	112	initializer	151	enemies	high	initializer of file 151			
 00646F14	644	140	initializer	610	bosses	high	initializer of file 610	src/game/world/zeta_attacks.h CCharClassZetaAttack	registrations	
 00647198	500	72	initializer	1095	collision	high	initializer of file 1095			
 0064738C	20	4	initializer	968	graphics-engine	high	initializer of file 968			
 006473A0	500	72	initializer	853	unknown	none	no evidence			
-00647594	592	112	initializer	885	collision	high	initializer of file 885	src/game/world/fake_physics_movement.cpp s_class		
+00647594	592	112	initializer	885	collision	high	initializer of file 885	src/game/world/fake_physics_movement.cpp s_class	registrations	
 006477E4	644	140	initializer	384	enemies	high	initializer of file 384	src/game/world/fleech_swarm.h CFleechSwarmMovement		
 00647A68	708	156	initializer	637	bosses	high	initializer of file 637	src/game/world/gamma_valve.cpp s_class		
 00647D2C	460	124	initializer	194	enemies	high	initializer of file 194	src/game/behavior/path_return_behaviors.h CGotoEndOfPathAction		
@@ -21741,7 +21741,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0064817C	644	140	initializer	244	enemies	high	initializer of file 244	src/game/behavior/boss_behaviors.cpp s_class		
 00648400	496	68	initializer	1069	unknown	none	no evidence			
 006485F0	592	112	initializer	120	graphics-engine	high	initializer of file 120			
-00648840	592	112	initializer	920	samus	high	initializer of file 920	src/game/world/interpolation_component.cpp s_class		
+00648840	592	112	initializer	920	samus	high	initializer of file 920	src/game/world/interpolation_component.cpp s_class	registrations	
 00648A90	1272	352	initializer	917	samus	high	class 0079B1CC: sets its vtable			
 00648F88	228	24	initializer	976	graphics-engine	high	initializer of file 976			
 0064906C	644	140	initializer	530	bosses	high	initializer of file 530	src/game/world/queen_attacks.cpp s_class		
@@ -21751,10 +21751,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00649A7C	644	140	initializer	573	bosses	high	initializer of file 573	src/game/world/ridley_attacks.h CRidleyTakeOffAttack		
 00649D00	436	48	initializer	96	graphics-engine	high	initializer of file 96			
 00649EB4	436	48	initializer	1045	graphics-engine	high	initializer of file 1045			
-0064A068	644	140	initializer	903	world	high	initializer of file 903	src/game/world/spawn_group.cpp s_class		
-0064A2EC	644	140	initializer	904	world	high	initializer of file 904	src/game/world/spawn_point.cpp s_class		
+0064A068	644	140	initializer	903	world	high	initializer of file 903	src/game/world/spawn_group.cpp s_class	registrations	
+0064A2EC	644	140	initializer	904	world	high	initializer of file 904	src/game/world/spawn_point.cpp s_class	registrations	
 0064A570	592	112	initializer	202	enemies	high	initializer of file 202	src/game/behavior/level_path_behaviors.cpp s_class		
-0064A7C0	592	112	initializer	918	world	high	initializer of file 918	src/game/world/start_point.cpp s_class		
+0064A7C0	592	112	initializer	918	world	high	initializer of file 918	src/game/world/start_point.cpp s_class	registrations	
 0064AA10	592	112	initializer	180	enemies	high	initializer of file 180	src/game/behavior/behaviors.cpp s_class		
 0064AC60	432	44	initializer	1153	graphics-engine	high	initializer of file 1153			
 0064AE10	592	112	initializer	602	enemies	high	initializer of file 602	src/game/world/wallfire_ball_ai.cpp s_class		
@@ -21768,10 +21768,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0064C2B0	644	140	initializer	162	enemies	high	initializer of file 162	src/game/world/attack_settings.cpp s_class		
 0064C534	644	140	initializer	320	bosses	high	initializer of file 320	src/game/world/alpha_ai.cpp s_class		
 0064C7B8	1704	848	initializer	830	world	high	initializer of file 830			
-0064CE60	588	108	initializer	895	graphics-engine	high	initializer of file 895	src/game/camera/camera_fx.cpp s_class		
+0064CE60	588	108	initializer	895	graphics-engine	high	initializer of file 895	src/game/camera/camera_fx.cpp s_class	registrations	
 0064D0AC	716	164	initializer	364	enemies	high	class 007835AC: sets its vtable			
 0064D378	244	28	initializer	1122	unknown	none	no evidence			
-0064D46C	592	112	initializer	664	graphics-engine	high	initializer of file 664	src/game/world/actor_class_parts.cpp s_class		
+0064D46C	592	112	initializer	664	graphics-engine	high	initializer of file 664	src/game/world/actor_class_parts.cpp s_class	registrations	
 0064D6BC	592	112	initializer	386	bosses	high	initializer of file 386	src/game/world/gamma_attacks.cpp s_class		
 0064D90C	364	76	initializer	785	enemies	high	initializer of file 785	src/game/world/hornoad_spit.h CCharClassHornoadSpit		
 0064DA78	592	112	initializer	519	bosses	high	initializer of file 519	src/game/world/queen_attacks.cpp s_class		
@@ -21788,7 +21788,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0064F5C8	648	144	initializer	415	bosses	high	initializer of file 415	src/game/behavior/gamma_behaviors.h CGammaGotoValveAction		
 0064F850	680	152	initializer	430	enemies	high	initializer of file 430	src/game/world/glowfly_ai.cpp s_class		
 0064FAF8	584	108	initializer	1061	enemies	high	initializer of file 1061			
-0064FD40	644	140	initializer	198	world	high	initializer of file 198	src/game/behavior/goto_behaviors.cpp s_class		
+0064FD40	644	140	initializer	198	world	high	initializer of file 198	src/game/behavior/goto_behaviors.cpp s_class	registrations	
 0064FFC4	848	248	initializer	684	samus	high	class 0078F684: sets its vtable			
 00650314	500	72	initializer	41	unknown	none	no evidence			
 00650508	644	140	initializer	268	enemies	high	initializer of file 268	src/game/behavior/path_behaviors.cpp s_class		
@@ -21798,8 +21798,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00650F38	716	164	initializer	518	bosses	high	initializer of file 518	src/game/world/omega_ai.h COmegaAttackComponent		
 00651204	692	164	initializer	508	bosses	high	initializer of file 508	src/game/world/omega_plasma.h COmegaPlasmaArcAttack		
 006514B8	472	60	initializer	81	unknown	none	no evidence			
-00651690	592	112	initializer	731	world	high	initializer of file 731	src/game/world/persistence_component.h CPersistenceComponent		
-006518E0	720	192	initializer	717	world	high	initializer of file 717	src/game/world/power_up_life.h CPowerUpLifeComponent		
+00651690	592	112	initializer	731	world	high	initializer of file 731	src/game/world/persistence_component.h CPersistenceComponent	registrations	
+006518E0	720	192	initializer	717	world	high	initializer of file 717	src/game/world/power_up_life.h CPowerUpLifeComponent	registrations	
 00651BB0	588	108	initializer	892	graphics-engine	high	initializer of file 892			
 00651DFC	728	176	initializer	543	bosses	high	initializer of file 543	src/game/world/queen_ai.cpp s_class		
 006520D4	732	180	initializer	532	bosses	high	initializer of file 532	src/game/world/queen_attacks.h CQueenPlasmaArcAttack		
@@ -21807,39 +21807,39 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00652660	544	48	initializer	89	graphics-engine	high	initializer of file 89			
 00652880	644	128	initializer	738	bosses	high	initializer of file 738	src/game/world/ridley_storm.cpp CRidleyStormComponent::s_class	registrations	
 00652B04	880	232	initializer	227	enemies	high	initializer of file 227	src/game/behavior/wallfire_behaviors.cpp s_class		
-00652E74	644	140	initializer	743	world	high	initializer of file 743	src/game/world/smart_object.cpp s_class		
+00652E74	644	140	initializer	743	world	high	initializer of file 743	src/game/world/smart_object.cpp s_class	registrations	
 006530F8	592	112	initializer	178	enemies	high	initializer of file 178	src/game/behavior/value_behaviors.cpp s_class		
-00653348	644	140	initializer	792	samus	high	initializer of file 792	src/game/world/projectile_movement.h CSuperMissileMovement		
+00653348	644	140	initializer	792	samus	high	initializer of file 792	src/game/world/projectile_movement.h CSuperMissileMovement	registrations	
 006535CC	592	112	initializer	656	enemies	high	initializer of file 656	src/game/world/swarm_attack.h CSwarmAttackComponent		
 0065381C	628	100	initializer	1150	graphics-engine	high	initializer of file 1150			
 00653A90	592	112	initializer	259	enemies	high	initializer of file 259	src/game/behavior/autoad_behaviors.h CTimeNotInLOSMoreThan		
 00653CE0	592	112	initializer	812	bosses	high	initializer of file 812	src/game/world/zeta_fire.h CZetaFireBallMovement	registrations	
 00653F30	808	208	initializer	625	bosses	high	initializer of file 625	src/game/behavior/zeta_behaviors.h CZetaTurnOnWallAction		
 00654258	548	96	initializer	1072	unknown	none	no evidence			
-0065447C	684	156	initializer	634	collision	high	initializer of file 634	src/game/world/ai_navigation.cpp s_class		
-00654728	592	112	initializer	755	world	high	initializer of file 755	src/game/world/recharge_components.h CAmmoRechargeComponent		
+0065447C	684	156	initializer	634	collision	high	initializer of file 634	src/game/world/ai_navigation.cpp s_class	registrations	
+00654728	592	112	initializer	755	world	high	initializer of file 755	src/game/world/recharge_components.h CAmmoRechargeComponent	registrations	
 00654978	716	152	initializer	324	bosses	high	initializer of file 324	src/game/world/arachnus_ball.cpp s_class		
 00654C44	692	164	initializer	344	enemies	high	initializer of file 344	src/game/world/autoad_ai.h CAutoadShockwaveAttack		
 00654EF8	524	164	initializer	356	enemies	high	initializer of file 356	src/game/world/baby_movement.cpp s_class	registrations	
 00655104	460	56	initializer	1052	graphics-engine	high	initializer of file 1052			
 006552D0	500	72	initializer	22	unknown	none	no evidence			
-006554C4	336	72	initializer	139	samus	high	initializer of file 139	src/game/world/aim_component.cpp s_class		
+006554C4	336	72	initializer	139	samus	high	initializer of file 139	src/game/world/aim_component.cpp s_class	registrations	
 00655614	592	112	initializer	145	enemies	high	initializer of file 145	src/game/world/charge_attack.cpp s_class		
 00655864	592	112	initializer	548	bosses	high	initializer of file 548	src/game/world/ridley_attacks.h CCharClassRidleyAttack		
 00655AB4	936	200	initializer	631	bosses	high	initializer of file 631	src/game/world/zeta_movement.cpp s_class		
 00655E5C	592	112	initializer	370	enemies	high	initializer of file 370	src/game/world/chute_leech_ai.h CChuteLeechAIComponent		
 006560AC	592	112	initializer	274	enemies	high	initializer of file 274	src/game/behavior/value_behaviors.cpp s_class		
 006562FC	364	76	initializer	844	engine	high	initializer of file 844			
-00656468	876	276	initializer	685	samus	high	initializer of file 685	src/game/world/grapple_point.cpp s_class		
-006567D4	648	144	initializer	705	world	high	initializer of file 705	src/game/world/hazardous_pool.h CHazarousPoolComponent		
-00656A5C	592	112	initializer	759	world	high	initializer of file 759	src/game/world/recharge_components.h CLifeRechargeComponent		
+00656468	876	276	initializer	685	samus	high	initializer of file 685	src/game/world/grapple_point.cpp s_class	registrations	
+006567D4	648	144	initializer	705	world	high	initializer of file 705	src/game/world/hazardous_pool.h CHazarousPoolComponent	registrations	
+00656A5C	592	112	initializer	759	world	high	initializer of file 759	src/game/world/recharge_components.h CLifeRechargeComponent	registrations	
 00656CAC	496	68	initializer	25	unknown	none	no evidence			
-00656E9C	644	140	initializer	921	graphics-engine	high	initializer of file 921	src/game/world/model_component.cpp s_class		
+00656E9C	644	140	initializer	921	graphics-engine	high	initializer of file 921	src/game/world/model_component.cpp s_class	registrations	
 00657120	644	140	initializer	492	enemies	high	initializer of file 492	src/game/world/moheek_ai.cpp s_class		
 006573A4	500	72	initializer	1112	unknown	none	no evidence			
 00657598	644	140	initializer	510	bosses	high	initializer of file 510	src/game/world/omega_stalactites.h COmegaPlasmaPoolAttack		
-0065781C	592	112	initializer	733	world	high	initializer of file 733	src/game/world/pickable_component.cpp s_class		
-00657A6C	592	112	initializer	735	world	high	initializer of file 735	src/game/world/pickable_component.h CPickableSuitComponent		
+0065781C	592	112	initializer	733	world	high	initializer of file 733	src/game/world/pickable_component.cpp s_class	registrations	
+00657A6C	592	112	initializer	735	world	high	initializer of file 735	src/game/world/pickable_component.h CPickableSuitComponent	registrations	
 00657CBC	452	48	initializer	87	graphics-engine	high	initializer of file 87			
 00657E80	788	188	initializer	578	bosses	high	initializer of file 578	src/game/world/ridley_ai.h CRidleyAttackComponent		
 00658194	768	192	initializer	563	bosses	high	initializer of file 563	src/game/world/ridley_fire.h CRidleyFireBallsAttack		
@@ -21853,8 +21853,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00659588	632	128	initializer	169	enemies	high	initializer of file 169	src/game/behavior/behaviors.cpp s_class		
 00659800	460	124	initializer	172	enemies	high	initializer of file 172			
 006599CC	364	76	initializer	212	enemies	high	initializer of file 212	src/game/behavior/behaviors.cpp s_class		
-00659B38	644	140	initializer	765	world	high	initializer of file 765	src/game/world/ship_recharge_component.h CShipRechargeComponent		
-00659DBC	372	84	initializer	124	graphics-engine	high	initializer of file 124	src/game/graphics/animation_nodes.cpp s_class		
+00659B38	644	140	initializer	765	world	high	initializer of file 765	src/game/world/ship_recharge_component.h CShipRechargeComponent	registrations	
+00659DBC	372	84	initializer	124	graphics-engine	high	initializer of file 124	src/game/graphics/animation_nodes.cpp s_class	registrations	
 00659F30	468	56	initializer	980	graphics-engine	high	initializer of file 980			
 0065A104	592	112	initializer	179	enemies	high	initializer of file 179			
 0065A354	592	112	initializer	272	enemies	high	initializer of file 272	src/game/behavior/value_behaviors.cpp s_class		
@@ -21867,18 +21867,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0065B1FC	644	140	initializer	323	bosses	high	initializer of file 323	src/game/world/arachnus_ball.cpp s_class		
 0065B480	592	112	initializer	342	enemies	high	initializer of file 342	src/game/world/autoad_ai.h CAutoadBlackAIComponent		
 0065B6D0	452	48	initializer	1040	graphics-engine	high	initializer of file 1040			
-0065B894	592	112	initializer	647	graphics-engine	high	initializer of file 647	src/game/world/billboard_parts.cpp s_class		
+0065B894	592	112	initializer	647	graphics-engine	high	initializer of file 647	src/game/world/billboard_parts.cpp s_class	registrations	
 0065BAE4	716	164	initializer	360	enemies	high	initializer of file 360	src/game/world/blob_thrower_ai.cpp s_class		
 0065BDB0	736	184	initializer	358	enemies	high	initializer of file 358	src/game/world/blob_thrower_ai.h CBlobThrowerSwarmAttack		
-0065C090	588	108	initializer	897	graphics-engine	high	initializer of file 897	src/game/camera/camera_fx.cpp s_class		
-0065C2DC	644	140	initializer	675	world	high	initializer of file 675	src/game/world/drop_component.cpp s_class		
-0065C560	364	76	initializer	663	engine	high	initializer of file 663	src/game/world/dummy_movement.h CCharClassDummyMovement		
+0065C090	588	108	initializer	897	graphics-engine	high	initializer of file 897	src/game/camera/camera_fx.cpp s_class	registrations	
+0065C2DC	644	140	initializer	675	world	high	initializer of file 675	src/game/world/drop_component.cpp s_class	registrations	
+0065C560	364	76	initializer	663	engine	high	initializer of file 663	src/game/world/dummy_movement.h CCharClassDummyMovement	registrations	
 0065C6CC	644	140	initializer	726	enemies	high	initializer of file 726	src/game/world/enemy_movement_settings.cpp s_class		
 0065C950	644	140	initializer	421	bosses	high	initializer of file 421	src/game/world/gamma_movement.cpp s_class		
 0065CBD4	592	112	initializer	832	enemies	high	initializer of file 832	src/game/world/grab_component.cpp s_class		
 0065CE24	640	136	initializer	914	enemies	high	initializer of file 914	src/game/world/life_component.cpp s_class		
 0065D0A4	460	124	initializer	236	enemies	high	initializer of file 236	src/game/behavior/behaviors.cpp s_class		
-0065D270	584	104	initializer	944	gui	high	initializer of file 944	src/game/menus/display_container.cpp s_class		
+0065D270	584	104	initializer	944	gui	high	initializer of file 944	src/game/menus/display_container.cpp s_class	registrations	
 0065D4B8	592	112	initializer	670	world	high	initializer of file 670			
 0065D708	776	184	initializer	382	enemies	high	class 00783FEC: sets its vtable			
 0065DA10	644	140	initializer	413	bosses	high	initializer of file 413	src/game/behavior/gamma_behaviors.cpp s_class		
@@ -21887,7 +21887,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0065E1A0	460	124	initializer	196	enemies	high	initializer of file 196	src/game/behavior/path_return_behaviors.h CGotoMiddleOfPathAction		
 0065E36C	648	144	initializer	226	enemies	high	initializer of file 226	src/game/world/gunzoo.cpp s_class	registrations	
 0065E5F4	772	196	initializer	460	enemies	high	initializer of file 460	src/game/world/hornoad_ai.cpp s_class		
-0065E8F8	648	144	initializer	919	graphics-engine	high	initializer of file 919	src/game/world/interpolation_component.cpp s_class		
+0065E8F8	648	144	initializer	919	graphics-engine	high	initializer of file 919	src/game/world/interpolation_component.cpp s_class	registrations	
 0065EB80	240	24	initializer	1096	collision	weak	related code 1.00, strength 1.0: shared data			
 0065EC70	644	140	initializer	280	enemies	high	initializer of file 280	src/game/behavior/path_behaviors.cpp s_class		
 0065EEF4	592	112	initializer	284	enemies	high	initializer of file 284	src/game/behavior/target_conditions.cpp s_class		
@@ -21903,10 +21903,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006602E4	644	140	initializer	535	bosses	high	initializer of file 535	src/game/world/queen_attacks.cpp s_class		
 00660568	660	156	initializer	802	bosses	high	initializer of file 802	src/game/world/ridley_fire.h CRidleyFireBallMovement		
 006607FC	732	180	initializer	571	bosses	high	initializer of file 571	src/game/world/ridley_tail.h CRidleyTailPricksAttack		
-00660AD8	592	112	initializer	119	samus	high	initializer of file 119	src/game/graphics/animation_nodes.cpp s_class		
+00660AD8	592	112	initializer	119	samus	high	initializer of file 119	src/game/graphics/animation_nodes.cpp s_class	registrations	
 00660D28	632	132	initializer	1081	samus	high	initializer of file 1081			
 00660FA0	468	56	initializer	71	unknown	none	no evidence			
-00661174	644	140	initializer	747	samus	high	initializer of file 747	src/game/world/special_energy_component.h CSpecialEnergyComponent		
+00661174	644	140	initializer	747	samus	high	initializer of file 747	src/game/world/special_energy_component.h CSpecialEnergyComponent	registrations	
 006613F8	1164	352	initializer	1042	graphics-engine	high	initializer of file 1042			
 00661884	592	112	initializer	182	enemies	high	initializer of file 182	src/game/behavior/value_behaviors.cpp s_class		
 00661AD4	752	176	initializer	584	enemies	high	initializer of file 584	src/game/world/tsumuri_trail.cpp s_class		
@@ -21926,15 +21926,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006641E0	500	72	initializer	1179	graphics-engine	high	initializer of file 1179			
 006643D4	64	20	initializer	1028	graphics-engine	high	initializer of file 1028			
 00664414	648	144	initializer	253	enemies	high	initializer of file 253	src/game/behavior/tsumuri_behaviors.cpp s_class		
-0066469C	340	76	initializer	779	samus	high	initializer of file 779	src/game/world/projectile_movement.cpp s_class		
+0066469C	340	76	initializer	779	samus	high	initializer of file 779	src/game/world/projectile_movement.cpp s_class	registrations	
 006647F0	648	144	initializer	605	bosses	high	initializer of file 605	src/game/world/zeta_attacks.h CCharClassZetaBiteAttack	registrations	
 00664A78	648	144	initializer	612	bosses	high	initializer of file 612	src/game/world/zeta_attacks.h CCharClassZetaJumpAttack	registrations	
 00664D00	596	116	initializer	241	enemies	high	initializer of file 241	src/game/behavior/path_behaviors.cpp s_class		
-00664F54	916	244	initializer	712	world	high	initializer of file 712	src/game/world/door_shield_life.cpp s_class		
-006652E8	648	144	initializer	758	world	high	initializer of file 758	src/game/world/elevator_component.cpp s_class		
+00664F54	916	244	initializer	712	world	high	initializer of file 712	src/game/world/door_shield_life.cpp s_class	registrations	
+006652E8	648	144	initializer	758	world	high	initializer of file 758	src/game/world/elevator_component.cpp s_class	registrations	
 00665570	684	156	initializer	783	bosses	high	initializer of file 783	src/game/world/queen_inside.cpp s_class		
 0066581C	680	152	initializer	224	enemies	high	initializer of file 224	src/game/behavior/swarm_behaviors.cpp s_class		
-00665AC4	596	116	initializer	678	world	high	initializer of file 678	src/game/world/shock_wave.h CFloorShockWaveComponent		
+00665AC4	596	116	initializer	678	world	high	initializer of file 678	src/game/world/shock_wave.h CFloorShockWaveComponent	registrations	
 00665D18	652	148	initializer	418	bosses	high	initializer of file 418	src/game/behavior/gamma_behaviors.cpp s_class		
 00665FA4	596	116	initializer	239	enemies	high	initializer of file 239	src/game/behavior/larva_behaviors.cpp s_class		
 006661F8	648	144	initializer	243	enemies	high	initializer of file 243	src/game/behavior/path_behaviors.cpp s_class		
@@ -21955,7 +21955,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006687F8	496	64	initializer	978	graphics-engine	high	initializer of file 978			
 006689E8	596	116	initializer	289	enemies	high	initializer of file 289	src/game/behavior/target_conditions.cpp s_class		
 00668C3C	596	116	initializer	291	enemies	high	initializer of file 291	src/game/behavior/target_distance_condition.cpp s_class		
-00668E90	592	112	initializer	751	world	high	initializer of file 751	src/game/world/tutorial_component.h CTutorialAimingComponent		
+00668E90	592	112	initializer	751	world	high	initializer of file 751	src/game/world/tutorial_component.h CTutorialAimingComponent	registrations	
 006690E0	732	180	initializer	622	bosses	high	initializer of file 622	src/game/behavior/zeta_behaviors.h CZetaClimbDownWallAction		
 006693BC	652	148	initializer	626	bosses	high	initializer of file 626	src/game/behavior/zeta_behaviors.h CZetaWaitForTargetAction		
 00669648	836	236	initializer	131	samus	high	class 0077B0F4: sets its vtable			
@@ -21974,10 +21974,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0066B9B0	648	144	initializer	498	bosses	high	initializer of file 498	src/game/world/omega_attacks.h CCharClassOmegaClawAttack		
 0066BC38	648	144	initializer	504	bosses	high	initializer of file 504	src/game/world/omega_attacks.h CCharClassOmegaTailAttack		
 0066BEC0	596	116	initializer	524	bosses	high	initializer of file 524	src/game/world/queen_attacks.cpp s_class		
-0066C114	340	76	initializer	756	world	high	initializer of file 756	src/game/world/usable_component.h CCharClassUsableComponent		
+0066C114	340	76	initializer	756	world	high	initializer of file 756	src/game/world/usable_component.h CCharClassUsableComponent	registrations	
 0066C268	992	296	initializer	630	bosses	high	initializer of file 630			
 0066C648	648	144	initializer	223	enemies	high	initializer of file 223	src/game/behavior/behaviors.cpp s_class		
-0066C8D0	672	124	initializer	666	collision	high	initializer of file 666	src/game/world/trigger_component.cpp s_class		
+0066C8D0	672	124	initializer	666	collision	high	initializer of file 666	src/game/world/trigger_component.cpp s_class	registrations	
 0066CB70	820	220	initializer	589	enemies	high	initializer of file 589	src/game/world/continuous_drool.cpp s_class		
 0066CEA4	496	68	initializer	840	engine	likely	initializer of file 840			
 0066D094	648	144	initializer	400	bosses	high	initializer of file 400	src/game/world/gamma_attacks.cpp s_class		
@@ -21989,23 +21989,23 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0066E03C	432	44	initializer	1182	graphics-engine	high	initializer of file 1182			
 0066E1EC	4452	1692	initializer	485	bosses	high	initializer of file 485	src/game/world/diggernaut_ai.cpp s_class		
 0066F350	724	172	initializer	478	bosses	high	initializer of file 478	src/game/world/diggernaut_lasers.h CManicMinerBotLaserAttack		
-0066F624	596	116	initializer	912	game-sound	high	initializer of file 912	src/game/world/placed_sound.h CPositionalSoundComponent		
+0066F624	596	116	initializer	912	game-sound	high	initializer of file 912	src/game/world/placed_sound.h CPositionalSoundComponent	registrations	
 0066F878	684	156	initializer	562	bosses	high	initializer of file 562	src/game/world/ridley_tail.h CRidleyCircularTailAttack		
 0066FB24	272	36	initializer	1170	graphics-engine	high	initializer of file 1170			
 0066FC34	244	28	initializer	935	world	likely	initializer of file 935			
 0066FD28	1096	256	initializer	657	enemies	high	class 0078E1B0: sets its vtable			
 00670170	432	44	initializer	1151	graphics-engine	high	initializer of file 1151			
 00670320	596	116	initializer	258	enemies	high	initializer of file 258	src/game/behavior/autoad_behaviors.h CTimeNotInFrustumMoreThan		
-00670574	592	112	initializer	754	world	high	initializer of file 754	src/game/world/tutorial_component.h CTutorialMissileComponent		
+00670574	592	112	initializer	754	world	high	initializer of file 754	src/game/world/tutorial_component.h CTutorialMissileComponent	registrations	
 006707C4	596	116	initializer	594	enemies	high	initializer of file 594	src/game/world/wallfire_ball_ai.cpp s_class		
 00670A18	712	160	initializer	603	enemies	high	initializer of file 603	src/game/world/wallfire_ai.cpp s_class		
 00670CE0	648	144	initializer	768	bosses	high	initializer of file 768	src/game/world/electric_mine_movement.h CAlphaElectricMineMovement		
 00670F68	648	144	initializer	339	bosses	high	initializer of file 339	src/game/behavior/arachnus_behaviors.h CArachnusChaseTargetAction		
 006711F0	652	148	initializer	217	enemies	high	initializer of file 217	src/game/behavior/baby_behaviors.cpp s_class	registrations	
 0067147C	648	144	initializer	254	bosses	high	initializer of file 254	src/game/behavior/larva_behaviors.cpp s_class		
-00671704	340	76	initializer	133	samus	high	initializer of file 133	src/game/world/ability_component.cpp s_class		
+00671704	340	76	initializer	133	samus	high	initializer of file 133	src/game/world/ability_component.cpp s_class	registrations	
 00671858	1028	308	initializer	321	bosses	high	initializer of file 321			
-00671C5C	340	76	initializer	659	samus	high	initializer of file 659	src/game/world/bomb_fan.h CCharClassBombFanComponent		
+00671C5C	340	76	initializer	659	samus	high	initializer of file 659	src/game/world/bomb_fan.h CCharClassBombFanComponent	registrations	
 00671DB0	340	76	initializer	367	enemies	high	initializer of file 367			
 00671F04	1088	320	initializer	420	bosses	high	initializer of file 420			
 00672344	596	116	initializer	387	bosses	high	initializer of file 387	src/game/world/gamma_attacks.cpp s_class		
@@ -22024,7 +22024,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00673F20	648	144	initializer	439	enemies	high	initializer of file 439	src/game/world/gravitt_ai.h CGravittAdamantAIComponent		
 006741A8	648	144	initializer	716	bosses	high	initializer of file 716	src/game/world/larva_ai.cpp s_class		
 00674430	640	136	initializer	790	bosses	high	initializer of file 790	src/game/world/diggernaut_rock.h CManicMinerBotRockMovement		
-006746B0	1900	736	initializer	761	world	high	initializer of file 761	src/game/world/dna_seal.cpp s_class		
+006746B0	1900	736	initializer	761	world	high	initializer of file 761	src/game/world/dna_seal.cpp s_class	registrations	
 00674E1C	748	196	initializer	514	bosses	high	initializer of file 514	src/game/behavior/omega_behaviors.cpp s_class		
 00675108	712	160	initializer	512	bosses	high	initializer of file 512	src/game/world/omega_stalactites.h COmegaStalactiteWaveAttack		
 006753D0	696	164	initializer	1080	samus	high	class 007C3F08: sets its vtable			
@@ -22034,14 +22034,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00675BD8	436	48	initializer	98	graphics-engine	high	initializer of file 98			
 00675D8C	288	44	initializer	990	graphics-engine	high	initializer of file 990			
 00675EAC	596	116	initializer	181	samus	high	initializer of file 181			
-00676100	856	196	initializer	766	world	high	initializer of file 766	src/game/world/teleporter_component.h CTeleporterUsableComponent		
+00676100	856	196	initializer	766	world	high	initializer of file 766	src/game/world/teleporter_component.h CTeleporterUsableComponent	registrations	
 00676458	432	44	initializer	1152	graphics-engine	high	initializer of file 1152			
 00676608	648	144	initializer	807	enemies	high	initializer of file 807	src/game/world/tsumuri_trail.cpp s_class		
 00676890	648	144	initializer	619	bosses	high	initializer of file 619	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	registrations	
 00676B18	552	100	initializer	1066	unknown	none	no evidence			
 00676D40	680	152	initializer	772	bosses	high	initializer of file 772	src/game/world/arachnus_shots.h CArachnusEnergyWaveMovement		
 00676FE8	596	116	initializer	347	enemies	high	initializer of file 347	src/game/world/autoad_ai.h CCharClassAutoadAIComponent		
-0067723C	372	84	initializer	831	collision	high	initializer of file 831	src/game/world/actor_class_parts.cpp s_class		
+0067723C	372	84	initializer	831	collision	high	initializer of file 831	src/game/world/actor_class_parts.cpp s_class	registrations	
 006773B0	596	116	initializer	377	enemies	high	initializer of file 377	src/game/world/drivel_ai.cpp s_class		
 00677604	596	116	initializer	427	enemies	high	initializer of file 427	src/game/world/gawron_ai.h CCharClassGawronAIComponent		
 00677858	596	116	initializer	440	enemies	high	initializer of file 440	src/game/world/gravitt_ai.cpp s_class		
@@ -22051,9 +22051,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00678210	648	144	initializer	456	enemies	high	initializer of file 456	src/game/world/halzyn_ai.h CCharClassHalzynAIComponent		
 00678498	596	116	initializer	454	enemies	high	initializer of file 454	src/game/world/halzyn_ai.h CCharClassHalzynStompAttack		
 006786EC	596	116	initializer	459	enemies	high	initializer of file 459	src/game/world/hornoad_stronger_ai.h CCharClassHornoadSpitAttack		
-00678940	340	76	initializer	710	world	high	initializer of file 710	src/game/world/item_life.cpp s_class		
+00678940	340	76	initializer	710	world	high	initializer of file 710	src/game/world/item_life.cpp s_class	registrations	
 00678A94	648	144	initializer	489	enemies	high	initializer of file 489	src/game/world/moheek_ai.cpp s_class		
-00678D1C	368	80	initializer	728	engine	high	initializer of file 728	src/game/world/movement.cpp s_class		
+00678D1C	368	80	initializer	728	engine	high	initializer of file 728	src/game/world/movement.cpp s_class	registrations	
 00678E8C	816	216	initializer	576	bosses	high	class 0078B294: sets its vtable			
 006791BC	596	116	initializer	555	bosses	high	initializer of file 555	src/game/world/ridley_attacks.h CCharClassRidleyStompAttack		
 00679410	596	116	initializer	556	bosses	high	initializer of file 556	src/game/world/ridley_attacks.h CCharClassRidleySwipeAttack		
@@ -22064,22 +22064,22 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00679FD8	648	144	initializer	287	enemies	high	initializer of file 287	src/game/behavior/path_behaviors.cpp s_class		
 0067A260	648	144	initializer	288	enemies	high	initializer of file 288	src/game/behavior/level_path_behaviors.cpp s_class		
 0067A4E8	460	56	initializer	1053	graphics-engine	high	initializer of file 1053			
-0067A6B4	596	116	initializer	723	graphics-engine	high	initializer of file 723	src/game/world/samus_model.cpp s_class		
-0067A908	748	164	initializer	134	samus	high	initializer of file 134	src/game/world/phase_drift.cpp s_class		
+0067A6B4	596	116	initializer	723	graphics-engine	high	initializer of file 723	src/game/world/samus_model.cpp s_class	registrations	
+0067A908	748	164	initializer	134	samus	high	initializer of file 134	src/game/world/phase_drift.cpp s_class	registrations	
 0067ABF4	464	52	initializer	1035	graphics-engine	high	initializer of file 1035			
 0067ADC4	472	60	initializer	1036	graphics-engine	high	initializer of file 1036			
-0067AF9C	596	116	initializer	724	samus	high	initializer of file 724	src/game/world/samus_model.cpp s_class		
-0067B1F0	712	184	initializer	763	world	high	initializer of file 763	src/game/world/save_station_component.h CSaveStationUsableComponent		
-0067B4B8	564	100	initializer	125	graphics-engine	high	initializer of file 125	src/game/graphics/animation_nodes.cpp s_class		
+0067AF9C	596	116	initializer	724	samus	high	initializer of file 724	src/game/world/samus_model.cpp s_class	registrations	
+0067B1F0	712	184	initializer	763	world	high	initializer of file 763	src/game/world/save_station_component.h CSaveStationUsableComponent	registrations	
+0067B4B8	564	100	initializer	125	graphics-engine	high	initializer of file 125	src/game/graphics/animation_nodes.cpp s_class	registrations	
 0067B6EC	596	116	initializer	290	enemies	high	initializer of file 290	src/game/behavior/target_distance_condition.cpp s_class		
 0067B940	616	140	initializer	1064	bosses	high	initializer of file 1064			
 0067BBA8	600	120	initializer	251	enemies	high	initializer of file 251	src/game/behavior/baby_behaviors.cpp s_class	registrations	
 0067BE00	600	120	initializer	644	enemies	high	initializer of file 644	src/game/world/bee_swarm.h CBeeSwarmControllerComponent		
-0067C058	636	132	initializer	645	graphics-engine	high	initializer of file 645	src/game/world/billboard_parts.cpp s_class		
-0067C2D4	504	88	initializer	641	graphics-engine	high	initializer of file 641	src/game/world/actor_class_parts.cpp s_class		
+0067C058	636	132	initializer	645	graphics-engine	high	initializer of file 645	src/game/world/billboard_parts.cpp s_class	registrations	
+0067C2D4	504	88	initializer	641	graphics-engine	high	initializer of file 641	src/game/world/actor_class_parts.cpp s_class	registrations	
 0067C4CC	372	84	initializer	774	bosses	high	initializer of file 774	src/game/world/arachnus_shots.h CCharClassArachnusFireSplash		
 0067C640	644	140	initializer	353	enemies	high	initializer of file 353	src/game/world/autrack_ai.cpp s_class		
-0067C8C4	600	120	initializer	649	graphics-engine	high	initializer of file 649	src/game/world/billboard_component.cpp s_class		
+0067C8C4	600	120	initializer	649	graphics-engine	high	initializer of file 649	src/game/world/billboard_component.cpp s_class	registrations	
 0067CB1C	344	80	initializer	709	enemies	high	initializer of file 709	src/game/world/enemy_life.cpp s_class		
 0067CC74	600	120	initializer	148	enemies	high	initializer of file 148			
 0067CECC	600	120	initializer	395	bosses	high	initializer of file 395	src/game/world/gamma_attacks.cpp s_class		
@@ -22096,7 +22096,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0067E954	600	120	initializer	153	enemies	high	initializer of file 153	src/game/world/charge_attack.cpp s_class		
 0067EBAC	652	148	initializer	587	enemies	high	initializer of file 587	src/game/world/tsumuri_ai.cpp s_class		
 0067EE38	432	44	initializer	1181	graphics-engine	high	initializer of file 1181			
-0067EFE8	816	192	initializer	713	samus	high	initializer of file 713	src/game/world/door_shield_life.cpp s_class		
+0067EFE8	816	192	initializer	713	samus	high	initializer of file 713	src/game/world/door_shield_life.cpp s_class	registrations	
 0067F318	600	120	initializer	672	world	high	initializer of file 672			
 0067F570	1048	336	initializer	383	enemies	high	class 00784134: sets its vtable			
 0067F988	688	160	initializer	225	enemies	high	initializer of file 225	src/game/behavior/larva_behaviors.cpp s_class		
@@ -22107,13 +22107,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00680520	1536	604	initializer	467	bosses	high	class 00787158: sets its vtable			
 00680B20	704	176	initializer	788	bosses	high	initializer of file 788	src/game/world/diggernaut_lasers.h CManicMinerBotLaserComponent		
 00680DE0	680	152	initializer	718	bosses	high	initializer of file 718	src/game/camera/diggernaut_camera.cpp s_class		
-00681088	644	140	initializer	734	world	high	initializer of file 734	src/game/world/pickable_component.h CPickableSpringBallComponent		
+00681088	644	140	initializer	734	world	high	initializer of file 734	src/game/world/pickable_component.h CPickableSpringBallComponent	registrations	
 0068130C	860	284	initializer	804	bosses	high	initializer of file 804	src/game/world/ridley_fire.h CRidleyFireSweepBallMovement		
 00681668	532	92	initializer	824	gui	high	initializer of file 824			
 0068187C	648	144	initializer	170	enemies	high	initializer of file 170	src/game/behavior/behaviors.cpp s_class		
 00681B04	468	132	initializer	206	enemies	high	initializer of file 206			
-00681CD8	380	92	initializer	122	graphics-engine	high	initializer of file 122	src/game/graphics/animation_nodes.cpp s_class		
-00681E54	596	116	initializer	750	graphics-engine	high	initializer of file 750	src/game/camera/melee_camera.cpp s_class		
+00681CD8	380	92	initializer	122	graphics-engine	high	initializer of file 122	src/game/graphics/animation_nodes.cpp s_class	registrations	
+00681E54	596	116	initializer	750	graphics-engine	high	initializer of file 750	src/game/camera/melee_camera.cpp s_class	registrations	
 006820A8	548	96	initializer	1073	unknown	none	no evidence			
 006822CC	732	180	initializer	306	bosses	high	initializer of file 306	src/game/world/electric_mines.cpp s_class		
 006825A8	600	120	initializer	218	enemies	high	initializer of file 218	src/game/behavior/baby_behaviors.cpp s_class	registrations	
@@ -22124,7 +22124,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00683300	600	120	initializer	338	bosses	high	initializer of file 338	src/game/world/arachnus_attacks.h CCharClassArachnusStompAttack		
 00683558	652	148	initializer	381	enemies	high	initializer of file 381	src/game/world/fleech_swarm.h CCharClassFleechSwarmMovement		
 006837E4	600	120	initializer	636	bosses	high	initializer of file 636	src/game/world/gamma_valve.cpp s_class		
-00683A3C	348	84	initializer	760	world	high	initializer of file 760	src/game/world/dna_seal.h CCharClassMetroidDNAUsableComponent		
+00683A3C	348	84	initializer	760	world	high	initializer of file 760	src/game/world/dna_seal.h CCharClassMetroidDNAUsableComponent	registrations	
 00683B98	652	148	initializer	520	bosses	high	initializer of file 520	src/game/world/queen_attacks.cpp s_class		
 00683E24	600	120	initializer	527	bosses	high	initializer of file 527	src/game/world/queen_attacks.cpp s_class		
 0068407C	652	148	initializer	546	enemies	high	initializer of file 546	src/game/world/ramulken_ai.h CCharClassRamulkenAIComponent		
@@ -22143,9 +22143,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00685E80	652	148	initializer	412	bosses	high	initializer of file 412	src/game/world/gamma_attacks.cpp s_class		
 0068610C	652	148	initializer	419	bosses	high	initializer of file 419	src/game/behavior/gamma_behaviors.cpp s_class		
 00686398	740	188	initializer	486	bosses	high	initializer of file 486	src/game/world/diggernaut_ai.h CManicMinerBotAttackComponent		
-0068667C	468	132	initializer	721	graphics-engine	high	initializer of file 721	src/game/world/menu_animation.cpp s_class		
+0068667C	468	132	initializer	721	graphics-engine	high	initializer of file 721	src/game/world/menu_animation.cpp s_class	registrations	
 00686850	648	144	initializer	737	bosses	high	initializer of file 737	src/game/camera/ridley_camera.h CRidleyPresetChangeCameraCtrl		
-00686AD8	536	96	initializer	741	graphics-engine	high	initializer of file 741	src/game/world/scene_model_animation.h CSceneModelAnimationComponent		
+00686AD8	536	96	initializer	741	graphics-engine	high	initializer of file 741	src/game/world/scene_model_animation.h CSceneModelAnimationComponent	registrations	
 00686CF0	720	168	initializer	604	enemies	high	initializer of file 604	src/game/world/wallfire_ai.cpp s_class		
 00686FC0	652	148	initializer	629	bosses	high	initializer of file 629	src/game/behavior/zeta_behaviors.cpp s_class		
 0068724C	552	100	initializer	1063	bosses	likely	initializer of file 1063			
@@ -22157,9 +22157,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0068805C	600	120	initializer	147	enemies	high	initializer of file 147	src/game/world/finish_in_limits_attack.cpp s_class		
 006882B4	600	120	initializer	393	bosses	high	initializer of file 393	src/game/world/gamma_attacks.cpp s_class		
 0068850C	600	120	initializer	429	enemies	high	initializer of file 429	src/game/world/glowfly_ai.cpp s_class		
-00688764	344	80	initializer	682	samus	high	initializer of file 682	src/game/world/grapple_beam.h CCharClassGrappleBeamComponent		
+00688764	344	80	initializer	682	samus	high	initializer of file 682	src/game/world/grapple_beam.h CCharClassGrappleBeamComponent	registrations	
 006888BC	600	120	initializer	500	bosses	high	initializer of file 500	src/game/world/omega_plasma.h CCharClassOmegaPlasmaArcAttack		
-00688B14	600	120	initializer	730	world	high	initializer of file 730	src/game/world/persistence_component.cpp s_class		
+00688B14	600	120	initializer	730	world	high	initializer of file 730	src/game/world/persistence_component.cpp s_class	registrations	
 00688D6C	600	120	initializer	522	bosses	high	initializer of file 522	src/game/world/queen_attacks.cpp s_class		
 00688FC4	600	120	initializer	528	bosses	high	initializer of file 528	src/game/world/queen_attacks.cpp s_class		
 0068921C	344	80	initializer	651	enemies	high	initializer of file 651	src/game/world/swarm_attack.h CCharClassSwarmAttackComponent		
@@ -22177,27 +22177,27 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0068B364	768	192	initializer	307	bosses	high	initializer of file 307	src/game/world/electric_mines.cpp s_class		
 0068B664	652	148	initializer	309	bosses	high	initializer of file 309	src/game/world/aerial_ramming.cpp s_class		
 0068B8F0	680	152	initializer	355	enemies	high	initializer of file 355	src/game/world/baby_creation.cpp s_class	registrations	
-0068BB98	344	80	initializer	635	collision	high	initializer of file 635	src/game/world/ai_navigation.cpp s_class		
+0068BB98	344	80	initializer	635	collision	high	initializer of file 635	src/game/world/ai_navigation.cpp s_class	registrations	
 0068BCF0	600	120	initializer	327	bosses	high	initializer of file 327	src/game/world/arachnus_ball.cpp s_class		
 0068BF48	600	120	initializer	345	enemies	high	initializer of file 345	src/game/world/autoad_ai.h CCharClassAutoadShockwaveAttack		
 0068C1A0	600	120	initializer	369	enemies	high	initializer of file 369	src/game/world/chute_leech_ai.h CCharClassChuteLeechAIComponent		
-0068C3F8	652	148	initializer	683	samus	high	initializer of file 683	src/game/world/grapple_point.cpp s_class		
-0068C684	344	80	initializer	665	graphics-engine	high	initializer of file 665	src/game/world/actor_class_parts.cpp s_class		
+0068C3F8	652	148	initializer	683	samus	high	initializer of file 683	src/game/world/grapple_point.cpp s_class	registrations	
+0068C684	344	80	initializer	665	graphics-engine	high	initializer of file 665	src/game/world/actor_class_parts.cpp s_class	registrations	
 0068C7DC	600	120	initializer	501	bosses	high	initializer of file 501	src/game/world/omega_stalactites.h CCharClassOmegaPlasmaPoolAttack		
 0068CA34	600	120	initializer	550	bosses	high	initializer of file 550	src/game/world/ridley_fire.h CCharClassRidleyFireBallsAttack		
 0068CC8C	600	120	initializer	551	bosses	high	initializer of file 551	src/game/world/ridley_fire.h CCharClassRidleyFireSweepAttack		
 0068CEE4	600	120	initializer	554	bosses	high	initializer of file 554	src/game/world/ridley_attacks.h CCharClassRidleyMegaSwipeAttack		
 0068D13C	600	120	initializer	559	bosses	high	initializer of file 559	src/game/world/ridley_tail.h CCharClassRidleyTailSweepAttack		
 0068D394	600	120	initializer	579	enemies	high	initializer of file 579	src/game/world/rock_icicle.cpp s_class		
-0068D5EC	344	80	initializer	764	world	high	initializer of file 764	src/game/world/ship_recharge_component.cpp s_class		
+0068D5EC	344	80	initializer	764	world	high	initializer of file 764	src/game/world/ship_recharge_component.cpp s_class	registrations	
 0068D744	600	120	initializer	674	world	high	initializer of file 674			
 0068D99C	652	148	initializer	385	enemies	high	initializer of file 385	src/game/world/fleech_swarm.h CFleechSwarmNavigationComponent		
 0068DC28	696	168	initializer	679	enemies	high	initializer of file 679	src/game/world/spawn_point.h CFleechSwarmSpawnPointComponent		
 0068DEE0	656	152	initializer	195	enemies	high	initializer of file 195	src/game/behavior/level_path_behaviors.h CGotoFarthestPathSideFromPlayer		
 0068E170	652	148	initializer	256	enemies	high	initializer of file 256	src/game/behavior/tsumuri_behaviors.cpp s_class		
-0068E3FC	652	148	initializer	744	world	high	initializer of file 744	src/game/world/return_area.cpp s_class		
+0068E3FC	652	148	initializer	744	world	high	initializer of file 744	src/game/world/return_area.cpp s_class	registrations	
 0068E688	812	236	initializer	570	bosses	high	initializer of file 570	src/game/world/ridley_tail.h CRidleyTailPricksAdvancedAttack		
-0068E9B4	660	156	initializer	753	world	high	initializer of file 753	src/game/world/tutorial_component.h CTutorialMissileAimingComponent		
+0068E9B4	660	156	initializer	753	world	high	initializer of file 753	src/game/world/tutorial_component.h CTutorialMissileAimingComponent	registrations	
 0068EC48	796	212	initializer	745	world	high	class 00792090: sets its vtable			
 0068EF64	604	124	initializer	216	enemies	high	initializer of file 216	src/game/behavior/baby_behaviors.cpp s_class	registrations	
 0068F1C0	604	124	initializer	326	bosses	high	initializer of file 326	src/game/world/arachnus_ball.h CCharClassArachnusBallJumpAttack		
@@ -22229,14 +22229,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00693260	648	144	initializer	349	enemies	high	initializer of file 349	src/game/world/autrack_ai.cpp s_class		
 006934E8	604	124	initializer	351	enemies	high	initializer of file 351	src/game/world/autrack_ai.cpp s_class		
 00693744	604	124	initializer	365	enemies	high	initializer of file 365	src/game/world/ai_component.cpp s_class		
-006939A0	348	84	initializer	708	world	high	initializer of file 708	src/game/world/door_shield_life.h CCharClassDoorShieldLifeComponent		
-00693AFC	348	84	initializer	757	world	high	initializer of file 757	src/game/world/elevator_component.cpp s_class		
+006939A0	348	84	initializer	708	world	high	initializer of file 708	src/game/world/door_shield_life.h CCharClassDoorShieldLifeComponent	registrations	
+00693AFC	348	84	initializer	757	world	high	initializer of file 757	src/game/world/elevator_component.cpp s_class	registrations	
 00693C58	656	152	initializer	493	enemies	high	initializer of file 493	src/game/world/moto_ai.cpp s_class		
 00693EE8	656	152	initializer	499	bosses	high	initializer of file 499	src/game/world/omega_attacks.h CCharClassOmegaCrushingJumpAttack		
 00694178	604	124	initializer	502	bosses	high	initializer of file 502	src/game/world/omega_plasma.h CCharClassOmegaPlasmaStreamAttack		
 006943D4	604	124	initializer	526	bosses	high	initializer of file 526	src/game/world/queen_attacks.cpp s_class		
 00694630	604	124	initializer	653	enemies	high	initializer of file 653	src/game/world/swarm_controller.cpp s_class		
-0069488C	656	152	initializer	245	world	high	initializer of file 245	src/game/behavior/boss_behaviors.cpp s_class		
+0069488C	656	152	initializer	245	world	high	initializer of file 245	src/game/behavior/boss_behaviors.cpp s_class	registrations	
 00694B1C	1180	380	initializer	482	bosses	high	initializer of file 482	src/game/world/diggernaut_lasers.cpp s_class		
 00694FB8	552	100	initializer	1079	samus	high	initializer of file 1079			
 006951E0	656	152	initializer	222	enemies	high	initializer of file 222	src/game/behavior/baby_behaviors.cpp s_class	registrations	
@@ -22276,7 +22276,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0069A334	552	100	initializer	1065	unknown	none	no evidence			
 0069A55C	608	128	initializer	425	enemies	high	initializer of file 425	src/game/world/gawron_ai.h CCharClassGawronKamikazeFlightAttack		
 0069A7BC	660	156	initializer	463	enemies	high	initializer of file 463	src/game/world/hornoad_stronger_ai.h CCharClassHornoadStrongerAIComponent		
-0069AA50	352	88	initializer	762	world	high	initializer of file 762	src/game/world/save_station_component.cpp s_class		
+0069AA50	352	88	initializer	762	world	high	initializer of file 762	src/game/world/save_station_component.cpp s_class	registrations	
 0069ABB0	960	312	initializer	476	bosses	high	initializer of file 476	src/game/world/diggernaut_vortex.h CManicMinerBotAbsorptionVortexAttack		
 0069AF70	608	128	initializer	648	enemies	high	initializer of file 648	src/game/world/bee_swarm.h CCharClassBeeSwarmControllerComponent		
 0069B1D0	380	92	initializer	466	bosses	high	initializer of file 466	src/game/world/diggernaut_chase.h CCharClassManicMinerBotHiddenMovement		
@@ -22290,10 +22290,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0069C174	608	128	initializer	389	bosses	high	initializer of file 389	src/game/world/gamma_lightning.cpp s_class		
 0069C3D4	608	128	initializer	394	bosses	high	initializer of file 394	src/game/world/gamma_lightning.cpp s_class		
 0069C634	608	128	initializer	398	bosses	high	initializer of file 398	src/game/world/gamma_attacks.cpp s_class		
-0069C894	352	88	initializer	720	graphics-engine	high	initializer of file 720	src/game/world/actor_class_parts.cpp s_class		
-0069C9F4	600	120	initializer	740	graphics-engine	high	initializer of file 740	src/game/world/scene_model_animation.h CCharClassSceneModelAnimationComponent		
+0069C894	352	88	initializer	720	graphics-engine	high	initializer of file 720	src/game/world/actor_class_parts.cpp s_class	registrations	
+0069C9F4	600	120	initializer	740	graphics-engine	high	initializer of file 740	src/game/world/scene_model_animation.h CCharClassSceneModelAnimationComponent	registrations	
 0069CC4C	608	128	initializer	593	enemies	high	initializer of file 593	src/game/world/wallfire_ai.cpp s_class		
-0069CEAC	660	156	initializer	283	world	high	initializer of file 283	src/game/behavior/target_conditions.cpp s_class		
+0069CEAC	660	156	initializer	283	world	high	initializer of file 283	src/game/behavior/target_conditions.cpp s_class	registrations	
 0069D140	384	96	initializer	771	bosses	high	initializer of file 771	src/game/world/electric_mine_movement.cpp s_class		
 0069D2C0	612	132	initializer	313	bosses	high	initializer of file 313	src/game/world/electric_mines.cpp s_class		
 0069D524	612	132	initializer	314	bosses	high	initializer of file 314	src/game/world/aerial_ramming.cpp s_class		
@@ -22310,7 +22310,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0069F660	980	332	initializer	473	bosses	high	initializer of file 473	src/game/world/diggernaut_drills.h CCharClassManicMinerBotRotatingDrillsAttack		
 0069FA34	992	344	initializer	475	bosses	high	initializer of file 475	src/game/world/diggernaut_drills.h CCharClassManicMinerBotWhippingDrillsAttack		
 0069FE14	356	92	initializer	638	bosses	high	initializer of file 638	src/game/world/diggernaut_wall.h CCharClassManicMinerWallControllerComponent		
-0069FF78	668	164	initializer	746	world	high	initializer of file 746	src/game/world/smart_object.cpp s_class		
+0069FF78	668	164	initializer	746	world	high	initializer of file 746	src/game/world/smart_object.cpp s_class	registrations	
 006A0214	616	136	initializer	468	bosses	high	initializer of file 468	src/game/world/diggernaut_vortex.h CCharClassManicMinerBotAbsorptionVortexAttack		
 006A047C	616	136	initializer	390	bosses	high	initializer of file 390	src/game/world/gamma_lightning.cpp s_class		
 006A06E4	620	140	initializer	471	bosses	high	initializer of file 471	src/game/world/diggernaut_lasers.h CCharClassManicMinerBotMultiplePiercingLaserAttack		
@@ -22318,7 +22318,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A0BF0	784	144	initializer	0	engine	high	initializer of file 0			
 006A0F00	524	72	initializer	34	engine	high	initializer of file 34			
 006A110C	900	252	initializer	690	samus	high	class 0078FB14: sets its vtable			
-006A1490	2336	632	initializer	945	gui	high	initializer of file 945	src/game/menus/hud.cpp s_class		
+006A1490	2336	632	initializer	945	gui	high	initializer of file 945	src/game/menus/hud.cpp s_class	registrations	
 006A1DB0	20	4	initializer	61	unknown	none	no evidence			
 006A1DC4	20	4	initializer	19	unknown	none	no evidence			
 006A1DD8	620	116	initializer	676	world	high	initializer of file 676			
@@ -22329,13 +22329,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A2434	20	4	initializer	14	engine	likely	initializer of file 14			
 006A2448	588	112	initializer	847	samus	high	initializer of file 847			
 006A2694	500	72	initializer	940	unknown	none	no evidence			
-006A2888	568	88	initializer	826	gui	high	initializer of file 826	src/game/menus/menu_text.h CText		
+006A2888	568	88	initializer	826	gui	high	initializer of file 826	src/game/menus/menu_text.h CText	registrations	
 006A2AC0	20	4	initializer	880	unknown	none	no evidence			
 006A2AD4	228	24	initializer	1167	graphics-engine	high	initializer of file 1167			
 006A2BB8	228	24	initializer	102	graphics-engine	high	initializer of file 102			
 006A2C9C	268	36	initializer	942	gui	likely	initializer of file 942			
 006A2DA8	244	28	initializer	955	unknown	none	no evidence			
-006A2E9C	568	88	initializer	946	gui	high	initializer of file 946	src/game/menus/label.cpp s_class		
+006A2E9C	568	88	initializer	946	gui	high	initializer of file 946	src/game/menus/label.cpp s_class	registrations	
 006A30D4	244	28	initializer	1105	unknown	none	no evidence			
 006A31C8	20	4	initializer	85	graphics-engine	high	initializer of file 85			
 006A31DC	244	28	initializer	1020	graphics-engine	high	initializer of file 1020			

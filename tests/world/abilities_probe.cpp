@@ -28,9 +28,11 @@
 #include "game/tunables/samus_tunables.h"
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
+#include "game/world/ball_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/grab_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/model_component.h"
 #include "game/world/scanning_pulse.h"
@@ -128,6 +130,8 @@ int main() {
     CSpecialEnergyComponent* aeion = nullptr;
     CAbilityComponent* part = nullptr;
     Looks *hers = nullptr, *its_own = nullptr;
+    CGrabComponent* holds = nullptr;
+    CMorphBallMovement* rolls = nullptr;
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream words(line);
         std::string what;
@@ -145,6 +149,8 @@ int main() {
             script->m_name.set("Heard"), script->entity = entity, entity->ways[size_t(Way::kScript)] = script;
             for (CComponent* const each : std::initializer_list<CComponent*>{input, items, aeion, part}) each->entity = entity, entity->parts.append(each);
             entity->ways[size_t(Way::kInput)] = input, entity->ways[size_t(Way::kInventory)] = items;
+            holds = new CGrabComponent, rolls = new CMorphBallMovement;
+            entity->ways[size_t(Way::kGrab)] = holds, entity->ways[size_t(Way::kMorphBallMovement)] = rolls;
             aeion->settings = &aeion_settings, part->settings = &ability_settings;
             aeion->m_most = aeion->m_amount = 1000;
             auto* const ball = new CEntity;
@@ -156,7 +162,9 @@ int main() {
             part->m_abilities.push_back(std::make_unique<CAbility>(kind(1)));
             part->m_abilities[1]->m_cost = 100;
             for (const auto& each : part->m_abilities) each->begin(*part);
-        } else if (what == "item") {
+        }
+        holds->m_ability_before = rolls->m_ability_before = StringId("EnergyWave");
+        if (what == "item") {
             const uint32_t which = next();
             items->set(kind(which).m_item, float(next()));
         } else if (what == "aeion") {
@@ -210,7 +218,7 @@ int main() {
         const auto& pulse = static_cast<const CAbilityScanningPulse&>(*p.m_abilities[0]);
         std::printf("pulse %x %x %x\n", bits(pulse.m_left), bits(pulse.m_shows_for), bits(pulse.m_screams_in));
         say_tanks();
-        std::printf("seen"), hers->say(), its_own->say(), std::puts("");
+        std::printf("seen"), hers->say(), its_own->say(), std::printf(" %d %d\n", !holds->m_ability_before.empty(), !rolls->m_ability_before.empty());
         std::istringstream asked(std::exchange(sounds_asked, {}));
         for (std::string its; std::getline(asked, its);)
             if (its.find("scream") != std::string::npos || its.find("no_energy") != std::string::npos || its.find("autoad_deactiv_cannot") != std::string::npos) std::puts(its.c_str());

@@ -154,10 +154,10 @@ def chooses():
     """As 0x305E14 does it, with 0x2BE470."""
     name = guest.said(guest.arg(1))
     assert guest.arg(2) == 1
-    if name in now["each"] and name != guest.said(now["chosen"]):
+    if name in now["each"]:
+        found["chooses " + name] += name != guest.said(now["chosen"])
         guest.new_name(now["chosen"], name.encode())
         guest.put(word(now["able"] + 0x184) + 0xF8, word(0x7049F8))
-        found["chooses " + name] += 1
     return 0
 
 
@@ -304,7 +304,7 @@ class Original:
             uc.mem_write(asked + 0x16, bytes([turns, shots, burst]))
             guest.call(0x2BDBEC, self.parts[which], asked, self.entities[1 - which])
         elif what == "choose":                          # Samus herself, as 0x305E14 does it
-            if now["able"] and given[0] in now["each"] and given[0] != named(now["chosen"]):
+            if now["able"] and given[0] in now["each"]:
                 guest.new_name(now["chosen"], given[0].encode())
                 guest.call(0x2BE470, word(now["able"] + 0x184))
         elif what == "abilities":                       # whose, which there are, which are on, the chosen one, and the Aeion

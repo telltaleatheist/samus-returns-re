@@ -1,7 +1,7 @@
 """What the player's end shows and how long each part lasts, against the original's beginning (0x0024F68C) and step of it (0x0024FD90): the calls that each step makes, with what they
 are given, and how the player's place and what of the level is hidden are left. Who plays is Samus or the ball. What bursts from the third player goes by her suit and Fusion Mode. The menu is stood in for:
 what it is told and asked for, and the color of the upper screen, are compared too. So is what becomes of the effects' volume.
-Not compared: the music, which ours leaves out."""
+Left out here, on both sides: the music of her end."""
 import itertools
 import struct
 

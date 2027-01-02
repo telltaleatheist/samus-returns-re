@@ -42,6 +42,7 @@ bool read_surrounding_sounds(data::Bytes file);      // false for a damaged one,
 // Nothing when it is in use already, but for `again`. One that the level doesn't have: silence, in the time of the one before. 0x0016477C
 void choose_surrounding_sound(const StringId& name, bool again);
 void hold_surrounding_sounds(bool held);             // in 0x00365BCC
+void drop_hold_of_surrounding_sounds();              // and what waits isn't begun. In 0x00145B90
 void begin_surrounding_sound_again();                // 0x001BCEF0
 void end_surrounding_sound(bool at_once);            // it stays the one that is chosen. 0x001BCF10
 void turn_surrounding_sounds(bool on);               // 0x00365CA4

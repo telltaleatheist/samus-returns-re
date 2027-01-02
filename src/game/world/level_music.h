@@ -24,6 +24,7 @@ bool read_level_music(data::Bytes file);             // false for a damaged one,
 void choose_level_music(const StringId& area, const StringId& setup, bool again);
 bool begin_level_music_again();                      // false: none was chosen. In 0x00365CF4
 void hold_level_music(bool held);                    // in 0x00365BCC
+void drop_hold_of_level_music();                     // and what waits isn't begun. In 0x00145B90
 void end_music_before(const StringId& area, const StringId& setup);   // the picture goes dark on the way there: the level's own ends now, unless it is the same there. In 0x0015E008
 
 // It is this one's kind and group that say which music a fight has. In 0x002D2D9C, 0x002E7E78, 0x002E8EAC

@@ -352,9 +352,8 @@ void CPlayerLifeComponent::step_flash(float delta) {
 
 Passes CPlayerLifeComponent::lets_through(uint32_t, const Collider*) const { return cannot_be_hurt() ? Passes::kYes : Passes::kNo; }
 
-// Left out: the hit's own action for it (its +0x5C, which nothing
-// ported sets), the script's "OnPlayerDeadControl" as she comes back on the spot (the game's +0x154, which nothing sets: player_info.h), two lists of a boss's checkpoint (0x003A3984),
-// and that a script of hers hears of it.
+// Left out: the hit's own action for it (its +0x5C, which no hit that the code makes is given), the script's "OnPlayerDeadControl" as she comes back
+// on the spot (the game's +0x154, which nothing sets: player_info.h), and that a script of hers hears of it.
 void CPlayerLifeComponent::died(State before, const Hit* hit) {
     CCharacterLifeComponent::died(before, hit);
     end_flash();
