@@ -283,6 +283,8 @@ program("ball_rolls", **MOVEMENTS, arguments=["ball"], needs=["MSR_CODE_BIN"], f
 program("turning_ground", **MOVEMENTS, arguments=["turning"], needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
 program("ball_in_level", **MOVEMENTS, arguments=["ball_level"], needs=["MSR_CODE_BIN"], files=[*UNCOUNTED_FILES, "tests/world/blocks.py"])
 program("spider_ball", **MOVEMENTS, arguments=["spider"], needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
+program("spider_corners", target="movements_probe", script="tests/world/spider_corners.py", needs=["MSR_CODE_BIN"],
+        files=[*UNCOUNTED_FILES, *(f"tests/world/{each}.py" for each in ("movements", "blocks", "branches", "sounds_noted"))])
 program("samus_on_blocks", **MOVEMENTS, arguments=["blocks"], needs=["MSR_CODE_BIN"], files=[*UNCOUNTED_FILES, "tests/world/blocks.py"])
 program("samus_breaks_blocks", **MOVEMENTS, arguments=["breaks"], needs=["MSR_CODE_BIN"], files=[*UNCOUNTED_FILES, "tests/world/blocks.py"])
 program("samus_starts", **MOVEMENTS, arguments=["starts"], needs=["MSR_CODE_BIN"], files=UNCOUNTED_FILES)
