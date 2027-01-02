@@ -111,7 +111,11 @@ class Cover {
             m_part->m_open_to = given.next();
             Hit hit;
             hit.m_kinds = given.next(), hit.m_damage = given.real(), hit.m_touched = touched(given.next());
+            const uint32_t was = given.next();
+            if (was < 2) board.set(section_of_level(), StringId("entity_Shield01_dead"), was == 1);
+            board.lock(given.next());
             const int answer = int(m_part->hit(hit));
+            board.lock(false);
             std::printf("answers %d %x\n", answer, bits(hit.m_damage));
             if (bool now; board.get(section_of_level(), StringId("entity_Shield01_dead"), &now)) std::printf("keeps entity_Shield01_dead %d\n", now);
         }

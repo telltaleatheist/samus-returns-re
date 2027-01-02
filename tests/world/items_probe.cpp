@@ -15,10 +15,20 @@
 #include "game/engine/fades.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/model_object.h"
+#include "game/graphics/shared_effects.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/minimap/minimap.h"
+#include "game/menus/ingame_menu.h"
 #include "game/reflection/declare.h"
+#include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
+#include "game/world/ability_component.h"
+#include "game/world/actor_classes.h"
+#include "game/world/audio_component.h"
+#include "game/world/blocks.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
@@ -28,6 +38,56 @@
 #include "game/world/power_up_life.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/script_component.h"
+
+namespace msr::game {
+namespace {
+
+// What the source of the game, which is compiled into this program below, has in place of the sounds, the map, the effects and the making of an entity.
+uint32_t shim_bits(float value) { return std::bit_cast<uint32_t>(value); }
+bool g_is_heard, g_sounds_begin;
+CEntity* g_makes;
+
+bool shim_sound_is_heard(sound::SoundId sound) { return sound && g_is_heard; }
+sound::SoundId shim_sound_of(const CEntity& of, const StringId& file, const ItsSound& how) {
+    std::printf("sound %s %s volume %x near %x far %x pitch %x in %x loops %d\n", of.name.c_str(), file.c_str(), shim_bits(how.volume), shim_bits(how.near), shim_bits(how.far), shim_bits(how.pitch), shim_bits(how.fade_in), how.loops);
+    return (g_is_heard = g_sounds_begin) ? 1 : 0;
+}
+void shim_fade_sound_out(sound::SoundId sound, float seconds, float after = -1) {
+    if (shim_sound_is_heard(sound)) std::printf("sound fades %x after %x\n", shim_bits(seconds), shim_bits(after));
+}
+struct ShimMap {
+    StringId m_area{"lv"};                           // the level before the one that is played: it counts for all of its map
+    const StringId* area() const { return &m_area; }
+    void item_is_uncovered(const Vector3& at) { std::puts("map knows itemenabled 1"), item_is_taken(at), std::puts("map shows the items there"); }
+    void item_is_taken(const Vector3& at) { std::printf("map at %x %x\n", shim_bits(at.x), shim_bits(crt::canonical(at.y + 50.0f))); }
+} g_shim_map, *g_shim_minimap = &g_shim_map;
+struct ShimEffects {
+    void fire(const StringId& name, const Vector3& at, const Vector3& angles, float speed, const Vector3& scale) {
+        std::printf("effect %s", name.c_str());
+        for (const float each : {at.x, at.y, at.z, angles.x, angles.y, angles.z, speed, scale.x, scale.y, scale.z}) std::printf(" %x", shim_bits(each));
+        std::puts("");
+    }
+} g_shim_effects;
+ShimEffects& shim_shared_effects() { return g_shim_effects; }
+CEntity* shim_make_entity(EntityLists&, const char* name, CCharClass*, uint8_t flags) { return std::printf("makes %s %x\n", name, flags), g_makes; }
+
+}  // namespace
+}  // namespace msr::game
+
+#define sound_is_heard shim_sound_is_heard
+#define sound_of shim_sound_of
+#define fade_sound_out shim_fade_sound_out
+#define g_minimap g_shim_minimap
+#define shared_effects shim_shared_effects
+#define make_entity shim_make_entity
+#include "../../src/game/world/pickable_component.cpp"
+#include "../../src/game/world/power_up_life.cpp"
+#undef sound_is_heard
+#undef sound_of
+#undef fade_sound_out
+#undef g_minimap
+#undef shared_effects
+#undef make_entity
 
 using namespace msr;
 using namespace msr::game;
@@ -58,6 +118,18 @@ struct Valued : CComponent {
 };
 constinit CClass Valued::s_class = a_class<Valued, CComponent>("ProbeValued");
 
+constexpr const Texture* kNoPictures[3]{};
+
+// A model with one material, which fades.
+struct Model : CComponent {
+    Model() { from.name = "Material", object.m_materials.emplace_back(from, kNoPictures), drawn.m_drawn = &object; }
+    ~Model() override { drawn.m_drawn = nullptr; }
+    DrawnModel* drawn_model() override { return &drawn; }
+    resource::ModelMaterial from{};
+    ModelObject object;
+    DrawnModel drawn;
+};
+
 struct Item {
     explicit Item(const std::string& kind) : its_part(kind == "suit" ? new CPickableSuitComponent : kind == "ball" ? new CPickableSpringBallComponent : new CPickableItemComponent) {
         part.entity = &it, told.entity = &it, script.entity = &it, valued.entity = &player, input.entity = &player;
@@ -73,6 +145,8 @@ struct Item {
         part_its.name = StringId("PICKABLE"), part.settings = &part_its;
         for (const char* const each : kItems) items.set(StringId(each), 0);
         it.group = &level;
+        it.drift_factor = ball.drift_factor = 0.5f;
+        part.m_effect = StringId("fx"), g_makes = &it, g_is_heard = g_sounds_begin = false;
     }
     ~Item() {
         sphere.m_item = {};
@@ -88,6 +162,7 @@ struct Item {
     Valued valued;
     CInventoryComponent items;
     CInputComponent input;
+    Model model;
     std::unique_ptr<CPickableItemComponent> its_part;
     CPickableItemComponent& part = *its_part;
     CPowerUpLifeComponent sphere;
@@ -171,6 +246,34 @@ void obey(Item& at, const std::vector<std::string>& given) {
     else if (what == "step") part.step(real(1));
     else if (what == "taken") part.taken(at.player);
     else if (what == "renew") part.renew();
+    else if (what == "away") part.put_away();
+    else if (what == "uncover") part.uncover();
+    else if (what == "sound") g_is_heard = number(1) == 1, g_sounds_begin = number(2);
+    else if (what == "model") {
+        at.it.ways[size_t(Way::kModelUpdater)] = number(1) ? &at.model : nullptr;
+        at.model.object.set_mix_color(0, 0, {real(2), real(3), real(4), real(5)});
+    } else if (what == "params" || what == "scenario" || what == "actor") {
+        MemoryStream values;
+        std::string bytes;
+        for (size_t i = 0; given.size() > 1 && i + 1 < given[1].size(); i += 2) bytes += char(std::stoul(given[1].substr(i, 2), nullptr, 16));
+        values.write(bytes.data(), uint32_t(bytes.size()));
+        values.move_to(0);
+        if (what == "params") part.set_params(values);
+        else if (what == "actor") call_function(at.sphere, StringId("SetCustomParams"), values);
+        else {
+            const BlockKind was = part.m_hidden_by;
+            part.set_scenario_params(values);
+            std::printf("hidden by %d cover %x\n", int(part.m_hidden_by), part.m_cover.hash());
+            part.m_hidden_by = was, part.m_cover = StringId();
+        }
+    } else if (what == "make") {
+        g_makes = number(1) ? &at.it : nullptr;
+        CCharClassComponent its;
+        its.name = StringId("LIFE");
+        at.sphere.settings = &its;
+        at.sphere.pre_begin_play();
+        at.sphere.settings = nullptr;
+    }
     else if (what == "left") part.left(at.level), part.entered(at.level);
     else if (what == "call") {
         FunctionCall call;
@@ -207,8 +310,10 @@ void show(const Item& at) {
     std::printf("board %s %s %s %s checkpoint %s\n", flag(kTaken).c_str(), flag(kSeen).c_str(), count(kGame).c_str(), count(kProgress).c_str(), kept ? key.c_str() : "-");
     const ScreenFade& fade = g_game->m_first_fade;
     const FadeRectangle& picture = *fade.m_rectangle;
-    std::printf("fade %x %lx %x %x %x %x %x %x %x %x %x %x %x\n.\n", fade.m_is_out, std::lround(picture.m_length * 1000), bits(picture.m_to.r), bits(picture.m_from.a), bits(picture.m_to.a), fade.m_fade_in_waits,
+    std::printf("fade %x %lx %x %x %x %x %x %x %x %x %x %x %x\n", fade.m_is_out, std::lround(picture.m_length * 1000), bits(picture.m_to.r), bits(picture.m_from.a), bits(picture.m_to.a), fade.m_fade_in_waits,
                 bits(fade.m_delay), bits(fade.m_seconds), bits(fade.m_alpha), bits(fade.m_color[0]), bits(fade.m_color[1]), bits(fade.m_color[2]), bits(at.input.m_deaf_seconds));
+    const auto& color = at.model.object.m_materials[0].m_mix[0];
+    std::printf("tells %x holds %x color %x %x %x %x\n.\n", part.m_script_function.hash(), at.sphere.m_actor.hash(), bits(color[0]), bits(color[1]), bits(color[2]), bits(color[3]));
     forget(kPlayer.hash());
 }
 
@@ -238,15 +343,11 @@ int main() {
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board, &g_game->m_saved_board, &g_game->m_profile_board}) new (board) Blackboard;
     g_game->m_scenario = StringId("second_of_lv");      // and what is found in it counts for the first of its map
-    Minimap map;
-    MinimapData of_area;
-    of_area.m_levels[0] = StringId("lv");
-    map.m_shown = &map.m_maps.emplace_back(std::move(of_area));
     lua::g_state = lua::new_state();
     add_calls(lua::g_state, "S", {"OnPickedUp", "OnOpen"});
     add_calls(lua::g_state, "guicallbacks", {"OnPlayerReinit"});
     add_calls(lua::g_state, "CurrentScenario", {"OnPickedUp"});
-    add_calls(lua::g_state, "F", {"G"});
+    add_calls(lua::g_state, "F", {"G", "H"});
     std::unique_ptr<Item> item;
     for (std::string line; std::getline(std::cin, line);) {
         std::vector<std::string> given;

@@ -2,13 +2,14 @@
 """The part of an item that the player takes, ours (src/game/world/pickable_component.h) against the original's (0x3ADD68, vtable 0x6D7498, over 0x347630): what an actor file gives it (0x3AD090, 0x3ADBB0),
 which name it is kept under (0x3ACE04), how it comes into a level and leaves it (0x3AD4AC, 0x3AD860, 0x59DC24), what it does as the player is reset (0x3AD58C), its step (0x3AD968, 0x347248, with the two boxes
 of 0x5927BC), how it is taken (0x3AC5DC, 0x3ACFDC, 0x346D18) and given (0x3AC77C), and what its functions answer (0x3ADA34, 0x347510); and the life part of the sphere around an ability (0x39C338): how a hit
-breaks it (0x39BF60), and that it isn't there once she has what is in it (0x39C298, 0x3AD8A8). In place of the item's own a suit's part (0x6D7538: 0x3ADF48,
+breaks it (0x39BF60), what it is told to hold (0x39C1AC) and makes (0x39BDE4), and that it isn't there once she has what is in it (0x39C298, 0x3AD8A8). Also how one is uncovered (0x1ABD74) and put away (0x347120),
+what a level's list says of it (0x347574, 0x3AD2F8), its sound (0x346F48, 0x346EB8), its effect (0x347474) and its color as it fades. In place of the item's own a suit's part (0x6D7538: 0x3ADF48,
 0x3AE070) or the Spring Ball's (0x6DD554: 0x41A930) is made in some runs. The player's and the item's places are drawn anew before a step, in, out of and at the border of each other's
 box, NaN among them. Compared after each: which scripts are called, what the entity is told, all that the part keeps, what she has among her items and in one of her parts, and what the blackboard has.
 
 Stood in for: her items (0x27109C, 0x1C895C, 0x1A9FE0, 0x368F00), the values of one of her parts (0x5A4CDC, 0x276F38), scripts (0x20F0F0, 0x203D84, 0x18406C), the blackboard's sections (0x1C5428, 0x6A5A4C, 0x1DB19C), the
-checkpoint (0x1802E0; the names it is asked for), the entity's turning, showing, placing and going (0x1B9B64, 0x1D6480, 0x1D73E0, 0x1D71EC), the effects (0x1A058C), and the fades (0x14369C, 0x15C8F8; what they are asked for is compared). Not compared: its color as it
-fades, the block before a hidden one, its sound, the messages, the menu's and the map's part (docs/items.md). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+checkpoint (0x1802E0; the names it is asked for), the entity's turning, showing, placing and going (0x1B9B64, 0x1D6480, 0x1D73E0, 0x1D71EC), the effects (0x1A058C), the sounds (0x593378, 0x19BBAC, 0x597764), the map (0x1E472C, 0x1CEE98, 0x1CCF2C), the making of an entity (0x1C8540), its material (0x5E0D98, 0x586048),
+and the fades (0x14369C, 0x15C8F8); what these are asked for is compared. Not compared: the block before a hidden one, the messages and the menu's part (docs/items.md). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path
@@ -19,10 +20,12 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
+from branches import Branches  # noqa: E402
 from life import NAN, S0, bits, byte, guest, room, say, uc, word  # noqa: E402
 
 NAMES = {0x74E418: b"SpringBallPosition", 0x7079C0: b"_unveiled", 0x707C38: b"_PROGRESS", 0x70839C: b"GAME", 0x7083A0: b"GAME_PROGRESS", 0x708A88: b"PICKABLE", 0x7083CC: b"GetInventoryItemID", 0x7083C8: b"GetInventoryItemAmount",
-         0x7087F0: b"LivingTime", 0x708230: b""}
+         0x7087F0: b"LivingTime", 0x708230: b"", 0x707CE8: b"itemenabled", 0x708838: b"Material", 0x707CF0: b"UNDEFINED", 0x707CF4: b"POWERBEAM", 0x707CF8: b"BOMB", 0x7088F8: b"MISSILE", 0x708E20: b"SUPERMISSILE",
+         0x708AE8: b"POWERBOMB", 0x707D00: b"SCREWATTACK", 0x707D04: b"WEIGHT", 0x707D08: b"BABYHATCHLING", 0x74C9AC: b"actors/items/itemsphere/fx/itemsphereexplode.bcptl"}
 ITEMS = ("ITEM_A", "ITEM_B")
 TABLES = {"suit": 0x6D7538, "ball": 0x6DD554}
 STREAM = 0x6E6E84                                       # the table of a stream over memory
@@ -106,7 +109,8 @@ def set_count():
 
 
 def set_flag():
-    now["board"][word(guest.arg(1))][word(word(guest.arg(2)) + 0x10)] = ("b", byte(guest.arg(3)))
+    asked = word(guest.arg(1))
+    now["board"][guest.SECTION_ID if asked == guest.hash_of(b"") else asked][word(word(guest.arg(2)) + 0x10)] = ("b", byte(guest.arg(3)))
     return 0
 
 
@@ -121,12 +125,77 @@ def part_of():
     return {"PART": now["part"], "PICKABLE": now["item"]}.get(guest.said(guest.arg(1)), 0)
 
 
+def s(i):
+    return uc.reg_read(S0 + i)
+
+
+def map_at():
+    say(f"map at {s(0):x} {s(1):x}")
+    return now["cell"]
+
+
+def map_knows():
+    assert guest.arg(1) == guest.GAME + 0x4A8
+    return say(f"map knows {guest.texts[guest.arg(2)].decode()} {guest.arg(3)}")
+
+
+def map_shows():
+    assert guest.arg(1) == now["cell"]
+    return say("map shows the items there")
+
+
+def sound_of():
+    """Which it is from now on: the sound and its number, or none."""
+    stack = [word(uc.reg_read(guest.arm.UC_ARM_REG_SP) + 4 * i) for i in range(6)]
+    assert guest.said(stack[0]) == "" and stack[1:] == [1, 0, 1, 1, 1] and not guest.arg(2)
+    say(f"sound {guest.said(guest.arg(1) + 0x3C)} {guest.said(guest.arg(3))} volume {s(0):x} near {s(1):x} far {s(2):x} pitch {s(3):x} in {s(4):x} loops {stack[1]}")
+    found["sound"] += 1
+    if now["begins"]:
+        now["sound"] = room(0x40)
+        guest.put(now["sound"], now["sound"], now["sound"])
+    guest.put(guest.arg(0), *([now["sound"], now["sound"]] if now["begins"] else [0, 0]))
+    return guest.arg(0)
+
+
+def sound_fades():
+    now["fades"] = s(0)
+    return 0
+
+
+def sound_waits():
+    found["sound fades"] += 1
+    return say(f"sound fades {now['fades']:x} after {s(0):x}")
+
+
+def makes():
+    say(f"makes {guest.said(guest.arg(2))} {byte(guest.arg(3)):x}")
+    return now["makes"]
+
+
+def color_of():
+    assert guest.said(guest.arg(1)) == "Material" and not guest.arg(2)
+    guest.put(guest.arg(3), *now["color"])
+    return 1
+
+
+def takes_color():
+    assert guest.said(guest.arg(1)) == "Material" and not guest.arg(2)
+    now["color"] = [word(guest.arg(3) + 4 * i) for i in range(4)]
+    found["color"] += 1
+    return 1
+
+
+def effect():
+    return say(f"effect {guest.said(guest.arg(1))} " + " ".join(f"{s(i):x}" for i in range(10)))
+
+
 for at, its in {0x1A5654: lambda: now["there"], 0x1C895C: amount, 0x1A9FE0: set_amount, 0x368BB0: None, 0x368F00: has, 0x1E9878: part_of, 0x1EB828: lambda: 1, 0x5A4CDC: value_of, 0x276F38: set_value,
                 0x20F0F0: lambda: script(guest.text_at(guest.arg(1)).decode()), 0x18406C: calls_any,
                 0x203D84: lambda: script(guest.text_at(guest.arg(1)).decode(), guest.text_at(guest.arg(3)).decode()), 0x270C60: lambda: 0, 0x1A4D30: lambda: 0, 0x48EA6C: lambda: 0, 0x48EA78: lambda: 0,
-                0x495264: lambda: 0, 0x49A388: lambda: 0, 0x1F5AEC: lambda: 0, 0x1AE614: lambda: 0, 0x1CEE98: lambda: 0, 0x270C3C: lambda: now["level"], 0x1C5428: section, 0x6A5A4C: set_count,
+                0x495264: lambda: 0, 0x49A388: lambda: 0, 0x1F5AEC: lambda: 0, 0x1AE614: lambda: now["map"], 0x1CEE98: map_at, 0x1E472C: map_knows, 0x1CCF2C: map_shows, 0x593378: sound_of, 0x19BBAC: sound_fades, 0x597764: sound_waits, 0x1C8540: makes,
+                0x5E0D98: color_of, 0x586048: takes_color, 0x270C3C: lambda: now["level"], 0x1C5428: section, 0x6A5A4C: set_count,
                 0x1DB19C: set_flag, 0x1802E0: keeps, 0x1B9B64: turns, 0x1D6480: lambda: say(f"seen {guest.arg(1)}"), 0x1D73E0: places, 0x1D71EC: goes, 0x20A154: lambda: now["group"],
-                0x1ED424: lambda: guest.SECTION_ID, 0x346EB8: lambda: 0, 0x346F48: lambda: 0, 0x1A058C: lambda: 0, 0x1A3BEC: lambda: 0}.items():
+                0x1ED424: lambda: guest.SECTION_ID, 0x1A058C: effect, 0x1A3BEC: lambda: 0}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     if its:
@@ -193,6 +262,14 @@ class Original:
                    part=room(8), item=self.part, group=group, level=level, deaf=0)
         now.update({"fade": [0] * 5, "fade in": [0] * 7})
         self.group = group
+        now.update(map=room(0x200), cell=room(0x40), sound=0, begins=0, makes=self.it, color=[0] * 4)
+        guest.put(now["map"] + 0x1D8, room(0x10))
+        guest.put(0x74E074, 0)                            # the sound's name is made anew
+        guest.put(0x706AF0, 0x6E), guest.put(0x706AF4, 0x2E)     # as 0x62D000 sets them
+        guest.new_name(self.part + 0x3C, b"fx")
+        self.model, held = room(0x60), room(0x100)
+        guest.put(self.model + 0x30, held)
+        guest.put(held + 0xF0, room(0x10))
         guest.put(group + 0x2B0, guest.ALLOCATOR)
         guest.put(level + 0x134, scenario := room(0x10))
         guest.new_name(scenario + 8, b"lv")
@@ -201,6 +278,7 @@ class Original:
             for i in range(4):
                 guest.put(entity + 0x64 + 0x14 * i, 0x3F800000)
             uc.mem_write(entity + 0x1C4, b"\1")
+            guest.put(entity + 0x11C, bits(0.5))                   # how much Phase Drift slows it
         guest.put(self.it + 0x60, group)
         guest.put(self.player + 0x18C, room(8))
         guest.put(self.ball + 0xF4, bits(-1))
@@ -270,6 +348,30 @@ class Original:
             self.slot(part, 0x88, self.player)
         elif what == "renew":
             self.slot(part, 0x34)
+        elif what == "away":
+            guest.call(0x347120, part)
+        elif what == "uncover":
+            guest.call(0x1ABD74, part)
+        elif what == "sound":
+            now["begins"] = given[1]
+            if now["sound"]:
+                guest.put(now["sound"], now["sound"] if given[0] else 0, now["sound"] + (given[0] == 2))      # played, over, or another has its place
+        elif what == "model":
+            guest.put(self.it + 0x160, self.model if given[0] else 0)
+            now["color"] = list(given[1:])
+        elif what == "params":
+            guest.call(0x347574, part, self.stream(bytes.fromhex(given[0])))
+        elif what == "actor":
+            guest.call(0x39C1AC, self.sphere, self.stream(bytes.fromhex(given[0])))
+        elif what == "scenario":
+            was, cover = byte(part + 0xB8), word(part + 0xBC)
+            guest.call(0x3AD2F8, part, self.stream(bytes.fromhex(given[0])))
+            say(f"hidden by {byte(part + 0xB8)} cover {word(part + 0xBC):x}")
+            uc.mem_write(part + 0xB8, bytes([was]))
+            guest.put(part + 0xBC, cover)
+        elif what == "make":
+            now["makes"] = self.it if given[0] else 0
+            guest.call(0x39BDE4, self.sphere)
         elif what == "call":
             name, from_file, value = given
             call = room(0x40)
@@ -309,6 +411,7 @@ class Original:
         kept = [level.get(guest.hash_of(each)) for each in (b"entity_it_enabled", b"it_unveiled")] + [each.get(guest.hash_of(b"lv_PROGRESS")) for each in (game, progress)]
         lines.append("board " + " ".join("-" if each is None else str(struct.unpack("<i", struct.pack("<I", each[1]))[0]) for each in kept) + f" checkpoint {now['checkpoint']}")
         lines.append("fade " + " ".join(f"{each:x}" for each in (*now["fade"], *now["fade in"], now["deaf"])))
+        lines.append(f"tells {name(part + 0x30)} holds {name(self.sphere + 0xCC)} color " + " ".join(f"{each:x}" for each in now["color"]))
         now["checkpoint"] = "-"
         return lines
 
@@ -340,6 +443,8 @@ def a_place(rng):
     return "places", *its, *hers
 
 
+MORE = ("away", "away", "away", "renew", "renew", "uncover", "uncover", "sound", "sound", "sound", "sound", "model", "model", "params", "actor", "actor", "actor", "scenario", "make", "make", "make", "make")
+KINDS = ("UNDEFINED", "POWERBEAM", "BOMB", "MISSILE", "SUPERMISSILE", "POWERBOMB", "SCREWATTACK", "WEIGHT", "BABYHATCHLING", "bomb", "")
 SECONDS = (bits(1 / 30), bits(1 / 30), bits(0.25), bits(1), 0, NAN)
 
 
@@ -354,7 +459,7 @@ def requests(rng, kind):
     yield "begin", a((0, 0, 1, 3))
     yield a_place(rng)
     for _ in range(rng.randrange(6, 16)):
-        what = "ends" if kind == "suit" and rng.random() < 0.1 else "lies" if kind == "ball" and rng.random() < 0.15 else a(("player", "has", "board", "places", "places", "step", "step", "step", "step", "step", "reset", "reset", "taken", "renew", "left", "call", "waits", "holds", "holds", "sphere", "breaks"))
+        what = "ends" if kind == "suit" and rng.random() < 0.1 else "lies" if kind == "ball" and rng.random() < 0.15 else a(("player", "has", "board", "places", "places", "step", "step", "step", "step", "step", "reset", "reset", "taken", "renew", "left", "call", "waits", "holds", "holds", "sphere", "breaks", *MORE))
         if what == "player":
             yield what, a((1, 1, 1, 0)), a((1, 1, 0)), a((0, 0, 0, 1)), a((1, 1, 0))
         elif what == "has":
@@ -370,8 +475,20 @@ def requests(rng, kind):
         elif what == "call":
             from_file = a((0, 1))
             yield what, a(("LivingTime",) if from_file else ("GetInventoryItemID", "GetInventoryItemAmount")), from_file, a((bits(3), bits(-1)))
-        elif what == "holds":
-            yield what, a((1, 1, 0))
+        elif what in ("holds", "make"):
+            yield what, a((1, 1, 0) if what == "holds" else (1, 0))
+        elif what == "sound":
+            yield what, a((0, 1, 1, 2)), a((0, 1, 1))
+            if rng.random() < 0.7:
+                yield (a(("away", "renew")),)
+        elif what == "model":
+            yield what, a((0, 1, 1)), *(a((0, bits(1), bits(0.25))) for _ in range(4))
+        elif what == "params":
+            yield what, b"".join(text(a(("", "F.G", "F.H"))) for _ in range(rng.randrange(4))).hex()
+        elif what == "actor":
+            yield what, text(a(("", "powerup_a", "powerup_b"))).hex()
+        elif what == "scenario":
+            yield what, a((b"", text(a(KINDS)) + struct.pack("<i", a((0, 3, -1))) + text(a(("", "cover"))))).hex()
         elif what == "lies":
             yield what, lies, *(a((0, bits(-2000), bits(431.5))) for _ in range(3))
             yield ("reset",)
@@ -379,6 +496,13 @@ def requests(rng, kind):
             yield what, a((bits(-1), bits(-1), 0, bits(5))), a((1, 1, 0))
         else:
             yield (what,)
+
+
+CODE = {0x1ABD74: 464, 0x346EB8: 144, 0x346F48: 376, 0x347120: 152, 0x347474: 156, 0x347574: 188, 0x3AD2F8: 436, 0x39BDE4: 380, 0x39C1AC: 80}
+HANDLE, HEARD = "the counts of a handle", "a sound that plays has a number and a handle"
+NEVER = {0x1ABDF4: "a level is there", 0x1ABE14: "the empty name's count of users", 0x1ABF14: "the same",
+         (0x346EE8, 0x346EF0): HEARD, (0x346F04, 0x346F28): "a sound that is told to fade still plays", (0x346F7C, 0x346F84): HEARD, 0x347024: "where it is kept is another place than where it is made",
+         (0x347048, 0x347064): HEARD, (0x3474AC, 0x3474C4): "the shared effects are there", (0x39BE38, 0x39BE50): "the actor files are there", (0x39BE84, 0x39BE88): HANDLE, (0x39BE9C, 0x39BF40): HANDLE}
 
 
 def main():
@@ -392,7 +516,7 @@ def main():
             said.append(its.rstrip("\n"))
         return said
 
-    count = 0
+    count, ways = 0, Branches(uc, *((at, at + size) for at, size in CODE.items()))
     for _ in range(3000):
         kind = rng.choice(("item", "item", "suit", "ball"))
         theirs, asked = Original(kind), []
@@ -408,15 +532,15 @@ def main():
             asked.append(line)
             wanted, got = theirs.do(*line), send(*line)
             count += 1
-            found.update(each for each in wanted[:-4] if each.split()[0] in ("on", "off", "seen", "answer") and len(each.split()) < 3)
+            found.update(each for each in wanted[:-5] if each.split()[0] in ("on", "off", "seen", "answer") and len(each.split()) < 3)
             found["is gone"] += byte(theirs.it + 0x40)
         if wanted != got:
             raise SystemExit(f"request {count} of the {kind}: {asked}\n  original {wanted}\n  ours     {got}")
     for each in ("script OnPickedUp", "script CurrentScenario.OnPickedUp", "script guicallbacks.OnPlayerReinit", "script F.G", "script OnOpen", "item given", "value given", "checkpoint", "on", "off", "seen 0", "answer 0",
-                 "answer 1", "is gone", "fade", "answer 1"):
+                 "answer 1", "is gone", "fade", "sound", "sound fades", "color", "seen 1"):
         if found[each] < 20:
             raise SystemExit(f"hardly any case of {each}: {found}")
-    print(f"{count} requests alike; {dict(found)}")
+    print(f"{count} requests alike, {ways.check(20, NEVER)} conditions either way; {dict(found)}")
 
 
 if __name__ == "__main__":

@@ -674,6 +674,8 @@ program("cutscene_waits", target="cutscene_waits_probe", script="tests/world/cut
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/branches.py"])
 program("cutscene_play", target="cutscene_play_probe", script="tests/world/cutscene_play.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/branches.py", "tests/world/cutscene_waits.py"])
+program("spawn_makes", target="spawn_makes_probe", script="tests/world/spawn_makes.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/branches.py", "tests/world/cutscene_waits.py"])
 program("take_scene", target="take_scene_probe", script="tests/world/take_scene.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/branches.py"])
 program("abilities", target="abilities_probe", script="tests/world/abilities.py", needs=["MSR_CODE_BIN"],

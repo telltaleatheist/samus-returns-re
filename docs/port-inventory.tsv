@@ -3342,7 +3342,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AB1DC	28				world	weak	related code 0.71, strength 2.5: callers, neighbors			
 001AB1F8	2928	32		830	world	high	file 830: reads its variable 00756F74	src/game/world/kept_blocks.cpp Blocks::keep	keep_blocks_001AB1F8 samus_dies	
 001ABD68	12	4	returns constant	921	graphics-engine	high	file 921: reads its variable 0079B45C			
-001ABD74	464	28			unknown	none	no evidence	src/game/world/pickable_component.cpp CPickableItemComponent::uncover	items_in_play	
+001ABD74	464	28			unknown	none	no evidence	src/game/world/pickable_component.cpp CPickableItemComponent::uncover	items_in_play items	
 001ABF44	20				world	weak	related code 0.80, strength 2.0: callers, neighbors			
 001ABF58	2496	24			unknown	none	no evidence	src/game/world/level_sounds.cpp read_area_shape	level_sounds level_sounds_real	
 001AC918	836	36			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp stand	scenario_list scenario_list_real level_real	
@@ -4667,7 +4667,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00203FCC	340				samus	weak	related code 0.62, strength 1.5: callers	src/game/world/collision_component.cpp	movements movements_real level_real ball_in_level ball_rolls player_changes samus_aims samus_falls samus_hangs samus_jumps samus_on_blocks samus_shoots samus_walks spider_ball turning_ground	
 00204120	128	12			unknown	none	no evidence			
 002041A0	884	4			unknown	none	no evidence	src/game/world/spawn_group.cpp CSpawnGroupComponent::make_in_turns	spawns spawns_in_play	
-00204514	1300	48			unknown	none	no evidence	src/game/world/spawn_point.cpp CSpawnPointComponent::make	spawns_in_play	
+00204514	1300	48			unknown	none	no evidence	src/game/world/spawn_point.cpp CSpawnPointComponent::make	spawns_in_play spawn_makes	
 00204A28	12	4		1134	sdk	high	file 1134: reads its variable 0076C9F0			
 00204A34	4			1134	sdk	high	file 1134: between 00204A28 and 00204A74			00204A38
 00204A38	60	12		1134	sdk	high	same code as A Link Between Worlds 003D290C			
@@ -4773,7 +4773,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020F0F0	284	16			unknown	none	no evidence	src/game/world/script_component.cpp call_own	thing_scripts scripts_in_play triggers diggernaut_death_in_play	
 0020F20C	528	4			unknown	none	no evidence	src/game/world/shared_animations.cpp SharedAnimations::want	shared_animations	
 0020F41C	748	36			unknown	none	no evidence			
-0020F708	356	16			unknown	none	no evidence	src/game/world/spawn_point.cpp CSpawnPointComponent::came	spawns spawns_in_play	
+0020F708	356	16			unknown	none	no evidence	src/game/world/spawn_point.cpp CSpawnPointComponent::came	spawns spawns_in_play spawn_makes	
 0020F86C	108	4			sdk	likely	related code 1.00, strength 2.6: callers, shared data, neighbors			
 0020F8D8	96	4			sdk	likely	related code 1.00, strength 3.1: callers, neighbors, shared data			
 0020F938	60	4			sdk	high	same code as A Link Between Worlds 003D2D40			
@@ -10231,22 +10231,22 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00346CA8	112	4		886	engine	high	class 00799DEC: vtable			
 00346D18	272	56			unknown	none	no evidence	src/game/world/pickable_component.cpp CPickableComponent::taken	items items_in_play	
 00346E28	144	12	create	732	world	high	class 007918F8: create	src/game/world/pickable_component.h	registrations	
-00346EB8	144	8		732	world	high	file 732: between 00346E28 and 003470EC	src/game/world/pickable_component.cpp CPickableComponent::put_away	items_in_play	
-00346F48	376	64		732	world	high	file 732: between 00346E28 and 003470EC	src/game/world/pickable_component.cpp CPickableComponent::renew	items_in_play	
+00346EB8	144	8		732	world	high	file 732: between 00346E28 and 003470EC	src/game/world/pickable_component.cpp CPickableComponent::put_away	items_in_play items	
+00346F48	376	64		732	world	high	file 732: between 00346E28 and 003470EC	src/game/world/pickable_component.cpp CPickableComponent::renew	items_in_play items	
 003470C0	4			732	world	high	file 732: between 00346E28 and 003470EC			003470C4
 003470C4	40	4		732	world	high	file 732: between 00346E28 and 003470EC	src/game/world/pickable_component.cpp CPickableComponent::step	items items_in_play	
 003470EC	36	4		732	world	high	class 007918F8: vtable	src/game/world/pickable_component.cpp CPickableComponent::renew	items	
 00347110	12				world	likely	related code 1.00, strength 3.5: neighbors, callers			
 0034711C	4			733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableComponent::put_away	items_in_play	00347120
-00347120	152	8		732	world	high	class 007918F8: vtable	src/game/world/pickable_component.cpp CPickableComponent::put_away	items_in_play	
+00347120	152	8		732	world	high	class 007918F8: vtable	src/game/world/pickable_component.cpp CPickableComponent::put_away	items_in_play items	
 003471B8	96	56	fields	732	world	high	class 007918F8: fields	src/game/world/pickable_component.cpp CPickableComponent::declare	registrations	
 00347218	16			732	world	high	file 732: between 003471B8 and 00347248			
 00347228	16			732	world	high	file 732: between 003471B8 and 00347248			
 00347238	16			732	world	high	file 732: between 003471B8 and 00347248			
 00347248	556	16		732	world	high	class 007918F8: vtable	src/game/world/pickable_component.cpp CPickableComponent::step	items items_in_play	
-00347474	156	16		732	world	high	file 732: between 00347248 and 00347510	src/game/world/pickable_component.cpp CPickableComponent::show_taken	items_in_play	
+00347474	156	16		732	world	high	file 732: between 00347248 and 00347510	src/game/world/pickable_component.cpp CPickableComponent::show_taken	items_in_play items	
 00347510	100	8		732	world	high	class 007918F8: vtable	src/game/world/pickable_component.cpp CPickableComponent::call	items	
-00347574	188	4		732	world	high	class 007918F8: vtable	src/game/world/pickable_component.cpp CPickableComponent::set_params	items_in_play	
+00347574	188	4		732	world	high	class 007918F8: vtable	src/game/world/pickable_component.cpp CPickableComponent::set_params	items_in_play items	
 00347630	100	12		732	world	high	class 007918F8: sets its vtable	src/game/world/pickable_component.h	items items_in_play	
 00347694	68	4		732	world	high	class 007918F8: vtable			
 003476D8	64	4		732	world	high	class 007918F8: vtable			
@@ -11193,13 +11193,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003898C0	1088	20		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::~CSpawnGroupComponent	spawns spawns_in_play	
 00389D00	144	4		904	world	high	class 0079A8A4: accessor	src/game/world/spawn_point.cpp CSpawnPointComponent::deactivate	spawns	
 00389D90	920	32		904	world	high	file 904: between 00389D00 and 0038A31C	src/game/world/spawn_point.cpp CSpawnPointComponent::may_make	spawns spawns_in_play	
-0038A128	500	4		904	world	high	file 904: between 00389D00 and 0038A31C	src/game/world/spawn_point.cpp CSpawnPointComponent::fight_within	alpha_in_play	
+0038A128	500	4		904	world	high	file 904: between 00389D00 and 0038A31C	src/game/world/spawn_point.cpp CSpawnPointComponent::fight_within	alpha_in_play spawn_makes	
 0038A31C	64		create	904	world	high	class 0079A8A4: create	src/game/world/spawn_point.h CSpawnPointComponent		
 0038A35C	296	12		904	world	high	file 904: between 0038A31C and 0038A50C	src/game/world/spawn_point.cpp CSpawnPointComponent::died	spawns spawns_in_play	
 0038A484	136	12		904	world	high	file 904: between 0038A31C and 0038A50C			
 0038A50C	252	44	fields	904	world	high	class 0079A8A4: fields	src/game/world/spawn_point.cpp CSpawnPointComponent::declare	registrations	
 0038A608	1600	68		904	world	high	class 0079A8A4: vtable	src/game/world/spawn_point.cpp CSpawnPointComponent::set_scenario_params	spawns spawns_in_play	
-0038AC48	500	4		904	world	high	file 904: between 0038A608 and 0038AE3C	src/game/world/spawn_point.cpp CSpawnPointComponent::stay_within	enemy_contacts	
+0038AC48	500	4		904	world	high	file 904: between 0038A608 and 0038AE3C	src/game/world/spawn_point.cpp CSpawnPointComponent::stay_within	enemy_contacts spawn_makes	
 0038AE3C	248	12		904	world	high	class 0079A8A4: vtable	src/game/world/spawn_point.cpp CSpawnPointComponent::entered	entity_store entity_store_real	
 0038AF34	284	8		904	world	high	class 0079A8A4: vtable	src/game/world/spawn_point.cpp CSpawnPointComponent::left	entity_store entity_store_real	
 0038B050	236	12		904	world	high	file 904: between 0038AF34 and 0038B2CC	src/game/world/spawn_point.cpp CSpawnPointComponent::use_file	spawns_in_play entity_store entity_store_real spawns	
@@ -11517,9 +11517,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039BD4C	16			731	world	high	class 0079186C: vtable	src/game/world/persistence_component.h	statues	
 0039BD5C	100	8	create	717	world	high	class 00791000: create	src/game/world/power_up_life.h	registrations	
 0039BDC0	36			717	world	high	class 00791000: vtable	src/game/world/power_up_life.cpp CPowerUpLifeComponent::pre_begin_play	items_in_play	
-0039BDE4	380	16		717	world	high	file 717: between 0039BDC0 and 0039BF60	src/game/world/power_up_life.cpp CPowerUpLifeComponent::make_item	items_in_play	
+0039BDE4	380	16		717	world	high	file 717: between 0039BDC0 and 0039BF60	src/game/world/power_up_life.cpp CPowerUpLifeComponent::make_item	items_in_play items	
 0039BF60	588	60		717	world	high	file 717: reads its variable 0074C9AC	src/game/world/power_up_life.cpp CPowerUpLifeComponent::breaks	items items_in_play	
-0039C1AC	80	4		717	world	high	file 717: between 0039BF60 and 0039C1FC	src/game/world/power_up_life.cpp CPowerUpLifeComponent::take_actor	items_in_play	
+0039C1AC	80	4		717	world	high	file 717: between 0039BF60 and 0039C1FC	src/game/world/power_up_life.cpp CPowerUpLifeComponent::take_actor	items_in_play items	
 0039C1FC	156	48	fields	717	world	high	class 00791000: fields	src/game/world/power_up_life.cpp CPowerUpLifeComponent::declare	registrations	
 0039C298	108	4		717	world	high	class 00791000: vtable	src/game/world/power_up_life.cpp CPowerUpLifeComponent::player_is_reset	items items_in_play	
 0039C304	52	4		717	world	high	class 00791000: vtable	src/game/world/power_up_life.cpp CPowerUpLifeComponent::begin_play	items_in_play	
@@ -11813,7 +11813,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003AD090	380	24		733	world	high	file 733: between 003AD074 and 003AD210	src/game/world/pickable_component.cpp CPickableItemComponent::take_item	items items_in_play	
 003AD20C	4			733	world	high	file 733: between 003AD074 and 003AD210	src/game/world/pickable_component.h CPickableItemComponent::go		
 003AD210	232	100	fields	733	world	high	class 00791984: fields	src/game/world/pickable_component.cpp CPickableItemComponent::declare	registrations	
-003AD2F8	436	40		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::set_scenario_params	items_in_play	
+003AD2F8	436	40		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::set_scenario_params	items_in_play items	
 003AD4AC	224	8		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::entered	items items_in_play	
 003AD58C	724	12		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::player_is_reset	items items_in_play	
 003AD860	72			733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::left	items items_in_play	
@@ -12311,7 +12311,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C645C	300	160	fields	712	world	high	class 00790CB8: fields	src/game/world/door_shield_life.cpp CDoorShieldLifeComponent::declare	actor_files registrations door_shields_in_play	
 003C6588	220			712	world	high	class 00790CB8: vtable	src/game/world/door_shield_life.cpp CDoorShieldLifeComponent::player_is_reset	door_shields door_shields_in_play	
 003C6664	616	44		712	world	high	file 712: reads its variable 0074C07C	src/game/world/door_shield_life.cpp CDoorShieldLifeComponent::hum	door_shields door_shields_in_play	
-003C68CC	1112	4		712	world	high	file 712: between 003C6664 and 003C6DA4	src/game/world/door_shield_life.cpp CDoorShieldLifeComponent::keep_broken	door_shields_in_play	
+003C68CC	1112	4		712	world	high	file 712: between 003C6664 and 003C6DA4	src/game/world/door_shield_life.cpp CDoorShieldLifeComponent::keep_broken	door_shields_in_play door_shields	
 003C6D24	128	16		712	world	high	file 712: between 003C6664 and 003C6DA4			
 003C6DA4	100	8		712	world	high	class 00790CB8: vtable	src/game/world/door_shield_life.cpp CDoorShieldLifeComponent::step	door_shields door_shields_in_play	
 003C6E08	820	16		712	world	high	file 712: between 003C6DA4 and 003C71D0	src/game/world/door_shield_life.cpp CDoorShieldLifeComponent::hit	door_shields door_shields_in_play	

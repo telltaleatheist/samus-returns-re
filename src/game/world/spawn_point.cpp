@@ -77,12 +77,19 @@ std::unique_ptr<Collider> collider_of(Shape& shape) {
     made->m8A = true;
     return made;
 }
+
+// The shape is the level's: one that was there before stays with the level.
+void replace(std::unique_ptr<Collider>& old, Shape& shape) {
+    if (old) (void)old->m_shape.release();
+    old = collider_of(shape);
+}
 }  // namespace
 
-void CSpawnPointComponent::fight_within(Shape& shape) { m_area = collider_of(shape); }
+void CSpawnPointComponent::fight_within(Shape& shape) { replace(m_area, shape); }
 
 void CSpawnPointComponent::stay_within(Shape& shape) {
-    m_edge = collider_of(shape);
+    m_within.reset();
+    replace(m_edge, shape);
     m_within = std::make_unique<Space>(StringId(entity->name));
     m_within->add(*m_edge);
 }
@@ -248,7 +255,7 @@ CEntity* CSpawnPointComponent::make() {
 
 void CSpawnPointComponent::came(CEntity& creature) {
     CSpawnGroupComponent* const its = spawn_group();
-    if (m_most < 0 && !(its && its->m_again)) m_died = false;
+    if (m_most < 0 && !(its && its->m_again)) m_died = false;     // FIX (A): the original reads through null without a group
     creature.made_by = entity->name;
     if (its) its->creature_came(creature);
     if (!script_of(*entity) || !*m_tells.c_str() || !script::find_function(lua::g_state, m_tells.c_str())) return;

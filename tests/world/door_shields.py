@@ -4,7 +4,7 @@
 among them.
 
 Stood in for: the start of an action (0x1E1FF8), the model's colors (0x5E0E30, 0x5860A4, 0x5863D0) and parts (0x553F20), a part turned on or off (0x17F5A0), an entity that goes
-(0x1D71EC), the blackboard's section (0x1C5428) and what is written there (0x3C68CC), where it was made (0x2C1144), the action's tags (0x1ED38C), who plays (0x1A5654), the colliders
+(0x1D71EC), the blackboard's section (0x1C5428; what is written there is the original's, 0x3C68CC), where it was made (0x2C1144), the action's tags (0x1ED38C), who plays (0x1A5654), the colliders
 going out (0x35EF70). What is heard is compared as both ask for it (sounds_noted.py). Not compared here, though ours has it: the map (0x1AE614), and what its effects part
 makes of a hit (0x588DAC, 0x212C44, 0x209B04) and of being told to dissolve (0x266F50), but for the seconds. What every life part does besides is tests/world/life.py's. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -17,6 +17,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
+from branches import Branches  # noqa: E402
 import sounds_noted  # noqa: E402
 from life import NAN, bits, byte, guest, out, room, uc, word  # noqa: E402
 
@@ -66,11 +67,6 @@ def turned():
     return 0
 
 
-def keeps():
-    assert guest.arg(1) == guest.GAME + 0x4A8
-    return base.say(f"keeps {guest.said(guest.arg(0) + 0xF8)} {guest.arg(2)}")
-
-
 def dissolves():
     """Once, while it has a model and isn't on its way out; it is lit up no more then."""
     its = now["cover"]
@@ -83,7 +79,7 @@ def dissolves():
 
 
 STANDS = {each: lambda: 0 for each in (0x2C1144, 0x1AE614, 0x20A154)} | {
-    0x1E1FF8: starts, 0x5E0E30: color_of, 0x5860A4: takes_color, 0x5863D0: changes_color, 0x553F20: shows, 0x17F5A0: turned, 0x3C68CC: keeps, 0x1C5428: lambda: now["section"],
+    0x1E1FF8: starts, 0x5E0E30: color_of, 0x5860A4: takes_color, 0x5863D0: changes_color, 0x553F20: shows, 0x17F5A0: turned, 0x1C5428: lambda: now["section"],
     0x588DAC: lambda: 0, 0x212C44: lambda: 0, 0x209B04: lambda: 0, 0x266F50: dissolves, 0x1A5654: lambda: 0}
 for at, its in STANDS.items():
     if at in guest.HOOKS:
@@ -94,9 +90,10 @@ sounds_noted.listen()
 
 
 def section_with(was):
-    """With whether it was broken, unless nothing is kept (2)."""
+    """With whether it was broken, unless nothing is kept (2); and it can be written to."""
     at, rows = room(0x5C), room(0xC)
-    guest.put(at + 4, rows, int(was < 2))
+    guest.put(at + 4, rows, int(was < 2), 1, 10, 0x0F01, guest.ALLOCATOR)
+    guest.put(at + 0x18, 0, 0, 0, 10, 0x0F01, guest.ALLOCATOR)
     guest.put(rows, guest.hash_of(b"entity_Shield01_dead"), 0, ord("b"))
     stream = base.Original.stream(None, bytes([was & 1]))
     guest.call(0x1D1240, stream, 0, 0)
@@ -193,7 +190,9 @@ class Cover:
             guest.put(touch, handle)
             out.append(f"answers {self.slot(0x90, 0, given[0], touch)}")
         elif what == "hit":
-            how, open_to, kinds, damage, which = given
+            how, open_to, kinds, damage, which, was, locked = given
+            now["section"] = section_with(was)
+            uc.mem_write(guest.GAME + 0x4A8 + 0x7C, bytes([locked]))
             for at, bit in ((entity + 0x1C4, 0), (part + 0x18, 1), (entity + 0x120, 2), (part + 0x48, 3)):
                 uc.mem_write(at, bytes([how >> bit & 1]))
             guest.put(part + 0xB4, open_to, how >> 5 & 1, base.ASKED if how & 16 else 0)
@@ -203,6 +202,13 @@ class Cover:
             guest.put(hit + 0x64, kinds)
             answer = self.slot(0x8C, hit)
             out.append(f"answers {answer} {word(hit + 4):x}")
+            uc.mem_write(guest.GAME + 0x4A8 + 0x7C, b"\0")
+            its = now["section"]
+            for row in guest.rows(its + 4, 12):
+                assert guest.words(row, 1)[0] == guest.hash_of(b"entity_Shield01_dead") and byte(row + 8) == ord("b") and word(its + 8) == 1
+                out.append(f"keeps entity_Shield01_dead {byte(word(its + 0x34 + 0x14) + word(row + 4))}")
+            after = byte(word(its + 0x34 + 0x14) + word(word(its + 4) + 4)) if word(its + 8) else 2
+            assert byte(its + 0x58) == int(after != was)          # it is to be saved if it changed
         w = lambda offset: f"{word(part + offset):x}"            # noqa: E731
         shut = "".join(" " + w(0x10C + 4 * i) for i in range(3)) if self.spazer else ""
         colors = "".join(f" {each:x}" for color in now["colors"] for each in color)
@@ -234,7 +240,7 @@ def requests(rng, spazer, fresh):
         what = a(("hit", "hit", "hit", "hit", "step", "step", "step", "lets", "lets", "reset", "pre_begin"))
         if what == "hit":
             yield (what, a((3, 3, 3, 3, 3, 3, 19, 51, rng.randrange(64))), a((0xFFFFFFFF, 0xFFFFFFFF, 2, 0x4020, 0)), sum({a(KINDS) for _ in range(a((1, 1, 2)))}),
-                   a((bits(1), bits(30), bits(100), 0, NAN)), rng.randrange(7))
+                   a((bits(1), bits(30), bits(100), 0, NAN)), rng.randrange(7), a((0, 1, 2, 2, 2)), int(rng.random() < 0.1))
         elif what == "step":
             yield what, a((bits(1 / 30), bits(0.1), bits(0.2), bits(1)))
         elif what == "lets":
@@ -243,6 +249,10 @@ def requests(rng, spazer, fresh):
             yield what, a((0, 1, 2, 2))
         else:
             yield (what,)
+
+
+LIST = "how the blackboard's lists grow: tests/engine/test_blackboard.py"
+NEVER = {(0x3C68EC, 0x3C68F4): "its entity has a scenario", 0x3C690C: "the level has a section", (0x3C6958, 0x3C6984): "it is the only value there", (0x3C69DC, 0x3C69EC): "the same", (0x3C6A24, 0x3C6D08): LIST}
 
 
 def main():
@@ -256,7 +266,7 @@ def main():
             said.append(its.rstrip("\n"))
         return said
 
-    count = 0
+    count, ways = 0, Branches(uc, (0x3C68CC, 0x3C68CC + 1112))
     for turn in range(1400):
         kind = ("shield", "spazer")[turn % 2]
         theirs = Cover(kind == "spazer")
@@ -276,7 +286,7 @@ def main():
                  "shield starts impacta", "shield starts impactb", "shield keeps entity_Shield01_dead", "spazer keeps entity_Shield01_dead", "a lid opens", "changes", "dissolves", "shows a hit", "shield sound props/doorchargecharge/missiledoor_hum.wav", "shield stops 3f000000", "shield sound of", "spazer sound of"):
         if found[each] < 20:
             raise SystemExit(f"hardly any case of {each}: {found}")
-    print(f"{count} requests alike, {found['shield starts death']} shields and {found['spazer starts death']} Spazer doors break, {found['a lid opens']} times an eye opens again")
+    print(f"{count} requests alike, {ways.check(20, NEVER)} conditions either way in what is kept (0x3C68CC), {found['shield starts death']} shields and {found['spazer starts death']} Spazer doors break, {found['a lid opens']} times an eye opens again")
 
 
 if __name__ == "__main__":
