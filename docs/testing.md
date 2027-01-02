@@ -125,6 +125,17 @@ hook that every test gets makes every test due when it changes.
 `tests/world/branches.py` counts, while the original's function runs under Unicorn, how often each instruction with a condition holds and doesn't: branches, and the moves, compares and loads that only a condition lets happen. At the
 end the test fails for each that went one of its ways hardly ever, unless it is named with a reason (`NEVER`). So a comparison that passes has had cases on both sides of each decision. `gamma_state`, `gamma_lands`, `gamma_goes` and `gamma_chase` use it, and `glowfly` and `tsumuri_trail` for some of their functions.
 
+## Which branches are never taken
+
+`tools/branches_taken.py` measures the same over the comparisons as they are, without a change to any of them: which conditions of the original's ported functions no comparison takes both ways. Build the tests' programs first, then:
+
+    tools/branches_taken.py run <folder> shots guns ...      # one file a test in the folder
+    tools/branches_taken.py join <folder> > taken.tsv        # one line a function: its conditions, and those that only ever went one way
+
+It runs outside the ledger, so a counted run is never a pass. Counting makes a comparison take up to about twice its time: choose the tests, never all. A condition that an earlier test of the folder took both ways isn't counted again, and one that went the same way 20,000 times in a test is let go; `join` marks it `?`. Before a marked one is called a gap, count its tests again with `--all` into another folder.
+
+What went one way is not yet a gap. Most are checks that something is there, conditions behind another that never holds, or what can't come up in the game. Read each in the original first, and only then write cases for it. Look at every comparison that reaches the function (`reaching_tests` in the inventory), since another may take the other way.
+
 ## Both processors
 
 Most players' PCs are x86-64, and some slips can't show on an ARM Mac: a new NaN has a clear sign there and a set one on
