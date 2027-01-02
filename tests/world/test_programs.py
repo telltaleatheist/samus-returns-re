@@ -727,6 +727,7 @@ ACTIONS_FILES = ["tests/world/actor_files.py", "tests/harness/original.py", "too
                  *(f"tests/resource/{each}_requests.py" for each in ("resource", "graphics", "model")), "tests/resource/model_files.py",
                  *(f"tests/graphics/{each}.py" for each in ("shader_files", "model_object", "animations", "scene_models", "animation_trees", "tree_steps"))]
 program("actions", **ACTIONS, needs=["MSR_CODE_BIN"], files=ACTIONS_FILES)
+program("action_calls", target="actions_probe", script="tests/world/action_calls.py", needs=["MSR_CODE_BIN"], files=[*ACTIONS_FILES, "tests/world/actions.py", "tests/world/branches.py"])
 program("actions_real", **ACTIONS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ACTIONS_FILES)
 
 WALKS = dict(target="movements_probe", script="tests/world/samus_walks.py", files=[*UNCOUNTED_FILES, *ACTIONS_FILES, "tests/world/movements.py", "tests/world/actions.py"])

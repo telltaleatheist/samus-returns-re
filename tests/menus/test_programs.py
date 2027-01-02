@@ -9,3 +9,5 @@ program("files_at_title", target="files_at_title_probe", needs=["MSR_DUMP"])
 program("label_steps", target="label_steps_probe", script="tests/menus/label_steps.py", x86_64=True, needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/file/device_requests.py", "tests/resource/resource_requests.py", "tests/resource/graphics_requests.py",
                "tests/text/font_requests.py", "tests/text/label_requests.py", "tools/packs.py"])
+program("hud_listens", target="hud_listens_probe", script="tests/menus/hud_listens.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/branches.py", "tests/world/cutscene_waits.py"])

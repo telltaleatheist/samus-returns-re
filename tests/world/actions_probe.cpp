@@ -117,6 +117,25 @@ struct World {
     }
 };
 
+std::vector<uint8_t> bytes_of(const std::string& hex) {
+    std::vector<uint8_t> bytes;
+    for (size_t i = 0; i + 1 < hex.size(); i += 2) bytes.push_back(static_cast<uint8_t>(std::stoi(hex.substr(i, 2), nullptr, 16)));
+    return bytes;
+}
+
+void asks(CAnimationComponent& part, const std::string& function, bool from_file, const std::string& hex) {
+    FunctionCall given;
+    given.function = StringId(function.c_str());
+    given.m30 = from_file;
+    const std::vector<uint8_t> values = bytes_of(hex);
+    if (!values.empty()) given.arguments.write(values.data(), static_cast<uint32_t>(values.size()));
+    given.arguments.move_to(0);
+    const int32_t answer = part.call(given);
+    std::printf("asked %d ", answer);
+    for (uint32_t i = 0; i < given.arguments.size(); ++i) std::printf("%02x", given.arguments.data()[i]);
+    std::puts(given.arguments.size() ? "" : "-");
+}
+
 void show(const World& world) {
     tell_if_quiet();
     const CAnimationComponent& part = world.part;
@@ -220,6 +239,16 @@ int main() {
         }
         if (!world) return 1;
         CAnimationComponent& part = world->part;
+        if (what == "without_tree") {
+            delete std::exchange(part.m_tree, nullptr);
+            const bool by_level = whole() != 0;
+            for (int i = 0; i < 2; ++i) {
+                if (by_level) std::printf("has one %d\n", part.use_tree(StringId("t.bmsat")));
+                else asks(part, "LoadAnimTree", true, "742e626d73617400");   // the same
+            }
+            show(*world);
+            continue;
+        }
         AnimationTree& tree = *part.m_tree;
         if (what == "start") {
             words >> name;
@@ -281,6 +310,37 @@ int main() {
             std::printf("moves");
             say(&moved, sizeof moved);
             std::puts("");
+        } else if (what == "moves_from") {
+            const float since = number(), seconds = number();
+            const bool own = whole() != 0, tweaked = whole() != 0;
+            const Matrix moved = part.motion_from(since, seconds, own, tweaked, static_cast<uint32_t>(whole()));
+            std::printf("moves from");
+            say(&moved, sizeof moved);
+            std::puts("");
+        } else if (what == "moved") {
+            const Matrix moved = part.motion_so_far(static_cast<uint32_t>(whole()));
+            std::printf("moved");
+            say(&moved, sizeof moved);
+            std::puts("");
+        } else if (what == "asks") {
+            words >> name;
+            const bool from_file = whole() != 0;
+            words >> more;
+            asks(part, name, from_file, more);
+        } else if (what == "script") {
+            words >> name >> more;
+            const std::vector<uint8_t> values = bytes_of(more);
+            MemoryStream given;
+            given.write(values.data(), static_cast<uint32_t>(values.size()));
+            given.move_to(0);
+            if (name == "has") {
+                char text[MemoryStream::kText + 1] = {};
+                given.read_text(text);
+                std::printf("has 1 %d\n", part.has_track(text));
+            } else if (name == "action") part.set_action(given);
+            else part.set_default_loop(given);
+        } else if (what == "begins") {
+            part.pre_begin_play();
         } else if (what == "whole") {
             const float x = number(), y = number(), z = number();
             const Vector3 moved = part.whole_way({x, y, z});

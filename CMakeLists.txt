@@ -1706,6 +1706,8 @@ add_executable(baby_creation_probe EXCLUDE_FROM_ALL tests/world/baby_creation_pr
 target_link_libraries(baby_creation_probe PRIVATE msr_game)
 add_executable(armor_look_probe EXCLUDE_FROM_ALL tests/world/armor_look_probe.cpp)
 target_link_libraries(armor_look_probe PRIVATE msr_game)
+add_executable(hud_listens_probe EXCLUDE_FROM_ALL tests/menus/hud_listens_probe.cpp)
+target_link_libraries(hud_listens_probe PRIVATE msr_game)
 add_executable(spawn_makes_probe EXCLUDE_FROM_ALL tests/world/spawn_makes_probe.cpp)
 target_link_libraries(spawn_makes_probe PRIVATE msr_game)
 add_executable(take_scene_probe EXCLUDE_FROM_ALL tests/world/take_scene_probe.cpp)
