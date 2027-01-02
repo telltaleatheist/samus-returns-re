@@ -274,7 +274,7 @@ It flies by `CHornoadSpit` ([shots.md](shots.md), "What a hornoad spits"), at 18
 - **Steady harm** (0x3BD0D0, 0x3BCF58): the scripts hear when it begins to hurt her and when she is out of it, but not the second while lava or heat goes on hurting her. By a slip heat counts only for one with the Gravity Suit and without the Varia Suit. The scripts' functions show nothing.
 - **It belongs to the group** that made its tsumuri (0x386B64), and goes when she leaves the group's area.
 
-`tsumuri_trail` compares the line, the room on the path, the hurting and what the scripts hear with the original's. That the attack begins, grows with the creature and ends is seen in `tsumuri_in_play` only.
+`tsumuri_trail` compares the line, the room on the path, the hurting, what the scripts hear, whether the attack may begin, when it turns first, and how it goes on with the creature, with the original's. What it makes as it begins, and its end, are seen in `tsumuri_in_play` only.
 
 ## The stronger drivel's bombs (0x7839F4)
 

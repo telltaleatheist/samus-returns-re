@@ -518,13 +518,13 @@ program("motos", target="motos_probe", script="tests/world/motos.py", needs=["MS
 program("tsumuri", target="tsumuri_probe", script="tests/world/tsumuri.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("glowfly", target="glowfly_probe", script="tests/world/glowfly.py", needs=["MSR_CODE_BIN"],
-        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+        files=["tests/world/branches.py", "tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/tsumuri.py"])
 program("tsumuri_trail", target="tsumuri_trail_probe", script="tests/world/tsumuri_trail.py", needs=["MSR_CODE_BIN"],
-        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+        files=["tests/world/branches.py", "tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/tsumuri.py"])
 program("acid_tsumuri", target="acid_tsumuri_probe", script="tests/world/acid_tsumuri.py", needs=["MSR_CODE_BIN"],
-        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+        files=["tests/world/branches.py", "tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/tsumuri.py", "tests/world/tsumuri_trail.py", "tests/world/spit_stand_ins.h"])
 program("alpha_ai", target="alpha_ai_probe", script="tests/world/alpha_ai.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])

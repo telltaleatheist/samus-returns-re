@@ -6594,7 +6594,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002752C4	4			532	bosses	high	class 00789900: vtable	src/game/world/queen_attacks.h CQueenPlasmaArcAttack	queen_arcs_in_play	002752C8
 002752C8	112			164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::ends	tsumuri_in_play	
 00275338	4			584	enemies	high	class 0078B714: vtable			0027533C
-0027533C	516	8		164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::step	tsumuri_in_play	
+0027533C	516	8		164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::step	tsumuri_in_play tsumuri_trail	
 00275540	440	8		164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::begins	tsumuri_in_play	
 002756F8	56			164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::take_settings	tsumuri_in_play	
 00275730	140	16		164	enemies	high	class 0077C5B8: constructor			
@@ -10692,10 +10692,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0036792C	24			433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::renew	glowfly_in_play	
 00367944	96	8		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::put_away	glowfly_in_play	
 003679A4	4		fields	433	enemies	high	class 00785E60: fields	src/game/world/glowfly_ai.h CGlowflyAIComponent::declare	glowfly_in_play	
-003679A8	508	84		433	enemies	high	file 433: reads its variable 0072DAE0	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::burst_at_once	glowfly_in_play	
+003679A8	508	84		433	enemies	high	file 433: reads its variable 0072DAE0	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::burst_at_once	glowfly_in_play glowfly	
 00367BA4	160	12		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::happened	glowfly glowfly_in_play	
-00367C44	364	12		433	enemies	high	file 433: reads its variable 0072DAD4	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::touches_target	glowfly_in_play	
-00367DB0	420	16		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::step	glowfly_in_play	
+00367C44	364	12		433	enemies	high	file 433: reads its variable 0072DAD4	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::touches_target	glowfly_in_play glowfly	
+00367DB0	420	16		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::step	glowfly_in_play glowfly	
 00367F54	172	12		433	enemies	high	file 433: between 00367DB0 and 00368000	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::on_ground_again	glowfly glowfly_in_play	
 00368000	44	8		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::begin_play	glowfly_in_play	
 0036802C	128	4		433	enemies	high	class 00785E60: vtable	src/game/world/glowfly_ai.cpp CGlowflyAIComponent::take_settings	glowfly_in_play	
@@ -12146,7 +12146,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003BC4F8	324	4		584	enemies	high	class 0078B714: vtable	src/game/world/trail_attack.cpp CTrailAttack::make_trail	tsumuri_in_play	
 003BC63C	4		fields	584	enemies	high	class 0078B714: fields	src/game/world/tsumuri_trail.h CTsumuriAcidDroolAttack::declare		
 003BC640	68	12		584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::draw_wait	tsumuri_in_play	
-003BC684	1716	32		584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::event_148	tsumuri_in_play	
+003BC684	1716	32		584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::event_148	tsumuri_in_play tsumuri_trail	
 003BCD38	80			584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::ends	tsumuri_in_play	
 003BCD88	68			584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::begins	tsumuri_in_play	
 003BCDCC	72			584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::take_settings	tsumuri_in_play	
@@ -19300,7 +19300,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BD528	12	4	returns constant	125	graphics-engine	high	class 0077A4CC: vtable			
 005BD534	92	4			samus	weak	related code 0.66, strength 3.1: callers, neighbors, callees	src/game/world/reserve_tanks.cpp aeion_with_tank	abilities lightning_armor	
 005BD590	12	4	returns constant	747	samus	high	class 007921A8: vtable			
-005BD59C	396	12		584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::may_be_chosen	tsumuri_in_play	
+005BD59C	396	12		584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::may_be_chosen	tsumuri_in_play tsumuri_trail	
 005BD728	48	4		584	enemies	high	file 584: between 005BD59C and 005BD7C0	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::has_trail	tsumuri_in_play	
 005BD758	104	4		584	enemies	high	file 584: between 005BD59C and 005BD7C0	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::has_room	tsumuri_trail tsumuri_in_play	
 005BD7C0	12	4	returns constant	584	enemies	high	class 0078B714: vtable			

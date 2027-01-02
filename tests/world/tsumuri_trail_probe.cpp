@@ -6,6 +6,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "lauxlib.h"
@@ -20,6 +21,7 @@
 #include "game/script/script_host.h"
 #include "game/tunables/enemy_tunables.h"
 #include "game/world/action_tags.h"
+#include "game/world/animation_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -48,10 +50,14 @@ struct Tsumuri : CTsumuriAIComponent {
     float far = 0;
     float path_distance(bool, bool) const override { return far; }
 };
+struct Moves : CEnemyMovement {
+    bool turned = false;
+    bool turn_round(bool only_after) override { return std::printf("turns round %d\n", only_after), turned; }
+};
 struct Creature {                                    // the settings belong to it
     CCharClassTsumuriAIComponent settings;
     Tsumuri ai;
-    CEnemyMovement moves;
+    Moves moves;
     CSideEnemyMovement sideways;
 };
 struct Life : CLifeComponent {
@@ -66,6 +72,16 @@ struct Acid {
     CEntity& entity = *new CEntity;
     CCharClassTsumuriAttackComponent settings;
     CTsumuriAttackComponent part;
+};
+
+bool turns = false;                                  // it plays an action that turns it
+std::string playing;
+struct Drools : CTsumuriAcidDroolAttack {
+    void make_trail(const Vector3& at, const float* lasts, const float* goes_at) override { std::printf("trail %x %x %x %d\n", bits(at.x), bits(at.y), bits(at.z), lasts || goes_at); }
+};
+struct Leaves : CTrailAttack {
+    void is_over() override { std::puts("over"); }
+    void extend(const Vector3& by, bool turned, const CEntity& creature) override { std::printf("extend %x %x %x %d %d\n", bits(by.x), bits(by.y), bits(by.z), turned, &creature == m_entity); }
 };
 
 void say(const Trail& trail, int left = -1) {
@@ -87,10 +103,10 @@ void say(const Acid& acid) {
 
 // In place of the game's, which would need the actions of a file.
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
-bool msr::game::action_has(const CEntity&, const char*) { return false; }
-bool msr::game::start_action(const CEntity&, const char*, uint32_t, int32_t) { return false; }
+bool msr::game::action_has(const CEntity&, const char* tag) { return turns && std::string(tag) == "Turn"; }
+bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t frame) { return std::printf("plays %s %x %d\n", name, flags, frame), true; }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
-bool msr::game::plays_action(const CEntity&, const char*) { return false; }
+bool msr::game::plays_action(const CEntity&, const char* name) { return playing == name; }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
@@ -114,6 +130,9 @@ int main() {
     const Handle<Collider> wall(new Collider);
     std::unique_ptr<Creature> now;
     std::unique_ptr<Trail> trail;
+    Leaves leaves;
+    Drools drools;
+    CAnimationComponent animation;
     std::unique_ptr<Acid> acid;
     std::unique_ptr<CInventoryComponent> items;
     struct Place {
@@ -155,6 +174,47 @@ int main() {
             now->moves.kept_touch.m_collider = how & 4 ? wall : Handle<Collider>();
             now->ai.m_path_is_limited = how & 8;
             std::printf("room %d\n", now->ai.m_drool.has_room());
+        } else if (what == "may") {                  // where "room" had it stand
+            auto& drool = now->ai.m_drool;
+            now->ai.m_has_trail = words.next(), turns = words.next() == 1, now->ai.m_reached = words.next();
+            const bool base = words.next();
+            now->ai.m_reached_for = words.real(), now->settings.m_drool.m_reached_for = words.real(), now->ai.m_sees_for = words.real(), drool.m_waits = words.real();
+            const AttackAsked asked{.m_own = base ? &entity : nullptr, .m_done = &now->ai.m_done};
+            CCharClassTsumuriAcidDroolAttack any;        // by which any attack may begin, for one that has an AI
+            any.m_on_screen = any.m_after_pause = any.m_reaches_target = false;
+            any.m_least_distance = any.m_most_distance = -1.0f;
+            const CCharClassAttack* const its = std::exchange(drool.m_its, &any);
+            std::printf("may begin %d\n", drool.may_be_chosen(asked, 0));
+            drool.m_its = its, turns = false;
+        } else if (what == "event") {
+            static const StringId kSide("fDirX");
+            const uint32_t how = words.next();
+            words.line >> playing;
+            entity.ways = {};
+            if (how & 1) entity.ways[size_t(Way::kAnimation)] = &animation;
+            if (how & 2) entity.ways[size_t(Way::kAI)] = &now->ai;
+            if (how & 4) entity.ways[size_t(Way::kMovement)] = entity.ways[size_t(Way::kEnemyMovement)] = &now->moves;
+            now->moves.turned = how & 8;
+            now->ai.far = words.real();
+            const float side = words.real();
+            now->ai.m_values.clear();
+            if (how & 16) now->ai.m_values.set(CAIComponent::section(), kSide, side);
+            drools.m_entity = &entity;
+            drools.event_148();
+            float its = 0;
+            if (now->ai.m_values.get(CAIComponent::section(), kSide, &its)) std::printf("side %x\n", bits(its));
+            playing.clear();
+        } else if (what == "leaves") {
+            leaves.m_entity = &entity, leaves.m_its_trail = &now->settings.m_drool;
+            if (words.next()) leaves.m_began = leaves.m_last = {0, 0, 0}, leaves.m_angles = {0, 0, 0}, leaves.m_gone = 0;
+            leaves.m_leaves = words.next(), leaves.m_stopped = words.next();
+            now->settings.m_drool.m_length = words.real();
+            const float x = words.real(), y = words.real(), z = words.real(), ax = words.real(), ay = words.real(), az = words.real();
+            entity.place.put_at({x, y, z}), entity.place.take_angles({ax, ay, az});
+            leaves.step(1 / 30.0f);
+            std::printf("leaves");
+            for (const float each : {leaves.m_last.x, leaves.m_last.y, leaves.m_last.z, leaves.m_gone, leaves.m_angles.x, leaves.m_angles.y, leaves.m_angles.z}) std::printf(" %x", bits(each));
+            std::puts("");
         } else if (what == "trail") {
             trail = std::make_unique<Trail>();
             CTrailCollision& its = trail->line;
@@ -210,7 +270,7 @@ int main() {
             say(*acid);
         } else if (what == "looks") {
             const uint32_t how = words.next();
-            CEnemyMovement& moves = how & 2 ? static_cast<CEnemyMovement&>(now->sideways) : now->moves;
+            CEnemyMovement& moves = how & 2 ? static_cast<CEnemyMovement&>(now->sideways) : static_cast<CEnemyMovement&>(now->moves);
             moves.look = {words.real(), 0, 0};
             const float angle = words.real(), x = words.real(), there = words.real();
             entity.place.put_at({x, 0, 0}), hers.place.put_at({there, 0, 0}), entity.place.take_angles({0, angle, 0});

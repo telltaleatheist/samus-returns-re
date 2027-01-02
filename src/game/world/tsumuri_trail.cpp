@@ -82,7 +82,7 @@ bool CTsumuriAcidDroolAttack::may_be_chosen(const AttackAsked& asked, int32_t nu
     if (has_trail() || turns() || !m_entity || !m_its_drool) return false;
     const auto* const ai = dynamic_cast<const CAIComponent*>(m_entity->way(Way::kAI));
     const float wanted = m_its_drool->m_reached_for;
-    if (0 <= wanted && ai && (ai->m_reached ? ai->m_reached_for : 0) < wanted) return false;
+    if (!(wanted < 0) && ai && !((ai->m_reached ? ai->m_reached_for : 0) >= wanted)) return false;
     if (!has_room() || !CTrailAttack::may_be_chosen(asked, number)) return false;
     const CTsumuriAIComponent* const its = tsumuri_of(m_entity);
     return its && m_waits <= its->m_sees_for;
@@ -94,7 +94,7 @@ void CTsumuriAcidDroolAttack::event_148() {
     if (!m_entity->way(Way::kAnimation)) return;
     if (plays_action(*m_entity, "scared")) {
         auto* const ai = dynamic_cast<CAIComponent*>(m_entity->way(Way::kAI));
-        if (!ai || ai->path_distance(false, true) < 0) {
+        if (!ai || !(0 <= ai->path_distance(false, true))) {
             start_action(*m_entity, kLeaves);
             return;
         }

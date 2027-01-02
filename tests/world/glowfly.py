@@ -2,10 +2,10 @@
 """A glowfly's AI, ours (src/game/world/glowfly_ai.h, glowfly_parts.h) against the original's: the settings of its attack (0x411CA8), that attack (0x397744, 0x39729C, 0x397240, 0x3971BC, 0x5BB350),
 which of its two holes it gets to first and where on its path that is (0x3D8908), whether it is there (0x29B6F4 with 0x3D8850), what comes of a push (0x367094, 0x367BA4), of a fall (0x367F54) and of
 a blow (0x5C4DBC), whether it freezes (0x3B7590), which action it walks with (0x397CD8), and three nodes of its behavior tree: how far a place is along its path (0x290A48), whether it sees its target
-(0x28FE2C) and its action after a hit (0x28D204, 0x28D038). Paths, places, angles, times and actions are drawn. Of a place none is a NaN, as the original then never ends.
+(0x28FE2C) and its action after a hit (0x28D204, 0x28D038). And when its bomb's touch sets it off at once (0x367DB0, 0x367C44, 0x3679A8), each condition of that both ways often enough (branches.py). Paths, places, angles, times and actions are drawn. Of a place none is a NaN, as the original then never ends.
 
 Stood in for: what `tsumuri` names, whether it sees its target (0x5A39D4) or has an action (0x203F64), that action's frame (0x1D8444), its burst (0x3670EC: that it does), its turn (0x2BC504), the way along the ground itself (0x2590FC),
-a value by its name (0x5A5E88), and what others do about the same: 0x258084, 0x2F3530, 0x3B0AE4. The burst's wave and light, its bomb's touch and how it finds its holes: `glowfly_in_play`.
+a value by its name (0x5A5E88), and what others do about the same: 0x258084, 0x2F3530, 0x3B0AE4. The burst's wave and light, its drop, its effects and how it finds its holes: `glowfly_in_play`. Whether two shapes touch (0x1FBB34) is drawn.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -17,10 +17,16 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tsumuri  # noqa: E402
+from branches import Branches  # noqa: E402
 from tsumuri import MOVES, PRESET, S0, attack_choice, bits, byte, guest, now, out, room, uc, word  # noqa: E402
 
 AI, PUZZLE, SETTINGS, VTABLE = 0x785E60, 0x786084, 0x785C1C, 0x6DA6D4
-NAMES = {0x708270: b"explode", 0x707E88: b"attackturn180", 0x708ECC: b"Turn", 0x708F88: b"walk", 0x72D56C: b"attackrun", 0x708B3C: b"push", 0x708164: b"death", 0x707E58: b"Attack", 0x7081F8: b"DROP"}
+NAMES = {0x708270: b"explode", 0x707E88: b"attackturn180", 0x708ECC: b"Turn", 0x708F88: b"walk", 0x72D56C: b"attackrun", 0x708B3C: b"push", 0x708164: b"death", 0x707E58: b"Attack", 0x7081F8: b"DROP", 0x72DAD4: b"Melee Hit Reaction", 0x707F50: b"Buried", 0x708B78: b"relax"}
+STEP, TOUCHES, AT_ONCE = 0x367DB0, 0x367C44, 0x3679A8
+DIES = guest.RETURN + 0x9C0
+NEVER = {0x367DF0: "no light here", (0x367DF4, 0x367ECC): "the same", 0x367C98: "its handle to the bomb is there", 0x367C9C: "the same", 0x367CD8: "what has the bomb is there", (0x367CE4, 0x367CF0): "as before", (0x367CFC, 0x367D24): "as before",
+         (0x367D38, 0x367D60): "the game's maker of spaces", (0x367EFC, 0x367F0C): "its handle to its ice is there", 0x3679C8: "it drops nothing here", 0x3679E4: "the same", (0x3679FC, 0x367AC0): "no effects here",
+         0x367ACC: "no script here", 0x367B10: "it has its life, or it wouldn't burst"}
 found = collections.Counter()
 
 
@@ -46,9 +52,15 @@ def place():
     return 1
 
 
+def touches():
+    uc.mem_write(guest.arg(0), bytes([now["touch"]]))
+    return 0
+
+
 STANDS = {0x19E888: lambda: int(guest.said(guest.arg(1)) == now["playing"]), 0x1BECA4: lambda: 0, 0x203F64: lambda: int("Has_" + guest.said(guest.arg(1)) in now["tags"][0]), 0x3670EC: bursts,
           0x2BC504: lambda: out.append(f"turns round {guest.arg(1)}") or 0, 0x2590FC: lambda: 0, 0x258084: lambda: 0, 0x2F3530: lambda: 0, 0x3B0AE4: walks, 0x5A5E88: place, 0x1BE718: lambda: now["screen"],
-          0x5A39D4: lambda: now["sees"], 0x1D8444: lambda: 0}
+          DIES: lambda: out.append(f"dies {guest.arg(1)} {guest.arg(2)}") or 0, 0x25B630: lambda: 0, 0x203FCC: lambda: 0, 0x1FDFD0: lambda: 0, 0x1F7364: lambda: guest.arg(0), 0x1FBB34: touches,
+          0x593180: lambda: now.update(left=uc.reg_read(S0)) or 0, 0x5A39D4: lambda: now["sees"], 0x1D8444: lambda: 0}
 for each, its in STANDS.items():
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
@@ -140,6 +152,35 @@ class Original(tsumuri.Original):
             guest.put(ai + 0x98C, *given[4:])
             guest.call(0x3D8908, ai)
             out.append(f"knows {byte(ai + 0x9B0)}" + (f" line {word(ai + 0x99C)} along {word(ai + 0x9A0):x}" if byte(ai + 0x9B0) else ""))
+        elif what == "touch":
+            how, delta, light, dead, tag = given
+            others, actions = set(now["tags"][0]), word(entity + 0x15C)
+            now["tags"][0].clear()
+            now["tags"][0].update({tag.replace("_", " ")} if how & 16 else ())
+            guest.put(entity + 0x15C, self.animations[0] if how & 16 else 0)
+            life = self.life2
+            guest.put(life, table := room(0x90))
+            guest.put(table + 0x88, DIES)
+            guest.put(entity + 0x12C, life if how & 4 else 0)
+            uc.mem_write(life + 0x51, bytes([dead]))
+            guest.put(ai + 0x930, 0)
+            guest.put(ai + 0x934, light)
+            uc.mem_write(ai + 0x21D, b"\0\1")
+            for at, part in ((0x8D8, self.frozen), (0x8DC, self.collider if how & 2 else 0)):
+                guest.put(ai + at, handle := room(0xC))
+                guest.put(handle + 8, part)
+            guest.put(hers + 0x14C, self.her_moves)
+            guest.put(self.her_moves + 0x240, self.collider if how & 1 else 0)
+            now["touch"], now["left"], now["parts"] = how >> 3 & 1, bits(-1.0), {}
+            uc.reg_write(S0, delta)
+            guest.call(STEP, ai)
+            out.append(f"light {word(ai + 0x934):x} left {now['left']:x} ignored {byte(ai + 0x21D)} {byte(ai + 0x21E)}")
+            uc.mem_write(ai + 0x21D, b"\0\0")
+            uc.mem_write(life + 0x51, b"\0")
+            guest.put(entity + 0x12C, life)
+            guest.put(entity + 0x15C, actions)
+            now["tags"][0].clear()
+            now["tags"][0].update(others)
         elif what == "past":
             guest.call(0x29B6F4, self.node)
             out.append(f"past {uc.reg_read(guest.R[0])}")
@@ -265,6 +306,8 @@ def main():
                 yield "goes", a((0, 1)), a((0, 0, 1)), line, *beside(0.0)[:2], bits(rng.uniform(0, 200))
                 yield "holes", a((0, 1, 1)), *beside(a((20.0, 39.0, 60.0))), *beside(a((20.0, 60.0)))
                 yield ("past",)
+                for _ in range(2):
+                    yield "touch", sum(bit for bit in (1, 2, 4, 8, 16) if rng.random() < 0.9), bits(1 / 30), bits(a((-1.0, -1.0, -1.0, 0.0, 0.1, -0.01, math.nan))), a((1, 1, 1, 0, 2)), a(("none", "none", "none", "Melee_Hit_Reaction", "Buried"))
                 yield ("begins",)
                 for _ in range(3):
                     yield "step", bits(a((1 / 60, 0.03, 1.5))), a((0, 1, 1, 1))
@@ -281,6 +324,7 @@ def main():
                 yield ("sees",)
                 yield "impact", *(bits(a((-1.0, 0.0, 0.6))) for _ in range(2)), 0, *(bits(a((-1.0, 0.0, 1.0))) for _ in range(2)), 0
 
+    ways = Branches(uc, (STEP, STEP + 404), (TOUCHES, TOUCHES + 352), (AT_ONCE, AT_ONCE + 424))
     count = 0
     for _ in range(40):
         theirs = Original()
@@ -297,7 +341,8 @@ def main():
                         "impact: plays front 0 0": 200, "impact: plays back 0 0": 100}.items():
         if found[case] < least:
             raise SystemExit(f"hardly any case of {case} ({found[case]})")
-    print(f"{count} requests alike: it knows its hole {found['it knows its hole']} times and is past it {found['past: past 1']} times")
+    conditions = ways.check(20, NEVER)
+    print(f"{count} requests alike: it knows its hole {found['it knows its hole']} times and is past it {found['past: past 1']} times; each of {conditions} conditions of its touch both ways")
 
 
 if __name__ == "__main__":

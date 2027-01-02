@@ -74,7 +74,7 @@ void CTrailAttack::step(float) {
     m_gone = canonical(m_gone + canonical(std::sqrt(way.x * way.x + way.y * way.y + way.z * way.z)));
     if ((0 < m_its_trail->m_length && m_its_trail->m_length <= m_gone) || m_stopped) is_over();
     const Vector3 angles = m_entity->place.angles();
-    const auto differs = [](float before, float now) { return before < canonical(now - kSame) || canonical(now + kSame) < before; };
+    const auto differs = [](float before, float now) { return !(canonical(now - kSame) <= before && before <= canonical(now + kSame)); };
     extend(minus(here, m_began), differs(m_angles.x, angles.x) || differs(m_angles.y, angles.y) || differs(m_angles.z, angles.z), *m_entity);
     m_angles = m_entity->place.angles();
     m_last = here;

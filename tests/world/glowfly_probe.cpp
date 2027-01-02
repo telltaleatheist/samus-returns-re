@@ -1,4 +1,5 @@
 // A glowfly's AI, on the requests of tests/world/glowfly.py, which has the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
+#include <algorithm>
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -7,6 +8,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "game/behavior/behaviors.h"
@@ -20,6 +22,7 @@
 #include "game/graphics/screen_point.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
+#include "game/world/collision_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -58,13 +61,16 @@ struct Moves : CGlowflyMovementComponent {
     using CGlowflyMovementComponent::walking_action;
     bool turn_round(bool only_after) override { return std::printf("turns round %d\n", only_after), true; }
 };
+struct Life : CEnemyLifeComponent {
+    void die(bool with_action, bool by_player) override { std::printf("dies %d %d\n", with_action, by_player); }
+};
 struct Creature {                                    // the settings belong to it
     CCharClassGlowflyAIComponent settings;
     CCharClassGlowflyMovementComponent moves_so;
     CGlowflyPuzzleAIComponent ai;
     Moves moves;
     CGlowflyFrozenComponent frozen;
-    CEnemyLifeComponent life;
+    Life life;
 };
 
 void say_settings(const CCharClassGlowflyExplodeAttack& its) {
@@ -96,6 +102,15 @@ int main() {
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     CEntity entity, hers;
     CAnimationComponent animation;
+    CCollisionComponent colliders;
+    colliders.entity = &entity;
+    Collider& bomb = *(colliders.m_rows.emplace_back().m_collider = std::make_unique<Collider>());
+    Collider hittable;
+    for (Collider* const each : {&bomb, &hittable}) {
+        auto box = std::make_unique<BoxShape>();
+        box->m_least = {-10, -10}, box->m_most = {10, 10};
+        each->m_shape = std::move(box);
+    }
     Hers her_moves;
     const Handle<Collider> floor(new Collider);
     Collider usual;
@@ -164,6 +179,30 @@ int main() {
             std::printf("knows %d", ai->m_knows_hole);
             if (ai->m_knows_hole) std::printf(" line %d along %x", ai->m_hole_line, bits(ai->m_hole_along));
             std::puts("");
+        } else if (what == "touch") {                // where "around" had it stand
+            const uint32_t how = words.next();
+            const float delta = words.real();
+            ai->m_light_left = words.real(), ai->m_light_grows = 3, ai->m_light_size = 0, ai->m_light = nullptr;
+            now->life.m_state = CLifeComponent::State(words.next());
+            const std::set<std::string> others = std::exchange(tags, {});
+            std::string tag;
+            words.line >> tag;
+            std::ranges::replace(tag, '_', ' ');
+            tags.insert(tag);
+            CComponent* const its_actions = std::exchange(entity.ways[size_t(Way::kAnimation)], how & 16 ? &animation : nullptr);
+            entity.ways[size_t(Way::kCollision)] = &colliders;
+            entity.ways[size_t(Way::kLife)] = how & 4 ? &now->life : nullptr;
+            colliders.m_rows[0].m_name = StringId(how & 2 ? "ExplodeContact" : "other");
+            her_moves.entity = &hers, hers.ways[size_t(Way::kPlayerMovement)] = &her_moves;
+            her_moves.m_hittable = how & 1 ? &hittable : nullptr;
+            const Vector3 here = entity.place.place();
+            hittable.m_place.rows[0][3] = here.x + (how & 8 ? 0 : 1000.0f), hittable.m_place.rows[1][3] = here.y;
+            entity.seconds_left = -1, ai->m_ignored = false, ai->m_ignored_for_time = true;
+            ai->step(delta);
+            std::printf("light %x left %x ignored %d %d\n", bits(ai->m_light_left), bits(entity.seconds_left), ai->m_ignored, ai->m_ignored_for_time);
+            tags = others, entity.ways[size_t(Way::kAnimation)] = its_actions;
+            ai->m_light_left = -1, ai->m_ignored = ai->m_ignored_for_time = false, her_moves.m_hittable = nullptr;
+            now->life.m_state = CLifeComponent::State::kNew, entity.ways[size_t(Way::kLife)] = &now->life;
         } else if (what == "past") {
             CGlowflyShouldEnterBurrowCondition asks;
             asks.m_entity = &entity;
