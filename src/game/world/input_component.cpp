@@ -15,7 +15,6 @@
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
-#include "game/world/player_life.h"
 #include "game/world/player_movement.h"
 
 namespace msr::game {
@@ -139,15 +138,9 @@ void CInputComponent::turned_on() {
     script::call("guicallbacks.OnInputEnabledChanged", {true});
 }
 
-// Those that do something then.
-void CInputComponent::tell_input_ends() {
-    if (CPlayerMovement* const its = movement_of(*entity)) its->input_ends();
-    if (auto* const life = dynamic_cast<CPlayerLifeComponent*>(life_of(*entity))) life->input_ends();
-}
-
 void CInputComponent::turned_off() {
     listen(m_listener, false);
-    tell_input_ends();
+    if (CPlayerMovement* const its = movement_of(*entity)) its->input_ends();
     script::call("guicallbacks.OnInputEnabledChanged", {false});
 }
 
@@ -252,8 +245,7 @@ void CInputComponent::find_deafness() {
     const bool deaf = m_deaf_seconds > 0 || m_ignores_all || action_has(*entity, "Ignore Input");
     if (deaf != m_is_deaf) {
         m_is_deaf = deaf;
-        if (deaf) tell_input_ends();
-        else if (CPlayerMovement* const its = movement_of(*entity)) its->input_begins();
+        if (CPlayerMovement* const its = movement_of(*entity)) deaf ? its->input_ends() : its->input_begins();
         if (deaf) forget_all();
     }
     if (!m_is_deaf) m_blocked = m_ignored.actions;

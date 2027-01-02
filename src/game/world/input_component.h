@@ -81,7 +81,6 @@ class CInputComponent : public PlayerStick {
 
  private:
     void stop_her();
-    void tell_input_ends();                                          // the parts of its entity. @ 0x001B9C24
     void take(const InputMessage& message, float delta, std::vector<PlayerActionMessage>& to);
 };
 

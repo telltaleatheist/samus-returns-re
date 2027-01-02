@@ -78,7 +78,7 @@ def new():
     guest.put(0x76F320, room(0x100))
     guest.put(word(0x76F320), room(0x100), 0)
     call(0x115674, guest.GAME + 0x100)
-    the.update(queue=room(0x200C), entity=room(0x200), movement=room(0xBE4), animation=room(0x140), part=room(0xCC0))
+    the.update(queue=room(0x200C), entity=room(0x200), movement=room(0xBE4), animation=room(0x140), part=room(0xCC0), life=room(0x140))
     call(0x1222CC, the["queue"])
     guest.put(0x76F298, the["queue"])
     call(0x2D9998, the["part"])
@@ -91,6 +91,8 @@ def new():
     guest.put(the["entity"] + 0x13C, the["part"])
     guest.put(the["entity"] + 0x14C, the["movement"])
     guest.put(the["entity"] + 0x15C, the["animation"])
+    guest.put(the["entity"] + 0x12C, the["life"], the["life"])   # just hit; it has no functions here: whoever called one would stop
+    guest.put(the["life"] + 0x4C, bits(1))
     uc.mem_write(the["entity"] + 0x1C4, b"\1")
     the["hearers"] = [room(0x28) for _ in range(3)]
     for each in the["hearers"]:
@@ -198,7 +200,7 @@ def show():
              f"{byte(part + 0xC30):x} {byte(part + 0xC31):x}{real(part + 0xC28)}{real(part + 0xC2C)} {byte(part + 0xC32):x} {byte(part + 0xC33):x} {blocked():x}"
              f"{plain(part + 0xB90)}{plain(part + 0xB94)} {listening:x} calls{state['called']}",
              "movement" + "".join(real(movement + at) for at in (0x30, 0x34, 0x38, 0x60, 0x90, 0x94, 0x98, 0x220, 0x1F4, 0x1F8))
-             + f" {byte(movement + 0x2C1)} {state['stopped'][0]} {state['stopped'][1]}"]
+             + f" {byte(movement + 0x2C1)} {state['stopped'][0]} {state['stopped'][1]} safe for{real(the['life'] + 0x4C)}"]
     state["called"] = ""
     for hearer in the["hearers"]:
         line = "hearer"

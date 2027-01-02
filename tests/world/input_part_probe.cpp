@@ -21,6 +21,7 @@
 #include "game/world/ball_movement.h"
 #include "game/world/entity.h"
 #include "game/world/input_component.h"
+#include "game/world/player_life.h"
 #include "game/world/samus_movement.h"
 
 using namespace msr;
@@ -38,12 +39,15 @@ struct Samus {
     CEntity entity;
     Movement movement;
     CInputComponent input;
+    CPlayerLifeComponent life;                       // just hit: her input part has nothing to do with that
     PlayerActionListener hearers[3];
     Samus() {
         entity.ways[static_cast<size_t>(Way::kInput)] = &input;
         entity.ways[static_cast<size_t>(Way::kPlayerMovement)] = &movement;
         entity.on = true, entity.waits_for_group = false;
-        input.entity = movement.entity = &entity;
+        entity.ways[static_cast<size_t>(Way::kLife)] = entity.ways[static_cast<size_t>(Way::kPlayerLife)] = &life;
+        life.m_not_hurt_for = 1;
+        input.entity = movement.entity = life.entity = &entity;
     }
 };
 
@@ -65,7 +69,7 @@ void show(const Samus& her) {
     if (luaL_dostring(lua::g_state, "called = ''")) std::abort();
     const CSamusMovement& m = her.movement;
     for (const float value : {m.way.x, m.way.y, m.way.z, m.how_much, m.real_speed.x, m.real_speed.y, m.real_speed.z, m.m220, m.m_stick_x, m.m_stick_y}) say(value);
-    std::printf(" %d %d %d\n", m.may_run, her.movement.stopped, her.movement.stopped_too);
+    std::printf(" %d %d %d safe for", m.may_run, her.movement.stopped, her.movement.stopped_too), say(her.life.m_not_hurt_for), std::printf("\n");
     for (const PlayerActionListener& hearer : her.hearers) {
         std::printf("hearer");
         for (const PlayerActionMessage& each : hearer.m_messages) {

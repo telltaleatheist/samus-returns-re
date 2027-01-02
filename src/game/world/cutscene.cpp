@@ -200,7 +200,7 @@ bool Cutscenes::launch(const String& name) {
     }
     CEntity* const player = game_entities().m_player.get();
     const bool is_first = !std::exchange(m_player_told, true);
-    if (is_first && player) {
+    if (is_first && player) {   // each of her parts that does something then: their vtable +0x60. @ 0x001B9C24
         if (auto* const its = dynamic_cast<CSamusMovement*>(player->way(Way::kSamusMovement))) its->let_go_of_grapple(true);
         if (CInputComponent* const its = input_of_player()) its->hear_nothing();
         if (auto* const its = dynamic_cast<CPlayerLifeComponent*>(player->way(Way::kLife))) its->input_ends();

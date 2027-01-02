@@ -18,7 +18,7 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
     CPlayerLifeComponent() = default;                                // @ 0x00382AFC
     void renew() override;                                           // @ 0x00383114
     void begins_to_play(CEntity* before) override;                   // @ 0x003831C4
-    void input_ends() { m_not_hurt_for = 0, end_flash(); }           // vtable +0x60. @ 0x003832F8
+    void input_ends() { m_not_hurt_for = 0, end_flash(); }           // a cutscene takes her input. vtable +0x60. @ 0x003832F8
     void player_is_reset(Blackboard& kept) override;                 // @ 0x00383424
     void level_changed() override;                                   // @ 0x00383624
     void step(float delta) override;                                 // @ 0x0038402C
