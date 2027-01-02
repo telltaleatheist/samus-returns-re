@@ -242,6 +242,8 @@ bool items_command(game::CInventoryComponent& has, const std::vector<std::string
         has.add(StringId(name), amount());
     } else if (what == "again") {
         has.read_section();
+    } else if (what == "renew") {
+        has.renew();
     } else if (what == "lock") {
         game::g_game->m_board.lock(part[1] == "1");
     } else if (what == "ask") {

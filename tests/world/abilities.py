@@ -234,6 +234,8 @@ class Original:
             guest.put(self.entity + 0x11C, given[0])
         elif what == "reset":
             guest.call(0x30771C, part, room(4))
+        elif what == "begin":
+            guest.call(0x309B60, part)
         elif what == "unlock":
             guest.call(0x593ED8, self.abilities[given[0]], given[1])
         elif what == "script":
@@ -309,7 +311,7 @@ def requests(rng):
         elif way < 0.982:
             yield ("drift", bits(a((1, 0.2, 0.5))))
         else:
-            yield a((("any",), ("reset",), ("off", 0), ("off", 1), ("level",), ("turned",), ("begins",), ("over",)))
+            yield a((("any",), ("reset",), ("begin",), ("off", 0), ("off", 1), ("level",), ("turned",), ("begins",), ("over",)))
 
 
 def with_scripts(lines, rng):

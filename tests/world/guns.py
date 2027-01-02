@@ -32,6 +32,7 @@ CREATE, CREATE_MISSILE, CREATE_SUPER = 0x2AF698, 0x2520E0, 0x2F8228
 GRAPPLE, GRAPPLE_GUNS, CREATE_GRAPPLE = 0x78F9B8, 0x6CE498, 0x2D5E14
 PARTS = "C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_MuzzleOpened_Ch", "C01_SuperMissile_Ch"
 HERS, OTHERS = 1, 2
+BEAMS = "ITEM_WEAPON_PLASMA_BEAM", "ITEM_WEAPON_SPAZER_BEAM", "ITEM_WEAPON_WAVE_BEAM", "ITEM_WEAPON_CHARGE_BEAM"
 amounts = {}
 asked, found, at_rest, ball_part, shot, = [""], collections.Counter(), [0], [0], [0, 0]
 NODE, NODES_CLASS = 0x77A1A8, guest.RETURN + 0xA00                # the class of her upper half in the animation tree, and what says that it is of it
@@ -106,6 +107,9 @@ class Original:
         guest.put(SUPER + 4, MISSILES[1], CREATE_SUPER)
         guest.put(GRAPPLE + 4, RECORDS[2], CREATE_GRAPPLE)
         guest.new_name(0x708428, b"grapplebeam")
+        guest.new_name(0x7084FC, b"IceBeam")
+        for at, each in zip((0x708718, 0x708724, 0x708730, 0x70873C, 0x708710), ("ITEM_WEAPON_ICE_BEAM", *BEAMS)):
+            guest.new_name(at, each.encode())
         loading[0] = 0
         for at, each in zip((0x707F68, 0x707F6C, 0x707F70, 0x707F74), PARTS):
             guest.new_name(at, each.encode())
@@ -323,6 +327,12 @@ def main():
             where[7] = more.randrange(1 << 16)
             steps[at:at] = [("has", HERS, "left", 9), ("has", HERS, "left_too", 9), ("has", HERS, "two", 1), ("has", HERS, "one", 1), ("there", 9, 2), ("grabs", more.randrange(3), 0, 0),
                             ("fire", *where, more.randrange(6), bits(more.choice((-1.5, 1.5))), int(more.random() < 0.5)), ("grabs", 0, 0, 0)]
+        gets, listening = random.Random(f"gets {turn}"), []
+        if gets.random() < 0.8:                              # the Ice Beam, the first of its group or not
+            steps.insert(gets.randrange(1, next(i for i, step in enumerate(steps) if step[:2] == ("add", "last1")) + 2), ("add", "IceBeam", "CPowerBeamGun", "ITEM_WEAPON_ICE_BEAM", 0, 1, 1))
+        first = next(i for i, step in enumerate(steps) if step[0] == "reset")
+        for _ in range(16 if has else 0):
+            steps.insert(gets.randrange(first + 1, len(steps)), ("gets", gets.choice(BEAMS * 2 + ("ITEM_WEAPON_ICE_BEAM",) * 5 + ("ITEM_ADN",)), gets.choice((0, 1, 1, 1))))
         for step in steps:
             what, *given = step
             if what in ("count", "fire") and not has:              # the original reads through null without an inventory
@@ -439,6 +449,19 @@ def main():
             elif what == "reset":
                 guest.call(0x2A7CAC, theirs.part)
                 mine = send("reset")
+            elif what == "gets":                         # an item: its part is on the list of those who hear of it, and is told
+                theirs.has(HERS, *given)
+                if theirs.part not in listening:
+                    guest.put(guest.GAME + 0x17A0, 0, 0, 0, 4, 0x0701, guest.ALLOCATOR)
+                    guest.call(0x2AD290, theirs.part)
+                    listening.append(theirs.part)
+                uc.mem_write(change := room(8), struct.pack("<If", guest.hash_of(given[0].encode()), given[1]))
+                for at in guest.rows(guest.GAME + 0x17A0, 4):
+                    who, hears = words(word(at) + 4, 2)
+                    guest.call(hears, who, change)
+                mine = send(what, *given)
+                beam = "ITEM_WEAPON_ICE_BEAM" == given[0]
+                found["gets, " + ("the Ice Beam" if beam else "another thing" if given[0] == "ITEM_ADN" else "another beam") + (", and has it in hand" if "a beam" in called else "")] += 1
             elif what == "renew":
                 guest.call(0x2A945C, theirs.part)
                 mine = send("renew")

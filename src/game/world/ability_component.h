@@ -44,6 +44,7 @@ class CAbilityComponent : public CComponent {
     ~CAbilityComponent() override;                                   // @ 0x00309D9C
 
     void prepare() override;                                         // hears her input part. @ 0x00302A44
+    void begin_play() override;                                      // @ 0x00309B60
     void begins_to_play(CEntity* before) override;                   // @ 0x00304884
     void stops_playing(CEntity* next) override;                      // hears the next one's. @ 0x00305BBC
     void left(ScenarioEntities& from) override;                      // @ 0x00308418

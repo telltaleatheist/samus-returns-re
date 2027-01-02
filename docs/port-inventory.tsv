@@ -7862,7 +7862,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002ABBF0	56	44		691	samus	high	file 691: between 002ABAAC and 002ABC2C			
 002ABC28	4			691	samus	high	file 691: between 002ABAAC and 002ABC2C	src/game/world/gun_component.cpp CGunComponent::step_waiting_gun		
 002ABC2C	452	16		691	samus	high	class 0078FBA0: accessor			
-002ABDF0	188	24		691	samus	high	file 691: between 002ABC2C and 002AC270			
+002ABDF0	188	24		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::hear_of_item	guns beam_items_in_play	
 002ABEAC	376	16		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::fire_charge	guns samus_shoots_as_ball samus_shoots	
 002AC024	508			691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::use_strongest	guns beams_in_play	
 002AC220	80	4		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::leave_empty	guns super_missiles_in_play	
@@ -7870,7 +7870,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002AC8B8	28			691	samus	high	file 691: between 002AC270 and 002AC8D4	src/game/world/samus_movement.cpp CSamusMovement::start_turn	grapple_in_play	
 002AC8D4	2464	76		691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::step	samus_shoots samus_shoots_in_first_level spin_attack	
 002AD274	28			691	samus	high	file 691: between 002AC8D4 and 002AD290	src/game/world/samus_movement.cpp CSamusMovement::landed	samus_in_play	
-002AD290	952	12		691	samus	high	class 0078FBA0: vtable			
+002AD290	952	12		691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::begin_play	guns beam_items_in_play	
 002AD648	640	64		691	samus	high	file 691: between 002AD290 and 002AD8C8	src/game/world/gun_component.cpp CGunComponent::select	guns spin_attack	
 002AD8C8	112	4		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.cpp CGunComponent::select_gun	guns	
 002AD938	616	56		691	samus	high	class 0078FBA0: constructor	src/game/world/gun_component.h	guns samus_shoots samus_shoots_in_first_level bomb_while_rolling	
@@ -9436,7 +9436,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003096A0	416	24		128	samus	high	file 128: between 00309588 and 00309840	src/game/world/ability_component.cpp CAbilityComponent::touches_with	melee_hits	
 00309840	412	12		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::step	melee melee_in_play samus_in_play	
 003099DC	388	12		128	samus	high	file 128: between 00309840 and 00309B60	src/game/world/ability_component.cpp CAbilityComponent::keeps_off	melee_hits player_life melee_in_play alpha_grip	
-00309B60	32	4		128	samus	high	class 0077A658: vtable			
+00309B60	32	4		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::begin_play	abilities	
 00309B80	24			128	samus	high	class 0077A658: vtable			
 00309B98	4			128	samus	high	class 0077A658: vtable			
 00309B9C	172	8		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.h CAbilityComponent::call	what_she_can	
@@ -10734,7 +10734,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00368BFC	80	4		911	samus	high	file 911: between 00368B70 and 00368C4C	src/game/world/inventory_component.cpp CInventoryComponent		
 00368C4C	140	8		911	samus	high	class 0079AD90: accessor	src/game/world/inventory_component.cpp CInventoryComponent	script_items	
 00368CD8	20			911	samus	high	file 911: between 00368C4C and 00368CEC	src/game/world/inventory_component.cpp CInventoryComponent	script_items	
-00368CEC	84	8		911	samus	high	class 0079AD90: vtable			
+00368CEC	84	8		911	samus	high	class 0079AD90: vtable	src/game/world/inventory_component.cpp CInventoryComponent::renew	script_items	
 00368D40	280	92	fields	911	samus	high	class 0079AD90: fields	src/game/world/inventory_component.cpp CInventoryComponent	script_items	
 00368E58	168	12		911	samus	high	class 0079AD90: accessor	src/game/world/inventory_component.cpp CInventoryComponent	script_items	
 00368F00	52	4		911	samus	high	file 911: between 00368E58 and 00368F34	src/game/world/inventory_component.cpp CInventoryComponent	script_items	

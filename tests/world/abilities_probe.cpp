@@ -201,6 +201,8 @@ int main() {
         } else if (what == "reset") {
             Blackboard none;
             part->player_is_reset(none);
+        } else if (what == "begin") {
+            part->begin_play();
         } else if (what == "unlock") {
             CAbility& its = *part->m_abilities[next()];
             its.unlock(next());

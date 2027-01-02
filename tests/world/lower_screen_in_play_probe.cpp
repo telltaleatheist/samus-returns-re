@@ -131,7 +131,9 @@ const std::vector<Part>& all_parts() {
              check(who() == samus() && !action_has(*samus(), "Crouch"), "L2 once more: Samus, and she stands upright");
          }},
         {"U", {"key U"}, for_steps(40), [] { check(who() == ball(), "U on the keyboard: the ball"); }},
-        {"U again", {"key U"}, for_steps(40), [] { check(who() == samus() && is_free(), "and U back"), has("ITEM_WEAPON_ICE_BEAM", 1); }},
+        {"U again", {"key U"}, for_steps(40), [] { check(who() == samus() && is_free(), "and U back");
+             has("ITEM_WEAPON_ICE_BEAM", 1), check(beam() == "IceBeam", "the Ice Beam is in her hand as soon as she has it"), guns().next_gun();
+         }},
         {"the stick's click", {"switch_beam"}, for_steps(5), [] { check(beam() == "IceBeam" && !guns().uses_second(), "a click of the right stick: the Ice Beam, " + beam()), check(view_has("IceBeam"), "which is seen beside the missiles"); }},
         {"the click again", {"switch_beam"}, for_steps(5), [] { check(beam() == main_beam, "and back to the main beam"), check(view_has(main_beam), "and it is seen"); }},
         {"F", {"key F"}, for_steps(5), [] { check(beam() == "IceBeam", "F: the Ice Beam"); }},
@@ -251,7 +253,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 36;
+    constexpr int kChecks = 37;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

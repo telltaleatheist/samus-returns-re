@@ -308,7 +308,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x5C, +0x6C and +0
 
 | | |
 |---|---|
-| +0x34 | its entity is used again: takes the order and the interval from the settings (0x2498D0). `CComponent`'s +0x3C calls it. The animation part's own (0x35173C) also starts its first action again, and its +0x3C does nothing (0x35181C). The inventory's own (0x368CEC) reads its section again; nothing that is stored has one, so ours doesn't have it |
+| +0x34 | its entity is used again: takes the order and the interval from the settings (0x2498D0). `CComponent`'s +0x3C calls it. The animation part's own (0x35173C) also starts its first action again, and its +0x3C does nothing (0x35181C). The inventory's own (0x368CEC) reads its section again |
 | +0x38 | its entity goes back in the store; nothing in `CComponent` (0x249914). The model's (0x3A8358) gives its materials the file's colors, and ends those that are changing. The collision's (0x35F2C8) does what it does when it is turned off |
 | +0x3C, +0x40 | its entity begins to be the player (0x2498F0), or no longer is (0x249990) |
 | +0x4C, +0x50 | the player is set back (0x2499A0), or another level is read (0x2499A4) |

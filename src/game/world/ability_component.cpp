@@ -167,6 +167,11 @@ CAbilityComponent* abilities_of(const CEntity& player) {
     return dynamic_cast<CAbilityComponent*>(player.part(kPart));
 }
 
+// FIX (A): without a game there is no blackboard.
+void CAbilityComponent::begin_play() {
+    if (g_game) player_is_reset(g_game->m_board);
+}
+
 void CAbilityComponent::begins_to_play(CEntity*) {
     renew();
     for (const auto& each : m_abilities) each->begins_to_play();

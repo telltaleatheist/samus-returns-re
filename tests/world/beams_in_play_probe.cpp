@@ -110,7 +110,6 @@ void takes_beam(CEntity& samus, const Fired& which) {
     guns.player_is_reset(none);                      // the power beam
     if (which.item) has.set(StringId(which.item), 1);
     script::call("Game.OnPrimaryGunsPropertiesChanged");   // as an item's script does
-    if (which.beam == Beam::kIce) guns.next_gun();
     check(guns.in_use() && (which.item ? guns.in_use()->m_item == StringId(which.item) : guns.in_use()->m_item.empty()), std::string("she fires the beam: ") + guns.in_use()->m_name.c_str());
 }
 

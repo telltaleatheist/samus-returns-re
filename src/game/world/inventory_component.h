@@ -28,6 +28,7 @@ class CInventoryComponent : public CComponent {
 
     // A section of the blackboard, by which the amounts are set, and which hears of a change. "": none. "BindToGameBlackboard", @ 0x00368E58
     void follow(const char* section);
+    void renew() override;                                           // also as she becomes the ball, or herself again. @ 0x00368CEC
     void read_section();                                             // the amounts are those of its section again. @ 0x00186FB8, with 0x001AA924
 
     int32_t call(FunctionCall& given) override;                      // @ 0x00368F34

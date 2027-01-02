@@ -118,6 +118,8 @@ Her part "GUN" (`CSamusGunComponent`, entity +0x1A4) has the guns, each an objec
 - **Readied** (0x2A8C14, in each step by the button's part 0x2A7FE0): while the action "SwitchGunMode", the button R, is held, the secondary gun is the one that fires, and else the primary one. The gun that fired until then still hears the fire button of that step, and the
   other one shoots. When she is deaf the primary one comes back, but not while the way to another room is black. The ball's part tells Samus's, and as she comes out of the ball what was asked for last counts (0x2A9E9C).
 - **The next one** (0x2AABEC): the action "SwitchGun" goes to the next group of beams whose first gun she has, or, while the secondary ones are ready, to the next of those. That also comes by itself when a gun other than the first is readied and has none left.
+- **A beam that she gets is in her hand at once** (0x2ABDF0): her gun's part and the ball's are on the list of those who hear what she has (0x2AD290). The Ice Beam is chosen as she gets it. The Wave Beam, Spazer, Plasma Beam and Charge Beam choose the first gun of the first group,
+  so they put the Ice Beam down. Nothing tells them of it as a level, a save or a checkpoint gives back what she had: from a save and a checkpoint she starts with the strongest beam of the first group, also if it was the Ice Beam before (0x2AA184); in another level she keeps what she had in her hand.
 - **One that comes by itself,** and goes back to the one before: the Grapple Beam's ([grapple-beam.md](grapple-beam.md)).
 - **How it fires** (+0xB0): 1, or 2 in the Beam Burst (0x2A8E1C).
 
@@ -300,7 +302,7 @@ What the levels' scripts do when a bomb was swallowed wasn't looked at.
 `draw_billboards_0058D740`, `draw_billboards_twice_0058BDC0`: every setting and draw. `draw_world_0058F59C`: their place in the order among models. `kinds_of_surface`: the vertex program. `samus_in_play` counts the draws of each shot, and leaves the level while one flies.
 room for.
 
-`guns`: made, chosen, reset and renewed, over drawn guns of the power beam's, the missiles' and the Super Missiles' classes, in drawn groups and ranks, with items that she or the other player has or not; readied and put away by the buttons, by the ball's part and as she begins to play again; how many are
+`guns`: made, chosen, reset and renewed, over drawn guns of the power beam's, the missiles' and the Super Missiles' classes, in drawn groups and ranks, with items that she or the other player has or not; readied and put away by the buttons, by the ball's part and as she begins to play again; each beam's item that she gets and one of another kind, with the Ice Beam in use and not, and with the gun to be chosen there, not hers or missing; how many are
 left, whether one can be fired, which parts of her model are shown, and what a missile is as it leaves. It leaves while she aims up, down, on a slant either way, ahead and nowhere, turned to both sides. Stood in for there: the actor out of the store, the joint, and the wall at her muzzle (none). `samus_in_play` holds R in the first level, with missiles and
 without, and fires one: it leaves her cannon, flies by its speed as its actor file says, is shown where it is and turned its way, and is at rest again once it is far away and out of sight. Before that she breaks the block at x 700 with one, standing right at it. Last a hornoad gets three: one that the test lets do no harm
 bounces off and goes, one that finds twice its life takes its damage and makes it flash, and one that finds just its life kills it.
@@ -327,6 +329,8 @@ too, among the walls of the first level. Stood in for in both: the charge's effe
 `samus_in_play` fires in the real first level, by the buttons alone: standing, running, aiming up, in a jump, down in a jump, freely at 60 degrees, crouching, and at a wall. Each shot goes the way she aims, straight, and ends at a wall or breaks a block.
 
 `super_missiles_in_play`: the game itself in Area 2, with two Super Missiles given to her: a missile uncovers the block at the tank there and doesn't break it, a Super Missile does; a missile does the shield of Door012 no harm, a Super Missile breaks it; after the last one the missiles are readied; entered again, both are gone.
+
+`beam_items_in_play`: the Ice Beam and the Wave Beam from their spheres in Area 1 and 2: in the step in which she has it, it is in her hand and lit on the lower screen; then a save and a checkpoint with the Ice Beam in her hand.
 
 `beam_guns`: 960 times one of the five beams' guns fires, made by the original's own functions, with drawn numbers, from before, at and in a wall, with her aim, speed and action drawn; each shot it makes is compared, and what it is told to do. In some there is place for two
 shots, one or none. The burst isn't compared, as ours leaves it out.

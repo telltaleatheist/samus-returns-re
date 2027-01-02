@@ -6,6 +6,7 @@
 
 #include "game/base/string_id.h"
 #include "game/combat/guns.h"
+#include "game/engine/listeners.h"
 #include "game/sound/sound_id.h"
 #include "game/world/component.h"
 #include "game/world/input_component.h"
@@ -14,6 +15,7 @@ namespace msr::game {
 
 class CFireComponent;
 struct HeldEffect;
+struct ItemChange;
 struct Touch;
 enum class BlockKind : uint8_t;
 enum class HitResult : int32_t;
@@ -34,6 +36,7 @@ class CGunComponent : public CComponent {
 
     void prepare() override;                                         // hears her input part. @ 0x002A92B0
     void pre_begin_play() override;                                  // and her guns. @ 0x002A7F30
+    void begin_play() override;                                      // and hears what she gets. @ 0x002AD290
     void step(float delta) override;                                 // @ 0x002AC8D4
 
     void renew() override;                                           // @ 0x002A945C
@@ -83,7 +86,7 @@ class CGunComponent : public CComponent {
     void set_billboards(MemoryStream&);                              // @ 0x002ABC2C
 
     CFireComponent* m_fire = nullptr;                // +0x30, her part "FIRE", a handle in the original
-    // +0x34 not kept, 16 bytes: whom it tells of a shot
+    Listeners<const ItemChange&>::Listener m_hears_items;   // +0x34
     PlayerActionListener m_hears;                    // +0x44, "GUN_INPUT"
     std::vector<std::vector<std::unique_ptr<CPrimaryGun>>> m_groups;   // +0x6C, by the gun's group, the one that counts first
     std::vector<std::unique_ptr<CSecondaryGun>> m_seconds;             // +0x84, missiles and the like, in the actor file's order
@@ -134,6 +137,7 @@ class CGunComponent : public CComponent {
     bool may_change_by_itself() const;               // inline at 0x002A8A58, 0x0034CE40
 
  private:
+    void hear_of_item(const ItemChange& change);     // a beam that she has got is in use. @ 0x002ABDF0
     void hear_input();                               // @ 0x002A7FE0
     void recoil(NamedValues& says);                  // her action says how. @ 0x002A9F5C
     void recoil_as_action_says();                    // inline at 0x002AC270, 0x002ABEAC

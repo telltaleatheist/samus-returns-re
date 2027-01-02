@@ -347,12 +347,14 @@ int main() {
             std::optional<Wall> wall;
             if (at_wall) wall.emplace(two->her.place.place()), static_cast<CMissileMovement*>(flown.way(Way::kMovement))->m_layers = 1;
             CComponent* const plays_own = std::exchange(flown.ways[static_cast<size_t>(Way::kAnimation)], at_wall ? &of_shot : nullptr);
+            CSecondaryGun* const fired = two->gun.m_second;
             const bool left = two->gun.m_second->fire({});
             if (at_wall) wall.reset(), static_cast<CMissileMovement*>(flown.way(Way::kMovement))->m_layers = 0;
             flown.ways[static_cast<size_t>(Way::kAnimation)] = plays_own;
             if (std::exchange(flown.is_going, false)) called += " deleted", std::erase(game_entities().m_going, &flown);
             flown.ways[static_cast<size_t>(Way::kFX)] = own, effects.m_kept.clear();
             two->model.has_joints = true;
+            if (two->gun.m_second != fired) fired->put_away(), two->gun.m_second->show_taken(two->gun);   // after the last one: the parts, which weren't there to be shown
             two->her.ways[static_cast<size_t>(Way::kAnimation)] = two->her.ways[static_cast<size_t>(Way::kAim)] = nullptr;
             std::printf("fires %d\n%s", left, static_cast<Trail&>(trail.m_object).said.c_str());
             CEntity& shot = *kept_ones.rows[0].entity;
@@ -419,6 +421,12 @@ int main() {
             two->gun.set_charge(given);
         } else if (what == "reset") {
             two->gun.player_is_reset(kept);
+        } else if (what == "gets") {                      // an item, and the part is told of it
+            float amount = 0;
+            words >> item >> amount;
+            if (!two->gun.m_hears_items.m_who) two->gun.begin_play();
+            two->hers.set(StringId(item.c_str()), amount);
+            g_game->m_item_listeners.tell({name_hash(item.c_str()), amount});
         } else if (what == "renew") {
             two->gun.renew();
         } else if (what == "lets_go") {

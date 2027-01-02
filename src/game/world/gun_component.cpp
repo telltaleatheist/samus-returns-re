@@ -13,6 +13,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/menus/panels_lock.h"
+#include "game/menus/widget_call.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
@@ -51,6 +52,7 @@ void CGunComponent::declare(Declare<CGunComponent>& d) {
 
 CGunComponent::~CGunComponent() {
     if (auto* const heard = entity ? dynamic_cast<CInputComponent*>(entity->way(Way::kInput)) : nullptr) heard->remove(m_hears);
+    if (m_hears_items.m_who && g_game) g_game->m_item_listeners.remove(m_hears_items);
 }
 
 void CGunComponent::prepare() {
@@ -65,6 +67,24 @@ void CGunComponent::pre_begin_play() {
     for (const auto& group : m_groups)
         for (const auto& each : group) each->pre_begin_play();
     for (const auto& each : m_seconds) each->pre_begin_play();
+}
+
+// FIX (A): without a game there is no list.
+void CGunComponent::begin_play() {
+    if (!g_game) return;
+    if (m_hears_items.m_who) g_game->m_item_listeners.remove(m_hears_items);
+    m_hears_items = {this, [](void* who, const ItemChange& change) { return static_cast<CGunComponent*>(who)->hear_of_item(change), true; }};
+    g_game->m_item_listeners.add(m_hears_items);
+}
+
+void CGunComponent::hear_of_item(const ItemChange& change) {
+    switch (change.item) {
+        case "ITEM_WEAPON_ICE_BEAM"_name: select(StringId("IceBeam")); break;
+        case "ITEM_WEAPON_PLASMA_BEAM"_name: case "ITEM_WEAPON_SPAZER_BEAM"_name: case "ITEM_WEAPON_WAVE_BEAM"_name: case "ITEM_WEAPON_CHARGE_BEAM"_name:
+            if (!m_groups.empty() && !m_groups[0].empty()) select(m_groups[0][0]->m_name);   // FIX (A): the original reads through null
+            break;
+        default: break;
+    }
 }
 
 // Left out: what all guns do in each step (their +0x54: the strips behind the shots, which nothing fills, docs/left-out.md),

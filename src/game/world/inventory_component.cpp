@@ -51,6 +51,11 @@ void CInventoryComponent::follow(const char* section) {
     read_section();
 }
 
+void CInventoryComponent::renew() {
+    CComponent::renew();
+    read_section();
+}
+
 void CInventoryComponent::read_section() {
     if (section_ == name_hash("") || !g_game) return;   // FIX (A): as in put()
     amounts_.clear();

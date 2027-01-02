@@ -166,7 +166,7 @@ def items():
 
 
 COMMANDS = {"new": host.new, "file": host.file, "run": host.run, "inventory": inventory, "follow": follow, "setnamed": set_named, "ask": ask, "set": set_to, "add": add,
-            "lock": lock, "listen": listen, "again": lambda: call(0x186FB8, there["part"]), "items": items}
+            "lock": lock, "listen": listen, "again": lambda: call(0x186FB8, there["part"]), "renew": lambda: call(0x368CEC, there["part"]), "items": items}
 
 
 def on_our_line(command):
@@ -228,7 +228,7 @@ def a_run(rng, number):
             yield "file", f"t{step}.lc", a_script(rng).encode()
             yield "run", f"t{step}.lua"
         elif kind < 0.95:
-            yield ("again",)
+            yield rng.choice((("again",), ("renew",)))
         elif kind < 0.97:
             yield "follow", rng.choice((*SECTIONS, ""))
         else:
