@@ -2112,7 +2112,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00154228	244	8			graphics-engine	weak	related code 1.00, strength 1.7: callers, neighbors	src/game/graphics/quad_buffers.cpp	quad_buffers_00154228	
 0015431C	24	4			graphics-engine	weak	related code 1.00, strength 1.5: callers			
 00154334	40	8			graphics-engine	weak	related code 1.00, strength 1.5: callers			
-0015435C	384	32			samus	weak	related code 1.00, strength 1.5: callers	src/game/sound/music_keeper.cpp MusicKeeper::load		
+0015435C	384	32			samus	weak	related code 1.00, strength 1.5: callers	src/game/sound/music_keeper.cpp MusicKeeper::load	music	
 001544DC	112	4			world	weak	related code 1.00, strength 1.5: callers	src/game/sound/music_states.cpp begin_level	music level_music_in_play	
 0015454C	1180	32			unknown	none	no evidence			
 001549E8	24	4			unknown	none	no evidence			
@@ -3140,7 +3140,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019E1E8	208	12			sdk	high	makes a system call	src/game/engine/game_clock.cpp	system_time_us_0019E1E8	
 0019E2B8	328	32		1030	graphics-engine	high	file 1030: reads its variable 00765104	src/game/graphics/shader_list.cpp	shader_files shader_uses samus_aims samus_hangs samus_jumps samus_shoots samus_walks	
 0019E400	120				unknown	none	no evidence	src/game/graphics/model_object.cpp find_material	callbacks callbacks_real	
-0019E478	360				world	weak	related code 0.75, strength 1.5: callers	src/game/sound/music_keeper.cpp MusicKeeper::plays		
+0019E478	360				world	weak	related code 0.75, strength 1.5: callers	src/game/sound/music_keeper.cpp MusicKeeper::plays	music	
 0019E5E0	12				unknown	none	no evidence			
 0019E5EC	12				unknown	none	no evidence			
 0019E5F8	56				unknown	none	no evidence	src/game/world/level_loading_steps.cpp add_differing_lights	samus_in_play	
@@ -4376,7 +4376,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ED170	28				unknown	none	no evidence	src/game/graphics/scene.cpp		
 001ED18C	28				unknown	none	no evidence	src/game/world/take_scene.cpp is_seen	cutscenes_in_play	
 001ED1A8	44				unknown	none	no evidence			
-001ED1D4	128	4			unknown	none	no evidence	src/game/sound/stream_player.cpp StreamPlayer::goes		
+001ED1D4	128	4			unknown	none	no evidence	src/game/sound/stream_player.cpp StreamPlayer::goes	music	
 001ED254	64				unknown	none	no evidence	src/game/sound/stream_player.cpp		
 001ED294	52	4			unknown	none	no evidence			
 001ED2C8	44	8			unknown	none	no evidence			
@@ -18150,11 +18150,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00599A90	740	12		62	game-sound	high	file 62: between 005994D8 and 0059ACA8	src/game/sound/stream_player.cpp read	music	
 00599D74	600	8		62	game-sound	high	file 62: between 005994D8 and 0059ACA8	src/game/sound/sound_player.cpp fade	sound_player	
 00599FCC	500	8		62	game-sound	high	file 62: between 005994D8 and 0059ACA8			
-0059A1C0	400	4		62	game-sound	high	file 62: between 005994D8 and 0059ACA8	src/game/sound/stream_player.cpp StreamPlayer::set_states		
+0059A1C0	400	4		62	game-sound	high	file 62: between 005994D8 and 0059ACA8	src/game/sound/stream_player.cpp StreamPlayer::set_states	music	
 0059A350	844	12		62	game-sound	high	file 62: between 005994D8 and 0059ACA8	src/game/sound/stream_player.cpp frame	music	
 0059A69C	188			62	game-sound	high	file 62: between 005994D8 and 0059ACA8	src/game/sound/stream_player.cpp set_state_later	music	
 0059A758	164			62	game-sound	high	file 62: between 005994D8 and 0059ACA8	src/game/sound/voice_settings.cpp set_voice_filter	sound_player music	
-0059A7FC	424	12		62	game-sound	high	file 62: between 005994D8 and 0059ACA8	src/game/sound/stream_player.cpp StreamPlayer::set_states		
+0059A7FC	424	12		62	game-sound	high	file 62: between 005994D8 and 0059ACA8	src/game/sound/stream_player.cpp StreamPlayer::set_states	music	
 0059A9A4	772	8		62	sdk	high	makes a system call			
 0059ACA8	1132	60		62	game-sound	high	file 62: reads its variable 00771E44			
 0059B114	8		create	62	game-sound	high	class 00771E80: create	src/game/tunables/world_tunables.h Reverb		

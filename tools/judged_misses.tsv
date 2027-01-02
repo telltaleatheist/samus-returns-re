@@ -374,7 +374,6 @@ names	0012F9F0 CD11F644	first
 names	0012F9F0 F572DD94	first
 names	00130790 09F36184	read
 names	00130790 F7CDEB36	read
-names	001329FC C460AA1E	first
 names	00136B58 23E4013A	first
 names	001381B0 85FD1D3C	first
 names	0013E8CC 226C3773	read
@@ -1563,6 +1562,8 @@ names	0057BE7C B553E0F4	first
 names	0057E26C F6B0F89D	first
 names	0057FA68 9B5C021F	first
 names	0057FA68 F6B0F89D	first
+names	00589BA8 7B02DE36	left-out
+names	00589BA8 C487B45F	left-out
 names	0058F59C 6CE91038	read
 names	00590788 1A7EE4E9	read
 names	00590788 6C84FC5A	read
@@ -1605,7 +1606,6 @@ lengths	0011ECB4	first
 lengths	0011EE84	first
 lengths	00123264	first
 lengths	0012355C	first
-lengths	00132594	read
 lengths	0013662C	first
 lengths	00149334	first
 lengths	0014D830	first
