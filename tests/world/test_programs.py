@@ -664,7 +664,7 @@ program("abilities", target="abilities_probe", script="tests/world/abilities.py"
 program("melee_hits", target="melee_hits_probe", script="tests/world/melee_hits.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("countered", target="countered_probe", script="tests/world/countered.py", needs=["MSR_CODE_BIN"],
-        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+        files=["tests/world/branches.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("special_energy", target="special_energy_probe", script="tests/world/special_energy.py", needs=["MSR_CODE_BIN"],
         files=[*TANKS_NOTED, "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("player_life", target="player_life_probe", script="tests/world/player_life.py", needs=["MSR_CODE_BIN"],

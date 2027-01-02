@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The Grapple Beam as it flies, ours (src/game/world/grapple_beam.h) against the original's: its steps (0x39A760) in all of its states, with what it meets on its line (0x3988D0, 0x397FD4, 0x399BB8), where it
 swings (0x5BB468), how it takes hold (0x399D94, 0x3982C0, 0x3A5ECC, 0x3A615C, 0x5BBDAC), when a wall is between (0x399F74) and when it lets go (0x399A7C); the places of its pieces (0x39A8C8); and all that its gun
-does with it (0x2D6764, 0x2D5F04, 0x2D5E80, 0x2D5F28, 0x2D6974, 0x2D6870, 0x2D5DDC, 0x2D63F4, 0x2D6388, 0x2D68B4, 0x5AA6F0, 0x5AA798, 0x34C9F8, 0x39A834).
+does with it (0x2D6764, 0x2D5F04, 0x2D5E80, 0x2D5F28, 0x2D6974, 0x2D6870, 0x2D5DDC, 0x2D63F4, 0x2D6388, 0x2D68B4, 0x5AA6F0, 0x5AA798, 0x34C9F8, by a script 0x2C832C, 0x39A834).
 
 Drawn places about her muzzle: walls of boxes and polygons, blocks, creatures, and points of each kind with one or two colliders. She aims to one of eight sides and moves on, and from step to step something is asked of
 the gun. After each the beam, its place, its gun and what is told to effects are compared bit by bit.
@@ -121,6 +121,11 @@ def kind_of():
     return at
 
 
+def asked_at_once():                                    # what the script says
+    uc.mem_write(guest.arg(2), bytes([now.at_once]))
+    return guest.text_at(guest.arg(1)) == b"b"
+
+
 def struck():
     now.out.append(f"hurts {now.creatures.index(guest.arg(1))}")
     return now.answers[guest.arg(1)][1]
@@ -128,7 +133,7 @@ def struck():
 
 for each, does in {CLASS_OF: lambda: now.classes.get(guest.arg(0), 0), LIFE: lambda: now.answers[word(guest.arg(0) + 8)][0], 0x2E3348: struck, 0x1ED38C: tag, 0x1BD000: joint, 0x399994: way,
                    0x1D28A0: lambda: int(guest.arg(0) == guest.arg(1)), 0x1EB828: lambda: int(now.classes.get(guest.arg(0)) == guest.arg(1)), 0x1FA938: lambda: LEVEL, 0x12091C: lambda: BLOCK, 0x1A9700: lambda: ENTITY,
-                   0x122FD0: lambda: POINT, 0x11F080: lambda: GUN, 0x1E9878: part, 0x19DEA4: collider, 0x5B4BCC: kind_of, 0x2E3234: lambda: 0, 0x1C5C40: enabled, 0x1A058C: fired,
+                   0x122FD0: lambda: POINT, 0x11F080: lambda: GUN, 0x1E9878: part, 0x19DEA4: collider, 0x1208D4: lambda: SAMUS_GUN, 0x1D0E40: asked_at_once, 0x5B4BCC: kind_of, 0x2E3234: lambda: 0, 0x1C5C40: enabled, 0x1A058C: fired,
                    0x26A488: lambda: now.end_item, ITEM_PLACED: lambda: now.end.__setitem__(slice(None), guest.words(guest.arg(1), 3)) or 0, 0x1E96A8: lambda: now.out.append("piece " + matrix(guest.arg(2))) or 0,
                    0x1E9680: lambda: 0, 0x58D968: lambda: 0, 0x20F0F0: lambda: 0, 0x1B9B64: turned, 0x20A154: lambda: 0, 0x1D7F6C: lambda: 0, 0x157370: lambda: 0, 0x345E24: lambda: 0, 0x2AD648: goes_back, 0x51AE08: lambda: 0, 0x39932C: lambda: 0,
                    0x2A8AFC: lambda: now.gun, TELLS_NOTHING: lambda: 0, 0x1D1534: lambda: 1, 0x1ED054: lambda: 0}.items():
@@ -195,7 +200,7 @@ class Original:
         self.beam = beam = uc.reg_read(guest.R[0])
         guest.put(beam + 8, self.beam_actor)
         self.gun = gun = room(0x15C4)
-        self.classes[gun] = GUN
+        self.classes[gun], self.classes[self.guns] = GUN, SAMUS_GUN
         guest.put(gun, 0x6CE498)
         guest.put(gun + 0xC, self.samus)
         guest.put(gun + 0x3C, room(4))
@@ -289,7 +294,8 @@ class Original:
             guest.put(how := room(8), 0, 0)
             guest.call(0x2D6764, gun, how)
         elif what in ("let_go_of_grapple", "come_back"):
-            guest.call(*((0x34C9F8, self.guns, given[0]) if what[0] == "l" else (0x39A834, beam)))
+            self.at_once = given[0] if given else 0
+            guest.call(*((0x39A834, beam) if what[0] == "c" else (0x2C832C, self.moves, room(4)) if given[1] else (0x34C9F8, self.guns, given[0])))
         elif what in ASKED:
             guest.call(ASKED[what], gun)
             if self.went_back:
@@ -416,7 +422,7 @@ def main():
             elif step == "step":
                 given = [bits(rng.choice((1 / 30, 1 / 30, 1 / 60)))]
             elif step == "let_go_of_grapple":
-                given = [rng.randrange(2)]
+                given = [rng.randrange(2), rng.randrange(2)]
             before, said = said, theirs.do(step, *given)
             extra = [f"{aims:x}", f"{faces & 0xFF:x}"] if step == "her" else []
             if (mine := send(f"{step} {told([f'{each:x}' for each in given] + extra)}")) != said:

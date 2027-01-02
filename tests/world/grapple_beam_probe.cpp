@@ -272,7 +272,8 @@ int main() {
         } else if (what == "fire") {
             gun.fire({});
         } else if (what == "let_go_of_grapple") {
-            her->guns.let_go_of_grapple(next());
+            const bool at_once = next();
+            next() ? her->moves.let_go_of_grapple(at_once) : her->guns.let_go_of_grapple(at_once);
         } else if (what == "come_back") {
             beam.come_back();
         } else if (what == "pressed") {

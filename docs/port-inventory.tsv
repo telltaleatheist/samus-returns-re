@@ -8117,7 +8117,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002BFD5C	16	4		910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/ability_component.cpp CAbilityComponent::forget_ability_before	abilities	
 002BFD6C	16	4		910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/ability_component.cpp CAbilityComponent::forget_ability_before	abilities	
 002BFD7C	140	12		910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/grab_component.cpp CGrabComponent::end_ready	alpha_grip	
-002BFE08	180			910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/grab_component.cpp CGrabComponent::died_of		
+002BFE08	180			910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/grab_component.cpp CGrabComponent::died_of	countered	
 002BFEBC	420	16		910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/grab_component.cpp CGrabComponent::shake_by_shot	alpha_grip	
 002C0060	604	20		910	enemies	high	class 0079ACEC: vtable	src/game/world/grab_component.cpp CGrabComponent::step	holds elevator_in_play alpha_grip	
 002C02BC	1508	60		910	enemies	high	file 910: between 002C0060 and 002C093C	src/game/world/grab_component.cpp CGrabComponent::let_go	holds elevator_in_play alpha_grip	
@@ -8220,7 +8220,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C7A18	316	16		739	samus	high	file 739: between 002C7580 and 002C7B54	src/game/world/samus_movement.cpp CSamusMovement::ask_to_go	samus_walks samus_walks_in_first_level grapple_in_play	
 002C7B54	1756	68		739	samus	high	file 739: reads its variable 00791D04	src/game/world/samus_hanging.cpp CSamusMovement::find_gap	samus_gaps samus_gaps_in_area1 area1_bomb	
 002C8230	252	16		739	samus	high	file 739: between 002C7B54 and 002C832C	src/game/world/samus_movement.cpp CSamusMovement::end_spin_by_gun	samus_aims samus_aims_freely	
-002C832C	104	4		739	samus	high	class 00791CE4: accessor	src/game/world/samus_movement.h CSamusMovement::let_go_of_grapple		
+002C832C	104	4		739	samus	high	class 00791CE4: accessor	src/game/world/samus_movement.h CSamusMovement::let_go_of_grapple	grapple_beam	
 002C8394	68			739	samus	high	file 739: between 002C832C and 002C83D8	src/game/world/samus_movement.h CSamusMovement::let_go_of_grapple	grapple_in_play	
 002C83D8	64			739	samus	high	class 00791CE4: vtable	src/game/world/samus_hanging.cpp CSamusMovement::stops_playing	samus_hangs samus_hangs_in_first_level	
 002C8418	544	8		739	samus	high	file 739: between 002C83D8 and 002C86B4	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	

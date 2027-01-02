@@ -39,6 +39,7 @@
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
+#include "game/world/projectile_movement.h"
 #include "game/world/samus_movement.h"
 
 using namespace msr;
@@ -261,6 +262,18 @@ int main() {
             world.her.ways[size_t(Way::kGrab)] = &world.hers, world.her.ways[size_t(Way::kLife)] = &world.life;
             const auto number = [&](const Grab* which) { return which ? int(which - world.kinds.m_kinds.data()) : -1; };
             std::printf("%d %d\n", number(world.grab.kind_for(world.her)), number(world.grab.kind_after(world.her, Hit{})));
+            const uint32_t by = words.next(), state = words.next(), asked = words.next();
+            CEntity shot;
+            CWeaponMovement flies;
+            shot.ways[size_t(Way::kMovement)] = &flies;
+            if (by == 2) flies.m_shooter = EntityHandle(&world.her);
+            Hit hit;
+            hit.m_by = by == 0 ? nullptr : by == 1 ? &world.her : &shot;
+            world.hers.m_state = CGrabComponent::State(state);
+            world.hers.m_asked = asked == 0 ? EntityHandle() : EntityHandle(asked == 1 ? &world.own : &world.her);
+            world.grab.died_of(hit);
+            const CEntity* const asks = world.hers.m_asked.get();
+            std::printf("asks %d %d\n", int(world.hers.m_state), !asks ? 0 : asks == &world.own ? 1 : 2);
         }
         std::puts("."), std::fflush(stdout);
     }
