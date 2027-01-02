@@ -49,6 +49,8 @@ Nothing but the Ice Beam does anything to one that isn't frozen (0x36A4BC). A **
 
 The level's script tells each Metroid which doors belong to its room and which Metroids are in there (`AddDoorToLock`, `AddSpawnPointToUnlock`). The doors are shut as the first one of the room wakes, or is hit before (0x3A4164). As one dies the game looks whether any of them lives or is still to come; if none does, the doors open (0x3A39D4). While one room's doors are shut no other's can be.
 
+The original's lists have room for two doors and three points, and nothing looks whether there is still room (0x369368, 0x369620): a third door would be written over the count of the points, a fourth point over the flags behind them. No Metroid is given more: in the US release's scripts each of the ten is given two doors and one to three points. Ours have no limit, so the two only part where the original would go wrong.
+
 They are forgotten as she dies (0x3A3984) and as she is put at a start point (0x1663E4), so in the level that is loaded then they are open. A script can open them too (`Game.BossCheckPointManagerForceUnlockDoors`, 0x3A38E8). [checkpoints.md](checkpoints.md), "Before a boss", has the object that keeps them.
 
 ## The count
