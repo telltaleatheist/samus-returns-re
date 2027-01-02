@@ -25,7 +25,11 @@ void say(EffectInPass& one) {
     std::printf("effect at %x\n", checksum(&effect.m_place, 64));
     for (const ParticleSet& set : effect.m_sets)
         std::printf("set at %x %x %x %x\n", checksum(&set.m_place, 64), checksum(&set.m_back, 64), checksum(&set.m_mesh.m_middle_in_model, 12), checksum(&set.m_mesh.m_parts[0].m_rows[0], 48));
-    for (const Material& material : effect.m_materials) std::printf("material %x %x %x %x\n", material.m_mix_bytes[0][0], material.m_mix_bytes[0][1], material.m_mix_bytes[0][2], material.m_mix_bytes[0][3]);
+    for (const Material& material : effect.m_materials) {
+        std::printf("material");
+        for (const auto& bytes : material.m_mix_bytes) std::printf(" %x %x %x %x", bytes[0], bytes[1], bytes[2], bytes[3]);
+        std::puts("");
+    }
     say(effect);
 }
 

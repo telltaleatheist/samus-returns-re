@@ -75,6 +75,7 @@ int main() {
                         one.set_sphere(other);
                         break;
                     }
+                    case 16: one.set_mix_color(what[1], {number(2), number(3), number(4), number(5)}); break;
                     default: {
                         ObjectPlace other;
                         other.put_at(three), other.take_angles(more);

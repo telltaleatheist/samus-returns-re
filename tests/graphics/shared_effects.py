@@ -222,7 +222,8 @@ def main():
             made.clear()
             do(what, more, fired)
             for material in one_effect.late:
-                call(0x1BE018, material, 0)
+                for which in range(3):
+                    call(0x1BE018, material, which)
             one_effect.late.clear()
             sets = []
             for held in made:

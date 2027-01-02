@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """An effect as a thing of a pass, ours (src/game/graphics/effect_in_pass.h) and the original's (0x1E8B30 and its functions at 0x6E86C4): given its file, moved, turned, switched on and off, seen and not
-seen, faded, and stepped, from the same state of the random numbers. After each it compares the object, its item, where the effect and its sets are, the materials' first color, and all that
+seen, faded, stepped, and given a color for all its materials (0x57D8D0), from the same state of the random numbers. After each it compares the object, its item, where the effect and its sets are, the materials' colors, and all that
 particle_steps.py compares.
 
 Without an argument: drawn files. With "real": every effect of the player's dump. Stood in for: the game's allocator, its table of names, the resource, and a material at play, of which the flags and the
@@ -19,6 +19,7 @@ from particle_files import ALLOCATE, FILE, LOADED, MANAGER, allocate, argument, 
 from unicorn import arm_const as arm
 
 STEP, PLACE, ANGLES, SCALE, ON, SHOWN, READY, UNSEEN, FADE, LATER, SPEED, RESTART, SPHERE, WHOLE = range(14)
+MIX = 16                             # after those of model_effect_in_pass.py
 DRAWER, REGISTRY, RADIUS_NAME = MEMORY + 0x40, 0x76F338, 0x7654B0
 LOADED_KIND = 6
 
@@ -101,7 +102,7 @@ def show(one):
     for s in words(word(effect + 0x28), word(effect + 0x14)):
         out.append(f"set at {checked(s + 0x294, 64)} {checked(s + 0x2D4, 64)} {checked(s + 0x174, 12)} {checked(word(word(s + 0x148)), 48)}")
     for m in words(word(effect + 0x2C), word(effect + 0x18)):
-        out.append(f"material {hexed(uc.mem_read(m + 0x3F + 3 * i, 1)[0] for i in range(4))}")
+        out.append(f"material {hexed(uc.mem_read(m + 0x3F + 3 * i + which, 1)[0] for which in range(3) for i in range(4))}")
     return out + steps.show(effect)
 
 
@@ -176,6 +177,9 @@ def do(one, what, *given):
         uc.reg_write(arm.UC_ARM_REG_S0, given[3])
         call(0x1D62AC, other)
         call(word(word(one) + 0x40), one, other)
+    elif what == MIX:
+        uc.mem_write(scratch, struct.pack("<4I", *given[1:5]))
+        call(0x57D8D0, one - 0x3C, given[0], scratch)     # of the whole that the object is in, which looks only for its item
     else:
         other = MEMORY + 0x3F0200
         a, b, c = given[:3]
@@ -184,6 +188,10 @@ def do(one, what, *given):
         if given[6]:
             call(0x1D91D4, other)
         call(word(word(one) + 0x4C), one, other)
+
+
+def mixed(rng):
+    return MIX, rng.randrange(3), *(bits(rng.choice((0.0, 1.0, rng.random()))) for _ in range(4)), 0, 0
 
 
 def main():
@@ -196,11 +204,12 @@ def main():
         call(word(word(one) + 0x48), one)
         # The original's materials get their bytes as they are made.
         for m in late:
-            call(0x1BE018, m, 0)
+            for which in range(3):
+                call(0x1BE018, m, which)
         effect = word(word(one + 0xD8) + 0x44)
         sets = words(word(effect + 0x28), word(effect + 0x14))
         wanted.extend((f"effect number {len(given)}, made", line) for line in show(one))
-        life = life_of(rng, 25 if real else 30)
+        life = [each for what in life_of(rng, 25 if real else 30) for each in ([what, mixed(rng)] if rng.random() < 0.1 else [what])]
         for i, what in enumerate(life):
             do(one, *what)
             wanted.extend((f"effect number {len(given)}, {i} {what}", line) for line in show(one))

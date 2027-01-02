@@ -1,4 +1,4 @@
-// Our models as effects in a pass, for tests/graphics/model_effect_in_pass.py: of each its middle, its radius and the first colors of its two materials, and what is done with it, each as eight words. After each it
+// Our models as effects in a pass, for tests/graphics/model_effect_in_pass.py: of each its middle, its radius and the three colors of each of its two materials, and what is done with it, each as eight words. After each it
 // says how the object, its item and the colors stand, and for how long the item was stepped.
 #include <bit>
 #include <cstdio>
@@ -23,7 +23,12 @@ void say(ModelEffectInPass& one, float stepped) {
     say_place("place", one.m_place), say_bounds(one.m_bounds);
     std::printf("item %d\n", one.m_item->m_shown);
     say_place("place", one.m_item->m_place), say_bounds(one.m_item->m_bounds);
-    for (const Material& material : one.m_item->model()->m_materials) say_bits("material", material.m_mix[0][0], material.m_mix[0][1], material.m_mix[0][2], material.m_mix[0][3]);
+    for (const Material& material : one.m_item->model()->m_materials) {
+        std::printf("material");
+        for (const float* const color : material.m_mix)
+            for (int i = 0; i < 4; ++i) std::printf(" %x", bits(color[i]));
+        std::puts("");
+    }
 }
 
 }  // namespace
@@ -34,7 +39,7 @@ int main() {
     g_drawer = &drawer;
     struct {
         Vector3 middle;
-        float radius, colors[2][4];
+        float radius, colors[2][3][4];
         uint32_t count;
     } its;
     while (take(its)) {
@@ -45,7 +50,7 @@ int main() {
         model->m_skeleton.reset(static_cast<Skeleton*>(std::calloc(1, sizeof(Skeleton))));   // it is made from a file otherwise
         model->m_skeleton->m_settled = true;
         for (int i = 0; i < 2; ++i) {
-            std::copy_n(its.colors[i], 4, from[i].colors.mix[0]);
+            std::copy_n(its.colors[i][0], 12, from[i].colors.mix[0]);
             Material& material = model->m_materials.emplace_back();
             material.m_from = &from[i];
             material.take_file_colors();
@@ -55,9 +60,9 @@ int main() {
         one.m_item->m_place.put_at(its.middle);
         one.m_item->m_bounds.set_center(its.middle), one.m_item->m_bounds.set_radius(its.radius);
         one.stand_as_item();
-        // A color that changes for a long time tells how far the item is stepped.
+        // A color of a third material, which there is none of, tells by its change how far the item is stepped.
         const auto stepped = [&one] { return one.m_item->m_changes[0].m_left; };
-        const auto wind_up = [&one] { one.m_item->m_changes[0].m_left = one.m_item->m_changes[0].m_seconds = 1.0f, one.m_item->m_changes[0].m_material = 1, one.m_item->m_changes[0].m_which = 1, one.m_item->m_change_count = 1; };
+        const auto wind_up = [&one] { one.m_item->m_changes[0].m_left = one.m_item->m_changes[0].m_seconds = 1.0f, one.m_item->m_changes[0].m_material = 2, one.m_item->m_changes[0].m_which = 1, one.m_item->m_change_count = 1; };
         wind_up();
         say(one, stepped());
         for (uint32_t i = 0; i < its.count; ++i) {
@@ -65,6 +70,22 @@ int main() {
             if (!take(what)) return 1;
             const auto number = [&](int n) { return std::bit_cast<float>(what[n]); };
             const Vector3 three{number(1), number(2), number(3)}, more{number(4), number(5), number(6)};
+            if (what[0] >= 14) {   // while these colors change
+                DrawnModel& item = *one.m_item;
+                item.m_change_count = what[6] & 15;
+                for (uint32_t n = 0; n < item.m_change_count; ++n) {
+                    const uint32_t its = what[6] >> 4 * (n + 1) & 15;
+                    item.m_changes[n].m_material = its / 3, item.m_changes[n].m_which = its % 3;
+                }
+                if (what[0] == 14) one.set_alpha(number(1));
+                else one.set_mix_color(what[1], {number(2), number(3), number(4), number(5)});
+                std::printf("changes");
+                for (uint32_t n = 0; n < item.m_change_count; ++n) std::printf(" %u:%u", item.m_changes[n].m_material, item.m_changes[n].m_which);
+                std::puts("");
+                wind_up();
+                say(one, stepped());
+                continue;
+            }
             switch (what[0]) {
                 case 0: one.step(number(1)); break;
                 case 1: one.set_place(three); break;
