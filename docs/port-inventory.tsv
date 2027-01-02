@@ -7953,7 +7953,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B2890	160	24		633	bosses	high	file 633: reads its variable 00744180	src/game/world/zeta_movement.cpp CZetaMovement::fall_end	zeta_ai zeta_in_play	
 002B2930	160	4		633	bosses	high	file 633: reads its variable 0078D494	src/game/world/zeta_movement.cpp CZetaMovement::looking_angles	zeta_ai zeta_in_play	
 002B29D0	4			633	bosses	high	file 633: between 002B2930 and 002B29D4			
-002B29D4	80	4		633	bosses	high	class 0078D474: vtable	src/game/world/zeta_movement.cpp CZetaMovement::step	zeta_in_play	
+002B29D4	80	4		633	bosses	high	class 0078D474: vtable	src/game/world/zeta_movement.cpp CZetaMovement::step	zeta_in_play bosses_begin	
 002B2A24	24			633	bosses	high	class 0078D474: vtable	src/game/world/zeta_movement.h	zeta_in_play	
 002B2A3C	16			633	bosses	high	class 0078D474: vtable	src/game/world/zeta_movement.h	zeta_in_play	
 002B2A4C	80				unknown	none	no evidence			
@@ -8089,7 +8089,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002BD4EC	4		fields	424	bosses	high	class 00785960: fields	src/game/world/gamma_movement.h CGammaMovement::declare	registrations	
 002BD4F0	116	12		424	bosses	high	file 424: between 002BD4EC and 002BD584	src/game/world/gamma_movement.cpp front_touched	gamma_ai gamma_in_play	
 002BD564	32			424	bosses	high	file 424: between 002BD4EC and 002BD584			
-002BD584	1448	32		424	bosses	high	file 424: reads its variable 007859A4	src/game/world/gamma_movement.cpp CGammaMovement::move_front	gamma_in_play	
+002BD584	1448	32		424	bosses	high	file 424: reads its variable 007859A4	src/game/world/gamma_movement.cpp CGammaMovement::move_front	gamma_in_play bosses_begin	
 002BDB2C	24			424	bosses	high	class 00785960: vtable			
 002BDB44	44	4		424	bosses	high	class 00785960: vtable			
 002BDB70	60				unknown	none	no evidence	src/game/world/grab_component.cpp	holds	
@@ -9142,7 +9142,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FEF9C	44	8		632	sdk	high	Thumb code: only the libraries have any			
 002FEFC8	28	4		632	bosses	high	file 632: between 002FEC4C and 002FF000	src/game/world/zeta_ai.cpp CZetaAIComponent::fires_here	zeta_fire zeta_fire_in_play	
 002FEFE4	28	4		632	bosses	high	file 632: between 002FEC4C and 002FF000	src/game/world/zeta_ai.cpp CZetaAIComponent::bursts_here	zeta_fire zeta_fire_in_play	
-002FF000	68	4		632	bosses	high	file 632: reads its variable 00743F08	src/game/world/zeta_ai.cpp CZetaAIComponent::died	zeta_in_play	
+002FF000	68	4		632	bosses	high	file 632: reads its variable 00743F08	src/game/world/zeta_ai.cpp CZetaAIComponent::died	zeta_in_play bosses_begin	
 002FF044	68	10		632	sdk	high	Thumb code: only the libraries have any			
 002FF088	1040	40		632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.cpp CZetaAIComponent::step	zeta_ai zeta_in_play zeta_behaviors	
 002FF498	8				sdk	weak	related code 0.71, strength 2.5: callers, neighbors			
@@ -9167,7 +9167,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FF9D0	176	10		963	sdk	high	Thumb code: only the libraries have any			
 002FFA80	60	6		1193	sdk	high	Thumb code: only the libraries have any			
 002FFABC	60	6		1193	sdk	high	Thumb code: only the libraries have any			
-002FFAF8	368	36		632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.cpp CZetaAIComponent::begin_play	zeta_in_play	
+002FFAF8	368	36		632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.cpp CZetaAIComponent::begin_play	zeta_in_play bosses_begin	
 002FFC68	8			632	bosses	high	file 632: between 002FFAF8 and 002FFDB0			
 002FFC70	36	2		632	sdk	high	Thumb code: only the libraries have any			
 002FFC94	8			632	bosses	high	file 632: between 002FFAF8 and 002FFDB0			
@@ -9449,14 +9449,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030A1B4	640	52		319	bosses	high	file 319: reads its variable 00721124	src/game/world/alpha_ai.cpp CAlphaAIComponent::freeze	metroid_reacts alpha_reacts_in_play	
 0030A434	376	28		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::renew	alpha_ai	
 0030A5AC	172	12		319	bosses	high	file 319: between 0030A434 and 0030A658	src/game/world/alpha_ai.cpp CAlphaAIComponent::fight_changed	alpha_grip	
-0030A658	196	8		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::put_away		
+0030A658	196	8		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::put_away	bosses_begin	
 0030A71C	276	20		319	bosses	high	file 319: reads its variable 007819E4	src/game/world/alpha_ai.cpp CAlphaAIComponent::show_ice	alpha_reacts_in_play metroid_reacts	
 0030A830	1760	16		319	bosses	high	file 319: between 0030A71C and 0030AF10	src/game/world/alpha_layers.cpp ArenaLayers::step	alpha_ai layers_in_play layers_in_play_other	
 0030AF10	776	368	fields	319	bosses	high	class 007819C4: fields	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	registrations	
 0030B218	1508	16		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp CBaseAlphaAIComponent::factor	alpha_ai alpha_grip metroid_reacts	
 0030B7FC	24			319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.h CAlphaAIComponent::order_attacks	gamma_attacks	
 0030B814	96	8		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	layers_in_play layers_in_play_other	
-0030B874	312			319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_layers.cpp CAlphaAIComponent::set_layer_shape	layers_in_play layers_in_play_other	
+0030B874	312			319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_layers.cpp CAlphaAIComponent::set_layer_shape	layers_in_play layers_in_play_other bosses_begin	
 0030B9AC	72			319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_layers.cpp CAlphaAIComponent::preset_changed	alpha_ai layers_in_play layers_in_play_other	
 0030B9F4	328	12		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp HitSpeed::step	metroid_reacts	
 0030BB3C	96	8		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	layers_in_play layers_in_play_other	
@@ -9470,7 +9470,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030BF84	1356	40		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::step	alpha_ai metroid_reacts	
 0030C4D0	1396	40		319	bosses	high	file 319: reads its variable 0072112C	src/game/world/alpha_ai.cpp CAlphaAIComponent::was_hurt	boss_fight metroid_reacts alpha_reacts_in_play	
 0030CA44	2940	80		319	bosses	high	file 319: reads its variable 0072111C	src/game/world/alpha_ai.cpp CAlphaAIComponent::met_hit	alpha_ai alpha_grip metroid_reacts alpha_reacts_in_play alpha_lightning_in_play	
-0030D5C0	448	20		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::begin_play	layers_in_play layers_in_play_other	
+0030D5C0	448	20		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::begin_play	layers_in_play layers_in_play_other bosses_begin	
 0030D780	316			319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::take_settings	alpha_ram	
 0030D8BC	192	8		319	bosses	high	file 319: between 0030D780 and 0030D97C	src/game/world/alpha_ai.cpp CAlphaAIComponent::hold_ends	alpha_grip	
 0030D97C	360	12		319	bosses	high	class 007819C4: constructor	src/game/world/alpha_ai.h CAlphaAIComponent	alpha_ai alpha_ram diggernaut_ai diggernaut_drills diggernaut_lasers diggernaut_rocks diggernaut_vortex metroid_reacts omega_ai omega_stalactites zeta_ai zeta_attacks zeta_behaviors zeta_fire	
@@ -9648,7 +9648,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0031D924	1592	60		542	bosses	high	file 542: reads its variable 00739E54	src/game/world/queen_mouth.cpp CQueenAIComponent::died	queen_dies queen_beaten_in_play	
 0031DF5C	364	4		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::step	queen_combos	
 0031E0C8	480	36		542	bosses	high	file 542: reads its variable 00739E4C	src/game/world/queen_ai.cpp CQueenAIComponent::met_hit	queen_ai queen_in_play	
-0031E2A8	460	28		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::begin_play	queen_in_play	
+0031E2A8	460	28		542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::begin_play	queen_in_play bosses_begin	
 0031E474	1404			542	bosses	high	class 00789F4C: vtable	src/game/world/queen_ai.cpp CQueenAIComponent::take_settings	queen_attacks queen_ai queen_arcs queen_balls queen_inside queen_mouth queen_strikes	
 0031E9F0	1124	40		542	bosses	high	class 00789F4C: constructor	src/game/world/queen_ai.h CQueenAIComponent	queen_combos	
 0031EE54	16			542	bosses	high	class 00789F4C: vtable			
@@ -10262,12 +10262,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00347E94	68				unknown	none	no evidence			
 00347ED8	60	44			bosses	weak	related code 0.67, strength 1.0: neighbors	src/game/world/ridley_ai.cpp CRidleyAIComponent::hold_begins	ridley_grab ridley_grab_in_play	
 00347F14	64		create	577	bosses	high	class 0078B320: create	src/game/world/ridley_ai.h CRidleyAIComponent	ridley_grab_in_play	
-00347F54	100	8		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::pre_begin_play	ridley_in_play	
+00347F54	100	8		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::pre_begin_play	ridley_in_play bosses_begin	
 00347FB8	456	24		577	bosses	high	file 577: reads its variable 0073DE50	src/game/world/ridley_ai.cpp CRidleyAIComponent::show_flash	ridley_ai ridley_in_play	
 00348180	160	8		577	bosses	high	file 577: between 00347FB8 and 00348264	src/game/world/ridley_ai.cpp CRidleyAIComponent::attack_begun	ridley_tail ridley_tail_in_play	
 00348220	68	4		577	bosses	high	file 577: between 00347FB8 and 00348264	src/game/world/ridley_ai.cpp CRidleyAIComponent::flashes	ridley_ai ridley_in_play	
 00348264	228	8		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::renew	ridley_in_play ridley_strikes ridley_strikes_in_play	
-00348348	268	16		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::put_away	ridley_in_play	
+00348348	268	16		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::put_away	ridley_in_play bosses_begin	
 00348454	236	16		577	bosses	high	file 577: between 00348348 and 00348540	src/game/world/ridley_ai.cpp CRidleyAIComponent::ignored_changed	ridley_ai ridley_in_play	
 00348540	4		fields	577	bosses	high	class 0078B320: fields	src/game/world/ridley_ai.h CRidleyAIComponent::declare	registrations	
 00348544	360	48		577	bosses	high	file 577: between 00348540 and 003486AC	src/game/world/ridley_ai.cpp CRidleyAIComponent::begin_stage	ridley_strikes ridley_strikes_in_play ridley_tail_in_play ridley_beaten_in_play ridley_tail	
@@ -10277,11 +10277,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00349ABC	440	16		577	bosses	high	file 577: reads its variable 0073DDF8	src/game/world/ridley_ai.cpp CRidleyAIComponent::step_target	ridley_strikes ridley_strikes_in_play ridley_tail_in_play	
 00349C74	368	32		577	bosses	high	file 577: reads its variable 0073DE5C	src/game/world/ridley_ai.cpp CRidleyAIComponent::preset_changed	ridley_in_play ridley_strikes ridley_strikes_in_play	
 00349DE4	716	36		577	bosses	high	file 577: reads its variable 0073DE40	src/game/world/ridley_ai.cpp CRidleyAIComponent::show_loss	ridley_ai ridley_in_play	
-0034A0B0	172	8		577	bosses	high	file 577: between 00349DE4 and 0034A15C	src/game/world/ridley_ai.cpp CRidleyAIComponent::died		
+0034A0B0	172	8		577	bosses	high	file 577: between 00349DE4 and 0034A15C	src/game/world/ridley_ai.cpp CRidleyAIComponent::died	bosses_begin	
 0034A15C	1280	32		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::step	ridley_ai ridley_in_play ridley_strikes ridley_strikes_in_play	
 0034A65C	636	52		577	bosses	high	file 577: reads its variable 0073DE10	src/game/world/ridley_ai.cpp CRidleyAIComponent::was_hurt	ridley_ai ridley_in_play ridley_grab ridley_grab_in_play	
 0034A8D8	184	12		577	bosses	high	file 577: reads its variable 0073DE04	src/game/world/ridley_ai.cpp CRidleyAIComponent::met_hit	ridley_ai ridley_in_play	
-0034A990	488	24		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::begin_play	ridley_in_play	
+0034A990	488	24		577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::begin_play	ridley_in_play bosses_begin	
 0034AB78	752			577	bosses	high	class 0078B320: vtable	src/game/world/ridley_ai.cpp CRidleyAIComponent::take_settings	ridley_strikes_in_play	
 0034AE68	284	60		577	bosses	high	file 577: between 0034AB78 and 0034AF84	src/game/world/ridley_ai.cpp CRidleyAIComponent::hold_ends	ridley_grab ridley_grab_in_play	
 0034AF84	540	24		577	bosses	high	class 0078B320: constructor	src/game/world/ridley_ai.h CRidleyAIComponent	ridley_in_play	
@@ -10743,11 +10743,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003691EC	16			911	samus	high	class 0079AD90: vtable			
 003691FC	264	8		911	samus	high	class 0079AD90: vtable	src/game/world/inventory_component.cpp CInventoryComponent	script_items	
 00369304	100	8	create	488	bosses	high	class 00787ED0: create	src/game/world/larva_ai.h CMetroidAIComponent		
-00369368	280	8		488	bosses	high	file 488: between 00369304 and 00369480	src/game/world/larva_ai.cpp CMetroidAIComponent::add_door	larvae_in_play	
+00369368	280	8		488	bosses	high	file 488: between 00369304 and 00369480	src/game/world/larva_ai.cpp CMetroidAIComponent::add_door	larvae_in_play bosses_begin	
 00369480	60	4		488	bosses	high	class 00787ED0: accessor			
 003694BC	112			488	bosses	high	class 00787ED0: vtable	src/game/world/larva_ai.cpp CMetroidAIComponent::put_away	larvae	
 0036952C	244	56	fields	488	bosses	high	class 00787ED0: fields	src/game/world/larva_ai.cpp CMetroidAIComponent::declare	larvae	
-00369620	300	12		488	bosses	high	file 488: between 0036952C and 0036974C	src/game/world/larva_ai.cpp CMetroidAIComponent::add_point	larvae_in_play	
+00369620	300	12		488	bosses	high	file 488: between 0036952C and 0036974C	src/game/world/larva_ai.cpp CMetroidAIComponent::add_point	larvae_in_play bosses_begin	
 0036974C	60	4		488	bosses	high	class 00787ED0: accessor			
 00369788	2992	88		488	bosses	high	file 488: between 0036974C and 0036A338	src/game/world/larva_ai.cpp CMetroidAIComponent::died	larvae larvae_in_play	
 0036A338	388	12		488	bosses	high	class 00787ED0: vtable	src/game/world/larva_ai.cpp CMetroidAIComponent::step	larvae larvae_in_play	
@@ -18786,7 +18786,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005ACA30	8				world	weak	related code 1.00, strength 1.0: neighbors	src/game/world/usable_component.h CUsableComponent	usables	
 005ACA38	12	4	returns constant	767	world	high	class 00792D68: vtable			
 005ACA44	96				unknown	none	no evidence	src/game/world/zeta_ai.h CZetaAIComponent::is_grappled	zeta_behaviors zeta_climbs_in_play zeta_ai zeta_attacks zeta_fire	
-005ACAA4	64	8		632	bosses	high	file 632: reads its variable 00743F5C	src/game/world/zeta_ai.cpp CZetaAIComponent::angry_action		
+005ACAA4	64	8		632	bosses	high	file 632: reads its variable 00743F5C	src/game/world/zeta_ai.cpp CZetaAIComponent::angry_action	bosses_begin	
 005ACAE4	36			632	bosses	high	file 632: between 005ACAA4 and 005ACB08			
 005ACB08	12	4	returns constant	632	bosses	high	class 0078D388: vtable			
 005ACB14	220	4		632	bosses	high	file 632: between 005ACB08 and 005ACCA4	src/game/world/zeta_ai.cpp CZetaAIComponent::her_ways	zeta_fire zeta_fire_in_play	

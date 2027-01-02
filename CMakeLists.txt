@@ -1654,6 +1654,8 @@ add_executable(trail_begins_probe EXCLUDE_FROM_ALL tests/world/trail_begins_prob
 target_link_libraries(trail_begins_probe PRIVATE msr_game)
 add_executable(shots_begin_probe EXCLUDE_FROM_ALL tests/world/shots_begin_probe.cpp)
 target_link_libraries(shots_begin_probe PRIVATE msr_game)
+add_executable(bosses_begin_probe EXCLUDE_FROM_ALL tests/world/bosses_begin_probe.cpp)
+target_link_libraries(bosses_begin_probe PRIVATE msr_game)
 add_executable(blob_thrower_attack_probe EXCLUDE_FROM_ALL tests/world/blob_thrower_attack_probe.cpp)
 target_link_libraries(blob_thrower_attack_probe PRIVATE msr_game)
 add_executable(arachnus_probe EXCLUDE_FROM_ALL tests/world/arachnus_probe.cpp)

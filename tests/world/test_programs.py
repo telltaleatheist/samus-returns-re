@@ -364,6 +364,8 @@ program("diggernaut_chase", target="diggernaut_chase_probe", script="tests/world
 program("diggernaut_chase_in_play", target="diggernaut_chase_in_play_probe", needs=["MSR_DUMP"])
 program("trail_begins", target="trail_begins_probe", script="tests/world/trail_begins.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/arachnus.py", "tests/world/arachnus_ball.py", "tests/world/branches.py", "tests/world/sounds_noted.py"])
+program("bosses_begin", target="bosses_begin_probe", script="tests/world/bosses_begin.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/arachnus.py", "tests/world/arachnus_ball.py", "tests/world/branches.py", "tests/world/sounds_noted.py"])
 program("shots_begin", target="shots_begin_probe", script="tests/world/shots_begin.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/arachnus.py", "tests/world/arachnus_ball.py", "tests/world/branches.py", "tests/world/sounds_noted.py"])
 program("blob_thrower_attack", target="blob_thrower_attack_probe", script="tests/world/blob_thrower_attack.py", needs=["MSR_CODE_BIN"],
