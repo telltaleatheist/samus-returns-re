@@ -162,6 +162,7 @@ class Cutscenes {
     // Who takes steps while a cutscene plays, when nobody else does. Once a take has begun, from its next step on; else at once.
     void step_too(CEntity& entity);                  // @ 0x00183958
     void step_no_more(const CEntity& entity);        // @ 0x00162928
+    void forget_who_steps() { m_stepped.clear(); }   // as the level goes. In 0x00132594
     void end();                                      // with the game. In 0x001204F8
 
  private:

@@ -16,7 +16,9 @@
 #include "game/base/memory_stream.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/file/devices.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/actor_classes.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_loading.h"
 #include "game/world/life_component.h"
@@ -55,6 +57,24 @@ struct ThingsLife : Life {
         const auto its = std::ranges::find_if(creatures, [this](const auto& each) { return &each->entity == entity; });
         std::printf("dies %td %d %d\n", its - creatures.begin(), with_action, by_player);
     }
+};
+
+// The actor files that there are, with nothing in them.
+constexpr const char* kThere[] = {"hornoad", "zeta", "gamma"};
+struct Empty : file::Device {
+    struct Open : file::File {
+        file::Bytes bytes() const override { return data; }
+        std::vector<uint8_t> data = std::vector<uint8_t>(200);
+    };
+    Empty() : Device(StringId("empty")) {}
+    bool open() override { return true; }
+    void close() override {}
+    bool is_open() const override { return true; }
+    static bool has(const StringId& name) {
+        return std::ranges::any_of(kThere, [&](const char* each) { return std::string(name.c_str()) == std::string("actors/characters/") + each + "/charclasses/" + each + ".bmsad"; });
+    }
+    file::Status info(const StringId& name, file::Info* out) override { return out->exists = has(name), has(name) ? file::Status::Ok : file::Status::NoSize; }
+    file::Status open_file(const StringId& name, file::FilePtr* out) override { return has(name) ? (*out = std::make_unique<Open>(), file::Status::Ok) : file::Status::NoSize; }
 };
 
 // Without an actor file there is only the creature's entity, and what the group and the point keep of it.
@@ -123,6 +143,12 @@ int main() {
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     new (&g_game->m_board) Blackboard;
     EntityLists& lists = game_entities();
+    file::Registry files;
+    files.add(std::make_unique<Empty>())->open();
+    files.set_default(StringId("empty"));
+    g_actor_classes = new ActorClasses(files);
+    for (const char* const each : kThere) g_actor_classes->use(StringId(each));       // so that they stay
+    std::vector<std::unique_ptr<One>> others;
     std::unique_ptr<One> group;
     std::vector<std::unique_ptr<One>> points;
     std::unique_ptr<Scenario> scenario;
@@ -138,7 +164,8 @@ int main() {
         if (what == "new") {
             if (scenario) scenario->m_actors.clear();               // which it would delete
             lists.m_going.clear();
-            scenario.reset(), points.clear(), group.reset(), creatures.clear();
+            scenario.reset(), points.clear(), group.reset(), others.clear(), creatures.clear();
+            for (const char* const each : kThere) g_actor_classes->find(StringId(each))->users = 1;
             g_game->m_board.~Blackboard();
             new (&g_game->m_board) Blackboard;
             crt::seed_random(next());
@@ -156,6 +183,19 @@ int main() {
             words >> text;
             given(*points.back()->entity.parts[0], text);
             scenario->m_actors.emplace_back(&points.back()->entity);
+        } else if (what == "another") {
+            std::string arena;
+            words >> text >> arena;
+            others.push_back(std::make_unique<One>("its point", "SPAWNPOINT", std::make_unique<Point>()));
+            auto& its_point = static_cast<CSpawnPointComponent&>(*others.back()->entity.parts[0]);
+            others.push_back(std::make_unique<One>(text.c_str(), "SPAWNGROUP", std::make_unique<CSpawnGroupComponent>()));
+            auto& other = static_cast<CSpawnGroupComponent&>(*others.back()->entity.parts[0]);
+            other.m_arena = StringId(arena.c_str()), its_point.makes = StringId("queen");
+            other.add(its_point);
+        } else if (what == "enters") {
+            its->entered(*scenario);
+        } else if (what == "leaves") {
+            its->left(*scenario);
         } else if (what == "poke") {
             CSpawnGroupComponent& g = *its;
             g.m_on = next(), g.m_makes_none = next(), g.m_player_inside = next(), g.m_since_began = real(), g.m_since_made = real(), g.m_left_at = real();
@@ -216,6 +256,14 @@ int main() {
         lists.m_going.clear();
         show_kept(names);
         if (!answer.empty()) std::printf("answers %s\n", answer.c_str());
+        for (const char* const each : kThere) std::printf("in use %s %d\n", each, g_actor_classes->find(StringId(each))->users - 1);
+        for (const auto& each : scenario->m_metroid_groups) std::printf("of Metroids %s\n", each.get()->entity->name.c_str());
+        struct Seen : Arenas { using Arenas::m_all; };
+        for (const Arena& each : scenario->m_arenas.*&Seen::m_all) {
+            std::printf("arena '%s'", each.m_name.c_str());
+            for (const auto& one : each.m_groups) std::printf(" %s", one.get()->entity->name.c_str());
+            std::puts("");
+        }
         show(*its);
         std::puts(".");
         std::fflush(stdout);

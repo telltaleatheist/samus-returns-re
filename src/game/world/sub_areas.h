@@ -324,7 +324,6 @@ void animate_scenery(const StringId& model, const LoadedAnimation& by);         
 bool turn_actor_group(const StringId& name, bool on, const StringId* staying);     // @ 0x001789EC, 0x00178C28, 0x001795A4, 0x001798B4
 bool turn_block_group(const StringId& name, bool on, const StringId* staying);     // 0x00188D74, 0x00166038
 // In the change of files, in its order.
-void let_effects_go();                                       // 0x0014322C
 void drop_cutscene(const StringId& name);                    // 0x00184680
 void let_stored_entities_go(const StringId& actor_file);     // 0x00185390, with those of the files it needs
 void forget_stored_entities(const StringId& actor_file);     // 0x00184980

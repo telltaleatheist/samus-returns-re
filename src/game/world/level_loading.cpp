@@ -6,6 +6,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/script/script_host.h"
+#include "game/world/level_leaving.h"
 #include "game/world/level_loading_steps.h"
 
 namespace msr::game {
@@ -90,7 +91,7 @@ void load_scenario(const ScenarioRequest& request) {
     if (cutscenes_let_music_end() && !level_is_there() && !(game.m_request.m_scenario == "s130_throne_room") && !(game.m_request.m_scenario == "s220_mirror_of_fate"))
         end_music(1.0f);
     reset_12F4EC();
-    if (level_is_there()) leave_scenario();
+    if (level_is_there()) leave_scenario(game);
     if (game.m_mode) game.m_mode->v44();
     if (!game.m_request.m_player_name.empty() && !first_player_is_there()) {
         make_player();
@@ -111,13 +112,6 @@ void load_scenario(const ScenarioRequest& request) {
     tell_sounds_of_loading(false);
     game.m_scenario_is_loading = false;
     start_scenario(game);
-}
-
-void forget_level_before(GameObject& game, const String& scenario) {
-    if (game.m_request.m5A) game.m_volatile_board.clear();
-    if (game.m_request.m59) return;
-    unload_level_script(String((std::string(scenario.c_str()) + "_auto").c_str()));
-    unload_level_script(scenario);
 }
 
 void read_scenario_files(GameObject& game) {
@@ -235,7 +229,7 @@ void start_scenario(GameObject& game) {
     restore_level_things();
     game.m_volatile_board.remove(StringId("LIFE").hash());
     script::call("Scenario.ActivateDefaultCamera", {true});
-    set_input_on();
+    set_input_on(true);
     set_sound_volume(kSoundGroup0, 1.0f, 0.0f);
 }
 

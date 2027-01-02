@@ -29,6 +29,7 @@ void told_keeping(const char* what, const msr::game::Blackboard& from);
 void told_reset();
 void told_statue(const msr::game::Blackboard* from);
 void told_saving(const char* what);
+bool is_save_good();
 const msr::game::GameObject& its_game();
 void told_change(bool to_place, bool forced, uint32_t how, bool no_action, bool both);
 
@@ -73,7 +74,10 @@ Saving& saving() {
 }
 void Saving::finish() { told_saving("waits for a save"); }
 void Saving::tell() { told_saving("tells of it"); }
-bool Saving::read(const String&, std::span<Blackboard* const>) { std::abort(); }
+bool Saving::read(const String& profile, std::span<Blackboard* const> boards) {
+    told_saving((std::string("reads ") + profile.c_str() + (boards.size() == 1 && boards[0] == &its_game().m_saved_board ? " into the saved board" : " into others")).c_str());
+    return is_save_good();
+}
 bool Saving::erase(const String&) { std::abort(); }
 bool Saving::copy(const String&, const String&) { std::abort(); }
 bool Saving::ask(const String& profile, std::span<Blackboard* const> boards, Finished, bool) {

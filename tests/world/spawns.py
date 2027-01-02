@@ -4,16 +4,19 @@
 whether one may (0x389D90), what is noted of it (0x20F708, 0x216BC4) and of a death (0x38A35C, 0x386C7C), what is kept of groups and points on the blackboard (0x3871F4,
 0x388D04 with 0x387FE0, 0x1F37B8, 0x388768, 0x38B2CC, 0x389D00), and what is asked and set by name (0x388D64, 0x38B35C). The fields that the code compares are drawn, their
 borders among them.
+Apart from these: which groups the level notes as ones of Metroids (0x3872A8 with 0x59DB00, 0x59DBEC and 0x2A3CC4), and that a group asks for the actor files of its points as it enters
+the level (0x387FA8 with 0x38B050) and gives them back as it leaves (0x3885B4 with 0x38B1C0). Which files are there is made up, and how often each is in use is counted here (0x18451C, 0x162FC8).
 
 Stood in for: making the creature itself (0x204514: here only an entity, which 0x20F708 is then told of), the store of entities (0x1C86B0: it has none, so
 0x3300CC isn't asked), whether there is a player (0x1A5654: no) and so whether her collider touches the area (0x1F3480), the level's shapes (0x59DA4C: none, so a group
-has no area and the two of a point, 0x38A128 and 0x38AC48, aren't made), whether there is room (points here never ask), which files are Metroids (0x59DB00: none), which
+has no area and the two of a point, 0x38A128 and 0x38AC48, aren't made), whether there is room (points here never ask), which
 of the blackboard's sections is the level's (0x1ED424, 0x1C5428: there is one), the entity of a name (0x1C5E0C), the removal itself (0x1D71EC), a call that the two classes don't know
 (0x249A14), and who else hears of it (0x203D84, 0x213FA4: nobody). What the last death in an arena does
 (0x2A417C) does nothing. A point has no script, so the function of a point (+0x54) isn't called.
 tests/world/spawns_in_play_probe.cpp has most of these.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
+import itertools
 import os
 from pathlib import Path
 import random
@@ -47,6 +50,14 @@ def handle_of(entity):
     return handles[entity]
 
 
+def used(more):
+    name = guest.said(guest.arg(1))
+    if name not in THERE:
+        return 0
+    group.users[name] += more
+    return 1
+
+
 def turned():
     uc.mem_write(guest.arg(0) + 0x1C4, bytes([guest.arg(1)]))
     return 0
@@ -63,10 +74,13 @@ def part_of():
 
 
 handles = {}
+THERE = ("hornoad", "zeta", "gamma")               # the actor files that there are
+METROIDS = {"alpha": 0x707DAC, "alphaevolved": 0x707DB0, "alphanewborn": 0x707DB4, "gamma": 0x7083AC, "gammaevolved": 0x7083B0, "zeta": 0x708FC4, "zetaevolved": 0x708FC8, "omega": 0x7089BC,
+            "omegaevolved": 0x7089C0, "queen": 0x708B40, "metroid": 0x7088BC}
 for each in (0x1D1240, 0x1D1318, 0x1B3180):             # texts out of a stream, and names that go: here the original's own, or nothing
     uc.hook_del(guest.HOOKS.pop(each))
 for at, its in {0x1B3180: lambda: guest.arg(0), 0x19E928: lambda: room(guest.arg(0)), 0x1BEDB4: lambda: room(guest.arg(0)), 0x30490C: lambda: 0,
-                0x249974: lambda: 0, 0x59DA4C: lambda: 0, 0x59DB00: lambda: 0, 0x1A5654: lambda: 0, 0x1C86B0: lambda: 0, 0x203D84: lambda: 0, 0x213FA4: lambda: 0,
+                0x249974: lambda: 0, 0x59DA4C: lambda: 0, 0x18451C: lambda: used(1), 0x162FC8: lambda: used(-1), 0x15103C: lambda: 0, 0x151084: lambda: 0, 0x1A5654: lambda: 0, 0x1C86B0: lambda: 0, 0x203D84: lambda: 0, 0x213FA4: lambda: 0,
                 0x20A154: lambda: guest.SCENARIO, 0x1BB540: lambda: group.entity if guest.said(guest.arg(1)) == "group" else 0,
                 0x1E9878: part_of, 0x1C5E0C: entity_named, 0x249A14: lambda: 2, 0x2A417C: lambda: 0,
                 0x1D71EC: lambda: gone.append(f"goes {group.creatures.index(guest.arg(0))}") or 0, 0x1EB828: lambda: guest.arg(0), 0x1EEBD4: lambda: handle_of(guest.arg(0)),
@@ -116,14 +130,19 @@ class Original:
         uc.mem_write(guest.GAME, bytes(0x1C00))
         guest.put(guest.GAME + 0x318, guest.SCENARIO)
         guest.new_name(word(0x38B878), b"")        # the empty name that a point begins with
-        for each, at in (POINT_CALLS | GROUP_CALLS).items():
+        for each, at in (POINT_CALLS | GROUP_CALLS | METROIDS).items():
             guest.new_name(at, each.encode())
         uc.mem_write(guest.SECTION, bytes(0x60))                     # the blackboard's, empty
         for its_list in (4, 0x1C):                                   # the values, and their names
             guest.put(guest.SECTION + its_list + 0xC, 10, 0x0F01, guest.ALLOCATOR)
         guest.call(0x1D13D4, guest.SECTION + 0x34)
         guest.call(SEED | 1, seed)
-        self.part, self.points, self.creatures, self.things = 0, [], [], []
+        self.part, self.points, self.creatures, self.things, self.users = 0, [], [], [], collections.Counter()
+        uc.mem_write(guest.SCENARIO + 0x54, bytes(0x20))
+        guest.put(guest.SCENARIO + 0x54, guest.SCENARIO, 0, 0, 0, 10, 0x0F01, guest.ALLOCATOR)       # its arenas
+        guest.put(0x76F260, guest.SCENARIO)                                                          # the store of actor files, which is never looked into
+        for at in (0x288, 0x2B8):                                                                    # its groups of Metroids, and the points that are in
+            guest.put(guest.SCENARIO + at, 0, 0, 0, 0, guest.ALLOCATOR, 0x13)
         self.entity = self.one(b"group", 0x1D8, 0x389598)
         self.part = self.last
         guest.call(0x387700, self.part, self.stream(settings))
@@ -153,6 +172,8 @@ class Original:
         entity, self.last = room(0x1C8), room(size)
         guest.new_name(entity + 0x3C, name)
         guest.put(entity + 0x60, guest.SCENARIO)
+        guest.put(entity + 0x5C, its := room(0x120))       # its actor file
+        guest.new_name(its + 0x38, b"spawnpoint")
         uc.mem_write(entity + 0x1C4, b"\1")
         guest.call(constructor, self.last)
         guest.put(self.last + 8, entity)
@@ -181,6 +202,15 @@ class Original:
             self.one(given[0].encode(), 0x9C, 0x38B738)
             self.points.append(self.last)
             guest.call(0x38A608, self.last, self.stream(given[1]))
+        elif what == "another":                       # a group that is there before, of Metroids
+            self.one(given[0].encode(), 0x1D8, 0x389598)
+            guest.new_name((its := self.last) + 0xC8, given[1].encode())
+            self.one(b"its point", 0x9C, 0x38B738)
+            guest.call(0x3872A8, its, self.last, guest.new_name(room(4), b"queen"))
+        elif what == "enters":
+            guest.call(0x387FA8, self.part, guest.SCENARIO)
+        elif what == "leaves":
+            guest.call(0x3885B4, self.part, guest.SCENARIO)
         elif what == "poke":
             for offset, value in zip((0x78, 0x7D, 0xC4, 0x94, 0x98, 0xA0, 0xA8, 0xB4, 0xBC), given):
                 uc.mem_write(self.part + offset, bytes([value]) if offset in (0x78, 0x7D, 0xC4) else struct.pack("<I", value))
@@ -236,6 +266,13 @@ class Original:
         said = [f"made by {guest.said(each + 0xE0)}" for each in made] + sorted(gone, key=lambda each: each[:4]) + sorted(self.kept())
         if answer is not None:
             said.append(f"answers {answer}")
+        said += [f"in use {name} {self.users[name]}" for name in THERE]
+        row = word(guest.SCENARIO + 0x290)
+        while row:
+            said.append(f"of Metroids {guest.said(word(word(row) + 8) + 0x3C)}")
+            row = word(row + 4)
+        for arena in guest.rows(guest.SCENARIO + 0x58, 0x38):
+            said.append(f"arena '{guest.said(arena)}'" + "".join(" " + guest.said(word(word(word(each) + 8) + 8) + 0x3C) for each in guest.rows(arena + 4, 4)))
         g, points = self.part, word(self.part + 0x30)
         x, i, b = lambda at: f"{word(at):x}", signed, byte
         said.append(" ".join(map(str, ("group", *(b(g + at) for at in (0x78, 0x79, 0x7A, 0x7B, 0x7C, 0x7D)), *(x(g + at) for at in (0x94, 0x98, 0x9C, 0xA0)),
@@ -298,8 +335,28 @@ def requests(rng):
                 yield (what,)
 
 
+def of_metroids(rng):
+    """Another sequence: a group whose points make Metroids, and what it asks for as it enters and leaves."""
+    a = rng.choice
+    text = lambda *all: b"".join(each.encode() + b"\0" for each in all)         # noqa: E731
+    yield "new", rng.randrange(1 << 31), bytes(2) + bytes(12) + text(*[""] * 9) + b"\0\0" + text("a shape") + bytes(24) + b"\1" + bytes(12) + text(a(("", "one", "two"))) + b"\0"
+    for each in range(a((0, 0, 1, 2))):
+        yield "another", f"other{each}", a(("none", "one", "two"))
+    inside = 0
+    for each in range(rng.randrange(1, 12)):
+        what = a(("point", "point", "enters", "leaves"))
+        if what == "point" and not inside:                                       # all of them are there before it enters
+            yield what, f"point{each}", text("group", a(("", "hornoad", "moheek", "zeta", "zeta", "gamma", *METROIDS)), "", "", "") + bytes(2)
+        elif what == "enters":
+            inside += 1
+            yield (what,)
+        elif what == "leaves" and inside:                                        # never more often than it entered: docs/fixes.md
+            inside -= 1
+            yield (what,)
+
+
 def main():
-    rng = random.Random("spawns")
+    rng, others = random.Random("spawns"), random.Random("of Metroids")
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
@@ -311,17 +368,20 @@ def main():
 
     theirs, count = Original(), 0
     for _ in range(1200):
-        for line in requests(rng):
+        for line in itertools.chain(requests(rng), of_metroids(others)):
             wanted, got = theirs.do(*line), send(*line)
             count += 1
             found["a thing dies"] += any(each[:4] == "dies" for each in wanted)
             found["goes"] += any(each[:4] == "goes" for each in wanted)
             found["kept"] += any(each[:4] == "kept" and "_deaths" in each for each in wanted)
+            found["two of Metroids"] += sum(each[:11] == "of Metroids" for each in wanted) > 1
+            found["an arena"] += any(each[:5] == "arena" for each in wanted)
+            found[line[0], any(each[:6] == "in use" and each[-1] > "0" for each in wanted)] += 1
             found[line[0], sum(each[:4] == "made" for each in wanted), "answers 1" in wanted] += 1
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
     for case in (("step", 0, False), ("step", 1, False), ("step", 3, False), ("begin", 1, False), ("turned_on", 1, False), ("turned_on", 0, False), ("comes_in", 1, False), ("comes_in", 3, False),
-                 ("may_make", 0, True), ("may_make", 0, False), ("dies", 0, False), ("call_point", 1, False), "goes", "a thing dies", "kept"):
+                 ("may_make", 0, True), ("may_make", 0, False), ("dies", 0, False), ("call_point", 1, False), "goes", "a thing dies", "kept", "two of Metroids", "an arena", ("enters", True), ("leaves", True), ("leaves", False)):
         if found[case] < 10:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike, {sum(times * case[1] for case, times in found.items() if len(case) == 3)} creatures made")

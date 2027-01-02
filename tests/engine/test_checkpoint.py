@@ -1,4 +1,4 @@
-"""The checkpoint against the original's: which board gets what as the game is kept (0x001802E0), and what is read as the player goes back to it (0x00270138) or on with a save (0x00271264).
+"""The checkpoint against the original's: which board gets what as the game is kept (0x001802E0), and what is read as the player goes back to it (0x00270138) or on with a save (0x0026FA3C, 0x00270928, 0x00271264).
 Without a level, so not compared: the nearest start point (0x001BB25C) and the level's own section, which tests/world/samus_dies_probe.cpp has."""
 import itertools
 
@@ -55,6 +55,7 @@ void told_keeping(const char* what, const Blackboard& from) { note("keeps the %s
 void told_reset() { note("reset_player"); }
 void told_statue(const Blackboard* from) { note("first statue %d", from == &tested->m_board); }
 void told_saving(const char* what) { note("%s", what); }
+bool is_save_good() { return given("good") != 0; }
 const GameObject& its_game() { return *tested; }
 void told_change(bool to_place, bool forced, uint32_t how, bool no_action, bool both) { note("to Samus %d %d %d %d %d", to_place, forced, how, no_action, both); }
 static void begin(GameObject* object) {
@@ -202,3 +203,44 @@ def profile_is_read_0026FFB4(rng):
     for good, with_save, kept, _ in itertools.product((0, 1), (0, 1), (None, [], [("TotalPlayTime", "f", 55.5)], [("TotalPlayTime", "i", 3)]), range(4)):
         yield Case(game(m_menu_of_play=dict(link_=None), m_time_played=10.0, m_profile=text("profile0"), m_profile_board=drawn_board(rng, SETTINGS=[("Sound", "f", 1.0)]), m_board=drawn_board(rng), m_checkpoint_board=drawn_board(rng), m628=drawn_board(rng),
                         m_saved_board=drawn_board(rng, GAME=kept, GAME_PROGRESS=rng.choice((None, [("s010_area1_PROGRESS", "i", 7)])))), Block(bytes(0x40)), answers={"good": [good], "with save": [with_save]}, uses=[ID])
+
+
+def reads(calls):
+    """0x002F722C: the thread of the saves is to read a list of boards. What it calls at the end (0x002710F4) only notes that they are there; the game's step then calls what it was given."""
+    stack = calls.reg("sp")
+    boards = calls.word(stack)
+    calls.expect("kind of request", calls.reg("r1"), 0)
+    calls.expect("end of the request", calls.word(stack + 8), 0x2710F4)
+    calls.expect("what the game's step then calls", (calls.word(calls.object + 0x3B8), calls.word(calls.object + 0x3BC)), (calls.object, 0x271264))
+    where = "the saved board" if calls.word(boards + 4) == 1 and calls.word(calls.word(boards + 8)) == calls.object + 0x5A8 else "others"
+    calls.note(f"reads {calls.string(calls.reg('r2'))} into {where}")
+    return calls.given("good")
+
+
+def then_it_is_read(calls):
+    """In place of the end of a list that 0x0026FA3C has empty: what the game's step does once the save is there."""
+    calls.write(calls.object + 0x13A4, 0xA5A5A5A5, 0xA5A5A5A5)   # what it is to call, which ours doesn't keep
+    calls.write(calls.object + 0x3B8, 0xA5A5A5A5, 0xA5A5A5A5)
+    if not calls.given("read"):
+        return 0
+    calls.set("r0", calls.object)
+    calls.set("r1", REQUEST)
+    calls.write(REQUEST + 0x24, 0)
+    calls.set("pc", 0x271264)
+    return calls.RUN
+
+
+@differential(0x0026FA3C, takes=["pointer", "u32"], returns="u32", **USED,
+              additions=[Calls({**BACK, 0x2F722C: reads, 0x2FD658: lambda calls: 0, 0x16EAAC: lambda calls: 0, 0x1C262C: then_it_is_read,
+                                0x18406C: lambda calls: calls.note(f"script {calls.text(calls.reg('r0'))}")}, at=0x0026FA3C, before=before), ProgramNames(), Heap()], glue=GLUE + """
+extern "C" uint32_t ours(GameObject* g, uint32_t) {
+    begin(g);
+    return g->go_on_from_save();
+}""")
+def go_on_from_save_0026FA3C(rng):
+    where = [("LevelID", "s", "c10_samus"), ("ScenarioID", "s", "s010_area1"), ("StartPoint", "s", "ST_A")]
+    for player, good, settings, _ in itertools.product((0, 1), (0, 1), range(3), range(3)):
+        tanks = None if settings == 0 else [(name, "b", rng.random() < 0.6) for name in SHARED if settings == 1 or rng.random() < 0.5]
+        yield Case(game(m_menu_of_play=dict(link_=None), m_time_played=10.0, m_profile=text(rng.choice(("profile0", "profile2"))), m_board=drawn_board(rng, PLAYER=where[:1]), m_checkpoint_board=drawn_board(rng),
+                        m_profile_board=drawn_board(rng, SETTINGS=tanks), m_saved_board=drawn_board(rng, PLAYER=where, ITEMS=[("ITEM_MAX_LIFE", "f", 199.0)], GAME=[("TotalPlayTime", "f", 55.5)])),
+                   rng.randrange(2), answers={"player": [player], "good": [good], "read": [good, 0]}, uses=[ID])

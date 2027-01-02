@@ -279,6 +279,7 @@ Besides the sounds of its actors (0, 45), what an action sets off (0x357854):
   the whole scene, and START opens the pause menu after a skip. Also where the text lies in our view.
 - `ingame_menu_of_the_dump`: that text, as it is made, comes and goes, against the original.
 - `cutscene_takes`: made-up files, whole and cut short, are read by the original and by ours, and the ear is compared at drawn places. Of the actors only that they are passed by. `callbacks`: kind 234.
+- `cutscene_waits`: who takes steps while a cutscene plays, who joins or leaves meanwhile or goes for good, also in another's step, and the wait for the player's blow: which button ends it, and what it calls, run beside the original's.
 - `level_start`: 200 made-up cutscenes of one to four takes, launched by a script and passed over, with and without a player, dead or alive, with scripts that are missing or fail. Compared are the order of all scripts, what each finds in the blackboard and whether a cutscene plays then, and both sections. Every call
   of the original's functions that isn't about scripts, marks or the next take is stood in for.
 - `teleporter_in_play`: the seal is found by its cutscene. `plants_in_play`: so is the Teleport Station of Area 1, as Samus comes into its room.

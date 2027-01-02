@@ -46,6 +46,7 @@
 #include "game/world/actor_classes.h"
 #include "game/world/animation_component.h"
 #include "game/world/attack_turns.h"
+#include "game/world/audio_component.h"
 #include "game/world/baby_ai.h"
 #include "game/world/baby_creation.h"
 #include "game/world/blocks.h"
@@ -207,6 +208,8 @@ bool read_take(const String& name, Take& take) {
     return false;
 }
 
+}  // namespace
+
 void drop_level() {
     if (!level) return;
     if (level->scenario) level->scenario->empty();   // while the level is there for the scripts of the triggers that are left
@@ -220,8 +223,6 @@ void drop_level() {
     g_level_shapes = nullptr;
     level.reset();
 }
-
-}  // namespace
 
 uint32_t section_of_level() {
     if (!level || !level->scenario) return StringId("").hash();
@@ -259,39 +260,38 @@ bool cutscenes_let_music_end() { return true; }   // nothing of ours says otherw
 void end_music(float seconds) { stop_music(sound::kAllMusic, sound::kThenNext, seconds); }
 void reset_12F4EC() {}   // it only empties what keeps files from one level for the next, and ours has none
 
-namespace {
+// --- a level is taken down ---
 
-void leave_level() {
-    leave_out("leaving the level before, but for its own things (0x00132594)");
+void drop_camera_controls() {
     if (CCameraComponent* const camera = game_camera(game_entities())) camera->drop_all();
-    game_entities().delete_those_going();
-    game_entities().delete_those_waiting();
-    flying_drops().forget();                         // in 0x001329FC, as the next two
-    if (level && level->scenario) script::call((std::string(level->scenario->m_name.c_str()) + ".OnExit").c_str());
-    if (g_minimap) g_minimap->put_away();
-    drop_level();
+}
+void delete_entities_waiting() { game_entities().delete_those_waiting(); }
+void forget_who_steps_in_cutscenes() { g_cutscenes.forget_who_steps(); }
+String name_of_level() { return String(level && level->scenario ? level->scenario->m_name.c_str() : ""); }
+void stop_sounds_of_players() {
+    const EntityLists& lists = game_entities();
+    for (const EntityHandle* const each : {&lists.m_first_player, &lists.m_second_player})
+        if (const CEntity* const player = each->get()) stop_sounds_of(*player, true, true);
+}
+void empty_scenario() {
+    if (level->scenario) level->scenario->empty();
+}
+void forget_level_of_camera() {
     if (CCameraComponent* const camera = game_camera(game_entities())) camera->forget_level();
 }
-
-}  // namespace
-
-void leave_scenario() {
-    const String left(level && level->scenario ? level->scenario->m_name.c_str() : "");
-    leave_level();
-    forget_level_before(*g_game, left);
+void forget_flying_drops() { flying_drops().forget(); }
+void put_minimap_away() {
+    if (g_minimap) g_minimap->put_away();
 }
-
-// Without the loading, as in a test, there are none.
-void mount_player_pack() { mount_player_packs(*g_game, *files->manager, true, false); }
-
-void unload_scenario() {
-    take_players_out_of_scenario();
-    if (level) leave_level();                        // before the players, whom the scripts of its triggers ask for
-    game_entities().delete_all_but_players();
+void delete_all_but_players() { game_entities().delete_all_but_players(); }
+void empty_entity_store() {
     if (!store) return;
     store.reset();
     store = std::make_unique<EntityStore>(game_entities(), *classes);
 }
+
+// Without the loading, as in a test, there are none.
+void mount_player_pack() { mount_player_packs(*g_game, *files->manager, true, false); }
 
 // Left out: more of 0x0010D144.
 void unload_players() {
@@ -574,7 +574,7 @@ void tell_minimap_of_start() {
 void restore_level_things() {
     if (level) level->scenario->m_arenas.begin();
 }
-void set_input_on() { g_input_devices->set_enabled(true); }
+void set_input_on(bool on) { g_input_devices->set_enabled(on); }
 
 // --- entering a sub-area (sub_areas.h) ---
 

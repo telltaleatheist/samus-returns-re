@@ -153,19 +153,29 @@ With an earlier sub-area it is a crossing instead, spread over many steps: smoot
 
 ## 4. Leaving
 
-0x132594 (1,128 bytes) ends sounds, drops the waiting entities, then 0x1329FC (1,276 bytes) calls the level script's `OnExit` and ends the scenario and what the bits ask for
-(docs/game-object.md, section 3). The end of an entity and its lists is 17.2 KB (0x13313C, 0x14428C, 0x116338, 0x593450), the end of the scenario and the rest 43.7 KB (`CScenario`'s own is
-0x59E5BC, 3,252 bytes). At the title nothing is left until a game is started or the intro plays, so it can come later than the first picture.
+As another level is loaded (0x132594, `leave_scenario`): the sounds end, the camera's controllers go, the entities that are on their way out or in go, the input rests until the new level starts, and nobody takes
+steps in cutscenes any more. Then the level is taken down (0x1329FC, `take_level_down`), as also when the mode changes or the program ends (docs/game-object.md, section 3):
 
-On the way from play to the title, and from the title to play, the level goes at once with everything else (docs/game-object.md, section 3), not as the next one is loaded.
+1. the shared effects end;
+2. the level's script hears `OnExit`, with everything still in its place, Samus in the level too;
+3. the three players are taken out of the scenario, and the sounds of the first two end;
+4. every other entity leaves it (0x158234, 0x158518), and goes;
+5. the camera forgets the level, the volatile blackboard is emptied if that is asked for, and what flies about of drops goes;
+6. the two scripts are unloaded if that is asked for, and then the scenario goes, with its scene;
+7. the other entities, the players and the store go, if that is asked for;
+8. the minimap is put away.
 
-**What the next level doesn't find** (0x00132764, 0x00132C94, 0x00132CF4; `forget_level_before`): on an ordinary way to another level the volatile blackboard is emptied, and the level's two scripts are
+The order is compared for every combination of what is asked for (`level_left_00132594`, `level_taken_down_001329FC`). What the original has to tidy of packs and of cutscenes loaded ahead (0x12F2FC, 0x17F934, 0x134588) ours hasn't.
+
+On the way from play to the title, and from the title to play, the level goes at once with everything else, not as the next one is loaded.
+
+**What the next level doesn't find** (0x00132764, 0x00132C94, 0x00132CF4): on an ordinary way to another level the volatile blackboard is emptied, and the level's two scripts are
 unloaded, so what such a script keeps in its own table is as in its file when she comes back. Going back to a checkpoint keeps both. A script that was loaded twice, as by going back to a checkpoint in its
 level, has to be unloaded twice and so stays. Few scripts keep anything in play: those of Areas 5, 9 and 10 and of the surface after the Queen. Those of 9 and 10 set it again before they read it. Two are read first: Area 5's `oManicMinerBotEntity`, the
 machine of the chase, by the triggers on its way, and `bAfterCredits`, which is set only on the way out of the credits. Of ours only the word that a bomb killed the Queen is on that blackboard, and each
 such death sets it again.
 
-The entities leave the scenario (0x158234, 0x158518, in 0x1329FC) while its sub-areas and scenery are still there. So the script of a trigger that a player is taken out of then, such as the pool's in `s000_surface`, can still change a sub-area's setup.
+The entities leave the scenario while its sub-areas and scenery are still there. So the script of a trigger that a player is taken out of then, such as the pool's in `s000_surface`, can still change a sub-area's setup.
 
 ## 5. The title's room
 

@@ -177,7 +177,7 @@ STEPS = {
     0x1544DC: noted("start_player_music"), 0x17A7BC: quiet, 0x16CBF4: noted("hold_level_sounds", ("r1", 1)),
     0x13D93C: noted("tell_shader_of_fade_in"), 0x15237C: quiet, 0x1D7F6C: into_scenario,
     0x1A52D8: noted("start_player_at"), 0x1E9878: baby, 0x14F5AC: noted("tell_minimap_of_start"), 0x15D704: noted("restore_level_things"),
-    0x1A47A8: board_remove, 0x13C4F8: noted("set_input_on", ("r1", 1)),
+    0x1A47A8: board_remove, 0x13C4F8: lambda calls: calls.note(f"set_input_on {calls.reg('r1')}"),
     0x13AF84: noted("set_sound_volume", ("r1", "word"), ("s0", "word"), ("s1", "word")),
 }
 
@@ -226,13 +226,14 @@ PLAIN = ["stop_level_sounds", "reset_12F4EC", "drop_delayed_calls", "begin_drawi
          "take_husks_from_board", "forget_kept_player", "tell_player_of_level", "drop_sub_areas", "drop_level_shapes", "start_sub_areas",
          "light_husk_in_use", "gather_loose_things", "turn_loose_actors_on", "fill_entity_store", "enter_only_sub_area", "reset_player",
          "turn_scenery_on", "let_sound_groups_go_on", "delete_entities_going", "sweep_packs", "hold_level_sounds", "tell_shader_of_fade_in",
-         "put_players_in_scenario", "start_baby", "tell_minimap_of_start", "restore_level_things", "set_input_on", "leave_scenario"]
+         "put_players_in_scenario", "start_baby", "tell_minimap_of_start", "restore_level_things"]
 FILES = ["read_level_names", "read_level_walls", "read_camera_shapes", "read_level_surroundings", "read_placed_sounds", "read_level_actors",
          "read_level_blocks", "read_level_ways", "put_player_at"]
 GLUE = """
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/script/script_host.h"
+#include "game/world/level_leaving.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_loading_steps.h"
 using namespace msr;
@@ -273,8 +274,6 @@ void GameObject::end_slow_motion() { note("end_slow_motion"); calls_done("end_sl
 void Easing::start(float from, float to, float seconds, const StringId& curve) { note("ease %%08X %%08X %%08X %%s", shown(from), shown(to), shown(seconds), curve.c_str()); }
 void Blackboard::set(uint32_t id, const StringId& name, const String& text) { note("board %%08X %%s %%s", id, name.c_str(), text.c_str()); }
 void Blackboard::set(uint32_t id, const StringId& name, bool value) { note("board %%08X %%s %%d", id, name.c_str(), value); }
-void Blackboard::clear() { note("the volatile board is emptied"); }
-void unload_level_script(const String& name) { note("unload %%s", name.c_str()); }
 void Blackboard::remove(uint32_t id) { note("remove %%08X", id); }
 void ScreenFade::fade_in(float delay, float seconds, float alpha, const float color[3]) {
     note("fade_in %%08X %%08X %%08X %%08X %%08X %%08X", shown(delay), shown(seconds), shown(alpha), shown(color[0]), shown(color[1]), shown(color[2]));
@@ -284,6 +283,7 @@ void show_loading_screen(bool on) { note("show_loading_screen %%08X", shown(on))
 void set_sound_volume(SoundGroup group, float volume, float seconds) { note("set_sound_volume %%08X %%08X %%08X", unsigned(group), shown(volume), shown(seconds)); }
 void take_player_out_of_scenario() { if (player && given("player_is_here")) note("take_player_out_of_scenario"); }
 void end_music(float seconds) { note("end_music %%08X", shown(seconds)); }
+void set_input_on(bool on) { note("set_input_on %%d", on); }
 void make_player() { note("make_player"); player = given("make_player_works") != 0; }
 void mount_level_packs(const StringId& set) { note("mount_level_packs %%s", set.c_str()); }
 void drop_loading_packs(const StringId&) { note("drop_loading_packs"); }
@@ -317,6 +317,7 @@ void start_player_music() { if (a_player_is_there() && given("music")) note("sta
 void start_player_at(const String&) { note("start_player_at"); }
 bool cutscenes_let_music_end() { return given("cutscenes_let_music_end") != 0; }
 bool level_is_there() { return given("level") != 0; }
+void leave_scenario(GameObject&) { note("leave_scenario"); }
 bool has_one_sub_area() { return given("one_sub_area") != 0; }
 bool camera_is_there() { return given("camera") != 0; }
 }
@@ -406,10 +407,23 @@ def level_loading_00116450(rng):
     yield load(*LEVEL, last=True)
 
 
-# --- the level before is left: what of it the next one doesn't find. The rest of both functions is calls, which nothing decides ---
-DELETES = PAGE + 0x20
-NOTHING = (0x158E38, 0x12F2FC, 0x17F934, 0x1511E0, 0x134588, 0x144CE8, 0x14428C, 0x1447DC, 0x16D428, 0x13C4F8, 0x13EFC8, 0x1335C0, 0x13B7FC, 0x1D0DD4, 0x13B938,
-           0x1437CC, 0x14322C, 0x156A1C, 0x1585FC, 0x1DE238, 0x158234, 0x158518, 0x14DF28, 0x175A28, 0x14CF60, DELETES)
+# --- a level is taken down ---
+CUTSCENES, CAMERA_TABLE, LISTED, STAGE, PLAYERS = (PAGE + 0xD000 + 0x200 * i for i in range(5))
+DELETES, FREES, FORGETS = (PAGE + 0x20 + 0x10 * i for i in range(3))
+# What ours has in other steps, or hasn't: the files of cutscenes and packs, whatever was put off in drawing, and the rooms of scenes.
+ELSEWHERE = (0x158E38, 0x12F2FC, 0x17F934, 0x134588, 0x16D428, 0x13EFC8, 0x1335C0, 0x13B7FC, 0x1D0DD4, 0x13B938, 0x1437CC, 0x156A1C, 0x1585FC, 0x158518, 0x175A28,
+             0x149650, 0x1F09C0, 0x1C3BAC)
+THREE = ("first", "second", "third")
+
+
+def taken_out(calls):
+    calls.expect("the scenario", calls.reg("r0"), SCENARIO)
+    calls.note(f"out of the scenario: {THREE[(calls.reg('r1') - PLAYERS) // 0x80]}")
+
+
+def silenced(calls):
+    calls.expect("with both", (calls.reg("r1"), calls.reg("r2")), (1, 1))
+    calls.note(f"sounds end: {THREE[(calls.reg('r0') - PLAYERS) // 0x80]}")
 
 
 def empties(calls):
@@ -417,27 +431,114 @@ def empties(calls):
     calls.note("the volatile board is emptied")
 
 
-def no_text(calls):
-    calls.write(calls.reg("r0"), 0, 0, 0, 0, 0xFFFFFFFF)
+def last_of_all(calls):
+    calls.write(calls.object + 0x17FC, 0)                                       # the menu of play, which ours didn't get
+
+
+def plain_text(calls):
+    calls.set("pc", 0x1913C0)                                                   # the same text in a String of its own
+    return calls.RUN
+
+
+LEAVING = {
+    **{at: quiet for at in ELSEWHERE}, 0x1FBA00: plain_text, 0x14CF60: last_of_all,
+    0x1511E0: noted("stop_level_sounds", ("r1", 1), ("r2", 0)), 0x144CE8: answered("camera", CAMERA), 0x148C88: noted("drop_camera_controls", ("r0", OTHER)),
+    0x14428C: noted("delete_entities_going"), 0x1447DC: noted("delete_entities_waiting"), 0x13C4F8: STEPS[0x13C4F8], FREES: noted("forget_who_steps_in_cutscenes", ("r1", LISTED)),
+    0x14322C: noted("let_effects_go"), 0x1DE238: noted("call", ("r1", "text")), 0x157370: taken_out, 0x19B834: silenced, 0x158234: noted("empty_scenario", ("r0", SCENARIO)),
+    FORGETS: noted("forget_level_of_camera", ("r0", OTHER)), 0x1433CC: empties, 0x14DF28: noted("forget_flying_drops"), 0x14AD28: noted("unload", ("r1", "string")),
+    DELETES: noted("drop_level", ("r0", SCENARIO)), 0x13313C: noted("delete_all_but_players"), 0x130668: noted("drop_all_players"), 0x134E8C: noted("empty_entity_store"),
+    0x1AE62C: lambda calls: STAGE, 0x150F94: noted("put_minimap_away", ("r0", STAGE)),
+}
 
 
 def arrange_leaving(calls, case):
+    given = {key: values[0] for key, values in case.given["answers"].items()}
     calls.uc.mem_write(OTHER, bytes(0xF000))
-    for at in [*SINGLETONS, 0x76F320, 0x76F340, 0x76F2AC, 0x76F260, 0x76F328, 0x706390]:
+    for at in [*SINGLETONS, 0x76F340, 0x76F2AC, 0x76F260, 0x76F328, 0x706390]:
         calls.write(at, OTHER)
+    calls.write(0x76F320, CUTSCENES)
+    calls.write(CUTSCENES + 0x34, 1, LISTED, LISTED, LISTED + 0x10)             # one that takes steps in cutscenes, and how its place is freed
+    calls.write(LISTED + 0x10, LISTED + 0x20 - 0x24)
+    calls.write(LISTED + 0x20, FREES)
     calls.write(0x7050E4, 1)
     calls.write(0x7049F8, NO_NAME)
-    calls.write(calls.object + 0xF0, 0, 0, 0)
-    calls.write(calls.object + 0x318, SCENARIO)
+    for i, each in enumerate(THREE):
+        here = given.get(each, 0)                                               # 1: elsewhere, 2: in the scenario
+        calls.write(calls.object + 0xF0 + 4 * i, HANDLE + 0x20 * i if here else 0)
+        calls.write(HANDLE + 0x20 * i + 8, PLAYERS + 0x80 * i)
+        calls.write(PLAYERS + 0x80 * i + 0x60, SCENARIO if here == 2 else OTHER)
+    calls.write(calls.object + 0x318, SCENARIO if given.get("level") else 0)
     calls.write(SCENARIO, NODES)
     calls.write(NODES + 4, DELETES)
     calls.write(SCENARIO + 0xC, calls.there(case.arguments[1]))                 # its name
+    calls.write(CAMERA + 0x174, OTHER)
+    calls.write(OTHER, CAMERA_TABLE)
+    calls.write(CAMERA_TABLE + 0x80, FORGETS)
+    calls.write(calls.object + 0x17FC, HANDLE + 0x80 if given.get("minimap") else 0)
+    calls.write(HANDLE + 0x88, STAGE)
 
 
-@differential(0x00132594, takes=["pointer", "pointer"], returns="void", sources=["src/game/world/level_loading.cpp", "src/game/base/string.cpp", "src/game/reflection/class.cpp"],
-              additions=[Steps({**{at: quiet for at in NOTHING}, 0x1433CC: empties, 0x1FBA00: no_text, 0x14AD28: noted("unload", ("r1", "string"))}, at=0x00132594, before=arrange_leaving), Names(), Heap()],
-              glue=GLUE[:GLUE.index('extern "C"')] + 'extern "C" void ours(GameObject* game, const String* before) { forget_level_before(*game, *before); }')
+def arrange_taking(calls, case):
+    arrange_leaving(calls, case)
+    calls.set("r1", calls.reg("r2"))
+
+
+LEAVING_GLUE = """
+#include "game/engine/game_object.h"
+#include "game/script/script_host.h"
+#include "game/world/level_leaving.h"
+#include "game/world/level_loading_steps.h"
+using namespace msr;
+using namespace msr::game;
+script::ScriptHost* script::g_script_host;
+static const String* name;
+static void out_of_it(const char* which) { if (given(which) == 2) note("out of the scenario: %s", which); }
+static void silence(const char* which) { if (given(which)) note("sounds end: %s", which); }
+namespace msr::game {
+GameObject* g_game;
+StringId Section::s_id_name{"ID"};
+Blackboard::~Blackboard() {}
+void Blackboard::clear() { note("the volatile board is emptied"); }
+void unload_level_script(const String& its) { note("unload %s", its.c_str()); }
+void set_input_on(bool on) { note("set_input_on %d", on); }
+bool level_is_there() { return given("level") != 0; }
+String name_of_level() { return *name; }
+void take_players_out_of_scenario() { out_of_it("first"), out_of_it("second"), out_of_it("third"); }
+void stop_sounds_of_players() { silence("first"), silence("second"); }
+void drop_camera_controls() { if (given("camera")) note("drop_camera_controls"); }
+void forget_level_of_camera() { if (given("camera")) note("forget_level_of_camera"); }
+void put_minimap_away() { if (given("minimap")) note("put_minimap_away"); }
+"""
+LEAVING_GLUE += "".join(f'void {each}() {{ note("{each}"); }}\n' for each in (
+    "stop_level_sounds", "delete_entities_going", "delete_entities_waiting", "forget_who_steps_in_cutscenes", "let_effects_go", "empty_scenario", "forget_flying_drops", "drop_level",
+    "delete_all_but_players", "drop_all_players", "empty_entity_store"))
+LEAVING_GLUE += """}
+bool msr::script::call(const char* function, std::initializer_list<ScriptValue>) { note("call %s", function); return true; }
+"""
+
+
+def leaving(at, before, ours):
+    return dict(sources=["src/game/world/level_leaving.cpp", "src/game/base/string.cpp", "src/game/reflection/class.cpp"],
+                additions=[Steps(LEAVING, at=at, before=before), Names(), Heap()], glue=LEAVING_GLUE + ours)
+
+
+def level(rng, name, reload, empties_board, *more, **answers):
+    given = {**{key: rng.getrandbits(1) for key in ("camera", "minimap")}, **{key: rng.randrange(3) for key in THREE}, **answers}
+    asked = dict(m_asked=1, m_level=text("c10_samus"), m_scenario=text("s020_area2"), m_start_point=text(""), m_player_name="", m_camera=text(""), m5C=text(""), m59=reload, m5A=empties_board)
+    return Case(Object("GameObject", m_request=asked, m_data_path=text("data/"), m31C="", m_menu_of_play=dict(link_=None)), Object("String", **text(name)), *more,
+                answers={key: [value] for key, value in given.items()})
+
+
+@differential(0x00132594, takes=["pointer", "pointer"], returns="void",
+              **leaving(0x00132594, arrange_leaving, 'extern "C" void ours(GameObject* game, const String* its) { name = its; leave_scenario(*game); }'))
 def level_left_00132594(rng):
-    for name, reload, empties_board in itertools.product(("s000_surface", "s010_area1", "S", ""), (0, 1), (0, 1)):
-        asked = dict(m_asked=1, m_level=text("c10_samus"), m_scenario=text("s020_area2"), m_start_point=text(""), m_player_name="", m_camera=text(""), m5C=text(""), m59=reload, m5A=empties_board)
-        yield Case(Object("GameObject", m_request=asked, m_data_path=text("data/"), m31C="", m_menu_of_play=dict(link_=None)), Object("String", **text(name)))
+    for name, reload, empties_board, camera, minimap in itertools.product(("s000_surface", "s010_area1", "S", ""), (0, 1), (0, 1), (0, 1), (0, 1)):
+        yield level(rng, name, reload, empties_board, level=1, camera=camera, minimap=minimap)
+
+
+# The original gets the bits second, and the name's place third.
+@differential(0x001329FC, takes=["pointer", "pointer", "u32"], returns="void",
+              **leaving(0x001329FC, arrange_taking, 'extern "C" void ours(GameObject* game, const String* its, uint32_t with) { name = its; take_level_down(*game, with); }'))
+def level_taken_down_001329FC(rng):
+    for bits, there, reload, camera in itertools.product(range(16), (0, 1), (0, 1), (0, 1)):
+        yield level(rng, rng.choice(("s000_surface", "s110_surfaceb")), reload, rng.getrandbits(1), bits, level=there, camera=camera)

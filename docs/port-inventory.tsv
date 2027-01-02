@@ -1671,8 +1671,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00130444	548	68			world	weak	related code 0.69, strength 2.2: callers, neighbors	src/game/world/players.cpp make_players	players players_real	
 00130668	296	8			unknown	none	no evidence	src/game/world/players.cpp drop_players	players players_real	
 00130790	7684	644			world	high	read: loads a scenario's files	src/game/world/level_loading.cpp read_scenario_files	level_loading_00116450	
-00132594	1128	72			world	weak	related code 0.82, strength 2.4: neighbors, callers	src/game/world/level_loading_steps.cpp leave_scenario	level_left_00132594 leaving_levels_in_play	
-001329FC	1276	68			unknown	none	no evidence	src/game/world/scenario.cpp Scenario::empty	level_left_00132594 leaving_levels_in_play	
+00132594	1128	72			world	weak	related code 0.82, strength 2.4: neighbors, callers	src/game/world/level_leaving.cpp leave_scenario	level_left_00132594 leaving_levels_in_play	
+001329FC	1276	68			unknown	none	no evidence	src/game/world/level_leaving.cpp take_level_down	level_left_00132594 leaving_levels_in_play level_taken_down_001329FC	
 00132EF8	580	48			world	likely	related code 0.86, strength 2.0: callers, shared data	src/game/file/pack_manager.cpp mount_set	device_requests	
 0013313C	1156	8			unknown	none	no evidence	src/game/engine/game_steps.cpp drop_entities		
 001335C0	548	48			world	weak	related code 0.61, strength 2.2: shared data, callers, neighbors	src/game/file/pack_manager.cpp unmount_twins	device_requests	
@@ -2326,7 +2326,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00162364	512	12			world	likely	related code 1.00, strength 2.1: callers, neighbors	src/game/world/sub_area_parts.cpp SubAreas::differing_lights	sub_area_parts samus_in_play	
 00162564	584	8			unknown	none	no evidence	src/game/camera/camera_component.cpp CCameraComponent::show	camera	
 001627AC	380				world	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/camera/camera_component.cpp CCameraComponent::drop_finished	camera	
-00162928	244				unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::step_no_more	cutscenes_in_play	
+00162928	244				unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::step_no_more	cutscenes_in_play cutscene_waits	
 00162A1C	400	28			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::launch	level_start ridley_beaten_in_play	
 00162BAC	240	28			unknown	none	no evidence			
 00162C9C	148	12			unknown	none	no evidence			
@@ -2775,10 +2775,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001829FC	3028	64		39	world	high	file 39: reads its variable 00706EAC	src/game/world/level_loading_steps.cpp make_cast	cutscenes_in_play ridley_grab_in_play	
 001835D0	660	8			world	weak	related code 0.82, strength 2.0: neighbors			
 00183864	244				world	likely	called only by 001761BC and what it calls			
-00183958	920	4			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::step_too	cutscenes_in_play	
+00183958	920	4			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::step_too	cutscenes_in_play cutscene_waits	
 00183CF0	172				world	weak	related code 0.77, strength 1.5: neighbors			
 00183D9C	228				world	likely	called only by 001761BC and what it calls			
-00183E80	240				world	weak	related code 0.64, strength 1.0: neighbors	src/game/world/cutscene.cpp take_away	cutscenes_in_play	
+00183E80	240				world	weak	related code 0.64, strength 1.0: neighbors	src/game/world/cutscene.cpp take_away	cutscenes_in_play cutscene_waits	
 00183F70	252	16			world	weak	related code 0.63, strength 1.4: callers, neighbors	src/game/text/texts.cpp	text_requests, help_texts_in_play	
 0018406C	120	4			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 001840E4	364	4			engine	weak	related code 0.74, strength 2.0: callees	src/game/world/actor_classes.cpp ActorClasses::load	actor_files, actor_files_real	
@@ -6464,7 +6464,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026F790	384	12			lua	weak	related code 0.75, strength 1.5: callers			
 0026F910	240	8			lua	weak	related code 0.82, strength 1.5: callers			
 0026FA00	60	4			lua	weak	related code 0.86, strength 1.5: callers	src/game/engine/game_object.cpp	game_take_back_mode_request_0026FA00	
-0026FA3C	108	4			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_save	new_game_in_play	
+0026FA3C	108	4			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_save	new_game_in_play go_on_from_save_0026FA3C	
 0026FAA8	132	8			lua	weak	related code 0.79, strength 1.4: callers	src/game/engine/game_steps.cpp read_save_summaries	files_at_title	
 0026FB2C	860	100			unknown	none	no evidence			
 0026FE88	300	8			unknown	none	no evidence			
@@ -6476,7 +6476,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00270764	248	40			gui	weak	related code 0.77, strength 0.9: callers	src/game/world/players.h unmount_suits		
 0027085C	148				bosses	weak	related code 0.60, strength 1.5: callers	src/game/camera/camera_presets.cpp camera_is_shaken	diggernaut_rocks_in_play	
 002708F0	56				lua	weak	related code 1.00, strength 1.5: callers			00270928
-00270928	392	16			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_save	new_game_in_play	
+00270928	392	16			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_save	new_game_in_play go_on_from_save_0026FA3C	
 00270AB0	396	28			unknown	none	no evidence	src/game/engine/menu_modes.cpp	game_fade_sound_for_menu_00270AB0	
 00270C3C	36				unknown	none	no evidence	src/game/minimap/minimap.h Minimap::area	items pause_menu_of_the_dump	
 00270C60	88	4			unknown	none	no evidence	src/game/world/ability_component.cpp abilities_of_who_plays	drops status_page_of_the_dump shock_wave autoad_in_play	
@@ -6489,7 +6489,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002710F4	88	4			unknown	none	no evidence			
 0027114C	144				lua	weak	related code 0.88, strength 1.5: callers			
 002711DC	136	8			samus	weak	related code 0.62, strength 1.4: callers	src/game/world/energy_shield.cpp lightning_armor_of_player	lightning_armor lightning_armor_in_play	
-00271264	760	76			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_saved_board	go_on_with_save_00271264, new_game_in_play	
+00271264	760	76			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_saved_board	go_on_with_save_00271264, new_game_in_play go_on_from_save_0026FA3C	
 0027155C	172	4			lua	weak	related code 1.00, strength 1.5: callers	src/game/engine/game_object.cpp GameObject::add_blackboard_section	script_calls	
 00271608	96				lua	weak	related code 1.00, strength 1.5: callers			
 00271668	92				lua	weak	related code 1.00, strength 1.5: callers			
@@ -7740,7 +7740,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A398C	328	12		109	graphics-engine	high	file 109: between 002A371C and 002A3AD4	src/game/graphics/animation_nodes.cpp CAnimatedNode::play	actions, actions_real	
 002A3AD4	384	12		109	graphics-engine	high	class 00779CB0: constructor	src/game/graphics/animation_nodes.h CAnimatedNode	animation_trees, animation_trees_real, registrations	
 002A3C54	112	4		109	graphics-engine	high	class 00779CB0: vtable			
-002A3CC4	280	4			world	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/spawn_group.cpp CSpawnGroupComponent::add	metroid_radar_in_play	
+002A3CC4	280	4			world	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/spawn_group.cpp CSpawnGroupComponent::add	metroid_radar_in_play spawns	
 002A3DDC	8		create	1108	world	high	class 007C4D14: create	src/game/tunables/world_tunables.h CTunableArenaManager		
 002A3DE4	716	108	fields	1108	world	high	class 007C4D14: fields	src/game/tunables/world_tunables.cpp CTunableArenaManager::declare	registrations	
 002A40B0	16			1108	world	high	class 007C4D14: vtable			
@@ -8736,16 +8736,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002EC9E8	236	16			enemies	weak	related code 0.75, strength 1.0: neighbors			
 002ECAD4	872	64			world	weak	related code 0.61, strength 1.5: callees, neighbors	src/game/world/cutscene.cpp Cutscenes::pass_over	level_start scenes_skipped_in_play	
 002ECE3C	84	4			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::change	creature_scenes_in_play	
-002ECE90	1040	32		39	world	high	file 39: reads its variable 00706EB0	src/game/world/cutscene.cpp Cutscenes::play	level_start cutscenes_in_play scene_sounds_in_play scenes_skipped_in_play scenes_passed_over_in_play	
+002ECE90	1040	32		39	world	high	file 39: reads its variable 00706EB0	src/game/world/cutscene.cpp Cutscenes::play	level_start cutscenes_in_play scene_sounds_in_play scenes_skipped_in_play scenes_passed_over_in_play cutscene_waits	
 002ED2A0	52	8		39	world	high	file 39: between 002ECE90 and 002ED658			
 002ED2D4	20			39	world	high	file 39: between 002ECE90 and 002ED658			
-002ED2E8	604	8		39	world	high	file 39: between 002ECE90 and 002ED658	src/game/world/cutscene.cpp Cutscenes::let_step_too	cutscenes_in_play	
+002ED2E8	604	8		39	world	high	file 39: between 002ECE90 and 002ED658	src/game/world/cutscene.cpp Cutscenes::let_step_too	cutscenes_in_play cutscene_waits	
 002ED544	172	48		39	world	high	file 39: between 002ECE90 and 002ED658			
-002ED5F0	104	8		39	world	high	file 39: between 002ECE90 and 002ED658	src/game/world/cutscene.cpp Cutscenes::wait_for	creature_scenes_in_play	
+002ED5F0	104	8		39	world	high	file 39: between 002ECE90 and 002ED658	src/game/world/cutscene.cpp Cutscenes::wait_for	creature_scenes_in_play cutscene_waits	
 002ED658	748	76		39	world	high	file 39: reads its variable 00706EB0	src/game/world/cutscene.cpp Cutscenes::ask_to_skip	cutscene_skips_in_play	
 002ED944	20				world	weak	related code 0.86, strength 1.0: neighbors			
 002ED958	20				lua	weak	related code 0.68, strength 1.5: callers			
-002ED96C	356	36			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::finish	level_start	
+002ED96C	356	36			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::finish	level_start cutscene_waits	
 002EDAD0	20				unknown	none	no evidence	src/game/world/cutscene.h show_actor	simple_scenes_in_play	
 002EDAE4	424	40			unknown	none	no evidence			
 002EDC8C	300	12			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::step	cutscenes_in_play cutscene_skips_in_play	
@@ -11172,14 +11172,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00387E1C	60	4		903	world	high	file 903: between 00387700 and 00387FA8			
 00387E58	64			903	world	high	file 903: between 00387700 and 00387FA8	src/game/world/spawn_group.cpp CSpawnGroupComponent::player_is	spawns	
 00387E98	272	16		903	world	high	file 903: between 00387700 and 00387FA8	src/game/world/spawn_group.cpp CSpawnGroupComponent::take_away	spawns spawns_in_play	
-00387FA8	56			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::entered	spawns_in_play	
+00387FA8	56			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::entered	spawns_in_play spawns	
 00387FE0	504	4		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::player_is_reset	spawns spawns_in_play	
 003881D8	8			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.h CSpawnGroupComponent::turned_off	spawns spawns_in_play	003881E0
 003881E0	696	20		903	world	high	file 903: between 003881D8 and 003885B4	src/game/world/spawn_group.cpp CSpawnGroupComponent::player_is	spawns spawns_in_play	
 00388498	96			903	world	high	file 903: between 003881D8 and 003885B4			
 003884F8	96			903	world	high	file 903: between 003881D8 and 003885B4			
 00388558	92			903	world	high	file 903: between 003881D8 and 003885B4			
-003885B4	56			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::left		
+003885B4	56			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::left	spawns	
 003885EC	380			903	world	high	file 903: between 003885B4 and 00388BC0	src/game/world/spawn_group.cpp		
 00388768	872			903	world	high	file 903: between 003885B4 and 00388BC0	src/game/world/spawn_group.cpp CSpawnGroupComponent::keep_death	spawns	
 00388AD0	196	28		903	world	high	file 903: between 003885B4 and 00388BC0			
@@ -11202,9 +11202,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038AC48	500	4		904	world	high	file 904: between 0038A608 and 0038AE3C	src/game/world/spawn_point.cpp CSpawnPointComponent::stay_within	enemy_contacts	
 0038AE3C	248	12		904	world	high	class 0079A8A4: vtable	src/game/world/spawn_point.cpp CSpawnPointComponent::entered	entity_store entity_store_real	
 0038AF34	284	8		904	world	high	class 0079A8A4: vtable	src/game/world/spawn_point.cpp CSpawnPointComponent::left	entity_store entity_store_real	
-0038B050	236	12		904	world	high	file 904: between 0038AF34 and 0038B2CC	src/game/world/spawn_point.cpp CSpawnPointComponent::use_file	spawns_in_play entity_store entity_store_real	
+0038B050	236	12		904	world	high	file 904: between 0038AF34 and 0038B2CC	src/game/world/spawn_point.cpp CSpawnPointComponent::use_file	spawns_in_play entity_store entity_store_real spawns	
 0038B13C	132	20		904	world	high	file 904: between 0038AF34 and 0038B2CC			
-0038B1C0	268	8		904	world	high	file 904: between 0038AF34 and 0038B2CC	src/game/world/spawn_point.cpp CSpawnPointComponent::let_file_go	entity_store entity_store_real	
+0038B1C0	268	8		904	world	high	file 904: between 0038AF34 and 0038B2CC	src/game/world/spawn_point.cpp CSpawnPointComponent::let_file_go	entity_store entity_store_real spawns	
 0038B2CC	144	4		904	world	high	class 0079A8A4: accessor	src/game/world/spawn_point.cpp CSpawnPointComponent::activate	spawns	
 0038B35C	988	56		904	world	high	class 0079A8A4: vtable	src/game/world/spawn_point.cpp CSpawnPointComponent::call	spawns	
 0038B738	336	20		904	world	high	class 0079A8A4: constructor	src/game/world/spawn_point.cpp CSpawnPointComponent::CSpawnPointComponent	spawns spawns_in_play	
@@ -12215,7 +12215,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C1274	496	32		137	samus	high	file 137: reads its variable 0077B58C	src/game/world/death_scene.cpp death_range	death_scene	
 003C1464	432	24		137	samus	high	file 137: between 003C1274 and 003C1884	src/game/world/dna_taking.cpp seconds_toward	dna alpha_dies dna_taking	
 003C1614	624	28		137	samus	high	file 137: between 003C1274 and 003C1884	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_for	alpha_dies alpha_dies_near dna_taking	
-003C1884	176	4		137	samus	high	class 0077B56C: accessor	src/game/world/dna_taking.cpp CADNScannerUserComponent::creature_dies	alpha_dies	
+003C1884	176	4		137	samus	high	class 0077B56C: accessor	src/game/world/dna_taking.cpp CADNScannerUserComponent::creature_dies	alpha_dies dna_taking	
 003C1934	168	12		137	samus	high	file 137: reads its variable 0070F18C	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_dna_is_there	alpha_dies dna_taking	
 003C19DC	8		create	137	samus	high	class 0077B608: create	src/game/tunables/world_tunables.h CTunableADNScannerUserComponent		
 003C19E4	1500	572	fields	137	samus	high	class 0077B608: fields	src/game/tunables/world_tunables.cpp CTunableADNScannerUserComponent::declare	registrations	
@@ -18217,8 +18217,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059DA4C	104			934	world	high	file 934: between 0059D6F0 and 0059DAFC	src/game/world/trigger_component.cpp	triggers	
 0059DAB4	72			934	world	high	file 934: between 0059D6F0 and 0059DAFC	src/game/world/scenario_entities.h m_in_flight	queen_inside_in_play	
 0059DAFC	4		fields	934	world	high	class 0079BF74: fields			
-0059DB00	236	44		934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/combat/shots.cpp is_metroid	gamma_004_flees gamma_005_flees gamma_007_flees	
-0059DBEC	56			934	world	high	file 934: between 0059DAFC and 0059DDC8			
+0059DB00	236	44		934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/combat/shots.cpp is_metroid	gamma_004_flees gamma_005_flees gamma_007_flees spawns	
+0059DBEC	56			934	world	high	file 934: between 0059DAFC and 0059DDC8		spawns	
 0059DC24	172			934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/world/pickable_component.cpp CPickableItemComponent::stop_hiding	items items_in_play	
 0059DCD0	192			934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/world/spawn_group.cpp ~CSpawnGroupComponent		
 0059DD90	56			934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/world/level_shapes.cpp		

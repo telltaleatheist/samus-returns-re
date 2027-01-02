@@ -285,7 +285,11 @@ int main() {
         board.set(kPlayer.hash(), StringId("CheckPointKey"), String("none")), board.set(kPlayer.hash(), StringId("StartPoint"), String("none"));
         board.set(StringId("Legend").hash(), StringId("systemmechdnaoff"), 0);
         g_game->m_change = PlayerChange::kNone;
-        if (what == "dies") t.begin_for(r.creature);
+        if (what == "dies") {
+            CTypedObject* const given[] = {&r.creature, &r.creature, &t, nullptr, nullptr, nullptr};
+            if (const uint32_t which = next()) t.get_class()->function(StringId("OnADNGeneratingEnemyDeathStart"))->with_object(t, given[which]);
+            else t.begin_for(r.creature);
+        }
         else if (what == "comes") t.dna_is_there(r.dna);
         else if (what == "came") t.dna_came();
         else if (what == "renew") t.renew();

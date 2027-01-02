@@ -428,6 +428,7 @@ add_library(msr_game STATIC
   src/upgrades/panel.cpp
   src/upgrades/station_choice.cpp
   src/game/world/input_component.cpp
+  src/game/world/level_leaving.cpp
   src/game/world/level_loading.cpp
   src/game/world/level_loading_steps.cpp
   src/game/world/level_music.cpp
@@ -1687,6 +1688,8 @@ add_executable(abilities_probe EXCLUDE_FROM_ALL tests/world/abilities_probe.cpp)
 target_link_libraries(abilities_probe PRIVATE msr_game)
 add_executable(pulse_shows_probe EXCLUDE_FROM_ALL tests/world/pulse_shows_probe.cpp)
 target_link_libraries(pulse_shows_probe PRIVATE msr_game)
+add_executable(cutscene_waits_probe EXCLUDE_FROM_ALL tests/world/cutscene_waits_probe.cpp)
+target_link_libraries(cutscene_waits_probe PRIVATE msr_game)
 add_executable(melee_probe EXCLUDE_FROM_ALL tests/world/melee_probe.cpp)
 target_link_libraries(melee_probe PRIVATE msr_game)
 add_executable(melee_hits_probe EXCLUDE_FROM_ALL tests/world/melee_hits_probe.cpp)

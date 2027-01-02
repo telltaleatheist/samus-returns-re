@@ -23,6 +23,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/flying_drops.h"
 #include "game/world/input_component.h"
+#include "game/world/level_leaving.h"
 #include "game/world/level_loading_steps.h"
 #include "game/world/life_component.h"
 #include "game/world/phase_drift.h"
@@ -44,10 +45,7 @@ void read_item_drops() {}
 void load_item_drop_models() { flying_drops().make_pictures(), flying_drops().read_amounts(); }
 void give_renderer_its_callbacks() {}
 void unload_all(unsigned what) {
-    flying_drops().forget();                         // in 0x001329FC, as the next two
-    if (g_minimap) g_minimap->put_away();
-    unload_scenario();
-    if (what & 2) g_game->m_volatile_board.clear();
+    take_level_down(*g_game, what);
     unload_players();
 }
 void end_cutscenes() { g_cutscenes.end(); }

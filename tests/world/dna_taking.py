@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What Samus does as a Metroid dies and its DNA comes to her, ours (src/game/world/dna_taking.h) against the original's: the machine of her seven states as it is made (0x3C279C, 0x3BFCF0) and begun again (0x3BFC8C),
-how one gives way to the next (0x6A7A44), her step (0x3C2634) and what each does as it begins, goes on and ends: nothing (0x3BE9D4, 0x3BE1FC), the creature dies (0x3C1614), its DNA is there (0x3BEF04, 0x3C1934), she holds
+how one gives way to the next (0x6A7A44), her step (0x3C2634) and what each does as it begins, goes on and ends: nothing (0x3BE9D4, 0x3BE1FC), the creature dies (0x3C1614, and by a call from outside 0x3C1884), its DNA is there (0x3BEF04, 0x3C1934), she holds
 out her hand (0x3C0294, 0x3BEC18, 0x3BFE60), takes it in (0x3BFCCC, 0x3BF278, 0x3BF134), sees the first seal (0x3C0FE4, 0x3C08BC, 0x3C0794) and has enough (0x3C03F0, 0x3C0014); when the camera and the music go back
 (0x3BED90), whether she has enough for a seal (0x5BE2D0), what an action tells her part (0x3C046C), that the DNA came (0x3C124C) and that the HUD lets her go (0x3C2004).
 Requests come in the order of play and out of it, with her numbers at times NaN or the very ones that a compare turns at. After each all that her part keeps and all that it changed are compared, and each
@@ -24,7 +24,7 @@ from branches import Branches  # noqa: E402
 from unicorn import UcError as guest_error  # noqa: E402
 from life import S0, bits, byte, guest, room, uc, word  # noqa: E402
 
-CODE = {0x3C2634: 100, 0x6A7A44: 244, 0x3BE9D4: 516, 0x3BE1FC: 228, 0x3C1614: 624, 0x3BEF04: 560, 0x3C1934: 168, 0x3C0294: 348, 0x3BEC18: 376, 0x3BFE60: 428, 0x3BFCCC: 36, 0x3BF278: 1668, 0x3BF134: 324, 0x3BED90: 372,
+CODE = {0x3C2634: 100, 0x6A7A44: 244, 0x3BE9D4: 516, 0x3BE1FC: 228, 0x3C1614: 624, 0x3C1884: 160, 0x3BEF04: 560, 0x3C1934: 168, 0x3C0294: 348, 0x3BEC18: 376, 0x3BFE60: 428, 0x3BFCCC: 36, 0x3BF278: 1668, 0x3BF134: 324, 0x3BED90: 372,
         0x3C0FE4: 616, 0x3C08BC: 1832, 0x3C0794: 296, 0x3C03F0: 120, 0x3C0014: 300, 0x3C046C: 336, 0x5BE2D0: 604, 0x3BFC8C: 64, 0x3C124C: 40, 0x2DF08C: 124, 0x1A6D74: 268}
 NAMES = {0x70F174: "collision_camera_004", 0x70F178: "recievedna", 0x70F17C: "dnadata_catch", 0x70F180: "dna_absorb", 0x70F184: "relaxanalogwidedna", 0x70F188: "relaxanalogwidednapull", 0x70F18C: "relaxshot", 0x70F190: "leak",
          0x70F194: "recievednalastinitleft", 0x70F198: "recievednalastinitright", 0x70F19C: "recievednalastendleft", 0x70F1A0: "recievednalastendright", 0x70F1A4: "LE_ChozoUnlockAreaDNA", 0x707BFC: "CurrentDNAMechID",
@@ -253,7 +253,7 @@ def says_enough():
     return 0
 
 
-STANDS = {0x1EB828: lambda: 1, 0x1E9878: part, 0x1C5E0C: finds, 0x1802CC: lambda: now["camera"] if now["has"]["camera"] else 0, 0x18267C: lambda: now["follows"] if now["has"]["follows"] else 0,
+STANDS = {0x1EB828: lambda: int(guest.arg(0) != now["other"]), 0x1D0E40: lambda: guest.put(guest.arg(2), now["given"]) or 0, 0x1E9878: part, 0x1C5E0C: finds, 0x1802CC: lambda: now["camera"] if now["has"]["camera"] else 0, 0x18267C: lambda: now["follows"] if now["has"]["follows"] else 0,
           0x1826E8: lambda: now["first"], 0x1C6B84: lambda: say("the camera begins") if now["has"]["follows"] else 0, 0x2B3178: shows("dna followed", lambda: int(guest.arg(1) == now["dna"])), 0x2B348C: shows("goes back", lambda: 1),
           0x3BE2E0: lambda: 0, 0x3C05C0: moves_her, 0x2C1C7C: shows("told", lambda: 1), 0x4A3878: lambda: 0, 0x38CB80: goes, 0x38C820: finds_way, 0x26A488: finds_effect, 0x1C5C40: enables, 0x17FF4C: activates,
           0x581C04: emits, 0x1B7394: lambda: 0, 0x266F50: dissolves, 0x1B6054: leak_ends, 0x145164: ignores, 0x133BD8: ignores_for, 0x1E1FF8: plays, 0x1E1F48: shows("held", lambda: guest.arg(1)),
@@ -276,6 +276,7 @@ CLASS = virtual(1, lambda: 0x77B3F0)
 GROUND = virtual(2, lambda: say("the ground changed"))
 SCENE = virtual(3, of_effect("scene", lambda: guest.arg(1)))
 SPEED = virtual(4, of_effect("speed", lambda: s(0)))
+GOES = virtual(6, lambda: 0)
 FINDS = virtual(5, lambda: uc.mem_write(guest.arg(0) + 0xC4, b"\1") or say("the seal is found"))
 panels_noted.listen()
 for each, its in STANDS.items():
@@ -283,6 +284,15 @@ for each, its in STANDS.items():
         uc.hook_del(guest.HOOKS.pop(each))
     guest.CALLED[each] = its
     guest.HOOKS[each] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
+
+
+def nobody_dies(*_):                                   # what isn't there, or isn't an entity: the original reads through null from here on
+    if not guest.arg(1):
+        found["nobody dies"] += 1
+        uc.reg_write(guest.arm.UC_ARM_REG_PC, uc.reg_read(guest.arm.UC_ARM_REG_LR))
+
+
+uc.hook_add(guest.UC_HOOK_CODE, nobody_dies, begin=0x3C1614, end=0x3C1614)
 
 
 def table(size, **at):
@@ -318,8 +328,9 @@ class Original:
             guest.put(at + 0xE0, word(0x7049EC) + 4)
             guest.put(at + 0xB0, *map(bits, (1, 1, 1)), 3)
             guest.put(at + 0x124, handle(at) if has["handles"] else 0)
-        now.update(has=has, music=music, camera=room(0x200), menu=room(0x2700), script=room(0x80), flight=room(0x24C), map=room(0x100), action=room(0xF8), effects=room(0x108), **{"dna effects": room(0x108)}, leak=room(0x200), items=collections.defaultdict(float),
+        now.update(has=has, other=room(0x40), music=music, camera=room(0x200), menu=room(0x2700), script=room(0x80), flight=room(0x24C), map=room(0x100), action=room(0xF8), effects=room(0x108), **{"dna effects": room(0x108)}, leak=room(0x200), items=collections.defaultdict(float),
                    ignores=(0, 0), going=0, seconds=0.0, first=0)
+        now["its table"] = table(0xC, _8=GOES)
         h, its = now["her"], now["creature"]
         uc.mem_write(h + 0x1C4, b"\1")
         ways = {"animation": (h, 0x15C, 0x140), "life": (h, 0x12C, 0xC0), "input": (h, 0x13C, 0xC40), "items": (h, 0x18C, 0x60), "movement": (h, 0x14C, 0xBE4), "effects": (h, 0x194, 0), "ai": (its, 0x16C, 0x818), "its life": (its, 0x12C, 0xC0),
@@ -430,7 +441,16 @@ class Original:
         elif what == "dna":
             self.there(0x1CC, "dna", *given)
         elif what == "dies":
-            guest.call(0x3C1614, at, now["creature"])
+            if given[0] == 0:
+                guest.call(0x3C1614, at, now["creature"])
+            else:                                      # what a call gives: her, another thing, one that is gone, and two kinds of nothing. Its handle is used by others too, or not
+                its = handle((now["creature"], now["other"], 0)[given[0] - 1]) if given[0] < 4 else 0
+                if its:
+                    guest.put(its, now["its table"], given[1])
+                now["given"] = room(4) if given[0] < 5 else 0
+                if given[0] < 5:
+                    guest.put(now["given"], its)
+                guest.call(0x3C1884, at, room(0x34))
         elif what == "comes":
             guest.call(0x3BEF04, at, now["dna"])
         elif what == "came":
@@ -490,7 +510,7 @@ def flat(given):
 
 def main():
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-    rng = random.Random(526)
+    rng, more = random.Random(526), random.Random(529)
     original, ways, requests = Original(), Branches(uc, *((at, at + size) for at, size in CODE.items())), 0
     last = []
 
@@ -589,7 +609,9 @@ def main():
                     if what == "came" and rng.random() < 0.5:
                         around(stays=0)
                     if what != "dies" or has["ai"]:    # without that the original reads through null (0x3C1820)
-                        ask(what)
+                        if what == "dies" and more.random() < 0.3:
+                            ask(what, more.randrange(2, 6), more.randrange(2))
+                        ask(what, *((more.randrange(2), more.randrange(2)) if what == "dies" else ()))
                     around()
                 for _ in range(rng.randrange(1, 14)):
                     if (so := rng.random()) < 0.15:

@@ -15,7 +15,6 @@ namespace msr::game {
 // What the loading needs of the program: the devices with the packs. Between the two a level can be loaded.
 void mount_player_pack();                      // the one that lasts, at the start of the program. @ 0x0012F7F4, with 1 and 0
 void unload_players();                         // they go, and their packs, as the program goes on to another mode. The end of 0x0010D144
-void unload_scenario();                        // all but the players, and the store, with the same. @ 0x001329FC, with 1
 void mount_suits_for_credits();                // those of the usual game, even in Fusion Mode, and what players are made of. @ 0x00261AE0
 void drop_all_players();                       // without their packs, as the credits begin. 0x00130668
 void begin_level_loading(file::Files& files);
@@ -30,7 +29,6 @@ void stop_level_sounds();                      // 0x001511E0, on the sound playe
 bool cutscenes_let_music_end();                // 0x00158E38: +0x39 of the object at 0x0076F268 is 0
 void end_music(float seconds);                 // 0x00172CA4, with 2 and all ten groups
 void reset_12F4EC();                           // 0x0012F4EC, on the object at 0x0076F220
-void leave_scenario();                         // 0x00132594, as another level is loaded
 void unload_level_script(const String& name);  // 0x0014AD28
 void make_player();                            // @ 0x00130444
 void mount_level_packs(const StringId& set);   // @ 0x00132EF8
@@ -42,6 +40,21 @@ void drop_delayed_calls();                     // @ 0x0014E320
 void tell_sounds_of_loading(bool loading);     // the sound player's +0x1CC5
 void begin_drawing_anew();                     // @ 0x0013EFC8, with 3 or 0
 void settle_15CF18();                          // 0x0015CF18, on the object at 0x0076F228, after its +0x84 is 0
+
+// A level is taken down (0x00132594, 0x001329FC); level_leaving.h.
+void let_effects_go();                         // 0x0014322C
+void drop_camera_controls();                   // 0x00148C88
+void delete_entities_waiting();                // 0x001447DC
+void forget_who_steps_in_cutscenes();          // the list at +0x34 of the cutscenes, inline
+String name_of_level();                        // the scenario's; "" without a level
+void stop_sounds_of_players();                 // of the first and the second. 0x0019B834
+void empty_scenario();                         // 0x00158234, 0x00158518
+void forget_level_of_camera();                 // its vtable +0x80
+void forget_flying_drops();                    // 0x0014DF28
+void drop_level();                             // the scenario and all that is there with it. 0x00175A28, and the scenario's vtable +0x04
+void delete_all_but_players();                 // 0x0013313C
+void empty_entity_store();                     // 0x00134E8C
+void put_minimap_away();                       // 0x00150F94
 
 // The files (0x00130790).
 void make_shared_effects();                    // 0x00142D10: INGAME's particles, at 0x0076F218
@@ -93,6 +106,6 @@ void start_player_at(const String& start_point);   // 0x0012FB34 to 0x0012FF70: 
 void start_baby();                             // 0x0014DF74, INGAME: by the player's part of the name "BABYHATCHLINGCREATION"
 void tell_minimap_of_start();                  // 0x0014F5AC, when there is a minimap
 void restore_level_things();                   // the fights that are spread over several caves. 0x0015D704, on the scenario's +0x54
-void set_input_on();                           // @ 0x0013C4F8, with 1
+void set_input_on(bool on);                    // @ 0x0013C4F8
 
 }  // namespace msr::game

@@ -302,7 +302,9 @@ void Cutscenes::play(float delta) {
             continue;
         }
         its->step(game_entities(), delta);
-        ++i;
+        // A script may have taken others away meanwhile: the one after it is next, wherever it is now.
+        const auto now = std::ranges::find_if(m_stepped, [its](const EntityHandle& each) { return each.get() == its; });
+        if (now != m_stepped.end()) i = size_t(now - m_stepped.begin()) + 1;
     }
     hear();
 }
